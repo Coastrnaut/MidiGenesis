@@ -10,3 +10,5 @@ arxiv:2503.18813,Defeating Prompt Injections by Design,2025,full_text,include,Da
 arxiv:2407.11438,Trust No Bot,2024,full_text,include,PII density of chatbot transcripts,C10-R4
 arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,include,Retained text extractable,C10-R4
 title:Gurses-Troncoso-Diaz-2011-engineering-privacy-by-design,Engineering privacy by design (CPDP 2011),2011,title,exclude,Not retrieved in time; cited within Hoepman,C10-R2
+arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,exclude,"revision 2: provider training data, not local transcripts",C10-R4
+doi:10.1145/3613904.3642385,"It's a Fair Game, or Is It? (Sec 3.2.1)",2024,full_text,include,revision 2: content analysis of transcripts supports narrowed reason,C10-R4

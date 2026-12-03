@@ -9,3 +9,8 @@ doi:10.1007/BF01197559,A closer look at drawbacks of minimizing weighted sums of
 doi:10.1109/4235.996017,A fast and elitist multiobjective genetic algorithm: NSGA-II,2002,title,exclude,No clearly lawful full-text copy,C14-R2;C14-R3
 doi:10.1098/rspa.2005.1608,Optimization with missing data,2006,abstract,exclude,Repository PDF did not download,C14-R4
 doi:10.1109/tevc.2015.2420112,A New Dominance Relation-Based EA for Many-Objective Optimization,2015,title,exclude,Not about missing values,C14-R4
+doi:10.1016/j.cor.2022.105857,What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization,2022,full_text,include,contrary/caveat: many-objective dominance degradation (arXiv v1 read),C14-R2 (contrary)
+doi:10.1145/2792984,Many-Objective Evolutionary Algorithms: A Survey,2015,title,exclude,OA PDF blocked (HTML returned); not read,C14-R2
+doi:10.1109/CEC.2008.4631121,Evolutionary many-objective optimization: A short review,2008,title,exclude,no lawful full text found,C14-R2
+doi:10.1109/TEVC.2007.910138,On the Evolutionary Optimization of Many Conflicting Objectives,2007,title,exclude,no lawful full text found,C14-R2
+arxiv:2407.01502,AI Agents That Matter (as conflict evidence),2024,full_text,exclude,revision 2: reviewer weak; moved to contrary,C14-R1

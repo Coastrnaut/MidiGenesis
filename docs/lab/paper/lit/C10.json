@@ -1,7 +1,7 @@
 {
  "claim": "C10",
  "claim_text": "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure.",
- "revised_claim": "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure by design (fewer requests, smaller payloads, fewer destinations, less retained text); the literature supports the design rationale and the size of the exposure, not a measured disclosure reduction for MidiGenesis, and gives no privacy guarantee.",
+ "revised_claim": "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure by design (fewer requests, smaller payloads, fewer destinations, less retained text); the literature supports the design rationale and the size of the exposure, not a measured disclosure reduction for MidiGenesis, and gives no privacy guarantee. After consent the plan goes to the accepted provider under that provider's retention, so the boundaries reduce disclosure chiefly to non-provider parties and on declined or offline runs.",
  "reasons": [
   {
    "id": "C10-R1",
@@ -21,14 +21,16 @@
      "url": "https://martin.kleppmann.com/papers/local-first.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 2.3 \"The Network Is Optional\" (pp. 3-4) and Sec 2.6 \"Security and Privacy by Default\" (pp. 7-8)",
+     "locator": "Sec 2.3 \"The Network Is Optional\" (proc. p. 156) and Sec 2.6 \"Security and Privacy by Default\" (proc. pp. 160-161)",
      "finding": "Argues that keeping the primary copy of data on the local device lets software work fully offline, and that centralised cloud storage makes all users' data a target for breaches and rogue insiders, so local-first apps have privacy built in at the core.",
      "entailment": "Design argument that local processing removes the need for a server round-trip and the associated third-party access, i.e. offline operation implies no provider request.",
      "context": "Essay plus prototypes on collaborative document apps (Ink & Switch); no LLM providers.",
      "limitations": "Position/design paper with prototype experience, not a measured disclosure study; concerns data storage and sync rather than inference requests.",
      "directness": "indirect",
      "counterevidence": "Same work notes local-first gives up the easy real-time collaboration and cross-device access of cloud apps (Sec 1-2), a utility cost.",
-     "cache_sha256": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2"
+     "cache_sha256": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
+     "revision": 2,
+     "change": "locator given in proceedings pages (reviewer)"
     },
     {
      "work_key": "doi:10.1109/TSE.2008.88",
@@ -47,9 +49,11 @@
      "entailment": "Directly states that moving processing to the client (offline) avoids the transfer to a remote party that a network-centric design requires.",
      "context": "Conceptual privacy-engineering framework; examples from location-based services and recommenders.",
      "limitations": "Framework paper without quantitative evaluation; predates LLM APIs.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746"
+     "cache_sha256": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): normative privacy-engineering framework"
     },
     {
      "work_key": "doi:10.1007/978-3-642-55415-5_38",
@@ -107,9 +111,11 @@
      "entailment": "States the principle that bounding collected/sent data bounds privacy impact, which is the reason as stated.",
      "context": "Privacy design strategies derived from data-protection law.",
      "limitations": "Normative; does not quantify how much minimization reduces exposure.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350"
+     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): normative principle, no measured bound"
     },
     {
      "work_key": "arxiv:2310.07298",
@@ -170,7 +176,7 @@
      "bearing": "Minimization can cost utility; the tradeoff must be measured, not assumed."
     }
    ],
-   "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed."
+   "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'."
   },
   {
    "id": "C10-R3",
@@ -256,7 +262,7 @@
   {
    "id": "C10-R4",
    "text": "Because transcript controls limit retained sensitive artifacts.",
-   "revised_text": "Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.",
+   "revised_text": "Because LLM conversation transcripts routinely contain personal and sensitive material, so any retained transcript store holds such text; making retention opt-in avoids creating that store by default.",
    "status": "narrowed",
    "links": [
     {
@@ -281,27 +287,6 @@
      "cache_sha256": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d"
     },
     {
-     "work_key": "arxiv:2012.07805",
-     "title": "Extracting Training Data from Large Language Models",
-     "authors": "Nicholas Carlini; Florian Tramer; Eric Wallace; Matthew Jagielski; Ariel Herbert-Voss; Katherine Lee; Adam Roberts; Tom Brown; Dawn Song; Ulfar Erlingsson; Alina Oprea; Colin Raffel",
-     "year": 2021,
-     "venue": "USENIX Security Symposium 2021 (arXiv v2 read)",
-     "doi": "",
-     "arxiv": "2012.07805",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2012.07805",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Abstract; Sec 6.2-6.3, Tables 1-3 (pp. 8-10)",
-     "finding": "Recovered 604 verbatim memorized training sequences from GPT-2, including names, phone numbers and email addresses, some present in only one training document.",
-     "entailment": "Text that is retained and reused (here for training) can later be extracted, which is the harm that limiting retention avoids.",
-     "context": "GPT-2 trained on public web scrape; extraction attack with membership inference.",
-     "limitations": "Concerns provider-side training retention, not a local transcript file; MidiGenesis transcripts are local and encrypted.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "a3d1496575fd199e5b8535a78e69b528731c9895c1c0a3304848ef005593b473"
-    },
-    {
      "work_key": "doi:10.1145/3613904.3642385",
      "title": "'It's a Fair Game', or Is It? Examining How Users Navigate Disclosure Risks and Benefits When Using LLM-Based Conversational Agents",
      "authors": "Zhiping Zhang; Michelle Jia; Hao-Ping (Hank) Lee; Bingsheng Yao; Sauvik Das; Ada Lerner; Dakuo Wang; Tianshi Li",
@@ -313,14 +298,16 @@
      "url": "https://arxiv.org/abs/2309.11653",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 5.5.2 \"Concerned with Memorization: Intellectual Property Leaks\" and Sec 1 summary of findings",
-     "finding": "Interviewees worried that original creative work (stories, unpublished papers) shared with ChatGPT could be memorised and redistributed, and most did not know they could opt out of training use of their data.",
-     "entailment": "Shows creative users treat session content as sensitive and that defaults decide retention in practice, supporting opt-in retention.",
+     "locator": "Sec 3.2.1 \"Data Types Disclosed in ChatGPT Conversations\" and Sec 3.2.2 (arXiv 2309.11653 v2 p. 5)",
+     "finding": "In a sample of real ShareGPT conversations the authors found names, email and IP addresses, phone and passport numbers, locations and many sensitive personal experiences, as well as other people's personal data disclosed by users.",
+     "entailment": "Shows that ordinary LLM transcripts contain identifying and sensitive material, the exposure an opt-in retention control addresses.",
      "context": "19 semi-structured interviews with ChatGPT users plus ShareGPT analysis.",
-     "limitations": "Small interview sample; perceptions, not measured leakage.",
+     "limitations": "Qualitative content analysis of a sample of shared conversations, no prevalence rates; general chatbot use, not music-production sessions.",
      "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76"
+     "counterevidence": "Interviewees often accepted disclosure for utility (Sec 5).",
+     "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+     "revision": 2,
+     "change": "locator and finding replaced (reviewer: Sec 5.5.2 concern came from 2 of 19 interviewees and concerns provider training); now cites the ShareGPT content analysis, which supports the narrowed reason"
     }
    ],
    "contrary": [
@@ -332,7 +319,16 @@
      "bearing": "Retention controls do not address what the user chooses to send; and local encrypted storage was not evaluated in any work found."
     }
    ],
-   "note": "No work evaluates opt-in encrypted local transcripts; narrowed to the exposure that such controls address."
+   "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.'",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2012.07805",
+     "title": "Extracting Training Data from Large Language Models",
+     "locator": "Abstract; Sec 6.2-6.3, Tables 1-3 (pp. 8-10)",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: extraction from provider training data does not bear on a retained local transcript."
+    }
+   ]
   }
  ],
  "counterargument": "Disclosure is driven mainly by what is sent to an accepted provider, not by architecture: once the person opts in, a full plan is sent and the provider's own retention applies. Local-first and allowlists then only reduce disclosure to non-provider parties, and minimization may reduce output quality. Local models may be weaker, pushing users to cloud providers anyway.",

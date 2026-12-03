@@ -18,3 +18,11 @@ arxiv:2609.04217,"At Equal Inference Cost, Multi-Agent Structure Does Not Beat a
 doi:10.18653/v1/2024.emnlp-main.992,Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate,2024,title,exclude,redundant with Du et al. for debate; not read in full,C04-R3
 arxiv:2402.16153,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,title,exclude,"single model, not role specialization",C04
 doi:10.18653/v1/2025.acl-long.421,MultiAgentBench: Evaluating the Collaboration and Competition of LLM agents,2025,title,exclude,benchmark of collaboration; not read for time; candidate for lead,C04
+doi:10.5281/zenodo.14877425,ComposerX: Multi-Agent Symbolic Music Composition With LLMs (ISMIR 2024 version of arXiv:2404.18081),2024,full_text,include,revision 2: published version recorded,C04-R1
+arxiv:2402.17785,ByteComposer,2024,full_text,exclude,"revision 2: reviewer weak, plan effect confounded with trained generator",C04-R2
+doi:10.18653/v1/2024.acl-long.810,ChatDev (reviewer-role remark),2024,full_text,exclude,"revision 2: anecdotal, not an independent critic",C04-R3
+arxiv:2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2024,full_text,include,sound external verifier helps; self-critique collapses,C04-R3
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,exclude,"revision 2: taxonomy, does not compare staged vs unstaged",C04-R4
+doi:10.18653/v1/2024.acl-long.810,ChatDev (phase-halting ablation),2024,full_text,exclude,"revision 2: experimenter ablation, not attribution",C04-R4
+arxiv:2505.00212,Which Agent Causes Task Failures and When?,2025,full_text,exclude,revision 2: contradicts reason; kept as contrary,C04-R4
+arxiv:2606.05670,Do More Agents Help? Evaluating Accuracy and Cost in LLM Multi-Agent Workflows,2026,title,exclude,"about accuracy/cost, not scheduling or failure attribution",C04-R4

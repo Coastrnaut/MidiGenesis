@@ -11,3 +11,4 @@
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "Why do multi-agent LLM systems fail", "filters": "per-page=3", "returned": 3, "examined": 1, "notes": "NeurIPS 2025 DOI 10.52202/085713-4082."}
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "AI agents that matter", "filters": "per-page=3", "returned": 3, "examined": 1, "notes": "TMLR 2025 listed; arXiv v1 read."}
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "Token-Budget-Aware LLM Reasoning", "filters": "per-page=2", "returned": 2, "examined": 1, "notes": "Findings of ACL 2025 DOI 10.18653/v1/2025.findings-acl.1274."}
+{"date": "2026-12-03", "source": "WebSearch", "query": "\"Fairness in Serving Large Language Models\" OSDI 2024 usenix Sheng", "filters": "none", "returned": 10, "examined": 2, "notes": "revision 2: C12-R2 venue: OSDI 2024 pp. 965-988 (USENIX page)"}

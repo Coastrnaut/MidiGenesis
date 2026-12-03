@@ -1,7 +1,7 @@
 {
  "claim": "C06",
  "claim_text": "Bounded critique and revision can improve specified constraints without necessarily improving aesthetics.",
- "revised_claim": "Bounded revision driven by specific, preferably external feedback can raise checkable constraint satisfaction with diminishing returns over a few rounds; intrinsic self-critique without external checks can degrade correct content, and revision is not more efficient than resampling at equal budget in every setting.",
+ "revised_claim": "Bounded revision driven by specific, preferably external feedback can raise checkable constraint satisfaction with diminishing returns over a few rounds; intrinsic self-critique without external checks can degrade correct content, much of the benefit can come from a sound verifier plus resampling rather than from critique content (Stechly et al.), and revision is not more efficient than resampling at equal budget in every setting. The original clause 'without necessarily improving aesthetics' is not supported by any literature found here: no study measured aesthetic or musical quality alongside constraint satisfaction under bounded revision, so that half is untested and must be stated as such.",
  "reasons": [
   {
    "id": "C06-R1",
@@ -22,13 +22,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.3; Sec 4, Table 2 and Fig. 4",
-     "finding": "In constrained generation (sentences covering up to 30 concepts) concept coverage rose from 29.0 to 49.7 over three feedback-refine iterations, which the authors attribute to fixing concepts missed in the first attempt; generic or no feedback lowered scores.",
+     "finding": "In constrained generation (sentences covering up to 30 concepts) concept coverage rose from 29.0 to 49.7 over three feedback-refine iterations, which the authors attribute to fixing concepts missed in the first attempt. Separately, on Code Optimization, Sentiment Reversal and Acronym Generation, generic or no feedback scored below specific feedback (Table 2).",
      "entailment": "Feedback identified omitted required items that revision then added.",
      "context": "Seven text and code tasks with GPT-3.5, ChatGPT, GPT-4.",
      "limitations": "Coverage is a lexical check; prompts were later shown to be underspecified (Huang et al. Sec 5).",
      "directness": "direct",
      "counterevidence": "Gains on math reasoning were modest.",
-     "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087"
+     "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+     "revision": 2,
+     "change": "finding split per reviewer: the generic/no-feedback ablation (Table 2) covered other tasks, not constrained generation"
     },
     {
      "work_key": "arxiv:2305.11738",
@@ -87,6 +89,14 @@
      "locator": "Sec 3, Table 4",
      "finding": "State-of-the-art LLMs struggled to locate logical mistakes even in objective cases.",
      "bearing": "Intrinsic feedback may fail to reveal the omissions."
+    },
+    {
+     "work_key": "arxiv:2402.08115",
+     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
+     "locator": "Sec 1 (p. 2); Sec 5.2, Table 1 (pp. 7-8)",
+     "finding": "With a sound verifier, the amount of critique (binary, first error, all errors) made little difference, and re-asking the same prompt until the verifier accepted kept most of the gains.",
+     "bearing": "Reframes R1: gains may come from external verification plus resampling rather than from feedback revealing omissions. Preprint; GPT-4 on planning/reasoning puzzles.",
+     "revision": 2
     }
    ],
    "note": "Narrowed to specific/external feedback; intrinsic feedback is contested."
@@ -138,27 +148,6 @@
      "directness": "indirect",
      "counterevidence": "Some originally correct traces became incorrect after backtracking.",
      "cache_sha256": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055"
-    },
-    {
-     "work_key": "arxiv:2405.15793",
-     "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
-     "authors": "John Yang; Carlos E. Jimenez; Alexander Wettig; Kilian Lieret; Shunyu Yao; Karthik Narasimhan; Ofir Press",
-     "year": 2024,
-     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
-     "doi": "",
-     "arxiv": "2405.15793",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2405.15793",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 5.1 (editing interface discussion), Table 3",
-     "finding": "Whole-file rewrites and sed edits were described as error-prone, with unintended consequences hard to detect; a range-limited edit command with immediate feedback performed better (18.0% vs 10.3%).",
-     "entailment": "Confining edits to explicit ranges reduced collateral damage.",
-     "context": "SWE-bench Lite, GPT-4 Turbo.",
-     "limitations": "Code; effect bundles range-limiting with feedback.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "d171e0693060b910ceb2cddd0fd4bc7cae302005d42d0d8059bfdbe056c3adba"
     }
    ],
    "contrary": [
@@ -170,7 +159,16 @@
      "bearing": "Even targeted revision can trade one constraint for another; preservation needs checks, not just locality."
     }
    ],
-   "note": "No music study; evidence is indirect from reasoning and code."
+   "note": "No music study; evidence is indirect from reasoning and code. Revision 2: SWE-agent removed; the two remaining links each support one half (Huang: unrestricted revision damages correct content; Tyen: located backtracking with oracle locations).",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2405.15793",
+     "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+     "locator": "Sec 5.1 (editing interface discussion), Table 3",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: the paper never measures preserved or collateral content; \"reduced collateral damage\" was inferred, and the effect bundles editing with file-viewer feedback."
+    }
+   ]
   },
   {
    "id": "C06-R3",
@@ -178,27 +176,6 @@
    "revised_text": "Because most revision benefit arrives in the first one to three rounds, so a small fixed round limit captures most gains and limits cost.",
    "status": "narrowed",
    "links": [
-    {
-     "work_key": "arxiv:2306.09896",
-     "title": "Is Self-Repair a Silver Bullet for Code Generation?",
-     "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
-     "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
-     "doi": "",
-     "arxiv": "2306.09896",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2306.09896",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 4.1, Fig. 3-4",
-     "finding": "At a fixed sample budget, spending more on repair candidates per program gave marginal gains or even lower performance, while spending on diverse initial samples helped; self-repair was often no better than resampling at small budgets.",
-     "entailment": "Deep revision search is not budget-efficient, supporting tight bounds on repair.",
-     "context": "APPS and HumanEval; GPT-3.5, GPT-4, Code Llama.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
-     "directness": "direct",
-     "counterevidence": "Also implies revision itself may be dominated by resampling at equal budget.",
-     "cache_sha256": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f"
-    },
     {
      "work_key": "arxiv:2305.11738",
      "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
@@ -249,9 +226,34 @@
      "locator": "Sec 3.3, Fig. 10",
      "finding": "Debate accuracy rose monotonically with rounds up to four.",
      "bearing": "Optimal limit is task-dependent."
+    },
+    {
+     "work_key": "arxiv:2306.09896",
+     "title": "Is Self-Repair a Silver Bullet for Code Generation?",
+     "locator": "Sec 4.1, Fig. 3-4",
+     "finding": "At a fixed sample budget, spending on diverse initial samples often matched or beat spending on repair candidates; self-repair was often no better than resampling.",
+     "bearing": "Bounded revision is not automatically the efficient use of a budget; resampling can match it.",
+     "revision": 2
+    },
+    {
+     "work_key": "arxiv:2303.11366",
+     "title": "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)",
+     "locator": "Sec 4.1, Fig. 3 (pp. 6-7)",
+     "finding": "With environment success feedback, ReAct + Reflexion kept solving more ALFWorld tasks over 12 consecutive trials (130/134), whereas ReAct alone stopped improving between trials 6 and 7.",
+     "bearing": "In agentic tasks with environment feedback, gains can continue well beyond 1-3 rounds, so the optimal bound is task-dependent.",
+     "revision": 2
     }
    ],
-   "note": "Reason narrowed from \"limits search\" to the diminishing-returns evidence that motivates small bounds."
+   "note": "Reason narrowed from \"limits search\" to the diminishing-returns evidence that motivates small bounds. Revision 2: Olausson moved to contrary (breadth, not rounds); Reflexion added as contrary; 2 links remain (CRITIC, Self-Refine).",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2306.09896",
+     "title": "Is Self-Repair a Silver Bullet for Code Generation?",
+     "locator": "Sec 4.1, Fig. 3-4",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: nfr is repair breadth within one round, not number of rounds; moved to contrary as a revision-vs-resampling caveat."
+    }
+   ]
   },
   {
    "id": "C06-R4",
@@ -281,27 +283,6 @@
      "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761"
     },
     {
-     "work_key": "arxiv:2304.05128",
-     "title": "Teaching Large Language Models to Self-Debug",
-     "authors": "Xinyun Chen; Maxwell Lin; Nathanael Schärli; Denny Zhou",
-     "year": 2024,
-     "venue": "ICLR 2024 (per OpenAlex locations)",
-     "doi": "",
-     "arxiv": "2304.05128",
-     "openalex": "W4365205411",
-     "url": "https://arxiv.org/abs/2304.05128",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 5.2.2, Table 3",
-     "finding": "Without unit-test execution, Codex's simple self-debugging on MBPP fell below the no-debugging baseline (57.6 vs 61.4); with execution feedback it improved.",
-     "entailment": "An execution check detects and prevents regression introduced by revision.",
-     "context": "MBPP, TransCoder.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75"
-    },
-    {
      "work_key": "doi:10.1162/tacl_a_00713",
      "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "authors": "Ryo Kamoi; Yusen Zhang; Nan Zhang; Jiawei Han; Rui Zhang",
@@ -321,6 +302,29 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69"
+    },
+    {
+     "work_key": "arxiv:2402.08115",
+     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
+     "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
+     "year": 2024,
+     "venue": "arXiv preprint (v2, 3 Aug 2024; arXiv notes text overlap with arXiv:2310.12397)",
+     "doi": "",
+     "arxiv": "2402.08115",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2402.08115",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5, Table 2 and Fig. 2 (pp. 6-7)",
+     "finding": "GPT-4 acting as verifier of its own answers had high false-negative rates in two domains, so the loop rejected correct answers and performance collapsed; a sound external verifier accepts every correct answer and the loop improved monotonically up to an asymptote.",
+     "entailment": "A check independent of the reviser prevented the regressions (rejecting or replacing correct answers) that same-model verification caused.",
+     "context": "Game of 24, graph colouring, Blocksworld variants; GPT-4; 100 instances per domain; up to 15 rounds.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Preprint (venue not verified). The external verifier is sound, an idealised check.",
+     "directness": "indirect",
+     "counterevidence": "LLM self-verification was moderately accurate in Game of 24 and Blocksworld, where the loop degraded less (Sec 5).",
+     "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
+     "revision": 2,
+     "change": "new link added in revision 2"
     }
    ],
    "contrary": [
@@ -330,21 +334,40 @@
      "locator": "Sec 3.2 and Table 4",
      "finding": "Many studies with checks used unrealistic oracle information.",
      "bearing": "Benefit depends on having a realistic, independent checker."
+    },
+    {
+     "work_key": "arxiv:2304.05128",
+     "title": "Teaching Large Language Models to Self-Debug",
+     "locator": "Sec 5.2.2, Table 3",
+     "finding": "Without execution, self-debugging still gained in most settings (e.g. GPT-4 MBPP +3.6, Codex TransCoder +3.0); only Codex MBPP Simple fell below baseline, and the authors conclude models can still improve with self-generated feedback.",
+     "bearing": "Intrinsic self-review does not always miss regressions; the benefit of independent checks is a matter of degree.",
+     "revision": 2
     }
    ],
-   "note": ""
+   "note": " Revision 2: Self-Debug moved to contrary (selective); Stechly et al. added.",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2304.05128",
+     "title": "Teaching Large Language Models to Self-Debug",
+     "locator": "Sec 5.2.2, Table 3",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: Codex MBPP Simple is the only one of six Table 3 cells below baseline; moved to contrary."
+    }
+   ]
   }
  ],
- "counterargument": "Improvements credited to critique may come from extra samples or from information moved into feedback that could have been in the first prompt (Huang et al. Sec 4-5; Kamoi et al. Sec 5.1), and at matched budgets resampling can match repair (Olausson et al.).",
+ "counterargument": "Improvements credited to critique may come from extra samples or from information moved into feedback that could have been in the first prompt (Huang et al. Sec 4-5; Kamoi et al. Sec 5.1), and at matched budgets resampling can match repair (Olausson et al.). Stechly et al. (2024) show that with a sound verifier critique content barely matters and plain resampling keeps most of the gain.",
  "closest_work": [
   {
-   "work_key": "arxiv:2404.18081",
-   "how_it_compares": "Reviewer agent gives feedback and musician agents revise ABC; no bound, constraint metrics or independent checks reported."
+   "work_key": "doi:10.5281/zenodo.14877425",
+   "how_it_compares": "Reviewer agent gives feedback and musician agents revise ABC; no bound, constraint metrics or independent checks reported.",
+   "revision": 2,
+   "change": "published ISMIR 2024 key"
   },
   {
    "work_key": "arxiv:2402.17785",
    "how_it_compares": "Self-evaluation stage with toolbox checks; ablation (Table 5) shows self-eval raised expert-rated quality slightly while lowering conception scores."
   }
  ],
- "gaps": "No study of bounded revision on symbolic music constraints; aesthetics separation is not studied; most evidence from code and reasoning tasks."
+ "gaps": "No study of bounded revision on symbolic music constraints; no literature found on whether bounded revision changes aesthetic or musical quality (the original aesthetics clause is untested); most evidence from code and reasoning tasks."
 }

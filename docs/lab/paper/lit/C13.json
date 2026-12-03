@@ -1,7 +1,7 @@
 {
  "claim": "C13",
  "claim_text": "Symbolic metrics are diagnostics rather than universal musical-quality measures.",
- "revised_claim": "same",
+ "revised_claim": "Symbolic metrics are diagnostics rather than universal musical-quality measures. Some symbolic metric sets agree directionally with listening tests in narrow settings (Jazz Transformer; Sequence Tutor; partial agreement in Yang and Lerch), so 'diagnostic' does not mean 'unrelated to quality'; it means each metric covers a selected construct, is interpretable only against a matched genre/corpus reference, and can be exploited under strong optimization pressure.",
  "reasons": [
   {
    "id": "C13-R1",
@@ -59,6 +59,14 @@
      "locator": "Sec 5.1, Fig. 3 (Mechanical Turk, 192 pairwise ratings) and Sec 5.2",
      "finding": "Models that improved music-theory rule metrics were also preferred by raters in the authors' small pairwise study.",
      "bearing": "Some rule metrics can track judged quality in a narrow setting, so 'diagnostic only' is a conservative stance rather than proof that metrics never correlate with preference."
+    },
+    {
+     "work_key": "arxiv:2008.01307",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)",
+     "locator": "Sec 4 (blind listening test, Fig. 2); Sec 6 (Table 2); Sec 7",
+     "finding": "In a blind test with 59 listeners the model fell short of human pieces on all four rated aspects (p < 0.05), and the proposed symbolic metrics (pitch-class entropy, grooving similarity, chord irregularity, structureness) exposed deficits consistent with that result; the authors offer the metrics as effective quantitative measures but did not compute correlations.",
+     "bearing": "Symbolic metrics can track listener judgements directionally, so the claim must not imply they are unrelated to quality.",
+     "revision": 2
     }
    ],
    "note": "Two direct works; Sturm's validity papers not read (no lawful full text found in time)."
@@ -66,7 +74,7 @@
   {
    "id": "C13-R2",
    "text": "Because representation and genre affect distributions.",
-   "revised_text": "Because metric distributions differ markedly across genres, corpora and encodings, so a value is only interpretable against a matched reference.",
+   "revised_text": "Because metric distributions differ markedly across genres and corpora, so a value is only interpretable against a matched genre/corpus reference; whether the encoding alone shifts metric values is not established by the works found.",
    "status": "narrowed",
    "links": [
     {
@@ -110,37 +118,25 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
-    },
-    {
-     "work_key": "doi:10.1145/3394171.3413671",
-     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
-     "authors": "Yu-Siang Huang; Yi-Hsuan Yang",
-     "year": 2020,
-     "venue": "Proceedings of the 28th ACM International Conference on Multimedia, pp. 1180-1188",
-     "doi": "10.1145/3394171.3413671",
-     "arxiv": "2002.00212",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2002.00212",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Sec 5.3 \"Objective Evaluation\", Table 3 (p. 6)",
-     "finding": "Beat- and downbeat-regularity metrics of generated pop piano differed between models using the MIDI-like event encoding and the beat-based REMI encoding, judged against the 16th-note-quantized training data as reference.",
-     "entailment": "Representation choice changes the measured rhythmic statistics and the reference itself is defined after quantization, so metric values depend on encoding.",
-     "context": "Transformer-XL pop piano generation from 775 transcribed songs.",
-     "limitations": "Effect is mediated by the model trained on each encoding, not a pure measurement artefact; indirect.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95"
     }
    ],
    "contrary": [],
-   "note": "Narrowed from 'affect distributions' to the interpretive consequence; the encoding part is supported only indirectly."
+   "note": "Revision 2: encoding part dropped (reviewer); Pop Music Transformer removed. Original reason: 'Because representation and genre affect distributions.' Revision-1 text: 'Because metric distributions differ markedly across genres, corpora and encodings, so a value is only interpretable against a matched reference.'",
+   "removed_links": [
+    {
+     "work_key": "doi:10.1145/3394171.3413671",
+     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
+     "locator": "Sec 5.3 \"Objective Evaluation\", Table 3 (p. 6)",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: differences come from models trained on different encodings (a generation-quality effect), not encoding-dependence of the metric; the why test fails."
+    }
+   ]
   },
   {
    "id": "C13-R3",
    "text": "Because optimization can exploit proxies.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because optimizing hard against a proxy can raise the proxy while lowering the target (shown for learned reward models and for music-theory rewards without a data term); this concerns strong optimization pressure, and exploitation is not inevitable when selecting from a finite candidate pool.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "arxiv:2210.10760",
@@ -162,27 +158,6 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9"
-    },
-    {
-     "work_key": "doi:10.52202/068431-0687",
-     "title": "Defining and Characterizing Reward Hacking",
-     "authors": "Joar Skalse; Nikolaus H. R. Howe; Dmitrii Krasheninnikov; David Krueger",
-     "year": 2022,
-     "venue": "NeurIPS 2022 (arXiv v2 read)",
-     "doi": "10.52202/068431-0687",
-     "arxiv": "2209.13085",
-     "openalex": "W7133230429",
-     "url": "https://arxiv.org/abs/2209.13085",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Sec 5.1, Theorem 1 and Corollary 1 (pp. 5-6)",
-     "finding": "Proves that on the set of all stationary policies any two non-trivial reward functions that are unhackable must be equivalent, so leaving terms out of a reward (\"narrower\" proxies) generally permits hacking.",
-     "entailment": "A metric set that omits aspects of musical quality is, in general, hackable by optimization.",
-     "context": "Formal MDP analysis.",
-     "limitations": "Theoretical; assumes the RL policy-set setting.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "d9a8567f6d5bc9fa23754b93391b02aac7750c29240b86a89c5248b048cbe8fc"
     },
     {
      "work_key": "arxiv:1611.02796",
@@ -213,9 +188,26 @@
      "locator": "Sec 5.1-5.2",
      "finding": "Regularised optimization improved metrics without collapsing.",
      "bearing": "Proxy exploitation is a risk that guards (reference anchoring, KL-like constraints) can limit, not an inevitability."
+    },
+    {
+     "work_key": "doi:10.52202/068431-0687",
+     "title": "Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)",
+     "locator": "Abstract; Sec 5.2 Finite Policy Sets",
+     "finding": "On finite sets of policies, non-trivial unhackable proxy-target pairs always exist (simplifications), unlike on the set of all stationary policies.",
+     "bearing": "Choosing among a finite pool of candidates with a narrower metric set is not inherently hackable; the hacking risk scales with optimization pressure and search space.",
+     "revision": 2
     }
    ],
-   "note": "Lerch survey Sec 2.1.4 also cites Goodhart's law for metrics used as training targets."
+   "note": "Revision 2: narrowed per reviewer; Skalse moved to contrary (finite-set result). Original reason: 'Because optimization can exploit proxies.'",
+   "removed_links": [
+    {
+     "work_key": "doi:10.52202/068431-0687",
+     "title": "Defining and Characterizing Reward Hacking",
+     "locator": "Sec 5.1, Theorem 1 and Corollary 1 (pp. 5-6)",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: Theorem 1 concerns policy sets containing an open set; on finite policy sets (closer to selecting from a candidate pool) non-trivial unhackable pairs always exist (Sec 5.2). Moved to contrary."
+    }
+   ]
   },
   {
    "id": "C13-R4",
@@ -270,7 +262,7 @@
    "note": "Two works; Little and Rubin's book not accessible."
   }
  ],
- "counterargument": "A well-chosen metric bundle with reference bands may correlate with expert judgement in narrow styles (Sequence Tutor, Yang & Lerch partial agreement), so 'diagnostic only' may undersell metrics; conversely the same literature implies even diagnostics need validation, which MidiGenesis has not done perceptually.",
+ "counterargument": "Some symbolic metric bundles agree directionally with listening tests in narrow styles (Wu and Yang ISMIR 2020 Jazz Transformer; Sequence Tutor; Yang and Lerch partial agreement), so 'diagnostic only' may undersell metrics; conversely the same literature implies even diagnostics need validation, which MidiGenesis has not done perceptually. Selecting from a finite candidate pool is less exposed to proxy hacking than open-ended optimization (Skalse et al. Sec 5.2).",
  "closest_work": [
   {
    "work_key": "doi:10.1007/s00521-018-3849-7",
@@ -281,5 +273,5 @@
    "how_it_compares": "Survey that frames objective metrics as partial and Goodhart-prone; MidiGenesis applies that framing operationally."
   }
  ],
- "gaps": "No perceptual validation of MidiGenesis metrics (out of scope by protocol); C13-R1 and C13-R4 have two works each; Sturm (horse/validity) and Theis et al. not read; metric-human disagreement studies in symbolic music are scarce."
+ "gaps": "No perceptual validation of MidiGenesis metrics (out of scope by protocol); C13-R1 and C13-R4 have two works each; Sturm (horse/validity) and Theis et al. not read; metric-human disagreement studies in symbolic music are scarce. Encoding-dependence of metric values is unsupported (dropped from R2). Kilgour et al. (Interspeech 2019, Frechet Audio Distance vs human ratings) is an audio lead, not read."
 }

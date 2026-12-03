@@ -1,7 +1,7 @@
 {
  "claim": "C05",
  "claim_text": "Executable musical tools can reduce unsupported revision diagnoses.",
- "revised_claim": "Executable tools that return observable facts and validate proposed edits are associated with fewer hallucinated diagnoses and invalid edits in text and code agents; this has not been tested for musical tools, and trace-based attribution of remaining errors is still unreliable.",
+ "revised_claim": "Executable tools that return observable facts and validate proposed edits are associated with fewer hallucinated diagnoses and invalid edits in text and code agents (hallucination is directly measured only in ReAct's 200 labelled HotpotQA trajectories); range- or diff-bounded edit actions beat whole-file rewrites in code repair, but this has not been tested for musical tools, the advantage can reverse for non-local edits, and trace-based attribution of remaining errors is still unreliable.",
  "reasons": [
   {
    "id": "C05-R1",
@@ -87,7 +87,7 @@
   {
    "id": "C05-R2",
    "text": "Because structured patches make edits executable.",
-   "revised_text": "Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.",
+   "revised_text": "Because edits expressed as range- or diff-bounded actions (an edit command with explicit line ranges, or a patch) can be applied and checked mechanically and, in code repair, resolved more tasks than whole-file rewrites; this is not shown for JSON tool calls, and whole-file generation can win for non-local edits.",
    "status": "narrowed",
    "links": [
     {
@@ -102,56 +102,39 @@
      "url": "https://arxiv.org/abs/2405.15793",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 5.1, Table 3, Fig. 6",
-     "finding": "Replacing bash-style editing (whole-file redirection or sed) with a single range-based edit command raised SWE-bench Lite resolution from 10.3% to 18.0% (with linting); the authors attribute the gap to whole-file rewrites being error-prone and silent.",
+     "locator": "Sec 5.1, Table 3 (rows No edit vs edit w/o linting), Fig. 6",
+     "finding": "Replacing bash-style editing (whole-file redirection or sed) with a single range-based edit command raised SWE-bench Lite resolution from 10.3% to 15.0% without linting (18.0% with the linting guardrail, counted under C05-R3); the authors describe whole-file and sed edits as error-prone with hard-to-detect consequences.",
      "entailment": "A structured, executable edit operation outperformed unstructured rewriting.",
      "context": "Repository issue repair, GPT-4 Turbo, 300-instance SWE-bench Lite subset.",
      "limitations": "Code, not music; single benchmark.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "d171e0693060b910ceb2cddd0fd4bc7cae302005d42d0d8059bfdbe056c3adba"
+     "cache_sha256": "d171e0693060b910ceb2cddd0fd4bc7cae302005d42d0d8059bfdbe056c3adba",
+     "revision": 2,
+     "change": "figures corrected per reviewer: cite the edit command without linting (10.3 -> 15.0) so the linter effect is not double-used with C05-R3"
     },
     {
-     "work_key": "arxiv:2402.01030",
-     "title": "Executable Code Actions Elicit Better LLM Agents",
-     "authors": "Xingyao Wang; Yangyi Chen; Lifan Yuan; Yizhe Zhang; Yunzhu Li; Hao Peng; Heng Ji",
+     "work_key": "arxiv:2310.06770",
+     "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+     "authors": "Carlos E. Jimenez; John Yang; Alexander Wettig; Shunyu Yao; Kexin Pei; Ofir Press; Karthik Narasimhan",
      "year": 2024,
-     "venue": "ICML 2024 (per arXiv comment and OpenAlex)",
+     "venue": "ICLR 2024 (per arXiv v3 header and comment, OpenReview VTF8yNQM66)",
      "doi": "",
-     "arxiv": "2402.01030",
-     "openalex": "W4391555701",
-     "url": "https://arxiv.org/abs/2402.01030",
+     "arxiv": "2310.06770",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2310.06770",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 2.3, Tables 2-3; Abstract",
-     "finding": "Expressing agent actions as executable Python gave up to 20% higher success than JSON or text action formats across 17 LLMs, with JSON consistently weaker.",
-     "entailment": "Executable action formats improve the reliability of tool actions.",
-     "context": "API-Bank atomic calls and the M3ToolEval multi-tool benchmark.",
-     "limitations": "Shows code beats JSON: supports executability, not JSON patches specifically.",
+     "locator": "Sec 2 evaluation metrics (patch applied with unix patch, then tests); Sec 5 paragraph \"Generating patches is easier than generating whole files\" (p. 7); Table 5",
+     "finding": "Asking Claude 2 to regenerate whole files instead of emitting patch files lowered resolution from 4.8% to 2.2% in the oracle-retrieval setting, and from 7.8% to 3.9% on the shorter half of instances; patches are applied mechanically and then checked by tests.",
+     "entailment": "A diff-form edit that is applied and checked mechanically outperformed free-form whole-file rewrites, supporting the narrowed reason.",
+     "context": "Repository-level Python issue resolution (2,294 GitHub issues), Claude 2, ChatGPT-3.5, GPT-4, SWE-Llama; single-shot generation.",
+     "limitations": "Code, not music; the whole-file comparison is reported for Claude 2 only and in prose; many generated patches failed to apply (Table 5 apply rates about 10-54%), so the format itself is error-prone.",
      "directness": "indirect",
-     "counterevidence": "JSON-structured actions were the weakest format in their comparison.",
-     "cache_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e"
-    },
-    {
-     "work_key": "arxiv:2501.10868",
-     "title": "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
-     "authors": "Saibo Geng; Hudson Cooper; Michał Moskal; Samuel Jenkins; Julian Berman; Nathan Ranchin; Robert West; Eric Horvitz; Harsha Nori",
-     "year": 2025,
-     "venue": "arXiv preprint (under review per PDF)",
-     "doi": "",
-     "arxiv": "2501.10868",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2501.10868",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Sec 5.2 (empirical coverage, compliance rate)",
-     "finding": "Unconstrained (LM-only) generation had the lowest JSON-schema compliance rate, while constrained-decoding frameworks guaranteed compliance for the schemas they accepted.",
-     "entailment": "Schema-constrained outputs are reliably parseable into structured edit operations.",
-     "context": "10K real-world JSON schemas; Llama-3.2-1B-Instruct plus Guidance, Outlines, llama.cpp, XGrammar, OpenAI, Gemini.",
-     "limitations": "Preprint; measures validity, not edit quality.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e"
+     "counterevidence": "Table 5: low patch apply rates show models struggle to produce well-formed patches.",
+     "cache_sha256": "f7e8e1df64129742b8199a21a042734519a823a1dafd6f48f8f3ddcfb48ee296",
+     "revision": 2,
+     "change": "new link added in revision 2"
     }
    ],
    "contrary": [
@@ -164,13 +147,38 @@
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "locator": "Sec 4.1, 5.1, Table 1",
      "finding": "Strict format/schema restrictions degraded reasoning-task accuracy for several models.",
-     "bearing": "Structured outputs can reduce proposal quality even when they are valid."
+     "bearing": "Structured outputs can reduce proposal quality even when they are valid. Effect sizes are contested by non-peer-reviewed industry rebuttals attributing them to prompt and parsing choices.",
+     "revision": 2
+    },
+    {
+     "work_key": "arxiv:2609.05779",
+     "title": "Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generation for Flutter/Dart Code Models",
+     "locator": "Abstract; Sec 1",
+     "finding": "For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.",
+     "bearing": "Edit-format advantages are not universal: they depend on edit locality and on the model being trained or prompted for the format. Single-author preprint (2026) with small trained models.",
+     "revision": 2
     }
    ],
-   "note": "Narrowed from \"structured patches\" to constrained executable actions; JSON specifically has contrary evidence."
+   "note": "Revision 2: narrowed to range- or diff-bounded edit actions (reviewer suggestion); CodeAct and JSONSchemaBench removed as topical; SWE-bench added (patch vs whole-file). Original revision-1 text: 'Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.' Original reason: 'Because structured patches make edits executable.'",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2402.01030",
+     "title": "Executable Code Actions Elicit Better LLM Agents",
+     "locator": "Sec 2.3, Tables 2-3; Abstract",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak/overstated: \"up to 20%\" is the M3ToolEval maximum, JSON is decent for closed models, and free-form code beating JSON cuts against the constrained framing; stays in contrary."
+    },
+    {
+     "work_key": "arxiv:2501.10868",
+     "title": "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
+     "locator": "Sec 5.2 (empirical coverage, compliance rate)",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
+    }
+   ]
   },
   {
    "id": "C05-R3",
@@ -272,13 +280,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.3, Table 2; Appendix A.3, Fig. 5",
-     "finding": "Researchers classified ReAct and CoT trajectories into success and failure modes (hallucination, reasoning error, search error, label ambiguity) and showed humans could correct a failing trajectory by editing two thoughts.",
+     "finding": "Researchers classified ReAct and CoT trajectories into success and failure modes (hallucination, reasoning error, search error, label ambiguity); a single ALFWorld case study (App. A.3, Fig. 5) illustrates a human correcting a failing trajectory by editing two thoughts.",
      "entailment": "Interleaved traces made the cause of failures inspectable and correctable.",
      "context": "HotpotQA and ALFWorld with PaLM-540B.",
      "limitations": "Manual inspection of 200 samples.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69"
+     "cache_sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
+     "revision": 2,
+     "change": "directness relabelled indirect and the two-thought edit marked as a single case study (reviewer)"
     },
     {
      "work_key": "arxiv:2503.13657",
@@ -335,7 +345,7 @@
    "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not."
   }
  ],
- "counterargument": "Gains attributed to tools may come from extra information or extra calls rather than from grounding (Kamoi et al. 2024 Sec 5.1 on unfair comparisons); strict structured formats can lower reasoning quality (Tam et al. 2024), and tool observations add new failure modes (ReAct search errors).",
+ "counterargument": "Gains attributed to tools may come from extra information or extra calls rather than from grounding (Kamoi et al. 2024 Sec 5.1 on unfair comparisons); strict structured formats can lower reasoning quality (Tam et al. 2024), and tool observations add new failure modes (ReAct search errors). Diff-form edits can lose to whole-file generation for non-local edits (Andrejev 2026, preprint), and Tam et al.'s format effects are contested.",
  "closest_work": [
   {
    "work_key": "arxiv:2402.17785",
@@ -346,5 +356,5 @@
    "how_it_compares": "Agent-computer interface with range edit command and linter guardrail; MidiGenesis's MCP tool registry with staged proposals is the musical analogue."
   }
  ],
- "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA."
+ "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA. C05-R2 rests on two code-repair studies (SWE-agent, SWE-bench); the SWE-bench whole-file comparison covers one model."
 }

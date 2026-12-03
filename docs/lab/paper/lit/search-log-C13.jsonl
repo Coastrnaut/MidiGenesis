@@ -7,3 +7,5 @@
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "MusPy toolkit symbolic music generation", "filters": "per-page=2", "returned": 2, "examined": 1, "notes": "Only arXiv location listed."}
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "Scaling laws for reward model overoptimization", "filters": "per-page=2", "returned": 2, "examined": 1, "notes": "ICML 2023."}
 {"date": "2026-12-02", "source": "OpenAlex (bearer key)", "query": "Defining and characterizing reward hacking", "filters": "per-page=2", "returned": 2, "examined": 1, "notes": "NeurIPS 2022 DOI 10.52202/068431-0687."}
+{"date": "2026-12-03", "source": "arXiv API id_list", "query": "2008.01307", "filters": "none", "returned": 1, "examined": 1, "notes": "revision 2: Reviewer-missed contrary: Jazz Transformer ISMIR 2020 per comment; cached full text read Sec 4, 6, 7"}
+{"date": "2026-12-03", "source": "Crossref query.bibliographic", "query": "Jazz Transformer on the Front Line Wu Yang ISMIR", "filters": "rows=3", "returned": 3, "examined": 0, "notes": "revision 2: No DOI found in Crossref; arXiv record used"}
