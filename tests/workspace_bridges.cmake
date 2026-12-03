@@ -51,3 +51,14 @@ target_link_libraries(mcp_authoring_core_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_authoring_core_check)
 add_test(NAME core.mcp_authoring_standalone COMMAND mg_core_tests mcp_authoring_core_check)
 set_tests_properties(core.mcp_authoring_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_authoring_check: OK")
+
+# MG-627: MCP usability - the real McpServer over a temporary session root: one contract check per output change (section
+# activity map, styles list, diagnose track names, per-track metric scope, compact outputs, score labels, named failing
+# gene, roman numerals, degenerate calibrated bands) and the research EP-19 journey by a SCRIPTED primed agent (fixed
+# call sequence, not a model): a corpus song's LEAD moves into its calibrated band, gate passing, in at most 8 calls.
+mg_test_program(mg_core_tests mcp_usability_core_check core_standalone/mcp_usability_check.cpp)
+target_link_libraries(mcp_usability_core_check PRIVATE mg_mcp)
+target_compile_definitions(mcp_usability_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+mg_apply_flags(mcp_usability_core_check)
+add_test(NAME core.mcp_usability_standalone COMMAND mg_core_tests mcp_usability_core_check)
+set_tests_properties(core.mcp_usability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_usability_check: OK")

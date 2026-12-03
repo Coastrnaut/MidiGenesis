@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <set>
 #include <string>
@@ -123,6 +124,71 @@ bool selected(const Json& a, const std::string& id) {
     return false;
 }
 
+// MG-627: a calibrated band whose calibration values have no spread (10th and 90th percentiles equal) collapses to
+// width <= 2 x the calibration margin (e.g. 0..0.02, 0.98..1, 0.48..0.52); such bands are degenerate and the fit is
+// read from the advisory range instead.
+bool degenerateBand(const analysis::TargetDistribution& td) {
+    return td.sufficient && td.high - td.low <= 2.0 * analysis::kCalibrationBandMargin + 1e-9;
+}
+
+// MG-627 metric scope: track (by name, first match) and a region (section label or 1-based score bars, as score.notes).
+struct MetricScope {
+    bool whole = true;
+    std::string track, section;
+    std::int64_t trackIndex = -1, fromBar = -1, toBar = -1, notes = 0;
+};
+
+Result<MetricScope> scopeOf(const Json& a, const Composition& c, Composition& scoped) {
+    MetricScope sc;
+    const bool hasTrack = a.contains("track"), hasSection = a.contains("section"), hasBars = a.contains("from_bar") || a.contains("to_bar");
+    if (hasSection && hasBars) return Error{"mcp.evaluate.scope", "give either section or from_bar/to_bar, not both"};
+    if (hasTrack) {
+        sc.track = a["track"].asString();
+        for (std::size_t i = 0; i < c.tracks.size(); ++i)
+            if (c.tracks[i].name == sc.track) { sc.trackIndex = static_cast<std::int64_t>(i); break; }
+        if (sc.trackIndex < 0) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+    }
+    Tick t0 = std::numeric_limits<Tick>::min(), t1 = std::numeric_limits<Tick>::max();
+    if (hasSection) {
+        sc.section = a["section"].asString();
+        const Section* found = nullptr;
+        for (const auto& s : c.sections)
+            if (s.label == sc.section) { found = &s; break; }
+        if (!found) return Error{"mcp.evaluate.unknown_section", "the score has no section '" + sc.section + "'; see score.sections"};
+        t0 = c.timeMap.barToTick(found->startBar);
+        t1 = c.timeMap.barToTick(found->startBar + found->bars);
+        sc.fromBar = found->startBar + 1;
+        sc.toBar = found->startBar + found->bars;
+    } else if (hasBars) {
+        sc.fromBar = a["from_bar"].asInt(1);
+        sc.toBar = a.contains("to_bar") ? a["to_bar"].asInt() : c.totalBars();
+        if (sc.fromBar > sc.toBar) return Error{"mcp.evaluate.scope", "from_bar must not exceed to_bar"};
+        t0 = c.timeMap.barToTick(static_cast<int>(sc.fromBar - 1));
+        t1 = c.timeMap.barToTick(static_cast<int>(sc.toBar));
+    }
+    sc.whole = !hasTrack && !hasSection && !hasBars;
+    scoped = c;
+    for (std::size_t i = 0; i < scoped.tracks.size(); ++i) {
+        auto& notes = scoped.tracks[i].notes;
+        if (sc.trackIndex >= 0 && static_cast<std::int64_t>(i) != sc.trackIndex) { notes.clear(); continue; }
+        notes.erase(std::remove_if(notes.begin(), notes.end(), [&](const Note& n) { return n.start < t0 || n.start >= t1; }), notes.end());
+        sc.notes += static_cast<std::int64_t>(notes.size());
+    }
+    return sc;
+}
+
+Json scopeJson(const MetricScope& sc) {
+    Json s = Json::object();
+    s["whole_song"] = Json(sc.whole);
+    s["track"] = Json(clip(sc.track, 64));
+    s["track_index"] = Json(sc.trackIndex);
+    s["section"] = Json(clip(sc.section, 64));
+    s["from_bar"] = Json(sc.fromBar);
+    s["to_bar"] = Json(sc.toBar);
+    s["notes"] = Json(sc.notes);
+    return s;
+}
+
 std::string severityName(Severity s) { return s == Severity::Error ? "error" : s == Severity::Warning ? "warning" : "info"; }
 
 // ---------------- evaluate.gate ----------------
@@ -187,12 +253,20 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     if (!t.ok()) return fail(t.error());
     if (auto e = checkIds(a)) return *e;
     const std::string style = a["style"].asString("");
-    if (!style.empty() && !knownStyle(style)) return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'", "/style");
+    if (!style.empty() && !knownStyle(style))
+        return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'; see metrics.styles for valid names", "/style");
     const Composition& c = t.value().project->score;
     if (auto e = invalidScore(c)) return *e;
+    Composition scoped;
+    auto scope = scopeOf(a, c, scoped);  // MG-627
+    if (!scope.ok()) {
+        const std::string& code = scope.error().code;
+        return fail(code, scope.error().message, code == "mcp.evaluate.unknown_track" ? "/track" : code == "mcp.evaluate.unknown_section" ? "/section" : "");
+    }
+    const bool compact = a["compact"].asBool(false);
     const std::string family = a["family"].asString("");
     std::vector<analysis::MetricValue> sel;
-    for (auto& v : analysis::computeSymbolicMetrics(c)) {
+    for (auto& v : analysis::computeSymbolicMetrics(scoped)) {
         const auto* spec = analysis::findMetricSpec(v.id);
         if (!family.empty() && (!spec || spec->family != family)) continue;
         if (!selected(a, v.id)) continue;
@@ -211,25 +285,35 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
         const auto* spec = analysis::findMetricSpec(v.id);
         Json e = Json::object();
         e["id"] = Json(v.id);
-        e["family"] = Json(spec ? spec->family : std::string());
-        e["kind"] = Json(spec ? analysis::kindName(spec->kind) : std::string());
-        e["version"] = Json(spec ? spec->version : 1);
+        // MG-627: compact output keeps id, value, confidence, unknown and the style fit; it omits the descriptors and prose
+        // (and the advisory range when a style gives the fit).
+        if (!compact) {
+            e["family"] = Json(spec ? spec->family : std::string());
+            e["kind"] = Json(spec ? analysis::kindName(spec->kind) : std::string());
+            e["version"] = Json(spec ? spec->version : 1);
+        }
         if (!v.unknown && std::isfinite(v.value)) e["value"] = Json(v.value);
-        if (std::isfinite(v.raw)) e["raw"] = Json(v.raw);
-        e["units"] = Json(clip(v.units, 64));
+        if (!compact && std::isfinite(v.raw)) e["raw"] = Json(v.raw);
+        if (!compact) e["units"] = Json(clip(v.units, 64));
         e["confidence"] = finite(v.confidence);
         e["unknown"] = Json(v.unknown);
-        e["explanation"] = Json(clip(v.explanation));
-        e["direction"] = Json(spec ? clip(spec->direction) : std::string());
-        e["advisory_low"] = Json(spec ? spec->targetLow : 0.0);
-        e["advisory_high"] = Json(spec ? spec->targetHigh : 1.0);
+        if (!compact) {
+            e["explanation"] = Json(clip(v.explanation));
+            e["direction"] = Json(spec ? clip(spec->direction) : std::string());
+        }
+        if (!compact || style.empty()) {
+            e["advisory_low"] = Json(spec ? spec->targetLow : 0.0);
+            e["advisory_high"] = Json(spec ? spec->targetHigh : 1.0);
+        }
         if (!style.empty()) {
             const analysis::TargetDistribution* td = profile ? analysis::findTarget(*profile, style, v.id) : nullptr;
             if (td && td->sufficient) {
-                e["fit"] = Json(analysis::targetFitName(analysis::interpretCalibrated(v, *profile, style)));
-                e["fit_source"] = Json("calibrated");
+                const bool degenerate = degenerateBand(*td);  // MG-627: degenerate bands fall back to the advisory range
+                e["fit"] = Json(analysis::targetFitName(degenerate ? analysis::interpretMetric(v, style) : analysis::interpretCalibrated(v, *profile, style)));
+                e["fit_source"] = Json(degenerate ? "advisory" : "calibrated");
                 e["band_low"] = Json(td->low);
                 e["band_high"] = Json(td->high);
+                e["band_degenerate"] = Json(degenerate);
             } else {
                 e["fit"] = Json(analysis::targetFitName(analysis::interpretMetric(v, style)));
                 e["fit_source"] = Json("advisory");
@@ -244,7 +328,49 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     s["unknown"] = Json(static_cast<std::int64_t>(sel.size()) - known);
     s["mean_confidence"] = Json(known > 0 ? conf / static_cast<double>(known) : 0.0);
     r["summary"] = std::move(s);
+    r["scope"] = scopeJson(scope.value());
+    r["compact"] = Json(compact);
     r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
+// ---------------- metrics.styles (MG-627) ----------------
+
+ToolOutcome styles(const Json&, ToolContext&) {
+    std::set<std::string> names;
+    for (const auto& n : analysis::styleNames()) names.insert(n);
+    const auto* profile = calibration();
+    if (profile)
+        for (const auto& n : profile->styles) names.insert(n);
+    JsonArray items;
+    for (const auto& name : names) {
+        std::int64_t calibrated = 0, degenerate = 0, advisory = 0;
+        JsonArray degenerateIds;
+        if (profile)
+            for (const auto& td : profile->targets) {
+                if (td.style != name || !td.sufficient || !symbolic(analysis::findMetricSpec(td.metricId))) continue;
+                ++calibrated;
+                if (degenerateBand(td)) {
+                    ++degenerate;
+                    degenerateIds.emplace_back(td.metricId);
+                }
+            }
+        for (const auto& st : analysis::styleTargets())
+            if (st.style == name) ++advisory;
+        Json e = Json::object();
+        e["name"] = Json(name);
+        e["calibrated"] = Json(calibrated > 0);
+        e["calibrated_metrics"] = Json(calibrated);
+        e["degenerate_bands"] = Json(degenerate);
+        e["degenerate_metric_ids"] = Json(std::move(degenerateIds));
+        e["advisory_metrics"] = Json(advisory);
+        items.push_back(std::move(e));
+    }
+    Json r = Json::object();
+    r["styles"] = Json(std::move(items));
+    r["schema_version"] = Json(analysis::kMetricSchemaVersion);
+    r["note"] = Json("calibrated styles interpret metrics against bands from a synthetic calibration set; degenerate bands (no spread "
+                     "in the calibration values) are read against the advisory range; other styles use the advisory table only");
     return ok(std::move(r));
 }
 
@@ -278,6 +404,8 @@ ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
         e["start_bar"] = Json(s.startBar + 1);
         e["end_bar"] = Json(s.endBar);
         e["track"] = Json(s.track);
+        // MG-627: the track's name; `track` is the 0-based index of score.summary (-1 for bar and phrase slices)
+        e["track_name"] = Json(s.track >= 0 && static_cast<std::size_t>(s.track) < c.tracks.size() ? clip(c.tracks[static_cast<std::size_t>(s.track)].name) : std::string());
         if (!s.unknown && std::isfinite(s.value)) e["value"] = Json(s.value);
         e["deviation"] = finite(s.deviation);
         e["confidence"] = finite(f.confidence);
@@ -369,6 +497,11 @@ ToolOutcome compare(const Json& a, ToolContext& ctx) {
             e["sense"] = Json(analysis::senseName(ob.sense));
             if (va.back()) e["a"] = Json(*va.back());
             if (vb.back()) e["b"] = Json(*vb.back());
+            // MG-627: a/b are 0..1 satisfaction scores; a_value/b_value are the metric values they came from
+            if (va.back()) e["a_score"] = Json(*va.back());
+            if (vb.back()) e["b_score"] = Json(*vb.back());
+            if (const auto* x = findValue(ma, ob.metricId); x && !x->unknown && std::isfinite(x->value)) e["a_value"] = Json(x->value);
+            if (const auto* x = findValue(mb, ob.metricId); x && !x->unknown && std::isfinite(x->value)) e["b_value"] = Json(x->value);
             oj.push_back(std::move(e));
         }
         const auto pol = analysis::UnknownPolicy::Incomparable;
@@ -481,21 +614,46 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["style"] = stringSchema(1, 64, "style for interpretation (calibrated band when available, else advisory range)", "^[a-z][a-z0-9_]{0,63}$");
     mschema["properties"]["offset"] = offsetSchema();
     mschema["properties"]["limit"] = limitSchema(200, 50);
+    // MG-627: scope and compact output
+    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary)");
+    mschema["properties"]["section"] = stringSchema(1, 64, "measure only notes starting in this section (label as in score.sections)");
+    mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
+    mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
+    mschema["properties"]["compact"] = parse(R"J({"type":"boolean","description":"short items: id, value, confidence, unknown and the style fit only (default false)"})J");
     addTool(r, "evaluate.metrics", "Measure the metric vector",
             std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
                         "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
-                        "or advisory band.") + measuring,
+                        "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
+                        "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
+                        "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
+                        "are omitted).") + measuring,
             std::move(mschema),
-            pageOutputSchema(parse(R"({"type":"object","required":["id","family","kind","version","units","confidence","unknown","explanation","direction","advisory_low","advisory_high"],"properties":{
+            pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
+              "band_degenerate":{"type":"boolean"},
               "id":{"type":"string"},"family":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},"value":{"type":"number"},"raw":{"type":"number"},
               "units":{"type":"string"},"confidence":{"type":"number"},"unknown":{"type":"boolean"},"explanation":{"type":"string"},"direction":{"type":"string"},
               "advisory_low":{"type":"number"},"advisory_high":{"type":"number"},"fit":{"type":"string","enum":["unknown","below","within","above"]},
               "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"}}})"),
                              {{"revision", parse(R"({"type":"string"})")},
                               {"summary", parse(R"({"type":"object","required":["known","unknown","mean_confidence"],"properties":{"known":{"type":"integer"},"unknown":{"type":"integer"},"mean_confidence":{"type":"number"}}})")},
+                              {"scope", parse(R"({"type":"object","required":["whole_song","track","track_index","section","from_bar","to_bar","notes"],"properties":{
+                                "whole_song":{"type":"boolean"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"section":{"type":"string"},
+                                "from_bar":{"type":"integer","minimum":-1},"to_bar":{"type":"integer","minimum":-1},"notes":{"type":"integer","minimum":0}}})")},
+                              {"compact", parse(R"({"type":"boolean"})")},
                               {"assessment", assessmentSchema()}}),
             {"score.read"}, SideEffect::ReadOnly, metrics);
+
+    addTool(r, "metrics.styles", "List interpretation styles",
+            "Lists every style evaluate.metrics accepts, sorted: whether it has calibrated bands, how many, how many are degenerate "
+            "(no spread in the calibration values; read against the advisory range) and their metric ids, and how many advisory ranges "
+            "it has. Styles change interpretation only, never values. Read only.",
+            objectSchema({}, {}),
+            parse(R"({"type":"object","required":["styles","schema_version","note"],"properties":{"schema_version":{"type":"string"},"note":{"type":"string"},
+              "styles":{"type":"array","items":{"type":"object","required":["name","calibrated","calibrated_metrics","degenerate_bands","degenerate_metric_ids","advisory_metrics"],"properties":{
+                "name":{"type":"string"},"calibrated":{"type":"boolean"},"calibrated_metrics":{"type":"integer","minimum":0},"degenerate_bands":{"type":"integer","minimum":0},
+                "degenerate_metric_ids":{"type":"array","items":{"type":"string"}},"advisory_metrics":{"type":"integer","minimum":0}}}}}})"),
+            {"catalog.read"}, SideEffect::ReadOnly, styles);
 
     Json din = targetSchema();
     din["properties"]["metric"] = stringSchema(1, 64, "symbolic metric id to localize", "^[a-z][a-z0-9_.]{0,63}$");
@@ -511,13 +669,13 @@ void registerEvaluationTools(ToolRegistry& r) {
     addTool(r, "evaluate.diagnose", "Localize a metric",
             std::string("Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical "
                         "value of their kind, ranked, with note ids (at most 64 per slice), confidence and an advisory suggestion that is "
-                        "never applied.") + measuring,
+                        "never applied. track is the 0-based index of score.summary (-1 for bar and phrase slices) and track_name its name.") + measuring,
             std::move(din),
             parse(R"({"type":"object","required":["revision","metric","global","typical","slices","flagged_total","flagged","assessment"],"properties":{
               "revision":{"type":"string"},"metric":{"type":"string"},"global":{"type":"object"},"typical":{"type":"object"},
               "slices":{"type":"integer"},"flagged_total":{"type":"integer"},
-              "flagged":{"type":"array","items":{"type":"object","required":["kind","label","start_bar","end_bar","track","deviation","confidence","suggestion","note_ids","note_count"],"properties":{
-                "kind":{"type":"string"},"label":{"type":"string"},"start_bar":{"type":"integer"},"end_bar":{"type":"integer"},"track":{"type":"integer"},
+              "flagged":{"type":"array","items":{"type":"object","required":["kind","label","start_bar","end_bar","track","track_name","deviation","confidence","suggestion","note_ids","note_count"],"properties":{
+                "kind":{"type":"string"},"label":{"type":"string"},"start_bar":{"type":"integer"},"end_bar":{"type":"integer"},"track":{"type":"integer"},"track_name":{"type":"string"},
                 "value":{"type":"number"},"deviation":{"type":"number"},"confidence":{"type":"number"},"suggestion":{"type":"string"},
                 "note_ids":{"type":"array","items":{"type":"integer"}},"note_count":{"type":"integer"}}}},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
@@ -543,12 +701,14 @@ void registerEvaluationTools(ToolRegistry& r) {
     addTool(r, "evaluate.compare", "Compare two versions",
             std::string("Compares the symbolic metrics of version a (the project, or candidate_a) and candidate_b metric by metric (values, "
                         "delta, unknowns; sorted by size of difference; at most 200 rows) and, with objectives (more, less or a target "
-                        "band), reports whether one version dominates the other on those objectives only.") + measuring,
+                        "band), reports whether one version dominates the other on those objectives only. Objective a/b (and a_score/b_score) are 0..1 "
+                        "satisfaction scores; a_value/b_value are the metric values.") + measuring,
             std::move(cin),
             parse(R"({"type":"object","required":["revision_a","revision_b","rows_total","rows","objectives","relation","assessment"],"properties":{
               "revision_a":{"type":"string"},"revision_b":{"type":"string"},"rows_total":{"type":"integer"},
               "rows":{"type":"array","items":{"type":"object","required":["metric"],"properties":{"metric":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},"delta":{"type":"number"}}}},
-              "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"}}}},
+              "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},
+                "a_score":{"type":"number"},"b_score":{"type":"number"},"a_value":{"type":"number"},"b_value":{"type":"number"}}}},
               "relation":{"type":"string","enum":["none","a_dominates","b_dominates","equal","incomparable"]},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, compare);
