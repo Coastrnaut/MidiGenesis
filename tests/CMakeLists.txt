@@ -1182,6 +1182,15 @@ if(Python3_FOUND)
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
     set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600)
+    # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
+    # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
+    # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
+    add_test(NAME governance.round5_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round5_migration_check.py" check)
+    set_tests_properties(governance.round5_migration PROPERTIES PASS_REGULAR_EXPRESSION "round5 migration: OK" TIMEOUT 300)
+    add_test(NAME governance.round5_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round5_migration.py")
+    set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
+    add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
+    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
@@ -1363,6 +1372,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_guides.cmake")
     # Round 4 research notes (MG-583 onward).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
+    # Round 5 research notes (MG-613 onward).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
@@ -1877,6 +1888,7 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
         governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
         governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
+        governance.round5_migration_negative governance.ledger_extend_round5_negative
         PROPERTIES PROCESSORS 4)
 endif()
 

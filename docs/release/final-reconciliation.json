@@ -1,19 +1,21 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "10d1e791996701f22283a46b7234cf67e49b327e",
-  "result": "complete",
-  "plan_count": 611,
-  "ledger_count": 611,
+  "revision": "c387e895d3dbf298c5ce2cbce4f4fc4cb42f6bae",
+  "result": "incomplete",
+  "plan_count": 643,
+  "ledger_count": 643,
   "spec_dirs": {
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 30
+    "round4": 30,
+    "round5": 2
   },
   "states": {
     "blocked": 2,
-    "pass": 609
+    "pass": 609,
+    "pending": 32
   },
   "not_passed": [
     {
@@ -27,6 +29,198 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
+    },
+    {
+      "id": "MG-612",
+      "name": "Round 5 tooling bootstrap",
+      "state": "pending",
+      "spec_dir": true
+    },
+    {
+      "id": "MG-613",
+      "name": "Song craft research register",
+      "state": "pending",
+      "spec_dir": true
+    },
+    {
+      "id": "MG-614",
+      "name": "Specialist roles in the AI song flow",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-615",
+      "name": "Theme recurrence for MGL songs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-616",
+      "name": "Example corpus repair",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-617",
+      "name": "Whole-melody metrics",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-618",
+      "name": "Gate failure reasons",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-619",
+      "name": "MGL plan lint",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-620",
+      "name": "Harmony-aware themes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-621",
+      "name": "Chord-aware melody engines",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-622",
+      "name": "Anti-gaming guards",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-623",
+      "name": "Song-level metrics",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-624",
+      "name": "Refused plan retention",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-625",
+      "name": "Prompt kit in the product",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-626",
+      "name": "MCP authoring and keeping work",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-627",
+      "name": "MCP usability",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-628",
+      "name": "Songwriter guide in role prompts",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-629",
+      "name": "Album layer",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-630",
+      "name": "Cross-track album metrics",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-631",
+      "name": "Two-order LLM judge",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-632",
+      "name": "Owner preference loop",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-633",
+      "name": "Provider batch campaigns",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-634",
+      "name": "Prompt aliases and analysis profiles",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-635",
+      "name": "Genre presets",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-636",
+      "name": "Engine robustness per section",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-637",
+      "name": "Plan directive realization",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-638",
+      "name": "Whole-mix register planner",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-639",
+      "name": "Build cache and project count",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-640",
+      "name": "Song and album guide",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-641",
+      "name": "Round 5 scripted journeys",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-642",
+      "name": "Real song production check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-643",
+      "name": "Round 5 integration and reconciliation",
+      "state": "pending",
+      "spec_dir": false
     }
   ],
   "evidence": {
@@ -428,6 +622,13 @@
       "state": "pending",
       "kinds": [],
       "note": ""
+    },
+    {
+      "id": "MG-642",
+      "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
+      "state": "pending",
+      "kinds": [],
+      "note": ""
     }
   ],
   "blocked": [
@@ -449,18 +650,50 @@
     "ids": "none",
     "count": 0,
     "states": {},
-    "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
+    "note": "none: the ledger declares the Round 3 extension (ledger round5: 611 + 32)"
   },
   "history": {
-    "revision": "10d1e791996701f22283a46b7234cf67e49b327e",
-    "commits": 1028,
+    "revision": "c387e895d3dbf298c5ce2cbce4f4fc4cb42f6bae",
+    "commits": 1043,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
+    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
+    "Lead: land, gate and record MG-612 (Round 5 tooling bootstrap); ledger state is pending.",
+    "Lead: land, gate and record MG-613 (Song craft research register); ledger state is pending.",
+    "Lead: land, gate and record MG-614 (Specialist roles in the AI song flow); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-615 (Theme recurrence for MGL songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-616 (Example corpus repair); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-617 (Whole-melody metrics); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-618 (Gate failure reasons); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-619 (MGL plan lint); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-620 (Harmony-aware themes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-621 (Chord-aware melody engines); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-622 (Anti-gaming guards); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-623 (Song-level metrics); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-624 (Refused plan retention); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-625 (Prompt kit in the product); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-626 (MCP authoring and keeping work); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-627 (MCP usability); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-628 (Songwriter guide in role prompts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-629 (Album layer); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-630 (Cross-track album metrics); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-631 (Two-order LLM judge); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-632 (Owner preference loop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-633 (Provider batch campaigns); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-634 (Prompt aliases and analysis profiles); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-635 (Genre presets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-636 (Engine robustness per section); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-637 (Plan directive realization); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-639 (Build cache and project count); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-640 (Song and album guide); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-641 (Round 5 scripted journeys); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-642 (Real song production check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
     "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
@@ -485,6 +718,7 @@
     "Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-642 real-validation sub-gate 'approved real Claude and local Qwen song and album production run within a new owner spend cap' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
     "Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
     "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
@@ -501,8 +735,8 @@
   ],
   "scope": {
     "first": "MG-001",
-    "last": "MG-611",
-    "declared_by": "ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611)"
+    "last": "MG-643",
+    "declared_by": "ledger round5: 611 + 32"
   },
   "rounds": [
     {
@@ -539,17 +773,27 @@
     {
       "round": 4,
       "ids": "MG-582..MG-611",
-      "plan": "autocreator.md",
+      "plan": "docs/archive/autocreator-round4.md",
       "states": {
         "pass": 30
       },
       "passed": 30,
       "source_revisions": 6
+    },
+    {
+      "round": 5,
+      "ids": "MG-612..MG-643",
+      "plan": "autocreator.md",
+      "states": {
+        "pending": 32
+      },
+      "passed": 0,
+      "source_revisions": 0
     }
   ],
   "evidence_index": {
     "path": "docs/guides/feature-evidence.md",
-    "ids_listed": 611,
+    "ids_listed": 643,
     "missing": [],
     "fresh": true
   },
@@ -571,9 +815,10 @@
       "docs": "go",
       "ci": "no-go",
       "licensing": "hold",
-      "round4": "go"
+      "round4": "go",
+      "round5": "pending"
     },
-    "owner_pending": 13,
+    "owner_pending": 14,
     "errors": 0
   },
   "round4": {
