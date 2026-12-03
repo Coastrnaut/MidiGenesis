@@ -1,0 +1,13 @@
+# MG-620 strong-beat chord fit, docs/lab/songs/fit.py (read-only, python -I), seed 1, 2026-12-03T08:42:33Z, source af035471+worktree
+wrote <scratch>/x.mid tracks=6 notes=4005 bars=140 seed=1
+midi sha256 3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e
+pre-repair/pop_bright_window HOOK_LINE:
+  {'role': 'lead', 'notes': 264, 'chord_tone_time': 0.541, 'strong_beat_chord_tones': 0.486, 'in_scale_time': 1.0, 'range': [74, 81]}
+wrote <scratch>/x.mid tracks=6 notes=4005 bars=140 seed=1
+midi sha256 7ec9a4d5b94c5908f319f6878eef9817583c393d46a7311131ef44075527cdec
+mg620/pop_bright_window_follow HOOK_LINE:
+  {'role': 'lead', 'notes': 264, 'chord_tone_time': 0.766, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [74, 81]}
+wrote <scratch>/x.mid tracks=6 notes=4005 bars=140 seed=1
+midi sha256 ac40422fb38c933b2ec7d079d7c74e4431ed05175a3bd4a3118f32b9a38da6f7
+mg620/pop_bright_window_transpose HOOK_LINE:
+  {'role': 'lead', 'notes': 264, 'chord_tone_time': 0.722, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [69, 86]}

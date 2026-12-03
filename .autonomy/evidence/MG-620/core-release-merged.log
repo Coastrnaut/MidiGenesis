@@ -1,0 +1,4 @@
+cfg 0
+98% tests passed, 2 tests failed out of 87
+	 22 - mcp.stdio_legacy (Failed)
+	 23 - mcp.stdio_modern (Failed)

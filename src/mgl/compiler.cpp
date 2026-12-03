@@ -19,6 +19,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/theory/theory.h"
 
@@ -91,7 +92,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
         const TrackStmt& t = doc.tracks[i];
         const std::string p = idx("tracks", i);
         if (t.variation) note(ds, code, "track " + t.name + ": VARIATION is not realized by the compiler", p + "/variation", t.loc);
-        if (t.follow) note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
+        if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
+            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
         if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const auto& o = t.overrides[k];
@@ -237,6 +239,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto motifs = resolveMotifs(doc);
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
+    append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -378,6 +381,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 }
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
             }
+            // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
+            if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
         } else {
             continue;
         }

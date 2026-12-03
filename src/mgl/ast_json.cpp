@@ -539,7 +539,7 @@ public:
         t.role = enumWord(e, "role", p);
         if (const Json* f = field(e, "follow", p)) {
             const std::string fp = at(p, "follow");
-            if (object(*f, fp, "follow", {"kind", "target"}, {"kind", "target"})) {
+            if (object(*f, fp, "follow", {"kind", "mode", "target"}, {"kind", "target"})) {
                 FollowSpec fs;
                 bool okKind = false;
                 if (auto kind = enumWord(*f, "kind", fp)) {
@@ -548,7 +548,19 @@ public:
                     else sink_.error("mgl.schema.enum", "unknown follow kind '" + *kind + "'", at(fp, "kind"), {}, "use harmony or track");
                 }
                 auto target = identifier(*f, "target", fp);
-                if (okKind && target) { fs.target = *target; t.follow = fs; }
+                bool okMode = true;  // MG-620: optional realization mode, only for a harmony follow
+                if (auto mode = enumWord(*f, "mode", fp)) {
+                    if (okKind && fs.kind != FollowKind::Harmony) {
+                        sink_.error("mgl.schema.enum", "follow mode '" + *mode + "' is only allowed with kind harmony", at(fp, "mode"), {}, "remove mode");
+                        okMode = false;
+                    } else if (*mode == "snap") fs.mode = FollowMode::Snap;
+                    else if (*mode == "transpose") fs.mode = FollowMode::Transpose;
+                    else {
+                        sink_.error("mgl.schema.enum", "unknown follow mode '" + *mode + "'", at(fp, "mode"), {}, "use snap or transpose");
+                        okMode = false;
+                    }
+                }
+                if (okKind && okMode && target) { fs.target = *target; t.follow = fs; }
             }
         }
         if (const Json* r = field(e, "register", p)) {
@@ -871,6 +883,7 @@ Json toJson(const Document& d) {
                 JsonObject f;
                 f["kind"] = Json(t.follow->kind == FollowKind::Harmony ? "harmony" : "track");
                 f["target"] = Json(t.follow->target);
+                if (t.follow->mode) f["mode"] = Json(*t.follow->mode == FollowMode::Transpose ? "transpose" : "snap");
                 e["follow"] = Json(std::move(f));
             }
             if (t.registerLow && t.registerHigh) {
