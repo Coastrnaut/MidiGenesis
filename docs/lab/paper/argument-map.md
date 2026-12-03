@@ -70,8 +70,8 @@ Each node, filled by its argument task, records:
 
 ## Known weak points the evidence round must address
 - **C04-R4:** blocked, with no study.
-- **Thin reasons:** 37 reasons have only 2 verified links.
-- **No direct evidence:** 29 reasons have no direct link. Their support is by analogy from databases, code agents,
+- **Thin reasons:** 36 reasons have only 2 verified links, and C04-R4 has none.
+- **No direct evidence:** 35 reasons have no direct link. Their support is by analogy from databases, code agents,
   reproducibility and privacy research.
 - **Counterevidence:**
   - C04: single strong agents match role ensembles at equal budget.
