@@ -1,0 +1,341 @@
+{
+ "reviewer": "independent-review-round4-C03",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C03 (RP-046..RP-049, RP-120) after commit a5904a33 (reconciliation of red team RP-140): the 13 entries with merged_from redteam-RP-140 (9 reason contrary, 4 claim_contrary), the AffectMachine unit-of-analysis fix, the directness of the single weak cases (MorpheuS R1/R2, Aspromallis and Gold, Brown 2004), the why/because tests for the conceded R3, every redteam_response against lit/redteam-C03.json, revised_claim, wording_log and argument-nodes/C03.md. Sorts after review-round3-C03.json, so its link verdicts override round 3 for the same reason+work_key.",
+ "method": "Identity: Crossref (Anticipation-RNN, Wiafe-Franti, Dash-Agres, Yin 2023, ChatMusician, MorpheuS, AffectMachine, Brown; MusicAgent EMNLP demo DOI 10.18653/v1/2023.emnlp-demo.21 found by bibliographic query) and DataCite (arXiv DOIs 2402.14285, 1606.05572, 2010.06230, 2310.11954, 2408.04667, 2511.03942, 2404.18081, 2407.21531; Zenodo 851176, 849860). OpenAlex not used: daily budget exhausted. sha256 of all 13 docs/pdf copies recomputed: all equal to the records (also MorpheuS 7d00aaa2..., Aspromallis 767b3b5e..., Brown f242c808..., Wallis 50efd38e...; AffectMachine publisher PDF 49be481a..., the record's hash is the PMC XML). Text extracted with pdftotext -layout; every locator read by the reviewer; Dash-Agres Table 1 re-counted from the extracted rows; AffectMachine F values checked against R2.",
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (Crossref: IEEE TAFFC 10(4):510-523, 2019, Herremans and Chew)",
+   "locator_checked": "yes (Sec 5.4 p.7, Sec 7.1 p.8, Sec 7.2 and Fig. 10)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1812.04832.pdf sha256 7d00aaa2... matches",
+   "notes": "Directness changed direct -> indirect for R1 only. Sec 5.4: other occurrences of a pattern are automatically set from the first occurrence, so the pattern constraints hold by the data structure; the paper never measures constraint satisfaction in output. Its measured result (tension fit, Fig. 10) belongs to R2, where it stays direct. Under the C03 definition (measured on symbolic music) nothing R1 asserts is measured here, so it is a design description: R1 has no direct link, which is honest for a by-construction reason. Add Sec 7.1 (pattern set B) as an internal counter: with many short pattern constraints the template piece was almost replicated exactly, so dense constraints cost originality."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (Crossref, as above)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (as above)",
+   "notes": "Stays direct: tension fit is measured on generated music (one example piece, template-derived targets)."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.849860",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (DataCite: Zenodo 849860, Wallis, Ingalls, Campana, Goodman, 2011)",
+   "locator_checked": "yes (Sec 4.1 caveat re-read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: zenodo-849861-smc2011-004.pdf sha256 50efd38e... matches",
+   "notes": "Caveat and r squared (about 23%) now stated correctly on the link. Direct under the C03 definition as in round 3."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3389/fpsyg.2023.1158172",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (Crossref: Frontiers in Psychology 14:1158172, 2023, Agres, Dash, Chua)",
+   "locator_checked": "yes (Sec 3.2.1 and Fig. 1 in the publisher PDF)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: publisher PDF docs/pdf/doi_10.3389_fpsyg.2023.1158172.pdf sha256 49be481a... (record hash aa17d368... is the PMC XML, as noted)",
+   "notes": "Red-team fix verified. R2 = 0.90 (F = 27) and 0.96 (F = 74) are regressions of average ratings on settings; F = R2/(1-R2)*(n-2) gives n-2 = 3, i.e. five level means (consistent with settings 0-1 in steps of 0.25). The link's limitation is now correct. Add to counterevidence: the paper's own multiple regression shows perceived valence also depends on the arousal setting (F = 11, p < 0.01, Sec 3.2.1), the same interaction Wallis report."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.851176",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (DataCite: concept DOI 10.5281/zenodo.851176, Aspromallis and Gold, 2016)",
+   "locator_checked": "yes (Sec 3.2.3, Table 2, Sec 5, Tables 4-6)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: zenodo-851177-aspromallis2016.pdf sha256 767b3b5e... matches",
+   "notes": "Stays direct, unlike MorpheuS-R1: the authors inspect generated chord sequences bar by bar (Tables 4-6) for three replayed trajectories, so an output check exists, even though success is largely fixed by the hand-coded rules. Weak: one form, three runs, author inspection, no statistics. It supports 'form-ending signals were honoured', not 'a setting shifted output' (see the R2 wording proposal)."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1017/s1355771804000275",
+   "reviewer": "independent-review-round4-C03",
+   "identity": "ok (Crossref: Organised Sound 9(2):191-197, 2004, Brown)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: brown2004-rule-vs-ga.pdf sha256 f242c808... matches",
+   "notes": "Stays direct (a primary rule-vs-GA comparison of generated melodies, in domain), qualitative and single-author as stated. It supports R3's own text, but see the R3 because-test verdict: R3 no longer links to any clause of the revised claim."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1007/s00521-018-3868-4",
+   "identity": "ok (Crossref: Neural Computing and Applications 32:995-1005, online 2018-11-20, Hadjeres and Nielsen)",
+   "sha256": "match",
+   "locator_checked": "yes (end of Sec 4, PDF p.8; Fig. 7)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "10,000 sequences for one constraint set, Bach soprano lines; proportionality is shown visually (Fig. 7), not tested. Bearing fair: learned enforcement of unary positional constraints, verified empirically rather than guaranteed by construction."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.48550/arxiv.2402.14285",
+   "identity": "ok (DataCite; ICML 2024 PMLR 235 per venue)",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 1 p.1; Sec 6.3 and Table 3 p.7)",
+   "accurate": "partly",
+   "notes": "'Lowest rule loss' holds for note density and chord progression; for pitch histogram DPS-NN is lower (0.001 vs 0.003, Table 3). 'Random pitch' is the authors' hypothetical motivating the OA metric, not a measured result, so the bearing 'leave unconstrained dimensions random' overstates; the appendix (Tables 12-13) does measure pixel-space models producing rule-matching but musically nonsensical notes, which is the measured version. 'Costly' (Sec 1) correct. Fix finding and bearing."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.48550/arxiv.1606.05572",
+   "identity": "ok (DataCite; ICML WHI 2016 workshop)",
+   "sha256": "match",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Locator fix: Sec 4 and Figs 1-2 are on PDF pp.3-4, not pp.2-3. Recovery of the parallel-octave and consonance rules confirmed. Qualitative, as recorded."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3934/aci.2023003",
+   "identity": "ok (Crossref: Applied Computing and Intelligence 3(1):27-43, 2023, Wiafe and Franti)",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 3.8 p.38; Sec 4 p.39; Appendix S1-S18)",
+   "accurate": "yes (finding); bearing overstated",
+   "notes": "Finding correct (none stated how questionnaires were applied; only S10 documented its architecture; field called dormant). Bearing 'the evaluation base R2 rests on' overstates: neither Wallis 2011 nor AffectMachine 2023 is among the 18 reviewed studies. Say 'the affective-composition literature R2 draws on'. Unused: Sec 5 says structure was manipulated in none of the 18 studies, which supports the 'no form study' gap. Possible missed R2 support for the lead to check (not read here): S11 Scirea, Nelson, Togelius 2015 (Moody Music Generator, control parameters characterised by crowdsourcing) and S7 Williams et al. 2015 (rhythmic density, ACM TAP)."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1145/3672554",
+   "identity": "ok (Crossref: ACM Computing Surveys 56:1-34, 2024, Dash and Agres)",
+   "sha256": "match",
+   "locator_checked": "yes",
+   "accurate": "yes after re-count",
+   "notes": "Re-counted Table 1 from the extracted rows: 18 rows labelled Rule-based (matching the text's 18 rule-based articles), of which 8 list HBA in the EEM column (refs 35, 70, 13, 47, 17, 73, 30, 74). 8 of 18 confirmed; replace the 'count by the red team ... may be off' limitation with 'reviewer re-count: 8 of 18 rows; a dash means not reported in the table'. Locator fix: Sec 4.1 spans PDF pp.9-12 (valence-arousal dependence p.11, genre-specific rules p.12); Table 1 is on PDF p.15. Mixed bearing: the same section says most rule-based systems reliably generate affective music, which partly supports R2; record it."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.48550/arxiv.2010.06230",
+   "identity": "ok (DataCite; CSMC 2020)",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 4, Fig. 2 p.6)",
+   "accurate": "yes",
+   "notes": "Add Fig. 3 (PDF pp.6-7) to the locator for the interaction clause (the cloud-diameter vector shifts tensile strain more than the reverse). No listeners, as stated."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "identity": "ok (Crossref: Machine Learning 112:1785-1822, 2023, Yin, Reuben, Stepney, Collins)",
+   "sha256": "match",
+   "locator_checked": "yes (Abstract; Sec 2.1 p.4; Sec 5.1; Sec 7.1.1)",
+   "accurate": "partly",
+   "notes": "Equivalence of Music Transformer and MAIA Markov, the human gap and the rule-based exclusion are correct (MusicVAE also at the same level, Sec 7.1.1). 50 recruited, 41 analysed (Sec 5.1). The bearing 'two families with very different biases' overstates within R3's own taxonomy (rules, statistics, search): both are corpus-trained statistical sequence models. It is a null result between two statistical families, not across the families R3 names. Reword in the entry, revised_text and node ('two corpus-trained families')."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2310.11954",
+   "identity": "ok (DataCite; published as EMNLP 2023 System Demonstrations, Crossref DOI 10.18653/v1/2023.emnlp-demo.21: prefer and record it)",
+   "sha256": "match",
+   "locator_checked": "yes (no evaluation or experiment section)",
+   "accurate": "yes",
+   "notes": "Directness should be indirect: nothing is measured, so it cannot be direct under 'measured on symbolic music or music generation'. It is absence of evidence and belongs with gaps or closest_work rather than contrary; it does not count against R3's text, which already says no complementarity study exists."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.48550/arxiv.2408.04667",
+   "identity": "ok (DataCite, Atil et al. 2024; same work as C01's arxiv:2408.04667, align the work_key)",
+   "sha256": "match",
+   "locator_checked": "yes (Abstract p.1; Fig. 1 p.2; Sec 5.1 p.3; Sec 8.1 p.8)",
+   "accurate": "yes, but incomplete",
+   "notes": "Abstract numbers correct (five LLMs, eight tasks, 10 runs, temperature 0, top-p 1, fixed seed). Missing counterevidence from the same paper (Sec 8.1): all five models were hosted behind APIs, and Llama3-8b run on the authors' local GPUs without optimizations gave deterministic results. So Atil supports 'hosted LLMs', not 'hosted and local LLMs' as R4's revised_text says; 'local' rests only on Yuan et al. (variation across GPU type, count and batch size, not between identical runs). Extend the locator beyond the abstract."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
+   "identity": "ok (Crossref: Findings of ACL 2024 pp.6252-6271)",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 5.2.2, Fig. 6, Table 5)",
+   "accurate": "yes",
+   "notes": "76% vs GPT-4, N = 80, both p values correct. Same work as C01's acl:2024.findings-acl.373: align the work_key."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2511.03942",
+   "identity": "ok (DataCite)",
+   "sha256": "match",
+   "locator_checked": "yes (Table 2 p.3; Sec 6, Fig. 4 p.6)",
+   "accurate": "partly",
+   "notes": "Table 2 numbers correct. 14.8% (594 of 4,002) is pooled over all three systems in the study, not MIDI-LLM's own rate. The two user-study baselines are the AMT model and MIDI-LLM with its text controls stripped, so 13.0% vs 7-8% measures text control plus LLM adaptation, not adaptation by training alone; fix finding, bearing and limitations."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "identity": "ok (DataCite; ISMIR 2024 per venue)",
+   "sha256": "match",
+   "locator_checked": "yes (Abstract; Sec 3.3, Figs 4-5, Table 7 pp.7-8; Sec 4 p.8)",
+   "accurate": "yes, but selective",
+   "notes": "18.4%, USD 4.34, 0.77 and 32.2% vs 55.4% correct. Omitted from the same pages: the training-free GPT-4-Turbo multi-agent pipeline tied the trained MuseCoco and beat the fine-tuned text2music baseline (0.56) on prompt match (Sec 3.3, p.8). That contradicts the red team's 'every measured route to better LLM music uses specialized training', which the counterargument repeats. Also Sec 4: notes beyond instrument ranges despite directives (contrabass example) and imperfect translation of instructions into notation; this is literature evidence for the claim's premise that LLM-only output needs a checkable realiser. Record both."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2407.21531",
+   "identity": "ok (DataCite; ISMIR 2024 per venue)",
+   "sha256": "match",
+   "locator_checked": "yes (Fig. 1 pp.1-2; Table 2 and Fig. 4 p.5; Sec 5)",
+   "accurate": "partly",
+   "notes": "GPT-4's 25.6/36.7 come from ChatMusician (Table 2 caption cites [1]), not from this paper's runs; say so. 'All models failed to integrate two motifs into an AB form' generalises one illustrative example (Fig. 1); the Sec 5 sentence about difficulty integrating two segments refers to human composers asked to follow the dataset instructions. Correct: under 50% valid audio for the three smaller models (Fig. 4); CoT and ICL helped GPT-4 but not reliably the others."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "JAIR and ACM surveys (indirect) and MorpheuS (relabelled indirect for R1). R1 is a by-construction property; three countable, none direct. Contrary: Anticipation-RNN and MUS-ROVER accurate; rule-guided diffusion partly (loss and random-pitch wording)."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "MorpheuS, Wallis, Agres, Aspromallis (all direct, all small). MeloForm and Braga partial. Contrary accurate after fixes (Wiafe bearing scope, Dash locator; 8 of 18 confirmed; Guo locator)."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "JAIR, Briot, Carnovalini (indirect) and Brown (direct, qualitative). Counts unchanged, but R3 fails the because test against the revised claim (see argument_notes)."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Henderson, Bouthillier, Dodge, FID Lottery, Gui, Retkowski; none direct. Atil supports only the hosted-LLM clause."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is stale for C03: it predates review-round3-C03 (JAIR and ACM survey still direct, Wallis and Agres indirect, Aspromallis, Brown, Gui and Retkowski absent). Simulating tools/integrate.py on the current files gives R1 3/1, R2 4/4, R3 4/1, R4 6/0 (countable/direct); with this file R1 becomes 3/0. Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "follows from counted links; concessions mostly honest; two fixes",
+   "comment": "The entailment (guarantees the constraints someone wrote down, without training; cost moves to knowledge engineering) follows. Fix: describe MorpheuS as a design description for R1, not a measured case, and add its Sec 7.1 counter (dense pattern constraints nearly replicated the template). Huang et al.: state the compliance-fidelity trade as measured (Table 3 OA; appendix pixel-space models), not as 'random pitch'. The strongest counterevidence (Anticipation-RNN) is answered by the narrowing."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "follows; one overstatement",
+   "comment": "The note treats Aspromallis correctly (form-ending checked against their own rules), but revised_text folds form-ending into 'changing a setting shifted ... output in the intended direction', which Aspromallis does not show (no graded setting). Wiafe's scope should be 'the field', not 'the evaluation base': Wallis and AffectMachine are not among its 18 studies. Add AffectMachine's own valence-on-arousal dependence (F = 11). The strongest counterevidence (interaction, learned control) is answered by concession."
+  },
+  {
+   "reason": "C03-R3",
+   "verdict": "passes 'why?' for its own narrowed text; fails 'because' against the revised claim",
+   "comment": "Why: the reviews and Brown support 'families are designed with different assumptions and reviews describe different strengths', though half of that is definitional. Because: the revised_claim (checkable realisers; constraints, parameters, reproducibility; complementarity untested) has no clause about several engine families, so 'C03, because families differ by design' argues for nothing the claim asserts. The redteam_response keeps R3 as answering 'why several engines are offered', but the claim no longer says that. Yin's null result is between two statistical families, not across the reason's taxonomy. Options: (a) replace R3 with a reason the claim needs, e.g. 'Because a procedural engine's generation decisions are explicit and traceable, so output can be checked against the plan' (needs a gap search; current support is assertion-level only, e.g. Yin et al. Sec 2.1.4, PDF p.7); (b) add a claim clause on offering several families with no shown output benefit (honest but adds little); (c) mark R3 blocked. Reviewer prefers (a), else (c)."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "follows for the engine half; LLM clause overstated",
+   "comment": "Atil et al. support non-determinism of hosted APIs only; their Sec 8.1 found a local, unoptimized Llama3-8b deterministic. Yuan et al. show variation across hardware and batch settings, not between identical local runs. The conclusion (reproducibility only from a recorded plan) still stands, because local runtimes may batch and hardware varies, but 'hosted and local LLMs vary between runs' is not what the links show. The FID Lottery contrary entry's bearing still says it tempers Yuan et al., contradicting the argument_note; align it."
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "reason": "C03-R1",
+   "verdict": "answered, one reversal",
+   "comment": "All three missed contraries, the cherry-picking and the Fernandez-Vico overstatement are answered. The MorpheuS directness dispute was answered by keeping 'direct'; this review sides with the red team for R1 (relabelled indirect) and keeps direct for R2."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "mostly answered; two gaps",
+   "comment": "Missed contraries, the Wallis caveat, 'followed', the AffectMachine unit (verified) and Aspromallis directness are answered. Gaps: the red team's R2 evidence also lists FIGARO (mixed: chord F1 0.593) and 'Is Disentanglement enough?' (arXiv 2108.01450); the response says FIGARO was 'not merged' without a reason and never mentions 2108.01450. The Dash-Agres 8 of 18 count was left as the red team's; it is re-counted and confirmed here."
+  },
+  {
+   "reason": "C03-R3",
+   "verdict": "findings answered; must_answer answered by concession; the retention argument fails",
+   "comment": "Yin and MusicAgent merged, Brown and Carnovalini qualified. The reason given for keeping R3 relies on a claim clause that no longer exists (see argument_notes)."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "answered, with an overstatement introduced",
+   "comment": "Atil merged, the FID Lottery limited in the note (not in the entry's bearing), trained-model scope stated. The adopted red-team wording 'hosted and local' is contradicted by Atil Sec 8.1."
+  },
+  {
+   "reason": "claim",
+   "verdict": "answered by narrowing; the premise of the conceded counterargument is overstated",
+   "comment": "The four claim_contrary works are merged and the claim narrowed. But 'every measured route to better LLM music uses specialized training' is contradicted by ComposerX's tie with MuseCoco and win over text2music, and ComposerX's range violations are literature evidence for the claim's premise. The response should use both instead of a bare concession."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R2",
+   "verdict": "unchanged since round 3 (adequate)",
+   "comment": "Commit a5904a33 did not change either no_direct_search string; its 14 new search-log lines are identity lookups and one full-text check, each with the OpenAlex-budget note. Wiafe Sec 5 (structure manipulated in none of 18 studies) independently supports the R2 'no form study' conclusion."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "unchanged since round 3 (adequate)",
+   "comment": "No change."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C03.md",
+  "word_count": 275,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Warrant R2 says 'Affect, tension and form-ending settings shifted output as intended': form endings were honoured against the system's own rules in one case study, not shifted by a graded setting. The round-3 qualifier on this point and the Braga closest-work caveat were dropped in the rewrite.",
+   "Warrant R1 cites MorpheuS as if it measured constraint holding; it is a design property (relabelled indirect).",
+   "The warrant still lists R3 ('Families differ by design, not by shown output') although R3 no longer supports any clause of the claim.",
+   "Counterargument: 'two very different families' (Yin 2023) should be 'two corpus-trained families'; 'Measured gains come from specialized training' should say 'mostly', given ComposerX vs MuseCoco and text2music.",
+   "The response is a bare concession; add the literature answer (ComposerX range violations despite directives) that shows why a checkable realiser is needed even if training is the stronger quality route.",
+   "X1/X3 numbers match experiments.md (72/72, 60/60, 3 distinct outputs per brief for seeds 1-3; density rho 0.88-0.89, post hoc 0.97-0.98; energy weak and thresholded). Edges unchanged and justified; 'qualified by C13' lost its parenthetical but is still fine."
+  ],
+  "proposed_node": "## C03\n\n**Final wording.** Training-free procedural generators can serve as checkable realisers of an LLM's plan: written constraints hold by design, some parameters shift output as intended in small studies, and output reproduces from a recorded plan and seed (X1). Complementarity against fine-tuned symbolic LLMs or LLM-only pipelines is untested.\n\n**Warrant.** Written constraints hold by construction, at a hand-encoding cost (R1, narrowed; a design property). Affect and tension settings shifted output as intended under tested configurations; form endings were honoured in one case study checked against the system's own rules (R2, conceded). The engine reproduces from a recorded plan; the LLM stage does not (R4, narrowed; X1).\n\n**Qualifiers.** Parameters interact (Wallis et al.); the affect evidence base is poorly documented; seed evidence comes from trained models; output stays below professional composers. R3 does not bear on the claim as worded.\n\n**Counterargument.** Measured gains mostly come from specialized training (ChatMusician preferred over GPT-4 in 76% of pairs; MIDI-LLM); learned models also enforce constraints (Anticipation-RNN) and control tension (Guo 2020); two corpus-trained families sounded equivalent (Yin 2023); hosted LLMs at temperature 0 are not deterministic (Atil 2024). Response: narrowed to control, checkability and recorded-plan reproducibility. The LLM-only route shows why a checkable realiser matters: ComposerX wrote notes outside instrument ranges despite directives.\n\n**Experiments.** X1 (for, limited): 72/72 and 60/60 byte-identical repeats (fixed build, input, seed; one machine); 3 distinct outputs per brief for seeds 1-3. X3 (for and against): `density` tracks its level (rho 0.88-0.89; post hoc 0.97-0.98); `energy` is weak and thresholded.\n\n**Edges.** Supports C01 and C02; same pillar as C17; supports C15, C16, C18; depends on C20; qualified by C13.\n",
+  "proposed_node_words": 270,
+  "verdict": "acceptable after the R2 warrant fix, the Yin wording and the R3 decision"
+ },
+ "claim_wording": {
+  "claim": "C03",
+  "revised_claim_verdict": "acceptable with one small fix",
+  "issues": [
+   "'they reproduce output from a recorded plan and seed' is a system property measured only by X1; mark it as such.",
+   "'some of their parameters (affect settings of two rule-based systems, one tension example) shift output' is accurate; the form-ending sentence is correctly separate.",
+   "'whether they complement ... LLM-only pipelines is untested' is correct; no counted or contrary work tests an LLM plus a procedural engine."
+  ],
+  "proposed_revised_claim": "Training-free procedural generators can serve as checkable realisers of an LLM's plan: they guarantee the constraints written into them (at the cost of hand-encoding them), some of their parameters (affect settings of two rule-based systems, one tension example) shift output in the intended direction in small studies, and they reproduce output from a recorded plan and seed (by design; measured for this engine in X1); whether they complement general-purpose LLMs better than fine-tuned symbolic LLMs or LLM-only pipelines is untested. Almost all algorithmic composition approaches still fall short of professional composers; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
+  "r2_revised_text_proposal": "Because, for the few parameters studied (affect settings of two rule-based systems and one tension example), changing a setting shifted listener ratings or measured tension in the intended direction under the tested configurations, and in one small case study form-ending signals were honoured as the system's own rules prescribe; parameters interact, so untested configurations are unpredictable (Wallis et al. 2011, Sec 4.1; Agres et al. 2023, Sec 3.2.1), the field's evaluations are small and poorly documented, and learned models also offer parameter control.",
+  "r4_revised_text_proposal": "Because a procedural engine with a recorded plan, seed and fixed build reproduces its output by design, while the LLM planning stage does not reliably do so (hosted LLMs varied between runs at temperature 0 with fixed seeds, and outputs change with GPU type, count and batch size), reproducibility holds only from a recorded plan onward; sampling several seeds rather than one makes comparisons fair, on evidence from trained models only (no link measures a procedural engine).",
+  "r3_proposal": "Replace (preferred) with a checkability reason after a gap search, or mark blocked; see argument_notes.",
+  "wording_log_verdict": "Complete and accurate: the RP-140 entry records the previous revised_claim verbatim and the adaptations; reason-level changes are logged with the red-team source. Add an entry when the R3 decision is made."
+ },
+ "integrate_py_note": "tools/integrate.py does not read the new top-level claim_contrary field (it reads per-reason 'contrary', and at claim level only counterargument, closest_work and gaps; redteam_response and wording_log are also ignored). So ChatMusician, MIDI-LLM, ComposerX and Zhou 2024 reach counterarguments.md only through the counterargument prose, not as contrary entries, and are absent from the evidence register's works list. It should read claim_contrary (render it under the claim in counterarguments.md and list the works with role 'contrary'). load_reviews also ignores 'contrary_reviews', so contrary verdicts in review files are informational only. Report only; not edited.",
+ "consistency_notes": [
+  "Duplicate work keys across claims: Atil 2024 is arxiv:2408.04667 in C01 and doi:10.48550/arxiv.2408.04667 in C03; ChatMusician is acl:2024.findings-acl.373 in C01 and doi:10.18653/v1/2024.findings-acl.373 in C03. Align to one key per work before bibliography generation.",
+  "C03 has no music_domain field on any entry, unlike C01, C02, C04 and others; add it (false for Atil, Henderson, Bouthillier, Dodge, FID Lottery, Yuan; true for the music works).",
+  "Preferred published versions: MusicAgent (EMNLP 2023 demos, 10.18653/v1/2023.emnlp-demo.21), rule-guided diffusion (ICML 2024, PMLR 235), ComposerX and Zhou 2024 (ISMIR 2024) are keyed by arXiv DataCite DOIs; record the proceedings identity per WORKER-BRIEF."
+ ],
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 4: 13 red-team works verified (identity via Crossref/DataCite since the OpenAlex budget is exhausted, sha256 equal, locators read). Accurate: Anticipation-RNN, MUS-ROVER, Wiafe (finding), Dash (8 of 18 confirmed), Guo, MusicAgent, ChatMusician. Partly: rule-guided diffusion, Yin (wording), Atil (omits its local-deterministic result), MIDI-LLM (14.8% pooled; one baseline is the text-control ablation), ComposerX (omits the tie with MuseCoco and the range violations), Zhou (GPT-4 numbers from ChatMusician; AB failure is one example). MorpheuS relabelled indirect for R1. R3 fails the because test against the revised claim."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 6,
+  "supports": 6,
+  "contrary_entries_reviewed": 13,
+  "contrary_accurate": 7,
+  "contrary_partly": 6,
+  "directness_changed": [
+   "C03-R1 MorpheuS direct -> indirect",
+   "C03-R3 contrary MusicAgent direct -> indirect (recommended; contrary directness is not read by integrate.py)"
+  ]
+ }
+}

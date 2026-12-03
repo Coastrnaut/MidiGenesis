@@ -45,3 +45,14 @@
 | doi:10.1038/s42005-022-00995-z Nelias 2022 | link | Crossref + OpenAlex W4302362833; match | yes (248a479c...) | Abstract, pp. 3-5, Methods | direct (MIDI recordings manipulated; symbolic transcriptions) | merged (revision 3, scout-theory), pending re-review | Finding corrected: 37 expert raters analysed, OR 7.48; groove effects smaller; both-delayed version no different |
 | doi:10.1038/s41598-019-55981-3 Datseris 2019 | contrary | Crossref + OpenAlex W2997488645; match | yes (21648f17...) | Abstract; Results pp. 4-5 | direct (MIDI piano files) | merged as contrary (revision 3, scout-theory), pending re-review | Empty entailment/limitations filled from text |
 | doi:10.3389/fpsyg.2016.01487 Senn 2016 | contrary | Crossref + OpenAlex W2528520169; match | yes (905733c1..., both identical copies) | Abstract; Sec 3, Fig. 3; Sec 4 | indirect (audio bass/drum recordings; scout-theory said direct) | merged once as contrary (revision 3, scout-contra; merge_note names scout-theory and both cache files), pending re-review | 'equally high', not 'better': wording kept exact |
+
+## Round-3 review (review-round3-C16.json) applied
+
+- Nelias et al. 2022 limits added: quantized-original baseline on an optimised swing-ratio grid; the downbeat-delayed
+  version also moves the rhythm-section offbeats (a relation between parts); same group as Datseris. `lead_fix` set.
+- Datseris et al. 2019 contrary entry: swing OR 1.65 (CI 1.03-2.65), naturalness OR 0.98; one research line with
+  Nelias. Senn et al. 2016: the humanization remark is labelled the curator's inference; scaling range stated.
+- Oore et al. relabelled direct (lead decision 1, `lead_fix` "directness per C16 rule (round-3 review)").
+- argument_note revised (no "pending"; Nelias needs the rhythm-section offbeats moved and moved groove much less).
+- Round-3 counts for C16-R3: 4 counted (Gillick, Cancino-Chacón, Oore, Nelias), 4 direct. Contrary (accurate, not
+  counted): Cancino-Chacón generalisation remark, Datseris 2019, Senn 2016.

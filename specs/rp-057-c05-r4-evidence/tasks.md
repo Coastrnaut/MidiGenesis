@@ -87,3 +87,16 @@ MVP = US1 (music link). Then US2, US3.
 ## Phase 9: Convergence
 
 - [ ] T023 Lead: accept or cap the C05-R4 link count in docs/lab/paper/lit/C05.json (6 entries: 4 countable ReAct, MAST, Who&When, AI Chains; 2 context Cococo analogy and AGDebugger mixed, moved from contrary per review-round3-C05) against FR-006's limit of 5 (contradicts)
+
+## Phase 10: Convergence
+
+- [X] T024 Verify (DataCite identity, sha256 of docs/pdf/2509.03312.pdf, Table 1 read from pdftotext -raw) and merge AgenTracer into reasons[3].contrary of docs/lab/paper/lit/C05.json (merged_from "redteam-RP-142", revision 3, awaiting re-review) per redteam-C05 R4 missed_contrary (missing)
+- [X] T025 Verify and merge AgentHallu (best step localization 41.1%, tool-use 11.6%) into reasons[3].contrary of docs/lab/paper/lit/C05.json and answer it per redteam-C05 R4 must_answer (missing)
+- [X] T026 Verify and merge the cross-dataset label-noise audit (Zenodo 10.5281/zenodo.23072657; V = 0.708; 13.5% empty labels) into reasons[3].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R4 must_answer (missing)
+- [X] T027 Verify and merge Turpin et al. NeurIPS 2023 (unfaithful CoT) as a mixed contrary in reasons[3].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R4 missed_contrary (missing)
+- [X] T028 Verify and merge Wallat et al. (57% post-rationalized citations) and Repair or Resample (replay repaired 20.15% vs 6.90%; reproduction 67.97%) as mixed contrary entries in reasons[3].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R4 evidence (missing)
+- [X] T029 Report MAST kappa 0.88 as development agreement on refinement rounds by the authors and add the Sec 3.4 out-of-domain round with the finalized taxonomy (kappa 0.79, same team) in the MAST link of reasons[3].links per redteam-C05 R4 cherry_picking/must_answer (contradicts)
+- [X] T030 Move ReAct in reasons[3].links of docs/lab/paper/lit/C05.json to context only (authors' own error analysis, no agreement or accuracy measured) per redteam-C05 R4 directness_disputes (contradicts)
+- [X] T031 Restate AI Chains in reasons[3].links as qualitative attribution by inspection without counts per redteam-C05 R4 overstated_links (partial)
+- [X] T032 Apply verdict concede: replace reasons[3].revised_text with coarse-classification wording (step attribution unreliable, labels noisy, reasoning text not causal); log in wording_log; rewrite argument_note (<= 4 sentences) per redteam-C05 R4 verdict/proposed_wording (contradicts)
+- [X] T033 Write reasons[3].redteam_response covering every R4 audit item, the link-vs-contrary balance and base rate (6:1 to counted 4 : 7), verdict and must_answer; add screening rows and a search-log entry; validate docs/lab/paper/lit/C05.json per brief (missing)

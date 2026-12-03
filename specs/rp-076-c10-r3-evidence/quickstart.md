@@ -45,3 +45,18 @@ Run 2026-12-03 (RP-076 implement):
   cost; EchoLeak reviewed; IFC limitations add the no-LLM pipeline and graph-proxy utility.
 - Status per the review: 7 countable links, 5 direct (CaMeL, Progent, Silent Egress, AgentDojo, IsolateGPT; three
   share one benchmark family); note 4 sentences, `argument_note_revision` 5; 1 log line tagged RP-076 (round 3).
+
+## Results (red team RP-147, 2026-12-03)
+
+- Verdict stands with conditions. `revised_text` adds the proviso that no allowlisted host relays, redirects or
+  serves attacker-controlled content (Weichselbaum et al.: 94.68% of script-limiting policies ineffective) and that
+  the allowlist does not limit what reaches the accepted provider (wording_log entry).
+- Merged after own verification (Crossref identity, sha256, locator), `merged_from` "redteam-RP-147", awaiting
+  re-review: Weichselbaum et al. CCS 2016 as contrary (indirect); Zhan et al. Findings of NAACL 2025 as a supporting
+  link (direct; eight model-level defenses all bypassed). CaMeL's contrary entry gains its Sec 7 side channels
+  (PDF pp. 19-21).
+- Must answer: MidiGenesis refuses redirects in code (src/qt/llm.cpp) and ships api.anthropic.com:443 as its
+  allowlist entry (src/qt/netpolicy.cpp); that allowlisted hosts expose no relay or user-content endpoints is
+  stated as unverified.
+- `redteam_response` RT3-01..RT3-10. Counted: 7 links, 5 direct (Zhan pending re-review); note 4 sentences,
+  `argument_note_revision` 6; 2 screening rows and 1 log line tagged RP-076.

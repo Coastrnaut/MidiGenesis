@@ -1,0 +1,20 @@
+# Verification: C20-R4 candidates (RP-117)
+
+Date 2026-12-03. Identity by Crossref plus OpenAlex (looked up before the OpenAlex quota ran out). Hashes recomputed on
+`docs/pdf/`. Locators read in pdftotext output.
+
+| Candidate | Identity | sha256 | Copy | Locator read | Eligibility | Directness (scout → final) | music_domain |
+|---|---|---|---|---|---|---|---|
+| Six et al., TISMIR 2018 (doi:10.5334/tismir.4) | Crossref + OpenAlex W2891814689 | equal | published (journal proof PDF) | Sec. 1 pp. 56-57; Sec. 3.1; Sec. 5 pp. 64-65, fn. 7 (fixed seed) | tested (replication) | direct → direct | true |
+| Urbano et al., JIIS 2013 (doi:10.1007/s10844-013-0249-4) | Crossref + OpenAlex W1988273857 | equal | author copy (UPF repository) | Sec. 7 author copy pp. 14-15; Sec. 8 pp. 16-17 (software standardization, trec_eval vs ntcireval) | reasoned analysis (names practices and consequences; one observed fact from code inspection) | indirect → indirect | true |
+| Hentschel et al., Sci Data 2025 (doi:10.1038/s41597-025-04976-z) | Crossref + OpenAlex W4409781970 | equal | published (OA) | Background and Summary pp. 2-3; Methods p. 4; Technical Validation p. 8 | design description | direct → indirect (relabel: no test) | true |
+| Boutard and Guastavino, CMJ 2012 (doi:10.1162/comj_a_00147) | Crossref + OpenAlex W1987466178 | equal | repository copy (McGill), journal pagination | Abstract p. 59; Discussion p. 74; Conclusion pp. 74-75 | observed case (what a posteriori documentation missed) | indirect → indirect | true |
+
+No candidate was dropped as opinion-only. All four were merged as links. None was already in C20-R4.
+
+Only Six et al. ("tested") carries directness "direct" (SC-004).
+
+## Baseline note for the lead
+
+The matrix shows 3 counted C20-R4 links (Pineau, Raji, Raff), with Simmhan partial. The ledger baseline for RP-117
+still says 2, so it is stale. This feature uses 3, per the lead's decision of 2026-12-03.

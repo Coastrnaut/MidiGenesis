@@ -57,3 +57,16 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R2.
 
 - [X] T012 Apply review-round3-C08.json to the mirdata link in C08-R2: keep the concept DOI as work_key, add `doi_version` 10.5281/zenodo.3527750, locator "Sec. 4.2 (pp. 101-102), Figs. 3-6" per FR-005, review R2 (partial)
 - [X] T013 Rewrite the C08-R2 argument_note mirdata sentence: name the clause it supports (what timing is stored explicitly decides what tools agree on), keep "likely" hedged as the authors' inference, remove "unreviewed" per FR-007, review R2 (partial)
+
+## Phase 9: Convergence
+
+- [X] T014 Verify (Crossref/OpenAlex identity, sha256 of docs/pdf copy, Table 5 and footnote 3 read) and merge Beyer and Dai 2024 into C08-R2 `contrary` (13.63% duration, 3.04% missing, 4.64% extra, 3.41% staff errors for MuseScore 4.0 score MIDI) with `merged_from: "redteam-RP-145"`, `revision: 3`, `review_status: "awaiting re-review"`; correct the C08 `gaps` sentence that no such study exists per RP-145 redteam C08-R2 missed_contrary (missing)
+- [X] T015 Decide whether Beyer and Dai Table 5 also counts as a direct (partial) link for the narrowed onset/pitch clause, record the decision and its limits per FR-001/FR-002 (partial)
+- [X] T016 Verify and merge Borovik 2026 (Sec 3.1, 3.3.1, 3.3.6: duplicated, zero-duration and unpaired notes) into C08-R2 `contrary` per RP-145 redteam C08-R2 missed_contrary (missing)
+- [X] T017 Answer the cherry-picking finding (Raffel Sec 2.3 cited for support, Sec 4.2 measurement only as contrary) in `redteam_response` and the Raffel link per RP-145 redteam C08-R2 cherry_picking (partial)
+- [X] T018 Stop counting mirdata for C08-R2 (context only) and limit Pop Music Transformer to the encoding clause; update the argument_note per RP-145 redteam C08-R2 overstated_links (contradicts)
+- [X] T019 Resolve the directness dispute on the Raffel R2 link (format statement; measurement shows failures): relabel the support link indirect with a directness_note per RP-145 redteam C08-R2 directness_disputes / FR-002 (contradicts)
+- [X] T020 Record the base-rate answer (2 supports are unmeasured chapters; measured duration loss now named) in `redteam_response` per RP-145 redteam C08-R2 base_rate_comment (partial)
+- [X] T021 Apply verdict "narrow": rewrite `revised_text` so tick timing fixes onset order and computable onsets/beat grid only, with durations, metre and metrical level conceded and the 13.63% duration loss named; add `wording_log` per RP-145 redteam C08-R2 verdict (partial)
+- [X] T022 Answer must_answer plainly: no MIDI export/re-import was run, so there is no measured onset, duration or metre agreement to compare with 13.63%; X5 is MGL-only (21/44) per RP-145 redteam C08-R2 must_answer (missing)
+- [X] T023 Log lookups in `lit/search-log-C08.jsonl`, screening rows in `lit/screening-C08.csv`; rewrite argument_note (4 sentences or fewer) and validate C08.json per FR-007/FR-008 (partial)

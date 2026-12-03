@@ -48,3 +48,21 @@ the merged contrary entries. Fixes in `lit/C12.json` (backup `sk-c12/backup-r3/`
 Counts after review: **counted 6 (4 direct)**. C12-R2 meets the 3-link acceptance.
 
 **Status: round-3 fixes applied.**
+
+## Red team RP-149 (2026-12-03)
+
+Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R2 verdict **narrow**.
+
+| Work | Role | Identity | sha256 | Locator read | Setting |
+|---|---|---|---|---|---|
+| arxiv:2604.05164 TAB | contrary | OpenAlex W7151810064 | match | Abstract; Sec 1; Sec 5 baselines (static per-turn budgets) | benchmark evaluation (testbed) |
+
+Also read: arxiv-2603.00356 Sec 5.2 (beside Fig. 6), 47% spot throttle rate during overload, confirmed.
+
+Findings answered (full text in `redteam_response` on C12-R2): TAB merged as contrary; the serving-not-spend limit moved
+into `revised_text` (proposed wording adopted, `wording_log`); Token Management 47% spot rejection conceded; five
+LLM-serving links marked direct mechanism / indirect outcome; base rate accepted; must_answer answered from code
+(`role.cpp` "call budget exhausted" before dispatch, `coordinator.cpp` remainder() and BudgetExhausted, `parallel_roles.cpp`
+shared reservations) with the per-call (not per-plan) check and the missing adaptive comparison added to `gaps`.
+
+Counts: counted links unchanged (6, 4 direct) until re-review; contrary 6 (1 new awaiting re-review). Note revision 6, 4 sentences.

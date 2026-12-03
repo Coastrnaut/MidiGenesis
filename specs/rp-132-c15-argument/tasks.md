@@ -45,3 +45,13 @@ US2 and US3 depend on US1's wording; the whole feature depends on RP-094..RP-097
 ## Implementation strategy
 MVP = US1 (wording, warrant, qualifiers, experiments). Then US2 counterargument, US3 edges, then trace and word
 count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/trace.md; no git writes.
+
+## Phase 7: Convergence
+- [X] T015 Update the Warrant in argument-nodes/C15.md: R1 Yeh, Choi, Dai, MPB, NCT (chord-relative measures computed on generated and real symbolic melodies); R3 Dai, MeloForm, Jazz Transformer, Richards; R2 and R4 unchanged per FR-004/FR-012 and review-round3-C15 node_review (partial)
+- [X] T016 Update the Counterargument: concede that chord-tone ratio is a proxy for analysed chord-relative status (NCT about 11% non-chord tones, MPB about one fifth inflections and MAI 0.58-0.74, Reed's stratified rock melodies) and that meeting a repetition target is not merit (MeloForm POP909_lm: 100% control, poorer listening); keep "(pending red team RP-152)" per FR-006 (partial)
+- [X] T017 Update Qualifiers: add Brazilian popular (MPB) and film themes; R3 scope "the generator measured among counted links" instead of "one generator family"; R4 one-lab perception (Bogaard partial, register only) per FR-001 (partial)
+- [X] T018 Update Edges: C01 and C13 edges marked "proposed" (C01.md now lists "supports C15 ... (proposed)"; C13.md does not reciprocate); C03 and C17 confirmed; C02 "to confirm" per FR-007 (contradicts)
+- [X] T019 Move Open items and Check out of the node into specs/rp-132-c15-argument/trace.md (status: red team RP-152 pending), keep the whole node file <= 275 words, and update trace.md rows for the new statements per FR-002/FR-004 (partial)
+
+## Phase 8: Convergence
+- [X] T020 Restore in the Experiments field of argument-nodes/C15.md that X7 touches but does not bear on improvement and that X1-X5 (determinism, adherence, parameters, edits, roundtrip) do not bear, keeping the whole file <= 275 words per FR-011 (partial)

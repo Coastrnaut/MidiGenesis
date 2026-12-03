@@ -55,3 +55,31 @@ T002 and T003 touch different resources; T004 and T007 read different PDFs and m
 ## Implementation strategy
 
 MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the reason with the honest note.
+
+## Phase 7: Convergence
+
+- [X] T013 Correct the Chen and Li (doi:10.1145/3514233) `finding` to "In 540 two-objective cases on 30 systems (of 604 cases on 38), NSGA-II-based Pareto search beat its best weighted-sum counterpart, judged by the weighted score, in 77% (70% significant)" and set `status` partial (search quality under the weights, not trade-off retention) per review-round3-C14.json worker_field_fixes (contradicts)
+- [X] T014 Fix the Emmerich and Deutz (doi:10.1007/s11047-018-9685-y) `locator` to "Sec 4.1, Proposition 9 and Fig. 2 (article p. 591, PDF p. 7); Fig. 3 (Chebychev)" and mark it countable (supports, indirect) per review-round3-C14.json (partial)
+- [X] T015 Set directness per the C14 rule: Akhter et al. (arxiv:2405.01480) direct -> indirect; Freitas and Guimaraes (R2) indirect -> direct for the first conjunct only; Kapoor et al. (arxiv:2407.01502) indirect -> direct (first conjunct only), each with a `directness_note` per review-round3-C14.json totals.directness_changed (contradicts)
+- [X] T016 Add to the Golovin and Zhang contrary entry the nuance that the method still returns the set of evaluated points scored by hypervolume per review-round3-C14.json contrary_reviews (partial)
+- [X] T017 Rewrite C14-R2 `argument_note` with the review's replacements (Emmerich and Deutz Proposition 9/Fig. 2 and Chebyshev; Chen and Li partial clause; drop "unreviewed" for Xin et al. and Golovin and Zhang; Golovin set nuance; X7 "nearly unrelated objectives (median |rho| <= 0.22; strongest pair weakly negative)"); stop reading conflict from 0.68 vs 0.70; <= 4 sentences; bump `argument_note_revision` per FR-007 (contradicts)
+- [X] T018 Validate `docs/lab/paper/lit/C14.json` parses and that only C14-R2 changed in this phase per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T019 Append to the Chen and Li (doi:10.1145/3514233) `limitations` a round-3 correction that 77% is the NSGA-II win rate on the 540 two-objective cases (421/540; 377 significant, 70%), not a maximum across all 604, so the earlier worker gloss is superseded per review-round3-C14.json worker_field_fixes (contradicts)
+
+## Phase 9: Convergence
+
+- [X] T020 Verify Kurin et al. 2022, Jakob and Blume 2014 and Royer et al. 2023 yourself (identity, sha256, locator) and add each as a C14-R2 `contrary` entry (merged_from "redteam-RP-151", revision 3, awaiting re-review) per redteam-C14.json R2 audit.missed_contrary (missing)
+- [X] T021 Verify Hu et al. 2023 (doi:10.52202/075280-2106) and add it as a C14-R2 link (supports the second conjunct; indirect under both rules) with the same merge fields per R2 audit.missed_support (missing)
+- [X] T022 Concede in C14-R2 `revised_text` with the red team's proposed wording (fixed weighted sum misses non-convex and balanced interior points, Hu; conceded: sweeps or tuned scalarization matched Pareto-seeking optimizers, Xin and Kurin; Chebyshev reaches non-convex points; a five-objective front needs hundreds of points, Jakob and Blume), set status conceded-narrowed, log in `wording_log` per R2 verdict concede (contradicts)
+- [X] T023 Resolve the Kapoor dual use: restrict the R2 link to the first conjunct and record in its `limitations` that the same figure (R1 contrary) shows simple baselines dominating, per R2 cherry_picking (partial)
+- [X] T024 Add `directness_music_rule` to every C14-R2 link (Akhter round-2 label direct flagged as a label error under either rule) per R2 directness_disputes (partial)
+- [X] T025 Rewrite C14-R2 `argument_note` to concede the practical-equivalence replications, the front-density cost and answer must_answer (with pools of ten and five objectives nothing is shown to be retained that a few weightings or a Chebyshev score would not), <= 4 sentences, bump revision per FR-007 (missing)
+- [X] T026 Add `redteam_response` to C14-R2 answering every audit item, verdict, must_answer and base_rate_comment (Chen and Li in node warrant already removed in round 3) (missing)
+- [X] T027 Validate C14.json parses and only C14-R2 changed per FR-010 (partial)
+
+## Phase 10: Convergence
+
+- [X] T028 Append screening rows (stage full_text; include as contrary or link; reason "RP-091: red team RP-151 ...") for Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 and Hu et al. 2023 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R2) per FR-009 (missing)

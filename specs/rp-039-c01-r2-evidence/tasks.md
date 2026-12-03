@@ -61,3 +61,10 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T024 Answer the twelve-tone finding (rule-valid output can be musically degenerate) in C01-R2.argument_note per redteam R2 must_answer (missing)
 - [X] T025 Add `redteam_response` to C01-R2 mapping each R2 finding to answer a/b/c/d per lead rule 1 (missing)
 - [X] T026 Log identity lookups as search-log lines tagged "RP-039 redteam", add screening rows, validate C01.json and recount R2 links/direct per FR-007 (missing)
+
+## Phase 9: Convergence
+
+- [X] T027 Add to the 2609.34994 R2 link that 516 of 1,750 base attempts had no extractable ABC and 720 more were extracted but not admitted, and that the task is multi-turn editing; add the fine-tuned 99.37% beside ChatMusician 99.6% in the concession per review-round4 links C01-R2 (partial)
+- [X] T028 Add to the R2 argument_note that Llama-3.1-70B writes parseable ABC on 0.970 of MusicConstraintBench Mixed items yet satisfies all constraints on about 0.38 (validity is not adherence) per review-round4 argument_notes C01-R2 (partial)
+- [X] T029 Update contrary bearings: twelve-tone harness is itself a planned pipeline (cuts in C01's favour); DCCD's remedy decouples planning from enforcement; LilyBench is validity without a typed plan, not without a checker (FMD worsens) per review-round4 contrary_reviews C01-R2 (partial)
+- [X] T030 Fix the 2609.34994 author strings from DataCite (André Ricardo Ducca Fernandes; Hélio Côrtes Vieira Lopes) and log "RP-039 round4" per review-round4 displaced_reasons_review and FR-007 (partial)

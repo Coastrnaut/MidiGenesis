@@ -69,3 +69,12 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T028 Cite both Text2midi figures (exact key CK 33.60 vs 13.70; key with duplicates CKD 35.60 vs 14.59) in its contrary entry per redteam R1 cherry_picking (partial)
 - [X] T029 Add `redteam_response` to C01-R1 mapping each R1 finding to answer a/b/c/d per lead rule 1 (missing)
 - [X] T030 Log identity lookups (OpenAlex, DataCite) as search-log lines tagged "RP-038 redteam", add screening rows for the three works, validate C01.json and recount R1 links/direct per FR-007 and FR-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T031 Add MusicConstraintBench (2609.23665) as a C01-R1 link for the premise finding (Llama-3.1-70B 0.630 -> 0.044; parseable 0.970 yet all-satisfied about 0.38, Sec 5.2), keeping the 0.797 training result as contrary, so R1's headline number comes from a counted link per review-round4 argument_notes C01-R1 and missed_support (missing)
+- [X] T032 Remove the false 57.42 vs 57.64 equivalence from the MuseCoco R1 entry and redteam_response; state the comparable end-to-end figures 77.59 vs 57.64 (Table 4) with unmatched prompt sets per review-round4 redteam_response_review R1 #4 (contradicts)
+- [X] T033 Restate FIGARO and Dai as direct under the C01 rule with lead_fix "directness per C01 rule (round-4 review)" per lead decision 4 and review-round4 reasons C01-R1 (partial)
+- [X] T034 Re-anchor the twelve-tone harness (2607.11334) as a C01-R1 comparative link (closest published test: compiled brief, blueprint, symbolic realisation and verification beat raw LLM writing on 40 briefs x 4 models, 13.3 -> 48.1%; experts preferred it for adherence, CI .75-.95) with confounds stated (mechanism not isolated, ~157x tokens, temperature 0.2, serialism, 51.9% abstention) per lead decision 3 and review-round4 missed_support (missing)
+- [X] T035 Rewrite C01-R1 revised_text and argument_note: two preprints (MuseCoco; twelve-tone harness), main number from a counted link, MusicRLVR answer weakened by Table 3 (0.393 by inference-time reranking) per review-round4 argument_notes C01-R1 (partial)
+- [X] T036 Fix LilyBench author string (Antonio Rodà) and log the round-4 work as search-log lines tagged "RP-038 round4" per FR-007 and review-round4 displaced_reasons_review (partial)

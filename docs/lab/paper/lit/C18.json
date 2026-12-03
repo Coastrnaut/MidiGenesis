@@ -101,6 +101,40 @@
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
      "lead_fix": "album-split range corrected from 0.57-0.69 to 0.57-0.70 (best album-split row 0.700), per review-round2-C15-C16-C18-C19.json"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.849592",
+     "title": "Album and Artist Effects for Audio Similarity at the Scale of the Web",
+     "authors": "Arthur Flexer; Dominik Schnitzer",
+     "year": 2009,
+     "venue": "Proceedings of the 6th Sound and Music Computing Conference (SMC 2009), Porto",
+     "doi": "10.5281/zenodo.849592",
+     "arxiv": "",
+     "openalex": "W2170096380",
+     "url": "https://doi.org/10.5281/zenodo.849593",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1, PDF p.1; Sec 3, PDF p.2; Sec 4.1, Table 4 and Fig. 1, PDF p.3; Sec 5 (conclusions), PDF p.4",
+     "finding": "Among 254,398 web-shop previews from 18,386 albums by 1,700 artists, a song's nearest MFCC-timbre neighbour came from the same album 27.87% of the time and from the artist's other albums 35.76%; album precision (13.86%) exceeded artist precision (8.14%), while the fluctuation-pattern (rhythm) feature showed no album effect (2.24% same-album neighbours).",
+     "entailment": "Large-scale evidence that songs on one album share a measurable timbral palette beyond the artist effect, supporting palette consistency as a measurable within-collection property.",
+     "context": "Web-shop 30-s previews; 1700 artists with 6-29 albums each; MFCC single-Gaussian vs fluctuation-pattern similarity.",
+     "limitations": "Audio timbre/production, not MIDI instrumentation; correlational; same first author as the counted Flexer 2007 link (a different study and dataset, but not confirmation by an independent group).",
+     "directness": "direct",
+     "counterevidence": "The authors attribute the timbre album effect to production and mastering of individual albums (Sec 5), and the rhythm-based feature showed no album effect, so the measured consistency is timbral and partly production imprint.",
+     "cache_sha256": "3fb51fc5790cce02411a85c43336f8126418fba7fcd1c8590ae8492367294e22",
+     "cache_file": "smc2009-flexer-album-artist-effects.pdf",
+     "source_url": "https://zenodo.org/api/records/849593/files/smc_2009_011.pdf/content",
+     "revision": 3,
+     "scout": "music",
+     "music_domain": true,
+     "merged_from": "scout-music",
+     "verified": {
+      "identity": "OpenAlex W2170096380 and Zenodo record 849593 (concept DOI 10.5281/zenodo.849592; both DOIs resolve to zenodo.org/records/849593): title, Flexer; Schnitzer, 2009, SMC 2009 Porto match",
+      "hash_match": true,
+      "locator_read": "Sec 4.1 Table 4 (G1 27.87/35.76/13.86/8.14; FP 2.24/26.85/0.90/1.63) and Sec 5 read in the cached PDF; finding corrected (rhythm feature: no album effect; production attribution added)",
+      "by": "RP-106",
+      "date": "2026-12-03"
+     }
     }
    ],
    "contrary": [
@@ -115,8 +149,8 @@
      "lead_fix": "finding restated as a hypothesis illustrated by one remaster; bearing 'may be largely', per review-round2-C15-C16-C18-C19.json contrary_reviews"
     }
    ],
-   "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly. Revision 3: two direct album-level studies added (Mandel and Ellis 2005; Nasrullah and Zhao 2019); Kim et al. 2006 recorded as contrary (album effect attributed to production).",
-   "argument_note": "Mandel and Ellis and, with different features and models on partly the same data lineage, Nasrullah and Zhao show that classifiers do markedly better when test songs share albums with training songs (the album effect), which the authors attribute largely to production; the same-album conditions also change training composition. Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency. Together they show that within-collection timbral consistency is measurable in real audio, not that a shared palette causes it. Conceded: Kim et al. hypothesise, with one remastered example, that much of it is production and mastering imprint; for MIDI the palette analogue (programs, registers) must be measured directly."
+   "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly. Revision 3: two direct album-level studies added (Mandel and Ellis 2005; Nasrullah and Zhao 2019); Kim et al. 2006 recorded as contrary (album effect attributed to production). Revision 3 (RP-106): Flexer and Schnitzer 2009 merged from scout-music (direct, audio), awaiting re-review.",
+   "argument_note": "Mandel and Ellis and, with different features and models on partly the same data lineage, Nasrullah and Zhao show that classifiers do markedly better when test songs share albums with training songs (the album effect), which the authors attribute largely to production; the same-album conditions also change training composition. Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency, and Flexer and Schnitzer (same first author as Flexer) find at web scale that a song's nearest timbre neighbour comes from its own album 28% of the time among 254,398 songs, while a rhythm feature shows no album effect. Together they show that within-collection timbral consistency is measurable in real audio, not that a shared palette causes it. Conceded: Kim et al. hypothesise, with one remastered example, and Flexer and Schnitzer suggest, that much of it is production and mastering imprint; for MIDI the palette analogue (programs, registers) must be measured directly."
   },
   {
    "id": "C18-R2",
@@ -188,6 +222,75 @@
      "counterevidence": "Detection was only modestly above a trivial baseline in F1; experts agreed only moderately.",
      "cache_sha256": "7e733aca5e38629e92607c57b5181948ed289fe761d371d8b9a87725d204d621",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.1417134",
+     "title": "Automatic Tune Family Identification by Musical Sequence Alignment",
+     "authors": "Patrick E. Savage; Quentin D. Atkinson",
+     "year": 2015,
+     "venue": "Proceedings of the 16th International Society for Music Information Retrieval Conference (ISMIR 2015), Malaga, pp. 162-168",
+     "doi": "10.5281/zenodo.1417134",
+     "arxiv": "",
+     "openalex": "W2407295718",
+     "url": "https://doi.org/10.5281/zenodo.1417134",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 162); Sec 3.2, Table 1 and Sec 4 Results (pp. 165-166)",
+     "finding": "Adapting protein sequence alignment to 26 folk tunes from four expert-defined tune families (two English, two Japanese), the best of 80 parameter combinations, chosen on the same 26 tunes, grouped all 26 by overall similarity and identified 85% (22/26) as forming the correct distinct families; performance varied with the alignment parameters.",
+     "entailment": "Transformed variants of a melody across separate songs can be detected computationally, with residual error, supporting the reason's detection-with-nontrivial-error premise.",
+     "context": "Symbolic folk tune transcriptions, cross-cultural ground truth from musicologists.",
+     "limitations": "Very small ground-truth set; best setting selected in-sample (not a held-out error rate); folk tunes rather than album tracks.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "3b079a10ebfadebac8d947ad72f9b4af86ea1a2b75f6a3981083542a5b276288",
+     "cache_file": "savage2015-ismir-tunefamily.pdf",
+     "source_url": "https://zenodo.org/api/records/1417135/files/SavageA15.pdf/content",
+     "revision": 3,
+     "scout": "theory",
+     "music_domain": true,
+     "merged_from": "scout-theory",
+     "verified": {
+      "identity": "OpenAlex W2407295718 and Zenodo record 1417135 (concept DOI 10.5281/zenodo.1417134): title, Savage; Atkinson, ISMIR 2015 Malaga match; proceedings first page 162",
+      "hash_match": true,
+      "locator_read": "Abstract (26/26 grouped, 22/26 distinct families) and Sec 4/Table 1 (80 combinations, best setting) read in the cached PDF; in-sample selection added to finding",
+      "by": "RP-107",
+      "date": "2026-12-03"
+     }
+    },
+    {
+     "work_key": "doi:10.3389/fpsyg.2017.00662",
+     "title": "Perception of Leitmotives in Richard Wagner's Der Ring des Nibelungen",
+     "authors": "David J. Baker; Daniel Müllensiefen",
+     "year": 2017,
+     "venue": "Frontiers in Psychology 8:662",
+     "doi": "10.3389/fpsyg.2017.00662",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.3389/fpsyg.2017.00662",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 2 Methods (Exp. I N=100, Exp. II N=31); Sec 3.1-3.3 Models I-III, Tables 1-5 (pp. 4-7)",
+     "finding": "After hearing a 10-minute excerpt of Wagner's Ring, 131 listeners judged whether leitmotive probes had occurred; only Wagner-specific expertise (not generic musical training) predicted recognition, which fell with the motive's structural melodic complexity, and the models predicted responses with about 68-70% accuracy.",
+     "entailment": "Recurring motifs are a recognisable link for listeners, but recognition is imperfect and depends on motif structure and listener expertise, matching the reason's 'with nontrivial error'.",
+     "context": "Listening experiments with recorded Wagner excerpts; motives transcribed as monophonic melodies for feature computation.",
+     "limitations": "Within-work recurrence (one opera excerpt), not across separate album tracks; one repertoire; recorded audio stimuli (motives transcribed to symbolic melodies for features); 68-70% is model predictive accuracy, not a raw recognition rate.",
+     "directness": "indirect",
+     "counterevidence": "Generic musical training did not predict recognition, only work-specific expertise did; more occurrences in the exposure phase unexpectedly lowered recognition (Sec 3.2).",
+     "cache_sha256": "e251e29217f22d4a4df1e0e7b1b1778eb3d846457856076acf99cd5bc10a24a7",
+     "cache_file": "baker2017-fpsyg-leitmotives.pdf",
+     "source_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2017.00662/pdf",
+     "revision": 3,
+     "scout": "theory",
+     "music_domain": true,
+     "merged_from": "scout-theory",
+     "verified": {
+      "identity": "Crossref 10.3389/fpsyg.2017.00662: title, Baker; Müllensiefen, 2017-05-04, Frontiers in Psychology 8:662 match",
+      "hash_match": true,
+      "locator_read": "Abstract and Sec 3 (Model I 69.9%, Model II 68.12%, Model III 69.45% predictive accuracy; expertise positive, complexity and times heard negative) read in the cached PDF",
+      "directness_note": "scout proposed direct; set to indirect (within one work, audio), lead decision 2026-12-03",
+      "by": "RP-107",
+      "date": "2026-12-03"
+     }
     }
    ],
    "contrary": [
@@ -207,8 +310,8 @@
      "revision": 2
     }
    ],
-   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added.",
-   "argument_note": "Janssen et al. and Meredith show that transformed recurrences of melodic material across separate folk pieces can be found computationally with measurable accuracy, and Krause et al. show the same for leitmotifs across an opera. The counterevidence (leitmotif detectors exploited confounds and broke under pitch shift; richer transformation classes did not help where transformations were rare) is conceded: motif-link checks must be symbolic, transformation-aware, and report error."
+   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added. Revision 3 (RP-107): Savage and Atkinson 2015 (direct) and Baker and Müllensiefen 2017 (indirect) merged from scout-theory, awaiting re-review.",
+   "argument_note": "Janssen et al., Savage and Atkinson and Meredith show that transformed recurrences of melodic material across separate folk pieces can be found computationally with measurable accuracy (Savage and Atkinson's 22/26 is in-sample), and Krause et al. show the same for leitmotifs across an opera. Baker and Müllensiefen show that listeners recognise recurring leitmotives with error that depends on work-specific expertise and motif complexity, so the link is recognised but not reliably heard by every listener. The counterevidence (leitmotif detectors exploited confounds and broke under pitch shift; richer transformation classes did not help where transformations were rare) is conceded: motif-link checks must be symbolic, transformation-aware, and report error."
   },
   {
    "id": "C18-R3",
@@ -254,9 +357,10 @@
      "entailment": "A sequence objective over explicit features operationalises transitions and is checkable.",
      "context": "Spotify playlists, curator pilot study.",
      "limitations": "Pilot with small curator sample; smoothness rather than contrast objective; party music focus.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "debebcb9165701c9872dc25c3857238ecaab0999c8ceb2e1b9f671e94ce16eba"
+     "cache_sha256": "debebcb9165701c9872dc25c3857238ecaab0999c8ceb2e1b9f671e94ce16eba",
+     "lead_fix": "directness per round-2 review"
     },
     {
      "work_key": "doi:10.1371/journal.pone.0316963",
@@ -278,16 +382,54 @@
      "directness": "indirect",
      "counterevidence": "Its tempo arc (inverted U) contradicts the negative linear trend in the same authors' Spotify album study (Sec 4.3).",
      "cache_sha256": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c",
-     "revision": 2
+     "revision": 2,
+     "same_work_as_contrary": "Also in contrary for a different clause: this link supports measurable position profiles; the contrary entry records that consecutive-track dissimilarity did not differ from random and that the arc shape conflicts with Neto et al. 2024."
+    },
+    {
+     "work_key": "doi:10.1140/epjds/s13688-025-00531-3",
+     "title": "The impact of playlist characteristics on coherence in user-curated music playlists",
+     "authors": "Harald Schweiger; Emilia Parada-Cabaleiro; Markus Schedl",
+     "year": 2025,
+     "venue": "EPJ Data Science 14:24",
+     "doi": "10.1140/epjds/s13688-025-00531-3",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1140/epjds/s13688-025-00531-3",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 4.3-4.5, Eq. (9), Figs. 6-7 shuffled baseline (pp. 15-18); Sec 5 results",
+     "finding": "Defines an order-sensitive coherence score (sequential vs overall feature variance; shuffled playlists average near zero) and applies it to the Million Playlist Dataset; longer playlists show higher coherence, while playlists dominated by popular tracks or heavily edited show lower coherence.",
+     "entailment": "Track-to-track transition smoothness is a formally defined, checkable statistic with a shuffle baseline, so an order constraint can be stated and verified, and real sequences vary in how much they follow it.",
+     "context": "Spotify Million Playlist Dataset with audio features and metadata; correlational and causal-inference models.",
+     "limitations": "User playlists, not artist-sequenced albums; Spotify audio features; effects modest and attribute-dependent; for skewed features the shuffled median departs from zero, so rank-based tests can find spurious effects (the authors use Pearson and re-run on shuffled playlists).",
+     "directness": "indirect",
+     "counterevidence": "Coherence depends on playlist attributes rather than being a fixed property of good sequencing.",
+     "cache_sha256": "2da0237a2bf4cb5bb8a19ff2dd2660ced598bdfb1524223127bc0fcc81723934",
+     "cache_file": "epjds2025-playlist-coherence.pdf",
+     "source_url": "https://epjdatascience.springeropen.com/counter/pdf/10.1140/epjds/s13688-025-00531-3",
+     "revision": 3,
+     "scout": "theory",
+     "music_domain": true,
+     "merged_from": "scout-theory",
+     "verified": {
+      "identity": "Crossref 10.1140/epjds/s13688-025-00531-3: title, Schweiger; Parada-Cabaleiro; Schedl, 2025, EPJ Data Science 14:24, CC BY 4.0 match",
+      "hash_match": true,
+      "locator_read": "Abstract and Sec 4.3-4.5 (Eq. 9; shuffled playlists average near zero; median bias for skewed features) read in the cached PDF",
+      "by": "RP-108",
+      "date": "2026-12-03"
+     }
     }
    ],
    "contrary": [
     {
      "work_key": "doi:10.1371/journal.pone.0316963",
      "title": "An album is a story: Feature arcs in sequences of tracks",
-     "locator": "Sec 3.2, Fig. 6; Sec 4",
-     "finding": "Consecutive-track dissimilarities were not distinct from a random control, despite stated beliefs.",
-     "bearing": "Contrast constraints between neighbours lack empirical support; arcs are better supported."
+     "locator": "Sec 3.2, Fig. 6; Sec 4; Sec 4.3 (comparison with the 2024 study)",
+     "finding": "Consecutive-track dissimilarities were not distinct from a random control, despite stated beliefs. The inverted-U tempo arc found here conflicts with the negative linear trend found by the same authors across 51k Spotify albums.",
+     "bearing": "Contrast constraints between neighbours lack empirical support; arcs are better supported. Arc shapes depend on data and feature extractor; MidiGenesis should treat arcs as user-set settings.",
+     "same_work_as_link": "Also in links for a different clause: the link supports measurable non-random position profiles (arcs); this entry limits consecutive-track contrast constraints and the arc shape.",
+     "revision": 2,
+     "lead_fix": "two contrary entries for the same work collapsed into one (lead decision 2026-12-03)"
     },
     {
      "work_key": "ismir:2013-210",
@@ -297,16 +439,47 @@
      "bearing": "Key-flow and similarity-ranking constraints should not be assumed."
     },
     {
-     "work_key": "doi:10.1371/journal.pone.0316963",
-     "title": "An album is a story",
-     "locator": "Sec 4.3",
-     "finding": "The inverted-U tempo arc found here conflicts with the negative linear trend found by the same authors across 51k Spotify albums.",
-     "bearing": "Arc shapes depend on data and feature extractor; MidiGenesis should treat arcs as user-set settings.",
-     "revision": 2
+     "work_key": "doi:10.1007/s13735-019-00169-8",
+     "title": "Order, context and popularity bias in next-song recommendations",
+     "authors": "Andreu Vall; Massimo Quadrana; Markus Schedl; Gerhard Widmer",
+     "year": 2019,
+     "venue": "International Journal of Multimedia Information Retrieval 8:101-113",
+     "doi": "10.1007/s13735-019-00169-8",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1007/s13735-019-00169-8",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 6.3 and Fig. 6 (pp. 108-110); Fig. 7 synthetic-order controls (pp. 110-111)",
+     "finding": "An RNN playlist model predicted next songs equally well whether song order was original or shuffled at training time, test time or both, on AotM-2011 and 8tracks, suggesting song order is not an essential signal in real playlists (consistent with user studies the authors cite).",
+     "entailment": "contrary: If order carries little information in curated sequences, sequence constraints may not define perceived contrast or coherence across tracks.",
+     "bearing": "If order carries little information in curated sequences, sequence constraints may not define perceived contrast or coherence across tracks.",
+     "context": "Playlist continuation on AotM-2011 and 8tracks; RNN trained/tested on original vs shuffled playlists.",
+     "limitations": "User playlists, not artist albums; next-song prediction accuracy, not perceived coherence; order effects may exist but be weak or user-specific (the authors note several possible orders). The authors' synthetic controls show the RNN can learn a strict order, so real playlists are at most loosely ordered.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "5e8407ee27fb69c2156e77e72e270fe7946c93679e4f825ceee3d2a34f664325",
+     "cache_file": "ijmir-s13735-019-00169-8.pdf",
+     "source_url": "https://link.springer.com/content/pdf/10.1007/s13735-019-00169-8.pdf",
+     "rebuttal_hint": "Concede that order effects are unestablished (the claim already makes arcs user-set constraints); answer that the plan encodes order only when the user chooses it, and that album order (artist-intended) differs from playlists; do not claim order improves perceived album quality.",
+     "revision": 3,
+     "music_domain": true,
+     "merged_from": "scout-contra",
+     "also_offered_by": "scout-theory",
+     "cache_file_alt": "vall2019-ijmir-order.pdf",
+     "verified": {
+      "identity": "Crossref 10.1007/s13735-019-00169-8: title, Vall; Quadrana; Schedl; Widmer, 2019, IJMIR 8(2):101-113, CC BY 4.0 match",
+      "hash_match": true,
+      "hash_note": "ijmir-s13735-019-00169-8.pdf and vall2019-ijmir-order.pdf both hash to 5e8407ee...4325",
+      "locator_read": "Sec 6.3 (rank distributions comparable whether order is original or broken at training or test time) and Fig. 7 synthetic controls read; scout-theory page range pp. 108-111 confirmed",
+      "directness_note": "scout-theory proposed direct; scout-contra indirect kept (playlists, next-song prediction)",
+      "by": "RP-108",
+      "date": "2026-12-03"
+     }
     }
    ],
-   "note": "Narrowed from 'define contrast' to measurable order/position regularities.",
-   "argument_note": "Neto et al. (2024) and Bittner et al. find measurable position and transition regularities in real albums and playlists, and Neto et al. (2025) find feature arcs across tracks. Their disagreement on arc shape and the lack of consecutive-track contrast effects are conceded: order constraints are stated as user-chosen settings, not as a validated template."
+   "note": "Narrowed from 'define contrast' to measurable order/position regularities. Revision 3 (RP-108): Schweiger et al. 2025 (indirect link) and Vall et al. 2019 (indirect contrary, scout-contra entry, also offered by scout-theory) merged, awaiting re-review; Bittner relabelled indirect per round-2 review; duplicate Neto et al. 2025 contrary entries collapsed.",
+   "argument_note": "Neto et al. (2024) find measurable position regularities across real albums, Bittner et al. show that a transition objective over explicit features can be checked in playlists, Neto et al. (2025) find non-random position arcs when professionals sequence tracks, and Schweiger et al. define an order-sensitive coherence statistic whose shuffled baseline averages near zero. Together they show that order and position properties can be stated and checked against a shuffle control, not that any order is better. Conceded: the arc shapes disagree between the two Neto studies, consecutive-track dissimilarity did not differ from random (Neto et al. 2025), and in user playlists a next-song model did as well with shuffled order (Vall et al.), so order constraints are user-chosen settings, not a validated template."
   },
   {
    "id": "C18-R4",
@@ -381,6 +554,74 @@
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
      "lead_fix": "detection floors corrected (CLAP and DEfNet at 5% in all genres; CoverID 5% in three genres, 10% in three), per review-round2-C15-C16-C18-C19.json"
+    },
+    {
+     "work_key": "arxiv:2509.16662",
+     "title": "On the De-duplication of the Lakh MIDI Dataset",
+     "authors": "Eunjin Choi; Hyerin Kim; Jiwoo Ryu; Juhan Nam; Dasaem Jeong",
+     "year": 2025,
+     "venue": "Proc. 26th ISMIR Conference 2025, Daejeon (Zenodo 10.5281/zenodo.17811316, concept 10.5281/zenodo.17706328); full text cached from arXiv 2509.16662v1",
+     "doi": "10.48550/arXiv.2509.16662",
+     "arxiv": "2509.16662",
+     "openalex": "W4415251942",
+     "url": "https://arxiv.org/abs/2509.16662",
+     "version": "published (cached full text: arXiv v1 preprint, same study counted once)",
+     "access": "full_text",
+     "locator": "Abstract, PDF p.1; Sec 2 and Table 1, PDF p.2; Sec 6, Tables 3-4 and the filtering configuration, PDF p.5",
+     "finding": "Hashing rules and retrieval models were benchmarked for finding duplicate versions of the same song in MIDI; at the best threshold with precision about 0.9 the best single model recalled about 34% of known duplicates and the union of all methods about 41% (precision 0.88), yet conservative filtering still removed at least 38,134 of 178,561 Lakh files.",
+     "entailment": "Similarity-based screening does detect substantial duplication in a symbolic collection, and its detection rate can be quantified.",
+     "context": "Lakh MIDI Dataset, with the Clean MIDI subset as ground truth; contrastive BERT, CLaMP, MusicBERT, hashing, chroma-DTW.",
+     "limitations": "Dataset-level duplicates (versions of one song), not near-copies within an album; low recall at high precision.",
+     "directness": "direct",
+     "counterevidence": "Rule-based screens (hash matching) missed most duplicates; the neural screens still missed over half at precision 0.9.",
+     "cache_sha256": "9f1a0f77a87c12d82c37f88ca649a54e8492cb600c990c929da57ac93d9b7022",
+     "cache_file": "arxiv-2509.16662.pdf",
+     "source_url": "https://arxiv.org/pdf/2509.16662",
+     "revision": 3,
+     "scout": "music",
+     "music_domain": true,
+     "merged_from": "scout-music",
+     "verified": {
+      "identity": "OpenAlex W4415251942 (arXiv 2509.16662; Choi; Kim; Ryu; Nam; Jeong; 2025) and Zenodo concept 17706328 -> record 17811316: same title and authors, ISMIR 2025 conference paper (Daejeon)",
+      "hash_match": true,
+      "locator_read": "Abstract (38,134 of 178,561) and Tables 3-4 (CLaMP2 recall .339, CAugBERT .336 at precision ~.90; union of all methods recall .411 at precision .881) read in the cached PDF; finding corrected (union precision 0.88)",
+      "by": "RP-109",
+      "date": "2026-12-03"
+     }
+    },
+    {
+     "work_key": "doi:10.5920/jcms.950",
+     "title": "The Ai Music Generation Challenge 2020: Double Jigs in the Style of O'Neill's 1001",
+     "authors": "Bob L. T. Sturm; Hugo Maruri-Aguilar",
+     "year": 2021,
+     "venue": "Journal of Creative Music Systems 5(1)",
+     "doi": "10.5920/jcms.950",
+     "arxiv": "",
+     "openalex": "W3211126108",
+     "url": "https://doi.org/10.5920/jcms.950",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 2.1 Design (stage 1 plagiarism screening); Sec 2.2 Results (seven rejected for plagiarism, none by all judges), PDF p.7; Sec 3.1 and Sec 4.2 Consideration of plagiarism (tools used; transposed copies), PDF pp. 12, 16-17; Sec 5, PDF p.23",
+     "finding": "Four expert judges screened generated double jigs for plagiarism of existing tunes before rating; seven transcriptions were rejected for plagiarism, but no instance was detected by all judges, detection mostly used search tools rather than memory, and several copies were transposed by a whole step with a change of mode.",
+     "entailment": "Duplication screening is a practical step in evaluating generated collections and does catch copies; inconsistent human screening motivates explicit, measurable thresholds.",
+     "context": "Irish traditional double jigs from challenge entrants; four expert judges.",
+     "limitations": "Human screening, not an automatic measure; copying of existing tunes, not within-collection duplication.",
+     "directness": "indirect",
+     "counterevidence": "Judges disagreed on every plagiarism case (one judge found 4-5, another 1), and one benchmark tune was dismissed as too close to an existing tune.",
+     "cache_sha256": "4393d20667e0a826a43e4d3b27e8d2ed16f6e2ebe68a8e99ec03d901264424af",
+     "cache_file": "jcms2021-sturm-ai-challenge.pdf",
+     "source_url": "https://www.jcms.org.uk/article/950/galley/754/download/",
+     "revision": 3,
+     "scout": "music",
+     "music_domain": true,
+     "merged_from": "scout-music",
+     "verified": {
+      "identity": "Crossref 10.5920/jcms.950: title, Sturm; Maruri-Aguilar, 2021-12-22, Journal of Creative Music Systems 5(1) match; OpenAlex id from scout not re-queried",
+      "hash_match": true,
+      "locator_read": "Sec 2.1, 2.2 and 4.2 read in the cached galley PDF; finding extended (tool-assisted detection, transposed copies); judge counts differ between Sec 3.1 (A: 4) and Sec 4.2 (A: 5)",
+      "by": "RP-109",
+      "date": "2026-12-03"
+     }
     }
    ],
    "contrary": [
@@ -402,8 +643,8 @@
      "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "Revision 2: Yang & Lerch removed (measures collection diversity, not duplication). Remaining links concern corpus-to-output copying, not within-album duplication. Revision 3: Batlle-Roca et al. (ISMIR 2024) added; audio, exact copies only.",
-   "argument_note": "Yin et al., SSIMuse and Batlle-Roca et al. show that similarity screening against reference material detects copied content, with measured detection floors (e.g. about 5-10% exact copying in audio). Counterevidence (baselines beat SSIMuse on one set; FAD failed to detect replication) is answered by requiring the detector and its measured error to be reported; all three concern corpus-to-output copying, so within-album duplication thresholds are a transfer."
+   "note": "Revision 2: Yang & Lerch removed (measures collection diversity, not duplication). Remaining links concern corpus-to-output copying, not within-album duplication. Revision 3: Batlle-Roca et al. (ISMIR 2024) added; audio, exact copies only. Revision 3 (RP-109): Choi et al. 2025 (direct, symbolic, ISMIR 2025 verified) and Sturm and Maruri-Aguilar 2021 (indirect) merged from scout-music, awaiting re-review.",
+   "argument_note": "Yin et al., SSIMuse, Batlle-Roca et al. and Choi et al. show that similarity screening detects copied or duplicated material with measured floors and error: about 5-10% exact copying in audio (Batlle-Roca et al.), and inside one symbolic collection (the Lakh MIDI Dataset) duplicate versions of a song were found at precision near 0.9 with recall of only about a third to two fifths (Choi et al.). Sturm and Maruri-Aguilar show expert screening of generated tunes catching copies, several transposed with a mode change, while no copy was caught by every judge, which motivates an explicit measured threshold over judgement. Counterevidence (a baseline beat SSIMuse on one set; FAD failed to detect replication; recall stays low at high precision) is answered by requiring the detector and its measured error to be reported. Within-collection duplicate screening is now measured for dataset versions, but duplication among generated album tracks remains untested."
   }
  ],
  "counterargument": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",

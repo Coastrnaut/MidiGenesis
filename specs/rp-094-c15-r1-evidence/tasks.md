@@ -48,3 +48,10 @@ US2 depends on US1's merge decisions; US3 records US1's calls and decisions.
 ## Implementation strategy
 MVP = US1 (merge decisions). Then US2 note, then US3 logs, then polish. Writes limited to lit/C15.json,
 lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T016 Restate directness to "direct" for MPB Corpus (doi:10.5334/tismir.357), Classical NCT (doi:10.2197/ipsjjip.34.998) and Dai 2020 (arxiv:2010.07518) in C15-R1.links of lit/C15.json under the C15 definition "measured on symbolic music" (lead decision, review-round3-C15), recording the definition in each directness_note per FR-012 (contradicts)
+- [X] T017 Record review_status on MPB and Classical NCT (reviewed, supports, counted) with the reviewer's caveats (MPB manual single-annotator analysis, inflection defined by stepwise approach not pitch-class membership, locator MAI pp. 572-573 and Figs 11-12 pp. 580-582; NCT all voices, prior RWC harmony labels, multiple valid readings, Transformer 0.28 vs Bayesian 0.68) in lit/C15.json per FR-009/FR-013 (partial)
+- [X] T018 Reword the Reed contrary bearing (doi:10.30535/mto.28.2.6) in C15-R1.contrary to "against a plain-triad chord label", mark the chord-tone-metric bearing as our inference (Reed's add9 labels would count the note as a chord tone) and set review_status in lit/C15.json per FR-003 and review contrary_reviews (partial)
+- [X] T019 Rewrite C15-R1.argument_note (<= 4 sentences) naming Yeh, Choi, Dai, MPB and NCT as counted, dropping "pending re-review", conceding that a mechanical chord-tone ratio is a proxy for analysed chord-relative status (about 11% non-chord tones in classical scores; MPB about one fifth inflections, MAI 0.58-0.74) per FR-006/FR-013 and review argument_notes (partial)
+- [X] T020 Append a wording_log entry citing review-round3-C15 and the lead decision, update C15-R1.note, validate lit/C15.json parses and report 5 counted / 5 direct for the lead per FR-008 (missing)

@@ -72,3 +72,22 @@ MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop an
 - Flags for the lead: Van Balen et al. 2013 is from the same Hooked! programme as the counted Van Balen et al. 2015
   (non-independent) and its model deliberately excludes repetition; Kaneshiro locator corrected to Fig. 5.
 - Reviewer checklist `checklists/evidence.md` left open. No ledger, git or argument-map writes.
+
+## Phase 7: Convergence
+
+- [X] T017 Mark Van Balen et al. 2013 (doi:10.5281/zenodo.1415623) partial, not counted (context: choruses acoustically marked); fix the limitation (Billboard data, not Hooked!; same first author and programme), add 6462 of 7762 sections after outlier removal and the p.5-6 locator, per review-round3-C17.json (partial)
+- [X] T018 Mark Agres et al. 2016 (hal:hal-01798672) partial, not counted; restate the finding with the significant chord-variety main effect (more unique chords in the second 8 bars, higher enjoyment, F = 4.24, p < 0.01), the full/none vs partial interaction, the post hoc in-corpus preference (t = 2.36) and HAL pagination pp.2-4, per review-round3-C17.json (partial)
+- [X] T019 Mark Kaneshiro et al. 2017 (doi:10.3389/fpsyg.2017.00416) partial, not counted (exploratory, no inferential test, first chorus onset only, before any recurrence), per review-round3-C17.json (partial)
+- [X] T020 Rewrite the C17-R2 `argument_note` to rest only on counted links (Dai 2020, Van Balen 2015), move Van Balen 2013 and Kaneshiro to context, state the Agres concession correctly and keep the closing sentence, per FR-006 and review-round3-C17.json argument_notes (contradicts)
+- [X] T021 Record that Dai et al. 2020 (arxiv:2010.07518) stays `direct` in C17-R2 under the C17 rule (matched in C17-R3 by RP-104), per lead decision 1 (partial)
+- [X] T022 Record the round-3 status (counted 2 / direct 1; three partial merges) in this file (missing)
+
+## Status round 3 (2026-12-03)
+
+- Review fixes applied. C17-R2 counted 2 / direct 1 (Dai 2020 direct, Van Balen 2015 indirect); Van Balen 2013,
+  Agres 2016 and Kaneshiro 2017 partial, not counted; Huron partial. R2 stays below the 3-link target. Red-team answers
+  pending lit/redteam-C17.json.
+
+## Phase 8: Convergence
+
+- [X] T023 Append a round-3 sentence to the C17-R2 reason `note` (three merges reviewed partial, not counted) per FR-010 and trace (partial)

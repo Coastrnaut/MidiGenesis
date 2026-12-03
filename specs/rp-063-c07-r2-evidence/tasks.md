@@ -54,3 +54,18 @@ MVP = US2 (the logged closure is the only new evidence). US1 and US3 are consist
 ## Phase 7: Convergence
 
 - [ ] T013 Lead: independent re-review of the C07-R2 changes in `docs/lab/paper/lit/C07.json` (dated C09 note sentence, argument note without IteraSong, one-line `no_direct_search` for the crash-time sub-question; the string form follows the standing lead decision and supersedes the object form in T009 and data-model.md), then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead)
+
+## Phase 8: Convergence
+
+- [X] T014 Verify (Crossref identity 10.1145/3450338, sha256 of docs/pdf/rebello2020-fsync-atc.pdf, Abstract/Sec 1 read) and merge Rebello et al. 2020 into C07-R2 `contrary` of docs/lab/paper/lit/C07.json (merged_from "redteam-RP-144", revision 3, review_status "awaiting re-review"), noting SQLite among the failing applications, per redteam-C07 R2 missed_contrary[0] (missing)
+- [X] T015 Verify (Crossref 10.14778/3681954.3681980, sha256 of docs/pdf/lazyfs2024-vldb.pdf, Abstract read) and merge Ramos et al. 2024 into C07-R2 `contrary` per redteam-C07 R2 missed_contrary[1] (missing)
+- [X] T016 Verify (DataCite 10.5281/zenodo.23371574, sha256, Abstract/Sec 1 read) and merge Madan and Tiwari 2026 into C07-R2 `contrary` (mixed: decision recording decides replay safety) per redteam-C07 R2 missed_contrary[2] (missing)
+- [X] T017 Record CrashMonkey/ACE (TOS 2019, PDF behind bot check) as an unverified lead not merged, with a screening row, per redteam-C07 R2 missed_contrary[3] (missing)
+- [X] T018 Reverse the Pillai et al. 2014 use: move it from C07-R2 links to `contrary` with its headline result (60 vulnerabilities in 11 applications, SQLite among them) and keep the mitigating half in the same entry, per redteam-C07 R2 cherry_picking[0] (contradicts)
+- [X] T019 Mark Gray 1981 and Haerder-Reuter 1983 as definitional (design-property support only) and keep IteraSong partial, per redteam-C07 R2 overstated_links (partial)
+- [X] T020 Narrow SeraEdit's R2 directness_scope to in-memory rollback of a failed check, not atomic commit on storage, per redteam-C07 R2 directness_disputes[0] (partial)
+- [X] T021 Apply verdict concede: R2 revised_text becomes the design-property wording (all of a proposal or none; crash-time atomicity not claimed by the paper's evidence) with the merged R4 corollary (a refused proposal is never written to the committed store), old text logged in wording_log, argument_note rewritten, per redteam-C07 R2 verdict/proposed_wording and R4 verdict (contradicts)
+- [X] T022 Move Bernstein et al. Ch.6 and Kung-Robinson (deferred update) from old R4 into C07-R2 links (merged_from "C07-R4 (RP-144 merge)", revision 3, awaiting re-review) and merge Hapuarachchi 2026 (docs/pdf/2611.27090.pdf; rollback recovered 1 of 15 reports) as R2 contrary for effects outside the store, per redteam-C07 R4 must_answer (missing)
+- [X] T023 Answer must_answer: state that no paper experiment crash-tests the commit and save path; developer conformance tests exist (tests/fault/*, tests/fault_storage.cmake, MG-563..MG-565) but are not counted as evidence; cite Pillai, Rebello and Ramos as why the condition cannot be assumed, per redteam-C07 R2 must_answer (missing)
+- [X] T024 Answer the base-rate comment (22 opposing bug studies vs 0 in C07-R2 contrary): log identity queries in search-log-C07.jsonl and screening rows, per redteam-C07 R2 base_rate_comment (missing)
+- [X] T025 Write C07-R2 `redteam_response` covering every R2 audit item, verdict, must_answer and the R4-merge; validate C07.json parses, per brief (missing)

@@ -84,3 +84,17 @@ MVP = US1 + US2 (both P1). US3 trail last.
 - [X] T021 Rewrite reasons[2].argument_note in docs/lab/paper/lit/C05.json: counted SWE-agent, Self-Debug, Kamoi; StruSpec (if merged, unreviewed) as the one music validation study; Ferdowsi as context; EvalGen strongest contrary; tau-bench as scope limit per FR-006/FR-011 (partial)
 - [X] T022 Close T016: review-round3-C05 rules no `no_direct_search` field is needed for C05-R3 and the trail is adequate per FR-007 (partial)
 - [X] T023 Re-run verify.py C05-R3 and record in SCRATCH/verify-r3.md per SC-004 (partial)
+
+## Phase 9: Convergence
+
+- [X] T024 Verify (DataCite identity, sha256 of docs/pdf/arxiv-2306.09896.pdf, Abstract/Sec 1 read) and merge Olausson et al. ICLR 2024 into reasons[2].contrary of docs/lab/paper/lit/C05.json (merged_from "redteam-RP-142", revision 3, awaiting re-review); answer it per redteam-C05 R3 must_answer (missing)
+- [X] T025 Verify and merge SWE-Bench+ (weak-test passes) into reasons[2].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R3 missed_contrary (missing)
+- [X] T026 Verify and merge Jiang et al. 2026 (16.5% of failures were the harness rejecting correct patches) into reasons[2].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R3 must_answer (missing)
+- [X] T027 Verify and merge MusicRLVR (key verifier: content-only 0.750, hybrid 0.890, header-only trivially 1.000) as a music contrary in reasons[2].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R3 must_answer (missing)
+- [X] T028 Verify and merge OrderBench (100% schema validity, about 80% semantic success) into reasons[2].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R3 missed_contrary (missing)
+- [X] T029 Verify and merge Done Is Not Correct (silent failures 14.1% to 3.2%; ablation attributes the cut to the claim contract) into reasons[2].links of docs/lab/paper/lit/C05.json, awaiting re-review, per redteam-C05 R3 missed_supporting and must_answer (missing)
+- [X] T030 State in the Self-Debug link of reasons[2].links that its comparisons are not cost-matched (Olausson et al.) per redteam-C05 R3 cherry_picking (partial)
+- [X] T031 State n for the SWE-agent linter link in reasons[2].links (300 instances, about 9 tasks, one run, weak-test benchmark) per redteam-C05 R3 overstated_links (partial)
+- [X] T032 Keep StruSpec in reasons[2].links marked review_status "awaiting re-review" (merge from earlier fixes, not yet re-reviewed) per brief (partial)
+- [X] T033 Apply verdict narrow: replace reasons[2].revised_text (was "same") with explicit-rule wording stating both error directions and that validation does not repair diagnoses; log in wording_log; rewrite argument_note (<= 4 sentences) per redteam-C05 R3 verdict/proposed_wording (contradicts)
+- [X] T034 Write reasons[2].redteam_response covering every R3 audit item, base-rate comment, verdict and must_answer; add screening rows and a search-log entry; validate docs/lab/paper/lit/C05.json per brief (missing)

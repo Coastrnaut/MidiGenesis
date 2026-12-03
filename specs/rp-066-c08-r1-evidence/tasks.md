@@ -56,3 +56,18 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R1.
 ## Phase 8: Convergence
 
 - [X] T012 Apply review-round3-C08.json to C08-R1 in `docs/lab/paper/lit/C08.json`: reword the Polfreman et al. sentence of the argument_note as context (authors recommend generic MIDI files and expect them to stay usable; an expectation, not a test) and correct the link's entailment so it no longer states an observation; record reviewer verdict partial (not countable) per FR-007, review R1 (contradicts)
+
+## Phase 9: Convergence
+
+- [X] T013 Verify (identity via Crossref/OpenAlex, sha256 of the docs/pdf copy, locator read) and merge Borovik 2026 PianoCoRe (10.5334/tismir.333; Sec 3.3.1, 3.3.6) into C08-R1 `contrary` with `merged_from: "redteam-RP-145"`, `revision: 3`, `review_status: "awaiting re-review"`; answer it in `redteam_response` per RP-145 redteam C08-R1 missed_contrary / FR-007 (missing)
+- [X] T014 Verify and merge Long et al. 2026 MusPyExpress (10.48550/arxiv.2608.21678; Sec 1, 3, 4: 212,406/222,820 PDMX files carry expression text MusPy does not parse) into C08-R1 `contrary` per RP-145 redteam C08-R1 missed_contrary (missing)
+- [X] T015 Verify and merge Long et al. 2025 PDMX (10.1109/icassp49660.2025.10890217; Sec III.A: MusPy strips dynamics, articulations, lyrics, phrase boundaries) into C08-R1 `contrary` per RP-145 redteam C08-R1 missed_contrary (missing)
+- [X] T016 Verify and merge Wang et al. 2026 dual evaluation (10.48550/arxiv.2608.04511; Sec 4.2.1: converter choice dominates notation from identical MIDI) into C08-R1 `contrary` per RP-145 redteam C08-R1 missed_contrary (missing)
+- [X] T017 Verify and merge Beyer and Dai 2024 (10.48550/arxiv.2410.00210; Table 3: MuseScore vs Finale on the same performance MIDI) into C08-R1 `contrary`, recording that the input is unquantized performance MIDI per RP-145 redteam C08-R1 missed_contrary (missing)
+- [X] T018 Answer the cherry-picking finding (MusPy cited for capability while its group measured its read failures): cite the measured limitation beside the capability claim in the MusPy link `counterevidence`, the argument_note and `redteam_response` per RP-145 redteam C08-R1 cherry_picking (contradicts)
+- [X] T019 Correct the overstated MusPy entailment ("shows MIDI's role as an exchange format") and drop "which makes cross-tool inspection practical" from the argument_note per RP-145 redteam C08-R1 overstated_links (contradicts)
+- [X] T020 Resolve the directness dispute: relabel MusPy and Partitura for C08-R1 as `indirect` (design statements, no measured exchange fidelity) with a note, and recount direct links (Raffel and Ellis remains direct) per RP-145 redteam C08-R1 directness_disputes / FR-002 (contradicts)
+- [X] T021 Record the base-rate answer (every screened measurement of MIDI/MusicXML reads reports loss or divergence; supports are capability statements) in `redteam_response` and the argument_note per RP-145 redteam C08-R1 base_rate_comment (partial)
+- [X] T022 Apply verdict "narrow": write `revised_text` limited to the note/timing/tempo event layer read by named toolkits, with meta-information, malformed exports and reader divergence conceded, plus a `wording_log` entry citing RP-145 per RP-145 redteam C08-R1 verdict (partial)
+- [X] T023 Answer must_answer (which tools the paper commits to; inspection beyond pitch, onset and tempo is not claimed; the paper has run no MIDI re-import) in `redteam_response` per RP-145 redteam C08-R1 must_answer (missing)
+- [X] T024 Log the verification lookups in `lit/search-log-C08.jsonl` and one screening row per merged red-team work in `lit/screening-C08.csv`; validate C08.json parses per FR-008 (missing)

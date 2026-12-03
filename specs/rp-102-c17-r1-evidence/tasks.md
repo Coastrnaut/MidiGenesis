@@ -83,3 +83,24 @@ MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then 
   M6(GPT)3 (LLM-authored JSON structure plan realised by a GA) are possible direct links for C17 found at
   title/abstract level and deferred, not merged; Compose & Embellish (in C02) is a cross-claim candidate.
 - Reviewer checklist `checklists/evidence.md` left open. No ledger, git or argument-map writes.
+
+## Phase 8: Convergence
+
+- [X] T020 Set `directness` to `direct` for doi:10.5281/zenodo.4245389 (Jazz Transformer), doi:10.1109/tmm.2022.3161851 (Theme Transformer) and arxiv:2209.00182 (Dai et al. 2022) in C17-R1 of `docs/lab/paper/lit/C17.json` with `lead_fix` "directness per C17 rule (round-3 review)"; apply the same rule consistently to the not-counted de Berardinis entry; one `trace.md` row each per FR-007 and lead decision 1 of review-round3-C17.json (contradicts)
+- [X] T021 Mark StructureNet (doi:10.5281/zenodo.1492519) reviewed (supports, direct, counted for the phrase-scale clause only), add the 4-bar / 16-crotchet lookback scope, no significance test and no listening test to `limitations` and narrow `entailment` per review-round3-C17.json links (partial)
+- [X] T022 Reword NotaGen (doi:10.24963/ijcai.2025/1134) `bearing`/`entailment` to the 41.7% vs 50.0% vote share against human scores (no test, coherence not scored separately, classical scores), set directness `direct` per the C17 rule (no count effect) and mark reviewed per review-round3-C17.json contrary_reviews (partial)
+- [X] T023 Rewrite the C17-R1 `no_direct_search` string to say what was not found (no study of section-level coordination by an LLM-authored or explicit full-song plan) and that the closure is provisional because TOMI and M6(GPT)3 were screened at title/abstract only, per review-round3-C17.json no_direct_search_review (partial)
+- [X] T024 Rewrite the C17-R1 `argument_note` (<= 4 sentences): StructureNet phrase-scale "(repeat distances up to 4 bars)", replace the "gap persists" clause with the Museformer structural-prior wording, NotaGen vote shares, drop "(pending re-review)", per FR-006 and review-round3-C17.json argument_notes (contradicts)
+- [X] T025 Record the round-3 closing status (counted/direct counts after the review, items not counted) in this file per FR-011 (missing)
+
+## Status round 3 (2026-12-03)
+
+- Review fixes from review-round3-C17.json applied. C17-R1 counted 4 / direct 4 under the C17 directness rule
+  (Jazz Transformer, Theme Transformer, Dai et al. 2022, StructureNet phrase-scale only); de Berardinis partial,
+  not counted (directness set direct for consistency). NotaGen contrary reworded (41.7% vs 50.0%).
+- `no_direct_search` rewritten; TOMI and M6(GPT)3 still title/abstract only (lead / RP-154). Red-team answers pending
+  lit/redteam-C17.json.
+
+## Phase 9: Convergence
+
+- [X] T026 Append a round-3 sentence to the C17-R1 reason `note` (review outcome; directness reversed to direct per C17 rule) per FR-011 and trace (partial)
