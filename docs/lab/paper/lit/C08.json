@@ -6,7 +6,7 @@
   {
    "id": "C08-R1",
    "text": "Because standard MIDI events support exchange.",
-   "revised_text": "Because standard MIDI events are a pervasive interchange format read and written by common toolkits, although MIDI meta-information (key, meter, track names) is often absent, defaulted or inconsistent.",
+   "revised_text": "Because standard MIDI events are a pervasive interchange format read by common toolkits and written by at least one (MusPy), although MIDI meta-information (key, meter, track names) is often absent, defaulted or inconsistent.",
    "status": "narrowed",
    "links": [
     {
@@ -272,7 +272,7 @@
   {
    "id": "C08-R4",
    "text": "Because canonicalization makes losses measurable.",
-   "revised_text": "Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canonized MusicXML) makes the differences between two score files enumerable and countable, so representation losses can be measured; such counts only moderately track human-judged severity and depend on well-formed input.",
+   "revised_text": "Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canonized MusicXML) makes the differences between two score files enumerable and countable, so representation losses can be measured; such counts only moderately track human-judged severity and depend on well-formed input. The evidence comes from optical music recognition and score-diff work, not generator roundtrips; the roundtrip itself is measured in this paper (X5).",
    "status": "narrowed",
    "links": [
     {
@@ -421,5 +421,8 @@
    "how_it_compares": "Score diff with canonical tree model; MidiGenesis would apply similar canonicalization to export roundtrips."
   }
  ],
- "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark (ISMIR 2025) were screened but not used."
+ "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark (ISMIR 2025) were screened but not used.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json"
+ ]
 }

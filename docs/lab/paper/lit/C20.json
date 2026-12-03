@@ -6,7 +6,7 @@
   {
    "id": "C20-R1",
    "text": "Because pinned artifacts enable replication.",
-   "revised_text": "Because missing, undeclared or unpinned dependencies and environment drift are measured leading causes of failed re-execution of shared research code, so pinning them removes that failure source (but not data, path or nondeterminism failures, nor variance across seeds or data).",
+   "revised_text": "Because missing, undeclared or unpinned dependencies and environment drift are measured leading causes of failed re-execution of shared research code, so pinning and archiving a complete, installable environment addresses that failure source (declared requirement files themselves often fail to install) (but not data, path or nondeterminism failures, nor variance across seeds or data).",
    "status": "narrowed",
    "links": [
     {
@@ -390,5 +390,8 @@
    "how_it_compares": "mir_eval standardizes MIR evaluation implementations; MidiGenesis metrics registry plays a similar role."
   }
  ],
- "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform."
+ "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json"
+ ]
 }
