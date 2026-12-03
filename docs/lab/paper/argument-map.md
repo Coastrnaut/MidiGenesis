@@ -29,82 +29,94 @@ as shown.
 
 ## Dependency structure (from the node Edges lines)
 Each node's Edges line is the source of truth. An inferential edge holds in this map only when both nodes state it;
-the others are listed under "Not reciprocated" below and do not carry the argument.
-- **P1 → P2:** the plan is where the control surfaces live (C01 enables C15, C16, C17, C18; each states the
-  dependence, C16 and C18 as proposed). C01 supplies one source of targets to C06 but does not enable it; that link
-  is non-inferential and C06 does not state it.
+the others are listed under "Not reciprocated" below and do not carry the argument. Reconciled 2026-12-03 (RP-002
+phase 9): every one-sided edge was reciprocated or dropped except those listed below.
+- **P1 → P2:** the plan is where the control surfaces live (C01 supports C15, C16, C17, C18, one entry each; each
+  states "depends on C01", C18 as proposed). C01's old link to C06 (one source of targets) was non-inferential and is
+  dropped; C06 never stated it.
 - **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
   plus pinned artifacts (C20, which supports C03) gave byte-identical output for a fixed plan and seed on one machine
   and one build. LLM-dependent results are recorded, not reproducible; no cross-machine test exists; repetition is not
   replication, robustness or correctness.
-- **P3 needs P4:** revision is bounded because state is versioned (C06 depends on C09; C09 supports C06). C05 states
-  that tool proposals rely on transactional edits (C05 → C07), and C07 states that revision relies on locks and scoped
-  edits (C07 → C06); neither is reciprocated yet.
-- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C05, C06 → C13; reciprocated). C14
-  states that it qualifies C06's candidate selection; C06 does not state it.
-- **P5 qualifies everything:** C13 and C19 set what may not be concluded; C13 states its qualification of C05 and C06
-  only. C10-C12 bound the cost of P3 (C12 → C04 reciprocated; C10 → C04-C06 and C12 → C05, C06 not reciprocated).
+- **P3 needs P4:** revision is bounded because state is versioned and edits are contracted (C06 depends on C09; C09
+  supports C06; C07 supports C04, C05 and C06, each of which states it).
+- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C13 qualifies C05 and C06; reciprocated). C14
+  qualifies C06's candidate selection (reciprocated).
+- **P5 qualifies everything:** C13 and C19 set what may not be concluded; C13 now states its qualification of C02-C06,
+  C08 and C15-C17. C10-C12 bound the cost and disclosure of P3 (C10 → C04, C05, C06 and C12 → C04, C05, C06, all
+  reciprocated).
 
 ## Edges
+Allowed relation labels are supports, depends on and qualifies (with "supported by" and "qualified by" as inverses).
+"Relates to", "sibling", "P# with" and "shares premises" are kept only as non-inferential links and carry no argument.
+
 Reciprocated edges (both nodes state them):
 
 | Edge | Relation |
 |---|---|
-| C01 - C02 | relate (same pillar; the plan holds the hierarchy, the evidence is independent) |
-| C03 → C01 | C03 supports C01; C01 depends on C03 |
+| C03 → C01 | C03 supports C01; C01 depends on C03 (realisers) |
 | C01 → C08 | C01 supports C08 (compiled output); C08 depends on C01 |
-| C01 → C15, C16, C17, C18 | C01 enables; each depends on C01 (C16, C18 proposed) |
-| C02 - C03 | relate |
+| C01 → C15 | C01 supports C15 (motif plans); C15 depends on C01 |
+| C01 → C16 | C01 supports C16 (timing parameters); C16 depends on C01 |
+| C01 → C17 | C01 supports C17 (section plans); C17 depends on C01 |
+| C01 → C18 | C01 supports C18 (album plan); C18 depends on C01 (marked proposed in C18) |
 | C02 → C15 | C02 supports C15 (R2, motif recurrence); C15 supported by C02 |
 | C02 → C17 | C02 supports C17 (R1, R3); C17 supported by C02 |
 | C03 → C15, C16, C17, C18 | C03 supports; each depends on or is supported by C03 |
 | C20 → C03 | C20 supports C03; C03 depends on C20 |
-| C13 → C05, C06 | C13 qualifies; C05 and C06 depend on or are qualified by C13 |
+| C05 → C04 | C05 supports C04 (tool-grounded critics); C04 depends on C05 |
+| C05 → C06 | C05 supports C06 (checks); C06 depends on C05 |
+| C07 → C04 | C07 supports C04 (parallel edits); C04 depends on C07 (spatial conflicts only) |
+| C07 → C05 | C07 supports C05 (transactional proposals); C05 depends on C07 |
+| C07 → C06 | C07 supports C06 (locks, scoped edits); C06 supported by C07 |
 | C09 → C06 | C09 supports C06 (rollback); C06 depends on C09 |
-| C07 - C09 | shared premises (Gray, Haerder-Reuter; counted once); not an inferential edge |
-| C07, C08, C09, C20 | P4 siblings (C07, C08, C20 list all three others; C09 states C07 and C20) |
-| C09 → C20 | C09 supports C20 for auditability only; C20 supported by C09 for auditability only |
+| C09 → C12 | C09 supports C12 (spend records); C12 depends on C09 |
 | C09 → C19 | C09 supports C19 (in-workspace audit trail only); C19 depends on C09 |
+| C09 → C20 | C09 supports C20 for auditability only; C20 supported by C09 for auditability only |
+| C10 → C04, C05, C06 | C10 qualifies (consent); each qualified by C10 (C10 still marks it flagged) |
+| C10 → C09 | C09 qualified by C10 (opt-in transcripts); C10 states "C09 (flagged)" without a label |
 | C10 → C11 | C10 qualifies C11 (consent, same payload) |
 | C10 → C12 | C10 qualifies C12 (consent) |
 | C11 → C12 | C11 supports C12 (shared caps); C12 depends on C11 |
 | C20 → C11 | C20 supports C11-R1 (fixed interface) and qualifies C11 |
 | C12 → C04 | C12 qualifies C04 (roles spend) |
-| C13 → C14 | C13 bears on C14 (X7); C14 depends on C13 |
-| C13 - C19 | P5 siblings; C19 relates to C13 |
+| C12 → C05, C06 | C12 qualifies (bounded calls); C05, C06 qualified by C12 |
+| C13 → C02, C03, C04, C08, C15, C16, C17 | C13 qualifies (metrics are diagnostics); each qualified by C13 |
+| C13 → C05, C06 | C13 qualifies; C05 and C06 qualified by C13 |
+| C13 → C14 | C13 supports C14 (its objectives are diagnostics); C14 depends on C13 |
+| C14 → C06 | C14 qualifies C06's candidate selection; C06 qualified by C14 |
 | C15 → C17 | C15 supports C17; C17 supported by C15 |
-| C16 - C18 | siblings |
 | C17 → C18 | C17 supports C18; C18 supported by C17 |
+
+Non-inferential links (stated by both nodes; carry no argument):
+
+| Link | Relation |
+|---|---|
+| C02 - C03 | relate |
+| C07 - C09 | shared premises (Gray, Haerder-Reuter, Pillai; counted once) |
+| C07, C08, C09, C20 | P4 siblings (C07, C08, C20 list all three others; C09 states C07 and C20) |
+| C13 - C19 | P5 siblings; C19 relates to C13 |
+| C14 - C20 | relate (C20: X7 negative delimits only what it could detect; C20 still marks it flagged) |
+| C16 - C17 | relate (C17 states it; C16 reciprocates) |
+| C16 - C18 | siblings |
 | C18 - C19 | relate (proposed in both) |
 | C19 - C20 | relate (provenance) |
 
-Not reciprocated (stated by one node only; not used in the argument until the other node states it):
+Not reciprocated (stated by one node only; not used in the argument until the other node states it or drops it):
 
-| Stated by | Edge | Missing from |
-|---|---|---|
-| C01 | supplies one source of targets to C06 (non-inferential; not an "enables" edge) | C06 |
-| C02 | qualified by C13 | C13 |
-| C03 | qualified by C13 | C13 |
-| C04 | depends on C05 | C05 (pillar P3 only) |
-| C04 | depends on C07 | C07 |
-| C04 | qualified by C13 | C13 |
-| C05 | depends on C07 (transactional edits) | C07 |
-| C06 | depends on C05 | C05 (pillar P3 only) |
-| C07 | supports C06 (locks, scoped edits) | C06 |
-| C08 | qualified by C13 | C13 |
-| C10 | qualifies C04, C05, C06 (flagged in C10) | C04, C05, C06 |
-| C10 | C09 (flagged in C10) | C09 |
-| C12 | qualifies C05, C06 | C05, C06 |
-| C12 | depends on C09 (records) | C09 |
-| C14 | qualifies C06's candidate selection | C06 |
-| C15 | qualified by C13 (proposed) | C13 |
-| C16 | qualified by C13 (proposed); C15 sibling | C13; C15 |
-| C17 | relates to C16 | C16 |
-| C17 | qualified by C13 | C13 |
-| C20 | relates to C14 via X7 (flagged) | C14 |
+| Stated by | Edge | Missing from | Resolution proposed |
+|---|---|---|---|
+| C02 | relates to C01 (plan holds hierarchy; evidence independent) | C01 | C01 dropped it as non-inferential (same pillar, independent evidence); C02 should drop it |
 
-Displaced reasons are not edges: C01's old R3 and X1 moved to C20 and its old R4 to C07 (C20 "takes over",
-C07 "R4 from C01").
+Dropped in the reconciliation: C01 → C06 (non-inferential; C06 never stated it), C01 - C02 (non-inferential, see
+above), C16's "C15 sibling" (pillar co-membership, held in the pillar table). Label repairs (RP-002 T043): C05 now reads
+"qualified by C13" and C13 "supports C14", matching the other side. The "relates to", "sibling" and "P# with" links stay
+in the non-inferential table and carry no argument. Left to their nodes: C10 should label its C09 edge "qualifies C09"
+and unflag C04-C06; C18 and C20 can drop "proposed"/"flagged" on edges now stated by both.
+
+Displaced reasons and negatives are not edges: C01's old R3 and X1 moved to C20 and its old R4 to C07 (C20 "takes
+over", C07's old "R4 from C01" removed from its Edges); C08 "no C05 edge"; C11 "C04, C13 edges dropped"; C15 "no C14
+edge" removed (X7 is named in its Experiments).
 
 ## Claim nodes
 Each node, filled by its argument task, records:
