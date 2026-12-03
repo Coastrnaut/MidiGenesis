@@ -959,7 +959,7 @@
     "direct": 2
    },
    "acceptance": "Raise C06-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -973,7 +973,7 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
    },
    "spec": "specs/rp-058-c06-r1-evidence"
   },
@@ -987,7 +987,7 @@
     "direct": 0
    },
    "acceptance": "Raise C06-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1001,7 +1001,7 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
    },
    "spec": "specs/rp-059-c06-r2-evidence"
   },
@@ -1015,7 +1015,7 @@
     "direct": 2
    },
    "acceptance": "Raise C06-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1029,7 +1029,7 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
    },
    "spec": "specs/rp-060-c06-r3-evidence"
   },
@@ -1043,7 +1043,7 @@
     "direct": 1
    },
    "acceptance": "Raise C06-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1057,7 +1057,7 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
    },
    "spec": "specs/rp-061-c06-r4-evidence"
   },
@@ -2715,14 +2715,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-143 (lit/redteam-C06.json) is answered in the node and in lit/C06.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [
     "RP-143 red team"
    ],
    "spec": "specs/rp-123-c06-argument",
    "progress": {
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
    }
   },
   {
@@ -3776,6 +3776,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-110,RP-111,RP-112,RP-113,RP-136: implemented_awaiting_review - RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-058,RP-059,RP-060,RP-061,RP-123: implemented_awaiting_review - round-4 fixes applied; ImpossibleBench R4 link and Adnan-Kuhn/Stroebl source_url awaiting re-review"
   }
  ]
 }
