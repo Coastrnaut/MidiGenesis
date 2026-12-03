@@ -1407,7 +1407,7 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1421,7 +1421,7 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ],
-    "speckit": "round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
    "spec": "specs/rp-074-c10-r1-evidence"
   },
@@ -1435,7 +1435,7 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1449,7 +1449,7 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ],
-    "speckit": "round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
    "spec": "specs/rp-075-c10-r2-evidence"
   },
@@ -1463,7 +1463,7 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1477,7 +1477,7 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ],
-    "speckit": "round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
    "spec": "specs/rp-076-c10-r3-evidence"
   },
@@ -1491,7 +1491,7 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1505,7 +1505,7 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ],
-    "speckit": "round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
    "spec": "specs/rp-077-c10-r4-evidence"
   },
@@ -2779,14 +2779,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-147 (lit/redteam-C10.json) is answered in the node and in lit/C10.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [
     "RP-147 red team"
    ],
    "spec": "specs/rp-127-c10-argument",
    "progress": {
-    "speckit": "round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    }
   },
   {
@@ -3086,7 +3086,7 @@
    "blockers": [],
    "spec": "specs/rp-147-c10-redteam",
    "progress": {
-    "speckit": "findings answered in C10 (redteam_response)"
+    "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    }
   },
   {
@@ -3916,6 +3916,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-042,RP-043,RP-044,RP-045,RP-119,RP-139: done - closed by review-round5-C02 (fixes applied 2026-12-03); counts R1 3/3 R2 3/3 R3 5/4 R4 7/6"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-074,RP-075,RP-076,RP-077,RP-127,RP-147: done - closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
   }
  ]
 }
