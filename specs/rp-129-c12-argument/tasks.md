@@ -88,3 +88,17 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T033 Fix the node Edges: mark the unreciprocated C05, C06 and C09 edges "(unreciprocated)" and align the C10 relation with C10's "qualifies C12" per review-round5-C12 node_review (contradicts)
 - [X] T034 Set Check to "round-5 re-review applied" and keep the node <= 275 words per FR-006 (partial)
 - [X] T035 Append a round-5 section to `specs/rp-129-c12-argument/trace.md` (changes, word count) per plan: trace (missing)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 2, 2026-12-03)
+
+**Goal**: paper text for C12 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T036 Verify the code facts of paper-code-mismatches item(s) 2 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/workspace/retry_policy.cpp:60-63, :94; include/midigenesis/workspace/retry_policy.h:45; runWithRetryPolicy called only from tests
+- [X] T037 Correct `docs/lab/paper/lit/C12.json` to match the code, neutrally and without product promises: C12-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T038 Correct `docs/lab/paper/argument-nodes/C12.md`: Warrant R3: shipped paths never auto-resend uncertain calls; tests-only 5xx policy (<= 275 words, whole file); shorten fields, never drop them
+- [X] T039 Correct the shared paper text that states the same thing: manuscript.md §3.4 retry sentence
+- [X] T040 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C12.json` parses
+
+## Phase 11: Convergence
+
+- [X] T041 Add a row to `trace.md` for the code-alignment C12 node change: Warrant R3 sentence (shipped paths never auto-resend uncertain calls; a tests-only policy retries 5xx twice), sourced to lit/C12.json C12-R3 argument_note and gaps (code alignment; src/workspace/retry_policy.cpp:60-63, :94), so every node sentence stays traced per quickstart trace audit (partial)

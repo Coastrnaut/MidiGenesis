@@ -113,3 +113,9 @@ Words 275 (<= 275). Checklist `checklists/argument.md` stays open for the review
 C12.json: `counterargument` carries the same forcing fix; `wording_log` entry. Words 275 (`wc -w`, <= 275).
 
 **Status: round-5 re-review applied.**
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant R3 | shipped paths never auto-resend uncertain calls; a tests-only library policy retries 5xx twice | lit/C12.json C12-R3 argument_note and gaps (code alignment 2026-12-03; src/workspace/retry_policy.cpp:60-63, :94; runWithRetryPolicy called only from tests) |

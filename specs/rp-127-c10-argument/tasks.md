@@ -95,3 +95,13 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T030 Fix the C04-C06 edge to match those nodes (read only): C04.md, C05.md, C06.md do not reciprocate; mark it as resting on argument-map.md P5 ("C10-C12 bound the cost of P3"), flagged, not confirmed, in docs/lab/paper/argument-nodes/C10.md per review-round4-C10.json node_review (contradicts)
 - [X] T031 Add claim-level redteam_response items CL-01.. (claim_verdict, strongest_counterargument, proposed_claim_wording) with answer_type per the brief legend, in lit/C10.json per review-round4-C10.json redteam_response_review (missing)
 - [X] T032 Name Silent Egress as the only destination-allowlist test in warrant R3 (CaMeL and Progent are tool-time policies), apply the 16-word cut ("Request, payload and destination ... kept on it."), keep the six fields at 275 words or fewer, update the quickstart Results, in docs/lab/paper/argument-nodes/C10.md and specs/rp-127-c10-argument/quickstart.md per review-round4-C10.json node_review and SC-002 (partial)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 9, 2026-12-03)
+
+**Goal**: paper text for C10 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T033 Verify the code facts of paper-code-mismatches item(s) 9 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/ai/privacy.cpp:250-258 (tool-result content not redacted), include/midigenesis/ai/provider.h:47-51; no loopback-bind check
+- [X] T034 Correct `docs/lab/paper/lit/C10.json` to match the code, neutrally and without product promises: C10-R1 and C10-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T035 Correct `docs/lab/paper/argument-nodes/C10.md`: Qualifiers: loopback binding unchecked, tool results unredacted (six fields <= 275); shorten fields, never drop them
+- [X] T036 Correct the shared paper text that states the same thing: manuscript.md §3.4 redaction sentence
+- [X] T037 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C10.json` parses

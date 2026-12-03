@@ -70,3 +70,11 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 - [X] T027 Replace the band comparison in the claim-level redteam_response.strongest_counterargument.response with review-round5-C15 proposed_r1_band_response, give that response answer_type "c", add claim_level CL-02 and a wording_log entry, per review-round5 redteam_response_review (contradicts)
 - [X] T028 Edit argument-nodes/C15.md: drop the bookkeeping sentence "Re-review: ..." (kept in trace.md); replace "so they confirm plan execution only" with "so checks show consistency with the engine's own output, not human practice"; if words allow, qualify the detection-error qualifier for MG-630 exact-form search; whole file <= 275 words, per review-round5 node_review (contradicts)
 - [X] T029 Add round-5 rows to specs/rp-132-c15-argument/trace.md (band response, node wording, re-review outcome moved from the node) per FR-004 (partial)
+
+## Phase 12: Code alignment (paper-code-mismatches item(s) 17, 2026-12-03)
+
+**Goal**: paper text for C15 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T030 Verify the code facts of paper-code-mismatches item(s) 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: .autonomy/ledger.json on origin/main: MG-630 pending (4 of 32 Round 5 features pass)
+- [X] T031 Correct `docs/lab/paper/lit/C15.json` to match the code, neutrally and without product promises: C15-R2 `argument_note` (MG-630 marked merged, not yet gated); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T032 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C15.json` parses
