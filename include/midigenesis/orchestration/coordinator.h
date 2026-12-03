@@ -178,6 +178,9 @@ private:
     struct StepOutput;
     bool cancelled(const std::string& role, SessionStage stage);
     RoleContext contextFor(const std::string& role, bool allowProvider);
+    // Fair share of the session's remaining provider calls for the role at next_: the remaining calls divided by the
+    // roles from next_ on that may still use the provider (rounded up), so the first roles cannot spend the whole budget.
+    int fairCallShare() const;
     void attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx);  // MG-611
     void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);

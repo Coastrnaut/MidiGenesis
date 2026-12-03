@@ -386,6 +386,35 @@ int main(int argc, char** argv) {
         check(!off2->allows("music_theorist") && off2->allows("harmony_specialist") && !policy->allows("reviewer"), "per-role switch");
     }
 
+    // ---- MG-607 follow-up: the session's provider calls are shared fairly, so the first roles cannot spend them all ----
+    {
+        auto st = CompositionState::create(project());
+        std::vector<ai::StructuredResponse> replies(16, endTurn("{}"));
+        ai::ScriptedModelProvider provider("claude-mock", ai::claudeCapabilities(), replies);
+        SessionConfig cfg;
+        cfg.roles = {kHarmonicAnalystRole, kRhythmicAnalystRole, kMixTextureReviewerRole, "music_theorist"};
+        cfg.provider = &provider;
+        cfg.tools = policy;
+        cfg.budget.providerCallsPerRole = 4;
+        cfg.budget.providerCallsPerSession = 8;
+        Coordinator coord(*st.state, cfg);
+        coord.run();
+        int offered = 0;
+        for (const auto& e : coord.log().entries())
+            if (e.event == "tools" && e.message.find("tool loop offered") != std::string::npos) ++offered;
+        check(offered == 4, "8 calls over 4 tool roles: every role is offered a tool loop (fair share)");
+        bool firstShare = false;
+        for (const auto& e : coord.log().entries())
+            if (e.event == "tools" && e.message.find("tool loop offered") != std::string::npos) {
+                firstShare = e.message.find("up to 2 provider call(s)") != std::string::npos;
+                break;
+            }
+        check(firstShare, "the first role's loop is capped at its fair share (8 calls / 4 roles = 2), not the per-role 4");
+        bool spent = false;
+        for (const auto& e : coord.log().entries()) spent = spent || (e.event == "budget" && e.message.find("later roles run offline") != std::string::npos);
+        check(!spent, "no role runs offline because earlier roles spent the budget");
+    }
+
     if (failures) return 1;
     std::printf("role_tool_use_check: OK\n");
     return 0;

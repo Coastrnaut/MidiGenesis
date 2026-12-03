@@ -2209,7 +2209,7 @@ int cmdAiSong(const Args& a) {
     orch::SessionConfig cfg;
     cfg.seed = 1;
     cfg.budget.maxSteps = 16;
-    cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 12), 0, 32);
+    cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
     cfg.provider = &p;
     cfg.model = model;
     cfg.tools = policy;

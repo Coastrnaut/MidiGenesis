@@ -398,7 +398,7 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const auto* profile = findRoleProfile(role);
     if (!config_.provider || !allowProvider || !profile || !profile->mayUseProvider) return ctx;
     const auto& b = config_.budget;
-    const int calls = std::min(b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls);
+    const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
     if (calls <= 0 || tokens <= 0) {
         if (!providerSpentLogged_) {
@@ -415,6 +415,22 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     return ctx;
 }
 
+int Coordinator::fairCallShare() const {
+    const int left = config_.budget.providerCallsPerSession - usage_.providerCalls;
+    if (left <= 0) return 0;
+    int roles = 0;
+    for (std::size_t i = next_; i < order_.size(); ++i) {
+        const std::string& r = order_[i];
+        if (r == kReviewerRole) break;
+        const auto stage = coordinatorStage(r);
+        if (stage == SessionStage::Analysis && config_.parallelWorkers > 1) continue;  // the parallel analysis batch runs offline
+        const auto* profile = findRoleProfile(r);
+        if (profile && profile->mayUseProvider) ++roles;
+    }
+    if (roles <= 0) return left;
+    return (left + roles - 1) / roles;
+}
+
 void Coordinator::attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx) {
     const auto& policy = config_.tools;
     if (!policy || !ctx.provider || !snap || !policy->allows(role)) return;
@@ -423,7 +439,9 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
         return;
     }
     const auto& b = config_.budget;
-    const int calls = std::min(std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls);
+    // A tool loop gets at least kMinRoleToolTurns when they are left, otherwise the role's fair share of what remains.
+    const int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
+                                std::max(kMinRoleToolTurns, fairCallShare())});
     if (calls < kMinRoleToolTurns) {
         log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
         return;

@@ -112,7 +112,7 @@ table with the reason for each role is in [Role tool sets](../round4/role-toolse
   (LM Studio states this per model when the studio detects it; the provider parameters show it as "Tool use"). With
   any other provider, or offline, roles answer with a single request as before, and the switches below change nothing.
 - **AI song flow.** "Compose with AI steps" uses tools whenever the connected model supports them. Before the roles
-  start, the step says so with its request budget: up to 12 provider calls for the generation, with the cost note
+  start, the step says so with its request budget: up to 32 provider calls for the generation, shared fairly between the roles that may use the provider, with the cost note
   "more requests, about 2x the cost". The spend limit of your connection still applies.
 - **Composer session.** The Composer session panel (AI composer, Session tab) has "Let the AI use musical tools" in
   "Budgets and provider", ticked by default; it only matters when "Use the selected provider" is ticked too. Every tool
