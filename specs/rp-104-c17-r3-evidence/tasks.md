@@ -122,3 +122,21 @@ MVP = US1 (verified merges). Then US2 note, US3 alignment, polish. Stop and repo
 ## Phase 11: Convergence
 
 - [X] T033 Append a red-team (RP-154) sentence to the C17-R3 reason `note` per the note-correction requirement and trace (partial)
+
+## Phase 12: Convergence
+
+- [X] T034 Obtain the CC BY copy of Guo and Herremans 2025 (doi:10.1109/access.2025.3554648) lawfully, verify identity (Crossref, OpenAlex), cache with sha256, read it, record the exact title "An Exploration of Controllability in Symbolic Music Infilling", and add it to C17-R3 as a link or contrary according to what it shows; log searches and screening, per review-round4-C17.json leads_review (missing)
+- [X] T035 Fix the McFee 2017 contrary: SALAMI mixes jazz, blues, classical, pop/rock and world music; SPAM's 50 tracks were sampled for algorithmic difficulty (45 particularly challenging), so disagreement is not a pop-song base rate; no single agreement percentage given; review_status, per review-round4-C17.json McFee (partial)
+- [X] T036 Update the C17-R3 argument_note: SPAM sampled for difficult tracks, drop "(pending re-review)", mention Guo and Herremans 2025 if it bears, per review-round4-C17.json argument_notes C17-R3 (partial)
+- [X] T037 Apply the C17 directness rule to Temperley 2011 consistently and record the reasoning in its notes (hand judgements of recordings vs measurement on symbolic music), per review-round4-C17.json Dai 2020 R3 note and the lead's request (partial)
+- [X] T038 Append a round-4 sentence to the C17-R3 `note`, update the Guo lead redteam_response item, and add `answer_type` codes to every C17-R3 `redteam_response` item, per answer-code contract and FR status requirement (partial)
+
+## Status review round 4 (2026-12-03)
+
+- review-round4-C17.json applied to C17-R3: McFee corrected; Guo and Herremans 2025 read (CC BY publisher PDF) and added as
+  a partial, not-counted link awaiting re-review; Temperley kept indirect with reasoning in `directness_note`; answer
+  codes added. Counts: 7 counted / 5 direct.
+
+## Phase 13: Convergence
+
+- [X] T039 Mark Guo and Herremans (2025) "(pending re-review)" in the C17-R3 argument_note (newly merged, unreviewed), per FR-006 (partial)
