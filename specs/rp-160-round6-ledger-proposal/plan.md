@@ -1,0 +1,52 @@
+# Implementation Plan: RP-160 Round 6 ledger proposal
+
+**Branch**: `claude/research-round6-plan-582249` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+Deliverable `docs/lab/round6/ledger-proposal.json`. Hold the feature table in one generator (`docs/lab/round6/tools/build_proposal.py`) that writes ledger-proposal.json in the Round 5 append wrapper format, computes a topological order and a greedy batch plan (<= 6 features per batch, disjoint file areas, predecessors in earlier batches), and is checked by `docs/lab/round6/tools/validate_round6.py`.
+
+## Technical Context
+
+**Language/Version**: Markdown and JSON documents; Python 3.12 with `-I` for generators and validators only
+**Primary Dependencies**: existing `scripts/quality_gate.py`; inventory `docs/lab/round6/inventory.md`
+**Storage**: files in git under `docs/lab/round6/` and `specs/rp-160-round6-ledger-proposal/`
+**Testing**: `python -I docs/lab/round6/tools/validate_round6.py` (structure, cross-links, coverage) and the quality-gate scan
+**Target Platform**: repository documentation
+**Project Type**: research planning document
+**Constraints**: research boundary (no product edits, no MG IDs, no engineering ledger edits); no builds, provider calls or downloads
+**Scale/Scope**: about 50 proposed features, about 22 experiments, 20 claims
+
+## Constitution Check
+
+| Principle | Status | Note |
+|---|---|---|
+| I Native Windows toolchain | Pass | planning documents only; proposed features keep MSVC/CMake/Qt 6 |
+| II Local-first, offline, deterministic core | Pass | every proposed feature keeps mg_core Qt/network-free; LLM arms are capped, opt-in, mock first |
+| III Modular engines, safe integrations | Pass | no new provider paths beyond existing consent/budget pipeline |
+| IV Verified MIDI correctness | Pass | export/roundtrip features add checks, never relax them |
+| V Test-first, evidence-backed | Pass | each proposed feature names ctest targets and evidence files |
+| VI Honest, measurable quality | Pass | no listening or quality claims; metrics are diagnostics; nulls reported |
+| VII Provenance, privacy, license | Pass | independent fixtures; no copied music or corpora; downloads need owner approval |
+| Research boundary (CLAUDE.md) | Pass | research writes proposals only; no src/, CMake, tests, MG specs or engineering ledger edits |
+
+Post-design re-check: unchanged, all pass.
+
+## Project Structure
+
+```text
+docs/lab/round6/
+├── round6-plan.md          # RP-159
+├── ledger-proposal.json    # RP-160
+├── prompts/R6-NNN.md       # RP-161
+├── experiments-r6.md       # RP-162
+└── tools/
+    ├── build_proposal.py   # feature table -> ledger-proposal.json
+    └── validate_round6.py  # validator for all four deliverables
+```
+
+**Structure Decision**: one shared feature table drives the proposal; plan, prompts and preregistration cite it by R6 and E IDs.
+
+## Complexity Tracking
+
+No violations.
