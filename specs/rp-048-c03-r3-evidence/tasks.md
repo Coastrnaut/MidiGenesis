@@ -63,3 +63,15 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 9: Convergence
 
 - [ ] T022 Lead: independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T023 Replace C03-R3 (fails "because" against the revised claim) with a reason the claim needs (procedural realisers are checkable: output can be verified against the written constraints), after a logged gap search of >=6 queries (OpenAlex if available, else Crossref/DataCite) for support and contrary; mark it blocked with a no_direct_search string if no countable support is found per review-round4-C03.json argument_notes[R3] and lead decision 1 (contradicts)
+- [X] T024 Keep the old R3 with its links, contrary and redteam_response under top-level displaced_reasons (C01 precedent) and log the decision in wording_log per review-round4-C03.json lead decision 1 (missing)
+- [X] T025 Reword Yin et al. 2023 as a null result between two corpus-trained statistical models (MusicVAE also level; 50 recruited, 41 analysed) per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T026 Relabel MusicAgent indirect, move it from contrary to gap evidence, and record the published identity (EMNLP 2023 demos, doi:10.18653/v1/2023.emnlp-demo.21) per review-round4-C03.json contrary_reviews and lead decision 2 (contradicts)
+- [X] T027 Add music_domain fields to every C03-R3 entry per review-round4-C03.json consistency_notes (missing)
+
+## Phase 11: Convergence
+
+- [ ] T028 Lead: independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)

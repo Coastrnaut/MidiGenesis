@@ -70,3 +70,10 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 ## Phase 10: Convergence
 
 - [ ] T024 Lead: independent re-review of the revision-3 C03-R4 contrary entry Atil et al. 2024 merged from redteam-RP-140, the narrowed revised_text and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 11: Convergence
+
+- [X] T025 Apply the reviewer's r4_revised_text_proposal (hosted LLMs only; local variation only across GPU type, count and batch size) per review-round4-C03.json claim_wording.r4_revised_text_proposal (contradicts)
+- [X] T026 Extend Atil et al.: locator beyond the abstract (Fig. 1, Sec 5.1, Sec 8.1) and counterevidence (Sec 8.1: local unoptimised Llama3-8b deterministic); align its work_key with C01 (arxiv:2408.04667) per review-round4-C03.json contrary_reviews and consistency_notes (partial)
+- [X] T027 Align the FID Lottery SAME-SEED contrary bearing with the argument_note (aggregate metrics only; does not temper the LLM-stage limit) per review-round4-C03.json argument_notes[R4] (contradicts)
+- [X] T028 Add music_domain fields to every C03-R4 link and contrary entry (false for the ML seed studies) per review-round4-C03.json consistency_notes (missing)

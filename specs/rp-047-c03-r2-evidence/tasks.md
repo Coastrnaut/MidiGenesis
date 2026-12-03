@@ -66,3 +66,13 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 ## Phase 9: Convergence
 
 - [ ] T025 Lead: independent re-review of the three revision-3 C03-R2 contrary entries merged from redteam-RP-140 (Wiafe and Franti, Dash and Agres, Guo et al.), the conceded revised_text, the Wallis and AffectMachine limitations, the Aspromallis directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T026 Apply the reviewer's r2_revised_text_proposal (form endings honoured as the system's own rules prescribe, not a graded setting shift; Agres Sec 3.2.1 interaction; "the field's evaluations") per review-round4-C03.json claim_wording.r2_revised_text_proposal (contradicts)
+- [X] T027 Rescope the Wiafe and Franti bearing to the field (neither Wallis nor AffectMachine is among its 18 studies) and add its Sec 5 (structure manipulated in none of 18) to the no-form-study gap per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T028 Fix Dash and Agres: locator (Sec 4.1 PDF pp.9-12, Table 1 p.15), reviewer re-count 8 of 18 confirmed, record the mixed bearing (most rule-based systems reliably generate affective music) per review-round4-C03.json contrary_reviews (partial)
+- [X] T029 Add Fig. 3 (PDF pp.6-7) to the Guo et al. locator for the interaction clause per review-round4-C03.json contrary_reviews (partial)
+- [X] T030 Add AffectMachine's own valence-on-arousal dependence (F = 11, p < 0.01, Sec 3.2.1) to its counterevidence per review-round4-C03.json links[R2 AffectMachine] (partial)
+- [X] T031 Answer the remaining red-team R2 gaps in redteam_response: the reason FIGARO is not merged, and arXiv 2108.01450 (Is Disentanglement enough?) per review-round4-C03.json redteam_response_review[R2] (missing)
+- [X] T032 Add music_domain fields to every C03-R2 link and contrary entry per review-round4-C03.json consistency_notes (missing)
