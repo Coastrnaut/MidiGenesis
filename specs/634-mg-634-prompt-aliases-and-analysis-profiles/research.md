@@ -38,8 +38,11 @@
   (origin `name`), plus curated synonyms (origin `synonym`). Self-check: every phrase non-empty, unique, maps to a
   catalogued preset; duplicates for the same preset are dropped at build; a phrase mapping to two different presets
   is a build-time defect caught by the core check. Curated synonyms are listed with their rationale in
-  docs/round5/research/prompt-aliases.md. Behaviour change: "rock" now selects `rock` (MG-635) and "waltz" selects
-  `folk_waltz` instead of only setting 3/4 on the default; "progressive rock"/"prog rock" keep progressive_rock.
+  docs/round5/research/prompt-aliases.md. Intended behaviour changes (the same three in spec Assumptions and Edge
+  Cases): "rock" now selects `rock` (MG-635) instead of progressive_rock; "waltz" selects `folk_waltz` (still in 3/4)
+  instead of only setting 3/4 on the default; "hip hop" alone selects `boom_bap` instead of the silent
+  progressive_trance default, while "lofi hip hop" selects lofi_hiphop. "progressive rock"/"prog rock" keep
+  progressive_rock.
 - **R5 Fallback**: preset `progressive_trance` (historical default, keeps unmatched prompts' output unchanged);
   announcement: `no genre word in the prompt matched a preset; using the default preset progressive_trance (see:
   midigenesis aliases)`. Alternative (refuse): rejected, generation must still work offline.

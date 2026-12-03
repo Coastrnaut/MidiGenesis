@@ -147,7 +147,10 @@ the budget ledger's totals; reading the view writes nothing.
 - **FR-006**: Resume MUST: skip decided stages; finish stored-but-undecided results without a provider call; release a
   reservation that was never dispatched (no charge) and send that stage again; hold every stage whose request may have
   been sent but has no stored result (dispatched, uncertain, or completed without result) as uncertain, never resending
-  it.
+  it. These rules match the MG-341 journal (never_sent vs unknown, no automatic resend of a possibly-sent request) and
+  the MG-593 planner (request recorded before send, uncertain listed, never resent); the intended differences (a
+  never-dispatched request is not shown as uncertain, and resume sends it once instead of asking) are stated in
+  research R4. Opening the workspace or reading the view never resumes a campaign.
 - **FR-007**: An uncertain stage MUST be resolved only by the person: retry (requires acknowledging a possible duplicate
   charge when the reservation was dispatched and the lane is billable) or abandon (the brief stops). Resolutions MUST
   be stored before anything else happens.

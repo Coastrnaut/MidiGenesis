@@ -20,13 +20,14 @@ std::string describeFallback(const EngineFallback& f, const std::string& track, 
 
 - `CompileOptions::engineFallback` (bool, default true). False: unchanged `mgl.compile.engine_failed` error.
 - True: on engine failure a warning
-  `mgl.compile.engine_fallback: engine E failed for track T in section S ([code] message); section written by F`
+  `mgl.compile.engine_fallback: engine E failed for track T in section S ([code] message); section written by fallback engine F`
   or `...; no fallback engine could write the section (attempts), so it is left silent`, path `/tracks/i`, hint
   naming the measured minimums. The cell's source map origin is the fallback engine.
 
 ## Song engine
 
-- `ComposeReport::fallbacks` (appended): `{track, section, EngineFallback}`; a note `describeFallback(...)` per entry.
+- `ComposeReport::fallbacks` (appended): `{track, section, EngineFallback}`; a note `describeFallback(...)` per entry, the
+  same text as the MGL warning message (one shared formatter).
 - `midigenesis generate` prints `fallback: <note>` per entry (no output change without fallbacks).
 
 ## CLI catalog
