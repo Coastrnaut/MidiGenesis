@@ -18,7 +18,7 @@ set is in `out/listening-songs-2026-12-02/`).
 | folk_hill_road (3/4 fiddle waltz) | H | 0.89 | 0.48 | 1.00 | 0.13 | pass |
 | | E `motif_interval_contraction` | 0.72 | 0.62 | 0.49 | 0.09 | pass |
 
-Means over seeds 1-3. "Strong-beat chord tones" comes from [fit.py](fit.py) (beats 1 and 3 in 4/4, beat 1
+Means over seeds 1-3. **Caveat (found in songs2):** the product melody metrics (stepwise, interval entropy) read only the first LEAD-role track, so for H versions they describe the verse theme only; strong-beat chord tones come from fit.py and cover every lead track. "Strong-beat chord tones" comes from [fit.py](fit.py) (beats 1 and 3 in 4/4, beat 1
 otherwise), a lab prototype of a melody-chord fit metric.
 
 ## What happened, in order
