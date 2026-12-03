@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 70 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 65 | `tools/list` |
+| Tool contracts | 71 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 66 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -90,6 +90,7 @@ Counts are reported per kind and never summed.
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `mgl.format` | Format an MGL plan canonically | read_only | mgl.read | source | form |
+| `mgl.lint` | Lint an MGL plan before compiling | read_only | mgl.read | source | - |
 | `mgl.validate` | Validate an MGL plan | read_only | mgl.read | source | - |
 | `permissions.status` | Show granted capabilities and recent calls | read_only | audit.read | - | audit_limit, session_id |
 | `rhythm.accent` | Accent a line | read_only | catalog.read | notes, pattern | amount, bars, bpm, medium, meter, pulses, rotation, start_bar, steps, strong, weak |

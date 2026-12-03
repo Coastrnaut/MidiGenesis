@@ -1,0 +1,9 @@
+pad_voice_led role=pad register=47..64 known=1 feasible=1 minSpan=-1 meanHoldQuarters=4.000 meanPolyphony=4.000 
+pad_evolving_sparse role=pad register=47..64 known=1 feasible=1 minSpan=-1 meanHoldQuarters=3.730 meanPolyphony=4.312 
+comp_broken role=piano register=47..64 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.479 meanPolyphony=0.958 
+comp_comping role=piano register=47..64 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.362 meanPolyphony=1.359 
+comp_ostinato role=chords register=45..64 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.458 meanPolyphony=0.573 
+gv_ghost_variation role=piano register=41..65 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.265 meanPolyphony=0.901 
+gv_ghost_variation role=piano register=47..64 known=1 feasible=0 minSpan=24 meanHoldQuarters=0.000 meanPolyphony=0.000 [groove.infeasible] the register is narrower than 24 semitones
+arp_evolving role=arpeggio register=72..96 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.175 meanPolyphony=0.700 
+bass_octave role=bass register=28..42 known=1 feasible=1 minSpan=-1 meanHoldQuarters=0.469 meanPolyphony=0.938 

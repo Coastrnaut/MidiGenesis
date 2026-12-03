@@ -16,7 +16,7 @@ committed copy is stale. MGL 1 has <!--count:mgl-constructs-->126 constructs (al
 ## Commands
 
 ```text
-midigenesis mgl validate PLAN
+midigenesis mgl validate PLAN [--lint [--json]]
 midigenesis mgl format PLAN [--json] [--out FILE] [--check]
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
@@ -28,6 +28,13 @@ midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 ```
 
 Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
+
+`validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
+against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
+section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
+channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
+Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
+`specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 
 ## A plan from start to finish
 
@@ -73,6 +80,6 @@ samples/README.md: 1:1: error mgl.lex.unexpected_char: unexpected character '#' 
 ## Where MGL is used
 
 - The studio's MGL editor (MG-162) edits, validates and previews plans.
-- The MCP server exposes `mgl.validate` and `mgl.format` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
+- The MCP server exposes `mgl.validate`, `mgl.lint` and `mgl.format` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
 - Model providers receive [model-reference.md](model-reference.md) as the language description.
 - Locks are respected: `PATCH` and compile never change locked tracks, chords or notes.
