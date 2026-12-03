@@ -1,0 +1,14 @@
+﻿# MG-609 red phase (before implementation), 2026-12-02T21:20:32Z, source 133d4efa
+$ python -I scripts/screenshot_inventory.py self-test
+usage: screenshot_inventory.py [-h] {capture,build,check} ...
+screenshot_inventory.py: error: argument cmd: invalid choice: 'self-test' (choose from capture, build, check)
+exit 2
+$ python -I scripts/screenshot_inventory.py plan-check --plan build/screenshot-plan/plan.json
+usage: screenshot_inventory.py [-h] {capture,build,check} ...
+screenshot_inventory.py: error: argument cmd: invalid choice: 'plan-check' (choose from capture, build, check)
+exit 2
+$ python -I scripts/screenshot_inventory.py check --feature MG-609
+usage: screenshot_inventory.py [-h] {capture,build,check} ...
+screenshot_inventory.py: error: unrecognized arguments: --feature MG-609
+exit 2
+Tool: no --dry-run mode exists yet; not executed (without a dry-run it would show windows on the desktop).
