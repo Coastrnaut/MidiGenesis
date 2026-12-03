@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <numeric>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/math.h"
 
 namespace mg::gen {
 
@@ -49,6 +51,113 @@ double shape(Contour c, double x, double climax) {
 }
 }  // namespace
 
+// ---------------- MG-621 strong-beat chord snap ----------------
+ParamSpec chordSnapParam() {
+    return {"chord_snap", 0.0, 1.0, 0.0, "1 = move notes on strong beats to the nearest chord tone in the register (0 = off)", true, true};
+}
+
+bool isStrongBeat(const Context& ctx, Tick t) {
+    const int bar = ctx.timeMap.tickToBar(t).bar;
+    const Tick pos = t - ctx.barTick(bar), beat = ctx.beatTicks(bar);
+    if (pos < 0 || beat <= 0 || pos % beat != 0) return false;
+    const Tick k = pos / beat;
+    const int num = ctx.timeMap.meterAtBar(bar).numerator;
+    return k == 0 || (num == 4 && k == 2) || (num == 6 && k == 3);
+}
+
+void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high, const std::vector<bool>* frozen) {
+    if (notes.empty() || ctx.chords.empty()) return;
+    low = std::clamp(low, 0, 127);
+    high = std::clamp(high, 0, 127);
+    std::vector<std::size_t> order(notes.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return notes[a].start < notes[b].start; });
+    // Each strong-beat note that is not a chord tone moves to a chord tone within a fourth, inside the register. Among
+    // the candidates the snap prefers the one whose incoming interval pattern (the last four intervals) and outgoing
+    // interval already occurred earlier in the snapped line, so material repeated over the same harmony is snapped the
+    // same way and keeps recurring; then the nearest; then the one nearer the previous note; then the lower one.
+    std::map<std::vector<int>, int> grams;  // interval 4-grams of the output so far
+    std::vector<int> out;                   // output pitches in time order
+    auto gramEndingWith = [&](int pitch) {
+        std::vector<int> g;
+        if (out.size() < 4) return g;
+        for (std::size_t j = out.size() - 3; j < out.size(); ++j) g.push_back(out[j] - out[j - 1]);
+        g.push_back(pitch - out.back());
+        return g;
+    };
+    for (std::size_t pos = 0; pos < order.size(); ++pos) {
+        Note& n = notes[order[pos]];
+        const ChordEvent* ch = ctx.chordAt(n.start);
+        const bool keep = frozen && order[pos] < frozen->size() && (*frozen)[order[pos]];  // statement notes placed by the engine
+        if (!keep && isStrongBeat(ctx, n.start) && ch && !ch->pitchClasses.empty() && !isChordTone(ch, n.pitch)) {
+            const int next = pos + 1 < order.size() ? notes[order[pos + 1]].pitch : -1;
+            int best = -1;
+            long bestScore = 0;
+            for (int d = -5; d <= 5; ++d) {
+                const int q = n.pitch + d;
+                if (d == 0 || q < low || q > high || !isChordTone(ch, q)) continue;
+                long score = 0;
+                if (auto g = gramEndingWith(q); !g.empty() && grams.count(g)) score += 1000;
+                if (next >= 0 && out.size() >= 3) {
+                    std::vector<int> g2 = {out[out.size() - 2] - out[out.size() - 3], out.back() - out[out.size() - 2], q - out.back(), next - q};
+                    if (grams.count(g2)) score += 500;
+                }
+                score -= 10L * std::abs(d);
+                if (!out.empty()) score -= std::abs(q - out.back()) > std::abs(n.pitch - out.back()) ? 1 : 0;
+                if (best < 0 || score > bestScore || (score == bestScore && q < best)) { best = q; bestScore = score; }
+            }
+            if (best >= 0) n.pitch = best;
+        }
+        if (auto g = gramEndingWith(n.pitch); !g.empty()) ++grams[g];
+        out.push_back(n.pitch);
+    }
+}
+
+std::vector<Note> chooseChordStatement(const std::function<std::vector<Note>(int)>& place, const Context& ctx, int low, int high, Tick end,
+                                       std::map<std::vector<int>, int>& used) {
+    auto pattern = [&](const std::vector<Note>& v) {
+        std::vector<int> iv;
+        for (std::size_t i = 1; i < v.size(); ++i)
+            if (v[i].start < end) iv.push_back(v[i].pitch - v[i - 1].pitch);
+        return iv;
+    };
+    auto inRange = [&](const std::vector<Note>& v) {
+        for (const auto& n : v) if (n.start < end && (n.pitch < low || n.pitch > high)) return false;
+        return true;
+    };
+    auto chordTones = [&](const std::vector<Note>& v) {
+        int k = 0;
+        for (const auto& n : v)
+            if (n.start < end && isStrongBeat(ctx, n.start) && isChordTone(ctx.chordAt(n.start), n.pitch)) ++k;
+        return k;
+    };
+    std::vector<Note> best = place(0);
+    if (ctx.chords.empty()) return best;  // nothing to fit: the statement stays as the engine wrote it
+    const bool needRange = inRange(best);
+    int bestCt = chordTones(best);
+    bool bestUsed = used.count(pattern(best)) > 0;
+    for (int m = 1; m <= 3; ++m)
+        for (int k : {-m, m}) {
+            std::vector<Note> v = place(k);
+            if (needRange && !inRange(v)) continue;
+            const int ct = chordTones(v);
+            const bool u = used.count(pattern(v)) > 0;
+            if (ct > bestCt || (ct == bestCt && u && !bestUsed)) { best = std::move(v); bestCt = ct; bestUsed = u; }
+        }
+    ++used[pattern(best)];
+    return best;
+}
+
+StrategyFn withChordSnap(StrategyFn fn) {
+    return [fn = std::move(fn)](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+        auto out = fn(in, rng);
+        if (!out || in.param("chord_snap") < 0.5) return out;
+        std::vector<Note> notes = std::move(out).value();
+        snapStrongBeatsToChordTones(notes, in.ctx, in.low, in.high);
+        return notes;
+    };
+}
+
 // ---------------- MG-031 ----------------
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx, RandomStream& rng) {
     using R = Result<std::vector<Note>>;
@@ -56,6 +165,14 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
     if (s.bars <= 0 || s.notesPerBeat < 1 || s.notesPerBeat > 4) return R::fail("gen.bad_spec", "bars > 0 and notesPerBeat 1..4 required");
     auto cand = scalePitchesInRange(ctx, s.low, s.high);
     if (cand.size() < 2) return R::fail("gen.bad_range", "fewer than two scale pitches in range");
+    if (s.spanDegrees > 0) {
+        // MG-621: draw the contour over a centred window of span + 1 scale pitches (at least 3) instead of the whole range.
+        const std::size_t w = static_cast<std::size_t>(std::max(2, s.spanDegrees)) + 1;
+        if (w < cand.size()) {
+            const std::size_t first = (cand.size() - w) / 2;
+            cand = std::vector<int>(cand.begin() + static_cast<std::ptrdiff_t>(first), cand.begin() + static_cast<std::ptrdiff_t>(first + w));
+        }
+    }
     Tick step = ctx.beatTicks(s.startBar) / s.notesPerBeat;
     Tick t0 = ctx.barTick(s.startBar), t1 = ctx.barTick(s.startBar + s.bars);
     std::vector<Note> out;

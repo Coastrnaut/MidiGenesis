@@ -44,7 +44,9 @@ std::string structureId(Structure s);  // catalog suffix, e.g. "sentence"
 // phrase.bad_param for unitBars outside 1..4.
 Result<PhrasePlan> makePlan(Structure s, int unitBars);
 // Realises one plan instance starting at `startBar`; phrase.infeasible when the register holds no tonic or dominant.
-Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng);
+// With chord_snap on (MG-621) statements are shifted per material and `frozen`, when given, receives one flag per
+// returned note: true for statement notes (the note-level snap leaves them alone).
+Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng, std::vector<bool>* frozen = nullptr);
 
 // Appends the eight MG-224 strategies (phrase_*). Called at the end of registerBuiltinStrategies.
 void registerPhraseArchitectureStrategies(GeneratorRegistry& r);

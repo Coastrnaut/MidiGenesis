@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <tuple>
 #include <map>
 #include <optional>
@@ -74,15 +75,55 @@ TrackRole planRole(const TrackStmt& t) {
 
 // MG-164 arrangement density: keeps the notes whose index i (in start, pitch, duration, velocity order) satisfies
 // floor((i + 1) * d) > floor(i * d), an evenly spread, seed-independent selection; d >= 1 keeps all, d <= 0 none.
-void thinByDensity(std::vector<Note>& notes, double d) {
+// MG-621 sustain mode (density_mode = 1): the same notes are kept; each group of kept notes sharing an onset is held
+// until the next kept onset, but not beyond the latest end among the group and the notes dropped before that onset,
+// and never beyond `limit` (the section end). Kept notes are never shortened.
+void thinByDensity(std::vector<Note>& notes, double d, bool sustain = false, Tick limit = 0) {
     if (!(d < 1.0)) return;
     std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) {
         return std::tie(x.start, x.pitch, x.duration, x.velocity) < std::tie(y.start, y.pitch, y.duration, y.velocity);
     });
     std::vector<Note> kept;
-    for (std::size_t i = 0; i < notes.size(); ++i)
-        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.push_back(notes[i]);
+    std::vector<Tick> reach;  // per kept note: latest end of itself and the notes dropped after it (sustain mode)
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) {
+            kept.push_back(notes[i]);
+            reach.push_back(notes[i].end());
+        } else if (sustain && !kept.empty()) {
+            // a dropped note extends the reach of every kept note at the latest kept onset
+            for (std::size_t k = kept.size(); k-- > 0 && kept[k].start == kept.back().start;) reach[k] = std::max(reach[k], notes[i].end());
+        }
+    }
+    if (sustain) {
+        for (std::size_t k = 0; k < kept.size(); ++k) {
+            Tick next = limit > 0 ? limit : reach[k];
+            for (std::size_t j = k + 1; j < kept.size(); ++j)
+                if (kept[j].start > kept[k].start) { next = kept[j].start; break; }
+            const Tick end = std::min(reach[k], next);
+            if (end > kept[k].end()) kept[k].duration = end - kept[k].start;
+        }
+    }
     notes = std::move(kept);
+}
+
+std::string fmtDensity(double v) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%g", v);
+    return buf;
+}
+
+// MG-621: strong beats as the engines define them (beat 1; beat 3 in 4/4; beat 4 in 6/x).
+std::size_t strongBeatOnsets(const std::vector<Note>& notes, const TimeMap& tm) {
+    std::size_t n = 0;
+    for (const auto& x : notes) {
+        const int bar = tm.tickToBar(x.start).bar;
+        const Tick pos = x.start - tm.barToTick(bar), beat = tm.ticksPerBeat(bar);
+        if (beat <= 0 || pos % beat != 0) continue;
+        const Tick k = pos / beat;
+        const int num = tm.meterAtBar(bar).numerator;
+        if (k == 0 || (num == 4 && k == 2) || (num == 6 && k == 3)) ++n;
+    }
+    return n;
 }
 
 // Plan intents the compiler does not realize (reported, never silently dropped).
@@ -310,6 +351,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
             }
             in.params = cell.params;
+            bool sustain = false;  // MG-621: density_mode is a track parameter, never passed to the engine
+            if (auto dm = in.params.find(kDensityModeParam); dm != in.params.end()) {
+                sustain = dm->second >= 0.5;
+                in.params.erase(dm);
+            }
             if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
                 for (const auto& p : info.value().params)
                     if (p.name == "energy" && !in.params.count("energy")) in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
@@ -328,7 +374,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 n.locked = false;
                 out1.notes.push_back(n);
             }
-            if (cell.density) thinByDensity(out1.notes, *cell.density);  // MG-164: arrangement density of this cell
+            if (cell.density) {
+                const std::size_t strongBefore = (at.role == TrackRole::Drums || at.role == TrackRole::Percussion) ? 0 : strongBeatOnsets(out1.notes, c.timeMap);
+                thinByDensity(out1.notes, *cell.density, sustain, s1);  // MG-164 arrangement density; MG-621 sustain mode
+                if (strongBefore > 0 && *cell.density > 0.0 && strongBeatOnsets(out1.notes, c.timeMap) == 0)
+                    note(ds, "mgl.compile.density_strong_beats",  // a note: shipped corpus plans thin arpeggios this way on purpose
+                            "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
+                            ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
+            }
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.
