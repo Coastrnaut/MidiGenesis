@@ -64,3 +64,15 @@ MVP = US1 (independent support). US2 closes the direct-evidence gap honestly; US
 - [X] T016 Rewrite C14-R3 `argument_note` with the review's replacements: QDAIF "(LLM creative text; direct under the C14 rule, not music)", the Kulesza/Neumann partial sentence ("neither is counted"), entailment opening "Mouret and Clune, Pugh et al. and QDAIF jointly entail ..."; keep the two-independent-sources and measure-validity concessions; <= 4 sentences; bump revision per FR-007 (contradicts)
 - [X] T017 Append to C14-R3 `no_direct_search` "; one LLM creative-text study (QDAIF) is direct under the C14 rule" per review-round3-C14.json no_direct_search_review (partial)
 - [X] T018 Validate `docs/lab/paper/lit/C14.json` parses and only C14-R3 changed in this phase per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T019 Verify Nordmoen et al. 2021 (doi:10.3389/frobt.2021.639173) yourself and add it as a C14-R3 link (independent group; supports; indirect under both rules; merged_from redteam-RP-151, revision 3, awaiting re-review) per redteam R3 missed_support (missing)
+- [X] T020 Add Astolfi et al. 2024 as a C14-R3 `contrary` entry (diversity costs realism and consistency) per R3 missed_contrary (missing)
+- [X] T021 Resolve the Jonsson et al. (arxiv:2606.09780) dual use: move the partial link to `removed_links` with the reason and keep only its contrary entry per R3 cherry_picking (contradicts)
+- [X] T022 Update C14-R3 `revised_text` to the red team's wording (adds Nordmoen; condition that the region measure captures musical difference; diversity can cost peak quality; no music test), log it, keep status per verdict stands (partial)
+- [X] T023 Add `directness_music_rule` to every C14-R3 link (QDAIF direct only under the C14 rule) per R3 directness_disputes (partial)
+- [X] T024 Rewrite C14-R3 `argument_note`: three independent groups now (Mouret/Clune/Stanley family, QDAIF shares them, Nordmoen independent), QDAIF human QD tie caveat, Nordmoen null transfer, answer must_answer (no evidence that the MidiGenesis similarity measure separates musically distinct candidates; conceded), <= 4 sentences per FR-007 (missing)
+- [X] T025 Add `redteam_response` to C14-R3 answering every audit item, verdict, must_answer, base_rate_comment and the sc003_statement (missing)
+- [X] T026 Add a screening row for Nordmoen et al. 2021 to `docs/lab/paper/lit/screening-C14.csv` per FR-009 (missing)
+- [X] T027 Validate C14.json parses and only C14-R3 changed per FR-010 (partial)

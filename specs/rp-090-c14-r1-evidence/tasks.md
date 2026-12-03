@@ -67,3 +67,17 @@ MVP = US1 (the new music-domain evidence). US3 records limits; US2 closes the re
 - [X] T019 Replace C14-R1 `revised_text` with claim_wording.r1_revised_text_proposed and log it in `wording_log` citing review-round3-C14.json per FR-007 (contradicts)
 - [X] T020 Replace the middle and X7 sentences of C14-R1 `argument_note` with the review's replacement sentences (MetaCompose, Wu, Caccia, Cideron partial; X7 nearly unrelated, one pair weakly negative); keep <= 4 sentences; bump `argument_note_revision` per FR-007/SC-004 (contradicts)
 - [X] T021 Validate `docs/lab/paper/lit/C14.json` parses (indent=1, UTF-8, LF) and that C14-R2..R4 are untouched by this phase per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Verify Yang et al. 2025 (doi:10.52202/085713-3757) and Astolfi et al. 2024 (arxiv:2406.10429) yourself (Crossref/DataCite identity, sha256 of docs/pdf copy, locator read) and add each as a C14-R1 `contrary` entry with `merged_from: "redteam-RP-151"`, `revision: 3`, `review_status: "awaiting re-review"` per redteam-C14.json R1 audit.missed_contrary (missing)
+- [X] T023 Narrow C14-R1 `revised_text` to the red team's per-pair wording (some pairs conflict, others improve together; conflict must be measured per pair on the candidates ranked; X7 nearly unrelated) and log it in `wording_log` citing RP-151; set reason `status` narrowed per redteam-C14.json R1 verdict (contradicts)
+- [X] T024 Record on the Caccia et al. (arxiv:1811.02549) link that its measured result (MLE dominated GANs along the whole temperature curve) is partly contrary (trade-offs between systems can vanish), in `counterevidence` per redteam R1 cherry_picking (partial)
+- [X] T025 Add `directness_music_rule` to every C14-R1 link (music-only convention vs C14 rule) so directness is reported under both rules, noting Cideron is direct only for music generation broadly (audio, set-level) per redteam R1 directness_disputes (partial)
+- [X] T026 Update C14-R1 `argument_note` to concede that conflict is pair-specific (Yang; Astolfi) and answer the must_answer (no evidence in MidiGenesis's objective set justifies a Pareto layer; measure conflict per pair first and apply Pareto only to conflicting pairs), <= 4 sentences, bump revision per FR-007 (missing)
+- [X] T027 Add `redteam_response` to C14-R1 ({source, verdict, applied_by, date, responses[{id, finding, answer_type, answer, evidence}]}) answering every R1 audit item, the verdict, must_answer and base_rate_comment (incl. the Wu "coherence-only" remnant, already corrected in round 3) per the brief (missing)
+- [X] T028 Validate `docs/lab/paper/lit/C14.json` parses and only C14-R1 changed in this phase per FR-010 (partial)
+
+## Phase 9: Convergence
+
+- [X] T029 Append screening rows (stage full_text; include as contrary; reason "RP-090: red team RP-151 ...") for Yang et al. 2025 and Astolfi et al. 2024 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R1) per FR-009 (missing)
