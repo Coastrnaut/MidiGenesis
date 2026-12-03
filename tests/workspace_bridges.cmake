@@ -41,3 +41,13 @@ target_link_libraries(mcp_song_workspace_core_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_song_workspace_core_check)
 add_test(NAME core.mcp_song_workspace_standalone COMMAND mg_core_tests mcp_song_workspace_core_check)
 set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")
+
+# MG-626: MCP authoring - the real McpServer (built-in plus song tools) over an in-memory song workspace and a temporary
+# session root: MGL text -> candidate -> export refused before the person's approval -> (test-simulated person approval)
+# -> MGL/MIDI blob in at most 4 calls with no path arguments; locked, stale, lock-change, target and schema refusals with
+# nothing stored; session compiles; documented transaction operations equal the loader's.
+mg_test_program(mg_core_tests mcp_authoring_core_check core_standalone/mcp_authoring_check.cpp)
+target_link_libraries(mcp_authoring_core_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_authoring_core_check)
+add_test(NAME core.mcp_authoring_standalone COMMAND mg_core_tests mcp_authoring_core_check)
+set_tests_properties(core.mcp_authoring_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_authoring_check: OK")

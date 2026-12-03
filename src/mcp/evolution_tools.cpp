@@ -34,6 +34,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/state.h"
 #include "music_context.h"
 #include "tool_support.h"
 
@@ -727,7 +728,8 @@ ToolOutcome recombine(const Json& a, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
-ToolOutcome refinePreview(const Json& a, ToolContext& ctx) {
+// The evolve.refine run; MG-626: `bestOut` (optional) receives the best state for evolve.refine_keep.
+ToolOutcome refineRun(const Json& a, ToolContext& ctx, Composition* bestOut) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     auto obs = objectivesFrom(a);
@@ -839,7 +841,36 @@ ToolOutcome refinePreview(const Json& a, ToolContext& ctx) {
     out["best_gate_passed"] = Json(gateOf(res.best, lockRef).passed);
     out["guards"] = guardsBlock(gs);
     out["note"] = Json("preview on a copy; scores are weighted means of the stated objectives, not judgements of musical quality");
+    if (bestOut) *bestOut = res.best;
     return ok(std::move(out));
+}
+
+ToolOutcome refinePreview(const Json& a, ToolContext& ctx) { return refineRun(a, ctx, nullptr); }
+
+// MG-626 (MCP trial P1): the same deterministic refinement as evolve.refine, then its best state is kept as a session
+// candidate (origin evolve_refine; the request is its replay). Refused with nothing stored when the run changed nothing
+// or when locked material would change.
+ToolOutcome refineKeep(const Json& a, ToolContext& ctx) {
+    Composition best;
+    ToolOutcome o = refineRun(a, ctx, &best);
+    if (o.isError) return o;
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const mgl::Project& start = *t.value().project;
+    if (o.structured["changed_notes"].asInt() + o.structured["added_notes"].asInt() + o.structured["removed_notes"].asInt() == 0)
+        return fail("mcp.evolve.no_change", "the refinement accepted no change; nothing was stored");
+    if (!o.structured["locked_notes_unchanged"].asBool(false) || !orch::lockViolations(start.score, best).empty())
+        return fail("mcp.evolve.locked", "the refined state would change locked material; nothing was stored");
+    Json replay = a;  // compact request: the same request on the same target re-creates this candidate
+    auto c = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), mgl::Project{start.plan, std::move(best)},
+                                           a["candidate_id"].asString(""), "evolve_refine", replay.dump());
+    if (!c.ok()) return fail(c.error().code, c.error().message + " (no candidate was stored)");
+    o.structured["candidate_id"] = Json(c.value()->id);
+    o.structured["candidate_revision"] = Json(c.value()->revision);
+    o.structured["replay"] = Json(c.value()->replay);
+    o.structured["note"] = Json("the best state is kept as a temporary session candidate (its plan is the starting plan; notes are refined); "
+                                "the same request on the same target re-creates it; scores are not judgements of musical quality");
+    return o;
 }
 
 ToolOutcome operators(const Json&, ToolContext&) {
@@ -1019,6 +1050,20 @@ void registerEvolutionTools(ToolRegistry& r) {
               "front_size":{"type":"integer"},"changed_notes":{"type":"integer"},"added_notes":{"type":"integer"},"removed_notes":{"type":"integer"},
               "trajectory":{"type":"array","items":{"type":"number"}},"note":{"type":"string"}}})"),
             {"score.read"}, SideEffect::ReadOnly, refinePreview);
+    {  // MG-626: keep the refinement's best state as a candidate
+        Json keepIn = r.find("evolve.refine")->inputSchema;
+        Json keepOut = r.find("evolve.refine")->outputSchema;
+        keepOut["properties"]["candidate_id"] = parse(R"({"type":"string","pattern":"^c_[0-9a-f]{32}$"})");
+        keepOut["properties"]["candidate_revision"] = parse(R"({"type":"string","maxLength":67})");
+        keepOut["properties"]["replay"] = parse(R"({"type":"string","description":"the request that re-creates this candidate"})");
+        for (const char* k : {"candidate_id", "candidate_revision", "replay"}) keepOut["required"].push(Json(k));
+        addTool(r, "evolve.refine_keep", "Refine and keep the best as a candidate",
+                "Runs exactly the refinement of evolve.refine (same input, same deterministic result) and keeps its best state as "
+                "a temporary session candidate, so it can be compared, exported or handed to the person. Locked material and "
+                "material outside the region never change; a run that changes nothing or would change locked material stores "
+                "nothing. The project and its file are never changed.",
+                std::move(keepIn), std::move(keepOut), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, refineKeep);
+    }
 
     Json strategies = Json::object();
     strategies["type"] = Json("array");

@@ -460,6 +460,31 @@ and parameter ranges, is listed by `engines.search` and `generator.describe`, an
 
 See [end-to-end.md](end-to-end.md): scripted-host CTest `mcp.end_to_end` (both eras, compose-analyze-revise-export, offline) kept apart from the real Claude Code evidence, plus manual recipes for Claude Code and Claude Desktop.
 
+## Authoring and keeping work (MG-626)
+
+Research EP-7 and MCP trial P1-P3 (`docs/lab/mcp-trial.md`): work an agent does over MCP can now be kept and, once the person
+approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-keeping-work/contracts/mcp-authoring.md`.
+
+- `mgl.compile_candidate` (candidate.write) compiles MGL text with the existing compiler. With `session_id` (and optionally an
+  opened `project_id`, whose locked tracks, notes, chords and sections must stay unchanged, else `mcp.compile.locked`) the result
+  is a temporary session candidate; without a project a session-only project (opaque id, no file) is created. With
+  `base_revision` (song-workspace server `midigenesis_ws_mcp --grant-propose`) the result is the assistant's candidate on a new
+  draft branch, prepared against the token (stale tokens, locked material and lock changes refused). Exactly one target
+  (`mcp.compile.target`); refusals store nothing.
+- `evolve.refine_keep` (candidate.write) runs exactly the refinement of `evolve.refine` (same input, same deterministic report)
+  and keeps the best state as a session candidate; `evolve.refine` stays a read-only preview.
+- The transaction operations and their fields are documented in the `transaction` description of `candidate.create` and the
+  `patch` description of `edit.preview`/`edit.apply`: `replace_motif`, `revise_chord`, `regenerate_phrase`, `adjust_track`
+  (a test keeps the text equal to the operations the loader accepts).
+- `song.export` (song-workspace servers, score.read) returns an approved candidate as canonical MGL text and a Standard MIDI
+  File (base64, SHA-256 of each) in the result. It is refused (`mcp.song.not_approved`, nothing returned) until the person's
+  `approval` version with the candidate's content exists; only the person approves, in the studio. No tool writes a file.
+
+Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_candidate` -> `song.export` (refused, not approved)
+-> the person approves in the studio (simulated through the service API in the test, and labelled so) -> `song.export` (blob):
+four MCP calls, no path argument. On the plain session server, a compiled or refined candidate leaves the session as content
+only through `export.midi`, under the export grant the person gives at launch.
+
 ## Registering the server (MG-198)
 
 See [host-configuration.md](host-configuration.md): install a copy outside the build tree, then
