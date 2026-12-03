@@ -25,6 +25,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QPointer>
+#include <QTabBar>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -181,6 +182,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     }
     if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
     installPanelHelp(*this);  // MG-599: every panel's catalogue help line and guided empty state (all docks exist now)
+    dropRetiredDockTabBars();  // the docks were tabified, split and moved above; no stale tab strip is shown with the window
 }
 
 MainWindow::~MainWindow() {
@@ -1040,9 +1042,28 @@ void MainWindow::saveLayout() {
 bool MainWindow::restoreLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value(QString::fromStdString(shell::dockStateKey(shellName().toStdString()))).toByteArray());
+    dropRetiredDockTabBars();
     setThemeChoice(shell::parseThemeChoice(s->value("ui/theme").toString().toStdString()), false);
     applyReducedMotion(s->value("ui/reducedMotion", MotionPreferences(settingsPath()).reduceMotion()).toBool());
     return ok;
+}
+
+void MainWindow::dropRetiredDockTabBars() {
+    // Each group of tabbed docks has a tab strip, a QTabBar child of this window owned by the QMainWindow layout. When
+    // the layout drops a group (tabifyDockWidget/splitDockWidget moving a dock out of it while the window is built,
+    // restoreState() rebuilding every group), Qt 6 retires its strip with deleteLater() only: the strip is neither
+    // hidden nor moved and keeps its last tabs and place. A child never hidden is shown with the window, so until the
+    // event loop runs the deferred delete, retired strips ("Chords | Inspector", "AI providers | AI composer") show
+    // through the Studio pages; without a running loop (the screenshot tool, any processEvents-only caller) they never
+    // go. Delivering only those strips' own pending DeferredDelete events finishes Qt's own retirement now; strips the
+    // layout still uses have no such event and are left alone, and no other object's deferred delete is touched.
+    // The layout retires strips when it next applies its state, so a pending layout pass runs first.
+    if (layout()) layout()->activate();
+    QList<QPointer<QTabBar>> bars;
+    for (QTabBar* bar : findChildren<QTabBar*>(Qt::FindDirectChildrenOnly))
+        if (bar->inherits("QMainWindowTabBar")) bars << bar;
+    for (const QPointer<QTabBar>& bar : bars)
+        if (bar) QCoreApplication::sendPostedEvents(bar, QEvent::DeferredDelete);
 }
 
 void MainWindow::applyTheme(const QString& name) {

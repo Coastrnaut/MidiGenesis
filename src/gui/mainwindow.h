@@ -163,6 +163,9 @@ public:
 
     void saveLayout();
     bool restoreLayout();
+    // Deletes the dock-area tab bars the main window's layout has retired (see mainwindow.cpp); called after the
+    // window is built and after every restoreState().
+    void dropRetiredDockTabBars();
     void applyTheme(const QString& name);  // "light", "dark", "high-contrast" (an explicit choice, MG-533)
     QString theme() const { return theme_; }  // the resolved theme's name
     // MG-403: theme choice (Follow system theme by default), saved per user in ui/theme; the resolved token theme.
