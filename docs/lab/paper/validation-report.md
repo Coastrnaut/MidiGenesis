@@ -2,45 +2,50 @@
 
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
-- Reasons with >=2 verified links: 79; blocked: 1
-- Links proposed: 218; verified and counted: 201 (target 240; bounds 120-300)
-- Unique works cited by counted links: 151
+- Reasons with >=2 verified links: 80; blocked: 0
+- Links proposed: 281; verified and counted: 248 (target 240; bounds 120-300)
+- Unique works cited by counted links: 188
 - Links without any review: 0
-- Indirect counted links: 126
+- Indirect counted links: 140
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
 
-- C04-R4: 0 verified
 
 ## Reused works (cited under more than one reason)
 
 - Dai2020automatic: C02-R3, C15-R1, C15-R3, C17-R2, C17-R3
 - Herremans2019morpheus: C02-R2, C03-R1, C03-R2, C17-R4
 - Gray1981the: C07-R1, C07-R2, C09-R1, C09-R2
+- Gao2026seraedit: C07-R1, C07-R2, C07-R3, C07-R4
 - Shih2023theme: C02-R2, C15-R2, C17-R1
 - Huang2024large: C02-R4, C06-R2, C06-R4
 - Kamoi2024when: C02-R4, C05-R3, C06-R4
 - Gou2024critic: C05-R1, C06-R1, C06-R3
+- Chen2024teaching: C05-R3, C06-R1, C06-R3
+- Bellini2002cooperative: C07-R3, C09-R2, C09-R3
 - Dong2020muspy: C08-R1, C08-R3, C13-R2
 - Kapoor2025ai: C11-R3, C12-R1, C14-R2
 - Yang2020on: C13-R1, C13-R2, C16-R4
+- Rtte2023figaro: C01-R1, C16-R1
 - Hadjeres2017deepbach: C01-R4, C15-R4
+- Wang2024wholesong: C02-R1, C04-R2
 - Dai2022what: C02-R3, C17-R1
 - Fernndez2013ai: C03-R1, C03-R3
 - Dong2024selfcollaboration: C04-R1, C04-R2
 - Stechly2024on: C04-R3, C06-R4
 - Yao2023react: C05-R1, C05-R4
 - Yang2024sweagent: C05-R2, C05-R3
-- Chen2024teaching: C05-R3, C06-R1
 - Madaan2023selfrefine: C06-R1, C06-R3
 - Kung1981on: C07-R1, C07-R4
 - Haerder1983principles: C07-R2, C09-R1
 - Pillai2014all: C07-R2, C09-R1
+- Lu2026iterasong: C07-R4, C09-R2
 - Raffel2016extracting: C08-R1, C08-R2
 - CancinoChacon2022partitura: C08-R1, C08-R3
 - Huang2020pop: C08-R2, C16-R1
 - Maddox2016decibel: C09-R2, C09-R3
+- Manesh2024sharp: C09-R2, C09-R3
 - Hoepman2014privacy: C10-R1, C10-R2
 - Zhang2024its: C10-R2, C10-R4
 - Chen2024how: C11-R2, C11-R4
