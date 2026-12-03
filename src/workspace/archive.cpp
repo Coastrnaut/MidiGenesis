@@ -250,6 +250,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     // MG-355: transcripts are excluded unless explicitly kept as they are protected (ciphertext only). No cipher is ever
     // involved here: nothing is decrypted, re-encrypted or written as plaintext.
     br.includeTranscripts = request.transcripts == ArchiveTranscripts::KeepProtected;
+    br.includeLocalOnlyDrafts = request.localDrafts == ArchiveLocalDrafts::Included;  // MG-624: excluded by default
     br.now = now;
     auto backup = createBackup(live, br, open);
     if (!backup.ok()) return backup.error();
