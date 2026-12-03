@@ -1,0 +1,54 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start   2: core.mgl_standalone
+    Start 123: test_analysis
+    Start 219: test_mgl_compiler
+    Start 220: test_mgl_corpus
+1/4 Test #123: test_analysis ....................***Failed    0.23 sec
+
+2/4 Test #219: test_mgl_compiler ................***Failed    0.33 sec
+
+3/4 Test   #2: core.mgl_standalone ..............***Failed  Required regular expression not found. Regex=[mgl_check: OK
+]  0.47 sec
+CHECK failed: tr.composition->motifs.size() == 1 && tr.composition->motifs[0].id == "MAIN" (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\core_standalone\mgl_check.cpp:368)
+
+4/4 Test #220: test_mgl_corpus ..................***Failed    0.54 sec
+
+
+0% tests passed, 4 tests failed out of 4
+
+Total Test time (real) =   0.73 sec
+
+The following tests FAILED:
+	  2 - core.mgl_standalone (Failed)
+	123 - test_analysis (Failed)
+	219 - test_mgl_compiler (Failed)
+	220 - test_mgl_corpus (Failed)
+Errors while running CTest
+== test_analysis
+== test_mgl_compiler
+== test_mgl_corpus
+
+== QtTest detail (mg_qt_tests.exe <suite> -o file,txt), source revision 5ec8874036e78b4b4a71f52d62d6d1bef1c3114a + uncommitted MG-615 tests
+********* Start testing of TestAnalysis *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+FAIL!  : TestAnalysis::themeRecurrenceUnknownWithoutTags() 'r && r->unknown' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\unit\test_analysis.cpp(243) : failure location
+FAIL!  : TestAnalysis::themeRecurrencePicksMostRecurrentMotif() 'std::abs(r->value - 2.0 / 3.0) < 1e-9' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\unit\test_analysis.cpp(271) : failure location
+Totals: 14 passed, 2 failed, 0 skipped, 0 blacklisted, 141ms
+********* Finished testing of TestAnalysis *********
+********* Start testing of TestMglCompiler *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+FAIL!  : TestMglCompiler::themeNotesAreTaggedAndRegistered() Compared values are not the same
+   Actual   (ids)                                       : std::vector()
+   Expected ((std::vector<std::string>{"MAIN", "LINE"})): std::vector("MAIN", "LINE")
+C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\unit\test_mgl_compiler.cpp(585) : failure location
+Totals: 19 passed, 1 failed, 0 skipped, 0 blacklisted, 279ms
+********* Finished testing of TestMglCompiler *********
+********* Start testing of TestMglCorpus *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+FAIL!  : TestMglCorpus::themeRecurrenceIsMeasured() '!m->unknown && m->value > 0.0' returned FALSE. (songs/pop_bright_window.mgl: unknown: no motif or sections)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\unit\test_mgl_corpus.cpp(239) : failure location
+Totals: 7 passed, 1 failed, 0 skipped, 0 blacklisted, 292ms
+********* Finished testing of TestMglCorpus *********
+Note: before MG-615 the product reports the pop song's theme recurrence as unknown ('no motif or sections'); the lab scripts read the missing value as 0 (TRIAL.md finding 5). themeRecurrenceUnknownForImportedMidi passes before and after (regression guard).
