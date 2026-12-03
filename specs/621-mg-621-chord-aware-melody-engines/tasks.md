@@ -1,0 +1,89 @@
+---
+
+description: "Task list for MG-621 Chord-aware melody engines"
+---
+
+# Tasks: Chord-aware melody engines (MG-621)
+
+**Input**: Design documents from `specs/621-mg-621-chord-aware-melody-engines/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/engine-parameters.md, quickstart.md
+
+**Tests**: Test-first is mandatory (constitution V, FR-013). Tests are written and recorded failing (red phase) before
+the implementation tasks of each story.
+
+## Phase 1: Setup
+
+- [ ] T001 Create the evidence folder .autonomy/evidence/MG-621/ and record the source revision (git rev-parse HEAD) in .autonomy/evidence/MG-621/revision.txt
+- [ ] T002 Register the Qt-free check program `core.chord_aware_engines` (mg_core_tests runner, PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK") in tests/CMakeLists.txt with a stub tests/core_standalone/chord_aware_engines_check.cpp
+
+## Phase 2: Foundational
+
+- [ ] T003 Write the red-phase checks in tests/core_standalone/chord_aware_engines_check.cpp for every story (snap, 3/4 fold, density_mode, strong-beat warning, fractional refusal, span) and the default-unchanged guard (catalogue fingerprints of every strategy equal docs/catalog/fixtures.json); add the MCP refusal case to tests/unit/test_mcp_generators.cpp
+- [ ] T004 Build Release, run the check, and save the failing output to .autonomy/evidence/MG-621/red-phase.log
+- [ ] T005 Add `bool integer = false` to ParamSpec and declare `checkParamValue(const ParamSpec&, double)` (codes registry.param_range / registry.param_integer) in include/midigenesis/generators/math.h; implement it and the registry add() rule "integer parameters need whole-number min, max and default" in src/generators/math_engines.cpp
+
+## Phase 3: User Story 1 - chord_snap (P1) MVP
+
+**Goal**: motif and phrase engines optionally agree with the chords on strong beats. **Independent test**: snap checks
+in core.chord_aware_engines plus the lab measurement.
+
+- [ ] T006 [US1] Declare `ParamSpec chordSnapParam()` and `void snapStrongBeatsToChordTones(std::vector<Note>&, const Context&, int low, int high)` in include/midigenesis/generators/math.h and implement the snap in src/generators/melody.cpp per contracts/engine-parameters.md ("nearest pitch in [register low, register high] with a chord pitch class; ties nearer the previous note, then lower")
+- [ ] T007 [P] [US1] Add `chord_snap` (integer 0..1, default 0) to the motif_* classic engines and the three phrase-pair engines in src/generators/catalog.cpp, applying the snap only when the value is 1
+- [ ] T008 [P] [US1] Add `chord_snap` to the 12 motif transform engines in src/generators/motif_transforms.cpp
+- [ ] T009 [P] [US1] Add `chord_snap` to the 8 phrase_* engines in src/generators/phrase_architecture.cpp
+- [ ] T010 [US1] Write the lab measurement .autonomy/evidence/MG-621/measure_snap.py (4 *_E songs x seeds 1-3 x 5 engines, chord_snap = 1, DENSITY 1, plan register; fit.py strong-beat chord tones; analyze motif recurrence; at most 4 processes) and the folk song with `search_cadence_target; PARAM phrase_bars = 3` (seeds 1-3, SC-003), and save its output to .autonomy/evidence/MG-621/measure_snap.txt
+
+## Phase 4: User Story 2 - 3/4 cadence fold (P1)
+
+**Goal**: `search_cadence_target` with `phrase_bars = 3` compiles in 3/4. **Independent test**: fold checks in
+core.chord_aware_engines; lab folk song compile in measure_snap.py.
+
+- [ ] T011 [US2] Fold a trailing one-slot phrase after a half cadence into the previous phrase in cadenceTargeted, src/generators/melody_search.cpp (only previously infeasible inputs change)
+
+## Phase 5: User Story 3 - density_mode and strong-beat warning (P2)
+
+**Goal**: thinning without holes; warning when strong beats go silent. **Independent test**: density checks in
+core.chord_aware_engines.
+
+- [ ] T012 [US3] Accept the reserved track parameter `density_mode` (integer 0..1) on track and IN-block PARAM in src/mgl/semantic.cpp and src/mgl/arrangement.cpp; warn `mgl.sem.density_mode_unused` when density_mode = 1 has no DENSITY below 1 on the track
+- [ ] T013 [US3] In src/mgl/compiler.cpp remove `density_mode` from the engine parameters, implement the sustain thinning ("each kept onset group lasts until the next kept onset, but not beyond the latest end among itself and the notes dropped before that onset, nor beyond the section end") and the `mgl.compile.density_strong_beats` warning for non-percussion cells
+
+## Phase 6: User Story 4 - fractional integer refusal (P2)
+
+**Goal**: fractional values for whole-number parameters are refused with a message. **Independent test**: refusal
+checks in core.chord_aware_engines and test_mcp_generators.
+
+- [ ] T014 [P] [US4] Mark every parameter the engines truncate to an integer as `integer` in src/generators/catalog.cpp, motif_transforms.cpp, phrase_architecture.cpp, melody_search.cpp, harmonic_progressions.cpp, melodic_expectation.cpp, tonal_motion.cpp, voice_leading.cpp and src/evolution/lab.cpp
+- [ ] T015 [US4] Refuse fractional integer values with `mgl.sem.param_integer` (hint "use A or B") in src/mgl/semantic.cpp and src/mgl/arrangement.cpp
+- [ ] T016 [US4] Refuse fractional integer values in the MCP run path (registry.param_integer at /params) in src/mcp/generator_tools.cpp
+- [ ] T017 [US4] Add the "integer parameter with non-integral bounds" gap to src/generators/catalog_integration.cpp
+
+## Phase 7: User Story 5 - contour span (P3)
+
+**Goal**: contour leads move mostly by step when asked. **Independent test**: span checks in core.chord_aware_engines.
+
+- [ ] T018 [US5] Add `spanDegrees` to PhraseSpec in include/midigenesis/generators/generators.h, restrict the candidate list to the centred window in generatePhrase (src/generators/melody.cpp), and add `span` (integer 0..14, default 0) to the contour_* engines in src/generators/catalog.cpp
+
+## Phase 8: Polish and verification
+
+- [ ] T019 Add one rules sentence on chord_snap, span and density_mode to the MGL examples text in src/mgl/examples.cpp and regenerate docs/mgl/model-reference.md
+- [ ] T020 Regenerate docs/catalog/strategies.md (and any catalogue report the integration check marks stale) with catalog_tool; confirm docs/catalog/fixtures.json is unchanged
+- [ ] T021 Build Release and the Qt-free core in Release (-j 16); run targeted ctest in both presets (core.chord_aware_engines, catalog.*, core.mgl_standalone, test_catalog, test_generators, test_melody_search, test_mgl_*, test_mcp_generators, cli.mgl_*, docs.*, governance.*); save logs to .autonomy/evidence/MG-621/
+- [ ] T022 Run measure_snap.py after the final build and record per-engine values; write .autonomy/evidence/MG-621/summary.md (results, limitations: symbolic guards only, no listening)
+- [ ] T023 Commit scoped on feat/mg-621-chord-aware-engines (no AI attribution)
+
+## Dependencies
+
+- T001-T004 before everything; T005 before T006-T009 and T014-T017.
+- US1 (T006-T010) and US2 (T011) are independent; US3 (T012-T013) and US4 (T015) share src/mgl/semantic.cpp and
+  arrangement.cpp, so do them in sequence; US5 (T018) touches catalog.cpp after T007.
+- Polish (T019-T023) last.
+
+## Parallel examples
+
+- T007, T008, T009 edit different files once T006 exists.
+- T014 can run beside T011.
+
+## Implementation strategy
+
+MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (validation and compiler), US5, polish.

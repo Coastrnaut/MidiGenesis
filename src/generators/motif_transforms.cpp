@@ -295,8 +295,8 @@ R developStrategy(const StrategyInput& in, RandomStream& rng, bool needsOther, c
 }
 
 void addMotifStrategy(GeneratorRegistry& r, const char* id, const char* name, const char* desc, const char* prov, bool needsOther, Develop dev) {
-    addStrategy(r, makeInfo(id, name, "motif", {TrackRole::Lead}, desc, prov, {{"length", 4, 6, 5, "seed motif length in notes"}}),
-                [needsOther, dev](const StrategyInput& in, RandomStream& rng) -> R { return developStrategy(in, rng, needsOther, dev); });
+    addStrategy(r, makeInfo(id, name, "motif", {TrackRole::Lead}, desc, prov, {{"length", 4, 6, 5, "seed motif length in notes", true}, chordSnapParam()}),
+                withChordSnap([needsOther, dev](const StrategyInput& in, RandomStream& rng) -> R { return developStrategy(in, rng, needsOther, dev); }));
 }
 }  // namespace
 

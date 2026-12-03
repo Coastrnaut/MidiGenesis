@@ -243,7 +243,7 @@ void registerTonalMotionStrategies(GeneratorRegistry& r) {
          "Direct (phrase) modulation (Kostka & Payne); original implementation", {}},
         {"tm_sequential_modulation", "Tonal motion: sequential modulation",
          "Home opening with a cadence, then a V7-I unit sequenced twice by a constant step, each unit its own key segment.",
-         "Sequential modulation (Aldwell & Schachter; Caplin 1998); original implementation", {{"step", 1, 5, 2, "transposition step in semitones (direction seeded)"}}},
+         "Sequential modulation (Aldwell & Schachter; Caplin 1998); original implementation", {{"step", 1, 5, 2, "transposition step in semitones (direction seeded)", true}}},
         {"tm_tonicization", "Tonal motion: tonicization",
          "One home key throughout with a two-bar tonicization: an applied dominant seventh resolving to a diatonic chord, then a home cadence.",
          "Tonicization by applied dominants (Aldwell & Schachter); original implementation", {}},

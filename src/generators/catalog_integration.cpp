@@ -63,6 +63,8 @@ std::vector<CatalogGap> validateCatalogMetadata(const GeneratorRegistry& registr
             else {
                 if (!(p.min < p.max)) gap("parameter", "parameter '" + p.name + "' needs min < max");
                 if (p.def < p.min || p.def > p.max) gap("parameter", "parameter '" + p.name + "' default outside [min, max]");
+                if (p.integer && (p.min != std::floor(p.min) || p.max != std::floor(p.max) || p.def != std::floor(p.def)))
+                    gap("parameter", "integer parameter '" + p.name + "' needs whole-number bounds and default");  // MG-621
             }
             if (p.description.empty()) gap("parameter", "parameter '" + p.name + "' has no description");
         }

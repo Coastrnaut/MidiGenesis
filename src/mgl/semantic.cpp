@@ -81,6 +81,32 @@ private:
     SymbolTable sym_;
     bool hasPickup_ = false;
 
+    // MG-621: range (mgl.sem.param_range, message unchanged) then whole-number check (mgl.sem.param_integer).
+    void paramValue(const gen::ParamSpec& spec, const std::string& name, double value, const std::string& path, SourceLocation loc) {
+        if (!std::isfinite(value) || value < spec.min || value > spec.max) {
+            err("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec.min) + ".." + fmt(spec.max), path, loc,
+                "default is " + fmt(spec.def));
+        } else if (spec.integer && value != std::floor(value)) {
+            err("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", path, loc,
+                "use " + fmt(std::max(spec.min, std::floor(value))) + " or " + fmt(std::min(spec.max, std::ceil(value))));
+        }
+    }
+    static gen::ParamSpec densityModeSpec() {
+        return {kDensityModeParam, 0.0, 1.0, 0.0, "0 = DENSITY leaves gaps, 1 = kept notes are lengthened", true};
+    }
+    // MG-621: density_mode = 1 without any DENSITY below 1 on the track has no effect.
+    void densityModeUse(const TrackStmt& t, const std::string& p) {
+        bool asked = false, thinned = t.density && *t.density < 1.0;
+        if (auto it = t.params.find(kDensityModeParam); it != t.params.end() && it->second >= 0.5) asked = true;
+        for (const auto& o : t.overrides) {
+            if (auto it = o.params.find(kDensityModeParam); it != o.params.end() && it->second >= 0.5) asked = true;
+            if (o.density && *o.density < 1.0) thinned = true;
+        }
+        if (asked && !thinned)
+            sink_.warning("mgl.sem.density_mode_unused", "track " + t.name + ": density_mode has no effect without DENSITY below 1", p + "/params/" +
+                          kDensityModeParam, t.loc, "add DENSITY 0..1 to the track or an IN block, or remove the parameter");
+    }
+
     void err(const char* code, std::string msg, std::string path, SourceLocation loc, std::string hint = {}) {
         sink_.error(code, std::move(msg), std::move(path), loc, std::move(hint));
     }
@@ -249,18 +275,22 @@ private:
                 err("mgl.sem.params_without_engine", "PARAM given without ENGINE", p + "/params", t.loc, "add ENGINE <id> or remove the parameters");
             } else if (info) {
                 for (const auto& [name, value] : t.params) {
+                    if (name == kDensityModeParam) {  // MG-621: track parameter for every engine (not an engine parameter)
+                        paramValue(densityModeSpec(), name, value, p + "/params/" + name, t.loc);
+                        continue;
+                    }
                     auto spec = std::find_if(info->params.begin(), info->params.end(), [&](const gen::ParamSpec& s) { return s.name == name; });
                     if (spec == info->params.end()) {
                         std::string allowed;
                         for (const auto& s : info->params) allowed += (allowed.empty() ? "" : ", ") + s.name;
                         err("mgl.sem.unknown_param", "engine '" + *t.engine + "' has no parameter '" + name + "'", p + "/params/" + name, t.loc,
                             allowed.empty() ? "this engine takes no parameters" : "allowed: " + allowed);
-                    } else if (!std::isfinite(value) || value < spec->min || value > spec->max) {
-                        err("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec->min) + ".." + fmt(spec->max),
-                            p + "/params/" + name, t.loc, "default is " + fmt(spec->def));
+                    } else {
+                        paramValue(*spec, name, value, p + "/params/" + name, t.loc);
                     }
                 }
             }
+            densityModeUse(t, p);
             if (t.role) {
                 auto role = roleFromName(*t.role);
                 if (!role.ok()) {

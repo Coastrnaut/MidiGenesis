@@ -11,7 +11,8 @@
 namespace mg::gen {
 
 // ---------------- MG-051 registry ----------------
-struct ParamSpec { std::string name; double min; double max; double def; std::string description; };
+// MG-621: `integer` parameters take whole numbers only (min, max and default must be whole; plans refuse fractions).
+struct ParamSpec { std::string name; double min; double max; double def; std::string description; bool integer = false; };
 // MG-253: how the random seed affects a strategy. Open (default): different seeds give semantically different
 // material. Limited: the seed only chooses among a small fixed set of options by design. Independent: the output is
 // a deterministic function of context and parameters. Non-open policies carry a reason; output is never affected.
@@ -39,6 +40,20 @@ struct StrategyInput {
     double param(const std::string& name) const;
 };
 using StrategyFn = std::function<Result<std::vector<Note>>(const StrategyInput&, RandomStream&)>;
+// MG-621: value check for user-facing entry points (MGL validation, MCP): registry.param_range for a value outside
+// [min, max] or not finite, registry.param_integer for a fractional value of an integer parameter. registry.run keeps
+// its range check only, so internal samplers (discovery lab, evolution) keep their documented truncation.
+Status checkParamValue(const ParamSpec& spec, double value);
+// MG-621 strong-beat chord snap shared by the motif and phrase engines (parameter chord_snap, integer 0..1, default 0).
+ParamSpec chordSnapParam();
+// Strong beat: beat 1 of the bar, beat 3 in 4/4, beat 4 in 6/x (the onset must fall exactly on the beat).
+bool isStrongBeat(const Context& ctx, Tick t);
+// Moves each note whose onset is a strong beat and whose pitch is not a tone of the chord sounding there to the
+// nearest pitch in [low, high] with a chord pitch class (ties: nearer the previous note, then lower). Timing, velocity,
+// motif ids and other notes are unchanged; without a chord, or without a chord tone in the range, the note is kept.
+void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high);
+// Wraps an engine: runs it unchanged and applies the snap afterwards when chord_snap >= 1 (no extra random draws).
+StrategyFn withChordSnap(StrategyFn fn);
 
 class GeneratorRegistry {
 public:

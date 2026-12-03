@@ -20,6 +20,12 @@ namespace mg::gen { class GeneratorRegistry; }
 
 namespace mg::mgl {
 
+// MG-621: the one track parameter that is not an engine parameter. `PARAM density_mode = 1` on a track or IN block
+// lengthens the notes kept by DENSITY over the time of the dropped notes (0 = gaps, the MG-164 default). Validated
+// like an integer engine parameter 0..1; the compiler removes it before running the engine.
+inline constexpr const char* kDensityModeParam = "density_mode";
+
+
 struct ArrangementSection {
     std::string name;
     std::string type;  // empty when not given

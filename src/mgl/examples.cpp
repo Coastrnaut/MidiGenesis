@@ -124,6 +124,9 @@ std::string modelReference() {
     r += "- TRACK uses a registered ENGINE (generator) or plays a THEME or PHRASE; ROLE, REGISTER, INSTRUMENT, CHANNEL, PROGRAM,\n"
          "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; PARAM ...; DENSITY ...; MUTE }`\n"
          "  overrides shape it. Engine-less tracks without a theme stay empty unless patched. Engines follow the plan harmony.\n";
+    r += "- Whole-number parameters refuse fractions. `PARAM chord_snap = 1` (motif and phrase engines) puts chord tones on\n"
+         "  strong beats; `PARAM span = 7` (contour engines) keeps the contour within an octave; `PARAM density_mode = 1` (any\n"
+         "  engine track) holds the notes DENSITY keeps instead of leaving gaps.\n";
     r += "- Recorded but not yet realized (the compiler reports a note): FOLLOW, VARIATION, DEVELOPMENT, VOICING, ENERGY ... TO.\n"
          "  Prefer the realized constructs shown in the examples; `midigenesis mgl coverage` lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { NOTE ...; CC ...; BEND ... } writes exact events; locked material is never changed.\n";
