@@ -1967,7 +1967,7 @@
     "direct": 2
    },
    "acceptance": "Raise C15-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1981,7 +1981,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "answering red team RP-152"
+    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
    },
    "spec": "specs/rp-094-c15-r1-evidence"
   },
@@ -1995,7 +1995,7 @@
     "direct": 3
    },
    "acceptance": "Raise C15-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2009,7 +2009,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "answering red team RP-152"
+    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
    },
    "spec": "specs/rp-095-c15-r2-evidence"
   },
@@ -2023,7 +2023,7 @@
     "direct": 3
    },
    "acceptance": "Raise C15-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2037,7 +2037,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "answering red team RP-152"
+    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
    },
    "spec": "specs/rp-096-c15-r3-evidence"
   },
@@ -2051,7 +2051,7 @@
     "direct": 1
    },
    "acceptance": "Raise C15-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2065,7 +2065,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "answering red team RP-152"
+    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
    },
    "spec": "specs/rp-097-c15-r4-evidence"
   },
@@ -2859,14 +2859,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-152 (lit/redteam-C15.json) is answered in the node and in lit/C15.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [
     "RP-152 red team"
    ],
    "spec": "specs/rp-132-c15-argument",
    "progress": {
-    "speckit": "answering red team RP-152"
+    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
    }
   },
   {
@@ -3740,6 +3740,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-070,RP-071,RP-072,RP-073,RP-126: in_progress - applying round-4 re-review fixes"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-094,RP-095,RP-096,RP-097,RP-132: implemented_awaiting_review - RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
   }
  ]
 }
