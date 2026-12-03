@@ -79,6 +79,7 @@ private slots:
     void mutatePreview();
     void recombinePreview();
     void refinePreview();
+    void refineKeep();  // MG-626
 };
 
 void TestMcpEvolution::toolsRegistered() {
@@ -332,6 +333,59 @@ void TestMcpEvolution::refinePreview() {
     }
     QVERIFY(f.call("evolve.refine", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(101)}, {"seed", Json(1)}})).isError);
     QCOMPARE(mgl::revisionOf(f.ws()->session(o.session)->open.at(o.project).project), o.revision);
+}
+
+// MG-626: evolve.refine_keep runs exactly the evolve.refine refinement and keeps the best state as a session candidate;
+// evolve.refine stays a read-only preview. The server only runs it with the candidate.write grant (declared capability).
+void TestMcpEvolution::refineKeep() {
+    const auto reg = mcp::builtinRegistry();
+    const auto* keep = reg.find("evolve.refine_keep");
+    QVERIFY(keep);
+    QCOMPARE(keep->sideEffect, mcp::SideEffect::CandidateWrite);
+    QVERIFY((keep->capabilities == std::vector<std::string>{"candidate.write", "score.read"}));
+    QCOMPARE(keep->inputSchema.dump(), reg.find("evolve.refine")->inputSchema.dump());
+    mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    auto o = f.open("duo.mgl");
+    {
+        auto& proj = f.ws()->session(o.session)->open.at(o.project);
+        for (auto& t : proj.project.score.tracks)
+            if (t.name == "LEAD")
+                for (std::size_t i = 0; i < t.notes.size() && i < 2; ++i) t.notes[i].locked = true;
+        proj.revision = mgl::revisionOf(proj.project);
+        o.revision = proj.revision;
+    }
+    Json a = with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}});
+    auto preview = f.call("evolve.refine", a);
+    QVERIFY2(!preview.isError, preview.text.c_str());
+    auto kept = f.call("evolve.refine_keep", a);
+    QVERIFY2(!kept.isError, kept.text.c_str());
+    // the report equals the preview's report
+    for (const char* k : {"best_score", "initial_score", "accepted", "changed_notes", "added_notes", "removed_notes", "locked_notes_unchanged", "trajectory"})
+        QCOMPARE(kept.structured[k].dump(), preview.structured[k].dump());
+    const std::string cid = kept.structured["candidate_id"].asString();
+    auto* s = f.ws()->session(o.session);
+    QVERIFY(s->candidates.count(cid));
+    const auto& cand = s->candidates.at(cid);
+    QCOMPARE(cand.origin, std::string("evolve_refine"));
+    QCOMPARE(cand.revision, kept.structured["candidate_revision"].asString());
+    QCOMPARE(mgl::revisionOf(cand.project), cand.revision);
+    QVERIFY(!kept.structured["replay"].asString().empty());
+    // locked notes kept exactly
+    std::map<StableId, Note> locked;
+    for (const auto& t : s->open.at(o.project).project.score.tracks)
+        for (const auto& n : t.notes)
+            if (n.locked) locked[n.id] = n;
+    QVERIFY(!locked.empty());
+    std::size_t found = 0;
+    for (const auto& t : cand.project.score.tracks)
+        for (const auto& n : t.notes)
+            if (auto it = locked.find(n.id); it != locked.end()) found += (it->second == n) ? 1 : 0;
+    QCOMPARE(found, locked.size());
+    // deterministic: same request, same revision; the opened project is unchanged
+    auto again = f.call("evolve.refine_keep", a);
+    QVERIFY(!again.isError);
+    QCOMPARE(again.structured["candidate_revision"].asString(), kept.structured["candidate_revision"].asString());
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
 }
 
 MG_QTEST_MAIN(test_mcp_evolution, TestMcpEvolution)
