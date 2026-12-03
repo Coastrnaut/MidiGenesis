@@ -9,26 +9,37 @@ of authenticity. Targets are conventions to state and check, never measures of q
 
 | Target | Expected | Measured | Status |
 |---|---|---|---|
-| `tempo` | preset tempo range | every tempo of the score's tempo map | met when all lie in the range |
+| `tempo` | preset tempo range | every tempo of the score's tempo map | met when all lie in the range; otherwise missed with a graded penalty (soft range) |
 | `meter` | profile metre | every metre of the time map | met when all match |
 | `key_mode` | preset default key scale (major, minor, ...) | score key scale | met when equal |
-| `harmonic_rhythm` | preset bars per chord | mean chord duration in bars | met within 0.5x..2x; unknown without chords |
+| `harmonic_rhythm` | preset bars per chord | mean chord duration in bars | met within 0.5x..2x, otherwise missed with a graded penalty; unknown without chords |
 | `role:<role>` | a track of each profile role with notes | tracks of that role with notes | met when one exists |
 | `engine:<track>` (advisory) | the profile strategy for the track's role | the plan engine | met when equal; only tracks of profile roles |
 | `metric:<id>` (advisory) | the advisory range of the matching metric style | normalized registry value | met within, missed outside, unknown when the metric is unknown |
 
 The metric style is the profile id when it names a metric style (`house`, `funk`, `rock`, `hiphop`, ...), otherwise
 the family (`classical` -> `common_practice`, `popular` -> `pop_rock`, `electronic` -> `electronic`), otherwise none.
-Missed metric targets are localized to the up to three most deviating bars (MG-272). Missed core targets are warnings
-(`genre.target_missed`), missed advisory targets informational. Tracks whose role the profile does not list get no
-target.
+Missed metric targets are localized to the up to three most deviating bars (MG-272). Missed advisory targets are
+informational. Tracks whose role the profile does not list get no target.
+
+### Soft ranges
+
+Ranges are conventions, never hard limits; nothing is rejected for lying outside one. For the range targets (`tempo`,
+`harmonic_rhythm`) the review reports the **deviation**, the relative distance outside the range
+(`gen::rangeDeviation`: (low - v) / low below, (v - high) / high above; the largest over all tempos), and the
+**penalty** = min(1, deviation / 0.25) (`gen::softRangePenalty`). A tempo 2 BPM below the house range (118-128) has
+deviation 0.017 and penalty 0.07; 100 BPM has deviation 0.153 and penalty 0.61. A missed range target is an info
+`genre.target_missed` up to 10% outside (`gen::kSoftRangeWarnDeviation`, the same band the AI constraint parser uses
+before it notes an unusual tempo) and a warning beyond; the explanation states the percentage and the penalty.
+Categorical core targets (`meter`, `key_mode`, `role:<role>`) have penalty 1 when missed and are warnings. Values
+within 0.01% of a bound count as inside (tempo map rounding).
 
 ## Selection
 
 The request profile (must be a catalog id: `orch.genre.unknown_profile`), else the first `genre` intent constraint
 naming a catalog profile (`intent`; others give an info `genre.unknown_profile` and are ignored), else the best match
-(`best_match`). `rankGenreProfiles` scores every profile by met / (met + missed) over the core targets, ties in
-catalog order; the review shows the best five.
+(`best_match`). `rankGenreProfiles` scores every profile by (met + sum over missed of (1 - penalty)) / (met + missed) over the core
+targets (a tempo just outside the range keeps most of its credit), ties in catalog order; the review shows the best five.
 
 ## Transparent exceptions
 

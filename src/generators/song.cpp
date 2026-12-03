@@ -92,6 +92,16 @@ bool minorish(const std::string& s) {
 }
 }  // namespace
 
+double rangeDeviation(double value, double low, double high) {
+    if (value < low) return low > 0 ? (low - value) / low : low - value;
+    if (value > high) return high > 0 ? (value - high) / high : value - high;
+    return 0.0;
+}
+
+double softRangePenalty(double deviation) { return deviation <= 0 ? 0.0 : std::min(1.0, deviation / kSoftRangeFullDeviation); }
+
+double tempoRangeDeviation(const GenrePreset& preset, double bpm) { return rangeDeviation(bpm, preset.tempoMin, preset.tempoMax); }
+
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
@@ -102,7 +112,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     ComposeReport& rep = report ? *report : localReport;
     double tempo = req.tempo.value_or(preset.tempoDefault);
     if (!(tempo >= 40 && tempo <= 200)) return R::fail("song.bad_tempo", "tempo must be within 40..200 BPM");
-    if (tempo < preset.tempoMin || tempo > preset.tempoMax) rep.notes.push_back("tempo outside the preset's typical range (allowed)");
+    if (tempoRangeDeviation(preset, tempo) > 0) rep.notes.push_back("tempo outside the preset's typical range (allowed)");
     KeySignature key = req.key.value_or(preset.defaultKey);
     if (!theory::findScale(key.scale) || key.tonic < 0 || key.tonic > 11) return R::fail("song.bad_key", "invalid key");
 
