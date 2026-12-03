@@ -61,3 +61,7 @@ Parallel: T003/T004; T014/T015/T019.
 ## Implementation Strategy
 
 MVP = US1 (merged lead line). Then US2 reporting, then US3 grammar; verify all at the end.
+
+## Phase 7: Convergence
+
+- [X] T027 Add a preview test proving override THEME cells are counted as theme cells with retile changes (not engine regeneration) in tests/unit/test_mgl_preview.cpp per FR-009 (partial)
