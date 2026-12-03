@@ -55,3 +55,8 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 
 ## Phase 8: Convergence
 - [X] T020 Restore in the Experiments field of argument-nodes/C15.md that X7 touches but does not bear on improvement and that X1-X5 (determinism, adherence, parameters, edits, roundtrip) do not bear, keeping the whole file <= 275 words per FR-011 (partial)
+
+## Phase 9: Convergence
+- [X] T021 Adopt the red team's proposed claim wording adapted as C15 revised_claim, update the claim counterargument and add a claim-level redteam_response (strongest_counterargument, claim_verdict) in lit/C15.json with a wording_log entry per RP-132 acceptance and RP-152 (missing)
+- [X] T022 Rewrite argument-nodes/C15.md: final wording (guards, not quality scores), warrant per narrowed R1-R4, qualifiers (single-timbre, short-span parity, self-calibrated bands), counterargument = RP-152 strongest counterargument with the honest answer, experiments, edges; <= 275 words per FR-001/FR-006 (partial)
+- [X] T023 Update specs/rp-132-c15-argument/trace.md with rows for new node statements and the open items (merges awaiting re-review, DeepBach directness, bands to be set) per FR-004 (partial)
