@@ -40,3 +40,10 @@ T001 → T002 → T003, T004 (parallel) → T005 → T006 → T007/T008/T009 →
 
 ## Implementation strategy
 MVP = US1 (verified merges); then the note (US2).
+
+## Phase 7: Convergence
+
+- [X] T015 Correct EvalGen (doi:10.1145/3654777.3676450) in lit/C04.json: finding = measured results (Sec 5.2.2 alignment and coverage 49% to 73%; criteria drift in the user study), the "inherit" statement marked as the paper's premise; round-3 verdict partial (not countable); fill authors, year, venue, doi, openalex, url from Crossref/OpenAlex, per FR-003 and review-round3 links (partial)
+- [X] T016 Add caveats: CriticGPT entailment (prompted ChatGPT also caught more inserted bugs than contractors, Fig. 1b; training adds on top); Self-critiquing (positive generator-critique gap: same-family self-critique helped refinement), per review-round3 links (partial)
+- [X] T017 Add RoCo (doi:10.1109/icra57147.2024.10610855) to C04-R3.links as an indirect robotics analogue of a verifier that feeds back failure reasons (Sweep Floor tied; Pack Grocery and Arrange Cabinet within 1 SE; ablation arm has twice the episode budget), coordinated with RP-053, per review-round3 links C04-R4 RoCo (missing)
+- [X] T018 Rewrite C04-R3.argument_note (<= 4 sentences): CriticGPT and Self-critiquing for the first clause with the ChatGPT Fig. 1b caveat; the same-model half rests on Huang, Stechly, Smit and Wang, and Saunders found same-family self-critique helped; EvalGen and RoCo as context; no music critic study, per FR-006 and review-round3 argument_notes C04-R3 (partial)

@@ -42,3 +42,12 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 ## Phase 6: Convergence
 
 - [X] T015 Trim docs/lab/paper/argument-nodes/C04.md to 250 words or fewer (fields only) keeping every traced statement, and update the word count in specs/rp-121-c04-argument/trace.md per SC-003 (partial)
+
+## Phase 7: Convergence
+
+- [X] T016 Replace the claim's "untested at matched budgets" wording in docs/lab/paper/argument-nodes/C04.md with "untested in music; outside music, two budget-matched studies (Tran and Kiela; Kim et al.) found no average benefit", per FR-002 and review-round3 node claim (contradicts)
+- [X] T017 Add Kim et al. (arXiv 2512.08296: mean -0.3% across 260 budget-matched configurations, reasoning-token matched, 39-70% loss on sequential planning) to the strongest counterargument, per FR-004 and review-round3 node counterargument (partial)
+- [X] T018 Refresh the qualifiers: music studies now ComposerX, Whole-Song, AI Song Contest (human-steered, stitched by hand) and Cococo (human-steered tool bundle); countable R1 7, R2 7, R3 5, R4 2 after round-3 review; drop "merges await re-review", per FR-003 and review-round3 node qualifiers (partial)
+- [X] T019 Add the reviewed merges to the warrant (R2 MapCoder at extra inference cost, HMAS where a single central planner did better still; R3 CriticGPT), per FR-002 and review-round3 node warrant (partial)
+- [X] T020 Add the X4 caveat: the stale edits were whole older scores, so any revision check refuses them, per FR-005 and review-round3 node X4 (partial)
+- [X] T021 Keep the node at 275 words or fewer and update specs/rp-121-c04-argument/trace.md (every new sentence traced, word count recorded), per SC-002 and SC-003 (partial)

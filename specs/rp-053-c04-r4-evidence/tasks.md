@@ -45,3 +45,14 @@ T011 may run in parallel with T005-T008 (log appends only).
 
 ## Implementation strategy
 MVP = reviewer fixes plus verified merges (US1); then the note (US2).
+
+## Phase 7: Convergence
+
+- [X] T019 Correct STALE (doi:10.1145/3842650.3843171) in C04-R4.links: in the Django tier one patch is scripted and one GPT-5.5 agent writes the other, so the 97% joint-failure rate is by task design; mined pairs failed in 1 of 834 mini-swe-agent runs; the "informed" arm is effectively serial order; mark round-3 verdict partial, countable for the visibility/contrast half only, per FR-003 and review-round3 STALE (contradicts)
+- [X] T020 Move RoCo (doi:10.1109/icra57147.2024.10610855) from C04-R4.links to C04-R4.removed_links keeping the entry, with the round-3 verdict (validation kept in the ablation, only reasons withheld; Sweep Floor tied, two tasks within 1 SE; ablation arm has 2x episode budget; oracle central planner beat Dialog on 4/6) and "moved to C04-R3 (RP-052 T017)", per review-round3 RoCo (partial)
+- [X] T021 Add to HMAS (doi:10.1109/icra57147.2024.10610676) C04-R4 limitations that conflict catching rests on one example dialogue (Fig. 7) and that extra calls are bundled with checking; mark round-3 verdict partial, per review-round3 HMAS R4 (partial)
+- [X] T022 Rewrite C04-R4.argument_note (<= 4 sentences) with the corrected STALE (constructed tasks; mined pairs 1/834), RoCo removed, HMAS as a one-dialogue analogue, the CodeCRDT inconsistency, Cassandra/TeamWATCH removal kept; no music study, per FR-006 and review-round3 argument_notes C04-R4 (partial)
+- [X] T023 Add to CodeCRDT (arxiv:2510.18893) contrary limitations/bearing that its semantic-conflict rates are internally inconsistent (5-10% overall vs 20% simple and 80% complex), per review-round3 CodeCRDT (partial)
+- [X] T024 Add a round-3 note to the TeamWATCH removed_links entry: treated as STALE is (visibility/contrast half only), removal stands, per review-round3 TeamWATCH (partial)
+- [X] T025 Update C04-R4.counting: counted_now NP-Bench and Brun; STALE and HMAS partial (contrast half / analogue), RoCo moved to R3, review count 2, per FR-001 (partial)
+- [X] T026 Add "in constructed tasks" to the contrast half of C04-R4.revised_text and log the change in wording_log, per review-round3 r4 wording (partial)
