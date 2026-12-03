@@ -1,0 +1,255 @@
+{
+ "reviewer": "independent-review-round3-C02",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C02 (RP-042..RP-045, RP-119), commit 5849d180: new links CAST (R1), similarity-label preprint (R2), van Kranenburg 2020, Sears et al. 2017 and 2014 (R3), Valmeekam-Marquez 2023, Gundawar 2024, Guan 2023 and StruSpec (R4); new contrary Collins et al. 2016 (R2) and DJustify (R4); Compose & Embellish re-judged under the reworded R1. Yin-Yang, Dai 2026 and the Dai App. G contrary carry revision 3 but are unchanged in this commit (verified by diff) and keep their round-2 verdicts. Also both no_direct_search trails, all four argument_notes, argument-nodes/C02.md and the C01/C02 edge. Sorts after review-round2-*, so its verdicts override earlier ones per reason+work_key.",
+ "method": "Identity via Crossref (7 DOIs), DataCite (Zenodo 4245421; arXiv DOIs 2611.01047, 2310.08118, 2405.20625, 2610.33434) and OpenAlex with bearer header (12 IDs, all matched). The sha256 of all 12 docs/pdf copies was recomputed and matched each record. Text extracted with pdftotext -layout, and every locator and number was read by the reviewer. Directness for C02 = measured on symbolic music or music generation, as instructed. Where earlier rounds used a stricter 'mechanism isolated' reading, counts are given both ways.",
+ "links": [
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1109/icassp49357.2023.10095098",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: ICASSP 2023 pp.1-5, Wu and Yang; OpenAlex W4372260493; arXiv 2209.08212 v4)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2209.08212.pdf sha256 310f56e4... matches; Sec 3-4.5, Tables 2-4 and Sec 5 re-read (Table 2 row labels are offset by one row in the text layer; values confirmed against Table 3: C&E 35.1/25.8, w/o struct 34.2/23.8, real 43.1/34.8)",
+   "notes": "Re-judged against the reworded C02-R1 ('whole-song upper layer (a form plan or a lead sheet)'), which is exactly the wording round 2 said would make it count. Now supports and direct: the listening test rated full songs (3-5 min, 15 subjects, 3 sets each, p<.01 on all five aspects), and the lead sheet is generated, not copied. Overrides the round-2 'partial'. Caveats to keep in the wording: one end-to-end baseline (CP Transformer); both systems share an 8-bar real prompt; naive repetition scores far higher on SI than any model, so SI alone rewards looping and the listener ratings carry the structure claim; the performance stage loses structure relative to its own lead sheet (Table 3); phrase tokens added little (SI_long 23.8 without vs 25.8 with), so it credits the melody-and-harmony layer, not form labels."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1038/s41598-026-46750-0",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: Scientific Reports 16, art. 17420, 2026-04-14, single author Yalan Yang; OpenAlex W7154318936, gold OA)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: numbers match Table 4 (0.58 -> 0.22; chord accuracy 0.64 -> 0.96; 5 runs; 723 held-out pieces; paired t-tests), but 'samples a harmonic skeleton for the whole sequence' hides that the evaluation protocol makes the comparison a reference-matching test",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/yang2026-scirep-cast.pdf sha256 62e47f3b... matches; skeleton extraction (PDF p.4), Gibbs inference, Eq. 26-27 (p.12), Table 4 and text (pp.14-15), Tables 7-8 ablations (p.17) read",
+   "notes": "Not countable. (1) Structural Error (Eq. 26) is the distance between the generated piece's chroma self-similarity matrix and that of a ground-truth test piece, so it measures fidelity to one reference, not structural quality. Chord accuracy is scored against 'the guiding skeleton', which the baseline never sees. Both only make sense if each generation is tied to a test piece, and the paper never says how: prompt, infilling or skeleton source. Table 7 makes this sharper: a freely Gibbs-sampled skeleton (0.22, chord accuracy 0.96) comes within 0.03 of the test piece's own extracted skeleton (0.19, 0.97). That is implausible unless the sampled skeleton is effectively the reference's, so the hierarchy is likely copied from the evaluated piece. (2) Sequences are up to 1000 tokens of GiantMIDI classical piano, not whole songs, and the reason requires a whole-song layer. (3) No listening test. (4) Capacity is not matched (284M vs 142M). (5) Internal inconsistencies: the Table 4 PPL column is offset by one row from the text and Table 7 (baseline PPL 2.95 in the text, 3.45 in the table row); 'w/o Cross-Attn' gives 0.38 in Table 4 against 0.36 for 'Concatenation' in Table 8; a 100%-random skeleton still beats the baseline (0.52 vs 0.58), probably because the section markers are kept. Directness is 'direct' under the C02 definition (measured on symbolic music generation), which overrides the worker's 'indirect'. The weakness is in the protocol, not the domain. Usable only as closest work or context: 'one objective-only skeleton cascade reports lower reference-SSM error'."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2611.01047",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (DataCite 10.48550/arXiv.2611.01047: Luo, Guo, Shi, Reiss 2026; OpenAlex W7225194237; arXiv v2 3 Nov 2026; running header names Computer Music Journal, publication not verified)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2611.01047.pdf sha256 cf77aef4... matches; Introduction, Conditioning and Training, Test Material, Table 1, Table 2 + Fig. 2 (Holm p .003-.012; ratio 3.2-21.1%), Table 3 (High > No 66% on Melody, p .003; low label inert), selection paragraph read",
+   "notes": "Numbers accurate. Not countable for C02-R2 as worded. The reason credits explicit motifs developed by named development operations, rather than prompt continuation. This system is prompt continuation plus a three-level similarity label: the input places the context notes first, then the label, and there are no named operations. What it shows is that a theme's recurrence can be measured with validated measures and steered in direction only, by the high label only (3-21% of the real gap). The authors' own listening test did not detect the label effect, and best-of-12 selection without a label matched one high-label output on Melody. If anything it bounds how much control learned conditioning gives, which fits the reason's contrast, but it does not test that contrast. Keep it as context in the note ('measurable; learned control is weak'), not as a counted link."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.5281/zenodo.4245421",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (DataCite: Zenodo 4245421, HasVersion 4245422, ISMIR community; OpenAlex W3184135543; ISMIR 2020 pp.271-278)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one precision fix: the rules quoted (>=1.25 beats, next note shorter, measure-completing position) are the MTC (Dutch folk) rule set; for ESSEN and the Bach chorales only classifier scores and cross-evaluation are shown. 'Rhythm beats pitch' holds for all three corpora",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/vankranenburg2020-ismir-boundary.pdf sha256 3dfd0edd... matches; Sec 3, Table 1, Sec 5.1-5.4, Table 2, rules 0-2, Table 4 read",
+   "notes": "Supports the long-note part of clause (a) only, on symbolic folk melodies. Rule 0 covers 739 boundaries with 54 false positives. It does not support the cadential-harmony part: pitch features were weak, and the only harmony feature (VosHarmony) appears in one minor rule. It also reports that a rest explains about 30% of boundaries in MTC and ESSEN, a boundary cue the reason omits. Reword the note: 'long notes followed by shorter ones dominate learned boundary rules in Dutch folk melodies, and rhythm beats pitch in folk and chorale melodies'."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.1080/09298215.2017.1367010",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: JNMR 47(1):29-52, online 2017-09-08, Sears, Pearce, Caplin, McAdams; OpenAlex W2751829044, green OA)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the abstract-level summary is right, but the record says 'counterevidence: none found' while the paper reports that cello terminal events in cadential contexts were LESS predictable than non-cadential ones, and that half-cadence terminal events were no more predictable than any root-position dominant",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/sears2017-jnmr-cadence-am.pdf sha256 f7351284... matches (accepted manuscript); abstract, Sec 5 (50 expositions, 245 cadences), Experiment 1 results (first violin, cello, chord, composite; HC vs dominant), Experiment 3 summary read",
+   "notes": "Not countable. (1) The finding overgeneralises: the predictability advantage holds for the first violin, chord and composite viewpoints but reverses in the cello, and half cadences are not distinct from root-position dominants. The 'none found' counterevidence is wrong. (2) The because-test is weak for clause (a). Cadences were annotated a priori at phrase endings (Caplin's typology), so the study shows that annotated cadences have a learnable statistical signature and that predictability drops after the arrival. It does not show how often real boundaries carry cadential harmony. (3) Haydn string-quartet expositions, an IDyOM simulation, no listeners. At most context for 'cadential endings are statistically distinctive for some voices and categories'. If the lead wants it counted, the finding and counterevidence must be rewritten and a second reviewer should agree the because-test passes."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.1525/mp.2014.31.5.397",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: Music Perception 31(5):397-417, Sears, Caplin, McAdams; Crossref issued 2012-12, volume year 2014; OpenAlex W2028427866, green OA)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/sears2014-perceiving-cadence-mcgill.pdf sha256 47e3c6b1... matches; Results (mixed ANOVA, cadential category F(3.14,119.27)=264.56, p<.001, partial eta^2 .85; Fig. 3) and phrase-completion responses (85% strong agreement for PAC among musicians; Fig. 5) read",
+   "notes": "Counts only as indirect support for the cadential-harmony part of clause (a): listeners hear phrase closure according to cadence category, from perfect authentic down to evaded. It does not show that boundaries in songs carry cadences, and it says nothing about long notes or generators. 40 listeners, 50 truncated Mozart keyboard-sonata excerpts. Musicians and nonmusicians differed for half and evaded cadences, so 'listeners' should not be read as uniform."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2310.08118",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (DataCite 10.48550/arXiv.2310.08118; OpenAlex W4387635374; Valmeekam, Marquez, Kambhampati 2023; no published version)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2310.08118.pdf sha256 56495b52... matches; Tables 1-3 read (55/100, 88/100, 40/100; verifier 38/45 false positives = 84.45%; binary 37/50 = 74% vs first-error 43/50 = 86%)",
+   "notes": "Directly tests the reason's mechanism (LLM verifier vs sound validator), but in Blocksworld, so indirect for C02 (music_domain false is correct). It is the strongest of the three new non-music links. Not independent of Valmeekam et al. 2023 (2305.15771): same group, domain and validator. Count it, but in the note say 'one group's Blocksworld studies', not two independent findings. The Table 3 caveat (binary feedback 74% vs 86%) belongs in the note, and the note has it."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2405.20625",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (DataCite 10.48550/arXiv.2405.20625; OpenAlex W4399317195; Gundawar, Verma, Guan, Valmeekam, Bhambri, Kambhampati 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2405.20625.pdf sha256 972d77dc... matches; Sec 3-4, Table 1, critic-subset ablation read",
+   "notes": "Numbers confirmed (180 validation queries; 4.4% -> 20.6% with GPT-4-Turbo; CoT/ReAct/Reflexion 0/0.6/0% with GPT-3.5-Turbo; subsets 1.1-2.8%). Two weaknesses the note should carry. (1) The headline contrast mixes models: 20.6% is GPT-4-Turbo, while the self-reflection baselines are GPT-3.5-Turbo. (2) The critics are the benchmark's own evaluation constraints turned into feedback, so the gain partly reflects optimising against the test checker. Workshop preprint, same group as the others."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.52202/075280-3459",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: NeurIPS 36 pp.79081-79094, Guan, Valmeekam, Sreedharan, Kambhampati; OpenAlex W7133188479; arXiv 2305.14909 v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2305.14909.pdf sha256 4f0e4581... matches; Sec 5.1-5.3, Table 2 read (59 errors = 56 factual + 3 syntax; 59 feedback messages for 56 factual errors; 48%/33% vs 15%/0%; feedback capped at 8)",
+   "notes": "Supports the 'validator feedback improves plans' half only. There is no self-critique arm (the baseline is a vanilla LLM planner), and VAL checks against a PDDL model that human experts had already corrected. The paper notes GPT-4 often loops on the same plan and success stays below 50%. The entailment field states the human-expert caveat correctly. Same group as the other two."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.31224/7995",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref posted-content 10.31224/7995, engrXiv 2026-08-19, single author Zhengyang Ding; OpenAlex W7203779088, green OA, CC BY 4.0)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/ding2026-engrxiv-struspec.pdf sha256 26d650d4... matches; abstract, Sec 3.5, Sec 6.1 (3,241/4,000 compiled, 639/4,000 = 15.98% all-hard), Sec 6.2 (GLM 31/600 vs 96/600, +10.83pp CI 8.17-13.67; DeepSeek 26/600 vs 115/600, +14.83pp), Table 6 read",
+   "notes": "Decision: counted, direct. Under the C02 definition it is measured on music generation (LLM-written Strudel music programs with tempo, onset-grid, pitch-range and event-count contracts). It supports two of the reason's three parts. (a) LLM-written musical artifacts often violate stated constraints even when they compile. (c) A verifier's specific feedback improves verified repair over generic failure messages. It does NOT test (b), that the LLM fails to catch its own errors: both arms are verifier-gated and there is no self-check arm. Absolute repair stays low (16-19%), it is a single-author preprint, and the objects are programs rather than song plans. The wording must keep these limits: 'feedback granularity, not validator vs self-critique'."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1017/s0890060414000687",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (Crossref: AIEDAM 30(1):16-43, online 2015-04-30; Collins, Laney, Willis, Garthwaite; OpenAlex W1968754505, bronze)",
+   "locator_checked": "yes (collins2016-aiedam-style.pdf sha256 467623eb... matches; Sec 3.6, Sec 4.3.1-4.3.2, Table 3 read)",
+   "accurate": "yes",
+   "notes": "B* (pattern inheritance) vs A and B* vs B contrasts not significant for either 16 concertgoers or 16 experts; EMI and Chopin rated higher. The bearing is correctly narrow: rated stylistic success, one style, few excerpts. Its relevance to R2 is tangential, because R2 claims controllability and measurability, not quality. It belongs equally to the claim-level counterargument, that explicit recurrence does not guarantee rated quality."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2610.33434",
+   "reviewer": "independent-review-round3-C02",
+   "identity": "ok (DataCite 10.48550/arXiv.2610.33434; OpenAlex W7223984953; Hsu, Lin, Lai, Huang, Liu, Su, Yang; v1 24 Oct 2026)",
+   "locator_checked": "yes (arxiv-2610.33434.pdf sha256 e0432da9... matches; abstract, Sec 4.2-4.3, Table 2, Fig. 3 read)",
+   "accurate": "yes",
+   "notes": "Renderability 91% (neither) -> 98% (reasoning) -> 99% (plus checker); Ours-C-R, Ours-C and Ours rated 5.7/5.5/5.6, permutation p > .3; repair fixed rare audible vocal cuts on two seeds. Add to the bearing that the checker had almost no room to help (98% already renderable), so this is a ceiling case: validator gains shrink when base error is rare. Audio DJ planning, not symbolic generation. A fair contrary entry for 'feedback improves the plans' in music."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C02-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Wang et al. 2024 and MELONS (indirect, earlier rounds) plus Compose & Embellish (now supports, direct, under the reworded reason). CAST partial (reference-matching SSM error, unspecified conditioning, <=1000 tokens, no listening test). Under the literal C02 directness definition (measured on symbolic music generation), Wang and MELONS would also be direct (3 of 3). The earlier 'indirect' labels reflect a stricter 'mechanism isolated' reading. The lead must pick one definition and apply it to all reasons."
+  },
+  {
+   "id": "C02-R2",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "Theme Transformer (indirect), MorpheuS and Yin-Yang (direct), as before. The similarity-label preprint is partial: prompt continuation plus a label, no named operations. Under the literal definition Theme Transformer is direct too (3)."
+  },
+  {
+   "id": "C02-R3",
+   "countable_links": 5,
+   "direct_links": 2,
+   "comment": "Dai 2020 (direct), Naruse 2022 and Dai 2022 (indirect, earlier rounds), van Kranenburg 2020 (direct, long-note part of clause a), Sears et al. 2014 (indirect, perceptual). Sears et al. 2017 partial (mixed results misreported; a priori annotation). Clause (b) still rests on Dai 2022 alone and clause (c) on Naruse alone. The new links all bear on clause (a). Under the literal definition Naruse and Dai 2022 would be direct (4)."
+  },
+  {
+   "id": "C02-R4",
+   "countable_links": 7,
+   "direct_links": 1,
+   "comment": "Valmeekam 2023, Huang 2024, Kamoi 2024 (earlier rounds), plus Valmeekam-Marquez 2023, Gundawar 2024, Guan 2023 (indirect, non-music) and StruSpec (direct, music, a preprint). Four of the six non-music links come from one group (Kambhampati, ASU), and Kamoi partly restates Huang, so there are about three independent non-music sources. Dai 2026 stays partial (round 2). The self-critique half ('the LLM does not catch it itself') has no music evidence."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C02-R1",
+   "verdict": "does not follow as written; two changes needed",
+   "comment": "(1) CAST is partial, not 'merged, provisional' support. Its metric is SSM distance to a ground-truth test piece and its skeleton source is unspecified, so drop it from the support sentence or move it to a concession: 'an objective-only skeleton cascade (CAST) reports lower reference-SSM error, with its evaluation protocol underspecified'. (2) Compose & Embellish now counts (supports, direct). Remove 'stays partial until ... re-reviewed', and replace 'no counted direct whole-song comparison' with 'one direct whole-song comparison (Compose & Embellish: one flat baseline; its upper layer is a lead sheet)'. The rest is honest: the label-only negatives, the C&E phrase-token ablation, and the MusicFrameworks/CM-HRNN exclusions. Add that SI rewards naive repetition, so the listener ratings carry C&E's structure result."
+  },
+  {
+   "reason": "C02-R2",
+   "verdict": "mostly follows; mislabels the preprint",
+   "comment": "Theme Transformer, MorpheuS, Yin-Yang and the concessions (looping inflation, Collins) are correct. The similarity-label preprint must not appear as support. It is partial: prompt continuation plus a label, no named operations, and its own listening test missed the effect. Suggested: '... and a 2026 similarity-label preprint (context, not counted) shows a given theme's recurrence is measurable with validated measures but steerable only in direction, by the high label only (3-21% of the real gap)'. Collins is stated accurately."
+  },
+  {
+   "reason": "C02-R3",
+   "verdict": "partly follows; overstates the cross-genre replication",
+   "comment": "'Three merged studies find the same marking beyond pop' overstates. van Kranenburg supports long notes, not cadential harmony; its rules are shown only for Dutch folk melodies; and it finds rests mark about 30% of boundaries. Sears 2017 is partial (cello reversed, half cadences indistinct, cadences annotated a priori). Sears 2014 is perceptual and indirect. Suggested: 'van Kranenburg finds long notes followed by shorter ones dominate learned boundary rules in Dutch folk melodies (rhythm beats pitch in folk and chorale melodies), and listeners hear phrase closure through cadence category (Sears et al. 2014, indirect); Sears et al. 2017 (context) find cadential endings predictable for some voices and categories only.' The single-study concession for the timeline clause is correct. Add that clause (b) also rests on one study (Dai 2022)."
+  },
+  {
+   "reason": "C02-R4",
+   "verdict": "follows; numbers correct; three fixes",
+   "comment": "All figures check out: 38/45; 40 -> 88% (55%); 4.4 -> 20.6%; 48/33% vs 15/0%; 16% of 4,000 vs 81% compiled; +11 to +15 points. Fixes: (1) 'three merged studies from the same group' should say they share a group with Valmeekam 2023 (four of six non-music links from one group). (2) The travel-planning contrast compares GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection, and the critics are the benchmark's own checks; say so. (3) StruSpec is now counted and direct, so drop 'provisional', but keep that its contrast is localized vs generic verifier feedback, with no self-check arm. The strongest counterevidence (Self-Refine and Kamoi on verifiable tasks, binary 74% vs 86%, DJustify) is answered. Add the DJustify ceiling point (98% already renderable)."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C02-R1",
+   "verdict": "adequate trail; text now stale",
+   "comment": "6 new queries logged (4 OpenAlex, 2 Crossref, search-log-C02.jsonl lines 33-38, all tagged RP-042), matching the count stated. With Compose & Embellish counted as direct, 'no counted direct link' is false. Do not delete the line. Rewrite: 'RP-042 (2026-12-03): one counted direct link (Compose & Embellish, lead-sheet layer, one flat baseline); no direct study found with a form-plan-only upper layer or more than one flat baseline after 4 earlier plus 6 new queries; CAST partial (objective reference-matching only); trail tagged RP-042.'"
+  },
+  {
+   "reason": "C02-R4",
+   "verdict": "adequate trail; remove the 'no counted direct link' clause, keep the gap",
+   "comment": "4 new queries logged (3 OpenAlex, 1 Crossref, lines 53-56), matching the stated count. StruSpec being counted direct makes 'no counted direct link' false, so the line should be rewritten, not removed. The substantive gap remains: no music study compares an external validator with LLM self-critique. Suggested: 'RP-045 (2026-12-03): one counted direct music link (StruSpec: localized vs generic verifier feedback, no self-check arm); Dai 2026 partial (harness confounded with call count); DJustify contrary; no music study compares an external validator with self-critique after earlier plus 4 new queries; trail tagged RP-045.'"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C02.md",
+  "word_count": "275 in the six fields (at the limit; Sources/Open items/Check excluded). Any fix must stay word-neutral.",
+  "follows_from_counted_links": "yes for the current matrix (it cites only counted links); stale after this review",
+  "issues": [
+   "Qualifiers 'R1 has no counted direct study' becomes false once Compose & Embellish counts. Replace with 'R1's one direct study uses a lead sheet, not a form plan'.",
+   "Qualifiers 'R4's counted evidence is outside music' becomes false once StruSpec counts. Replace with 'R4's one music study has no self-critique arm'.",
+   "Warrant R3 'real boundaries carry cadences and long notes that an explicit timeline restored' is fine. Do not add Sears 2017 as support. van Kranenburg supports long notes only.",
+   "Counterargument and response are honest and cite accurate contrary entries (Museformer, Yin et al. 30 s limit, Jazz Transformer, Museformer-extension negatives). The 'Museformer's prior is itself a fixed structural assumption' rebuttal is recorded in the contrary bearing. It could add Collins (inherited repetition did not raise rated success) as the quality-side counterargument.",
+   "Open items list is now stale: resolve it as C&E counted (direct), CAST partial, similarity preprint partial, van Kranenburg and Sears 2014 counted, Sears 2017 partial, the three Kambhampati-group studies and StruSpec counted, Collins and DJustify accepted as contrary.",
+   "Edges: see edge_C01_C02. The C03 edge is also asymmetric: C03's node says 'Supports C01 and C02', C02's says 'relates to C03'. Pick one; 'relates to' is the defensible label both ways, because no C02 link depends on engine realisation."
+  ],
+  "experiments_use": "X-numbers match experiments.md: X6 motif_recurrence 24/24 and phrase_development 19/24 (5 unchanged); X1 60/60 mgl compile pairs (72/72 generate pairs not cited, fine); X2 structured 24/24 vs prose 6/24 is the post hoc exploratory genre result (deviations item 12), and the node should say 'post hoc' instead of only 'weak'. 'No X compares hierarchical with flat generation' is correct.",
+  "edge_C01_C02": "Neither 'depends on' (C02 node) nor 'no edge' (C01 node) is right. C02's evidence (trained hierarchical generators vs flat ones) and its truth do not rest on C01's claim (typed plans give checkable targets; a seeded compiler realises them repeatably). So 'depends on C01' is not justified as an argument edge: it describes MidiGenesis's architecture, not the logic. The two do share a premise: in this system the hierarchy lives in C01's typed plan, and C02-R4's validator checks that plan. A system-level relation exists, so 'no edge' undersells it. Recommend 'relates to' in both nodes: C02 'relates to C01 (the typed plan is where this system holds the hierarchy; neither claim's evidence rests on the other)'; C01 'relates to C02 (sibling; C02's hierarchy is carried in C01's plan)'. Same word count in C02.",
+  "verdict": "acceptable after the two qualifier updates, the edge fix and the Open-items refresh"
+ },
+ "claim_wording": {
+  "claim": "C02",
+  "revised_claim_issues": "(1) 'evidence for automatic plan checking comes from non-music planning' is now inaccurate. Proposed: 'evidence for automatic checking comes mostly from non-music planning; one music preprint (StruSpec) shows verifier feedback improves repair of LLM-written music programs, without a self-critique comparison'. (2) 'one cascade, Compose & Embellish, generates its own whole-song lead sheet' stays accurate. Do not add CAST there (its skeleton source in evaluation is unclear). (3) The rest is accurate.",
+  "r1_revised_text": "Same is fine. The PopMNet clause is honest.",
+  "r2_revised_text": "Same is fine. Do not loosen it to admit label conditioning.",
+  "r3_revised_text": "Clause (a) could say 'long notes (and, in pop, cadential harmony)', because the cadential-harmony evidence for real songs is still Dai 2020 alone plus perceptual Sears 2014.",
+  "r4_revised_text": "Same is fine. Optionally add '(one music preprint: specific verifier feedback beats generic feedback)'."
+ },
+ "claims": [
+  {
+   "id": "C02",
+   "comment": "Round 3: R1 gains its first counted direct link (Compose & Embellish under the reworded reason); CAST is partial. R2 unchanged at 3 (the similarity-label preprint is partial). R3 rises to 5, but all new links bear on clause (a); clauses (b) and (c) still rest on one study each. R4 rises to 7 with one direct music preprint (StruSpec), but four of six non-music links come from one group and no music study compares a validator with self-critique. Update the revised claim's R4 clause, both no_direct_search lines, the node qualifiers and the C01/C02 edge."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 10,
+  "supports": 7,
+  "partial": 3,
+  "contrary_entries_reviewed": 2,
+  "verdicts_changed": [
+   "C02-R1 Compose & Embellish partial -> supports (reworded reason)"
+  ],
+  "directness_changed": [
+   "C02-R1 CAST indirect -> direct (C02 definition; verdict partial, so not counted)"
+  ],
+  "rejected_or_downgraded": [
+   "CAST partial",
+   "similarity-label preprint partial",
+   "Sears et al. 2017 partial (finding partly inaccurate)"
+  ]
+ }
+}
