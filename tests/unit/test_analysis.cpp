@@ -229,6 +229,28 @@ private slots:
         QVERIFY(unsatisfiedHard >= 2);  // tempo and key mismatches surfaced, not averaged away
         auto key = estimateKey(song);
         QCOMPARE(key.key.tonic, 2);
+        QCOMPARE(estimateKey(song, KeyEvidence::NotesOnly).key.tonic, 2);
+    }
+    // Defect fix (research, 2026-12-03): NotesOnly never reads the chord map; the default keeps the cadential
+    // emphasis. Notes C2 D E F G2 A2 B: C major on notes alone, A minor once the last chord root A is emphasised.
+    void keyEstimateNotesOnlyIgnoresChords() {
+        Composition c;
+        c.key = {0, "major"};
+        Track t;
+        t.role = TrackRole::Lead;
+        Tick at = 0;
+        for (int p : {60, 72, 62, 64, 65, 67, 79, 69, 81, 71}) { t.notes.push_back({c.allocateId(), at, 480, p, 90}); at += 480; }
+        c.tracks = {t};
+        auto bare = estimateKey(c, KeyEvidence::NotesOnly);
+        QCOMPARE(bare.key.tonic, 0);
+        QCOMPARE(bare.key.scale, std::string("major"));
+        c.chords.push_back({0, 1920, "Am", "vi", 9, {9, 0, 4}, -1, false});
+        auto notesOnly = estimateKey(c, KeyEvidence::NotesOnly);
+        QCOMPARE(notesOnly.key.tonic, 0);
+        QCOMPARE(notesOnly.correlation, bare.correlation);
+        auto withChord = estimateKey(c);  // historical default, unchanged
+        QCOMPARE(withChord.key.tonic, 9);
+        QCOMPARE(withChord.key.scale, std::string("minor"));
     }
     // MG-085
     void originalityFlagsCopiedMotif() {

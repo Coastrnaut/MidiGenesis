@@ -1,0 +1,21 @@
+# Defect fix: section.key_estimate read the song-final chord (red phase, before the fix)
+# base: 83e3831d + new test keyEstimateReadsSectionNotesOnly (uncommitted test only)
+# command: ctest --preset windows-msvc-release -R ^test_structure_adherence$ ; detail: mg_qt_tests.exe test_structure_adherence -o -,txt
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 302: test_structure_adherence
+1/1 Test #302: test_structure_adherence .........***Failed    0.07 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.25 sec
+
+The following tests FAILED:
+	302 - test_structure_adherence (Failed)
+Errors while running CTest
+********* Start testing of TestStructureAdherence *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+FAIL!  : TestStructureAdherence::keyEstimateReadsSectionNotesOnly() 'ea' returned FALSE. (section a estimate must be C major from its own notes)
+tests\unit\test_structure_adherence.cpp(206) : failure location
+Totals: 15 passed, 1 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestStructureAdherence *********

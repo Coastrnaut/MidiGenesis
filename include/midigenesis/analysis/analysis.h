@@ -65,9 +65,14 @@ std::string melodySourceKindName(MelodySourceKind k);  // lead | theme | fallbac
 MelodySource melodySource(const Composition& c);
 std::vector<Note> melodyNotes(const Composition& c);
 
-// Utility used by metrics and adherence: Krumhansl-Schmuckler key estimate.
+// Utility used by metrics and adherence: Krumhansl-Schmuckler key estimate over the duration-weighted pitch-class
+// histogram of the pitched notes (bass weighted 2x). KeyEvidence::NotesAndFinalChord (the historical default) also
+// multiplies the bin of the composition's last chord root by 1.25 (cadential emphasis), so it partly reads the
+// declared chord map. KeyEvidence::NotesOnly ignores the chord map and estimates the realised key from notes alone;
+// adherence and diagnostics that compare a declared key against the realised one use NotesOnly.
+enum class KeyEvidence { NotesAndFinalChord, NotesOnly };
 struct KeyEstimate { KeySignature key; double correlation; };
-KeyEstimate estimateKey(const Composition& c);
+KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence = KeyEvidence::NotesAndFinalChord);
 
 // ---------------- MG-084 prompt adherence ----------------
 struct AdherenceItem { std::string constraint; std::string requested; std::string actual; bool hard; bool satisfied; };

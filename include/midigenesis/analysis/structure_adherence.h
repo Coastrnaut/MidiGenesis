@@ -48,7 +48,8 @@ struct AdherenceRegion {
 struct StructureAdherenceItem {
     std::string constraint;     // section.exists, section.label, section.bars, section.energy, section.required_role, section.excluded_role,
                                 // section.motif_return, section.key, section.key_estimate, song.duration, song.required_role,
-                                // song.excluded_role, song.excluded_pitch_class
+                                // song.excluded_role, song.excluded_pitch_class. section.key_estimate is estimated from the
+                                // section's own notes only (KeyEvidence::NotesOnly), never from the chord map.
     bool hard = true;
     bool satisfied = false;
     std::string requested;
