@@ -96,3 +96,15 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 - [X] T039 Add a `wording_log` entry recording that commit 1d809e76 also changed the node Final wording, with its previous text, per review-round6-C14.json worker_field_fixes (partial)
 - [X] T040 Qualify `closest_work` "explicit unknowns" (explicit in dominance; front score known-only) and record a claim-level `review_response` answering every round-6 finding with answer_type per review-round6-C14.json unlisted_code_fact_R4 (partial)
 - [X] T041 Report replacement text for manuscript.md §3.7 (ranking also keeps a diversity archive) to the lead without editing manuscript.md; run `python -I scripts/quality_gate.py scan` and check C14.json parses and all links keep source_url/full_text (partial)
+
+## Phase 12: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T042 Node Warrant: add "Jointly, R1 sets the conflict condition; R2-R4 keep distinct, rankable trade-offs." from C14-R1..R4 revised_text and the conditional revised_claim; word-neutral trims: two-author citations hyphenated (Freitas-Guimaraes twice, Emmerich-Deutz, Le Digabel-Wild, Jakob-Blume), no citation, qualifier, concession or number removed; six fields 274 -> 275 words — done
+- [X] T043 spec.md clarification and contracts/node.md item 1: heading `## C14` -> `### C14 (RP-131) - <short title>` with a dated note (RP-002 T049); FR-003's whole-file `wc -w` rule left for the lead (RP-002 T049 counting-rule part) — done
+- [X] T044 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 13: Convergence
+
+- [ ] T050 Replace FR-003's whole-file `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers, notes and Check excluded; the node is 275 by that rule, 291 by whole-file `wc -w`), with a dated note, per FR-003 and RP-002 T049 (contradicts)

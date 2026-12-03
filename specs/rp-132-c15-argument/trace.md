@@ -138,3 +138,13 @@ supersede rows 12-17, 26-27, 35-39, 41-43 and 48 for the Counterargument field; 
 | 56 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin; 30 s, string quartet) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w outcome #2 (BF10 0.11; CSQ), Sec 6, note 23; verified review-round4-C15 |
 | 57 | Counterargument | Conceded: checks are guards needing human-referenced bands | red team | lit/C15.json revised_claim and redteam_response.strongest_counterargument ("guards, not quality scores ... human-referenced bands per style") |
 | 58 | Counterargument | MidiGenesis's bands are self-calibrated, so checks show consistency with the engine's output, not human practice | repository + review | src/generators/genre_profiles.cpp attachPopularSongBands (MG-635; pop chord_tone_ratio 0.81-0.97); review-round5-C15 node_review; review-round6-C15 node_review ("checks show consistency with the engine's own output, not human practice" accepted) |
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 59 | Warrant | Jointly: R1-R3, controllable, checkable melody structure; R4, part separation | matrix | lit/C15.json revised_claim (two parts: melody-structure measures controllable and checkable; ranges make separation checkable); C15-R1..R3 revised_text (computed and steered; verified against the plan; repetition measurable, MeloForm control), C15-R4 revised_text |
+| 60 | Warrant | R3 reworded "repetition is measurable, its realisation generator-dependent" (was "measurable while generators differ in realising it"; same content) | matrix | C15-R3 revised_text and argument_note ("whether a generator lacks it is model-specific") |
+| 61 | Qualifiers | "timbre also matters" removed for length; the Claim keeps "one segregation cue among several" | matrix | C15-R4 revised_text ("alongside timbre"); node Claim |
+
+Six fields 272 -> 275 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).

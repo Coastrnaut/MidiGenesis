@@ -69,3 +69,14 @@ are superseded by the red-team rows (RP-154); the current counterargument and th
 
 Six fields 270 words (whitespace tokens of the six bulleted fields with their bold labels; heading, Open items and
 Check excluded; limit 275).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| node statement | source | counted / pending re-review |
+|---|---|---|
+| Warrant: "Jointly, R2-R4 give R1's plan checkable targets" (R1 makes a plan one coordinating mechanism; R2 recurrence, R3 boundary conventions, R4 tension and length are the targets) | lit/C17.json revised_claim ("section plans state full-song targets ... checkable outside the generator"); C17-R1..R4 revised_text | counted |
+| Warrant: R4 "separable fields" (was "separable score-level fields"; Qualifiers keep "R4 score-level") | C17-R4 revised_text | counted |
+| Edges: qualified by C13 (metrics are diagnostics), now reciprocated; relates to C16 (energy parameter, X3), now reciprocated; Edges label no longer "(proposed)" (RP-002 T054/T055); supersedes the "proposed" status of the two rows above | C13.md Edges "qualifies C02-C06, C08, C15-C17"; C16.md Edges "relates to C17" | n/a (edge) |
+
+Six fields 270 -> 275 words (whitespace tokens of the six bulleted fields with their bold labels; heading, Open items and
+Check excluded; limit 275).

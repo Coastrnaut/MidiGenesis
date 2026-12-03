@@ -136,3 +136,15 @@ node words 275 by quickstart Step 2 (limit 275).
 
 Node words: 272 (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
 excluded; limit 275).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| J1 | Warrant | Jointly: R1-R2 supply record and screen, R3-R4 their limits | `lit/C19.json` revised_claim (record auditable, screen flags near-literal overlap; labels user declarations, no proof of originality, lawful use or quality); C19-R1..R4 revised_text | counted links + register |
+| J2 | Qualifiers | "it flags top lines sharing 35% ..." (was "a track's top line"; the Claim keeps "a track's top line"; Q8'' source unchanged) | row Q8'' | word budget |
+| J3 | Counterargument | Response "overlap-risk assessment awaits RQ19" (was "awaits measured screening error (RQ19)"; Experiments keeps "no experiment measures screening error (RQ19 deferred)") | row C1 | word budget |
+| J4 | Experiments | "support only R1's premise, not the screen" (was "; neither tests the screen"; same content as Q11) | row Q11 | word budget |
+
+Node words: 272 -> 275 (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
+excluded; limit 275).
