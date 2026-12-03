@@ -71,3 +71,13 @@ MVP = US1 placements; then note; then trail. Mixed results go to contrary with b
 - [X] T018 Correct contrary records: MINT bearing "gained little after turn 4" (claude-2 still +3.8 at turn 4; turns include tool calls); Snell R3 entry adds that the per-step gain is a few points (axis about 17-26% MATH) and coexists with the ~38% flips under R2, per review contrary_reviews C06-R3 (partial)
 - [X] T019 Rewrite C06-R3 `argument_note` (<= 4 sentences): drop ProCo from support; Another Turn's plateau is under uninformative memoryless feedback; Zheng supports the cost clause only; MINT after turn 4; "one music study (Ding 2026 Fig 3b) plots cumulative repair at 1, 3, 5, 8 opportunities without values" per review argument_notes C06-R3 (partial)
 - [X] T020 Update the C06-R3 `no_direct_search` string with the Ding Fig 3b nuance per review no_direct_search_review C06-R3 (partial)
+
+## Phase 9: Convergence (red team RP-143, `lit/redteam-C06.json` C06-R3)
+
+- [X] T021 Verify and merge Exact Feedback Is Not Control (arxiv:2609.28150, Fig. 3 p. 5: exact-length gains continue to round 8, lexical plateau early, compositional front-loaded) into C06-R3 `contrary` (direct, `merged_from` "redteam-RP-143", revision 3, awaiting re-review) and answer must_answer (which MidiGenesis constraints behave like which family; bound measured, not assumed) per redteam R3 missed_contrary/must_answer (missing)
+- [X] T022 Verify and merge Brown et al. (arxiv:2407.21787) into C06-R3 `contrary` as indirect (resampling, not revision rounds) per redteam R3 missed_contrary (missing)
+- [X] T023 Verify and merge Adnan and Kuhn 2025 (doi:10.1038/s41598-025-27846-5) and Stroebl et al. (arxiv:2411.17501) into C06-R3 `links` (supporting a small bound; both also say late budget is better spent on fresh samples) per redteam R3 base_rate_comment (missing)
+- [X] T024 Record on the Self-Refine R3 link that the 4-iteration cap cannot show saturation, and on Another Turn that its feedback is uninformative and memoryless, so neither counts for "captures most gains" alone per redteam R3 cherry_picking (partial)
+- [X] T025 Check Hidaka et al. (p. 7: iteration curve 25.25 at 1, 46.43 at 10, 51.75 at 20) as a music round-curve datum and update `no_direct_search` per redteam R3 directness_disputes (partial)
+- [X] T026 Narrow C06-R3 `revised_text` (wording_log), rewrite the argument_note (<= 4 sentences, bound is a setting to measure) and add `redteam_response` for every R3 audit item, verdict, must_answer and base rate per redteam R3 verdict/proposed_wording (missing)
+- [X] T027 Log merges in `screening-C06.csv` and `search-log-C06.jsonl` (DataCite/Crossref identity) per FR-005 (partial)

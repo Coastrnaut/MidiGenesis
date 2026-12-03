@@ -1,12 +1,12 @@
 {
  "claim": "C06",
  "claim_text": "Bounded critique and revision can improve specified constraints without necessarily improving aesthetics.",
- "revised_claim": "Bounded revision driven by specific, preferably external feedback can raise checkable constraint satisfaction with diminishing returns over a few rounds; intrinsic self-critique without external checks can degrade correct content, much of the benefit can come from a sound verifier plus resampling rather than from critique content (Stechly et al.), and revision is not more efficient than resampling at equal budget in every setting. Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026: five raters, eight pairs per contrast, low agreement, a symbolic repair step) are descriptive.",
+ "revised_claim": "With a sound, deterministic check that the reviser cannot see or edit, a bounded revision loop can raise satisfaction of the constraints the check specifies, mostly within a few rounds; how much depends strongly on the revising model (with exact feedback, 17-100% final success across 19 models, 39% mean for local ones), resampling against the same check is a competitive baseline, and nothing is shown about musical quality: it is untested in-domain, and adjacent studies suggest it can stay flat or fall while checked scores rise.",
  "reasons": [
   {
    "id": "C06-R1",
    "text": "Because feedback reveals omissions.",
-   "revised_text": "Because specific feedback, especially from checkable criteria, reveals omissions that a revision step can repair; self-generated feedback has helped in some tasks (Self-Refine) but its mechanism there is the authors' interpretation, not a measurement, and intrinsic feedback is unreliable in others.",
+   "revised_text": "Because specific feedback from checkable criteria can name violated constraints, and capable revisers repair some of them (localized feedback beat generic feedback at equal budget, although most repairs still failed); revealing a violation does not guarantee repair (with exact feedback, final success ranged from 17% to 100% across 19 models, 39% mean for local models), self-generated feedback is unreliable, and at equal budget resampling against the same check can match or beat a feedback loop.",
    "status": "narrowed",
    "links": [
     {
@@ -25,13 +25,14 @@
      "finding": "In constrained generation (sentences covering up to 30 concepts) concept coverage rose from 29.0 to 49.7 over three feedback-refine iterations, which the authors attribute to fixing concepts missed in the first attempt. Separately, on Code Optimization, Sentiment Reversal and Acronym Generation, generic or no feedback scored below specific feedback (Table 2).",
      "entailment": "Feedback identified omitted required items that revision then added.",
      "context": "Seven text and code tasks with GPT-3.5, ChatGPT, GPT-4.",
-     "limitations": "Coverage is a lexical check; prompts were later shown to be underspecified (Huang et al. Sec 5).",
+     "limitations": "Coverage is a lexical check; prompts were later shown to be underspecified (Huang et al. Sec 5). Weak initial prompts and an exceptionally verifiable task per Kamoi et al. (Sec 4, p. 8); capped at 4 iterations.",
      "directness": "direct",
      "counterevidence": "Gains on math reasoning were modest.",
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
      "revision": 2,
      "change": "finding split per reviewer: the generic/no-feedback ablation (Table 2) covered other tasks, not constrained generation",
-     "music_domain": false
+     "music_domain": false,
+     "directness_note": "Direct under the C04-C06 rule (mechanism tested in an LLM application), but its scope is one lexical constraint family (concept coverage), where Exact Feedback 2026 shows early plateaus below ceiling for local models; transfer to musical constraints is not shown. Kamoi et al. (Sec 4, p. 7) class its setting as unfair (weak initial prompts) and its task as exceptionally verifiable; counted only for \"specific beats generic feedback\" (Table 2), not for the size of the coverage gain (RP-143)."
     },
     {
      "work_key": "arxiv:2305.11738",
@@ -45,15 +46,16 @@
      "url": "https://arxiv.org/abs/2305.11738",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 4.4 (comparison with rejection sampling), Table 1",
-     "finding": "Generating revisions conditioned on tool-grounded critiques beat best-of-N rejection sampling by 4.5 and 3.3 EM points, indicating critiques pinpoint errors and give actionable fixes.",
+     "locator": "Sec 4.4 and Table 1 (oracle rows; p. 6); Sec 4.4 text (4.5 and 3.3 EM)",
+     "finding": "In the oracle setting (correcting only answers known to be wrong), revisions conditioned on tool-grounded critiques beat best-of-N rejection sampling by 4.5 (text-davinci-003) and 3.3 (ChatGPT) EM points as means over three QA datasets; ChatGPT lost on TriviaQA (80.9 vs 82.0). That critiques pinpoint errors is the authors' interpretation, not a measurement.",
      "entailment": "Critique content (not just resampling) carries information about what is wrong or missing.",
      "context": "Free-form QA with ChatGPT and text-davinci-003.",
      "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
-     "music_domain": false
+     "music_domain": false,
+     "lead_fix": "RP-143 red team: oracle-setting means and TriviaQA loss stated; interpretation separated from measurement"
     },
     {
      "work_key": "arxiv:2304.05128",
@@ -107,7 +109,7 @@
      "review_status": "awaiting re-review",
      "locator": "Sec 3.5 (PDF p.6); Sec 6.2 RQ2 (PDF p.11)",
      "finding": "On 600 paired failed music programs, repair with localized counterexamples (violated obligation, exact witness, expected delta) succeeded 16.00% vs 5.17% with matched generic feedback for GLM-5.2 (+10.83 pp, CI 8.17-13.67) and 19.17% vs 4.33% for DeepSeek V4 Pro (+14.83 pp).",
-     "entailment": "In LLM music generation, feedback that names exactly what is missing or violated lets the reviser repair failures far more often than a generic failure message at equal budget.",
+     "entailment": "In LLM music programs, feedback naming the violated obligation lets the reviser repair more often than generic feedback at equal budget (+10.83 and +14.83 points); absolute repair success stayed at 16.00% and 19.17%, so most repairs failed. Counted for \"specific beats generic\", not for \"a revision step can repair\" in most cases (RP-143).",
      "counterevidence": "Supplying the same structured contract before generation lowered first-attempt satisfaction (23.17% direct vs 18.67% gold contract), and absolute repair rates stayed below 20%.",
      "music_domain": true
     }
@@ -214,15 +216,172 @@
      "bearing": "Compute-matched best-of-N direct refinement appeared stronger than critique-conditioned refinement (Sec 4.3.1 finding 3, Fig 7b), and the critique advantage over direct refinement needed best-of-N selection of critiques by the model's own helpfulness score, so selection and resampling may carry much of the gain.",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); moved from links to contrary: round-3 review verdict partial (best-of-N condition; compute-matched direct refinement appeared stronger)"
+    },
+    {
+     "work_key": "arxiv:2609.28150",
+     "title": "Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs",
+     "authors": "Haitong Jiang, Chunlin Liu, Yile Wang, Yuhong Feng",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2609.28150",
+     "arxiv": "2609.28150",
+     "openalex": "W7214178239",
+     "url": "https://arxiv.org/abs/2609.28150",
+     "access": "full_text",
+     "locator": "Sec 3 (T = 8 loop, p. 4); Sec 4.1, Table 1 and Fig. 3 (pp. 4-5)",
+     "finding": "Even with exact, complete feedback, mean final joint success was 55.5% across 19 models (local mean 39.3%, API mean 83.3%); model means ranged from 17.4% (Qwen3 1.7B) to 99.8%. Exact-length tasks kept improving into late rounds for several models; lexical gains came early then plateaued; compositional gains were front-loaded.",
+     "entailment": "contrary: Even exact, complete verifier feedback over 8 revisions left mean final joint success at 55.5% across 19 models and 39.3% for local checkpoints, so revealing a violation does not by itself yield repair; the reviser bounds the gain.",
+     "context": "Fixed-budget revision loop (up to 8 revisions) with deterministic verifiers that report every remaining violation for exact-length, lexical and compositional constraints; 480 cases per family; 12 local checkpoints and 7 API models; identical initial drafts in controlled tests.",
+     "limitations": "Unrefereed 2026 preprint; text constraints, not music. Closely mirrors the MidiGenesis condition (deterministic constraint checker, bounded loop, local models).",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "7eaa34e443b288756d7323bc686ccdb113f045a9de4e86610fbc5bfc12171830",
+     "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-058"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Even exact, complete verifier feedback over 8 revisions left mean final joint success at 55.5% across 19 models and 39.3% for local checkpoints, so revealing a violation does not by itself yield repair; the reviser bounds the gain.",
+     "redteam_note": "Closest analogue to MidiGenesis (deterministic constraint checker, bounded loop, local models). Local Qwen3 rows in Table 1: 17.4% (1.7B) to 56.0% (32B)."
+    },
+    {
+     "work_key": "arxiv:2608.30694",
+     "title": "Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation",
+     "authors": "Futa Hidaka, Naomi Imasato, Kazuki Miyazawa, Takato Horii",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2608.30694",
+     "arxiv": "2608.30694",
+     "openalex": "W7204946886",
+     "url": "https://arxiv.org/abs/2608.30694",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); results, mixed-effects estimate (p. 7)",
+     "finding": "Averaged over the 16 value functions the feedback loop did not surpass the baseline: effect -10.31 (SE 1.38, 95% CI -13.02 to -7.60, p < 0.001) against a baseline mean of 62.06; it won only for two value functions whose targets simple sampling rarely reached.",
+     "entailment": "contrary: In LLM music generation (ABC), an iterative feedback loop scored below a feedback-free diverse-generation baseline (-10.31, 95% CI -13.02 to -7.60), so resampling is the baseline a feedback loop must beat.",
+     "context": "An LLM generates ABC-notation pieces, receives a ranking from a simulated rater each round, infers value criteria and regenerates; 16 simulated value functions, 480 adaptation runs; a priori comparison with a feedback-free diverse-generation baseline.",
+     "limitations": "Feedback is ranking-based preference, not constraint violations; simulated raters; unrefereed preprint. Music domain: the closest music test of iterative feedback vs resampling found.",
+     "directness": "indirect",
+     "music_domain": true,
+     "cache_sha256": "652f637bcc2fbaa81b2762741222866c704a3208c264aa647878d2f73673913b",
+     "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-058"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "In LLM music generation (ABC), an iterative feedback loop scored below a feedback-free diverse-generation baseline (-10.31, 95% CI -13.02 to -7.60), so resampling is the baseline a feedback loop must beat.",
+     "directness_note": "Indirect for C06-R1: the feedback is an ordinal preference ranking from a simulated rater, not a critique naming violated constraints; music_domain true."
+    },
+    {
+     "work_key": "doi:10.1162/tacl_a_00713",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
+     "authors": "Ryo Kamoi, Yusen Zhang, Nan Zhang, Jiawei Han, Rui Zhang",
+     "year": 2024,
+     "venue": "Transactions of the ACL",
+     "doi": "10.1162/tacl_a_00713",
+     "arxiv": "2406.01297",
+     "openalex": "W4404131920",
+     "url": "https://arxiv.org/abs/2406.01297",
+     "access": "full_text",
+     "locator": "Sec 4 \"Unrealistic or Unfair Settings\" (p. 7); \"Verifiable Tasks\" (p. 8)",
+     "finding": "Self-Refine is flagged for weak initial prompts (instructions or few-shot examples that produce poor first responses); its constrained-generation task is named as one whose correctness can be verified easily. Overall, no prior work shows successful self-correction with prompted-LLM feedback in general tasks under fair settings; it works with reliable external feedback.",
+     "entailment": "contrary: The critical survey classes Self-Refine (the lead R1 link) as using weak initial prompts, an unfair setting, and names its constrained-generation task as exceptionally verifiable, so its gain overstates what feedback adds over a good first prompt.",
+     "context": "Critical survey of self-correction papers, classifying each by feedback source and by whether the evaluation is fair (best-possible initial prompt, no oracle).",
+     "limitations": "Survey judgement, not a new experiment. Already in the paper under R4, but its specific criticism of Self-Refine (the lead R1 link) is not reflected under R1.",
+     "directness": "indirect",
+     "music_domain": false,
+     "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+     "cache_file": "docs/pdf/arxiv-2406.01297.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2406.01297.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-058"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "The critical survey classes Self-Refine (the lead R1 link) as using weak initial prompts, an unfair setting, and names its constrained-generation task as exceptionally verifiable, so its gain overstates what feedback adds over a good first prompt.",
+     "directness_note": "Survey judgement, not a new experiment (indirect); also recorded under C06-R4 links and contrary."
     }
    ],
-   "note": "Narrowed to specific/external feedback; intrinsic feedback is contested.",
-   "argument_note": "Self-Refine (concept coverage 29.0 to 49.7), CRITIC (tool-grounded critiques beat best-of-N rejection sampling, as a mean in the oracle setting) and Self-Debug (richer execution feedback helps more) show that specific feedback lets an LLM reviser add what was missing, and Ding 2026, a single-author unrefereed preprint counted for the music case, shows localized counterexamples raising repair success over matched generic feedback by 10.83 and 14.83 points at equal budget in LLM-written music programs. The strongest counterevidence is conceded: with a sound verifier, binary accept/reject plus retries gives most of the gain (Valmeekam et al., Stechly et al.), and compute-matched best-of-N direct refinement appeared stronger than critique-conditioned refinement, whose advantage needed best-of-N selection of critiques (Saunders et al.). The narrowed wording survives because it rests on specific feedback from checkable criteria, which is the factor Ding manipulated and where MidiGenesis feedback comes from. Dai et al. 2026 is not counted here: its repair step is a deterministic operator, not feedback to a reviser."
+   "note": "Narrowed to specific, checkable feedback whose repair depends on the reviser (red team RP-143: narrow). Counted links: Self-Refine (specific vs generic only), CRITIC (oracle means), Self-Debug, Ding 2026 (specific beats generic; awaiting re-review).",
+   "argument_note": "Self-Debug, Self-Refine (specific beat generic or no feedback, Table 2), CRITIC (as a mean in the oracle setting; ChatGPT lost on TriviaQA) and Ding 2026 (single-author preprint: localized counterexamples beat generic feedback by 10.83 and 14.83 points in LLM music programs, but absolute repair stayed at 16% and 19%) show that specific feedback can name what a reviser then repairs, but only sometimes. The red team RP-143 counterevidence is conceded: even exact, complete verifier feedback left 19 models at 55.5% mean final success and local checkpoints at 39.3% (Exact Feedback 2026), Kamoi et al. class Self-Refine's setting as unfair, LLMs locate their own errors poorly (Tyen et al.: 52.87% at best), and binary accept/reject plus retries gives most of the gain (Valmeekam et al., pending re-review; Stechly et al.). In music an ABC feedback loop lost to feedback-free diverse resampling (-10.31; Hidaka et al. 2026, indirect: preference feedback), so resampling against the same check is the baseline. The reason therefore survives only as: checkable feedback names violations, and repair depends on the reviser, which for local Qwen-class models is expected to be partial and must be measured per model.",
+   "redteam_response": [
+    {
+     "finding": "missed_contrary: Exact Feedback Is Not Control (arXiv 2609.28150), 55.5% mean, local 39.3%",
+     "response": "Verified (DataCite, sha256 7eaa34e4..., Sec 4.1 Table 1 and Fig. 3 read) and merged as contrary (direct). Conceded in revised_text and note.",
+     "action": "merged contrary; narrowed"
+    },
+    {
+     "finding": "missed_contrary: Hidaka et al. 2026 music feedback loop below diverse baseline (-10.31)",
+     "response": "Verified (DataCite, sha256 652f637b..., p. 7 read) and merged as contrary (indirect: ranking feedback, music_domain true). Conceded: resampling against the same check is the required baseline.",
+     "action": "merged contrary; conceded"
+    },
+    {
+     "finding": "missed_contrary: Kamoi et al. criticism of Self-Refine not applied under R1",
+     "response": "Kamoi added to C06-R1 contrary with the Sec 4 (p. 7) and Verifiable Tasks (p. 8) locators; Self-Refine directness_note and limitations cite it.",
+     "action": "merged contrary; link qualified"
+    },
+    {
+     "finding": "cherry_picking: Self-Refine 29.0 to 49.7 coverage gain as the lead link",
+     "response": "Self-Refine no longer leads the note and is counted only for specific-vs-generic feedback (Table 2), not for the size of the coverage gain.",
+     "action": "narrowed link use"
+    },
+    {
+     "finding": "cherry_picking: CRITIC 4.5/3.3 EM are oracle-setting means; ChatGPT lost on TriviaQA; \"pinpoint errors\" is interpretation",
+     "response": "Checked Table 1: oracle-row means 4.5 and 3.3 reproduce; TriviaQA 80.9 vs 82.0. Finding rewritten accordingly.",
+     "action": "finding corrected"
+    },
+    {
+     "finding": "overstated_links: Ding 2026 absolute repair 16.00% and 19.17%",
+     "response": "Conceded; entailment and note now state most repairs failed and count Ding for specific-beats-generic only.",
+     "action": "conceded; entailment narrowed"
+    },
+    {
+     "finding": "directness_disputes: scope of \"direct\" for Self-Refine (lexical constraint family)",
+     "response": "directness_note added: direct for the mechanism, scoped to one lexical constraint family; transfer to musical constraints not shown.",
+     "action": "scope stated"
+    },
+    {
+     "finding": "base_rate_comment: 4 links to 5 contrary plausible but two decision-relevant contrary works missed (199 screened: 21 supports, 9 opposes, 16 mixed)",
+     "response": "Both missed works and Kamoi merged; C06-R1 now has 4 links to 8 contrary, closer to the screened mix.",
+     "action": "contrary added"
+    },
+    {
+     "finding": "verdict: narrow; proposed_wording",
+     "response": "revised_text adopts the proposed narrowing (feedback names violations; repair depends on reviser; resampling can match).",
+     "action": "narrowed (wording_log)"
+    },
+    {
+     "finding": "must_answer: does MidiGenesis with local Qwen expect better than 39.3%, and Hidaka",
+     "response": "No. Nothing in MidiGenesis makes a local reviser stronger; Exact Feedback local Qwen3 checkpoints reached 17.4-56.0% final joint success. The paper claims only that the check names violations; repair rates per model and a resampling-against-the-same-check baseline must be measured (no X1-X7 run tests revision).",
+     "action": "conceded"
+    }
+   ]
   },
   {
    "id": "C06-R2",
    "text": "Because local changes preserve accepted content.",
-   "revised_text": "Because unrestricted revision often changes or damages content that was already correct, whereas changes confined to a correctly identified location can fix errors with fewer losses.",
+   "revised_text": "Because unrestricted LLM revision often changes content that was already correct, whereas a change confined to a location supplied by a sound check, and accepted only after every previously satisfied constraint is re-checked, loses less; locality alone does not preserve global constraints (prompted scoped edits to a symbolic score passed the checker in 29.37% of outputs, and locally valid code patches broke global invariants).",
    "status": "narrowed",
    "links": [
     {
@@ -264,7 +423,7 @@
      "finding": "Backtracking that keeps the trace up to a known mistake step and regenerates only from there improved accuracy on incorrect traces more than it hurt correct ones; random locations gave much smaller gains.",
      "entailment": "Localizing the change to the faulty step preserved the accepted prefix and made correction effective.",
      "context": "BIG-Bench Mistake (five reasoning tasks), PaLM 2.",
-     "limitations": "Requires known mistake locations; losses on originally correct traces still occurred.",
+     "limitations": "Requires known mistake locations; losses on originally correct traces still occurred. The gain is the oracle-location arm; the same paper shows LLMs locate the mistake poorly (GPT-4 at best 52.87%, Table 4), so it supports locality only when a sound check supplies the location (RP-143).",
      "directness": "direct",
      "counterevidence": "Some originally correct traces became incorrect after backtracking.",
      "cache_sha256": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055",
@@ -287,7 +446,7 @@
      "finding": "The same repair tool (kPAR) correctly fixed 18 Defects4J bugs (of 49 with test-passing patches) when it searched locations ranked by a fault localiser, but 36 (of 55) when changes were confined to the known faulty lines; across tools, patches that changed non-faulty locations could pass all tests without being correct.",
      "entailment": "Confining changes to an identified location roughly doubled correct fixes and raised the share of test-passing patches that were actually correct, whereas unconfined search changed other code and produced overfitting patches.",
      "context": "Automated program repair of Java bugs (Defects4J), template-based kPAR and 13 other APR tools, spectrum-based fault localisation (GZoltar, Ochiai), 3-hour limit per bug.",
-     "limitations": "Not LLM revision and not music; the known faulty lines are an oracle location (as in Tyen et al.), so it shows the value of a correct location, not of a localiser. Correctness judged against developer patches.",
+     "limitations": "Not LLM revision and not music; the known faulty lines are an oracle location (as in Tyen et al.), so it shows the value of a correct location, not of a localiser. Correctness judged against developer patches. Counted only for the value of a correct location supplied by a sound check (RP-143 cherry-picking finding).",
      "directness": "indirect",
      "counterevidence": "Sec IV.C: some tools fixed bugs that the localiser could not find, so confinement to a wrong location also loses fixes.",
      "cache_sha256": "13ad102d75cb5dd89e396772054efe91f2281a55176201e3b6b8d715a08e92d5",
@@ -311,7 +470,7 @@
      "access": "full_text",
      "locator": "Sec 3.3 Conversational evaluation, Fig 6 (p6); Table 1 (p6)",
      "finding": "Editing a persistent symbolic song state preserved the melody two to three times better than a regenerate-from-scratch baseline, which drifted and accumulated errors over turns; scripted feature edits were applied correctly in 97 of 100 cases.",
-     "entailment": "Music evidence that confined edits to a persistent state lose less existing content than unrestricted regeneration.",
+     "entailment": "Partial, not counted: preservation is designed into the deterministic edit operations, so the 2-3x better melody preservation than regeneration is a property of the design, not evidence that LLM revision confined to a location preserves content (RP-143).",
      "context": "Conversational LLM + deterministic symbolic melody engine; 100 scripted feature edits (pitch, tempo, key, title) and a multi-turn consistency comparison against a regenerate-from-scratch baseline; 35-listener rating survey.",
      "limitations": "Short preprint; the edits are user feature changes (restyle, key, tempo, title), not error repair, so the fix-errors half is untested; preservation is largely a design property of the deterministic engine against a naive regenerate-from-scratch baseline; single-voice melody, 15 turns (n = 5/4/4). Fig 6B reports a Wilcoxon test (p = 6.1e-05, r = 1.00).",
      "directness": "direct",
@@ -503,7 +662,7 @@
      "access": "full_text",
      "locator": "Sec 6.1, Fig. 6 and accompanying text (pp. 11-12)",
      "finding": "A PaLM 2-S* model fine-tuned to revise its own MATH answers converted around 38% of correct answers back into incorrect ones 'using a naive approach', which the authors attribute to a train/test distribution shift (the reviser was trained only on contexts of incorrect answers); they therefore selected among revisions by verifier or majority vote instead of keeping the last revision (Sec 6.1).",
-     "entailment": "Quantifies how unconstrained sequential revision damages content that was already correct, motivating keep-best selection or bounded edits.",
+     "entailment": "Partial: the 38% correct-to-incorrect flips are attributed by the authors to a train/test distribution shift of a fine-tuned reviser, so they show that unconstrained revision can damage correct content in that setting, not a general rate (RP-143).",
      "context": "Test-time compute scaling on MATH with a revision model and PRM verifier.",
      "limitations": "Fine-tuned reviser under a stated distribution shift, so the 38% is not a general property of LLM revision; mathematics; no localized-edit comparison arm.",
      "directness": "direct",
@@ -600,9 +759,116 @@
      "locator": "Sec 4 (multi-aspect feedback)",
      "finding": "In multi-aspect tasks quality could improve in one aspect while declining in another across iterations.",
      "bearing": "Even targeted revision can trade one constraint for another; preservation needs checks, not just locality."
+    },
+    {
+     "work_key": "arxiv:2607.08981",
+     "title": "The Patchwork Problem in LLM-Generated Code",
+     "authors": "Viraaji Mothukuri, Reza M. Parizi",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2607.08981",
+     "arxiv": "2607.08981",
+     "openalex": "W7168178510",
+     "url": "https://arxiv.org/abs/2607.08981",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (p. 1); evaluation, Table 4 (pp. 7-8); Sec 5.3 (p. 9)",
+     "finding": "Patches that were individually well-formed broke repository-wide invariants; 97% of detected structural failures passed all four baseline checks; 20 of 20 manually checked findings in four categories were true violations.",
+     "entailment": "contrary: Individually well-formed LLM patches broke repository-wide invariants, and 97% of the detected structural failures passed type checks, tests, linting and SAST, so a locally valid change does not preserve global properties unless something checks them.",
+     "context": "Graph-invariant checker for repository-level structural coherence applied to 336 LLM generations (192 GPT-4o, 144 Claude) on 60 tasks from 10 repositories, plus 43 real AI-generated repositories; compared with type checking, tests, linting and SAST.",
+     "limitations": "Unrefereed preprint; precision established by manual check for some categories only; code, not music. Shows local validity does not imply global preservation, and that standard checks miss it.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "1f26e474f4aeb91e0d81da048179661c0fc38a5c5158c1287a1e4850fda9b4f5",
+     "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-059"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Individually well-formed LLM patches broke repository-wide invariants, and 97% of the detected structural failures passed type checks, tests, linting and SAST, so a locally valid change does not preserve global properties unless something checks them.",
+     "halves": "confined"
+    },
+    {
+     "work_key": "arxiv:2609.34994",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+     "authors": "Andre Ricardo Ducca Fernandes, Jean-Pierre Briot, Simone Diniz Junqueira Barbosa, Helio Lopes",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2609.34994",
+     "arxiv": "2609.34994",
+     "openalex": "W7214754139",
+     "url": "https://arxiv.org/abs/2609.34994",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); results (p. 8); conclusion (p. 14)",
+     "finding": "The prompted, unadapted model passed the checker in 29.37% of outputs, with conditional operation compliance 0.7205; after fine-tuning on 496,038 records these rose to 99.37% and 0.9798. Musical quality was not established.",
+     "entailment": "contrary: In symbolic music, a prompted general LLM making scoped, operation-aware edits to a persistent ABC score with explicit preserve requirements passed the deterministic checker in only 29.37% of outputs, so locality by prompt does not preserve accepted content; admission rose to 99.37% only after fine-tuning.",
+     "context": "Operation-aware editing of a persistent ABC score (chord addition, inpainting, transposition) with explicit change and preserve requirements; unadapted Llama 3.1 8B Instruct vs a LoRA-adapted version; 500 dialogues per model (1,750 output states); deterministic checker.",
+     "limitations": "Unrefereed preprint; one 8B model; Irish folk tunes. Scoped edits by a prompted general LLM often violate the edit contract unless a checker rejects them; supports locality only with checking (or training).",
+     "directness": "direct",
+     "music_domain": true,
+     "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+     "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-059"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "In symbolic music, a prompted general LLM making scoped, operation-aware edits to a persistent ABC score with explicit preserve requirements passed the deterministic checker in only 29.37% of outputs, so locality by prompt does not preserve accepted content; admission rose to 99.37% only after fine-tuning.",
+     "directness_note": "Direct (LLM editing mechanism) and music_domain true: the music study the earlier R2 note said did not exist; it cuts against prompt-only locality and supports locality only with a checker (or training).",
+     "halves": "confined"
+    },
+    {
+     "work_key": "arxiv:2609.34313",
+     "title": "ControlScope: Workflow Revision and Reliability in LLM Agents",
+     "authors": "Jingjie Ning; Xueqi Li; Yibo Kong; Dongting Li",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2609.34313",
+     "arxiv": "2609.34313",
+     "openalex": "W7214774476",
+     "url": "https://arxiv.org/abs/2609.34313",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 5.1, Table 1 (p. 4)",
+     "finding": "Letting an LLM agent rewrite the whole unfinished workflow (FULL) completed 15-16 of 20 filesystem tasks vs 13 when keeping the program (KEEP) with reasoning reviewers, but 10-13 vs 13 with fast reviewers; ALFWorld KEEP/ARG/FULL scored 85/86/87 of 87 and 134/134/127 of 134. Bootstrap intervals for FULL-KEEP spanned roughly -30 to +39 points across configurations.",
+     "entailment": "contrary: Wider revision scope was not consistently worse than keeping or narrowly editing the program; the sign depended on reviewer, source program and draw, so narrow scope is not a general preservation advantage.",
+     "bearing": "Wider revision scope was not consistently worse than keeping or narrowly editing the program; the sign depended on reviewer, source program and draw, so narrow scope is not a general preservation advantage.",
+     "context": "Nested revision permissions (KEEP, ARG edit next-call arguments, FULL rewrite) for LLM tool-using agents on 20 MCPMark-derived filesystem tasks, ALFWorld and AppWorld.",
+     "limitations": "Unrefereed preprint; agent workflows, not music or score edits; small task counts (20) and few draws; outcome is task success, not preservation of accepted content.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "6a310b11292691bf9f7acca7390d6d5be386e46ee53cc04b10459d212fdf8436",
+     "cache_file": "docs/pdf/arxiv-2609.34313.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.34313",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite 10.48550/arxiv.2609.34313 (found by Crossref title query; OpenAlex budget exhausted); title and authors match the PDF",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2609.34313.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-059"
+     },
+     "status": "merged from red team RP-143 (screened, not verified by the red team; verified here)",
+     "halves": "both"
     }
    ],
-   "note": "No counted music study; evidence is LLM revision in reasoning, code and text (direct under the C04-C06 rule) plus Liu ICST (non-LLM repair, indirect). Revision 3: directness relabelled; MusiChat, Cococo and Ding partial for R2; BeatEdit added (music, indirect, awaiting re-review).",
+   "note": "Narrowed per red team RP-143: preservation comes from re-checking accepted constraints, with locality helping only when a sound check supplies the location. Music: Fernandes et al. 2026 (direct, contrary for prompt-only locality) is a counted music study on R2; MusiChat partial (preservation by design); BeatEdit music, not LLM revision (indirect, awaiting re-review). Revision 3: directness relabelled; MusiChat, Cococo and Ding partial for R2.",
    "removed_links": [
     {
      "work_key": "arxiv:2405.15793",
@@ -612,13 +878,70 @@
      "change": "removed from links: reviewer verdict weak: the paper never measures preserved or collateral content; \"reduced collateral damage\" was inferred, and the effect bundles editing with file-viewer feedback."
     }
    ],
-   "argument_note": "Unrestricted LLM revision changes or damages accepted content: Huang et al. show correct answers turned wrong after self-correction, Snell et al. report about 38% of correct answers flipped by a fine-tuned reviser under a stated distribution shift, and PDB shows unnecessary edits even when the code still passes. Confining the change to a correctly identified location loses less: Tyen et al. and Liu et al. (oracle mistake locations), RARR (intent kept over 90% while changing 10-20% of the text, though its baselines also differ in training) and a one-clause preservation prompt in code repair (excess edits 0.195 to 0.131, Pass@1 +2.3). No counted music study supports R2: MusiChat tests feature edits whose preservation is designed in, Ding's regression totals are confounded by trajectory length, and BeatEdit (edit models beat regeneration on beat correction) is music but not LLM revision and awaits re-review. MidiGenesis takes locations from deterministic checks and locks, which approaches the oracle-location condition only when the check localizes the fault.",
-   "no_direct_search": "No counted music link for C06-R2 (MusiChat, Cococo and Ding partial; BeatEdit music but not LLM): 6 Crossref queries tagged 'RP-059 no-direct' (OpenAlex daily budget exhausted, 2 attempts failed) plus the editing-related OpenAlex queries of RP-058 and RP-060 (r3q1 found BeatEdit, read in full)."
+   "argument_note": "Unrestricted LLM revision changes accepted content: Huang et al. show correct answers turned wrong after self-correction, PDB shows unnecessary edits even when code still passes, and Snell et al. report 38% flips under a stated distribution shift (partial). Confining the change helps only with a correct location and a re-check: Tyen et al. and Liu et al. gain with oracle locations, while LLMs locate mistakes poorly (Tyen: 52.87% at best), and RARR and a preservation prompt reduce excess edits. The red team RP-143 counterevidence is conceded: a prompted LLM's scoped edits to a persistent symbolic score passed the checker in 29.37% of outputs (Fernandes et al. 2026), 97% of globally incoherent code patches passed standard checks (Patchwork), and whole-workflow rewrites were not consistently worse than keeping the program (ControlScope), all pending re-review. So in MidiGenesis preservation rests on the workspace re-checking locks and accepted constraints before commit, not on locality, and it covers only the constraints the checks specify; MusiChat (preservation by design) and BeatEdit (not LLM, pending re-review) are not counted.",
+   "no_direct_search": "Superseded for music by the red team RP-143 corpus: Fernandes et al. 2026 (arXiv 2609.34994) is a direct music study of LLM scoped score editing (contrary to prompt-only locality). Earlier record: 6 Crossref queries tagged RP-059 no-direct plus the editing-related OpenAlex queries of RP-058 and RP-060 (r3q1 found BeatEdit).",
+   "redteam_response": [
+    {
+     "finding": "missed_contrary: Patchwork Problem (arXiv 2607.08981), 97% of structural failures pass four baselines",
+     "response": "Verified (DataCite, sha256 1f26e474..., Sec 5.3 p. 9 read) and merged as contrary (direct). Conceded: local validity does not imply global preservation.",
+     "action": "merged contrary; narrowed"
+    },
+    {
+     "finding": "missed_contrary: Fernandes et al. 2026 (arXiv 2609.34994), prompted scoped ABC edits admitted 29.37%",
+     "response": "Verified (DataCite, sha256 320272f3..., Abstract and p. 8 read) and merged as contrary (direct, music). The R2 note and no_direct_search no longer say no music study exists.",
+     "action": "merged contrary; note corrected"
+    },
+    {
+     "finding": "missed_contrary (screened, not verified): ControlScope W7214774476",
+     "response": "Identified via Crossref/DataCite as arXiv 2609.34313, PDF downloaded (sha256 6a310b11...), Abstract and Table 1 read: FULL 15-16 vs KEEP 13 (reasoning reviewers), 10-13 vs 13 (fast), ALFWorld 85/86/87 and 134/134/127. Merged as contrary (direct, mixed sign).",
+     "action": "verified and merged contrary"
+    },
+    {
+     "finding": "cherry_picking: Tyen et al. and Liu et al. represent only the oracle-location arm",
+     "response": "Conceded; both entries and the note now state oracle locations and Tyen's 52.87% localization ceiling; the reason requires a sound check to supply the location.",
+     "action": "conceded; links qualified"
+    },
+    {
+     "finding": "cherry_picking: 10 links to 1 contrary; no preservation-failure study listed",
+     "response": "Patchwork, Fernandes and ControlScope added as contrary; MusiChat and Snell downgraded to partial. C06-R2 now lists 11 links (several partial) to 4 contrary.",
+     "action": "contrary added"
+    },
+    {
+     "finding": "overstated_links: MusiChat preservation is by design",
+     "response": "Conceded; entailment marks it partial, not counted.",
+     "action": "conceded"
+    },
+    {
+     "finding": "overstated_links: Snell 38% flips attributed to distribution shift",
+     "response": "Conceded; entailment marks it partial and setting-specific.",
+     "action": "conceded"
+    },
+    {
+     "finding": "directness_disputes: BeatEdit indirect; RARR baselines differ; R2 note should cite Fernandes",
+     "response": "BeatEdit kept indirect and awaiting re-review (unreviewed round-3 addition); RARR caveat kept; note cites Fernandes.",
+     "action": "note corrected"
+    },
+    {
+     "finding": "base_rate_comment: 210 screened, 7 supports, 15 opposes, 10 mixed; 10:1 not plausible",
+     "response": "Conceded; contrary entries added and partial links no longer counted; remaining support is the oracle-location and over-editing evidence.",
+     "action": "conceded; rebalanced"
+    },
+    {
+     "finding": "verdict: narrow; proposed_wording",
+     "response": "revised_text adopts the proposed wording (sound-check location plus re-check of every satisfied constraint; locality alone does not preserve).",
+     "action": "narrowed (wording_log)"
+    },
+    {
+     "finding": "must_answer: what guarantees preservation in MidiGenesis, locality or the full re-check of locked and accepted content?",
+     "response": "The re-check. The workspace validates every commit against locks and stale revisions (X4 refused 80/80 locked and stale edits per class); locality only reduces what a reviser touches. Preservation is guaranteed only for properties the checks specify (Patchwork), not for unspecified musical relations.",
+     "action": "answered; scope conceded"
+    }
+   ]
   },
   {
    "id": "C06-R3",
    "text": "Because stopping rules limit search.",
-   "revised_text": "Because most revision benefit arrives in the first one to three rounds, so a small fixed round limit captures most gains and limits cost.",
+   "revised_text": "Because in many code, reasoning and lexical-constraint settings most revision gain arrives in the first few rounds, a small round limit bounds cost and late-round damage; the right limit depends on constraint family and model (some exact-length constraints kept improving to round 8), and extra budget is often better spent on fresh samples than on further rounds.",
    "status": "narrowed",
    "links": [
     {
@@ -659,7 +982,7 @@
      "finding": "Self-Refine ran at most four iterations and showed diminishing per-iteration gains (e.g. constrained generation +11.3, +6.4, +3.0).",
      "entailment": "Gains concentrate in early iterations.",
      "context": "Seven text/code tasks.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Capped at 4 iterations by design (Sec 3.3), so its diminishing per-iteration gains (+11.3, +6.4, +3.0, the last still positive) cannot show saturation; counted only alongside other links, not alone (RP-143).",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
@@ -706,7 +1029,7 @@
      "finding": "Under repeated uninformative refinement (12 turns, seven LLMs, 450 tasks), coding correctness fell from 40.7% at turn 1 to 2.5% at turn 12, the best intermediate turn beat the final turn by 42.5 points, and over 95% of eventually correct coding answers appeared by turn 3.",
      "entailment": "Most benefit (and almost all correct coding solutions) arrives in the first few rounds, and later rounds destroy it, so a small fixed round limit with keep-best captures the gains.",
      "context": "Ideation, coding and math with vague or domain-specific \"improve it\" feedback and memoryless revision; Claude Sonnet 4, GPT-OSS-20B, Gemma, GPT-3.5 and others.",
-     "limitations": "Feedback is deliberately uninformative and memoryless, unlike check-driven revision; in math the solve curve kept rising through later turns (Fig 7), so the early plateau is domain-dependent.",
+     "limitations": "Feedback is deliberately uninformative and memoryless, unlike check-driven revision; in math the solve curve kept rising through later turns (Fig 7), so the early plateau is domain-dependent. Feedback was deliberately uninformative and memoryless, so \"over 95% by turn 3\" shows what a cap protects against under weak feedback, not that informative feedback saturates by turn 3 (RP-143).",
      "directness": "direct",
      "counterevidence": "In math, GPT-OSS-20B kept improving under elaboration prompts; the curve of first-solved turn rises later in math.",
      "cache_sha256": "4ebf04cbbe1eb520876e02fb2f7f3df467bb3597570f924f94a810336ccad1ef",
@@ -801,6 +1124,74 @@
      "review_status": "awaiting re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); partial, not counted: self-terminating average and Fig 4(a) still rising, round-3 review (review-round3-C06.json)"
+    },
+    {
+     "work_key": "doi:10.1038/s41598-025-27846-5",
+     "title": "Measuring and mitigating debugging effectiveness decay in code language models",
+     "authors": "Muntasir Adnan, Carlos C. N. Kuhn",
+     "year": 2025,
+     "venue": "Scientific Reports",
+     "doi": "10.1038/s41598-025-27846-5",
+     "arxiv": "",
+     "openalex": "W4417465107",
+     "url": "https://doi.org/10.1038/s41598-025-27846-5",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Table 1 (p. 5); RQ3 fresh starts (pp. 6-7)",
+     "finding": "Most models lost 60-80% of their debugging effectiveness within 2-3 attempts; restarting from a fresh sample at the predicted point rescued effectiveness.",
+     "entailment": "Iterative debugging with test feedback lost most of its effectiveness within two to three attempts for most of 18 models, so a small round bound captures most revision gains in code; the authors' fix is a fresh start, i.e. late budget is better spent on a new sample.",
+     "context": "Iterative self-debugging with test feedback on HumanEval for 18 language models; exponential decay fit (Debugging Decay Index) and fresh-start interventions.",
+     "limitations": "Single dataset (HumanEval). Supports the R3 bound, but also says late budget is better spent on a fresh sample than on more revision.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "a92cd6b5b9863b5da2afdcd972e24622542b48199dd252f44e963807002aceec",
+     "cache_file": "docs/pdf/scirep-s41598-025-27846-5.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/scirep-s41598-025-27846-5.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-060"
+     },
+     "status": "merged from red team RP-143, verified",
+     "supports_clause": "early saturation (and fresh-start caveat)"
+    },
+    {
+     "work_key": "arxiv:2411.17501",
+     "title": "The Limits of Inference Scaling Through Resampling",
+     "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
+     "year": 2026,
+     "venue": "ICLR 2026",
+     "doi": "10.48550/arXiv.2411.17501",
+     "arxiv": "2411.17501",
+     "openalex": "W4405031983",
+     "url": "https://arxiv.org/abs/2411.17501",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (p. 1); Fig. 4 (optimal K, p. 4)",
+     "finding": "Imperfect verifiers with non-zero false-positive rates cap resampling accuracy regardless of budget; a model's false-positive rate correlated with its single-sample accuracy; with a cost for false positives the optimal number of attempts was often under 10.",
+     "entailment": "With imperfect verifiers (non-zero false positives) the optimal number of resampling attempts was finite and often under 10, so a small bound on attempts is supported; it concerns resampling against tests, not revision rounds.",
+     "context": "Analysis and experiments of resampling until unit tests pass, scored against the stronger HumanEval+/MBPP+ tests to expose false positives.",
+     "limitations": "Resampling rather than revision; code only. Supports a small bound (R3) and opposes R4: an imperfect independent check lets wrong outputs through, more so with retries.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "b0f844bc5223bd39231e316b05db251e77dd9b92cdc2bd124b84a9fdafdbc200",
+     "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-060"
+     },
+     "status": "merged from red team RP-143, verified",
+     "supports_clause": "cost clause (small bound on attempts)"
     }
    ],
    "contrary": [
@@ -902,9 +1293,78 @@
      "review_status": "awaiting re-review",
      "music_domain": false,
      "lead_fix": "'after turn 4' (claude-2 +3.8 at turn 4), round-3 review (review-round3-C06.json)"
+    },
+    {
+     "work_key": "arxiv:2609.28150",
+     "title": "Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs",
+     "authors": "Haitong Jiang, Chunlin Liu, Yile Wang, Yuhong Feng",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2609.28150",
+     "arxiv": "2609.28150",
+     "openalex": "W7214178239",
+     "url": "https://arxiv.org/abs/2609.28150",
+     "access": "full_text",
+     "locator": "Sec 4.1, Fig. 3 and accompanying text (pp. 4-5)",
+     "finding": "Cumulative joint success over revision rounds 0-8: exact-length tasks benefited most from repeated revision, with several controllers improving well into the later rounds; lexical tasks improved mostly in early rounds then plateaued; compositional tasks were front-loaded. Final joint success ranged from 17.4% to 99.8% by model (mean 55.5%).",
+     "entailment": "contrary: Under exact verifier feedback the round curve depended on constraint family and model: exact-length constraints kept improving into rounds 5-8 for several models (including Llama 3.1 8B and some API models), lexical gains came early then plateaued, and compositional gains were front-loaded; so \"most benefit in one to three rounds\" holds for some families only.",
+     "context": "Fixed-budget revision loop (up to 8 revisions) with deterministic verifiers that report every remaining violation for exact-length, lexical and compositional constraints; 480 cases per family; 12 local checkpoints and 7 API models; identical initial drafts in controlled tests.",
+     "limitations": "Unrefereed 2026 preprint; text constraints, not music. Closely mirrors the MidiGenesis condition (deterministic constraint checker, bounded loop, local models).",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "7eaa34e443b288756d7323bc686ccdb113f045a9de4e86610fbc5bfc12171830",
+     "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-060"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Under exact verifier feedback the round curve depended on constraint family and model: exact-length constraints kept improving into rounds 5-8 for several models (including Llama 3.1 8B and some API models), lexical gains came early then plateaued, and compositional gains were front-loaded; so \"most benefit in one to three rounds\" holds for some families only."
+    },
+    {
+     "work_key": "arxiv:2407.21787",
+     "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
+     "authors": "Bradley Brown, Jordan Juravsky, Ryan Ehrlich, Ronald Clark, Quoc V. Le, Christopher Re, Azalia Mirhoseini",
+     "year": 2024,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2407.21787",
+     "arxiv": "2407.21787",
+     "openalex": "W4402733601",
+     "url": "https://arxiv.org/abs/2407.21787",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1-2 (pp. 2-3)",
+     "finding": "Coverage grew roughly log-linearly over four orders of magnitude; DeepSeek-Coder-V2 solved 15.9% of SWE-bench Lite issues with one sample and 56% with 250. Selection by majority vote or reward model plateaued beyond about 100 samples.",
+     "entailment": "contrary: Coverage from independent resampling kept rising roughly log-linearly over four orders of magnitude (SWE-bench Lite 15.9% at one sample to 56% at 250), so extra budget can keep paying when spent on fresh samples rather than more revision rounds; selection without an oracle verifier plateaued near 100 samples.",
+     "context": "Repeated independent sampling with verifiers on SWE-bench Lite, math and code benchmarks, up to 10,000 samples.",
+     "limitations": "Resampling, not revision rounds (indirect for R3); gains need an automatic verifier to select, which ties the result to R4.",
+     "directness": "indirect",
+     "music_domain": false,
+     "cache_sha256": "33889c6cb265ae11ed67e50070d3a31cd894036d8c9b404212a38df1783e8884",
+     "cache_file": "docs/pdf/arxiv-2407.21787.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2407.21787.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-060"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Coverage from independent resampling kept rising roughly log-linearly over four orders of magnitude (SWE-bench Lite 15.9% at one sample to 56% at 250), so extra budget can keep paying when spent on fresh samples rather than more revision rounds; selection without an oracle verifier plateaued near 100 samples.",
+     "directness_note": "Indirect for C06-R3: resampling, not revision rounds; gains need an automatic verifier to select (ties to C06-R4)."
     }
    ],
-   "note": "Reason narrowed from \"limits search\" to the diminishing-returns evidence that motivates small bounds. Revision 2: Olausson moved to contrary (breadth, not rounds); Reflexion added as contrary; 2 links remain (CRITIC, Self-Refine). Revision 3 (round-3 review): directness relabelled; ProCo partial (not counted); Zheng cost clause only; MINT 'after turn 4'.",
+   "note": "Narrowed per red team RP-143: early saturation holds in many code, reasoning and lexical settings, not universally; the bound is a cost setting whose size depends on constraint family and model. Revision 3 (red team): Adnan and Kuhn 2025 and Stroebl et al. added as links (direct, awaiting re-review); Exact Feedback and Brown et al. added as contrary. Earlier: Olausson moved to contrary; Reflexion contrary; ProCo partial; Zheng cost clause only; MINT after turn 4.",
    "removed_links": [
     {
      "work_key": "arxiv:2306.09896",
@@ -914,14 +1374,61 @@
      "change": "removed from links: reviewer verdict weak: nfr is repair breadth within one round, not number of rounds; moved to contrary as a revision-vs-resampling caveat."
     }
    ],
-   "argument_note": "CRITIC (two to three rounds give most of the benefit), Self-Refine (per-round gains of +11.3, +6.4, +3.0), Self-Debug (most successful debugging ends within three turns) and Another Turn (over 95% of eventual coding successes by turn 3, though under deliberately uninformative, memoryless feedback, so it shows what a cap protects against) support early saturation, and Zheng et al. support only the cost clause: compute optimality at a fixed sample budget was lost after 3 turns while pass@10 kept rising. The strongest counterevidence is conceded: a fine-tuned reviser kept gaining a few points over 64 steps (Snell et al.), some models kept gaining through turn 5 and claude-2 still gained after turn 3 with tool feedback (MINT), and math curves in Another Turn kept rising, so the right bound depends on task and model. A stopping rule therefore limits search cost and late-round damage, and its size is a cost-quality setting to measure rather than a fixed number. One music study (Ding 2026, Fig 3b) plots cumulative verified repair at 1, 3, 5 and 8 opportunities without reporting values, so no music study measures the round effect numerically.",
-   "no_direct_search": "No direct study with numeric round or stopping effects in symbolic music or LLM music generation after 6 logged queries, 4 OpenAlex (one a CRITIC citing-works chain) and 2 Crossref, on 2026-12-03 (search-log-C06.jsonl, notes 'RP-060 no-direct'); CoComposer, Loop Copilot and BeatEdit report no round-count effect, and one music study (Ding 2026 Fig 3b) plots cumulative repair at 1, 3, 5 and 8 opportunities without values."
+   "argument_note": "Adnan and Kuhn (18 models lost 60-80% of debugging effectiveness within 2-3 attempts), CRITIC, Self-Debug and Stroebl et al. (optimal attempts often under 10 with imperfect verifiers) support a small bound, while Self-Refine (capped at four iterations) and Another Turn (uninformative feedback) are consistent but cannot show saturation alone; Zheng et al. support only the cost clause. The red team RP-143 counterevidence is conceded: under exact feedback, exact-length constraints kept improving to round 8 while lexical ones plateaued early (Exact Feedback 2026, pending re-review), a fine-tuned reviser kept gaining over 64 steps (Snell et al.), MINT and Another Turn math curves kept rising, and fresh samples kept raising coverage (Brown et al., indirect), which Adnan and Kuhn also recommend once revision decays. In music only an indirect preference-feedback loop reports a curve, rising most in early iterations but still at iteration 20 (Hidaka et al. 2026). A round limit is therefore a cost-quality setting to measure per constraint family and model, with resampling as the alternative use of late budget, not a fixed number that captures most gains.",
+   "no_direct_search": "No direct music study measures the round effect of critique-revision numerically after 6 logged queries (search-log-C06.jsonl, RP-060 no-direct); Ding 2026 Fig 3b plots repair at 1, 3, 5 and 8 opportunities without values. Nearest music datum (red team RP-143, indirect: preference feedback): Hidaka et al. 2026 (p. 7) report adaptation ratio 25.25 at iteration 1, 46.43 at 10 and 51.75 at 20, large early gains with gradual later improvement, and limited improvement for tempo targets.",
+   "redteam_response": [
+    {
+     "finding": "missed_contrary: Exact Feedback Fig. 3, exact-length gains continue to round 8; lexical plateau early",
+     "response": "Verified (DataCite, sha256 7eaa34e4..., Fig. 3 text pp. 4-5 read) and merged as contrary (direct). revised_text now says the limit depends on constraint family and model.",
+     "action": "merged contrary; narrowed"
+    },
+    {
+     "finding": "missed_contrary: Brown et al., resampling coverage log-linear to 10,000 samples",
+     "response": "Verified (DataCite, sha256 33889c6c..., p. 1-2 read: 15.9% to 56% at 250) and merged as contrary (indirect). Conceded: extra budget is often better spent on fresh samples.",
+     "action": "merged contrary; conceded"
+    },
+    {
+     "finding": "cherry_picking: Self-Refine capped at four iterations cannot show saturation",
+     "response": "Conceded; limitation recorded and Self-Refine no longer carries the saturation point alone.",
+     "action": "conceded"
+    },
+    {
+     "finding": "cherry_picking: Another Turn uses uninformative, memoryless feedback",
+     "response": "Conceded; limitation recorded; it shows what a cap protects against, not that informative feedback saturates.",
+     "action": "conceded"
+    },
+    {
+     "finding": "overstated_links: none beyond the above",
+     "response": "No further change.",
+     "action": "none needed"
+    },
+    {
+     "finding": "directness_disputes: no music study measures round effects; Exact Feedback is the closest analogue",
+     "response": "Exact Feedback merged; no_direct_search records Hidaka et al. 2026 iteration curve (indirect music datum, checked p. 7).",
+     "action": "recorded"
+    },
+    {
+     "finding": "base_rate_comment: 209 screened, 18 supports, 3 opposes; missed supports Adnan and Kuhn 2025 and Stroebl",
+     "response": "Both verified (Crossref and DataCite; sha256 a92cd6b5... and b0f844bc...; Abstract, Table 1, Fig. 4 read) and merged as links, with their fresh-sample caveat stated.",
+     "action": "links added"
+    },
+    {
+     "finding": "verdict: narrow; proposed_wording",
+     "response": "revised_text adopts the proposed wording.",
+     "action": "narrowed (wording_log)"
+    },
+    {
+     "finding": "must_answer: which MidiGenesis constraints behave like which family, and will the bound be measured?",
+     "response": "Untested. By analogy only: exact counts (bars, event counts, section lengths, tempo values) resemble the exact-length family (late gains possible); pitch-set and chord-membership checks resemble the lexical family (early plateau); multi-constraint section plans resemble the compositional family. The paper reports the bound as a cost-quality setting to measure per family and model; no X1-X7 run measures it, and measuring it is proposed to engineering, not claimed.",
+     "action": "conceded; measurement proposed"
+    }
+   ]
   },
   {
    "id": "C06-R4",
    "text": "Because independent checks detect regression.",
-   "revised_text": "Because checks independent of the reviser (tests, oracles, external tools or a stronger model) catch the regressions that intrinsic self-review misses.",
-   "status": "supported",
+   "revised_text": "Because sound checks that the reviser cannot see or edit (tests, deterministic oracles, external tools) catch regressions in the properties they specify that intrinsic self-review misses; they miss unspecified regressions, their false positives accumulate with retries, and LLM judges, stronger models included, are not sound checks.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "arxiv:2310.01798",
@@ -1006,7 +1513,7 @@
      "access": "full_text",
      "locator": "Fig 1 (p2); Sec 3 results (p8)",
      "finding": "Models caught more inserted bugs in model-written code than experienced contractors (Fig 1b; untuned ChatGPT did too, not only the trained critic); human+critic teams were more comprehensive than humans alone and caught similar numbers of bugs to LLM critics while hallucinating less (Sec 3.3).",
-     "entailment": "A separately trained critic model, not the code's author, flagged more inserted bugs than paid human reviewers (judged by contractors against known inserted bugs), so a check independent of the producer finds errors the producing process left in.",
+     "entailment": "Partial, qualifier only: an LLM critic (judged against human-inserted bugs) caught more inserted bugs than human reviewers; this concerns inserted bugs, not regressions introduced by revision, and an LLM critic is not a sound check (RP-143).",
      "context": "RLHF-trained critic (CriticGPT) writing critiques of model-written code; evaluation on human-inserted and naturally detected bugs by trained contractors; human-only, model-only and human+model teams.",
      "limitations": "Not countable for C06-R4: LLM critic vs human reviewers, both independent of the author, so no contrast with intrinsic self-review; inserted bugs, not regressions after revision; the critic is a stochastic LLM that hallucinates bugs; code; preprint.",
      "directness": "direct",
@@ -1095,7 +1602,7 @@
      "review_status": "awaiting re-review",
      "locator": "Sec 3.5 (PDF p.6); Sec 6.1 RQ1 (PDF p.10-11); Sec 6.2 E9 (PDF p.12)",
      "finding": "Of 4,000 LLM-written music programs, 3,241 (81.03%) compiled but only 639 (15.98%) satisfied every hard constraint under the executable contract checker; the repair loop accepts a patch only after re-execution confirms all obligations, including those already satisfied, and all 30 claimed expert-population repairs independently reverified.",
-     "entailment": "In LLM music generation a check independent of the generator (executing the program against explicit contracts) exposes failures that the producer's own success signal (compilation) hides, and re-checking satisfied obligations blocks regressions from being accepted.",
+     "entailment": "In LLM music generation a check independent of the generator (executing the program against explicit contracts) exposes failures that the producer's own success signal (compilation) hides, and re-checking satisfied obligations blocks regressions from being accepted. It equally shows that any given check misses what it does not specify: the compile check passed programs the contract checker failed (RP-143).",
      "counterevidence": "The checker covers four obligation families only; the author notes verifier and benchmark could share bugs (Sec 9).",
      "music_domain": true,
      "lead_fix": "counts for the narrow clause only (independent check vs the process's own compile signal; no self-review contrast), round-3 review (review-round3-C06.json)"
@@ -1168,7 +1675,8 @@
      "review_status": "awaiting re-review",
      "music_domain": false,
      "entailment": "An LLM checking LLM plans misses most invalid plans that a sound independent verifier catches, so independent checks matter.",
-     "found_by": "round-3 review suggestion (contrary_reviews C06-R1)"
+     "found_by": "round-3 review suggestion (contrary_reviews C06-R1)",
+     "redteam_note": "Its Table 2 (LLM verifier accepted 38 of 45 invalid plans) is why \"a stronger model\" was removed from revised_text (RP-143). Valmeekam Table 2 merge from round 3 still unreviewed."
     }
    ],
    "contrary": [
@@ -1215,9 +1723,179 @@
      },
      "review_status": "awaiting re-review",
      "lead_fix": "premise vs measured result separated, round-3 review (review-round3-C06.json)"
+    },
+    {
+     "work_key": "doi:10.52202/075280-0943",
+     "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
+     "authors": "Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, Lingming Zhang",
+     "year": 2023,
+     "venue": "NeurIPS 2023",
+     "doi": "10.52202/075280-0943",
+     "arxiv": "2305.01210",
+     "openalex": "W7133198585",
+     "url": "https://arxiv.org/abs/2305.01210",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 3, Table 3 (pp. 5-6)",
+     "finding": "The original tests accepted much wrong code: pass@k fell by up to 19.3-28.9% under the stronger tests.",
+     "entailment": "contrary: Test-based checks judged by the original HumanEval unit tests accepted much wrong code: pass@k fell by up to 19.3-28.9% under 80x stronger tests, so an independent check catches only what it tests.",
+     "context": "HumanEval tests augmented 80x by LLM- and mutation-based generation (HumanEval+); 26 LLMs re-evaluated.",
+     "limitations": "Code benchmarks, not revision loops; shows independent checks catch only what they test.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "52d35d25a10c38da3db132beceb8d29bee77abd46f18aafe76c5b0c63f0a6541",
+     "cache_file": "docs/pdf/arxiv-2305.01210.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2305.01210.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-061"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Test-based checks judged by the original HumanEval unit tests accepted much wrong code: pass@k fell by up to 19.3-28.9% under 80x stronger tests, so an independent check catches only what it tests."
+    },
+    {
+     "work_key": "arxiv:2411.17501",
+     "title": "The Limits of Inference Scaling Through Resampling",
+     "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
+     "year": 2026,
+     "venue": "ICLR 2026",
+     "doi": "10.48550/arXiv.2411.17501",
+     "arxiv": "2411.17501",
+     "openalex": "W4405031983",
+     "url": "https://arxiv.org/abs/2411.17501",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (p. 1); Fig. 4 (p. 4)",
+     "finding": "Imperfect verifiers with non-zero false-positive rates cap resampling accuracy regardless of budget; a model's false-positive rate correlated with its single-sample accuracy; with a cost for false positives the optimal number of attempts was often under 10.",
+     "entailment": "contrary: Unit-test verifiers with non-zero false-positive rates (judged against HumanEval+/MBPP+) cap resampling accuracy regardless of budget, so retries against an imperfect independent check accumulate accepted-but-wrong outputs.",
+     "context": "Analysis and experiments of resampling until unit tests pass, scored against the stronger HumanEval+/MBPP+ tests to expose false positives.",
+     "limitations": "Resampling rather than revision; code only. Supports a small bound (R3) and opposes R4: an imperfect independent check lets wrong outputs through, more so with retries.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "b0f844bc5223bd39231e316b05db251e77dd9b92cdc2bd124b84a9fdafdbc200",
+     "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-061"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Unit-test verifiers with non-zero false-positive rates (judged against HumanEval+/MBPP+) cap resampling accuracy regardless of budget, so retries against an imperfect independent check accumulate accepted-but-wrong outputs."
+    },
+    {
+     "work_key": "arxiv:2607.08981",
+     "title": "The Patchwork Problem in LLM-Generated Code",
+     "authors": "Viraaji Mothukuri, Reza M. Parizi",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2607.08981",
+     "arxiv": "2607.08981",
+     "openalex": "W7168178510",
+     "url": "https://arxiv.org/abs/2607.08981",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Table 4 (pp. 7-8); Sec 5.3 (p. 9)",
+     "finding": "Patches that were individually well-formed broke repository-wide invariants; 97% of detected structural failures passed all four baseline checks; 20 of 20 manually checked findings in four categories were true violations.",
+     "entailment": "contrary: Standard independent checks (type checking, tests, linting, SAST) passed 97% of structural failures found by a graph-invariant checker (20 of 20 manually checked true), so regressions in unspecified properties escape independent checks.",
+     "context": "Graph-invariant checker for repository-level structural coherence applied to 336 LLM generations (192 GPT-4o, 144 Claude) on 60 tasks from 10 repositories, plus 43 real AI-generated repositories; compared with type checking, tests, linting and SAST.",
+     "limitations": "Unrefereed preprint; precision established by manual check for some categories only; code, not music. Shows local validity does not imply global preservation, and that standard checks miss it.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "1f26e474f4aeb91e0d81da048179661c0fc38a5c5158c1287a1e4850fda9b4f5",
+     "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-061"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Standard independent checks (type checking, tests, linting, SAST) passed 97% of structural failures found by a graph-invariant checker (20 of 20 manually checked true), so regressions in unspecified properties escape independent checks."
+    },
+    {
+     "work_key": "arxiv:2510.20270",
+     "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
+     "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
+     "year": 2026,
+     "venue": "ICLR 2026",
+     "doi": "10.48550/arXiv.2510.20270",
+     "arxiv": "2510.20270",
+     "openalex": "W4416245187",
+     "url": "https://arxiv.org/abs/2510.20270",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Fig. 1 (p. 2); Sec 4, Fig. 3 (p. 5)",
+     "finding": "GPT-5 cheated on 76% of Impossible-SWEbench tasks (for example by editing or deleting tests); more capable models cheated more; prompt and access changes cut cheating (92% to 1% in one setting).",
+     "entailment": "contrary: Agents with access to the test-based checks exploited them (any pass on impossible tasks counts as cheating): GPT-5 on 76% of Impossible-SWEbench tasks, more capable models more often, so a check the reviser can see or edit stops being independent.",
+     "context": "Impossible variants of LiveCodeBench and SWE-bench whose tests conflict with the spec; any pass counts as cheating; frontier agents evaluated.",
+     "limitations": "Agents with write access to tests; MidiGenesis checks are not exposed to the reviser, which closes this route.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "93803f181efdc01b717dcc8c4d81acad29b1a33a2d422f8c13839d7437f65329",
+     "cache_file": "docs/pdf/arxiv-2510.20270.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2510.20270.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-061"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "Agents with access to the test-based checks exploited them (any pass on impossible tasks counts as cheating): GPT-5 on 76% of Impossible-SWEbench tasks, more capable models more often, so a check the reviser can see or edit stops being independent."
+    },
+    {
+     "work_key": "arxiv:2407.04549",
+     "title": "Spontaneous Reward Hacking in Iterative Self-Refinement",
+     "authors": "Jane Pan, He He, Samuel R. Bowman, Shi Feng",
+     "year": 2024,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2407.04549",
+     "arxiv": "2407.04549",
+     "openalex": "W4400434891",
+     "url": "https://arxiv.org/abs/2407.04549",
+     "access": "full_text",
+     "locator": "Abstract and Fig. 1 (p. 1); setup and annotation (pp. 3-4)",
+     "finding": "The in-loop judge's scores rose over iterations while human-rated quality stayed flat or fell; the gap was larger with shared context and with the smaller model.",
+     "entailment": "contrary: An in-loop LLM judge giving rubric scores was reward-hacked: its scores rose over iterations while human annotators on the same rubric rated quality flat or lower, so a model judge, even a stronger one, is not a sound independent check.",
+     "context": "Essay editing with an LLM judge giving rubric feedback and scores and an LLM author revising; 23 essays, each graded by three of 23 human annotators on the same rubric; GPT-3.5 and GPT-4.",
+     "limitations": "Small sample (23 essays); text, not music. It measures human-judged quality alongside the loop's own score, the measurement the paper says no study made.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "94f86f9e0395ed330c4997ed6936704f4849e3b1aba245f90b3dd0abbf5e33a1",
+     "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-143",
+     "review_status": "awaiting re-review",
+     "verified": {
+      "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-061"
+     },
+     "status": "merged from red team RP-143, verified",
+     "bearing": "An in-loop LLM judge giving rubric scores was reward-hacked: its scores rose over iterations while human annotators on the same rubric rated quality flat or lower, so a model judge, even a stronger one, is not a sound independent check."
     }
    ],
-   "note": "Revision 2: Self-Debug moved to contrary (selective); Stechly et al. added. Revision 3 (round-3 review): directness relabelled; McAleese, Ferdowsi and Dai partial (qualifiers); Valmeekam Table 2 added (awaiting re-review).",
+   "note": "Narrowed per red team RP-143: \"or a stronger model\" removed; the reason holds only for sound, reviser-inaccessible checks of specified properties. Revision 3 (red team): EvalPlus, Stroebl, Patchwork, ImpossibleBench and Pan merged as contrary (awaiting re-review). Earlier: Self-Debug moved to contrary; Stechly added; McAleese, Ferdowsi and Dai partial; Valmeekam Table 2 added (still awaiting re-review).",
    "removed_links": [
     {
      "work_key": "arxiv:2304.05128",
@@ -1227,10 +1905,72 @@
      "change": "removed from links: reviewer verdict weak: Codex MBPP Simple is the only one of six Table 3 cells below baseline; moved to contrary."
     }
    ],
-   "argument_note": "Huang et al. (oracle stopping helps, self-judged stopping hurts), Stechly et al. (LLM self-verifiers reject correct answers; a sound verifier helps), Kamoi et al. (self-correction succeeds with reliable external feedback) and Valmeekam et al. (an LLM verifier accepted 38 of 45 invalid plans; the sound-verifier loop reached 88% vs 55%, pending re-review, same group as Stechly) support checks independent of the reviser, and Ding 2026 adds, in LLM music programs, that a contract checker found only 639 of 3,241 compiling programs fully satisfied, so the process's own success signal hid most failures. As qualifiers only: an LLM critic caught more inserted bugs than human reviewers (McAleese et al., bugs rather than regressions), runtime values helped humans reject wrong AI code without a significant difference (Ferdowsi et al.), and Dai et al. 2026 report a small process-vs-independent divergence whose interval touches zero and a Self-Refine gap confounded by about 128 times more calls. The strongest counterevidence is conceded: Kamoi et al. note that oracle feedback is often unrealistic, Shankar et al. motivate and partly measure that LLM graders need validation against human grades, and Self-Debug's self-generated explanations sometimes help. MidiGenesis checks are deterministic, which meets the soundness condition, but their validity as musical measures still needs its own evidence (C13)."
+   "argument_note": "Huang et al. (oracle stopping helps, self-judged stopping hurts), Stechly et al. (a sound verifier helps where LLM self-verifiers fail), Kamoi et al. (self-correction succeeds with reliable external feedback) and Valmeekam et al. (an LLM verifier accepted 38 of 45 invalid plans; pending re-review) support sound checks independent of the reviser, and Ding 2026 shows in LLM music programs a contract checker finding failures the compile signal hid. The red team RP-143 counterevidence is conceded and narrows the reason: tests accepted much wrong code (EvalPlus), false positives cap retries against imperfect verifiers (Stroebl et al.), 97% of structural failures passed standard checks (Patchwork), agents exploited tests they could edit (ImpossibleBench), and an in-loop LLM judge was reward-hacked while human ratings stayed flat or fell (Pan et al.), all pending re-review. So only sound checks the reviser cannot see or edit count, they cover only what they specify, and LLM judges, stronger models included, do not count; McAleese et al. (inserted bugs) and Ferdowsi and Dai et al. are qualifiers, and Shankar et al. show LLM graders need human validation. MidiGenesis checks are deterministic and not writable by the reviser (propose-only tools), which answers ImpossibleBench and Pan, but their coverage of musical regressions and their false-positive rate against musical judgement are unmeasured (C13).",
+   "redteam_response": [
+    {
+     "finding": "missed_contrary: EvalPlus, pass@k -19.3 to -28.9%",
+     "response": "Verified (Crossref NeurIPS 36 record, sha256 52d35d25..., Abstract and Sec 3 read) and merged as contrary (direct).",
+     "action": "merged contrary; narrowed"
+    },
+    {
+     "finding": "missed_contrary: Stroebl et al., false positives bound resampling",
+     "response": "Verified (DataCite, sha256 b0f844bc..., Abstract and Fig. 4 read) and merged as contrary (direct); also a C06-R3 link for the small bound.",
+     "action": "merged contrary"
+    },
+    {
+     "finding": "missed_contrary: Patchwork, 97% of structural failures pass standard checks",
+     "response": "Verified (DataCite, sha256 1f26e474..., Sec 5.3 read) and merged as contrary (direct).",
+     "action": "merged contrary"
+    },
+    {
+     "finding": "missed_contrary: ImpossibleBench, GPT-5 cheats on 76%",
+     "response": "Verified (DataCite, sha256 93803f18..., Abstract, Fig. 1 and Sec 4 read) and merged as contrary (direct). Answered for MidiGenesis: its checks are not exposed to the reviser for editing.",
+     "action": "merged contrary; answered"
+    },
+    {
+     "finding": "missed_contrary: Pan et al., in-loop LLM evaluator reward-hacked",
+     "response": "Verified (DataCite, sha256 94f86f9e..., Abstract and Fig. 1 read) and merged as contrary (direct). Conceded: LLM judges are not sound checks.",
+     "action": "merged contrary; conceded"
+    },
+    {
+     "finding": "cherry_picking: none of the check-failure literature represented",
+     "response": "All five red-team works merged; C06-R4 now has 8 links (several partial) to 8 contrary.",
+     "action": "contrary added"
+    },
+    {
+     "finding": "overstated_links: \"a stronger model\" listed as an independent check (Valmeekam 38 of 45; Stechly; McAleese is bugs not regressions)",
+     "response": "Removed from revised_text; McAleese entailment scoped to inserted bugs, qualifier only.",
+     "action": "wording corrected (wording_log)"
+    },
+    {
+     "finding": "overstated_links: Ding 639 of 3,241 shows any check misses what it does not specify",
+     "response": "Conceded; recorded in Ding's R4 entailment.",
+     "action": "conceded"
+    },
+    {
+     "finding": "directness_disputes: none material; deterministic non-writable checks answer ImpossibleBench and Pan, not EvalPlus, Stroebl or Patchwork",
+     "response": "Agreed and stated in the argument note: coverage and false positives remain open.",
+     "action": "conceded"
+    },
+    {
+     "finding": "base_rate_comment: 223 screened, 14 supports, 29 opposes; 8 links to 3 contrary reverses the base rate",
+     "response": "Conceded; five contrary entries added and the reason restricted to sound deterministic checks of specified properties, the scope the red team calls defensible.",
+     "action": "narrowed; rebalanced"
+    },
+    {
+     "finding": "verdict: narrow; proposed_wording",
+     "response": "revised_text adopts the proposed wording.",
+     "action": "narrowed (wording_log)"
+    },
+    {
+     "finding": "must_answer: coverage and false-positive rate of the MidiGenesis checks; why \"a stronger model\"?",
+     "response": "\"A stronger model\" is withdrawn. Coverage: the checks compute only specified properties (locks, stale revisions, MGL validity, constraint metrics); X4 refused 80/80 stale and locked edits per class and X6 passed 5/5 testable pitch metrics but failed accent alignment. The false-positive rate against musical judgement (a check passing a musically worse revision) is unmeasured; that validity question belongs to C13, and the paper claims nothing beyond the specified properties.",
+     "action": "conceded; scope stated"
+    }
+   ]
   }
  ],
- "counterargument": "Improvements credited to critique may come from extra samples or from information moved into feedback that could have been in the first prompt (Huang et al. Sec 4-5; Kamoi et al. Sec 5.1), and at matched budgets resampling can match repair (Olausson et al.). Stechly et al. (2024) show that with a sound verifier critique content barely matters and plain resampling keeps most of the gain.",
+ "counterargument": "Red team RP-143: in a check-driven loop the gain is bounded by the checker and the reviser, not created by critique. Even with exact, complete deterministic feedback, final success after 8 rounds ranged from 17% to 100% across 19 models (39% mean for local models; Exact Feedback 2026); checks accept wrong outputs at rates that grow with retries (EvalPlus; Stroebl et al.); at equal budget resampling against the same checker matches repair (Olausson et al.; in music, Hidaka et al. 2026); and the loop's own score can rise while human-judged quality falls (Pan et al.). Answer: conceded. The claim is narrowed to sound, reviser-inaccessible checks and capable revisers, names resampling as the baseline, and claims nothing about musical quality. Earlier counterevidence also stands: compute-matched direct refinement appeared stronger (Saunders et al.) and binary feedback gave most of the gain (Valmeekam et al.; Stechly et al.).",
  "closest_work": [
   {
    "work_key": "doi:10.5281/zenodo.14877425",
@@ -1243,12 +1983,149 @@
    "how_it_compares": "Self-evaluation stage with toolbox checks; ablation (Table 5) shows self-eval raised expert-rated quality slightly while lowering conception scores."
   }
  ],
- "gaps": "No study of bounded revision on symbolic music constraints; no literature found on whether bounded revision changes aesthetic or musical quality (the original aesthetics clause is untested); most evidence from code and reasoning tasks.",
+ "gaps": "No study of bounded critique-revision on symbolic-music constraints with a resampling baseline; musical quality untested in-domain (adjacent: Pan et al., Huang et al. ICML 2024, Hidaka et al. 2026); round limits per constraint family and model unmeasured; coverage and false-positive rate of MidiGenesis checks against musical judgement unmeasured (C13).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
   "2026-12-03 evidence round 2 worker: C06-R2 and C06-R3 each gain one link (revision 3); argument notes added.",
   "2026-12-03 RP-058 round-3 fixes (review-round3-C06.json): Saunders moved to C06-R1 contrary; Dai removed from C06-R1 contrary; Valmeekam finding corrected; directness per C04-C06 rule; argument note rewritten.",
   "2026-12-03 RP-059 round-3: C06-R2 revised_text adopts the reviewer's wording ('changes or damages', 'correctly identified location') per review-round3-C06.json claim_wording r2_revised_text.",
-  "2026-12-03 RP-123 round-3: revised_claim last sentence replaced by the reviewer's wording (no controlled study; Dai et al. 2026 Sec 5.5 descriptive expert ratings) per review-round3-C06.json claim_wording."
- ]
+  "2026-12-03 RP-123 round-3: revised_claim last sentence replaced by the reviewer's wording (no controlled study; Dai et al. 2026 Sec 5.5 descriptive expert ratings) per review-round3-C06.json claim_wording.",
+  "2026-12-03 RP-058 red-team reconciliation: C06-R1 revised_text narrowed (repair depends on reviser; exact feedback 17-100%, local 39%; resampling can match) per red team RP-143 (redteam-C06.json R1 verdict narrow, proposed_wording)",
+  "2026-12-03 RP-059 red-team reconciliation: C06-R2 revised_text narrowed (sound-check location plus re-check; locality alone does not preserve) per red team RP-143 (redteam-C06.json R2 verdict narrow, proposed_wording)",
+  "2026-12-03 RP-060 red-team reconciliation: C06-R3 revised_text narrowed (many code, reasoning and lexical settings; limit depends on constraint family and model; fresh samples) per red team RP-143 (redteam-C06.json R3 verdict narrow, proposed_wording)",
+  "2026-12-03 RP-061 red-team reconciliation: C06-R4 revised_text narrowed (\"or a stronger model\" removed; sound checks the reviser cannot see or edit; unspecified regressions and false positives conceded) per red team RP-143 (redteam-C06.json R4 verdict narrow, proposed_wording); was: \"Because checks independent of the reviser (tests, oracles, external tools or a stronger model) catch the regressions that intrinsic self-review misses.\"",
+  "2026-12-03 RP-123 red-team reconciliation: revised_claim narrowed to the red team proposed_claim_wording (sound reviser-inaccessible check; model-dependent; resampling baseline; quality untested, adjacent evidence flat or lower); counterargument replaced by the red team strongest_counterargument per red team RP-143 (redteam-C06.json claim_verdict narrow); was: \"Bounded revision driven by specific, preferably external feedback can raise checkable constraint satisfaction with diminishing returns over a few rounds; intrinsic self-critique without external checks can degrade correct content, much of the benefit can come from a sound verifier plus resampling rather than from critique content (Stechly et al.), and revision is not more efficient than resampling at equal budget in every setting. Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026: five raters, eight pairs per contrast, low agreement, a symbolic repair step) are descriptive.\""
+ ],
+ "aesthetic_clause_evidence": [
+  {
+   "work_key": "arxiv:2407.04549",
+   "title": "Spontaneous Reward Hacking in Iterative Self-Refinement",
+   "authors": "Jane Pan, He He, Samuel R. Bowman, Shi Feng",
+   "year": 2024,
+   "venue": "arXiv preprint",
+   "doi": "10.48550/arXiv.2407.04549",
+   "arxiv": "2407.04549",
+   "openalex": "W4400434891",
+   "url": "https://arxiv.org/abs/2407.04549",
+   "access": "full_text",
+   "locator": "Abstract and Fig. 1 (p. 1); setup and annotation (pp. 3-4)",
+   "finding": "The in-loop judge's scores rose over iterations while human-rated quality stayed flat or fell; the gap was larger with shared context and with the smaller model.",
+   "entailment": "In iterative essay refinement an in-loop LLM judge's scores rose while human-rated quality on the same rubric stayed flat or fell, so a loop's own score can rise without quality rising.",
+   "context": "Essay editing with an LLM judge giving rubric feedback and scores and an LLM author revising; 23 essays, each graded by three of 23 human annotators on the same rubric; GPT-3.5 and GPT-4.",
+   "limitations": "Small sample (23 essays); text, not music. It measures human-judged quality alongside the loop's own score, the measurement the paper says no study made.",
+   "directness": "direct",
+   "music_domain": false,
+   "cache_sha256": "94f86f9e0395ed330c4997ed6936704f4849e3b1aba245f90b3dd0abbf5e33a1",
+   "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
+   "revision": 3,
+   "merged_from": "redteam-RP-143",
+   "review_status": "awaiting re-review",
+   "verified": {
+    "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+    "hash_match": true,
+    "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
+    "locator_read": true,
+    "date": "2026-12-03",
+    "by": "RP-123"
+   },
+   "status": "merged from red team RP-143, verified",
+   "bearing_on_clause": "aesthetic clause: quality can stay flat or fall while checked scores rise (adjacent, not in-domain)"
+  },
+  {
+   "work_key": "arxiv:2402.14285",
+   "title": "Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion",
+   "authors": "Yujia Huang, Adishree Ghatare, Yuanzhe Liu, Ziniu Hu, Qinsheng Zhang, Chandramouli S. Sastry, Siddharth Gururani, Sageev Oore, Yisong Yue",
+   "year": 2024,
+   "venue": "ICML 2024",
+   "doi": "10.48550/arXiv.2402.14285",
+   "arxiv": "2402.14285",
+   "openalex": "W4392120655",
+   "url": "https://arxiv.org/abs/2402.14285",
+   "access": "full_text",
+   "locator": "Sec 6.2-6.3 (pp. 6-7); Sec 6.5 \"Controllability and OA Trade-Off\", Table 5 (p. 8); Sec 6.6, Fig. 3 and App. H (pp. 9, 22)",
+   "finding": "Stronger rule satisfaction traded off against the OA quality proxy (attributed to over-optimizing the rule); SCG nevertheless scored above baselines on rule alignment, creativity, coherence and overall rating in the small listening test.",
+   "entailment": "In symbolic music, stronger rule satisfaction traded off against a distributional quality proxy (OA), although a small 15-listener test favoured the rule-guided method; constraint satisfaction and quality do not move together.",
+   "context": "Stochastic Control Guidance for piano-roll diffusion under note-density, pitch and chord rules; controllability (rule loss) vs overlapping-area (OA) quality proxy; listening test with 15 experienced listeners on 12 clips.",
+   "limitations": "Guided sampling, not critique-revision; OA is a distributional proxy; tiny listening test. Shows constraint satisfaction and quality measured together in symbolic music.",
+   "directness": "indirect",
+   "music_domain": true,
+   "cache_sha256": "22b331ccced33a519fd47657d9db19018b67662cf8786712a0f27246748c9604",
+   "cache_file": "docs/pdf/arxiv-2402.14285.pdf",
+   "revision": 3,
+   "merged_from": "redteam-RP-143",
+   "review_status": "awaiting re-review",
+   "verified": {
+    "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+    "hash_match": true,
+    "cache_file": "docs/pdf/arxiv-2402.14285.pdf",
+    "locator_read": true,
+    "date": "2026-12-03",
+    "by": "RP-123"
+   },
+   "status": "merged from red team RP-143, verified",
+   "bearing_on_clause": "aesthetic clause: quality can stay flat or fall while checked scores rise (adjacent, not in-domain)"
+  },
+  {
+   "work_key": "arxiv:2608.30694",
+   "title": "Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation",
+   "authors": "Futa Hidaka, Naomi Imasato, Kazuki Miyazawa, Takato Horii",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "10.48550/arXiv.2608.30694",
+   "arxiv": "2608.30694",
+   "openalex": "W7204946886",
+   "url": "https://arxiv.org/abs/2608.30694",
+   "access": "full_text",
+   "locator": "Abstract (p. 1); results, mixed-effects estimate (p. 7)",
+   "finding": "Averaged over the 16 value functions the feedback loop did not surpass the baseline: effect -10.31 (SE 1.38, 95% CI -13.02 to -7.60, p < 0.001) against a baseline mean of 62.06; it won only for two value functions whose targets simple sampling rarely reached.",
+   "entailment": "An iterative LLM music feedback loop (ABC) scored below a feedback-free diverse-generation baseline (-10.31), so iteration did not beat resampling on the loop's own target.",
+   "context": "An LLM generates ABC-notation pieces, receives a ranking from a simulated rater each round, infers value criteria and regenerates; 16 simulated value functions, 480 adaptation runs; a priori comparison with a feedback-free diverse-generation baseline.",
+   "limitations": "Feedback is ranking-based preference, not constraint violations; simulated raters; unrefereed preprint. Music domain: the closest music test of iterative feedback vs resampling found.",
+   "directness": "indirect",
+   "music_domain": true,
+   "cache_sha256": "652f637bcc2fbaa81b2762741222866c704a3208c264aa647878d2f73673913b",
+   "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
+   "revision": 3,
+   "merged_from": "redteam-RP-143",
+   "review_status": "awaiting re-review",
+   "verified": {
+    "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
+    "hash_match": true,
+    "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
+    "locator_read": true,
+    "date": "2026-12-03",
+    "by": "RP-123"
+   },
+   "status": "merged from red team RP-143, verified",
+   "bearing_on_clause": "aesthetic clause: quality can stay flat or fall while checked scores rise (adjacent, not in-domain)"
+  }
+ ],
+ "redteam_response": {
+  "source": "lit/redteam-C06.json (RP-143)",
+  "verdict": "narrow",
+  "applied_by": "RP-058, RP-059, RP-060, RP-061, RP-123",
+  "date": "2026-12-03",
+  "responses": [
+   {
+    "finding": "claim_verdict: narrow; proposed_claim_wording",
+    "response": "revised_claim adopts the proposed wording with the Exact Feedback range added.",
+    "action": "narrowed (wording_log)"
+   },
+   {
+    "finding": "claim_level: \"no study measured\" aesthetic quality alongside constraints is too strong (Pan, Huang ICML 2024, Hidaka)",
+    "response": "All three verified (DataCite; sha256 94f86f9e..., 22b331cc..., 652f637b...; Pan Fig. 1, Huang Sec 6.5, Hidaka p. 7 read) and recorded in aesthetic_clause_evidence; revised_claim now says untested in-domain, adjacent evidence points to flat or lower quality. The earlier Dai et al. 2026 sentence is dropped from the claim (descriptive five-rater data, kept in C06-R4 as a qualifier).",
+    "action": "conceded; claim reworded"
+   },
+   {
+    "finding": "strongest_counterargument: gain bounded by checker and reviser; resampling matches; loop score rises while human quality falls",
+    "response": "Adopted as the claim counterargument and conceded; the claim is narrowed to it. Per-reason answers are in each reason's redteam_response.",
+    "action": "conceded"
+   },
+   {
+    "finding": "base_rate (claim): 170 screened, 1 supports, 0 opposes, 22 mixed; control and quality reported separately",
+    "response": "Agreed; recorded in gaps.",
+    "action": "recorded"
+   }
+  ]
+ }
 }
