@@ -85,8 +85,8 @@ th("T12", "C13-R1..R4, C14-R1, C14-R2, C14-R4, C15-R1, C15-R3, C16-R2, C16-R4",
    OFF, "G9: seed variance never reported, fixed weights, four unknown-value rules; metrics risk being read as quality.",
    "Support: C13/C14 cite variance shares and selection effects. Null: rankers reported as not differing. Contrary: single-seed comparisons removed.")
 th("T13", "C18-R1, C18-R2, C18-R3, C18-R4",
-   "A shared album bible alone raises held-out cross-track motif links over independent songs, and its order scores above the shuffled-order distribution under a named profile (E12, preregistered B-vs-C contrast on the E31 runs).",
-   "Link rate over chance not higher with the bible (p >= 0.05 or CI includes 0).",
+   "Album constraints (palette, harmonic signature, order under a named profile, duplication) become checked instruments (R6-056, R6-057); the shared-bible vs independent-songs contrast and the order percentiles are analysed once in E31 (theme T19).",
+   "A declared album constraint is never checked, or an arc result is reported without a named profile.",
    "Independent songs (E31 arm C); all 720 orders of the same songs under a named order profile.",
    OFF, "The paper says no album layer exists, but one exists; its constraints are declared and not checked.",
    "Support: C18 cites offline coherence effects. Null: album layer described as declared constraints. Contrary: reported.")

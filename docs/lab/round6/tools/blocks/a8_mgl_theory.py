@@ -94,10 +94,12 @@ RULES = ("parallel fifths, parallel octaves and unisons, hidden (direct) fifths 
          "crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, "
          "unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and "
          "imperfect, half, plagal, deceptive)")
-STORED = ("the records listed by the R6-108 cassette census (one loader over .autonomy/evidence/MG-642/real-song/ "
-          "stages and wire logs, docs/lab/p1/ and the MG-624 refused-plan fixtures; records the census grades "
-          "unbindable are still read for their diagnostic lines and counted under that grade; no own scan of the "
-          "evidence tree)")
+STORED = ("the records yielded by the R6-108 census loader scripts/r6/census/loader.py, and only the sources that "
+          "census lists: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs, the MG-201 session "
+          "transcript, the stored MG-624 refused plan .autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json "
+          "and the refusal rows of docs/lab/p1/RESULTS.md; records the census grades unbindable are still read for "
+          "their diagnostic lines and counted under that grade; no own scan of the evidence tree and no source the "
+          "census does not list")
 
 # ---------------------------------------------------------------- themes
 th("T28", "C01-R2, C05-R3, C05-R1, C06-R1, C02-R4, C03-R3, C03-R4, C11-R4, C20-R1, C20-R3, C20-R4, C09-R4",
@@ -220,7 +222,7 @@ F(168, "Formatter idempotence and parse-format round-trip property suite", "AA",
    ("Comments?", "Canonical form drops comments by contract; P1-P4 compare after that documented normalisation."),
    ("Failures in product code?", "Recorded with counterexamples; product fixes are separate scoped bugs, not part of "
     "this feature.")],
-  "mg_core MGL module (Qt-free); calls parser, formatter, ast_json, compiler and patch APIs in process.")
+  "mg_core MGL module (Qt-free): roundtrip_check.cpp calls the parser, formatter, ast_json, compiler and patch APIs in process and checks the five properties, shrinking any failing input to a minimal case. Core tests run the properties on the R6-004 songs and on planted failures with known minimal shrinks.")
 
 F(169, "Diagnostic code registry and diagnostic-quality census", "AA", [R + "167"], "T28", "build", "offline",
   ["C05-R3", "C06-R1", "C02-R4"], [],
@@ -249,7 +251,9 @@ F(169, "Diagnostic code registry and diagnostic-quality census", "AA", [R + "167
     "frequent codes."),
    ("Warnings and notes?", "Scored separately; the primary rates cover errors only.")],
   "mg_core MGL module (Qt-free) for the registry; the source scan and the generated table are Python with "
-  "`python -I` under scripts/r6/mgl/.")
+  "`python -I` under scripts/r6/mgl/. The registry is a static table in mg_core that every diagnostic site "
+  "references by code, and the scan fails when a code in the sources has no registry entry. Core tests check that "
+  "each registered code is emitted by a planted input; the governance test regenerates the table and compares it.")
 
 F(170, "Machine-applicable fixes for the most frequent diagnostics", "AA", [R + "169", R + "171", R + "172"], "T28",
   "build",
@@ -333,7 +337,11 @@ F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "
    ("Overlap with E13?", "E13 counts refusal and repair rates overall; this counts per diagnostic code and maps codes "
     "to the grammar."),
    ("Lint lines like `lint.range.role_gate | 33:1 | ...`?", "Parsed into code and locator; free text is not stored.")],
-  "Governance-only: Python under scripts/r6/mgl/ with `python -I`, standard library only, no C++ or CMake.")
+  "Governance-only: Python under scripts/r6/mgl/ with `python -I`, standard library only, no C++ or CMake, so the "
+  "Qt-free core is untouched. mine_diagnostics.py iterates the R6-108 loader's records, parses each diagnostic line "
+  "into code and locator, joins codes to the R6-169 registry and writes the taxonomy table. Tests run it on a small "
+  "cassette fixture with planted diagnostics, a record without diagnostics and a planted unredacted canary that must "
+  "make the tool refuse.")
 
 STUDIO_EXITS = ("Exit codes are the R6-061 classes only (0 ok, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 "
                 "consent, 9 budget, 10 provider failure without fallback); verdicts (fuzz finding, repair success, rule "
@@ -393,7 +401,7 @@ F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R 
    ("Time budget changes?", "Frozen in the entry; a case over budget is a finding, not an exclusion."),
    ("Baseline settings?", "MG-166 defaults through `studio mgl fuzz --mode bytes` with the case count matched to the "
     "grammar arm.")],
-  "Experiment via runner; studio CLI only.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E49`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA",
   [R + "002", R + "032", R + "061", R + "107", R + "112", R + "170", R + "172", R + "173"], "T28", "experiment",
@@ -404,7 +412,7 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
   "The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result "
   "about the information in the diagnostics, never a model result. The replay arm (stored Round 5 repair turns) is "
   "coverage-gated on the E33 census (R6-112): only exact-bound turns run, coverage is reported, and below the "
-  "stated minimum it is `not_run`; it is descriptive only. A paid arm is an optional extension (not part of pass; "
+  "stated minimum it is `not_estimable`; it is descriptive only. A paid arm is an optional extension (not part of pass; "
   "needs a new owner cap)",
   ["research.r6_e50"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/round6/results/E-50/result.md", "docs/round6/results/E-50/manifest.json",
@@ -418,7 +426,7 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
    ("Replay arm nearly empty?", "Expected (a handful of stored repair turns, mostly metadata-only logs); reported "
     "with its n and coverage, and as 'not estimable: no stored responses for this arm' when below the minimum, never "
     "as 'not distinguished'.")],
-  "Experiment via runner; studio CLI only.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- AB theory checker validation
 DEFS = "docs/round6/contracts/theory-definitions.md"
@@ -460,7 +468,9 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
    ("MGL or SMF?", "SMF and plain JSON note lists for checkers, MGL where the passage is expressible, so CLI and MCP "
     "paths are tested.")],
   "Governance and fixtures: Python with `python -I`, standard library only; files read by mg_core tests, the "
-  "reference checkers and the CLI.")
+  "reference checkers and the CLI. No C++ or CMake change, so the Qt-free core is untouched; the development and "
+  "test splits are generated from the frozen definitions with a fixed seed and hashed in a manifest before any "
+  "checker is written. The governance test regenerates both splits and checks the manifest hashes.")
 
 F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176"], "T29", "build",
   "offline", ["C13-R1", "C15-R4", "C20-R2"], [],
@@ -492,7 +502,7 @@ F(178, "Reference theory checkers built from the frozen definitions spec", "AB",
     "labels in E51, which is the only accuracy measure."),
    ("Relation to tests/oracles?", "Independent of the existing oracle, which predates Round 6 and serves as a third, "
     "external anchor; E51 reports three-way agreement where the oracle covers a rule.")],
-  "Governance-only: Python under tests/r6/theory/reference with `python -I`; no C++ or CMake.")
+  "Governance-only: Python under tests/r6/theory/reference with `python -I`, standard library only; no C++ or CMake, so the Qt-free core is untouched. The reference is written from the frozen definitions spec before any product checker exists and its hash is frozen. Self-tests run it on hand-constructed cases from the definitions spec.")
 
 F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R + "001", R + "176", R + "178"],
   "T29", "build", "offline", ["C01-R4", "C01-R3", "C13-R1", "C03-R3"], [],
@@ -524,7 +534,7 @@ F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R 
     "from pure counting and E52 measures bass_weight 1.0 as an ablation."),
    ("Where does the code live?", "src/analysis (mg_core, Qt-free), next to estimateKey; theory checkers call it "
     "through the header.")],
-  "mg_core analysis module (Qt-free, no I/O); pure functions; estimateKey delegates to it.")
+  "mg_core analysis module (Qt-free, no I/O): pure functions in key_estimate.cpp behind key_estimate.h, and estimateKey in analysis.cpp delegates to the shipped mode. Core tests prove byte-identical shipped results on every golden, chord-map invariance of notes_only and the published profile values.")
 
 F(216, "Located voice-leading checkers", "AB", [R + "176", R + "178"], "T29", "build", "offline",
   ["C15-R1", "C15-R4", "C03-R1", "C03-R3"], [],
@@ -545,8 +555,7 @@ F(216, "Located voice-leading checkers", "AB", [R + "176", R + "178"], "T29", "b
   [("Change existing metrics?", "No; the checkers sit beside them and a test proves equal rates."),
    ("Read the reference checkers?", "Allowed only as a black box (their outputs on the development split); the "
     "reference code is frozen and is not edited.")],
-  "mg_core theory module (Qt-free, no I/O); src/theory/checkers_voice.cpp calls analysis helpers through existing "
-  "headers.")
+  "mg_core theory module (Qt-free, no I/O): src/theory/checkers_voice.cpp reports located findings and reuses metric_voice.cpp, checkFirstSpecies and checkInstrument through existing headers. Core tests check that every voice.* metric equals the rate derived from the located findings and that development-split fixtures are found at their planted locations.")
 
 F(217, "Located harmony and cadence checkers", "AB", [R + "177", R + "216"], "T29", "build", "offline",
   ["C02-R3", "C17-R3", "C15-R4"], [],
@@ -554,10 +563,16 @@ F(217, "Located harmony and cadence checkers", "AB", [R + "177", R + "216"], "T2
   "Split from the former R6-177: cadence type at phrase ends (authentic perfect and imperfect, half, plagal, "
   "deceptive) as located findings in the shared schema, in two modes reported separately: realised notes (bass and "
   "soprano at the phrase end, key from the R6-177 notes_only mode) and declared chord map; reuses "
-  "theory::classifyCadence",
-  ["core.r6_theory_cadence_checker", "core.r6_theory_cadence_modes"],
+  "theory::classifyCadence. theory::classifyCadence takes roman-numeral strings (penultimate, final), so this feature "
+  "also owns the notes-to-chord labeller for the realised mode: it reads the sounding notes of the penultimate and "
+  "final chord spans of each phrase end, picks the best-fitting triad or seventh chord by pitch-class template match "
+  "(ties broken by the bass note), and names it as a roman numeral relative to the R6-177 notes_only key; ambiguous "
+  "spans are reported as `unlabelled` and never guessed. R6-014 (seam metrics) and E17 use this realised mode",
+  ["core.r6_theory_cadence_checker", "core.r6_theory_cadence_modes", "core.r6_theory_chord_labeller"],
   "Development-split cadence fixtures are classified at their planted phrase ends in both modes; the realised-notes "
-  "mode ignores the chord map (changing only the chord map leaves its findings unchanged)",
+  "mode ignores the chord map (changing only the chord map leaves its findings unchanged); the notes-to-chord "
+  "labeller returns the planted roman numeral on every unambiguous development-split span and `unlabelled` on the "
+  "planted ambiguous spans",
   ["tests/r6/theory/cadence/ ctest logs"],
   "Behaviour: cadences are checked on what sounds, not only on what was declared (C02-R3, C17-R3). " + B_VL + "; " +
   B_KEY + ".",
@@ -567,7 +582,9 @@ F(217, "Located harmony and cadence checkers", "AB", [R + "177", R + "216"], "T2
     "chord-map mode."),
    ("Phrase ends?", "Section ends and declared phrase boundaries from the plan; unknown boundaries are reported as "
     "such.")],
-  "mg_core theory module (Qt-free, no I/O); own header so the voice checker header is not shared between batches.")
+  "mg_core theory module (Qt-free, no I/O); own header so the voice checker header is not shared between batches. "
+  "The labeller and both cadence modes are pure functions over a composition and a key result from R6-177; core "
+  "tests use planted development-split phrase ends and a chord-map-only perturbation.")
 
 F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], "T29", "build", "offline",
   ["C20-R2", "C15-R4", "C01-R4"], [],
@@ -608,7 +625,7 @@ F(179, "E51 theory-checker precision, recall and disagreement", "AB",
     "brute-force check; no listening and no judgement calls; categories are reported as counts, not as accuracy."),
    ("Threshold tuning?", "On the development split only, frozen before the test split is read."),
    ("Failing rule?", "Named in the result and on its metric card; product fixes are separate bugs.")],
-  "Experiment via runner; studio CLI only.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E51`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
   [R + "002", R + "007", R + "061", R + "177", R + "178", R + "218"], "T29", "experiment", "offline",
@@ -625,7 +642,7 @@ F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
    ("Consequence for R6-007?", "None to its design: R6-007 already uses the notes_only mode of the single key module "
     "(R6-177). E52 measures that mode; classes where it misses keys are reported by R6-007 as low confidence, and "
     "the shipped mode's chord-following is reported as a property of estimateKey and its existing callers.")],
-  "Experiment via runner; studio CLI only.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E52`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- experiments
 X(49, "MGL grammar-fuzz census",
@@ -671,7 +688,7 @@ X(50, "Diagnostic information and fix effectiveness (mock and replay)",
   "(observational, descriptive only): stored Round 5 repair turns where diagnostics were fed back, scored per code "
   "for removal in the next turn; coverage-gated on the E33 replay census (R6-112): only turns exact-bound to a "
   "cassette run (strict replay provider R6-107), coverage is reported, and with fewer than 10 bound turns the arm is "
-  "`not_run` with the census as reason. All steps run through `midigenesis_ws studio mgl repair|validate` (R6-173). "
+  "`not_estimable` with the census as reason. All steps run through `midigenesis_ws studio mgl repair|validate` (R6-173). "
   + PROVIDER,
   "About 1,000 items x 4 arms, paired by item; unit = item, clustered by code. With 1,000 pairs McNemar has about "
   "0.8 power to detect a 5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167. "

@@ -121,6 +121,33 @@ def finalize_release(feats):
     by["R6-090"]["preds"] = sorted(i for i in cand if i == "MG-643" or not _reaches(by, i, "R6-090", set()))
 
 
+CALIBRATION = "R6-127"  # owns E40 (statistical-method calibration)
+
+
+def confirmatory_entries():
+    """Entries with a confirmatory primary (an inferential test, not a census), by the validator's shared rule."""
+    import validate_round6
+    return {e["id"] for e in EXPERIMENTS if validate_round6.confirmatory(
+        {"Units, sample size and power or precision": e["units"], "Analysis plan": e["analysis"]})}
+
+
+def finalize_calibration(feats):
+    """Second review N5: E40 (R6-127) must finish before any confirmatory Round 6 analysis uses a method, so R6-127 is
+    made a predecessor of every experiment feature whose entry has a confirmatory primary (skipping R6-127 itself and
+    any feature R6-127 depends on, which would be a cycle). The R6-002 runner also refuses a confirmatory run without a
+    passing E40 result for the methods it uses."""
+    by = {rid(f["n"]): f for f in feats}
+    if CALIBRATION not in by:
+        return
+    conf = confirmatory_entries()
+    for i, f in by.items():
+        if i == CALIBRATION or f["kind"] != "experiment" or not set(f["experiments"]) & conf:
+            continue
+        if CALIBRATION in f["preds"] or _reaches(by, CALIBRATION, i, set()):
+            continue
+        f["preds"] = f["preds"] + [CALIBRATION]
+
+
 def finalize_integration(feats):
     """R6-060 closes the round: it depends on every other feature except R6-001 (reached transitively) and except any
     feature that itself depends on R6-060 (which would be a cycle the validator reports)."""
@@ -219,9 +246,15 @@ def render_experiments():
          "cells. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent "
          "provider fallback; no automatic resend of uncertain requests.",
          "- Outcomes: support, null, contrary, `not_estimable` (the data the primary needs do not exist, for example no "
-         "stored responses for an arm) or `not_run` (a declared gate was not met). A not-estimable result is never "
+         "stored responses for an arm, or a declared data gate such as the E33 census gate was not met) or `not_run` (the "
+         "R6-002 runner refused the analysis, for example `not_run: calibration_missing` or `not_run: method_failed`). "
+         "A not-estimable result is never "
          "reported as null or as 'not distinguished': null means the analysis ran on data and found no effect at the "
          "stated MDE.",
+         "- Calibration first: every entry with a confirmatory primary (an inferential test, not a census) runs after "
+         "E40 (R6-127) has reported on the methods it uses; build_proposal.py makes R6-127 a predecessor of each such "
+         "entry's feature, and the R6-002 runner refuses a confirmatory run when no passing E40 result for its methods "
+         "is present. A method that fails E40 is named in every result that uses it.",
          "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
          "determinism check reported separately, never extra trials.",
          "- Run of record: each experiment feature's registered run is the run of record; the evidence-release pipeline "
@@ -504,7 +537,7 @@ def render_plan(feats, bl, gap):
           "| Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |",
           "| Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |",
           "| Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |",
-          "| OS packet capture (E15) | R6-048 | loopback mock and in-process socket audit |", "",
+          "| OS packet capture (E15) | R6-048 | out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock |", "",
           "## Coverage of the gapped inventory reasons", "",
           "Every reason with a gap in `inventory.md` maps to at least one feature; reasons with no gap are listed as "
           "exclusions.", "", "| Reason | Gap type | Features | Themes |", "|---|---|---|---|"]
@@ -539,6 +572,7 @@ def render_plan(feats, bl, gap):
 
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
+    finalize_calibration(feats)
     finalize_release(feats)
     finalize_integration(feats)
     bl = batches(feats)

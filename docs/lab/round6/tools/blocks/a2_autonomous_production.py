@@ -301,7 +301,7 @@ F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute", "O",
   "of the loop with deterministic engines, never reported as a model result. Mock arm: pipeline check. Replay arm: "
   "coverage-gated on the E33 replay census (R6-112): only cells whose stored plan reply is exact-bound run, as a "
   "separate stratum on the recorded briefs; coverage (bound cells over planned cells) is reported, and if fewer "
-  "cells bind than the entry's MDE needs the arm is `not_run` with the census as reason. A paid arm is an optional "
+  "cells bind than the entry's MDE needs the arm is `not_estimable` with the census as reason. A paid arm is an optional "
   "extension (not part of pass; needs a new owner cap)",
   ["research.r6_e29_mock", "research.r6_e29"],
   "Registered analysis ran; result recorded with manifest",
@@ -315,12 +315,11 @@ F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute", "O",
    ("Relation to E21?", "E21 compares revision strategies on single failed-constraint cases; E29 compares whole "
     "autonomous runs from brief to stop and records anytime curves."),
    ("Replay arm empty or tiny?", "Expected: Round 5 stored few reply bodies and none for R6-004 briefs. The arm is "
-    "then `not_run` or descriptive with its n, and the result says 'not estimable: no stored responses for this arm', "
+    "then `not_estimable` or descriptive with its n, and the result says 'not estimable: no stored responses for this arm', "
     "never 'not distinguished'."),
    ("Why does E52 run first?", "The loop's hard constraints include the realised key from the single key module "
     "(notes_only mode); its accuracy is measured before it drives a primary.")],
-  "Experiment via the R6-002 runner calling only the studio CLI; strict replay provider R6-107 over E33-bound "
-  "cassettes.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E29`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The strict replay provider R6-107 serves only E33-bound cassettes. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(98, "E30 stop-rule ablation and round curves", "O",
   [R + "002", R + "004", R + "061", R + "096", R + "107", R + "112", R + "180"], "T18",
@@ -331,7 +330,7 @@ F(98, "E30 stop-rule ablation and round curves", "O",
   "confirming that truncated traces equal full reruns with the rule active. The offline-engine primary is a "
   "pipeline/mechanism result, never a model result; mock arm as pipeline check; replay plan steps coverage-gated on "
   "the E33 census (R6-112): only exact-bound cells run, coverage is reported, below the needed n the arm is "
-  "`not_run`. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+  "`not_estimable`. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
   ["research.r6_e30_mock", "research.r6_e30"],
   "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-30/result.md", "docs/round6/results/E-30/round-curves.json",
@@ -344,10 +343,9 @@ F(98, "E30 stop-rule ablation and round curves", "O",
     "trace; the rerun census (10% of cells, offline) checks this and any mismatch is a deviation."),
    ("Current bound?", "kMaxWorkflowCritiqueRounds = 3 (include/midigenesis/orchestration/full_song_workflow.h) is the "
     "fixed-3 arm."),
-   ("Replay arm below the gate?", "`not_run` with the E33 census as reason; reported as 'not estimable: no stored "
+   ("Replay arm below the gate?", "`not_estimable` with the E33 census as reason; reported as 'not estimable: no stored "
     "responses for this arm'.")],
-  "Experiment via the R6-002 runner calling only the studio CLI; strict replay provider R6-107 over E33-bound "
-  "cassettes.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E30`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The strict replay provider R6-107 serves only E33-bound cassettes. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- P long-form and album coherence
 F(99, "Album motif map with chance baseline", "P", [R + "004", R + "016", R + "019", R + "056", R + "061"], "T19",
@@ -385,7 +383,7 @@ F(99, "Album motif map with chance baseline", "P", [R + "004", R + "016", R + "0
   "src/cli/studio_album_motifs.cpp (mg_studio_cli). " + QTFREE)
 
 F(100, "Song-to-song key, tempo and seam relations", "P",
-  [R + "006", R + "007", R + "014", R + "056", R + "061", R + "177"], "T19", "build",
+  [R + "006", R + "007", R + "014", R + "056", R + "061", R + "177", R + "180"], "T19", "build",
   "offline", ["C18-R3", "C17-R3"], [],
   ["src/analysis/album_relations.cpp", "include/midigenesis/analysis/album_relations.h",
    "src/composer/autonomous_album_plan.cpp", "include/midigenesis/composer/autonomous_album_plan.h",
@@ -532,13 +530,13 @@ F(103, "Autonomous album production loop", "P",
   "through the existing src/workspace album code. " + QTFREE)
 
 F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "P",
-  [R + "002", R + "004", R + "061", R + "103", R + "096", R + "180"], "T19", "experiment", "offline",
+  [R + "002", R + "004", R + "057", R + "061", R + "103", R + "096", R + "180"], "T19", "experiment", "offline",
   ["C18-R1", "C18-R2", "C18-R3", "C18-R4"], ["E31"],
   ["tests/r6/e31/", "docs/round6/results/E-31/"],
   "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album "
   "motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs "
   "independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C "
-  "contrast (shared bible vs independent songs, formerly E12's question) and analyses it once, paired by album brief. "
+  "contrast (shared bible vs independent songs; the former E12 entry is removed) and analyses it once, paired by album brief. "
   "Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
   ["research.r6_e31"],
   "Registered analysis ran; result recorded with manifest",
@@ -547,14 +545,15 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
   "doi:10.18653/v1/2021.eacl-main.25 (diversity must be measured alongside quality proxies).",
   "See E31 null rule.",
   "Album briefs from R6-004 (12 album briefs).",
-  [("Relation to E12?", "E31 owns the shared-bible vs independent-songs contrast (B vs C) and analyses it once, "
-    "paired by album brief, with the MG-630 detector reported beside the all-voices one; E12 no longer analyses it, "
-    "so the paper counts that comparison once."),
+  [("Relation to the removed E12?", "E12 is removed; E31 owns the shared-bible vs independent-songs contrast (B vs "
+    "C) and analyses it once, paired by album brief, with the MG-630 detector reported beside the all-voices one, so "
+    "the paper counts that comparison once. R6-057 keeps only the arc command and the frozen order-profile catalogue, "
+    "which E31 calls for its order percentiles."),
    ("Is the primary detector independent of the loop's objective?", "Not fully: both query the one detector library. "
     "The loop optimises declared bible-motif coverage (R6-099); the primary is a motif-agnostic query (pairwise "
     "all-voice fingerprint links between tracks, R6-019) and a secondary uses the R6-219 contour representation, "
     "which the loop never reads. The result states this limitation.")],
-  "Experiment via the R6-002 runner calling only the studio CLI.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E31`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   [R + "002", R + "004", R + "008", R + "018", R + "061", R + "102", R + "103"], "T19", "experiment", "offline",
@@ -571,7 +570,7 @@ F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   "See E32 null rule.",
   "R6-018 planted transforms on R6-004 songs; E31 album-loop seeds.",
   [("Split?", "By song, 12 calibration and 12 test songs, fixed by the seed list before the run.")],
-  "Experiment via the R6-002 runner calling only the studio CLI.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E32`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- experiments
 AUTO_SEEDS = SEEDS + " " + PROVIDER
@@ -579,7 +578,7 @@ REPLAY_GATED = ("Replay arm: coverage-gated on the E33 replay census (R6-112): o
                 "reply is exact-bound to a cassette (R6-108) run, served by the strict replay provider (R6-107) through "
                 "the studio CLI, as a separate stratum on the recorded briefs (R6-004 briefs are new, so no stored reply "
                 "exists for them); coverage (bound cells over planned cells, per arm) is reported; if fewer cells bind "
-                "than the MDE below needs, the arm is `not_run` with the census as reason and reads 'not estimable: no "
+                "than the MDE below needs, the arm is `not_estimable` with the census as reason and reads 'not estimable: no "
                 "stored responses for this arm', never 'not distinguished'. Offline-engine and mock results are "
                 "pipeline/mechanism results, never model results.")
 
@@ -657,7 +656,7 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "Arms: A album loop (R6-103: bible, relation plan, seams, motif map, sequencing, duplicate guard); B shared bible "
   "with songs realised independently and sequenced by classic-v1 (baseline); C independent songs without a bible "
   "sequenced by classic-v1; D all 720 orders of the arm-A songs (exact sequence baseline). This entry owns the B vs C "
-  "contrast (shared bible vs independent songs, formerly E12's question), analysed once here, paired by album brief. "
+  "contrast (shared bible vs independent songs; the former E12 entry is removed), analysed once here, paired by album brief. "
   "Offline engines (pipeline/mechanism results, not model results); mock plan arm as pipeline check only. Detectors "
   "come from one library: the loop optimises declared bible-motif coverage (R6-099 query); the primary is a "
   "motif-agnostic query of the same library (pairwise all-voice fingerprint links between tracks, R6-019), held out "
@@ -669,7 +668,8 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "Held-out cross-track motif link rate minus its chance baseline (R6-099 chance procedure applied to the R6-019 "
   "detector), A minus B.",
   "B vs C on the primary (owned here; the paper's shared-bible vs independent-songs number); A vs C on the primary; "
-  "A minus B on the R6-219 contour link rate; album-plan conformance (relations, seams within bands, R6-056 palette and harmonic "
+  "A minus B on the R6-219 contour link rate; percentile of arm B's classic-v1 order among its 720 orders (R6-057 arc "
+  "command, profile `classic-v1`); album-plan conformance (relations, seams within bands, R6-056 palette and harmonic "
   "signature, motif coverage over chance) for A, B and C; percentile of A's chosen order among all 720 orders; "
   "within-album diversity (mean pairwise fingerprint distance) A vs C as non-inferiority with margin 0.05; "
   "near-duplicate pairs per album (R6-102); evaluations used.",

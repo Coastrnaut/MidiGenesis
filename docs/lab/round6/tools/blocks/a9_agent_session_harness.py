@@ -163,8 +163,11 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
    ("Studio write commands?", "Run them against the scratch copy of the fixture project the plan names "
     "(`--project out/r6-operator/<session>/proj`), never the repo's fixtures, so replay can recreate the state."),
    NOSPEND_Q],
-  "Markdown guide plus a `python -I` docs test that reads the R6-062 `studio --help --json` catalog and the op.py verb "
-  "table; no C++ or CMake.")
+  "Architecture: a Markdown guide (docs/round6/operator/operator-contract.md) plus a `python -I` docs test under "
+  "tests/r6/operator/guide/ that reads the R6-062 `studio --help --json` catalog and the op.py verb table and "
+  "checks every command the guide names exists. Qt-free boundary: no C++ or CMake, no .claude/ settings change, "
+  "nothing enforced. Tests: docs.r6_operator_guide_commands fails on a guide command missing from the catalog or "
+  "the verb table.")
 
 F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   [R + "181", R + "002", R + "061", R + "062", R + "076"], "T30",
@@ -172,9 +175,13 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/round6/operator/op-cli.md",
    "tests/r6/operator/wrapper/"],
   OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the "
-  "same table: `new-experiment`/`freeze` and `session start`), JSON on stdout, diagnostics on stderr and a stable "
-  "exit-code table (0 ok, 2 usage, 20 request unknown or schema-invalid, 21 plan hash missing or stale, 22 step exit "
-  "code outside the plan's expected set, 23 replay mismatch, 24 transcript chain broken). It is a convenience entry "
+  "same table: `new-experiment`/`freeze` and `session start`), JSON on stdout, diagnostics on stderr and no exit "
+  "codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every "
+  "completed check whose verdict is negative, which travels in `result.outcome` (`step_unexpected_exit` when a step's "
+  "exit code is outside the plan's expected set, `replay_mismatch`, `chain_broken`); 2 usage (unknown verb, flag or "
+  "request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale "
+  "(plan hash missing or stale, replay on a different build without `--cross-build`); 1 internal error for a bug in "
+  "op.py itself. It is a convenience entry "
   "point, not a capability gate: it runs the R6-002 runner, the R6-076 pipeline and `midigenesis_ws studio` commands "
   "(or the same commands over midigenesis_ws_mcp) from a table of argv templates so that the transcript and replay know "
   "the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; "
@@ -184,8 +191,10 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   "are simply not recorded and do not count as operator evidence",
   ["governance.r6_operator_wrapper_table", "governance.r6_operator_wrapper_schema", "governance.r6_operator_exit_codes",
    "cli.r6_operator_wrapper_smoke"],
-  "Each verb runs on fixtures with the documented exit code; an unknown request or a schema-invalid argument exits 20 "
-  "with the field named and starts no process; a failing step exits 22 and is not retried; every started child appears "
+  "Each verb runs on fixtures with the documented R6-061 exit code and op.py declares no code outside that table "
+  "(governance.r6_operator_exit_codes); an unknown request exits 2 and a schema-invalid argument exits 5, each with "
+  "the field named and no process started; a failing step ends the run with exit 0 and `result.outcome: "
+  "step_unexpected_exit` naming the step, and is not retried; every started child appears "
   "in the transcript with its template id; the smoke test drives `midigenesis_ws studio info` and the R6-002 runner "
   "self-test through the wrapper; tests named here pass",
   ["docs/round6/operator/op-cli.md", "cli.r6_operator_wrapper_smoke transcript"],
@@ -201,7 +210,11 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
     "rule; no cmd.exe or PowerShell in between."),
    ("Where do outputs go?", "out/r6-operator/<session>/ (gitignored); results copied into docs/round6/results/E-NN/ "
     "only by the runner itself, as in the agent-free pipeline."),
-   ("Unknown verbs or extra flags?", "Exit 2 (usage) or 20 (unknown or schema-invalid request); never ignored."),
+   ("Unknown verbs or extra flags?", "Exit 2 (usage), or 5 (validation) for a schema-invalid argument; never "
+    "ignored."),
+   ("Own exit codes?", "None: the earlier tool-local codes 20-24 are replaced by the R6-061 table (2, 5, 7) and by "
+    "`result.outcome` values for negative verdicts, so a shell script reads one table across the studio CLI and the "
+    "operator wrapper."),
    NOSPEND_Q],
   "Stdlib Python script plus a command-template module checked against the R6-062 catalog. " + PYONLY)
 
@@ -212,11 +225,11 @@ F(183, "Dry-run experiment planner and plan-hash binding", "AC", [R + "182", R +
   "R6-076 registry record and the studio scripts it uses into the full ordered command list before anything runs: per "
   "step the argv, command template id, side-effect class, expected exit codes, inputs with sha256, expected outputs, seeds, "
   "pinned binary sha256 and route (CLI or MCP); printed as a readable table and as JSON (`mg.r6.operator.plan/1`) "
-  "with a plan hash over the canonical JSON; `op.py run --plan-hash <h>` refuses (exit 21) unless the hash equals a "
+  "with a plan hash over the canonical JSON; `op.py run --plan-hash <h>` refuses (exit 7, diagnostic `operator.plan_stale`) unless the hash equals a "
   "plan recomputed from the same inputs, and executes exactly the planned steps in order",
   ["governance.r6_operator_plan_golden", "governance.r6_operator_plan_binding", "governance.r6_operator_plan_complete"],
   "Plan output is byte-identical across two invocations; a changed entry, fixture or binary changes the plan hash and "
-  "an old hash is refused with exit 21; every step the runner would execute appears in the plan (checked by running a "
+  "an old hash is refused with exit 7; every step the runner would execute appears in the plan (checked by running a "
   "synthetic entry and comparing the executed list with the plan); tests named here pass",
   ["docs/round6/operator/schema/plan.schema.json", "tests/r6/operator/planner/plan-golden.json"],
   "Behaviour: the complete experiment procedure is printed and fixed before execution, so a recorded run is bound to "
@@ -281,7 +294,8 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070", 
   "Replay of an unmodified transcript differs on a non-volatile field, or a planted nondeterministic step passes.",
   "Fixture transcripts from R6-184 tests; planted nondeterministic stub and edited fixture.",
   [("What may differ?", "Only the frozen volatile list shared with R6-079; anything else is a mismatch."),
-   ("Different build?", "Replay pins the binary sha256 from the header and refuses (exit 23) on a different build "
+   ("Different build?", "Replay pins the binary sha256 from the header and refuses (exit 7, diagnostic `replay.build_mismatch`) on a "
+    "different build "
     "unless `--cross-build` is given, which labels the report cross-build and never counts as identity evidence."),
    ("Rejected requests?", "Replayed as rejections: the replay checks the same request is rejected with the same "
     "diagnostic code."),
@@ -479,11 +493,18 @@ F(193, "E53 replay identity census of research-authored experiment scripts", "AC
     "recorded call) must each be flagged by the reproducibility lint or reported as a mismatch; if any passes both, the census is "
     "invalid."),
    NOAGENT_Q],
-  "Experiment via runner (R6-002); the runner calls only op.py (freeze, run, replay), replay.py and midigenesis_ws "
-  "studio through the client.")
+  "Architecture: the R6-002 runner reads the frozen entry E53 (hash-checked) and drives op.py (freeze, run, "
+  "replay), replay.py and `midigenesis_ws studio` through the R6-196 client on the frozen script set written by "
+  "the scripted non-LLM session driver; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e53/ and writes results to docs/round6/results/E-53/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e53 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run; planted hazard scripts "
+  "must be refused by the freeze lint or reported as replay mismatches.")
 
 F(195, "E55 CLI-vs-MCP route parity census", "AC",
-  [R + "002", R + "004", R + "032", R + "061", R + "188", R + "189"], "T30", "experiment", "offline",
+  [R + "002", R + "004", R + "032", R + "061", R + "112", R + "188", R + "189"], "T30", "experiment", "offline",
   ["C20-R2", "C05-R1", "C10-R1"], ["E55"], ["tests/r6/e55/", "docs/round6/results/E-55/"],
   "Run E55: every catalogued studio command through the CLI and through the midigenesis_ws_mcp route on frozen fixtures "
   "with its catalog example, refusal cases and seeds; compare canonical result hashes, revision content hashes and "
@@ -500,7 +521,15 @@ F(195, "E55 CLI-vs-MCP route parity census", "AC",
    ("Distinct n?", "Reported per command and case; song and seed repeats are reported separately and not counted as "
     "independent cases."),
    ("Egress?", "Counted on both routes; any non-loopback connection falsifies.")],
-  "Experiment via runner (R6-002); the runner calls only midigenesis_ws studio and midigenesis_ws_mcp through op.py.")
+  "Architecture: the R6-002 runner reads the frozen entry E55 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out and the midigenesis_ws_mcp studio route (R6-188) "
+  "through op.py and the R6-189 stdio client; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e55/ and writes results to docs/round6/results/E-55/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e55 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run; replay cells come only "
+  "from the frozen E33 census (R6-112).")
 
 F(196, "Python studio client and experiment scaffold for research sessions", "AC",
   [R + "002", R + "004", R + "032", R + "061", R + "062", R + "070", R + "182", R + "183", R + "184", R + "185"],
@@ -598,7 +627,11 @@ F(197, "Desktop-app operator walkthrough", "AC", [R + "187", R + "196"], "T30", 
     "the op.py verb table, the catalog and the skill list."),
    ("Engineering sessions?", "Unaffected: nothing is installed in any worktree."),
    ("Who reads it?", "The research lead and its Claude Code session; plain English, short sentences.")],
-  "Docs plus a `python -I` docs test; no C++ or CMake.")
+  "Architecture: docs/round6/operator/desktop-app.md walks through the scaffold, freeze, plan, run, verify, replay "
+  "and report cycle in the desktop app with the terminal equivalent beside each step; a `python -I` docs test "
+  "under tests/r6/operator/walkthrough/ checks every command against the op.py verb table and the catalog. Qt-free "
+  "boundary: docs only, no C++ or CMake, and no .claude/ settings file is created or changed (owner decision: no "
+  "safety guard). Tests: docs.r6_operator_desktop_walkthrough and docs.r6_operator_walkthrough_no_settings.")
 
 # ---------------------------------------------------------------- experiments
 X(53, "Replay identity census of research-authored experiment scripts",
@@ -642,7 +675,7 @@ X(55, "CLI-vs-MCP route parity census",
   "Arms: (1) CLI route; (2) MCP route (R6-188) through the stdio client (R6-189). Baseline: CLI repeat in a fresh "
   "process. Cases per command: catalog example, schema-invalid inputs, refusal cases (locked unit, stale base, consent "
   "absent, budget exhausted) and seeds where the command takes one; provider-class commands with mock (R6-032) and "
-  "replay arms only; the replay arm is gated on the E33 replay census and reads only the existing dataset of frozen "
+  "replay arms only; the replay arm is gated on the E33 replay census (R6-112, a predecessor of R6-195) and reads only the existing dataset of frozen "
   "R6-189 route fixture transcripts (exact-bound cells only, coverage reported first; otherwise not_estimable). Cross-route replay: each frozen R6-189 route fixture transcript recorded on the CLI replayed over "
   "MCP and the reverse. Ablation: raw (uncanonicalised) envelopes, to count and name the fields the canonicaliser "
   "removes.",

@@ -11,20 +11,24 @@ Campbell, Fiske 1959 "Convergent and discriminant validation by the multitrait-m
 Cronbach, Meehl 1955 "Construct validity in psychological tests", Psychological Bulletin 52(4), doi:10.1037/h0040957
 Yang, Lerch 2020 (online 2018) "On the evaluation of generative models in music", Neural Computing and Applications
   32, doi:10.1007/s00521-018-3849-7
+Bhagat, Hovy 2013 "What Is a Paraphrase?", Computational Linguistics 39(3):463-472, doi:10.1162/coli_a_00166
+  (verified via the Crossref API 2026-12-03; the paraphrase typology the R6-141 templates are drawn from)
 
 Extends, does not duplicate: R6-006 (per-metric validity record, src/analysis/metric_validity.cpp and
 metric_catalog.cpp), the MG-287 validity study already in metric_validity.cpp (tempo/velocity invariance, one-level
 pitch-shuffle known groups, gaming probe), E09 (seed variance, ICC) and E10 (composite exploitation). This block adds
 the relation library, shrinking, graded planted levels, the multitrait-multimethod matrix, redundancy clustering and
-the metric cards that carry every result. All paths under src/analysis/metamorphic*, src/analysis/transform_suite_
-constructs.cpp, src/analysis/metric_cards*, src/cli/studio_validity*.cpp, tests/r6/metamorphic/ and scripts/r6/validity/
-are new files.
+the card fields that carry every result. All paths under src/analysis/metamorphic*, src/analysis/transform_suite_
+constructs.cpp, src/cli/studio_validity*.cpp, tests/r6/metamorphic/ and scripts/r6/validity/ are new files; relation
+declarations and card result fields extend the one MetricCard struct in include/midigenesis/analysis/metric_registry.h
+(R6-006), and the one card command is R6-199's `studio metrics card` (review finding N11: no metric_cards.h, no
+`studio validity cards`).
 Review fixes: one command table (finding 2: `midigenesis_ws studio validity <verb>`, files src/cli/studio_validity*.cpp
 under the studio_*.cpp collection rule, finding 3); one exit-code table (finding 13: verdicts in `result.outcome`);
 one statistics package (finding 5: scripts/r6/stats/ from R6-002, R6-121 and R6-124); one planted-fixture generator
 (R6-145 adds construct classes to the R6-018 planting library); E43 is a sensitivity check and E44 infers at the song
 level (24 songs) on the untouched corpus with planted levels reported separately (finding 8); R6-139 and R6-147 no
-longer reference each other (cards are a subcommand R6-147 adds, finding 7).
+longer reference each other (finding 7), and cards render through R6-199 (finding N11).
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
@@ -66,7 +70,7 @@ th("T24", "C13-R1, C20-R2, C20-R3, C03-R1, C03-R3, C15-R4, C16-R3, C01-R1, C01-R
 
 th("T25", "C13-R1, C13-R2, C13-R4, C14-R1, C14-R2, C15-R2, C15-R3, C17-R2",
    "Metrics respond in the declared direction and monotonically to their own construct as constructed by a frozen "
-   "generator committed before any metric code changes (E43, a sensitivity check, not construct validity), and on the "
+   "generator that never reads a metric and whose level set is frozen by hash (E43, a sensitivity check, not construct validity), and on the "
    "untouched corpus metrics of the same declared construct correlate more than metrics of different constructs, with "
    "the >=100 registered metrics reducing to a stated effective number at the song level (E44). " + B_MTMM + "; " + B_YL + ".",
    "A metric with a declared construct fails its known-groups contrast (AUC CI includes 0.5) or is non-monotone "
@@ -138,13 +142,19 @@ F(137, "Property-based harness with seeded generation and shrinking", "W", [R + 
     "report row."),
    ("Default case count?", "1,000 per relation and component class in ctest; E41 sets its own count in the frozen "
     "entry.")],
-  "mg_core analysis module (Qt-free); deterministic PRNG (splitmix64) seeded per case; no wall-clock dependence; "
-  "counterexamples written through the existing SMF and MGL writers.")
+  "Architecture: a Qt-free mg_core analysis module (metamorphic_harness.h/.cpp) with a seeded score generator "
+  "(splitmix64 per case, no wall-clock dependence), a relation runner and an integrated shrinker that writes "
+  "minimal counterexamples through the existing SMF and MGL writers. Qt-free boundary: mg_core only, no Qt or "
+  "network include. Tests: core.r6_property_harness, core.r6_property_shrink and core.r6_property_planted_bug run "
+  "in the core-only preset; a planted bug must be found and shrunk to a stated minimal size.")
 
 F(138, "Relation declarations for every registered metric", "W", [R + "136", R + "006"], "T24", "build", "offline",
   ["C13-R1"], [],
-  ["src/analysis/metric_cards_relations.cpp", "include/midigenesis/analysis/metric_cards.h"],
-  "For each registered metric (about 110) declare its expected behaviour under each relation of R6-136 "
+  ["include/midigenesis/analysis/metric_registry.h", "src/analysis/metric_registry.cpp",
+   "src/analysis/metric_relations_data.cpp"],
+  "Extend the one MetricCard struct of R6-006 (include/midigenesis/analysis/metric_registry.h; no separate "
+  "metric_cards.h, review finding N11) with a relation-expectation field and fill it from a data file "
+  "(src/analysis/metric_relations_data.cpp, one row per metric and relation): for each registered metric (about 110) declare its expected behaviour under each relation of R6-136 "
   "(invariant / equivariant with map / known-change with direction / undeclared) with a one-line reason derived from "
   "the metric's formula, units and scope in the registry; `undeclared` is allowed and counted, never guessed",
   ["core.r6_metric_relation_declarations"],
@@ -160,10 +170,16 @@ F(138, "Relation declarations for every registered metric", "W", [R + "136", R +
     "with the doubt written down."),
    ("Freeze?", "The generated table's sha256 is part of the E41 entry; later edits need a deviation entry."),
    ("Overlap with R6-006?", "R6-006 holds construct and evidence status; this adds relation expectations, keyed by "
-    "the same id and read by the metric cards (R6-147).")],
-  "mg_core table (Qt-free) next to the registry; generation script writes the Markdown table with `python -I`.")
+    "the same id, as a field of the same MetricCard struct, shown by the one card command `studio metrics card`.")],
+  "Architecture: a relation-expectation field on the R6-006 MetricCard struct plus one data translation unit "
+  "(src/analysis/metric_relations_data.cpp) in mg_core, keyed by registry id; no new header and no second metadata "
+  "table. Qt-free boundary: mg_core only, no Qt or network include. Tests: core.r6_metric_relation_declarations runs "
+  "in the core-only preset and checks the row count, unknown ids and the MG-287 rows; a `python -I` script "
+  "regenerates docs/round6/metric-relations.md from `studio metrics card --all --json` and a governance check fails "
+  "when it is stale.")
 
-F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "137", R + "138", R + "061"], "T24",
+F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "137", R + "138", R + "145", R + "061"],
+  "T24",
   "build", "offline", ["C13-R1", "C03-R3", "C20-R2"], [],
   ["src/cli/studio_validity.cpp", "tests/r6/metamorphic/cli/"],
   "`midigenesis_ws studio validity metamorphic|levels|matrix` registered in the R6-061 command table (one command "
@@ -173,8 +189,8 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
   "usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, "
   "`--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest "
   "with binary sha256; `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct "
-  "statistics. Metric cards are not part of this feature: R6-147 adds `studio validity cards` in its own "
-  "file, so the two features do not reference each other",
+  "statistics. Metric cards are not part of this feature: they are shown by the one card command `studio metrics card` "
+  "(the one card command), which R6-147 extends with result fields, so R6-139 and R6-147 do not reference each other",
   ["cli.r6_validity_metamorphic", "cli.r6_validity_outcomes", "cli.r6_validity_batch"],
   "Each subcommand runs headless with fixed seeds and gives byte-identical JSON twice; the planted-bug build of "
   "R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no outbound connection "
@@ -191,7 +207,12 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
    ("Violations and exit codes?", "A completed run with violations exits 0 and says so in `result.outcome`; no "
     "command-specific exit codes."),
    ("Long runs?", "`--max-seconds` with `outcome: incomplete`, never a silent partial result.")],
-  "Thin handler in mg_studio_cli over mg_core (Qt-free) following the R6-061 conventions; no Qt, no network.")
+  "Architecture: one handler file src/cli/studio_validity.cpp in mg_studio_cli registers `studio validity "
+  "metamorphic|levels|matrix` in the R6-061 table and calls the Qt-free R6-137 harness, the R6-145 level generator "
+  "and the registry; outcomes go to `result.outcome` under the one exit-code table. Qt-free boundary: "
+  "mg_studio_cli links only mg_core and mg_mcp, no Qt and no network. Tests: cli.r6_validity_metamorphic (golden "
+  "JSON, byte-identical twice), cli.r6_validity_outcomes (planted bug gives exit 0 with `violations`) and "
+  "cli.r6_validity_batch.")
 
 F(140, "Engine, analyzer and export metamorphic suite", "W", [R + "137"], "T24", "build", "offline",
   ["C03-R1", "C15-R4", "C16-R3", "C20-R2"], [],
@@ -217,31 +238,54 @@ F(140, "Engine, analyzer and export metamorphic suite", "W", [R + "137"], "T24",
     "effects are out of scope."),
    ("Failing verdict policy?", "Recorded in verdicts.json with the shrunk counterexample; a product fix is a "
     "separate bug, not part of this feature.")],
-  "Tests only, against mg_core (Qt-free) through the R6-137 harness; core-only build runs them.")
+  "Architecture: ctest suites under tests/r6/metamorphic/engines/ and analyzers/ apply the R6-136 relations to "
+  "engines, analyzers and SMF/MGL export through the R6-137 harness and write verdicts.json per component. Qt-free "
+  "boundary: tests only against mg_core, no product source change, so the core-only build runs them. Tests: "
+  "core.r6_mt_engines, core.r6_mt_analyzers and core.r6_mt_export pass on the recorded verdict list and fail on "
+  "any missing verdict.")
 
 F(141, "Deterministic brief paraphrase templates", "W", [R + "004"], "T24", "build", "offline",
   ["C01-R1", "C01-R3"], [],
   ["scripts/r6/validity/paraphrase.py", "tests/r6/metamorphic/briefs/"],
-  "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM): clause reorder, synonym "
-  "tables for genre, mood and section words, number formats (\"120 bpm\", \"tempo 120\", \"one hundred twenty\"), key "
-  "spellings (\"F sharp minor\", \"F#m\", \"Gb minor\"), metre forms (\"3/4\", \"three-four\", \"waltz time\"), "
-  "length forms (bars vs minutes at the stated tempo), filler insertion and constraint order; each paraphrase keeps "
-  "the brief's JSON sidecar targets and records the templates applied; a frozen set with a sha256 manifest",
-  ["governance.r6_paraphrase_set", "governance.r6_paraphrase_targets"],
+  "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM) whose classes are taken from a "
+  "published paraphrase typology, not enumerated ad hoc: the quasi-paraphrase classes of Bhagat and Hovy 2013 "
+  "(Computational Linguistics 39(3), doi:10.1162/coli_a_00166). Only meaning-preserving classes that cannot change an "
+  "explicit target are used, each template tagged with its class: synonym substitution (genre, mood and section "
+  "words; key spellings \"F sharp minor\", \"F#m\"; metre \"3/4\", \"three-four\"), function-word variation and "
+  "filler insertion, repetition/ellipsis, change of voice, verb/noun conversion, clause and constraint reorder, and the "
+  "exact case of numerical equivalence (\"120 bpm\", \"tempo 120\", \"one hundred twenty\"; bars vs minutes at the "
+  "stated tempo, exact only); classes that can change or blur a target (antonym, general/specific, approximate "
+  "numbers, metaphor, external knowledge such as \"waltz time\") are excluded and listed with the reason in the "
+  "README. Each paraphrase keeps the brief's JSON sidecar targets and records the templates and classes applied. "
+  "Freeze before the parser is read: the template tables are written from the typology and the R6-004 sidecar fields "
+  "only (the feature brief excludes src/ai/ and every parser source), and the set's sha256 manifest is committed by "
+  "this feature, which precedes R6-142, the first feature that runs the parser; E42 freezes that hash",
+  ["governance.r6_paraphrase_set", "governance.r6_paraphrase_targets", "governance.r6_paraphrase_typology"],
   "10 paraphrases per brief (240), byte-identical on regeneration; every paraphrase's sidecar targets equal the "
-  "original's; no paraphrase drops or adds an explicit constraint (checked by a template-level audit)",
+  "original's; no paraphrase drops or adds an explicit constraint (checked by a template-level audit); every template "
+  "carries exactly one Bhagat-Hovy class tag from the frozen class list and the README lists every excluded class "
+  "with its reason (governance.r6_paraphrase_typology); the manifest hash is committed before any feature that "
+  "invokes the parser merges",
   ["tests/r6/metamorphic/briefs/manifest.json", "tests/r6/metamorphic/briefs/README.md"],
   "Behaviour: brief robustness is tested on meaning-preserving paraphrases produced without a model, so the "
-  "relation `same explicit targets` holds by construction (C01-R3). " + B_MT + ".",
-  "A paraphrase changes a target, or regeneration differs.",
-  "R6-004 briefs and their JSON sidecars; template tables written for the project.",
+  "relation `same explicit targets` holds by construction, and whose classes come from a published typology rather "
+  "than from the parser's known forms (C01-R3). " + B_MT + "; Bhagat & Hovy 2013, doi:10.1162/coli_a_00166.",
+  "A paraphrase changes a target, a template has no typology class, or regeneration differs.",
+  "R6-004 briefs and their JSON sidecars; template tables derived from the Bhagat-Hovy class list.",
   [("Why no LLM paraphrases?", "They are not reproducible and cost money; templates make the relation hold by "
     "construction."),
    ("How many templates per paraphrase?", "1 to 3, chosen by seed from the 20261203 family; the combination is "
     "recorded per file."),
-   ("Locale?", "English only; numbers in words up to two hundred.")],
-  "Python standard library with `python -I`; data under tests/r6/metamorphic/briefs/; no C++ or CMake beyond the "
-  "governance ctest registration.")
+   ("Locale?", "English only; numbers in words up to two hundred."),
+   ("Why a published typology?", "Templates written by someone who has read the parser would test the forms the "
+    "parser already handles; drawing the classes from Bhagat and Hovy 2013 and freezing them before the parser is "
+    "read keeps the paraphrases independent of the implementation (review finding 8).")],
+  "Architecture: a `python -I` standard-library generator (scripts/r6/validity/paraphrase.py) applies template "
+  "tables tagged with Bhagat-Hovy paraphrase classes to the R6-004 briefs and writes 240 paraphrases with a sha256 "
+  "manifest under tests/r6/metamorphic/briefs/. Qt-free boundary: no C++ or CMake beyond the governance ctest "
+  "registration, and the feature reads no parser source. Tests: governance.r6_paraphrase_set (byte-identical "
+  "regeneration), governance.r6_paraphrase_targets (sidecar targets equal) and governance.r6_paraphrase_typology "
+  "(one class tag per template, excluded classes listed).")
 
 F(142, "Brief-perturbation robustness harness on the plan path", "W",
   [R + "141", R + "032", R + "061", R + "063", R + "064"], "T24", "build", "offline",
@@ -268,8 +312,12 @@ F(142, "Brief-perturbation robustness harness on the plan path", "W",
     "paid or local model."),
    ("Field comparison?", "Exact for tempo, metre and section count; key by pitch class and mode; length within one "
     "bar; genre by catalog id.")],
-  "Python `python -I` driver (explicit sys.path insert for scripts/r6/) calling only `midigenesis_ws studio` "
-  "commands (R6-061 table) with JSON in and out; mg_core untouched; no network.")
+  "Architecture: a `python -I` driver (scripts/r6/validity/brief_robustness.py, explicit sys.path insert for "
+  "scripts/r6/) sends each original and paraphrased brief through `midigenesis_ws studio song create --until plan` "
+  "on the offline, mock and replay providers and compares the extracted fields. Qt-free boundary: only studio "
+  "commands from the R6-061 table with JSON in and out; mg_core untouched, no network. Tests: "
+  "governance.r6_brief_robustness_selftest plants a parser defect and must report exactly the affected flips; "
+  "cli.r6_brief_robustness checks labels `mock` and `replay` on every result.")
 
 F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   [R + "002", R + "004", R + "139", R + "140"], "T24", "experiment", "offline",
@@ -283,22 +331,39 @@ F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   [("Tolerance changes after seeing data?", "No; tolerances are frozen in the R6-138 table hashed into the entry."),
    ("Inapplicable cases?", "Counted per relation (e.g. transposition out of MIDI range), never treated as passes."),
    ("Violations found?", "Reported with shrunk counterexamples as the result; product fixes are separate bugs and never re-run into this entry.")],
-  "Experiment via runner; CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E41 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio validity metamorphic`) with the frozen "
+  "R6-138 declarations; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e41/ and "
+  "writes results to docs/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
+  "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
+  "Tests: research.r6_e41 first runs the runner self-check and a dry run on a two-unit subset with the mock "
+  "provider (manifest complete, outcome field present), then the full registered run; the identity transform must "
+  "give 0 violations and the negative-control relation must be flagged.")
 
-F(144, "E42 brief-perturbation robustness", "W", [R + "002", R + "142"], "T24", "experiment", "offline",
+F(144, "E42 brief-perturbation robustness", "W", [R + "002", R + "112", R + "142"], "T24", "experiment", "offline",
   ["C01-R1", "C01-R3", "C03-R3"], ["E42"],
   ["tests/r6/e42/", "docs/round6/results/E-42/"],
-  "Run E42: 24 briefs x 10 paraphrases on the offline parser, mock and replay arms",
+  "Run E42: 24 briefs x 10 paraphrases on the offline parser and mock arms, and the replay arm only on briefs the "
+  "frozen E33 census (R6-112) binds",
   ["research.r6_e42"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-42/result.md"],
   "See E42.", "See E42 null rule.", "R6-004 briefs and the R6-141 paraphrase set.",
   [("Paid or local arm?", "Optional extension (not part of pass; needs a new owner cap)."),
    ("Mock arm meaning?", "Pipeline check only (authored replies); never reported as model robustness."),
    ("Stored responses resent?", "Never; replay reads the redacted store offline and labels every result `replay`.")],
-  "Experiment via runner; CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E42 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio song create --until plan`) on the frozen "
+  "R6-141 paraphrase set; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e42/ and "
+  "writes results to docs/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
+  "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
+  "Tests: research.r6_e42 first runs the runner self-check and a dry run on a two-unit subset with the mock "
+  "provider (manifest complete, outcome field present), then the full registered run; replay cells come only from "
+  "the frozen E33 census (R6-112).")
 
 # ---------------------------------------------------------------- X metric construct validity
-F(145, "Graded construct planting classes in the one planted-fixture generator (frozen before metric changes)", "X",
+F(145, "Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)", "X",
   [R + "001", R + "004", R + "018"], "T25", "build", "offline",
   ["C13-R1", "C15-R3", "C17-R2", "C15-R2"], [],
   ["src/analysis/transform_suite_constructs.cpp", "tests/r6/metamorphic/levels/"],
@@ -309,9 +374,11 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
   "A-B-A' form), motif recurrence count (0..6 planted occurrences), and graded degradations (pitch-shuffle fraction, "
   "onset jitter in ticks, chord-mismatch fraction, register-collision count, velocity flattening, rhythmic density); "
   "the one-level `validity::degrade` of MG-287 becomes a preset of these classes rather than a second generator. The "
-  "level set is generated once and its manifest sha256 is committed before any Round 6 feature changes metric code "
-  "(review finding 8); the E43 and E44 entries freeze that hash and the runner refuses any other level set; the "
-  "generator never reads or calls metric implementations (labels come from direct counts on the planted notes)",
+  "level set is generated once and its manifest sha256 is committed by this feature (review findings 8 and N15: the "
+  "independence from metrics comes from the generator never reading or calling a metric implementation, labels being "
+  "direct counts on the planted notes, and the hash freeze, not from batch order; other Round 6 features may change "
+  "metric code before or after this one); the E43 and E44 entries freeze that hash and the runner refuses any other "
+  "level set",
   ["core.r6_construct_levels", "core.r6_construct_levels_labels", "governance.r6_construct_levels_frozen"],
   "Each level is reproducible from (song, construct, level, seed); the planted quantity measured directly on the "
   "output equals its label (e.g. 40% planted gives 40% repeated bars); level 0 is byte-identical to the input; the "
@@ -319,8 +386,8 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
   ["tests/r6/metamorphic/levels/manifest.json"],
   "Behaviour: sensitivity tests run on known groups and graded levels whose truth comes from construction by a "
   "frozen generator, not from a metric (C13-R1, C15-R3). " + B_YL + "; " + B_MTMM + ".",
-  "A level's directly counted quantity differs from its label, the level set changes after metric code changed, or "
-  "the generator reads a metric.",
+  "A level's directly counted quantity differs from its label, the level set changes after its hash was frozen "
+  "without a deviation entry, or the generator reads a metric.",
   "R6-004 MGL songs; constructed variants only (no copied music).",
   [("Which constructs?", "Repetition, loop vs form, motif recurrence, pitch order, onset regularity, chord fit, "
     "register separation, dynamics, density; one planted quantity each."),
@@ -330,8 +397,13 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
     "their classes to the same library where they plant faults."),
    ("Who may change the level set later?", "Nobody silently: a change needs a new manifest hash and a deviation "
     "entry in E43 and E44.")],
-  "mg_core analysis module (Qt-free, no network): pure transforms over Composition added to the R6-018 library; "
-  "reachable through `midigenesis_ws studio validity levels`.")
+  "Architecture: construct planting classes in a new mg_core file (src/analysis/transform_suite_constructs.cpp) "
+  "added to the one R6-018 planting library and its label schema; labels are direct counts on planted notes, and "
+  "the generated level set's manifest hash is committed by this feature. Qt-free boundary: mg_core only, pure "
+  "transforms over Composition, no metric header, no Qt or network; reachable through `studio validity levels`. "
+  "Tests: core.r6_construct_levels and core.r6_construct_levels_labels (label equals counted quantity, level 0 "
+  "byte-identical) in the core-only preset; governance.r6_construct_levels_frozen checks the hash and that no "
+  "metric header is included.")
 
 F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + "124"], "T25", "build", "offline",
   ["C13-R1", "C14-R1", "C13-R4"], [],
@@ -363,21 +435,26 @@ F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + 
    ("Correlation type?", "Spearman throughout (metrics have mixed scales); Pearson reported only as a secondary."),
    ("Effective-number definition?", "Primary: participation ratio (sum lambda)^2 / sum lambda^2; the other two "
     "reported beside it.")],
-  "Python standard library with `python -I`; no numpy; reads the JSON tables written by `midigenesis_ws studio "
-  "validity`.")
+  "Architecture: `python -I` standard-library modules (scripts/r6/validity/construct_stats.py, mtmm.py) built on "
+  "the one package scripts/r6/stats/ for resampling, Holm and Spearman, adding only AUC, Cliff's delta, Jacobi "
+  "eigenvalues, clustering and MTMM summaries; they read the JSON tables of `studio validity levels|matrix`. "
+  "Qt-free boundary: no numpy, no C++ or CMake. Tests: governance.r6_construct_stats and governance.r6_mtmm_stats "
+  "compare every function with reference values on small tables and check no package function is redefined.")
 
-F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + "061"], "T25", "build", "offline",
-  ["C13-R1", "C13-R2", "C14-R1"], [],
-  ["src/analysis/metric_cards.cpp", "src/cli/studio_validity_cards.cpp", "docs/round6/metric-cards/"],
+F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + "061", R + "199"], "T25", "build",
+  "offline", ["C13-R1", "C13-R2", "C14-R1"], [],
+  ["include/midigenesis/analysis/metric_registry.h", "src/analysis/metric_registry.cpp",
+   "src/cli/studio_metric_cards.cpp", "docs/round6/metric-cards/"],
   "One card per registered metric, generated from the registry (definition/formula, unit, scope, direction, unknown "
   "conditions, source), the R6-006 validity record (construct, evidence status, failure modes, `diagnostic, not "
   "quality`), the R6-138 relation declarations and, once present, the E41/E43/E44 results: relation verdicts, "
   "sensitivity and monotonicity verdicts with intervals, redundancy cluster and closest partners; each field says "
   "`untested` until a result file supports it; the card renders fields of the one per-metric record R6-006 adds to "
-  "the registry rather than a separate metadata layer; this feature adds the `midigenesis_ws studio validity cards` "
-  "subcommand in its own file (R6-139 has no cards verb, so the two features no longer reference each other) and "
-  "links the card from the R6-006 catalog record",
-  ["core.r6_metric_cards", "cli.r6_metric_cards"],
+  "the registry rather than a separate metadata layer (review finding N11: the result fields are added to the "
+  "R6-006 MetricCard struct in metric_registry.h, no metric_cards.h); there is one card surface: this feature "
+  "renders cards through R6-199's `midigenesis_ws studio metrics card <id>|--all` (adding the result fields to its "
+  "JSON and a `--markdown <dir>` writer for docs/round6/metric-cards/), and adds no `studio validity cards` command",
+  ["core.r6_metric_cards", "cli.r6_metric_cards_results"],
   "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a "
   "card never states a quality reading; card JSON is byte-identical across two runs",
   ["docs/round6/metric-cards/index.md", "docs/round6/metric-cards/<metric-id>.md"],
@@ -387,10 +464,17 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
   "Registry, R6-006 records, R6-138 table; E-41/43/44 results when present.",
   [("Duplicate of R6-006?", "No: R6-006 stores the record; cards render record plus relation and construct "
     "results and are the reader-facing view."),
-   ("GUI?", "None in this feature; the R6-006 tooltip may link the card id."),
+   ("GUI?", "None in this feature; R6-199's tooltip shows the same card text, so the new fields reach it without a "
+    "GUI change."),
+   ("Second card command?", "No: R6-199 owns `studio metrics card`; this feature only extends its output, so there is "
+    "one card surface across CLI, MCP catalog and tooltip."),
    ("Format?", "JSON (`midigenesis.metric-card.v1`) plus generated Markdown, one file per metric and an index.")],
-  "mg_core analysis (Qt-free) assembles cards from registry and records; the studio subcommand lives in "
-  "src/cli/studio_validity_cards.cpp (studio_*.cpp collection rule); Markdown written by the CLI, not by hand.")
+  "Architecture: result fields (relation, sensitivity, monotonicity verdicts with intervals, redundancy cluster, "
+  "citing result file and entry hash) on the R6-006 MetricCard struct in mg_core, filled from result files by a "
+  "Qt-free loader; R6-199's handler src/cli/studio_metric_cards.cpp gains the fields and a Markdown writer, so no new "
+  "command or file family appears. Qt-free boundary: mg_core and mg_studio_cli only. Tests: core.r6_metric_cards "
+  "(every metric has a card, `untested` without a result) in the core-only preset; cli.r6_metric_cards_results checks "
+  "byte-identical JSON across two runs and the citations on planted result files.")
 
 F(148, "E43 known-groups and graded sensitivity of metrics to their constructs", "X",
   [R + "002", R + "145", R + "146", R + "139", R + "069"], "T25", "experiment", "offline",
@@ -407,7 +491,15 @@ F(148, "E43 known-groups and graded sensitivity of metrics to their constructs",
    ("Listening?", "None; verdicts are about constructed quantities, metrics stay diagnostics."),
    ("Construct validity?", "No: E43 is a sensitivity check (a metric responds to its own construct as constructed); "
     "the result says so and names the limit that levels and labels are agent-written from definitions.")],
-  "Experiment via runner; studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E43 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio validity levels`, `studio analyze --all`) "
+  "on the hash-frozen R6-145 level set; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e43/ and writes results to docs/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e43 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run; the constant and random "
+  "control metrics must fail.")
 
 F(149, "E44 multitrait-multimethod matrix and effective number of metrics", "X",
   [R + "002", R + "145", R + "146", R + "139", R + "069"], "T25", "experiment", "offline",
@@ -427,7 +519,15 @@ F(149, "E44 multitrait-multimethod matrix and effective number of metrics", "X",
    ("Relation to E09?", "E09 gives seed variance per metric; E44 reports whether redundancy holds within seeds as a "
     "secondary."),
    ("Metrics unknown too often?", "Excluded above 20% unknown and listed by id; never imputed.")],
-  "Experiment via runner; studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E44 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio validity matrix`, `studio analyze --all`) "
+  "on the untouched corpus, then the R6-146 toolkit; the experiment adds only `python -I` scripts and frozen "
+  "inputs under tests/r6/e44/ and writes results to docs/round6/results/E-44/ with manifest, attempts and "
+  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
+  "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
+  "binaries named in the manifest. Tests: research.r6_e44 first runs the runner self-check and a dry run on a "
+  "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "
+  "run.")
 
 F(150, "Validity results into metric cards and paper tables", "X",
   [R + "143", R + "148", R + "149", R + "147", R + "058"], "T25", "research-only", "offline",
@@ -446,7 +546,11 @@ F(150, "Validity results into metric cards and paper tables", "X",
   [("Edit cards by hand?", "Never; regenerate from results."),
    ("Paper wording?", "The bridge supplies numbers; wording changes go through the research session."),
    ("Contrary results?", "Shown on the card and in the summary with the same prominence as passes.")],
-  "Governance-only: Python under scripts/r6/validity/ with `python -I`, no C++ or CMake.")
+  "Architecture: a `python -I` script (scripts/r6/validity/cards_from_results.py) reads the E41, E43 and E44 "
+  "result files through the R6-058 evidence bridge, writes the verdict fields that R6-147 renders through `studio "
+  "metrics card`, and regenerates docs/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
+  "C++ or CMake. Tests: governance.r6_validity_cards_cite_results fails on a card verdict without a matching "
+  "result hash; docs.r6_validity_summary checks the summary counts equal the card counts.")
 
 # ---------------------------------------------------------------- experiments
 X(41, "Metamorphic census of metrics, engines and analyzers",
@@ -482,14 +586,18 @@ X(42, "Brief-perturbation robustness of the plan path",
   "(pipeline check, labelled `mock`); replay arm over stored redacted Round 5 responses (labelled `replay`), gated on "
   "the E33 census: only briefs whose plan response the census binds are replayed, the rest are `not estimable: no "
   "stored responses for this arm`. "
-  "Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases using one template class "
-  "at a time (number form, key spelling, metre form, clause order, synonyms, filler) to locate sensitivity.",
+  "Paraphrases: the R6-141 set, whose template classes are the meaning-preserving quasi-paraphrase classes of Bhagat "
+  "and Hovy 2013 (doi:10.1162/coli_a_00166) and whose manifest hash was committed before any feature that runs the "
+  "parser (hash in this entry). "
+  "Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases using one typology class "
+  "at a time (synonym substitution, function-word variation, repetition/ellipsis, change of voice, verb/noun "
+  "conversion, reorder, exact numerical equivalence) to locate sensitivity.",
   "24 briefs x 10 paraphrases = 240 pairs per arm; unit = brief (mean agreement over its paraphrases). Wilson "
   "half-width about 0.02 at agreement 0.95 over 240 pairs; brief-cluster bootstrap for the primary.",
   "Offline-parser explicit-field agreement rate (tempo, metre, key, length, section count all equal to the "
   "original's), brief-cluster bootstrap 95% CI.",
   "Per-field agreement; silent-default rate (field filled by fallback rather than the brief); per-template-class "
-  "agreement; mock and replay arm agreement (pipeline checks); parse-failure rate.",
+  "agreement (per Bhagat-Hovy class); mock and replay arm agreement (pipeline checks); parse-failure rate.",
   "Percentile brief-cluster bootstrap (10,000 resamples, seed 20261203) for the primary; Wilson intervals per field; "
   "template classes compared descriptively with Holm across classes for any test against the 0.90 threshold.",
   "Fixed n; no interim looks.", "offline",
@@ -511,9 +619,10 @@ X(43, "Known-groups and graded sensitivity of metrics to their constructs",
   "sensitivity check, not a construct-validity claim.)",
   ["C13-R1", "C15-R2", "C15-R3", "C17-R2"], ["R6-148"],
   "Known groups and 6 graded levels per construct from R6-145 (repetition, loop vs form, motif recurrence, pitch "
-  "order, onset regularity, chord fit, register separation, dynamics, density), generated by the one frozen planting "
-  "library whose level-set manifest hash was committed before any Round 6 metric code changed (hash in this entry; "
-  "the runner refuses another set). Construct-to-metric map and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels (permutation "
+  "order, onset regularity, chord fit, register separation, dynamics, density), generated by the one planting "
+  "library, which includes no metric header and calls no metric (checked by R6-145), with the level set frozen by "
+  "its manifest hash when R6-145 merged (hash in this entry; the runner refuses another set). The freeze makes the "
+  "levels independent of metric values; it does not claim they predate every Round 6 metric change. Construct-to-metric map and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels (permutation "
   "null). Controls: a constant metric and a seeded random metric that must fail.",
   "24 songs x 6 levels x 3 seeds per construct; unit of analysis = song (24; seed mean per song and level), never the "
   "piece. Known-groups AUC Wilson-type half-width about 0.08 at AUC 0.8 with 24 vs 24 songs; monotonicity with 6 "

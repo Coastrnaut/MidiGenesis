@@ -13,8 +13,8 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 
 ## Summary
 
-- Features: 207 (placeholder ids R6-001..R6-219; ids need not be contiguous), 55 experiment features and 142 build features, in 30 themes and 39 batches.
-- Experiments: 55 preregistered entries, all offline (0 USD).
+- Features: 207 (placeholder ids R6-001..R6-219; ids need not be contiguous), 54 experiment features and 143 build features, in 30 themes and 38 batches.
+- Experiments: 54 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code; root predecessor MG-643.
 - Round 5 status: 29/32 pass at 85739b61 (MG-638, MG-639, MG-643 pending). Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
 - Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), `prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.
@@ -181,14 +181,14 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T13 - Album structure
 
 - **Claims and reasons served**: C18-R1, C18-R2, C18-R3, C18-R4
-- **Hypothesis**: A shared album bible alone raises held-out cross-track motif links over independent songs, and its order scores above the shuffled-order distribution under a named profile (E12, preregistered B-vs-C contrast on the E31 runs).
-- **Falsifier**: Link rate over chance not higher with the bible (p >= 0.05 or CI includes 0).
+- **Hypothesis**: Album constraints (palette, harmonic signature, order under a named profile, duplication) become checked instruments (R6-056, R6-057); the shared-bible vs independent-songs contrast and the order percentiles are analysed once in E31 (theme T19).
+- **Falsifier**: A declared album constraint is never checked, or an arc result is reported without a named profile.
 - **Baselines and ablations**: Independent songs (E31 arm C); all 720 orders of the same songs under a named order profile.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The paper says no album layer exists, but one exists; its constraints are declared and not checked.
 - **Results back to the paper**: Support: C18 cites offline coherence effects. Null: album layer described as declared constraints. Contrary: reported.
-- **Features**: R6-056 Album checks: palette, signature, arc baseline and order profiles, R6-057 E12 shared bible vs independent songs: preregistered B-vs-C contrast on the E31 runs
-- **Experiments**: E12
+- **Features**: R6-056 Album checks: palette, signature, arc baseline and order profiles, R6-057 Album arc check command and order-profile catalogue
+- **Experiments**: none (instrument theme)
 
 ### T14 - Persistence measurement
 
@@ -271,7 +271,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD); a live arm is an optional extension only (not part of pass; needs a new owner cap)
 - **Why worth building**: C20-R4 and C03-R4 say the LLM stage is recorded but not reproducible and that no command replays a stored AI session; G1 leaves every LLM-arm experiment capped. Replay turns already-paid Round 5 output into 0 USD, re-executable evidence and removes the owner step from the LLM arms.
 - **Results back to the paper**: Support: C20/C03 may say recorded LLM sessions replay offline to their recorded outcomes for the measured share of stored sessions (an archive, not a new sample). Null: few sessions bind; the paper keeps 'recorded as hashes plus results' and names the missing bodies. Contrary: exact sessions diverge; C20-R4 narrows and the causes are named.
-- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Strict request-hash mode for the existing ReplayProvider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the capped experiments E18-E22, R6-112 E33 replay fidelity census
+- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Strict request-hash mode for the existing ReplayProvider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the readiness entries E18-E22, R6-112 E33 replay fidelity census
 - **Experiments**: E33
 
 ### T21 - Agent tool-use safety and contract testing
@@ -325,13 +325,13 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T25 - Metric construct validity
 
 - **Claims and reasons served**: C13-R1, C13-R2, C13-R4, C14-R1, C14-R2, C15-R2, C15-R3, C17-R2
-- **Hypothesis**: Metrics respond in the declared direction and monotonically to their own construct as constructed by a frozen generator committed before any metric code changes (E43, a sensitivity check, not construct validity), and on the untouched corpus metrics of the same declared construct correlate more than metrics of different constructs, with the >=100 registered metrics reducing to a stated effective number at the song level (E44). Basis: Campbell & Fiske 1959, doi:10.1037/h0046016; Cronbach & Meehl 1955, doi:10.1037/h0040957; Basis: Yang & Lerch 2020, doi:10.1007/s00521-018-3849-7.
+- **Hypothesis**: Metrics respond in the declared direction and monotonically to their own construct as constructed by a frozen generator that never reads a metric and whose level set is frozen by hash (E43, a sensitivity check, not construct validity), and on the untouched corpus metrics of the same declared construct correlate more than metrics of different constructs, with the >=100 registered metrics reducing to a stated effective number at the song level (E44). Basis: Campbell & Fiske 1959, doi:10.1037/h0046016; Cronbach & Meehl 1955, doi:10.1037/h0040957; Basis: Yang & Lerch 2020, doi:10.1007/s00521-018-3849-7.
 - **Falsifier**: A metric with a declared construct fails its known-groups contrast (AUC CI includes 0.5) or is non-monotone (Spearman rho across levels < 0.8); mean convergent correlation not above mean discriminant correlation (E44).
 - **Baselines and ablations**: Planted level 0 (untouched) as baseline; shuffled level labels as permutation null; a constant and a random metric as known-bad controls; per-family split as the MTMM method factor.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: C13 says construct capture must be checked per metric, and only 5 of about 110 have been; the paper counts metrics without saying how many measure distinct things. Limits stated up front: planted levels and construct labels are written by agents from definitions, so E43 shows sensitivity to constructed quantities only, and E44's convergent-discriminant contrast rests on declared constructs over 24 songs.
 - **Results back to the paper**: Support: C13 cites per-metric known-groups, monotonicity and the effective number with intervals. Null: metrics listed as unchecked or undetermined on their cards. Contrary: failing or redundant metrics named; the metric count in the paper is replaced by the effective number.
-- **Features**: R6-145 Graded construct planting classes in the one planted-fixture generator (frozen before metric changes), R6-146 Construct-validity statistics toolkit, R6-147 Metric documentation cards, R6-148 E43 known-groups and graded sensitivity of metrics to their constructs, R6-149 E44 multitrait-multimethod matrix and effective number of metrics, R6-150 Validity results into metric cards and paper tables
+- **Features**: R6-145 Graded construct planting classes in the one planted-fixture generator (level set frozen by hash), R6-146 Construct-validity statistics toolkit, R6-147 Metric documentation cards, R6-148 E43 known-groups and graded sensitivity of metrics to their constructs, R6-149 E44 multitrait-multimethod matrix and effective number of metrics, R6-150 Validity results into metric cards and paper tables
 - **Experiments**: E43, E44
 
 ### T26 - Performance, latency and cost model
@@ -426,7 +426,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 | Round 6 music-theory checker validation | R6-176, R6-177, R6-178, R6-179, R6-180, R6-216, R6-217, R6-218 |
 | Round 6 agent-session experiment harness | R6-181, R6-182, R6-183, R6-184, R6-185, R6-187, R6-188, R6-189, R6-190, R6-192, R6-193, R6-195, R6-196, R6-197 |
 
-Critical path (longest predecessor chain): R6-001 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-007 -> R6-017 -> R6-037 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-104 -> R6-057 -> R6-090 -> R6-060.
+Critical path (longest predecessor chain): R6-001 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-007 -> R6-017 -> R6-037 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-104 -> R6-090 -> R6-060.
 
 ## Batch plan
 
@@ -435,44 +435,43 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | Batch | Features |
 |---|---|
 | 1 | R6-001 (research-only) |
-| 2 | R6-002 (build), R6-003 (build), R6-004 (research-only), R6-006 (build), R6-010 (build), R6-012 (build), R6-013 (build) |
-| 3 | R6-015 (build), R6-018 (build), R6-023 (build), R6-025 (build), R6-027 (build), R6-029 (build), R6-058 (research-only) |
-| 4 | R6-016 (build), R6-032 (build), R6-043 (build), R6-044 (build), R6-047 (build), R6-049 (build) |
+| 2 | R6-003 (build), R6-004 (research-only), R6-006 (build), R6-010 (build), R6-012 (build), R6-013 (build), R6-025 (build) |
+| 3 | R6-002 (build), R6-015 (build), R6-018 (build), R6-023 (build), R6-027 (build), R6-029 (build) |
+| 4 | R6-016 (build), R6-032 (build), R6-043 (build), R6-044 (build), R6-047 (build), R6-049 (build), R6-058 (research-only) |
 | 5 | R6-019 (build), R6-034 (build), R6-035 (build), R6-036 (build), R6-061 (build), R6-084 (build) |
 | 6 | R6-005 (build), R6-008 (build), R6-009 (build), R6-011 (build), R6-021 (experiment), R6-026 (experiment) |
-| 7 | R6-020 (experiment), R6-022 (experiment), R6-028 (experiment), R6-033 (experiment), R6-046 (experiment), R6-048 (experiment) |
-| 8 | R6-050 (experiment), R6-054 (experiment), R6-056 (build), R6-062 (build), R6-066 (build), R6-067 (build) |
-| 9 | R6-068 (build), R6-069 (build), R6-076 (build), R6-085 (build), R6-086 (build), R6-099 (build), R6-206 (research-only) |
-| 10 | R6-070 (build), R6-077 (build), R6-078 (build), R6-079 (build), R6-106 (build), R6-113 (build), R6-181 (research-only), R6-211 (research-only) |
-| 11 | R6-074 (experiment), R6-080 (build), R6-081 (build), R6-082 (build), R6-089 (experiment), R6-107 (build) |
-| 12 | R6-083 (build), R6-087 (experiment), R6-108 (build), R6-114 (build), R6-115 (build), R6-117 (build) |
-| 13 | R6-063 (build), R6-088 (experiment), R6-109 (build), R6-119 (experiment), R6-120 (experiment), R6-121 (build), R6-160 (research-only) |
-| 14 | R6-064 (build), R6-065 (build), R6-110 (build), R6-111 (build), R6-112 (experiment), R6-122 (build) |
-| 15 | R6-039 (experiment), R6-040 (experiment), R6-042 (experiment), R6-116 (build), R6-123 (build), R6-124 (build) |
-| 16 | R6-118 (experiment), R6-125 (build), R6-126 (build), R6-129 (build), R6-136 (build), R6-141 (build) |
-| 17 | R6-127 (experiment), R6-132 (build), R6-137 (build), R6-138 (build), R6-142 (build), R6-145 (build) |
-| 18 | R6-139 (build), R6-140 (build), R6-144 (experiment), R6-146 (build), R6-151 (build), R6-158 (build) |
-| 19 | R6-143 (experiment), R6-147 (build), R6-148 (experiment), R6-149 (experiment), R6-152 (build), R6-153 (build) |
-| 20 | R6-150 (research-only), R6-155 (build), R6-157 (experiment), R6-166 (build), R6-176 (build), R6-182 (build), R6-188 (build) |
-| 21 | R6-156 (experiment), R6-167 (build), R6-171 (build), R6-178 (build), R6-183 (build), R6-184 (build) |
-| 22 | R6-168 (build), R6-169 (build), R6-177 (build), R6-185 (build), R6-192 (build), R6-199 (build) |
-| 23 | R6-007 (build), R6-014 (build), R6-030 (build), R6-172 (build), R6-187 (build), R6-189 (build) |
-| 24 | R6-017 (build), R6-024 (experiment), R6-031 (experiment), R6-038 (experiment), R6-045 (build), R6-051 (experiment) |
-| 25 | R6-037 (build), R6-052 (experiment), R6-053 (experiment), R6-059 (build), R6-100 (build), R6-130 (build) |
-| 26 | R6-041 (experiment), R6-091 (build), R6-101 (build), R6-128 (experiment), R6-131 (build), R6-133 (build) |
-| 27 | R6-092 (build), R6-093 (build), R6-095 (build), R6-135 (experiment), R6-154 (build), R6-170 (build) |
-| 28 | R6-173 (build), R6-190 (build), R6-195 (experiment), R6-196 (build), R6-198 (experiment), R6-200 (build) |
-| 29 | R6-174 (experiment), R6-175 (experiment), R6-193 (experiment), R6-197 (research-only), R6-201 (build), R6-209 (build), R6-210 (build) |
-| 30 | R6-055 (experiment), R6-071 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-216 (build) |
-| 31 | R6-072 (research-only), R6-075 (experiment), R6-163 (experiment), R6-164 (experiment), R6-207 (build), R6-217 (build), R6-219 (build) |
-| 32 | R6-102 (build), R6-208 (build), R6-218 (build) |
-| 33 | R6-073 (experiment), R6-094 (build), R6-179 (experiment), R6-180 (experiment) |
-| 34 | R6-096 (build) |
+| 7 | R6-020 (experiment), R6-022 (experiment), R6-028 (experiment), R6-033 (experiment), R6-048 (experiment), R6-050 (experiment) |
+| 8 | R6-056 (build), R6-062 (build), R6-066 (build), R6-067 (build), R6-068 (build), R6-069 (build) |
+| 9 | R6-057 (build), R6-070 (build), R6-076 (build), R6-085 (build), R6-086 (build), R6-099 (build), R6-206 (research-only), R6-211 (research-only) |
+| 10 | R6-074 (experiment), R6-077 (build), R6-078 (build), R6-079 (build), R6-106 (build), R6-113 (build), R6-181 (research-only) |
+| 11 | R6-080 (build), R6-081 (build), R6-082 (build), R6-089 (experiment), R6-107 (build), R6-108 (build) |
+| 12 | R6-046 (experiment), R6-063 (build), R6-083 (build), R6-087 (experiment), R6-109 (build), R6-114 (build), R6-160 (research-only) |
+| 13 | R6-064 (build), R6-065 (build), R6-110 (build), R6-111 (build), R6-112 (experiment), R6-115 (build) |
+| 14 | R6-042 (experiment), R6-116 (build), R6-117 (build), R6-119 (experiment), R6-121 (build), R6-126 (build) |
+| 15 | R6-120 (experiment), R6-122 (build), R6-123 (build), R6-124 (build), R6-136 (build), R6-141 (build) |
+| 16 | R6-125 (build), R6-129 (build), R6-137 (build), R6-138 (build), R6-142 (build), R6-145 (build) |
+| 17 | R6-127 (experiment), R6-132 (build), R6-139 (build), R6-140 (build), R6-144 (experiment), R6-146 (build) |
+| 18 | R6-040 (experiment), R6-054 (experiment), R6-088 (experiment), R6-118 (experiment), R6-143 (experiment), R6-148 (experiment) |
+| 19 | R6-149 (experiment), R6-151 (build), R6-158 (build), R6-166 (build), R6-176 (build), R6-182 (build) |
+| 20 | R6-152 (build), R6-153 (build), R6-167 (build), R6-171 (build), R6-178 (build), R6-183 (build) |
+| 21 | R6-155 (build), R6-157 (experiment), R6-168 (build), R6-169 (build), R6-177 (build), R6-184 (build) |
+| 22 | R6-007 (build), R6-156 (experiment), R6-172 (build), R6-185 (build), R6-188 (build), R6-192 (build) |
+| 23 | R6-017 (build), R6-024 (experiment), R6-039 (experiment), R6-045 (build), R6-051 (experiment), R6-052 (experiment) |
+| 24 | R6-037 (build), R6-059 (build), R6-130 (build), R6-133 (build), R6-154 (build), R6-170 (build) |
+| 25 | R6-041 (experiment), R6-131 (build), R6-135 (experiment), R6-173 (build), R6-187 (build), R6-189 (build) |
+| 26 | R6-174 (experiment), R6-175 (experiment), R6-190 (build), R6-195 (experiment), R6-196 (build), R6-199 (build) |
+| 27 | R6-147 (build), R6-193 (experiment), R6-197 (research-only), R6-209 (build), R6-210 (build), R6-216 (build), R6-219 (build) |
+| 28 | R6-030 (build), R6-071 (build), R6-102 (build), R6-150 (research-only), R6-159 (build), R6-161 (build), R6-162 (build) |
+| 29 | R6-031 (experiment), R6-072 (research-only), R6-075 (experiment), R6-163 (experiment), R6-164 (experiment), R6-207 (build), R6-217 (build) |
+| 30 | R6-014 (build), R6-208 (build), R6-218 (build) |
+| 31 | R6-073 (experiment), R6-091 (build), R6-179 (experiment), R6-180 (experiment), R6-200 (build), R6-201 (build) |
+| 32 | R6-038 (experiment), R6-053 (experiment), R6-055 (experiment), R6-092 (build), R6-093 (build), R6-094 (build) |
+| 33 | R6-095 (build), R6-100 (build), R6-128 (experiment), R6-198 (experiment) |
+| 34 | R6-096 (build), R6-101 (build) |
 | 35 | R6-097 (experiment), R6-098 (experiment), R6-103 (build) |
 | 36 | R6-104 (experiment), R6-105 (experiment), R6-134 (experiment) |
-| 37 | R6-057 (experiment) |
-| 38 | R6-090 (build) |
-| 39 | R6-060 (build) |
+| 37 | R6-090 (build) |
+| 38 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
 
@@ -484,7 +483,7 @@ None of these is run in Round 6 and none blocks a record; each would need a new 
 | Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |
 | Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |
 | Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |
-| OS packet capture (E15) | R6-048 | loopback mock and in-process socket audit |
+| OS packet capture (E15) | R6-048 | out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock |
 
 ## Coverage of the gapped inventory reasons
 

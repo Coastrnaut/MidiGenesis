@@ -53,8 +53,11 @@ PYONLY = ("Python 3 standard library only, run with `python -I`; no C++ or CMake
 PYFILES = ("Python 3 standard library only, run with `python -I`; no C++ or CMake change except the ctest registration "
            "file inside the feature's own tests/r6/ directory; mg_core is untouched and stays Qt-free; the script reads "
            "result, inventory and source files only and calls no product binary.")
-EXITS = ("Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation); the specific verdict is the "
-         "JSON `outcome` field of the summary on stdout, never a new exit code.")
+EXITS = ("Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run "
+         "exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed "
+         "self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool "
+         "itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never "
+         "a new exit code.")
 PAPER_RO = ("docs/lab/paper/ is read-only for every Round 6 feature (only the research lead edits the paper); "
             "outputs go to docs/round6/evidence-release/ and out/.")
 VOLATILE = ("start and end UTC, durations, host name, absolute paths, process ids and the sha256 of executables and "
@@ -104,8 +107,8 @@ F(76, "Unattended evidence pipeline orchestrator", "M", [R + "002", R + "004", R
   "entry whose committed docs/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest "
   "matching the current frozen entry sha256, fixture manifest sha256, pinned binary sha256 and seed list is consumed "
   "as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is "
-  "re-run; `--rerun-all` forces every entry (E26 uses it). " + EXITS + " Outcomes: `complete`, `run_failed` (exit "
-  "5; others still run unless they depend on it), `entry_hash_mismatch` (exit 5), `selfcheck_failed` (exit 5). "
+  "re-run; `--rerun-all` forces every entry (E26 uses it). " + EXITS + " Outcomes (all exit 0, in `outcome`): `complete`, "
+  "`run_failed` (others still run unless they depend on it), `entry_hash_mismatch`, `selfcheck_failed`. "
   "`--dry-run` prints the plan, including which entries would be reused, as JSON; `--only E-NN` runs one entry and "
   "its dependencies.",
   ["governance.r6_pipeline_plan", "governance.r6_pipeline_order", "governance.r6_pipeline_not_run",
@@ -133,7 +136,7 @@ F(76, "Unattended evidence pipeline orchestrator", "M", [R + "002", R + "004", R
    ("Where does the run id come from?", "The source commit short hash plus a counter; never a timestamp inside "
     "bundle content (timestamps go to the run log)."),
    ("What if an experiment fails?", "Its attempt log and exit code are kept, dependants are marked `blocked_by`, "
-    "the others still run, and the pipeline exits 5 with outcome `run_failed`; a failure is reported, never retried "
+    "the others still run, and the pipeline exits 0 with outcome `run_failed`; a failure is reported, never retried "
     "silently."),
    ("Why reuse committed results?", "Each experiment feature already ran its entry through the same runner; "
     "re-running it in the pipeline would compute every result twice. Reuse is allowed only on an exact manifest "
@@ -163,7 +166,8 @@ F(77, "Crash-resumable pipeline journal", "M", [R + "076"], "T16", "build", "off
    ("Journal format?", "JSON lines with sorted keys and a sha256 per record over its canonical bytes; the journal "
     "lives in the run directory, outside the bundle content."),
    ("Resume after a code change?", "Refused: the journal records the source commit and the binary sha256; a "
-    "mismatch exits 5 (R6-061 validation class) with outcome `stale_journal` and asks for a fresh run."),
+    "mismatch is a verdict: exit 0 with outcome `stale_journal`, nothing is resumed, and the summary asks for a "
+    "fresh run."),
    ("Windows rename semantics?", "`os.replace` within the same directory; tested with a reader holding the old "
     "file open.")],
   "Script-only module used by the orchestrator (R6-076). " + PYONLY)
@@ -181,8 +185,8 @@ F(78, "Pipeline self-check", "M", [R + "076", R + "003", R + "047"], "T16", "bui
   "line per check, an overall pass/fail and an `outcome` field. " + EXITS,
   ["governance.r6_selfcheck_preflight", "governance.r6_selfcheck_postflight", "governance.r6_selfcheck_planted"],
   "Each of 8 planted defects (changed entry, changed fixture, swapped binary, result without MDE, missing outcome, "
-  "unlisted exclusion, stray output file, outbound attempt to a non-loopback address) fails the right check with exit "
-  "5; a clean synthetic run passes; tests named here pass",
+  "unlisted exclusion, stray output file, outbound attempt to a non-loopback address) fails the right check with "
+  "outcome `selfcheck_failed` (exit 0); a clean synthetic run has outcome `pass`; tests named here pass",
   ["tests/r6/pipeline/selfcheck/planted-report.json"],
   "Behaviour: the pipeline refuses to call its own output evidence when any precondition or completeness rule is "
   "broken. Basis: " + NOS + " (frozen analysis); " + SAN + ".",
@@ -193,7 +197,8 @@ F(78, "Pipeline self-check", "M", [R + "076", R + "003", R + "047"], "T16", "bui
     "scripts/offline_probe.py and the R6-047 loopback check are secondary. An ETW or packet capture would need "
     "elevated rights and is an optional extension outside the Round 6 pass."),
    ("Warnings vs failures?", "Only the listed checks fail; `not_run` entries are reported, not failures."),
-   ("Exit code?", "0 pass, 5 any check failed, 2 usage error.")],
+   ("Exit code?", "0 whenever the check ran (verdict `pass` or `selfcheck_failed` in `outcome`); 2 usage error; "
+    "3 unreadable run directory.")],
   "Script-only checker shared by the orchestrator and the release. " + PYONLY)
 
 F(79, "Hashed evidence bundle", "M", [R + "076"], "T16", "build", "offline", ["C20-R4", "C19-R1"], [],
@@ -310,9 +315,9 @@ F(83, "Manuscript drift check", "N", [R + "082"], "T17", "build", "offline", ["C
   "`python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables "
   "docs/round6/evidence-release/tables/` compares every `r6:table` and `r6:num` region in the manuscript with the "
   "freshly rendered fragment (byte compare after LF normalisation) and, inside sections marked `<!-- "
-  "r6:results-section -->`, flags any numeral that is not inside a marker as hand-typed. Outcomes `clean` (exit 0), "
-  "`drift` (exit 5; each drift with line, marker id, manuscript value and rendered value), usage error (exit 2) and "
-  "missing fragment (exit 3). " + EXITS + " Also reports "
+  "r6:results-section -->`, flags any numeral that is not inside a marker as hand-typed. Outcomes `clean` and "
+  "`drift` (both exit 0; each drift with line, marker id, manuscript value and rendered value); usage error (exit 2) "
+  "and missing fragment (exit 3) are the only non-zero codes. " + EXITS + " Also reports "
   "marker coverage (marked numbers / numbers in results sections) so the research lead sees what is still "
   "hand-typed.",
   ["governance.r6_drift_clean", "governance.r6_drift_planted", "governance.r6_drift_unmarked"],
@@ -418,7 +423,7 @@ F(86, "Citation integrity check in the release", "N", [R + "001"], "T17", "build
   "Script-only. " + PYFILES + " " + PAPER_RO)
 
 # ---------------------------------------------------------------- experiments
-F(87, "E26 end-to-end autonomous rerun reproducibility", "M", [R + "002", R + "080", R + "078"], "T16", "experiment",
+F(87, "E26 end-to-end autonomous rerun reproducibility", "M", [R + "002", R + "080", R + "078", R + "081"], "T16", "experiment",
   "offline", ["C20-R1", "C20-R4"], ["E26"], ["tests/r6/e26/", "docs/round6/results/E-26/"],
   "Run E26: two complete unattended pipeline runs (main checkout and clean-room worktree at the same commit) plus a "
   "same-build repeat, and a census of every bundle content file",
@@ -432,7 +437,7 @@ F(87, "E26 end-to-end autonomous rerun reproducibility", "M", [R + "002", R + "0
     "only descriptively."),
    ("Positive control?", "A test-only planted stage that writes a random token must be reported as the only "
     "mismatch; it is excluded from the release bundle.")],
-  "Experiment via runner.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E26`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(88, "E27 drift check sensitivity", "N", [R + "002", R + "083"], "T17", "experiment", "offline", ["C20-R3"],
   ["E27"], ["tests/r6/e27/", "docs/round6/results/E-27/"],
@@ -444,7 +449,7 @@ F(88, "E27 drift check sensitivity", "N", [R + "002", R + "083"], "T17", "experi
   "set; edits generated from seed family 20261203 and frozen as files before the run.",
   [("Real manuscript edited?", "No; copies under tests/r6/e27/fixtures/ only."),
    ("Who labels edits?", "Labels come from construction (each planted file records its class and position).")],
-  "Experiment via runner.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E27`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(89, "E28 kill-and-resume of the evidence pipeline", "M", [R + "002", R + "077", R + "079"], "T16", "experiment",
   "offline", ["C20-R4"], ["E28"], ["tests/r6/e28/", "docs/round6/results/E-28/"],
@@ -455,7 +460,7 @@ F(89, "E28 kill-and-resume of the evidence pipeline", "M", [R + "002", R + "077"
   "A reduced registry (all offline entries with their smallest frozen unit set) over " + FIX + ".",
   [("Kill method?", "`taskkill /F /T` on the orchestrator process tree (TerminateProcess), not a graceful signal."),
    ("Power loss?", "Not covered (process kill only); stated in the result.")],
-  "Experiment via runner.")
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E28`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- preregistration entries
 X(26, "End-to-end autonomous rerun reproducibility",
