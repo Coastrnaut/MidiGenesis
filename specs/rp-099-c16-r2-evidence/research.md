@@ -59,3 +59,18 @@ counts Makris et al. 2022 as a supporting symbolic link.
   baseline".
 - If the re-review rejects the link: keep both texts, and the C16-R2 closure search reopens (at least 6 queries across
   2 or more sources, tag RP-099, one-line `no_direct_search`).
+
+## Round-3 review (review-round3-C16.json) applied
+
+- The proposed rewording above is **superseded**. Lead decision 3 adopted the review's texts, both logged in
+  `wording_log`: C16-R2 `revised_text` ("…listener-rated rhythmic fit in a symbolic system); no symbolic
+  onset-alignment measure between parts was found.") and the review's `revised_claim`.
+- Makris et al. 2022 corrected: only the Grooviness rating is cross-part. Groove consistency is defined in one
+  sentence (formula not specified) and reported as distance to the reference value, so it measures fidelity, not
+  alignment. No unconditioned control. Same group as Makris et al. 2019. `lead_fix` set.
+- PopMAG and JukeDrummer relabelled direct (`lead_fix` "directness per C16 rule (round-3 review)"; lead decision 1).
+- The round-2 Makris exclude row in screening-C16.csv is prefixed "superseded by RP-099 include row per
+  review-round3-C16:"; it is kept, not deleted.
+- Round-3 counts for C16-R2: 3 counted (PopMAG, JukeDrummer, Makris 2022), all 3 direct. Not counted: SyncTrack
+  (indirect, model comparison only) and Lattner and Grachten (partial). Contrary: MuseGAN, Makris 2019, JukeDrummer
+  (one reference drum part).

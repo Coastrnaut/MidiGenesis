@@ -56,3 +56,26 @@
 | Edge C03 (measurability) | lit/C03.json revised_claim ("measures confirm are followed") | claim text |
 | Edge C13 (diagnostics) | lit/C13.json revised_claim | claim text |
 | Open items: pending merges | RP-098..RP-101 merges in lit/C16.json (revision 3) | no (Open items only) |
+
+## Round-3 trace table (review-round3-C16.json applied; supersedes the rows above where they differ)
+
+Word count after round 3: 263 in the six field bodies (272 with the heading line), limit 275.
+Counted total corrected to 17 (R1 4, R2 3, R3 4, R4 6); T017's "19" was an arithmetic slip.
+
+| Node statement | Source (C16.json / review / X result) | Counted? |
+|---|---|---|
+| Timing and density controllable; timing, density, dynamics measurable | C16-R1 links Huang, Makris 2019, FIGARO, BEAT; C16-R3 links | yes (R1 4) |
+| Dynamics control only jointly | FIGARO Table 3c (velocity MOA .646 to .205 with meta tokens removed together); review node issue 1 | yes (FIGARO) |
+| Symbolic cross-part: chord agreement; one listener rating of rhythmic fit, no unconditioned control | C16-R2 links PopMAG (direct), Makris 2022 (direct, Grooviness only) | yes (R2 3) |
+| Onset alignment only in audio | C16-R2 link JukeDrummer (direct by C16 rule; audio) | yes |
+| Velocity and micro-timing encode performance variation | C16-R3 links Gillick, Cancino-Chacón, Oore (direct after relabel), Nelias | yes (R3 4) |
+| Style- and tempo-relative soft ranges | C16-R4 revised_text (lead decision 2); links ballroom pair, Yang and Lerch, Srinivasamurthy, London et al., Nelias | yes (R4 6) |
+| R4 adds Hindustani and Malian corpora (indirect) | C16-R4 links Srinivasamurthy 2017, London, Polak and Jacoby 2016 | yes |
+| Microtiming concession (Senn; Datseris) | C16-R3 contrary entries Senn 2016, Datseris 2019 (accurate per review) | contrary |
+| One systematic jazz pattern raised swing (Nelias, Datseris's group) | C16-R3 link Nelias 2022 (OR 7.48); same-group note in Datseris entry | yes |
+| BEAT partly answers over-regularisation (fidelity only) | C16-R1 link BEAT entailment (curator's reading of the groove-consistency column) | yes (as fidelity) |
+| density rank-ordered over 3 distinct sampled levels | experiments.md X3 (0.4 and 0.6 identical output) | X result |
+| Edge: depends on C03 | argument-nodes/C03.md ("supports C15, C16, C18") | node (reciprocated) |
+| Edge: depends on C01, proposed | argument-nodes/C01.md ("supports C15, C16, C18 (proposed: plan layer)") | node (proposed) |
+| Edge: qualified by C13, proposed | argument-nodes/C13.md lists no C16 edge | proposed, unreciprocated |
+| Edge: C15, C18 siblings, proposed | argument-nodes/C15.md and C18.md list no C16 edge | proposed, unreciprocated |

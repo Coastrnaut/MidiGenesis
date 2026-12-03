@@ -1,7 +1,7 @@
 {
  "claim": "C16",
  "claim_text": "Explicit rhythmic and expressive parameters can improve control of measurable performance attributes.",
- "revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable, and, in learned generators, conditioning a part on shared context gives measurable cross-part relations (beat alignment, shown only for audio against a reference drum track; chord agreement, a harmonic relation outside this claim's rhythm scope); no symbolic evidence was found for rhythmic alignment between parts or for rule-based role rhythms; targets for these attributes must be style-relative, human-referenced ranges, not maxima. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing and density controllable and timing, density and dynamics measurable in learned generators (dynamics control shown only jointly with other meta tokens); conditioning a part on shared context gives measurable cross-part relations (chord agreement, symbolic; beat alignment, audio, against one reference drum track; perceived rhythmic fit, symbolic, one listener study with no unconditioned control). Adding performed or random microtiming did not raise rated groove or swing; one systematic jazz pattern did. Targets must be style- and tempo-relative soft ranges, not maxima. No quality claim for MidiGenesis output.",
  "reasons": [
   {
    "id": "C16-R1",
@@ -91,9 +91,9 @@
      "access": "full_text",
      "locator": "Sec 4.3 and Table 2, PDF pp. 5-6; Sec 5.2 and Table 4c, PDF p. 8; App. A.1 Table 5 (step ablation), PDF p. 12",
      "finding": "With identical 150M-parameter models, encoding music by uniform beat steps gave groove-consistency distributions far closer to real music than event-based tokenizations (JS divergence 0.039 vs 0.552-0.677 for piano continuation; 0.043 vs 0.313-0.594 multi-track), and REMI lost precision on half-bar (2-beat) shifts (78%) where BEAT stayed at 93-97%; a naive piano-roll on the same beat grid also reached JSGC 0.051 but was worse on scale consistency and FMD.",
-     "entailment": "Direct evidence that making the metrical grid explicit in the representation constrains generated timing toward regular, meter-consistent onset patterns; the naive piano-roll result suggests the grid itself carries the groove-consistency effect.",
+     "entailment": "The representation of the metrical grid measurably constrains generated onset regularity toward real-music distributions (fidelity, not control: no attribute target is set and checked). Curator's reading of the JSGC column only: the naive piano-roll on the same grid also scored low (0.051), suggesting the grid carries the groove-consistency effect; the authors attribute the JSSC/FMD gains to the encoding rather than the grid.",
      "context": "Piano and multi-track symbolic continuation; objective metrics plus listening test; same architecture across tokenizations.",
-     "limitations": "Learned model; the beat grid is a representation, not rule-based meter-aware patterns; groove consistency measures bar-to-bar onset similarity relative to real data (fidelity), not quality; listening results (32 participants) concern the authors' own systems.",
+     "limitations": "Learned model; the beat grid is a representation, not rule-based meter-aware patterns; groove consistency measures bar-to-bar onset similarity relative to real data (fidelity), not quality; listening results (32 participants) concern the authors' own systems. The main comparator REMI is itself meter-aware (Bar/Position tokens), so the contrast is uniform beat steps vs meter-aware event tokens, not meter-aware vs meter-free; 'identical models' holds for REMI, CPW, ABC and the naive grid, while the AMT rows are released models of other sizes.",
      "directness": "direct",
      "counterevidence": "The naive piano-roll with the same grid but dense encoding scored much worse on scale consistency and FMD (JSSC 0.106 vs 0.021; FMD 582.3 vs 436.7, Table 2), so the grid alone does not give overall fidelity.",
      "cache_sha256": "40f8d4d9eac45a3ea62278f4041b394c77ce23ba3fc1b4e6dde9e0c2c4689b7f",
@@ -110,7 +110,8 @@
       "locator_read": "Table 2 (p. 6), Table 4c (p. 8), Table 5 (p. 12; scout locator said p. 30, corrected)",
       "date": "2026-12-03",
       "by": "RP-098"
-     }
+     },
+     "lead_fix": "entailment labelled as curator's reading of the JSGC column; REMI meter-aware and AMT released-model caveats added, per review-round3-C16.json"
     }
    ],
    "contrary": [
@@ -138,12 +139,12 @@
     }
    ],
    "note": "Revision 2: Gomez-Marin et al. (Bridges 2005) removed as support: it defines syncopation relative to meter (measurement), not evidence that meter-aware patterns constrain timing.",
-   "argument_note": "Huang et al. (bar/position tokens) and Makris et al. (metre conditioning) show that meter-aware representations change measurable timing regularity, and FIGARO's ablation shows that removing the meta-information tokens, including time signature and density (with mean pitch, velocity and duration), sharply lowers time-signature accuracy (0.996 to 0.795) and density fidelity. BEAT (merged, pending re-review) adds that, with identical models, a uniform beat-step tokenization brought generated groove-consistency distributions far closer to real music than event-based tokenizations (JS divergence 0.039 vs 0.55-0.68), and a naive piano-roll on the same grid scored almost as well on that measure (0.051). All four are learned models, and groove consistency measures fidelity to real bar-to-bar onset similarity, not quality. The strongest counterevidence (grid tokens over-regularise timing relative to human data; syncopation measures only approximate perception) is conceded: the reason claims constraint and measurability, not human-like timing."
+   "argument_note": "Huang et al. (bar/position tokens) and Makris et al. (metre conditioning) show that meter-aware representations change measurable timing regularity, and FIGARO's ablation shows that removing the meta-information tokens, including time signature and density (with mean pitch, velocity and duration), sharply lowers time-signature accuracy (0.996 to 0.795) and density fidelity. BEAT adds that, with identical 150M models (released AMT models aside), uniform beat steps brought generated groove-consistency distributions closer to real music than event tokens (JS divergence 0.039 vs 0.55-0.68); since REMI is itself meter-aware (Bar/Position), this shows that the form of the grid matters, not meter-awareness as such. All four are learned models, and groove consistency measures fidelity to real bar-to-bar onset similarity, not quality. The strongest counterevidence (grid tokens over-regularise timing relative to human data; syncopation measures only approximate perception) is conceded: BEAT's two-sided distribution metric showed no over-regularisation for its grid, but Pop Music Transformer and Theme Transformer still do for theirs, and the reason claims constraint and measurability, not human-like timing."
   },
   {
    "id": "C16-R2",
    "text": "Because role rhythms coordinate tracks.",
-   "revised_text": "Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement with a shared progression in a symbolic system; beat alignment with the accompaniment in an audio system); no symbolic evidence for rhythmic alignment between parts was found.",
+   "revised_text": "Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement in a symbolic system; beat alignment in an audio system; listener-rated rhythmic fit in a symbolic system); no symbolic onset-alignment measure between parts was found.",
    "status": "narrowed",
    "links": [
     {
@@ -163,10 +164,11 @@
      "entailment": "Agreement between generated parts and a shared harmonic context is a computable cross-part measure, and how parts see each other's context changes it measurably.",
      "context": "Pop MIDI (LMD, FreeMidi, internal Chinese pop); five accompaniment tracks generated from melody and chords.",
      "limitations": "Harmonic, not rhythmic, cross-part relation; learned Transformer, not rule-based role rhythms; preference tests are human ratings of the authors' outputs.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
-     "revision": 2
+     "revision": 2,
+     "lead_fix": "directness per C16 rule (round-3 review)"
     },
     {
      "work_key": "arxiv:2210.06007",
@@ -185,10 +187,11 @@
      "entailment": "Conditioning a rhythm part on the other parts' beat information yields a measurable, much higher rhythmic alignment between the parts.",
      "context": "Audio-domain drum generation; 457 multitrack recordings from source-separation datasets.",
      "limitations": "Audio and learned models, not symbolic role rhythms; alignment is measured against the human drum track as a proxy for the input; F1 values are low overall; MOS results are human ratings.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Mid- and high-level beat conditions were less effective (F1 0.212, 0.132).",
      "cache_sha256": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
-     "revision": 2
+     "revision": 2,
+     "lead_fix": "directness per C16 rule (round-3 review)"
     },
     {
      "work_key": "arxiv:2603.01101",
@@ -250,19 +253,19 @@
      "version": "published chapter (Crossref record); arXiv preprint 2202.04464 read",
      "access": "full_text",
      "locator": "Sec 5 metrics list (Groove Consistency 'takes into account the conditional tracks'), arXiv p. 9; Sec 5 listening setup (Grooviness question), pp. 9-10; Table 3 p. 12; Table 4 p. 13",
-     "finding": "A symbolic drum generator conditioned on bass and guitar tracks came closest to the ground truth on all high-level features (Table 3), including a groove-consistency measure that also includes the conditioning tracks (normalised mean absolute difference 1.36 vs 1.91-5.12 for conditioned baselines); 41 listeners (615 votes) rated how well the drums groove with the given guitar and bass at 3.31 vs 3.01 for the CNSL-Seq baseline and 3.17 for the real drums (Table 4).",
-     "entailment": "In a symbolic conditioned generator, the fit of a generated part to the other parts is measurable (an objective measure that includes the conditioning tracks and a listener rating of fit with the accompaniment), and it differs between conditioned models; this is the first symbolic evidence for rhythmic fit between parts under C16-R2.",
+     "finding": "A symbolic drum generator conditioned on bass and guitar tracks came closest to the ground truth on the high-level features of Table 3, including groove consistency, reported as normalised distance to the ground-truth value (1.36 vs CNSL 1.91, MT-CP 2.01, CNSL-Seq 2.12, MuseGAN 5.12); 41 listeners (615 votes) rated how well the drums groove with the given guitar and bass at 3.31±0.15 vs 3.01±0.15 for CNSL-Seq and 3.17±0.16 for the real drums (Table 4).",
+     "entailment": "In a symbolic conditioned generator, the perceived rhythmic fit of a generated part to the other parts is measurable by a listener rating, and it differs between conditioned models. Only the Grooviness rating is a cross-part measure; groove consistency is a fidelity measure (distance to the reference value), not an alignment measure.",
      "context": "Rock/metal subset of Lakh MIDI; BiLSTM encoder plus transformer decoder; online listening test (615 votes).",
-     "limitations": "All compared systems are conditioned, so there is no with/without-conditioning comparison; groove consistency mixes within-track and cross-track similarity and is reported as distance to the reference value, so it does not isolate alignment between parts; the grooviness ratings cover 10 samples per system with overlapping 95% intervals against the real drums; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; preprint read.",
+     "limitations": "Only the Grooviness listener rating is cross-part; groove consistency is defined in one sentence, its formula is not specified, and it is reported as distance to the reference value (fidelity, not alignment); all compared systems are conditioned, with no unconditioned or shuffled-accompaniment control; the Grooviness intervals of the model and CNSL-Seq just touch and overlap the real drums; 10 samples per system; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; same research group as Makris et al. 2019 (C16-R2 contrary); preprint read.",
      "directness": "direct",
-     "counterevidence": "Earlier screening (round 2) excluded this work as single-part metrics only; the paper's metric definition and Grooviness question contradict that reading, but the objective measure still does not isolate cross-part alignment.",
+     "counterevidence": "Earlier screening (round 2) excluded this work as single-part metrics only; the Grooviness question contradicts that reading for the listener rating, but the objective groove-consistency measure is fidelity to the reference, not cross-part alignment (round-3 review).",
      "cache_sha256": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
      "cache_file": "arxiv-2202.04464.pdf",
      "source_url": "https://arxiv.org/pdf/2202.04464",
      "verdict_proposed": "supports",
      "revision": 3,
      "scout": "music",
-     "verdict_rule": "FR-013: supports because a reported measure relates the generated drums to the conditioning tracks (Grooviness rating with the given guitar and bass; groove consistency including the conditioning tracks)",
+     "verdict_rule": "FR-013: supports because one reported measure relates the generated drums to the conditioning tracks: the Grooviness listener rating with the given guitar and bass (groove consistency is fidelity to the reference value, not a cross-part measure; round-3 review)",
      "merged_from": "scout-music",
      "music_domain": true,
      "verified": {
@@ -271,7 +274,8 @@
       "locator_read": "Sec 5 metrics and listening setup (pp. 9-10), Table 3 (p. 12), Table 4 (p. 13)",
       "date": "2026-12-03",
       "by": "RP-099"
-     }
+     },
+     "lead_fix": "round-3 review: only Grooviness is cross-part; groove consistency formula not specified, fidelity not alignment; no unconditioned control; same group as Makris 2019"
     }
    ],
    "contrary": [
@@ -302,7 +306,7 @@
     }
    ],
    "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16).",
-   "argument_note": "PopMAG shows that how parts see a shared harmonic context measurably changes chord agreement (symbolic), and JukeDrummer shows that beat-conditioning measurably improves the beat alignment of a generated drum track (audio); these are the counted links, one per relation. Makris et al. 2022 (merged, pending re-review) add symbolic evidence that the rhythmic fit of conditioned drums to bass and guitar is measurable, but its groove-consistency measure mixes within-track and cross-track similarity and no unconditioned model was compared. Lattner and Grachten (partial, not counted) show only that a learned inter-part relation code can regenerate a reference kick track, a reconstruction with codes inferred from the target. The counterevidence (MuseGAN coupling overshoots human values; Makris et al. 2019: metre alone did as well; JukeDrummer: one reference drum part understates valid alternatives) is partly conceded, and until re-review counts Makris et al. 2022 the reason keeps its statement that no symbolic evidence for rhythmic alignment between parts was found."
+   "argument_note": "PopMAG (symbolic chord agreement with a shared progression) and JukeDrummer (audio beat alignment, much higher with beat conditioning) are counted direct under the C16 rule, one per relation. Symbolic evidence for rhythmic relations between parts is one listener rating of fit (Makris et al. 2022: all systems conditioned, no unconditioned control); its groove consistency is defined only in one sentence and reported as distance to the reference value, so no symbolic onset-alignment measure between parts was found. Lattner and Grachten (partial, not counted) show only that an inter-part relation code inferred from the target can regenerate a kick track. The counterevidence is partly conceded: MuseGAN coupling overshoots human values, Makris et al. 2019 found metre alone did as well, and JukeDrummer's single reference drum part understates valid alternatives."
   },
   {
    "id": "C16-R3",
@@ -369,10 +373,11 @@
      "entailment": "Velocity and fine timing are represented explicitly, with stated resolutions, to capture performance.",
      "context": "Piano-e-Competition MIDI performances, RNN.",
      "limitations": "Evaluation largely qualitative; authors warn log-likelihood can mislead.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
-     "revision": 2
+     "revision": 2,
+     "lead_fix": "directness per C16 rule (round-3 review)"
     },
     {
      "work_key": "doi:10.1038/s42005-022-00995-z",
@@ -390,7 +395,7 @@
      "finding": "Manipulating the onset timing of MIDI piano jazz recordings against a quantized rhythm section, 37 professional and semiprofessional jazz musicians rated versions with slightly delayed soloist downbeats and synchronized offbeats as swinging more than the quantized original (odds ratio 7.48, p < 0.001), while uniformly delayed versions did not differ from it; in 456 Weimar Jazz Database solos many soloists show small positive downbeat delays.",
      "entailment": "A systematic, parameterised onset deviation measurably changes a rated performance property (swing), so timing parameters encode performance variation listeners respond to; the effect is specific to the systematic pattern, not to deviation as such.",
      "context": "Jazz piano recordings with timing manipulation; corpus analysis of Weimar Jazz Database.",
-     "limitations": "Jazz only; expert raters (37 analysed, 3 pieces); swing rather than overall quality, and the groove ratings showed considerably smaller effects; corpus transcriptions have about 20 ms onset error; random deviations did not help in the same research line.",
+     "limitations": "Jazz only; expert raters (37 analysed, 3 pieces); swing rather than overall quality, and the groove ratings showed considerably smaller effects; corpus transcriptions have about 20 ms onset error; random deviations did not help in the same research line. The 'quantized original' baseline is the soloist with microtiming removed on an optimised swing-ratio grid, not the performed original; the downbeat-delayed version also moves the rhythm-section offbeats, so the effect is a soloist-rhythm-section timing relation, not a soloist parameter alone; live MIDI of two pianists; OR 7.48 [3.19; 17.54], AUC 0.69-0.71 per piece; same research group and paradigm as Datseris et al. 2019.",
      "directness": "direct",
      "counterevidence": "Random microtiming deviations did not enhance swing in the same research line (see Datseris 2019).",
      "cache_sha256": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
@@ -408,7 +413,8 @@
       "locator_read": "Abstract, pp. 3-5, Methods",
       "date": "2026-12-03",
       "by": "RP-100"
-     }
+     },
+     "lead_fix": "round-3 review: quantized baseline on optimised swing grid; rhythm-section offbeats also moved; same group as Datseris"
     }
    ],
    "contrary": [
@@ -427,7 +433,7 @@
      "venue": "Scientific Reports 9:19824",
      "doi": "10.1038/s41598-019-55981-3",
      "locator": "Abstract; Results (pp. 4-5)",
-     "finding": "160 listeners rated twelve jazz piano standards (one professional pianist) with natural, quantized, expanded or inverted microtiming; across pieces quantized versions were rated slightly higher on swing than the originals and expanded versions lower, and inversion mostly had no effect.",
+     "finding": "160 listeners rated twelve jazz piano standards (one professional pianist) with natural, quantized, expanded or inverted microtiming; across pieces quantized versions were rated slightly higher on swing than the originals and expanded versions lower, and inversion mostly had no effect. Quantized vs original swing OR 1.65 (95% CI 1.03-2.65, p = 0.037); naturalness of quantized versions did not differ from the originals (OR 0.98).",
      "bearing": "Natural, unsystematic timing deviations are not by themselves perceptually beneficial; timing parameters encode variation, but more variation is not better.",
      "directness": "direct",
      "access": "full_text",
@@ -438,7 +444,7 @@
      "revision": 3,
      "scout": "theory",
      "entailment": "contrary: natural, unsystematic timing deviation did not raise swing over a strict grid, so a timing parameter's value is control of a measurable property, not a quality gain.",
-     "limitations": "Jazz piano only; one pianist; swing ratings; deviations defined against a grid set by the average swing ratio; the follow-up (Nelias 2022) found a systematic downbeat-delay pattern that did raise swing.",
+     "limitations": "Jazz piano only; one pianist; swing ratings; deviations defined against a grid set by the average swing ratio; the follow-up (Nelias 2022) found a systematic downbeat-delay pattern that did raise swing. Same research group and paradigm as Nelias et al. 2022, so the two are one research line, not independent confirmations.",
      "merged_from": "scout-theory",
      "music_domain": true,
      "verified": {
@@ -447,7 +453,8 @@
       "locator_read": "Abstract; Results pp. 4-5",
       "date": "2026-12-03",
       "by": "RP-100"
-     }
+     },
+     "lead_fix": "round-3 review: naturalness OR 0.98 added; same group and paradigm as Nelias 2022"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2016.01487",
@@ -466,7 +473,7 @@
      "entailment": "contrary: encoding performance timing variation did not raise groove over a strict grid at the performed magnitude and lowered it when exaggerated, so timing deviation is a controllable parameter, not a reliable quality lever.",
      "bearing": "encoding performance timing variation did not raise groove over a strict grid at the performed magnitude and lowered it when exaggerated, so timing deviation is a controllable parameter, not a reliable quality lever.",
      "context": "Two recorded bass/drums performances (swing, funk) with microtiming scaled from quantized to exaggerated; 79 expert and 81 non-expert listeners.",
-     "limitations": "Two styles, two short bass/drum excerpts; groove experience, not overall musical quality; MIDI humanization is random, not expert microtiming, which is if anything less favourable.",
+     "limitations": "Two styles, two 20 s bass/drum audio excerpts (funk 100 bpm, swing 150 bpm); no differences from -100% to +20% of performed microtiming, lower ratings at +40% and above; groove experience, not overall musical quality. Curator's inference, not the paper's: MIDI humanization is random, not expert microtiming, which is if anything less favourable.",
      "directness": "indirect",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "905733c1cb5a9683711943cbf2b3aa311d47d13061b9b1b9f0f21345327760a4",
@@ -487,16 +494,17 @@
       "date": "2026-12-03",
       "by": "RP-100"
      },
-     "directness_note": "indirect: audio recordings of bass/drums manipulated; scout-theory labelled it direct"
+     "directness_note": "indirect: audio recordings of bass/drums manipulated; scout-theory labelled it direct",
+     "lead_fix": "round-3 review: humanization remark labelled curator's inference; scaling range stated"
     }
    ],
    "note": "",
-   "argument_note": "Gillick et al. separate a score from its performance as per-note velocity and micro-timing and evaluate models on those quantities, Oore et al. ground their timing and velocity resolution in perceptual and empirical limits, and Cancino-Chacón et al. find most data-driven performance models encode dynamics and timing in exactly these parameters. Nelias et al. (merged, pending re-review) add that one systematic, parameterised timing pattern in MIDI jazz recordings, delayed soloist downbeats with synchronized offbeats, measurably raised expert swing ratings. The counterevidence is conceded: Senn et al. and Datseris et al. (merged as contrary, pending re-review) found quantized timing rated as well as or slightly better than performed microtiming, exaggerated deviations lowered ratings, and small performance datasets may not generalise across styles. The reason therefore supports control and measurement of performance variation, not quality gains from adding it."
+   "argument_note": "Gillick et al. separate a score from its performance as per-note velocity and micro-timing and evaluate models on those quantities, Oore et al. ground their timing and velocity resolution in perceptual and empirical limits, and Cancino-Chacón et al. find most data-driven performance models encode dynamics and timing in exactly these parameters. Nelias et al. add that one systematic, parameterised timing pattern in MIDI jazz recordings, delayed soloist downbeats, raised expert swing ratings, but only with the rhythm-section offbeats moved too (a relation between parts), and its groove ratings moved much less than swing. The counterevidence is conceded: Senn et al. and Datseris et al. found quantized timing rated as well as or slightly better than performed microtiming, exaggerated deviations lowered ratings, Datseris and Nelias are one research group and paradigm, and small performance datasets may not generalise across styles. The reason therefore supports control and measurement of performance variation, not quality gains from adding it."
   },
   {
    "id": "C16-R4",
    "text": "Because genre-conditioned ranges avoid universal thresholds.",
-   "revised_text": "same",
+   "revised_text": "Because style- and tempo-conditioned reference ranges avoid universal thresholds.",
    "status": "supported",
    "links": [
     {
@@ -576,10 +584,10 @@
      "version": "published",
      "access": "full_text",
      "locator": "Fig. 1 and Fig. 2 with text (p. 3): downbeat delay and swing ratio as functions of tempo across Weimar Jazz Database pieces",
-     "finding": "Across 456 jazz solos, soloists' mean downbeat delays vary with tempo, and mean swing ratios follow a nonlinear (quadratic-fit) trend with tempo, rising up to about 160 bpm and falling above it.",
-     "entailment": "Typical timing values depend on tempo within one style, so a single universal threshold for swing ratio or downbeat delay would misfit; this supports avoiding universal thresholds, but it shows within-style (tempo) dependence, not differences between genres.",
+     "finding": "Across 456 Weimar Jazz Database solos, soloists' mean downbeat delays vary with tempo and mean swing ratios follow a nonlinear (quadratic-fit) trend with tempo, rising up to about 160 bpm and falling above it; the downbeat-delay trend did not change when bebop, swing and hardbop were analysed separately (p. 3); most soloist swing ratios are below 1.5, not the textbook 2:1.",
+     "entailment": "Typical timing values depend on tempo within one style and textbook defaults (2:1 swing) misfit measured practice, so a single universal threshold for swing ratio or downbeat delay would misfit; this supports tempo-conditioned reference ranges, not finer genre conditioning (the trend is unchanged across jazz sub-genres).",
      "context": "Corpus analysis of 456 Weimar Jazz Database solo transcriptions (symbolic onsets, about 20 ms transcription error).",
-     "limitations": "One genre (jazz), soloists only; dependence shown on tempo within a style, not across genres; descriptive corpus trends with large scatter.",
+     "limitations": "One genre (jazz), soloists only; tempo dependence within a style, not across genres; a Latin-piano remark in the Discussion is unquantified and not used; descriptive corpus trends with large scatter; hand transcriptions with about 20 ms RMS onset error. Directness rule (C16): a note-level symbolic dataset is direct (here borderline, transcribed from audio); onset or beat annotations of audio are indirect.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
@@ -597,7 +605,8 @@
       "locator_read": "Fig. 1-2 and text p. 3; Methods",
       "date": "2026-12-03",
       "by": "RP-101"
-     }
+     },
+     "lead_fix": "round-3 review: counts on R4 only under the style- and tempo-conditioned wording (lead decision 2); sub-genre invariance and swing ratios <1.5 added; directness rule stated"
     },
     {
      "work_key": "doi:10.3389/fdigh.2017.00020",
@@ -612,8 +621,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3 (tempo classes, p. 5); Tables 4-5 and text (p. 6)",
-     "finding": "In 151 annotated Hindustani performance excerpts (four tals), tempo classes are defined per lay (vilambit 10-60, madhya 60-150, drut above 150 matras per minute), and ektal cycle lengths range from 2.2 to 69.7 s, about five tempo octaves (Tables 4-5).",
-     "entailment": "Typical tempo ranges are tradition- and form-specific and span far wider than common Western defaults, so plausibility ranges need to be conditioned on genre/style rather than fixed globally.",
+     "finding": "In 151 annotated Hindustani performance excerpts (four tals), tempo classes are defined per lay (vilambit 10-60, madhya 60-150, drut above 150 matras per minute, set with a co-author musician), and ektal cycle lengths span 14.43-69.73 s (HMR1) and 2.23-4.11 s (HMRs), about five tempo octaves (Tables 4-5); the authors note that lay boundaries are not well defined and may overlap.",
+     "entailment": "Typical tempo ranges are tradition-, form- and lay-specific, and lay is a conditioning variable within one tradition, so plausibility ranges need to be conditioned on style and tempo class rather than fixed globally, and the overlapping lay boundaries support soft, tolerant ranges rather than hard cut-offs; a single per-genre range would also be too coarse.",
      "context": "Audio corpus of Hindustani art music with beat and cycle annotations.",
      "limitations": "Hindustani art music audio; tempo classes partly set with a co-author musician; does not test generated MIDI.",
      "directness": "indirect",
@@ -633,7 +642,8 @@
       "locator_read": "Sec 3 p. 5; Tables 3-5 and text p. 6",
       "date": "2026-12-03",
       "by": "RP-101"
-     }
+     },
+     "lead_fix": "round-3 review: 'far wider than common Western defaults' removed; overlapping lay boundaries and within-tradition conditioning added"
     },
     {
      "work_key": "doi:10.3758/s13423-016-1093-7",
@@ -648,10 +658,10 @@
      "version": "published",
      "access": "full_text",
      "locator": "Abstract; Results and Discussion (pp. 476-479)",
-     "finding": "In a corpus of 15 Malian jembe performances, onset frequency per metrical position was stable but did not mirror metrical accent, unlike the accent-onset correspondence found in Western classical and folk corpora.",
+     "finding": "In a corpus of 15 performances of three Malian jembe pieces (Manjanin, Maraka, Woloso; about 42,297 onsets), onset frequency per metrical position was stable but did not mirror metrical accent; the Western accent-onset correspondence it is contrasted with comes from earlier corpora in the literature, not from a common method in this study.",
      "entailment": "A rhythm statistic that behaves one way in Western corpora behaves differently in another tradition, so a universal threshold (e.g. on-beat onset share) would misjudge some genres; ranges should be genre-conditioned.",
      "context": "Onset-time corpus analysis of recorded Malian percussion ensembles.",
-     "limitations": "Small corpus (15 performances) of one tradition; Psychon Bull Rev volume year 2017, online 2016.",
+     "limitations": "Small corpus (15 performances of three pieces) of one tradition; onsets auto-detected from multitrack audio and checked by eye (indirect); the cross-tradition contrast is a literature comparison; Psychon Bull Rev volume year 2017, online 2016.",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "82f0042f1e322eb2fbacb3ced8ec043a8652bd94825d5ee2b0b2ae14a0b9c333",
@@ -669,7 +679,8 @@
       "locator_read": "Abstract; Results and Discussion pp. 476-479",
       "date": "2026-12-03",
       "by": "RP-101"
-     }
+     },
+     "lead_fix": "round-3 review: '15 performances of three pieces' (about 42,297 onsets); Western contrast is a literature comparison"
     }
    ],
    "contrary": [
@@ -692,7 +703,7 @@
     }
    ],
    "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch).",
-   "argument_note": "Gouyon and Dixon and Dixon et al. (one ballroom corpus, one line of evidence) show tempo and metre distributions differ by dance style, and Yang and Lerch show generated-music features are best judged against a reference distribution, not a universal threshold. Pending re-review, Srinivasamurthy et al. (Hindustani tempo classes spanning about five tempo octaves) and London, Polak and Jacoby (Malian onset statistics that do not mirror metrical accent) add non-Western lines, and Nelias et al. add that typical jazz timing values shift with tempo within one style; none of these tests generated MIDI. Counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) is answered by treating style ranges as soft, tolerance-based and non-monotone defaults. The 79% tempo-independent classification figure is cited by Gouyon and Dixon from their other paper, not tested there."
+   "argument_note": "Gouyon and Dixon and Dixon et al. (one ballroom corpus, one line of evidence) show tempo and metre distributions differ by dance style, and Yang and Lerch show generated-music features are best judged against a reference distribution, not a universal threshold. Srinivasamurthy et al. (Hindustani tempo classes by lay spanning about five tempo octaves, with overlapping boundaries) and London, Polak and Jacoby (Malian onset statistics that do not mirror metrical accent, a literature comparison) add non-Western lines, and Nelias et al. add tempo dependence within one genre, unchanged across jazz sub-genres, with soloist swing ratios mostly below the textbook 2:1; none of these three tests generated MIDI. Counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) is answered by treating style- and tempo-conditioned ranges as soft, tolerance-based and non-monotone defaults. The 79% tempo-independent classification figure is cited by Gouyon and Dixon from their other paper, not tested there."
   }
  ],
  "counterargument": "Control over timing and velocity parameters may be trivially satisfied by a deterministic renderer; measured adherence then reflects the compiler, not musical rhythm quality, and grid-based constraints can over-regularize (lower rhythmic diversity than human data). Cross-part coupling can also overshoot: MuseGAN's shared-latent models fell below human inter-track tonal distance and lost drum-pattern regularity.",
@@ -709,6 +720,11 @@
  "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, Lattner and Grachten, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json",
-  "2026-12-03 lead pass: C16-R1, C16-R2, C16-R4 notes revised (FIGARO removes all meta tokens; Lattner and Grachten reconstruction, not counted; 79% cited from another paper); FIGARO finding and Gouyon contrary corrected; claim wording unchanged per review-round2-C15-C16-C18-C19.json"
+  "2026-12-03 lead pass: C16-R1, C16-R2, C16-R4 notes revised (FIGARO removes all meta tokens; Lattner and Grachten reconstruction, not counted; 79% cited from another paper); FIGARO finding and Gouyon contrary corrected; claim wording unchanged per review-round2-C15-C16-C18-C19.json",
+  "2026-12-03 RP-098 (round 3): C16-R1 argument_note and BEAT entailment/limitations revised per review-round3-C16.json (curator's JSGC reading labelled; REMI meter-aware; BEAT counted)",
+  "2026-12-03 RP-099 (round 3): C16-R2 revised_text replaced by the review-round3-C16 revised_text (lead decision 3): adds listener-rated rhythmic fit (symbolic, Makris et al. 2022) and states that no symbolic onset-alignment measure between parts was found. Previous: Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement with a shared progression in a symbolic system; beat alignment with the accompaniment in an audio system); no symbolic evidence for rhythmic alignment between parts was found.",
+  "2026-12-03 RP-099 (round 3): revised_claim replaced by the review-round3-C16 revised_claim (lead decision 3): dynamics measurable, control only jointly (FIGARO Table 3c); cross-part relations listed by domain; exact microtiming concession; style- and tempo-relative soft ranges. Previous: Explicit meter-aware rhythm representations and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable, and, in learned generators, conditioning a part on shared context gives measurable cross-part relations (beat alignment, shown only for audio against a reference drum track; chord agreement, a harmonic relation outside this claim's rhythm scope); no symbolic evidence was found for rhythmic alignment between parts or for rule-based role rhythms; targets for these attributes must be style-relative, human-referenced ranges, not maxima. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+  "2026-12-03 RP-100 (round 3): C16-R3 argument_note revised per review-round3-C16 (Nelias rhythm-section offbeats and smaller groove effect; Datseris and Nelias one group; 'pending re-review' dropped). Oore relabelled direct (lead decision 1).",
+  "2026-12-03 RP-101 (round 3): C16-R4 revised_text set to 'Because style- and tempo-conditioned reference ranges avoid universal thresholds.' (lead decision 2, review-round3-C16 r4_revised_text), replacing 'same' (text: 'Because genre-conditioned ranges avoid universal thresholds.'), so the within-genre tempo dependence of Nelias et al. 2022 counts on R4."
  ]
 }

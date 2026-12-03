@@ -39,3 +39,11 @@ Independent test: quickstart.md step 5.
 ## Dependencies
 T001 → T002 → T003..T006 (T004, T005 parallel with T003) → T007/T008 → T009 → T010 → T011 → T012 → T013.
 Run after RP-100's writes to lit/C16.json (shared file). MVP: US1.
+
+## Phase 7: Convergence
+- [X] T014 Adopt the C16-R4 revised_text "Because style- and tempo-conditioned reference ranges avoid universal thresholds." in lit/C16.json and log it in wording_log, so Nelias counts on R4, per lead decision 2 and review-round3-C16 claim_wording r4_revised_text (missing)
+- [X] T015 Revise the Nelias C16-R4 link: within-genre tempo dependence, trend unchanged across bebop/swing/hardbop (p. 3), most soloist swing ratios below 1.5 (textbook 2:1 misfits practice); state the directness rule (note-level symbolic dataset = direct; onset/beat annotations of audio = indirect); add lead_fix, per review-round3-C16 R4 Nelias (partial)
+- [X] T016 Remove "far wider than common Western defaults" from the Srinivasamurthy entailment and add the paper's caveat that lay boundaries are not well defined and overlap (soft ranges) and that lay is a within-tradition conditioning variable; add lead_fix, per review-round3-C16 R4 Srinivasamurthy (partial)
+- [X] T017 Correct the London, Polak and Jacoby finding to "15 performances of three pieces" (about 42,297 onsets) and state that the Western accent-onset contrast is a literature comparison; add lead_fix, per review-round3-C16 R4 London (partial)
+- [X] T018 Revise C16-R4.argument_note: drop "pending re-review"; Nelias as tempo conditioning within one genre (trend unchanged across jazz sub-genres), not genre conditioning; no "far wider than Western defaults"; keep the soft, non-monotone answer, per review-round3-C16 argument_notes C16-R4 (partial)
+- [X] T019 Record round-3 counts (R4 6 counted after rewording: ballroom pair, Yang and Lerch, Srinivasamurthy, London et al., Nelias; 2 direct) in specs/rp-101-c16-r4-evidence/research.md, per review-round3-C16 reasons C16-R4 (missing)
