@@ -368,11 +368,13 @@ def self_test() -> int:
         # (2026-12-03), the fixture ledger reopens the last Round 4 record that the handoff still lists, so the
         # mutation keeps testing H10.
         d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
-        open_ids = [f["id"] for f in d["features"] if int(f["id"][3:]) > 581 and f["state"] != "pass"]
+        # MG-612: Round 4 records only (MG-582..MG-611); later-round records are outside the Round 4 handoff
+        r4 = [f for f in d["features"] if 581 < int(f["id"][3:]) <= 611]
+        open_ids = [f["id"] for f in r4 if f["state"] != "pass"]
         if open_ids:
             return open_ids[0]
         body = section((root / HANDOFF4).read_text(encoding="utf-8"), "## Open work") or ""
-        listed = [f for f in d["features"] if int(f["id"][3:]) > 581 and f"| {f['id']} |" in body]
+        listed = [f for f in r4 if f"| {f['id']} |" in body]
         if not listed:
             raise AssertionError("self-test: the Round 4 handoff lists no Round 4 record under Open work")
         listed[-1].update(state="pending", checks=[], evidence=[], source_revision=None)
@@ -474,10 +476,12 @@ def self_test() -> int:
 
 
 def main(argv=None) -> int:
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except (AttributeError, ValueError):
-        pass
+    # Encoding-safe output on any Windows console code page (cp1252 under the parallel runner): stdout and stderr
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--self-test", action="store_true")
