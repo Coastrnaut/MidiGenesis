@@ -1,0 +1,50 @@
+# Research: Evidence C16-R2 (RP-099)
+
+## R1. Baseline
+- Decision: 2 counted / 0 direct (PopMAG, JukeDrummer, both indirect); SyncTrack and Lattner and Grachten in `links`
+  as partial, not counted. Ledger and matrix agree.
+
+## R2. Candidate Makris et al. 2022 (doi:10.1007/978-3-031-03789-4_12; arXiv 2202.04464)
+- Decision: identity via Crossref (published chapter, EvoMUSART 2022, LNCS) and OpenAlex W4225759400; read the
+  arXiv preprint (open access) at Sec 3 (p. 5), Sec 5 metrics (p. 9) and Tables 3-4 (pp. 11-13); compare the two
+  cached copies (`arxiv-2202.04464.pdf`, `ax-2202.04464.pdf`) against `cache_sha256` (prefix `e89b8a4ff2e0`).
+- Rationale: FR-002; same study in preprint and published form counts once; published record wins for identity.
+- Alternatives: read the Springer chapter (rejected: not open access).
+
+## R3. Verdict rule
+- Decision: "supports" only if a reported measure relates generated drums to the bass/guitar conditioning tracks
+  (e.g. a groove-consistency term computed across tracks, or listener grooviness "with the given accompaniment");
+  "partial" if all measures are within-track or against reference drums. The candidate's own limitation (groove
+  consistency mixes within- and cross-track similarity) is kept. The 41-listener result is cited as that system's
+  listening result only.
+- Rationale: mirrors the reviewer's treatment of Lattner and Grachten (reconstruction vs reference, not counted).
+- Alternatives: accept the scout verdict (rejected: the reviewer already rejected a similar inference once).
+
+## R4. Directness
+- Decision: direct (symbolic drum generation conditioned on symbolic tracks, Lakh MIDI subset); `music_domain: true`.
+- Rationale: umbrella definition; no reviewer label for this work.
+
+## R5. No-direct closure (conditional)
+- Decision: only if the candidate is dropped or merged as partial/indirect. Sources: OpenAlex search and Crossref
+  query (optionally arXiv listing via OpenAlex); >= 6 queries such as "conditional drum generation symbolic bass",
+  "multi-track symbolic rhythm alignment between tracks", "accompaniment generation onset alignment MIDI",
+  "inter-track rhythmic consistency generation", "groove consistency multitrack MIDI", "drum accompaniment
+  conditioned on bass symbolic". Each logged with `RP-099`; one-line closure string in C16.json.
+- Rationale: umbrella rule (>= 6 queries, >= 2 sources); lead rule: one-line string, trail in the search log.
+
+## R6. Argument note and proposed rewording
+- Decision: note names PopMAG and JukeDrummer (counted), Lattner and Grachten only as "partial, not counted", and
+  Makris 2022 as "pending re-review" with its measure caveat; concedes MuseGAN overshoot, Makris 2019 metre-only
+  adequacy and JukeDrummer's single-reference limit. The reason's `revised_text` and the claim's "no symbolic
+  evidence" clause stay; if Makris 2022 is merged as supports, a proposed rewording ("one symbolic study, pending
+  re-review, ...") is recorded below for the lead.
+
+## Audit trace (filled in Phase B)
+
+| Work | Identity (registry, id) | sha256 match | Locator read | Directness | Verdict | Decision | Reason |
+|---|---|---|---|---|---|---|---|
+| doi:10.1007/978-3-031-03789-4_12 Makris 2022 | pending | pending | pending | direct (proposed) | pending | pending | |
+
+## Proposed rewording for the lead (filled in Phase B if applicable)
+
+None yet.

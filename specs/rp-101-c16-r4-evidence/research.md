@@ -1,0 +1,40 @@
+# Research: Evidence C16-R4 (RP-101)
+
+## R1. Baseline
+- Decision: 3 counted / 1 direct (Gouyon and Dixon indirect, Dixon et al. indirect, Yang and Lerch direct); the
+  ballroom pair is one line of evidence. Ledger and matrix agree.
+
+## R2. Candidates and checks
+- Nelias et al. 2022 (doi:10.1038/s42005-022-00995-z): Crossref + OpenAlex; hash prefix `248a479c203b`; read Fig. 1,
+  Fig. 2 and text p. 3 (downbeat delay and swing ratio vs tempo; nonlinear trend peaking near 160 bpm).
+- Srinivasamurthy et al. 2017 (doi:10.3389/fdigh.2017.00020): Crossref; hash prefix `b90624e143ae`; read Sec 3
+  (tempo classes, p. 5), Tables 4-5 (p. 6): 151 excerpts, lay classes 10-60 / 60-150 / >150 matras per minute, cycle
+  durations 2.2-69.7 s.
+- Polak et al. (doi:10.3758/s13423-016-1093-7): Crossref (online 2016, issue 2017); hash prefix `82f0042f1e32`; read
+  Abstract and Results/Discussion pp. 476-479 (15 jembe performances; onset frequency vs metrical accent).
+- Rationale: FR-002; numbers checked in the text.
+
+## R3. Directness and entailment
+- Decision: Nelias proposed direct (symbolic transcriptions), entailment narrowed: a single fixed swing or delay value
+  misfits even within one style, which supports "avoid universal thresholds" but not "condition on genre" by itself.
+  Srinivasamurthy and Polak proposed indirect (audio-derived annotations), entailment: typical tempo or onset
+  statistics are tradition-specific, so universal thresholds misjudge some traditions. All `music_domain: true`;
+  scout labels (direct) kept in a note.
+- Rationale: umbrella definition and the reviewer's indirect labels for the audio ballroom studies.
+
+## R4. Argument note
+- Decision: <= 4 sentences: the counted ballroom line (one corpus) plus Yang and Lerch's reference-distribution
+  evaluation carry the reason; the new non-Western and within-style lines are pending re-review; the counterevidence
+  (54 of 698 outliers; moderate syncopation optimal) is answered by soft, tolerance-based, style-relative ranges and
+  non-monotone targets; the 79% figure stays attributed to the other paper.
+
+## R5. No new search
+- Decision: verification queries only (tag RP-101).
+
+## Audit trace (filled in Phase B)
+
+| Work | Identity | sha256 match | Locator read | Directness | Decision | Reason |
+|---|---|---|---|---|---|---|
+| doi:10.1038/s42005-022-00995-z Nelias 2022 | pending | pending | pending | direct (proposed) | pending | |
+| doi:10.3389/fdigh.2017.00020 Srinivasamurthy 2017 | pending | pending | pending | indirect (proposed) | pending | |
+| doi:10.3758/s13423-016-1093-7 Polak 2016/2017 | pending | pending | pending | indirect (proposed) | pending | |

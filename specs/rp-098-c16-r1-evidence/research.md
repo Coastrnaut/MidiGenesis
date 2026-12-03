@@ -1,0 +1,38 @@
+# Research: Evidence C16-R1 (RP-098)
+
+## R1. Baseline
+- Decision: matrix baseline 3 counted / 3 direct (Huang 2020, Makris 2019, FIGARO); ledger says 2/2.
+- Rationale: FIGARO was counted in the round-2 re-review (`independent-rereview-round2-c`) after the ledger baseline
+  was set. Ledger baselines are lead-owned; the difference is reported, not edited.
+- Alternatives: edit the ledger (rejected: lead-owned).
+
+## R2. Candidate BEAT (arxiv:2604.19532)
+- Decision: verify identity via OpenAlex W7155158103 and the arXiv record; prefer the ICML 2026 (PMLR 306) record for
+  venue; verify the cached PDF hash (recorded prefix `40f8d4d9eac4`); read Sec 4.3/Table 2 (pp. 5, 8), Table 4c (p. 9)
+  and Table 5 (p. 30).
+- Rationale: FR-002; the finding carries numbers (JS divergence 0.039 vs 0.55-0.68) that must be read in the text.
+- Alternatives: accept the scout record (rejected: unverified).
+
+## R3. Directness and verdict
+- Decision: direct (symbolic generation, tokenization tested), `music_domain: true`; verdict supports, with the
+  limitation that it is a learned representation, not rule-based meter-aware patterns, and groove consistency is a
+  fidelity measure (bar-to-bar onset similarity), not quality.
+- Rationale: umbrella definition; reviewer labelled Pop Music Transformer and FIGARO (same kind of evidence) direct.
+- Alternatives: indirect (rejected: the mechanism is tested on symbolic music).
+
+## R4. Argument note
+- Decision: keep the reviewer-fixed FIGARO wording; add BEAT as "pending re-review"; keep the concession (grid tokens
+  over-regularise timing; syncopation measures approximate perception; Theme Transformer generators exceed human
+  grooving consistency). BEAT's closer-to-real groove consistency also bears on over-regularisation and is stated as
+  such only if the text supports it.
+- Rationale: FR-006; the note must follow from counted links and merged items.
+
+## R5. No new search
+- Decision: only verification queries (tag RP-098); no topical search.
+- Rationale: the reason meets 3 counted / >= 1 direct.
+
+## Audit trace (filled in Phase B)
+
+| Work | Identity (registry, id) | sha256 match | Locator read | Directness | Decision | Reason |
+|---|---|---|---|---|---|---|
+| arxiv:2604.19532 BEAT | pending | pending | pending | direct (proposed) | pending | |
