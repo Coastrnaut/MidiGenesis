@@ -269,6 +269,16 @@ int checkJourney() {
     std::printf("journey calls:");
     for (const auto& c : h.calls) std::printf(" %s", c.c_str());
     std::printf(" (%zu calls)\n", h.calls.size());
+
+    // Edge case (not part of the journey): the person keeps editing after approving; the approved candidate still exports
+    // its approved content, unchanged.
+    Composition later = h.person->score();
+    later.tracks.front().notes.front().pitch -= 1;  // an unlocked note
+    CHECK(h.person->edit(later, "person edit after approval").ok());
+    auto again = h.call("song.export", ea);
+    CHECK(!isError(again));
+    CHECK(sc(again)["approved_revision"].asString() == acc->revision.str());
+    CHECK(sc(again)["midi_sha256"].asString() == out["midi_sha256"].asString());
     return 0;
 }
 
