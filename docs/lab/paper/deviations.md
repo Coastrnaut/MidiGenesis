@@ -25,3 +25,18 @@
    - The template prose is regular enough for the offline parser, so X2 cannot discriminate.
    - It is reported as a ceiling or null result, with the template named as the limitation.
    - Any paraphrase follow-up is exploratory and is labelled so.
+5. **2026-12-03, X4 run (`exp/x4_run.py`, binary `build/windows-msvc/Release/midigenesis_ws.exe`).**
+   - Edits go through `change.commit`, which takes a whole replacement score. There is no operation that names a
+     track or note by reference, so "a reference to a nonexistent track or note id" cannot be expressed as written.
+     The id faults were run as an unallocated note id (at or above `nextId`), a duplicate note id and a duplicate
+     track id. The 10 invalid types were fixed from the score reader and envelope validator before the run.
+   - 56 of 80 invalid edits were refused with exit 4 (`ws.command.param`, score reader), not 5 or 7. They count as
+     refused under the brief's rule ("or an explicit refusal in the response", `ok: false`). The exit-5/7-only rate is
+     reported beside the primary rate (24/80).
+   - The X4 log keeps the `common.run` record format but stores the full stdout of each `command` request, because a
+     400-character tail can cut off the refusal code.
+   - A harness smoke test ran once on B09 (not in the X4 set) into a scratch folder before the recorded run. No case
+     was changed after it.
+   - Stale-base edits are built on the older revision's exported score and sent with that revision's token. Each
+     locked-track case locks the drawn track first with `lock_change` if it is not already locked (41 recorded
+     setup commits, all accepted).
