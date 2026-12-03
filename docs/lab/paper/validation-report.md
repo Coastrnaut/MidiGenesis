@@ -2,16 +2,15 @@
 
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
-- Reasons with >=2 verified links: 79; blocked: 1
-- Links proposed: 457; verified and counted: 351 (target 240; bounds 120-300)
-- Unique works cited by counted links: 280
-- Links without any review: 10
-- Indirect counted links: 160
+- Reasons with >=2 verified links: 80; blocked: 0
+- Links proposed: 460; verified and counted: 356 (target 240; bounds 120-300)
+- Unique works cited by counted links: 285
+- Links without any review: 7
+- Indirect counted links: 164
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
 
-- C01-R3: 1 verified
 
 ## Reused works (cited under more than one reason)
 
@@ -19,7 +18,7 @@
 - Herremans2019morpheus: C02-R2, C03-R1, C03-R2, C17-R4
 - Ding2026executable: C02-R4, C05-R3, C06-R1, C06-R4
 - Gray1981the: C07-R1, C07-R2, C09-R1, C09-R2
-- Liu2026do: C01-R1, C01-R3, C03-R3
+- Lu2023musecoco: C01-R1, C01-R3, C01-R4
 - Shih2023theme: C02-R2, C15-R2, C17-R1
 - Huang2024large: C02-R4, C06-R2, C06-R4
 - Kamoi2024when: C02-R4, C05-R3, C06-R4
@@ -30,9 +29,9 @@
 - Kapoor2025ai: C11-R3, C12-R1, C14-R2
 - Yang2020on: C13-R1, C13-R2, C16-R4
 - Urbano2013evaluation: C13-R1, C13-R4, C20-R4
-- Lu2023musecoco: C01-R1, C01-R4
 - Rtte2023figaro: C01-R1, C16-R1
 - Dai2021controllable: C01-R1, C17-R3
+- Liu2026do: C01-R1, C03-R3
 - Dai2026verifierguided: C01-R1, C01-R4
 - Fernandes2026from: C01-R2, C07-R4
 - Wang2024wholesong: C02-R1, C04-R2
