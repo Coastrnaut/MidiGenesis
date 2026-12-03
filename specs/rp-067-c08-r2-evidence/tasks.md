@@ -52,3 +52,8 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R2.
 ## Phase 7: Convergence
 
 - [ ] T011 Lead: independently re-review the revision-3 mirdata (Bittner et al. 2019) link in C08-R2 (identity incl. concept vs version DOI, locator Sec. 4.2 pp. 101-102, directness indirect as an audio-annotation analogy) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T012 Apply review-round3-C08.json to the mirdata link in C08-R2: keep the concept DOI as work_key, add `doi_version` 10.5281/zenodo.3527750, locator "Sec. 4.2 (pp. 101-102), Figs. 3-6" per FR-005, review R2 (partial)
+- [X] T013 Rewrite the C08-R2 argument_note mirdata sentence: name the clause it supports (what timing is stored explicitly decides what tools agree on), keep "likely" hedged as the authors' inference, remove "unreviewed" per FR-007, review R2 (partial)

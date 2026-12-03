@@ -52,3 +52,7 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R1.
 ## Phase 7: Convergence
 
 - [ ] T011 Lead: independently re-review the revision-3 Polfreman et al. link in C08-R1 (identity, locator Sec. 2 p. 231 and p. 241, directness indirect) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T012 Apply review-round3-C08.json to C08-R1 in `docs/lab/paper/lit/C08.json`: reword the Polfreman et al. sentence of the argument_note as context (authors recommend generic MIDI files and expect them to stay usable; an expectation, not a test) and correct the link's entailment so it no longer states an observation; record reviewer verdict partial (not countable) per FR-007, review R1 (contradicts)

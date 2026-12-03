@@ -42,3 +42,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 6: Convergence
 
 - [ ] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial)
+
+## Phase 7: Convergence
+
+- [X] T012 Rewrite `docs/lab/paper/argument-nodes/C08.md` per review node_review and lead message: reviewer's counterargument response (concession: losses on every tested path; X5 MGL-only; MIDI/MusicXML pair untested); qualifier with reviewed Napoles et al., "encoder and software", "none was found"; R4 warrant adds Encoding Matters; R3 warrant notes playback (MusPy, qualitative) if words allow; restated C05 omission; align Final wording with the new revised_claim; <= 275 words per FR-003/FR-004/FR-006 (contradicts)
