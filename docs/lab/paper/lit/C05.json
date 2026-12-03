@@ -664,6 +664,42 @@
      "counterevidence": "Multi-span success stays low (11.3%) and widening regions lowers success (same paper).",
      "verdict_proposed": "supports",
      "moved": "2026-12-03 RP-055: moved from C05-R2.contrary to links per review-round4-C05 (bounded > whole-file in every column of Table 1, re-read by the worker); not counted until a link review exists."
+    },
+    {
+     "work_key": "arxiv:2611.29225",
+     "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
+     "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv preprint 2611.29225v1 (arXiv comment: AAAI 2027 Demonstration Program, accepted; extended version with appendix)",
+     "doi": "10.48550/arxiv.2611.29225",
+     "arxiv": "2611.29225",
+     "openalex": "openalex pending (429)",
+     "url": "https://arxiv.org/abs/2611.29225",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",
+     "finding": "Qwen-Max maps natural-language requests to a bounded set of scoped MCP editing primitives (global, track, section, bar/note; deterministic and scoped generative) over a persistent multi-track SongProject; before any mutation a safety module checks that targets exist and are unambiguous, arguments are valid and the operation is supported, and rejects failing requests without modifying the project. Over 20 ten-turn sessions (200 turns; 5 projects from one rule-based pop generator; 10 Chinese, 10 English; one model) the authors report 125/140 mutation turns completed (145/160 with the 20 observation turns), 40/40 scripted invalid requests (for example a nonexistent 'chorus 99' or a 127-semitone transposition) rejected with the revision number unchanged, and 200/200 'state consistency'. The 15 incomplete mutation turns were 3 target-binding errors (the agent supplied section_8 instead of section_9, which validation rejected before mutation) and 12 downstream dependency failures.",
+     "entailment": "Partial for C05-R2: in an LLM music-editing application, edits issued as scoped primitives that name their target failed visibly, as rejections that left the project unchanged, when the model bound the wrong section (3 turns) or a request was invalid (40 scripted turns). It does not test the R2 contrast: there is no whole-artifact or free-form rewrite arm; the rejections come from a separate pre-mutation validator (the C05-R3 mechanism), not from a bounded edit failing to apply; 40 of the 43 rejections were designed invalid user requests, not model-written malformed edits; the paper does not say how validation recognised section_8 as a mismatch; and confinement of each edit to its scope is folded into the authors' scoring rule rather than reported as a count.",
+     "context": "Web DAW (Node.js backend, FluidSynth WASM playback); persistent SongProject with 11-12 tracks, 14-16 sections and 6,241-8,536 note events per project; Qwen-Max calls observation, DAW-control, deterministic and scoped generative primitives through a stdio MCP client-server path; four workflows (track-first, section-first, note-first, mixed) per project.",
+     "limitations": "Five-page demonstration preprint with appendix, not peer reviewed as a full paper; scoring by the authors; one model; five projects from a shared rule-based generator with dependent turns, which the authors call descriptive, not evidence of generalization (App. C); a scoped regeneration adapter in the evaluated build; 'state consistency' undefined; no comparison with whole-project regeneration; no listening or user study.",
+     "directness": "direct",
+     "directness_scope": "partial: music LLM application of bounded, scoped edit primitives, but no whole-artifact arm, and the visible failures come from the pre-mutation validator",
+     "music_domain": true,
+     "counterevidence": "15 of 140 mutation turns did not complete, concentrated in 3 sessions (1/7, 2/7 and 3/7 completed); scoped primitives do not ensure the model binds the right target, they make a wrong binding fail.",
+     "stance": "partial (consistent with R2; no contrast arm)",
+     "cache_file": "docs/pdf/arxiv-2611.29225.pdf",
+     "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+     "source_url": "https://arxiv.org/pdf/2611.29225v1",
+     "revision": 3,
+     "verdict_proposed": "partial",
+     "review_status": "reviewed (review-round7-C05: partial, direct, not counted)",
+     "verified": {
+      "identity": "arXiv API (2611.29225v1 only version, published 2026-11-22; comment AAAI 2027 Demonstration Program) and DataCite 10.48550/arxiv.2611.29225 (title exact, eight authors Lu, Zhang, Gao, Zhang, Wang, Zhou, Li, Sun; 2026); OpenAlex pending (429)",
+      "hash_match": true,
+      "locator_read": "full text read (pdftotext -layout and -raw, 5 pages); p. 2 sections and App. A Table 2, failure analysis, Table 3 and App. C located on pages 2 and 4",
+      "date": "2026-12-03",
+      "by": "independent-review-round7-C05"
+     }
     }
    ],
    "contrary": [
@@ -845,6 +881,40 @@
      "round4_fixes": [
       "2026-12-03 review-round4-C05: directness direct -> indirect for R2; Fragment class is 11 bugs."
      ]
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+     "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.34994",
+     "arxiv": "2609.34994",
+     "openalex": "openalex pending (429) (C07 records W7214754139 from an earlier round)",
+     "url": "https://arxiv.org/abs/2609.34994",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 3.1 and Eq. 1 (p. 5); Sec 3.5.1 (p. 7); Sec 4.1 (p. 8) and Table 1 (p. 9); Sec 6 (pp. 11-12)",
+     "finding": "Llama 3.1 8B Instruct returned the whole revised ABC artifact each turn, which became the next state (inpainting scope one selected bar span), and parser and operation-specific checkers compared it with the previous state. Of 1,750 base-model attempts 1,234 contained extractable ABC and 514 reached a checker (29.37% admission); after LoRA adaptation on 496,038 operation-aware dialogue records, 1,750 and 1,739 (99.37%), with conditional compliance 0.7205 to 0.9798. The adapted model's inpainting preserved 8,886 of 9,043 compared non-target bars (157 changed) and modified 1,168 of 1,230 target bars; chord addition preserved 4,639 of 4,644 melody bars. Base-model preservation is not reported separately.",
+     "entailment": "contrary (mixed, scope): whole-artifact rewriting by an LLM produced the failures R2 names (70.6% of unadapted attempts never reached a checker; 157 non-target bars changed even after adaptation), but they were made visible by a parser and a preservation checker that diffed the returned artifact, not by bounded edit actions, and adaptation plus checking brought whole-artifact editing to 99.37% admission and 0.98 conditional compliance. Visibility can therefore come from checking whole rewrites; the study has no bounded-edit arm, so it neither supports nor refutes the R2 contrast.",
+     "bearing": "Music-domain evidence that model-written whole-artifact edits fail or leak outside the target (157 of 9,043 non-target bars after fine-tuning), which motivates bounded edits, but also that a post-hoc preservation checker detects such leaks without bounded actions; the authors prefer exact symbolic algorithms where exactness is available (Sec 6).",
+     "context": "Symbolic music (ABC, Irish traditional, primarily monophonic lead sheet); persistent multi-turn editing with Add chords, Inpainting (one to four bars in training) and Transpose; 500 dialogues, 1,750 attempted output states per model; offline operation-specific checkers.",
+     "limitations": "Preprint; one 8B model, base versus LoRA-adapted (the adapted model is not a general LLM); Irish monophonic ABC; template-based dialogues; the authors' own checkers evaluate offline and do not refuse edits in an editor; no bounded-edit or diff arm; base-model preservation not reported separately. The same work is counted for C07-R4 (supports: region edits written by the model leak), a consistent reading.",
+     "directness": "indirect",
+     "music_domain": true,
+     "stance": "mixed",
+     "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
+     "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+     "source_url": "https://arxiv.org/pdf/2609.34994v1",
+     "revision": 3,
+     "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
+     "verified": {
+      "identity": "arXiv API (2609.34994v1 only version, published 2026-09-28) and DataCite 10.48550/arxiv.2609.34994 (title exact; Fernandes, Briot, Barbosa, Lopes; 2026); OpenAlex pending (429)",
+      "hash_match": true,
+      "locator_read": "full text read (pdftotext -layout, 16 pages incl. references): Abstract, Sec 1-3, Sec 3.5.1, Sec 4.1 with Table 1, Sec 6, Sec 7",
+      "date": "2026-12-03",
+      "by": "independent-review-round7-C05"
+     }
     }
    ],
    "note": "Revision 2: narrowed to range- or diff-bounded edit actions (reviewer suggestion); CodeAct and JSONSchemaBench removed as topical; SWE-bench added (patch vs whole-file). Original revision-1 text: 'Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.' Original reason: 'Because structured patches make edits executable.' Revision 3: no third supporting study found; format-comparison searches returned mixed results (SWE-Edit, arXiv 2604.26102: an adaptive find-replace/whole-file policy beat fixed find-replace; Cheng et al., Findings ACL 2026: line-number diffs far below full code). Cheng et al. added as contrary; SWE-Edit screened out (no bounded-vs-whole-file contrast). Revision 3 (red team RP-142, verdict narrow): task resolution kept only as a dated, benchmark-bound observation; the counted claim is mechanical application and checking.",
@@ -864,7 +934,7 @@
      "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
     }
    ],
-   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1). The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.",
+   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1). The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -2126,7 +2196,8 @@
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): context of Turpin et al. changed: \"with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.\" -> \"with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer.\"; was: \"GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.\".",
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): directness of Turpin et al. (set by review-round6-C05: single-turn multiple-choice QA, no tools or agent traces) changed: \"direct\" -> \"indirect\".",
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): locator of Turpin et al. changed: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\" -> \"Abstract; Sec 2 and App. B (426 explanations); Sec 3 (BIG-Bench Hard, biasing features; Sec 3.2, -36.3 points)\"; was: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\".",
-  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 3): review_status of Turpin et al. changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\"."
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 3): review_status of Turpin et al. changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\".",
+  "2026-12-03 RP-055 review-round7-C05 (fixes_needed 1-5): the two RP-055 lead candidates (review-round3-C05 'remain unscreened') are now screened in full text; IteraSong (arxiv:2611.29225) added to C05-R2.links as an uncounted link (review: partial, direct, scope partial) and Fernandes et al. (doi:10.48550/arxiv.2609.34994) added to C05-R2.contrary (mixed, indirect, never counted); earlier RP-055 'lead candidates ... not merged' history left as is. C05-R2 argument_note final sentence changed: \"and no music editing study is counted.\" -> \"and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.\"; was: \"and no music editing study is counted.\". C05-R2 stays 4 counted / 2 direct."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
