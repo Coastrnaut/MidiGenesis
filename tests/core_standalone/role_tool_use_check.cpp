@@ -7,11 +7,13 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <set>
 #include <string>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mgl/compiler.h"
@@ -414,6 +416,84 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         bool spent = false;
         for (const auto& e : coord.log().entries()) spent = spent || (e.event == "budget" && e.message.find("later roles run offline") != std::string::npos);
         check(!spent, "no role runs offline because earlier roles spent the budget");
+    }
+
+    // ---- privacy fix (MG-611/MG-179): withheld track names never reach a provider through tool results ----
+    // The session's provider is the shared chain's privacy layer over a provider that records every request it gets
+    // (the wire as the adapter would serialise it). The melody specialist reads the summary, the notes of its track by
+    // the name it saw and the plan; with the default policy the private track name appears nowhere in what is sent, the
+    // tool results name the track "lead 1" as the prompts do, and the model's "lead 1" reaches the real track.
+    {
+        const char* kPrivatePlan = "MGL 1\nCOMPOSITION \"Tool privacy\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                                   "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                                   "TRACK MIAHOOK { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
+        auto privateProject = [&] {
+            mgl::Project p;
+            p.plan = *mgl::parseText(kPrivatePlan).document;
+            p.score = *mgl::compile(p.plan).composition;
+            return p;
+        };
+        struct Recorder : ai::ScriptedModelProvider {
+            using ScriptedModelProvider::ScriptedModelProvider;
+            std::vector<ai::StructuredRequest> seen;
+            ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+                seen.push_back(req);
+                return ScriptedModelProvider::send(req);
+            }
+        };
+        auto lowerOf = [](std::string s) {
+            std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return s;
+        };
+        std::string prompts;  // system and turn text of the last run (prompt side, without tool traffic)
+        auto runPrivate = [&](bool shareNames, std::string& wire, std::string& results) {
+            prompts.clear();
+            auto st = CompositionState::create(privateProject());
+            Recorder rec("claude-mock", ai::claudeCapabilities(),
+                         {toolUse({{"p1", "song_summary", Json::object()}}),
+                          toolUse({{"p2", "song_notes", parse(shareNames ? R"({"track":"MIAHOOK","from_bar":1,"to_bar":2})"
+                                                                         : R"({"track":"lead 1","from_bar":1,"to_bar":2})")}}),
+                          toolUse({{"p3", "song_plan", Json::object()}}), endTurn("{}")});
+            ai::PrivacyPolicy pp;
+            pp.shareTrackNames = shareNames;
+            ai::PrivacyFilteredProvider filtered(rec, pp);
+            SessionConfig cfg;
+            cfg.roles = {"melody_specialist"};
+            cfg.provider = &filtered;
+            cfg.tools = policy;
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            for (const auto& r : rec.seen) {
+                wire += r.system + "\n";
+                for (const auto& t : r.turns) {
+                    wire += t.text + "\n";
+                    for (const auto& c : t.toolCalls) wire += c.input.dump() + "\n";
+                    for (const auto& x : t.toolResults) {
+                        wire += x.content + "\n";
+                        results += (x.isError ? "ERROR " : "") + x.content + "\n";
+                    }
+                }
+            }
+            return rec.seen.size();
+        };
+        {
+            std::string wire, results;
+            const auto sends = runPrivate(false, wire, results);
+            check(sends >= 4, "privacy: the melody specialist's tool loop ran (4 sends)");
+            check(lowerOf(prompts).find("miahook") == std::string::npos, "privacy: a withheld track name is not in the prompts");
+            check(lowerOf(wire).find("miahook") == std::string::npos, "privacy: a withheld track name never appears in what is sent");
+            check(results.find("\"lead 1\"") != std::string::npos, "privacy: tool results name the track by role and number");
+            check(results.find("ERROR") == std::string::npos && results.find("\"pitch\"") != std::string::npos,
+                  "privacy: the model's 'lead 1' reaches the real track (song_notes returns its notes)");
+            check(results.find("BASS") != std::string::npos || results.find("bass") != std::string::npos,
+                  "privacy: a track named by its role stays readable");
+        }
+        {
+            std::string wire, results;
+            runPrivate(true, wire, results);
+            check(results.find("MIAHOOK") != std::string::npos, "privacy: with track names shared, tool results carry the real name");
+            check(results.find("ERROR") == std::string::npos, "privacy: shared names, song_notes by the real name works");
+        }
     }
 
     if (failures) return 1;
