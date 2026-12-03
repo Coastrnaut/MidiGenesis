@@ -102,13 +102,13 @@ usage and the published price at run time, never assumed here.
 
 | prompt | version | sha256 |
 |---|---|---|
-| plan.system | 2 | `PIN` |
-| plan.system | 3 | `PIN` |
-| plan.repair | 2 | `PIN` |
-| songwriter.guide | 1 | `PIN` |
-| mgl.reference.songwriting | 1 | `PIN` |
-| composed.plan.system | 2 | `PIN` |
-| composed.plan.system | 3 | `PIN` |
+| plan.system | 2 | `675f49586b41180f7045c757a2bd396bf7a7811419ded0674bbf8f9b69c7ae17` |
+| plan.system | 3 | `d8d71f15eed309a9f54149f6ab36262041650dc05dc328abed695b501c7c76e3` |
+| plan.repair | 2 | `dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c` |
+| songwriter.guide | 1 | `e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151` |
+| mgl.reference.songwriting | 1 | `3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552` |
+| composed.plan.system | 2 | `62eb61837e2cb8cb3fb48a5821f77393d9c82c65405730329622edf9f91086d5` |
+| composed.plan.system | 3 | `05248d71745409d7ea74a0affbfb645ff5fe4f88a1a14b63dfca984d9435272b` |
 
 ## Dry run (offline)
 

@@ -6,6 +6,7 @@
 
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::orch::detail {
@@ -121,13 +122,11 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
     return out;
 }
 
-std::string providerCommentary(const RoleContext& ctx, const std::string& roleTitle, const Json& brief, Provenance& prov) {
+std::string providerCommentary(const RoleContext& ctx, const std::string& roleTitle, const Json& brief, Provenance& prov, std::string_view guideRole) {
     if (!ctx.provider) return {};
     ai::StructuredRequest req;
     req.model = ctx.model;
-    req.system = "You are the " + roleTitle +
-                 " role of an offline-first MIDI composition tool. Write a short commentary (at most 600 characters) on the findings given as "
-                 "JSON. Answer with one JSON object only: {\"commentary\": string}. Do not mention artists or existing songs.";
+    req.system = roleCommentarySystem(roleTitle, guideRole);
     req.turns = {{"user", brief.dump()}};
     Json schema = Json::object();
     schema["type"] = "object";
