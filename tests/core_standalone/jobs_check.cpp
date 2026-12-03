@@ -2,6 +2,7 @@
 // refusal, priority order, cancel before start never runs the body, cooperative cancel of running jobs with measured
 // cancel-to-stop latency (p50/p95/max over 50 jobs), exceptions, shutdown with waiting and running jobs, UI-thread
 // guard records. Prints the measurements (evidence). Exit 0 and "jobs_check: OK".
+#include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -250,7 +251,7 @@ int checkThreadRoles() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(jobs_core_check) {
     if (checkOptions()) return 1;
     if (checkBoundsAndRefusal()) return 1;
     if (checkPriority()) return 1;

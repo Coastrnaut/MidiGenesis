@@ -5,6 +5,7 @@
 //   catalogue names (no duplicate settings paths), and no entry serves an item that is not homed in Settings;
 // - search: every entry is found by its label, by each keyword and by its section name; search is case-insensitive,
 //   all words must match, an empty query finds nothing, an unknown word finds nothing.
+#include "mg_test_main.h"
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -113,7 +114,7 @@ int searching() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(shell_settings_check, int argc, char** argv) {
     if (argc < 2) {
         std::printf("usage: shell_settings_check <ia-catalogue.json>\n");
         return 2;

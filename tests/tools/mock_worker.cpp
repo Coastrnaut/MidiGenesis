@@ -1,5 +1,6 @@
 // Mock model worker for protocol tests (MG-068). NOT a model: returns fixed placeholder notes.
 // Modes: normal | crash | hang | badjson | wrongversion
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -13,7 +14,7 @@ static long field(const std::string& line, const std::string& key, long def) {
     return std::strtol(line.c_str() + p + key.size() + 3, nullptr, 10);
 }
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(mock_worker, int argc, char** argv) {
     std::string mode = argc > 1 ? argv[1] : "normal";
     std::ios::sync_with_stdio(false);
     std::string line;

@@ -5,6 +5,7 @@
 // account and key-file controls and their Provider studio twins change the same stored state (fake keys, example.com
 // accounts, nothing contacted); the look-alike pairs with different meaning stay visible; every capability-map object
 // of the old docks is still present; the classic window keeps its 16 docks with their widgets; no network object.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QDockWidget>
@@ -247,6 +248,6 @@ void TestDockConsolidation::classicUnchanged() {
         QVERIFY2(!w.findChild<QWidget*>(QString::fromLatin1(name))->isHidden(), name);
 }
 
-QTEST_MAIN(TestDockConsolidation)
+MG_QTEST_MAIN(test_dock_consolidation, TestDockConsolidation)
 #include "test_dock_consolidation.moc"
 

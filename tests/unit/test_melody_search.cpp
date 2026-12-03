@@ -1,6 +1,7 @@
 // MG-222 acceptance: seven constrained melody search strategies with a feasibility oracle, impossible
 // constraints, seed tests, key/meter/range compliance and semantic signature properties. Written before the
 // implementation (red phase); the brute-force oracle below is independent of src/generators/melody_search.cpp.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -370,5 +371,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestMelodySearch)
+MG_QTEST_GUILESS_MAIN(test_melody_search, TestMelodySearch)
 #include "test_melody_search.moc"

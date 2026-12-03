@@ -1,6 +1,7 @@
 // MG-261 voice-leading descriptors: hand-built sonority fixtures (arithmetic shown), brute-force check of the
 // minimal assignment cost, disagreement with the baseline smoothness metric, style-aware interpretation and
 // unknown handling. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -298,5 +299,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricVoice)
+MG_QTEST_GUILESS_MAIN(test_metric_voice, TestMetricVoice)
 #include "test_metric_voice.moc"

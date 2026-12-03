@@ -2,6 +2,7 @@
 // Manual edits detach an attached plan and remove the score's plan mirror (no plan-driven path can rebuild music from
 // it), lock-only gestures keep the plan attached, compiles are explicit versions prepared against a token (stale and
 // invalid refused, undo restores the hand-edited version), and drafts are bounded and never become the accepted plan.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -203,7 +204,7 @@ int checkDrafts() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     int fails = 0;
     fails += checkCompileAttachesAndEditDetaches();
     fails += checkLockOnlyKeepsAttached();

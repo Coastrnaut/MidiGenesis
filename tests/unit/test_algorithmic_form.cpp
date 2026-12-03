@@ -3,6 +3,7 @@
 // independently here, and the form rule (which bars repeat, mirror, transpose or vary which) must hold over seeds and
 // metres while every voice covers the span exactly; each rule fails for the other strategies and for existing phrase,
 // motif, bass and graph-form strategies. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -332,5 +333,5 @@ void TestAlgorithmicForm::contextChordsAreOnlyRead() {
 
 void TestAlgorithmicForm::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestAlgorithmicForm)
+MG_QTEST_GUILESS_MAIN(test_algorithmic_form, TestAlgorithmicForm)
 #include "test_algorithmic_form.moc"

@@ -3,6 +3,7 @@
 // mutation, workspace sessions, file-workspace tools) and unknown names are reported; projected schemas carry no
 // identity/path/session fields; and a strict tool loop driven by a scripted mock provider can only stage a proposal on a
 // draft branch - the main branch never changes, a tool that was not offered never runs. Mock providers only.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -289,5 +290,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestMcpRoleTools)
+MG_QTEST_APPLESS_MAIN(test_mcp_role_tools, TestMcpRoleTools)
 #include "test_mcp_role_tools.moc"

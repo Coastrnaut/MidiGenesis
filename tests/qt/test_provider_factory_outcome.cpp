@@ -1,6 +1,7 @@
 // MG-590 provider factory outcome observer: every send of a built chain reports its start and outcome (kind, model,
 // typed failure) so the studio's connection status follows real exchanges, without a new chain layer and without
 // changing what is sent. Mock adapters through the factory's test seam only; never a real provider.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <memory>
 #include <vector>
@@ -111,5 +112,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ProviderFactoryOutcomeTest)
+MG_QTEST_GUILESS_MAIN(test_provider_factory_outcome, ProviderFactoryOutcomeTest)
 #include "test_provider_factory_outcome.moc"

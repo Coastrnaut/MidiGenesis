@@ -5,6 +5,7 @@
 // (ws.restore.schema); a verified backup restores into a new folder (staging renamed, report with versions checked and
 // head, restore event recorded); a backup whose copy cannot be opened is refused and leaves no target or staging folder;
 // messages carry no absolute paths.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -147,7 +148,7 @@ int run() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_restore_core_check) {
     if (run()) return 1;
     std::puts("workspace_restore_check: OK");
     return 0;

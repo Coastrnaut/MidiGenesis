@@ -3,6 +3,7 @@
 // SHA-256 of workspace.sqlite and workspace.lock before/after read commands (also while another handle holds the
 // project lock); a damaged copy fails validation and is not modified; writes are refused while the lock is held; the
 // command entry point always records the person ("user") whatever the request claims.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -639,5 +640,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWsCli)
+MG_QTEST_GUILESS_MAIN(test_ws_cli, TestWsCli)
 #include "test_ws_cli.moc"

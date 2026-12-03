@@ -1,6 +1,7 @@
 // MG-474 task conflict panel (offscreen): spoken names; overlap and conflict rows; exactly five action buttons (compare,
 // rebase A/B, reject A/B) and no merge button; buttons disabled until a conflict is selected; Compare by keyboard shows
 // the exact differences and stores nothing; Reject A records the person's decision and the conflict disappears.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTableWidget>
@@ -75,5 +76,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTaskConflictPanel)
+MG_QTEST_MAIN(test_task_conflict_panel, TestTaskConflictPanel)
 #include "test_task_conflict_panel.moc"

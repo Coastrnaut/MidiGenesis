@@ -2,6 +2,7 @@
 // commit order and rollback, key redaction) link and run against mg_core alone, in every preset including the core-only
 // one. The models port here is a scripted MOCK: no network, no real key (every key-shaped text contains "fake"), never a
 // real connection.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <deque>
 #include <string>
@@ -76,7 +77,7 @@ const std::string kTwoOpusPage2 = page({model("claude-opus-new", "Claude Opus Ne
                                        false, "claude-haiku-y");
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(claude_connect_check) {
     // Key shape and redaction.
     check(validateKeyShape("  " + kFakeKey + "\n").ok() && validateKeyShape("  " + kFakeKey + "\n").value() == kFakeKey, "key trimmed");
     check(!validateKeyShape("").ok() && validateKeyShape("").error().code == "connect.key_format", "empty key");

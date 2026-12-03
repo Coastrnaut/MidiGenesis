@@ -6,6 +6,7 @@
 // dependency rows, upstream/downstream traces equal the plan's, stale labels and "behind the branch", summaries only
 // under the MG-455 heading, no reasoning claims, damaged task.result as a note, unknown trace key refused, read-only
 // works, building stores nothing, 64-task timing smoke. Scripted fixtures only: no provider is contacted.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <stdexcept>
@@ -42,7 +43,7 @@ std::vector<std::string> closure(const SessionView& v, const std::string& key, b
 }
 }  // namespace
 
-int run() {
+static int run() {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "handoff", ids).take();
@@ -230,7 +231,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(agent_handoff_check) {
     try {
         return run();
     } catch (const std::exception& e) {

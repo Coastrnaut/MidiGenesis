@@ -2,6 +2,7 @@
 // optimistic revision check, rollback, undo and lock preservation. The project fixture is hand-written
 // (tests/fixtures/mgl/transaction/project.mgl, PPQ 96, 4 bars of 4/4 = 384 ticks each); expectations are computed by hand
 // from it. Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -516,5 +517,5 @@ void TestMglTransaction::randomTransactionsProperty() {
     QVERIFY(one.elapsed() < 1000);
 }
 
-QTEST_GUILESS_MAIN(TestMglTransaction)
+MG_QTEST_GUILESS_MAIN(test_mgl_transaction, TestMglTransaction)
 #include "test_mgl_transaction.moc"

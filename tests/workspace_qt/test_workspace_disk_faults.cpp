@@ -7,6 +7,7 @@
 // count and event count are unchanged, the integrity check is clean, a fresh connection reopens at the same head, and
 // (where the fault can be removed) an explicit retry stores the change exactly once. A recovery copy written while the
 // save fails loads back as the music shown. No real failing drive is used.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QSqlDatabase>
@@ -246,5 +247,5 @@ void TestWorkspaceDiskFaults::simulatedIoErrorAtCommit() {
     QCOMPARE(stored(db).problems, std::size_t(0));
 }
 
-QTEST_GUILESS_MAIN(TestWorkspaceDiskFaults)
+MG_QTEST_GUILESS_MAIN(test_workspace_disk_faults, TestWorkspaceDiskFaults)
 #include "test_workspace_disk_faults.moc"

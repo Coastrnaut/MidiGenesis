@@ -3,6 +3,7 @@
 // catalog transition strategies and the planned engine restored; locks, proposals through the MG-202 state and
 // provider commentary. Fixtures are original inline MGL plans and hand-built notes (PPQ 96, 4/4 = 384 ticks per bar).
 // The oracle in this file recounts window ranges and unchanged notes from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -541,5 +542,5 @@ void TestOrchTransition::providerCommentary() {
     QCOMPARE(orch::transitionReviewToJson(offline).dump(), orch::transitionReviewToJson(orch::analyseTransitions(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchTransition)
+MG_QTEST_GUILESS_MAIN(test_orch_transition, TestOrchTransition)
 #include "test_orch_transition.moc"

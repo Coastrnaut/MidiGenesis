@@ -3,6 +3,7 @@
 // with no change; Enter confirms; the bulk drag then applies once; keyboard select-all/transpose/shift/velocity are one
 // undo step each; undo restores the exact song; tracks outside the scope never change; switching back to focus drops
 // selected notes of other tracks.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -158,5 +159,5 @@ void TestLayeredRollMultiEdit::backToFocusDropsOtherTracks() {
     QCOMPARE(r.json(), before);
 }
 
-QTEST_MAIN(TestLayeredRollMultiEdit)
+MG_QTEST_MAIN(test_layered_roll_multiedit, TestLayeredRollMultiEdit)
 #include "test_layered_roll_multiedit.moc"

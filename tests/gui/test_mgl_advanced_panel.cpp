@@ -5,6 +5,7 @@
 // kept as the workspace draft by the checkpoint and restored after reopening. In the professional Compose workspace of
 // the Studio 2.0 shell the MGL panel is visible and its controls are named and take Tab focus.
 // Automated offscreen checks only: not a screen-reader walkthrough and not user research.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QPushButton>
@@ -206,5 +207,5 @@ void TestMglAdvancedPanel::visibleInProfessionalCompose() {
     QVERIFY(dock->findChild<QWidget*>("mglPlanState"));
 }
 
-QTEST_MAIN(TestMglAdvancedPanel)
+MG_QTEST_MAIN(test_mgl_advanced_panel, TestMglAdvancedPanel)
 #include "test_mgl_advanced_panel.moc"

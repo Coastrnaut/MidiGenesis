@@ -1,6 +1,7 @@
 // MG-359 orchestration sessions on the in-memory reference store: create/load equality, atomic and stale-safe task
 // moves, stage/mode/status rules, crash recovery (interrupted / uncertain) without any provider, corrupt history and
 // failed commits. Qt-free contract in mg_core; QtTest is only the harness.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -317,5 +318,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestSessionService)
+MG_QTEST_APPLESS_MAIN(test_session_service, TestSessionService)
 #include "test_session_service.moc"

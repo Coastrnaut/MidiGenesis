@@ -6,6 +6,7 @@
 // with nothing stored; only the person requests corrections; native corrections skip locked notes; the person can
 // approve the child (main becomes the child) while the parent stays loadable; everything survives reopen; nothing
 // creates a provider attempt.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -28,7 +29,7 @@ StableId noteAt(const Composition& c, Tick start, int pitch) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(inline_correction_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "correct", ids).take();

@@ -3,6 +3,7 @@
 // and the stored score bytes re-hash to it exactly; a candidate link works against a candidate row (seeded with raw
 // SQL here because candidate creation arrives with MG-363); no prompt or answer marker reaches the database files;
 // a version-2 workspace upgrades to the current schema.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QSqlDatabase>
@@ -216,5 +217,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProviderAuditSqlite)
+MG_QTEST_GUILESS_MAIN(test_provider_audit_sqlite, TestProviderAuditSqlite)
 #include "test_provider_audit_sqlite.moc"

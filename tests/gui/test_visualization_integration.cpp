@@ -5,6 +5,7 @@
 // (MG-473), conflicts (MG-474), result summaries (MG-475) and stage history (MG-476). Each task appears once with its
 // stored state, only stored candidates appear, the recorded conflict appears, and building the views writes nothing.
 // MG-467..471 views are not merged at integration time (divergence note in the evidence).
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -124,5 +125,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestVisualizationIntegration)
+MG_QTEST_MAIN(test_visualization_integration, TestVisualizationIntegration)
 #include "test_visualization_integration.moc"

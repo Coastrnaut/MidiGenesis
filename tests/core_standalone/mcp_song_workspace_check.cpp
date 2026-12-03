@@ -4,6 +4,7 @@
 // agent:assistant); stale tokens, locked material, read-only workspaces, extra identity/path/database arguments and
 // oversized payloads are refused with nothing written; the person then approves the candidate through the document
 // bridge (hash equal) or is refused as stale; the built-in registry is unchanged.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <optional>
@@ -216,7 +217,7 @@ int checkUnbound() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(mcp_song_workspace_core_check) {
     int fails = 0;
     try {
         fails += checkReadAndGrant();

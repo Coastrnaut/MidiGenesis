@@ -2,69 +2,69 @@
 # mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui (globbed).
 
 # MG-457: variant jobs (request before work, seeds, candidates, refusals, cumulative limits, interrupted jobs, reload).
-add_executable(variant_jobs_check core_standalone/variant_jobs_check.cpp)
+mg_test_program(mg_core_tests variant_jobs_check core_standalone/variant_jobs_check.cpp)
 target_link_libraries(variant_jobs_check PRIVATE mg_core)
 mg_apply_flags(variant_jobs_check)
-add_test(NAME core.variant_jobs COMMAND variant_jobs_check)
+add_test(NAME core.variant_jobs COMMAND mg_core_tests variant_jobs_check)
 set_tests_properties(core.variant_jobs PROPERTIES PASS_REGULAR_EXPRESSION "variant_jobs_check: OK" TIMEOUT 300)
 
 # MG-458: run policy (permission statements, main refusal, milestones before the run, future-only changes, staging).
-add_executable(run_policy_check core_standalone/run_policy_check.cpp)
+mg_test_program(mg_core_tests run_policy_check core_standalone/run_policy_check.cpp)
 target_link_libraries(run_policy_check PRIVATE mg_core)
 mg_apply_flags(run_policy_check)
-add_test(NAME core.run_policy COMMAND run_policy_check)
+add_test(NAME core.run_policy COMMAND mg_core_tests run_policy_check)
 set_tests_properties(core.run_policy PROPERTIES PASS_REGULAR_EXPRESSION "run_policy_check: OK" TIMEOUT 300)
 
 # MG-459: session controls (truthful state, start/pause/resume/cancel, save & close, reopen without dispatch, gate).
-add_executable(session_controls_check core_standalone/session_controls_check.cpp)
+mg_test_program(mg_core_tests session_controls_check core_standalone/session_controls_check.cpp)
 target_link_libraries(session_controls_check PRIVATE mg_core)
 mg_apply_flags(session_controls_check)
-add_test(NAME core.session_controls COMMAND session_controls_check)
+add_test(NAME core.session_controls COMMAND mg_core_tests session_controls_check)
 set_tests_properties(core.session_controls PROPERTIES PASS_REGULAR_EXPRESSION "session_controls_check: OK" TIMEOUT 300)
 
 # MG-460: next action (derived from the task DAG with the readiness oracle; waiting reasons; honest counts; read-only).
-add_executable(next_action_check core_standalone/next_action_check.cpp)
+mg_test_program(mg_core_tests next_action_check core_standalone/next_action_check.cpp)
 target_link_libraries(next_action_check PRIVATE mg_core)
 mg_apply_flags(next_action_check)
-add_test(NAME core.next_action COMMAND next_action_check)
+add_test(NAME core.next_action COMMAND mg_core_tests next_action_check)
 set_tests_properties(core.next_action PROPERTIES PASS_REGULAR_EXPRESSION "next_action_check: OK" TIMEOUT 300)
 
 # MG-461: provider handoff (classification, structured context preview, consent and budget rechecked, nothing sent).
-add_executable(provider_handoff_check core_standalone/provider_handoff_check.cpp)
+mg_test_program(mg_core_tests provider_handoff_check core_standalone/provider_handoff_check.cpp)
 target_link_libraries(provider_handoff_check PRIVATE mg_core)
 mg_apply_flags(provider_handoff_check)
-add_test(NAME core.provider_handoff COMMAND provider_handoff_check)
+add_test(NAME core.provider_handoff COMMAND mg_core_tests provider_handoff_check)
 set_tests_properties(core.provider_handoff PROPERTIES PASS_REGULAR_EXPRESSION "provider_handoff_check: OK" TIMEOUT 300)
 
 # MG-462..MG-466 (this branch): offline fallback, cost and token view, MGL compile guard, composer accessibility.
 # MG-462: offline fallback choice (offer matrix, read-only listing, person-only choice, blocked unknown outcomes,
 # candidates unchanged, nothing sent).
-add_executable(offline_fallback_check core_standalone/offline_fallback_check.cpp)
+mg_test_program(mg_core_tests offline_fallback_check core_standalone/offline_fallback_check.cpp)
 target_link_libraries(offline_fallback_check PRIVATE mg_core)
 mg_apply_flags(offline_fallback_check)
-add_test(NAME core.offline_fallback COMMAND offline_fallback_check)
+add_test(NAME core.offline_fallback COMMAND mg_core_tests offline_fallback_check)
 set_tests_properties(core.offline_fallback PROPERTIES PASS_REGULAR_EXPRESSION "offline_fallback_check: OK" TIMEOUT 300)
 
 # MG-463: cost and token view (attempt rows and caps vs an independent oracle, unknown never zero, provider switch adds
 # up, renewal periods, read-only).
-add_executable(cost_token_view_check core_standalone/cost_token_view_check.cpp)
+mg_test_program(mg_core_tests cost_token_view_check core_standalone/cost_token_view_check.cpp)
 target_link_libraries(cost_token_view_check PRIVATE mg_core)
 mg_apply_flags(cost_token_view_check)
-add_test(NAME core.cost_token_view COMMAND cost_token_view_check)
+add_test(NAME core.cost_token_view COMMAND mg_core_tests cost_token_view_check)
 set_tests_properties(core.cost_token_view PROPERTIES PASS_REGULAR_EXPRESSION "cost_token_view_check: OK" TIMEOUT 300)
 
 # MG-464: MGL compile guard (decision table: a compile never replaces hand-edited music without a second Apply).
-add_executable(mgl_compile_guard_check core_standalone/mgl_compile_guard_check.cpp)
+mg_test_program(mg_core_tests mgl_compile_guard_check core_standalone/mgl_compile_guard_check.cpp)
 target_link_libraries(mgl_compile_guard_check PRIVATE mg_core)
 mg_apply_flags(mgl_compile_guard_check)
-add_test(NAME core.mgl_compile_guard COMMAND mgl_compile_guard_check)
+add_test(NAME core.mgl_compile_guard COMMAND mg_core_tests mgl_compile_guard_check)
 set_tests_properties(core.mgl_compile_guard PROPERTIES PASS_REGULAR_EXPRESSION "mgl_compile_guard_check: OK" TIMEOUT 300)
 
 # MG-465: composer accessibility catalogue (tabs and prompt/approval/progress/error controls).
-add_executable(composer_access_check core_standalone/composer_access_check.cpp)
+mg_test_program(mg_core_tests composer_access_check core_standalone/composer_access_check.cpp)
 target_link_libraries(composer_access_check PRIVATE mg_core)
 mg_apply_flags(composer_access_check)
-add_test(NAME core.composer_access COMMAND composer_access_check)
+add_test(NAME core.composer_access COMMAND mg_core_tests composer_access_check)
 set_tests_properties(core.composer_access PROPERTIES PASS_REGULAR_EXPRESSION "composer_access_check: OK" TIMEOUT 300)
 # MG-465: the GUI test builds and activates a studio window and moves keyboard focus.
 if(TARGET test_composer_accessibility)

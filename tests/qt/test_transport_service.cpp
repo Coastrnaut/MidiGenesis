@@ -1,4 +1,5 @@
 // MG-512 transport service: the single player behind every owner (logical playback; no audio device is opened).
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
@@ -173,5 +174,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestTransportService)
+MG_QTEST_GUILESS_MAIN(test_transport_service, TestTransportService)
 #include "test_transport_service.moc"

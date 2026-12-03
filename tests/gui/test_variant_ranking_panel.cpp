@@ -1,6 +1,7 @@
 // MG-506 variant ranking panel (offscreen): spoken names; adding a criterion and ranking by keyboard lists every
 // candidate with an explanation and the inputs fingerprint; the same criteria give the same fingerprint again; the
 // panel has no approve or promote control and ranking writes nothing; no criterion is refused with a reason.
+#include "mg_test_main.h"
 #include <QPushButton>
 #include <QtTest>
 
@@ -82,5 +83,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestVariantRankingPanel)
+MG_QTEST_MAIN(test_variant_ranking_panel, TestVariantRankingPanel)
 #include "test_variant_ranking_panel.moc"

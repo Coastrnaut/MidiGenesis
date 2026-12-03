@@ -1,4 +1,5 @@
 // MG-020 project persistence: atomic save, hash check, undo, recovery journal with simulated interruption.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -106,5 +107,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProject)
+MG_QTEST_GUILESS_MAIN(test_project, TestProject)
 #include "test_project.moc"

@@ -2,6 +2,7 @@
 // constraints, the musician's constraints and, only when opted in, summaries of the rest; private tracks and regions,
 // metadata, the title and track names (unless shared) never appear; raw audio and file content are detected so the
 // privacy layer can refuse them. Qt-free contract; the fixture is synthetic, not copied music.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <string>
 
@@ -285,5 +286,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ContextMinimizationTest)
+MG_QTEST_GUILESS_MAIN(test_context_minimization, ContextMinimizationTest)
 #include "test_context_minimization.moc"

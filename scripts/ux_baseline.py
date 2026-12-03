@@ -2,8 +2,8 @@
 """MG-314: usability baseline runner, renderer and checker.
 
 Usage:
-  python -I scripts/ux_baseline.py write  --tool UX_BASELINE_EXE --plan PLAN.mgl [--runs 10]
-  python -I scripts/ux_baseline.py check  --tool UX_BASELINE_EXE --plan PLAN.mgl [--runs 3] [--json J] [--md M]
+  python -I scripts/ux_baseline.py write  --tool UX_BASELINE_EXE [--program NAME] --plan PLAN.mgl [--runs 10]
+  python -I scripts/ux_baseline.py check  --tool UX_BASELINE_EXE [--program NAME] --plan PLAN.mgl [--runs 3] [--json J] [--md M]
   python -I scripts/ux_baseline.py verify [--json J] [--md M]
   python -I scripts/ux_baseline.py render [--json J]
 
@@ -136,11 +136,11 @@ def git_revision():
         return "unknown"
 
 
-def run_tool(tool, plan, runs):
+def run_tool(tool, plan, runs, program=None):
     env = dict(os.environ)
     env["QT_QPA_PLATFORM"] = "offscreen"
     t0 = time.monotonic()
-    r = subprocess.run([str(tool), "--plan", str(plan), "--runs", str(runs)], capture_output=True, text=True,
+    r = subprocess.run([str(tool), *([program] if program else []), "--plan", str(plan), "--runs", str(runs)], capture_output=True, text=True,
                        timeout=600, env=env, cwd=ROOT)
     elapsed = time.monotonic() - t0
     if r.returncode != 0:
@@ -298,8 +298,8 @@ def render(base):
     L.append("## Reproduce")
     L.append("")
     L.append("```powershell")
-    L.append("cmake --build --preset windows-msvc-release --target ux_baseline -j 16")
-    L.append("python -I scripts/ux_baseline.py write --tool <build>/tests/Release/ux_baseline.exe "
+    L.append("cmake --build --preset windows-msvc-release --target mg_studio_tests -j 16")
+    L.append("python -I scripts/ux_baseline.py write --tool <build>/Release/mg_studio_tests.exe --program ux_baseline "
              "--plan tests/fixtures/mgl/workbench/plan.mgl --runs 10")
     L.append('ctest --preset windows-msvc-release -R "^ux\\.usability_baseline"')
     L.append("```")
@@ -430,6 +430,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=("write", "check", "verify", "render"))
     ap.add_argument("--tool")
+    ap.add_argument("--program", default=None)
     ap.add_argument("--plan", default=str(ROOT / "tests" / "fixtures" / "mgl" / "workbench" / "plan.mgl"))
     ap.add_argument("--runs", type=int)
     ap.add_argument("--json", default=str(JSON_PATH))
@@ -448,7 +449,7 @@ def main(argv=None):
         return 2
     if a.command == "write":
         try:
-            raw, _ = run_tool(a.tool, a.plan, a.runs or 10)
+            raw, _ = run_tool(a.tool, a.plan, a.runs or 10, a.program)
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
             print(f"ERROR tool failed: {e}")
             return 1
@@ -479,7 +480,7 @@ def main(argv=None):
     if a.command == "check":
         runs = a.runs or 3
         try:
-            raw, elapsed = run_tool(a.tool, a.plan, runs)
+            raw, elapsed = run_tool(a.tool, a.plan, runs, a.program)
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
             print(f"DEFECT tool: {e}")
             return 1

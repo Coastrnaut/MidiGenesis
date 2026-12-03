@@ -2,6 +2,7 @@
 // private-network endpoints only through an explicitly approved local profile, resolved addresses checked
 // (DNS rebinding / SSRF), TLS verification enforced, redirects never followed. No real DNS for remote names and
 // no real network: resolvers are injected and servers listen on 127.0.0.1.
+#include "mg_test_main.h"
 #include <QDirIterator>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -207,5 +208,5 @@ void TestEndpointPolicy::historicalTableUnchanged() {
     QCOMPARE(evaluateEndpoint("http://127.0.0.1.evil.example/v1", mode(NetworkMode::LocalOnly)).code, QString("net.local_only"));
 }
 
-QTEST_GUILESS_MAIN(TestEndpointPolicy)
+MG_QTEST_GUILESS_MAIN(test_endpoint_policy, TestEndpointPolicy)
 #include "test_endpoint_policy.moc"

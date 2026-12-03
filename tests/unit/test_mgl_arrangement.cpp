@@ -1,6 +1,7 @@
 // MG-154 MGL arrangement language: track roles, instrumentation, density, section-specific strategies and energy
 // curves. Acceptance: the five-minute reference plan compiles with seven roles and exact boundaries (hand-computed
 // oracle in tests/fixtures/mgl/arrangement/oracle.json). Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -366,5 +367,5 @@ void TestMglArrangement::largePlanPerformance() {
     qInfo("1024-bar 16-track arrangement (validation + timeline + compile): %lld ms", static_cast<long long>(ms));
 }
 
-QTEST_GUILESS_MAIN(TestMglArrangement)
+MG_QTEST_GUILESS_MAIN(test_mgl_arrangement, TestMglArrangement)
 #include "test_mgl_arrangement.moc"

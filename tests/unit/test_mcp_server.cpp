@@ -2,6 +2,7 @@
 // _meta with server/discover), tools/list and tools/call over the MG-183 registry, error codes from the MG-182 policy only,
 // notifications never answered, every response a single line, diagnostics only through the log sink. The process-level
 // stdio interoperability fixtures are the CTests mcp.stdio_*.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <stdexcept>
@@ -193,5 +194,5 @@ void TestMcpServer::logsOnlyThroughSink() {
     }
 }
 
-QTEST_APPLESS_MAIN(TestMcpServer)
+MG_QTEST_APPLESS_MAIN(test_mcp_server, TestMcpServer)
 #include "test_mcp_server.moc"

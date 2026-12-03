@@ -2,6 +2,7 @@
 // revisions announce resources and prompts and serve them (modern results with resultType and caching hints, legacy without);
 // unsupported subscription/completion methods are refused; static resources equal the library's pinned texts and catalog; project
 // summaries are reachable only by opaque ids; and user text passed to prompts stays escaped inside exactly one <user_data> block.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <string>
@@ -269,5 +270,5 @@ void TestMcpResources::guideToolMatchesResources() {
     QVERIFY(f.call("guide.read", args({{"uri", Json("file:///etc/passwd")}})).isError);
 }
 
-QTEST_GUILESS_MAIN(TestMcpResources)
+MG_QTEST_GUILESS_MAIN(test_mcp_resources, TestMcpResources)
 #include "test_mcp_resources.moc"

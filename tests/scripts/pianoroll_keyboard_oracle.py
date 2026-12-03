@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MG-416 oracle: recompute the piano keyboard labels and key colours independently of the C++ code.
 
-Usage: python -I tests/scripts/pianoroll_keyboard_oracle.py <pianoroll_keyboard_check executable>
+Usage: python -I tests/scripts/pianoroll_keyboard_oracle.py <pianoroll_keyboard_check executable> [--program NAME]
 Runs '<exe> --dump' (lines 'pitch convention label black') and compares every value with a reference built from the
 MIDI note-number definition: key number 0..127, 12 pitch classes per octave starting at C, sharps spelling,
 black keys are the five pitch classes C#, D#, F#, G#, A# (on a piano keyboard: the raised keys), and the octave label
@@ -21,11 +21,22 @@ def reference(pitch, middle):
     return name + str(octave), 1 if "#" in name else 0
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main(argv):
+    program = take_program(argv)
     if len(argv) != 2:
-        print("usage: pianoroll_keyboard_oracle.py <pianoroll_keyboard_check>")
+        print("usage: pianoroll_keyboard_oracle.py <pianoroll_keyboard_check> [--program NAME]")
         return 2
-    out = subprocess.run([argv[1], "--dump"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([argv[1], *program, "--dump"], capture_output=True, text=True, check=True).stdout
     seen = set()
     compared = mismatches = 0
     for line in out.splitlines():

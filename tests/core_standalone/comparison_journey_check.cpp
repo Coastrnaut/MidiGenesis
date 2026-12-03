@@ -3,6 +3,7 @@
 // an alternative and the other rejected; a capture equals a capture after reopening the service on the same store and
 // a read-only capture; each planted change (annotation, preference, rejection fold, view preference, a decision, a
 // tampered candidate blob lookup via a missing view key) makes the captures differ under the right name.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -80,7 +81,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(comparison_journey_core_check) {
     const int rc = run();
     if (rc == 0) std::printf("comparison_journey_check: OK\n");
     return rc;

@@ -6,13 +6,14 @@
 //              [--max-tokens 4096] [--timeout-s 900] [--attempts 2] [--brief ID]
 // Exit codes: 0 completed (accepted or fallback, see the evidence), 2 usage, 3 blocked (server or model missing),
 // 4 harness error.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QStringList>
 #include <cstdio>
 
 #include "hybrid_run_lib.h"
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(hybrid_run, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
     mghybrid::HybridConfig cfg;

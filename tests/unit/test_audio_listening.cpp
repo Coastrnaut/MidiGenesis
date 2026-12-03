@@ -1,5 +1,6 @@
 // MG-092 audio evaluation, MG-093 blind listening, MG-094 preference learning (written before implementation).
 // No human listening is simulated: sessions are exercised with scripted test choices only.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -139,5 +140,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestAudioListening)
+MG_QTEST_GUILESS_MAIN(test_audio_listening, TestAudioListening)
 #include "test_audio_listening.moc"

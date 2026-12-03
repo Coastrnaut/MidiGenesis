@@ -5,6 +5,7 @@
 // the fork renumbered, no-ancestor and nothing-to-merge refusals, commit as one merge version with two parents (history
 // intact, graph check clean), refusal while conflicts remain, stale and cross-branch refusals with nothing written, and
 // 300 seeded random fork/edit scenarios against an independent oracle written here.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <map>
@@ -321,7 +322,7 @@ int checkOracle() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkRuleTable()) return 1;
     if (checkScopeAndKinds()) return 1;
     if (checkLocksPlanAndIds()) return 1;

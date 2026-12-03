@@ -1,6 +1,7 @@
 // MG-364 dependency invalidation: tasks and stored candidates become stale exactly when an upstream change (harmony,
 // motif, lock, notes, constraint, plan) intersects their declared reads; unrelated work is retained untouched; stale
 // labels are durable, append-only, idempotent and explain kind and bars/ids; stale candidates are not offered.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <map>
@@ -289,5 +290,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(DependencyInvalidationTest)
+MG_QTEST_GUILESS_MAIN(test_dependency_invalidation, DependencyInvalidationTest)
 #include "test_dependency_invalidation.moc"

@@ -6,7 +6,7 @@ known counts, min, max, mean, quantiles q10..q90 (Hyndman-Fan definition 7 = sta
 "inclusive")), sufficiency (known >= 5), band [q10 - 0.02, q90 + 0.02] clamped to 0..1, held-out inside counts and
 coverage, the pooled held-out coverage and the confidence bound (0 <= confidence < 1 for samples below 30).
 Prints "<n> targets, 0 mismatches" on success.
-Usage: python -I calibration_oracle.py <metric_tool>
+Usage: python -I calibration_oracle.py <metric_tool> [--program NAME]
 """
 import json
 import statistics
@@ -30,8 +30,19 @@ def close(a, b):
     return abs(a - b) <= TOL
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main():
-    out = subprocess.run([sys.argv[1], "calibrate"], capture_output=True, text=True, check=True).stdout
+    program = take_program(sys.argv)
+    out = subprocess.run([sys.argv[1], *program, "calibrate"], capture_output=True, text=True, check=True).stdout
     rep = json.loads(out)
     bad = []
     if rep.get("schema") != "mg.calibration.v1":

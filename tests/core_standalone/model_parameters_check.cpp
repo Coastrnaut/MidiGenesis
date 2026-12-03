@@ -2,6 +2,7 @@
 // defaults, local models, overrides and their validation, JSON round trips) link and run against mg_core alone, in every
 // preset including the core-only one. No provider is contacted; the model entries are hand-written in the documented
 // List Models shape.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -35,7 +36,7 @@ const char* kFull =
     "\"max\":{\"supported\":true},\"xhigh\":{\"supported\":true}}}}";
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(model_parameters_check) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);  // failures stay visible even if a later check aborts
     // Full metadata from the Claude model list.
     {

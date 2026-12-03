@@ -3,6 +3,7 @@
 // untouched, canonical order, undo exact); sustain writes only 0/127; pitch bend clamps at 8191; reserved controllers
 // cannot be chosen; Alt-drag erases a span; Escape cancels; keys 1-6 set the selection's articulation; a locked track
 // refuses.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -151,5 +152,5 @@ void TestExpressionLane::lockedTrackRefused() {
     QCOMPARE(toJson(r.doc.comp()).dump(), before);
 }
 
-QTEST_MAIN(TestExpressionLane)
+MG_QTEST_MAIN(test_expression_lane, TestExpressionLane)
 #include "test_expression_lane.moc"

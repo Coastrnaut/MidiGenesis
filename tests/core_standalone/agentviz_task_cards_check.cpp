@@ -4,6 +4,7 @@
 // task with a stored offline candidate and a task with a mock-provider candidate. Every card field equals the stored
 // value (oracle read back from the store), unknown usage stays unknown, the mock is never shown as a model, a changed
 // record changes the card, the role filter keeps queue order, and reading writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -69,7 +70,7 @@ const TaskCard* card(const TaskCardSet& set, const std::string& key) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agentviz_task_cards_check) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);  // keep every line if a check crashes
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "cards").take();

@@ -2,6 +2,7 @@
 // gesture is one committed version, reopening reproduces the exact score, approvals with a stale base token are refused
 // in both modes, locked material is refused on both paths, undo/redo append versions, .mgproj export reads the head,
 // a second document on a locked workspace opens read-only, and the composer session approves through the document.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -212,5 +213,5 @@ void TestDocumentWorkspace::composerSessionApprovesThroughDocument() {
     QCOMPARE(canon(doc.comp()), canon(seed()));
 }
 
-QTEST_MAIN(TestDocumentWorkspace)
+MG_QTEST_MAIN(test_document_workspace, TestDocumentWorkspace)
 #include "test_document_workspace.moc"

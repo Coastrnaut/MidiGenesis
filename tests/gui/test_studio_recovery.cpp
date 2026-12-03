@@ -4,6 +4,7 @@
 // database file byte-identical and the document read-only; Export writes a .mgproj equal to the stored version, refuses
 // an existing file and then opens read-only; a normal close followed by reopen never asks. No provider exists in these
 // tests at all.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QFile>
 #include <QTemporaryDir>
@@ -177,5 +178,5 @@ void TestStudioRecovery::normalCloseOpensSilently() {
     QVERIFY(doc.recoveryScan() && doc.recoveryScan()->condition == ws::SessionCondition::Clean);
 }
 
-QTEST_MAIN(TestStudioRecovery)
+MG_QTEST_MAIN(test_studio_recovery, TestStudioRecovery)
 #include "test_studio_recovery.moc"

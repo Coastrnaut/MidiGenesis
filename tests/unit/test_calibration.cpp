@@ -1,5 +1,6 @@
 // MG-273 metric calibration (written before implementation). Reference material is the built-in original synthetic
 // set; no corpus, no human ratings, and the protocol's sealed held-out prompts are never read.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -329,5 +330,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCalibration)
+MG_QTEST_GUILESS_MAIN(test_calibration, TestCalibration)
 #include "test_calibration.moc"

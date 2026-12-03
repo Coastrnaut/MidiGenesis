@@ -1,4 +1,5 @@
 // MG-095: an example reviewed algorithm progresses through all lab gates; gates cannot be skipped; aliases rejected.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/evolution/lab.h"
@@ -62,5 +63,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestLab)
+MG_QTEST_GUILESS_MAIN(test_lab, TestLab)
 #include "test_lab.moc"

@@ -9,6 +9,7 @@
 //   settings routes receive the catalogue id and section instead of the defaults; unavailable panels never run;
 // - rows and spoken text carry category, name, description and keys; opening and searching store nothing and create
 //   no network object.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -312,5 +313,5 @@ void TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() {
     QCOMPARE(after, before);
 }
 
-QTEST_MAIN(TestPaletteCatalogue)
+MG_QTEST_MAIN(test_palette_catalogue, TestPaletteCatalogue)
 #include "test_palette_catalogue.moc"

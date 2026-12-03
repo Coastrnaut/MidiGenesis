@@ -1,6 +1,7 @@
 // MG-370 on a real SQLite workspace file: the app stops while a pause is pending (a task still running with a
 // dispatched request); after reopen, recovery marks the task uncertain and the session interrupted, the pause request is
 // still recorded, resume keeps completed work, sends nothing and leaves the unknown request to the person.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -79,5 +80,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPauseResumeSqlite)
+MG_QTEST_GUILESS_MAIN(test_pause_resume_sqlite, TestPauseResumeSqlite)
 #include "test_pause_resume_sqlite.moc"

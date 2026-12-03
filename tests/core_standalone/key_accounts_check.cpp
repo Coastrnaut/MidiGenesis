@@ -1,6 +1,7 @@
 // Qt-free key-file amendment check (MG-169/MG-172, owner decision 2026-11-30): links only mg_core and runs in the
 // core-only preset. Parser (both forms, comments, malformed blocks without key echo), precedence, failover on an
 // unusable key and no account switch on a usage limit. Scripted providers and fake keys only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -47,7 +48,7 @@ StructuredRequest request() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(key_accounts_check) {
     const std::string text = "\xEF\xBB\xBF# fake fixture\r\nalice@example.com\r\n" + kA + "\r\n\r\nbob@example.com," + kB + "\r\nbroken@example.com\r\nsk-ant-FAKE\r\n\r\n";
     const auto p = parseKeyFile(text);
     CHECK(p.accounts.size() == 2);

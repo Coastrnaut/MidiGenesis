@@ -3,13 +3,14 @@
 // tool loop (no repeated paid call; one explicitly authorized re-send per lost answer; a state-changing tool never runs
 // twice; nondeterminism marked), turn failure outcomes and bounds, one charge across the journal and ledger views with
 // an adopted reservation, budget renewal, and the orchestration resume overview and provider switch. Mocks only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
 #include "resume_routing_orch_scenario.h"
 #include "resume_routing_scenario.h"
 
-int main() {
+MG_TEST_MAIN(resume_routing_core_check) {
     struct Case {
         const char* name;
         std::string (*run)();

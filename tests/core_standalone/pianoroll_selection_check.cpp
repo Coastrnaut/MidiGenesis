@@ -8,6 +8,7 @@
 //   keyboard-made selections rebuilt with mouse clicks only, give identical note-ID sets;
 // - selection by IDs with missing / out_of_scope / locked rejections; summary texts; SharedSelection notes;
 //   the song is never changed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -429,7 +430,7 @@ int idsAndSummary() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_selection_check) {
     if (idsAndSummary() != 0) return 1;
     if (clicks() != 0) return 1;
     if (cursor() != 0) return 1;

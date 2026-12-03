@@ -1,6 +1,7 @@
 // Compile check: the orchestration headers can be included in one translation unit. The MG-218 coordinator and the
 // MG-359 durable session service once both declared orch::SessionStage, sessionStageName and SessionConfig (C2011);
 // the durable-session types are now DurableSessionStage, durableSessionStageName and DurableSessionConfig.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <type_traits>
 
@@ -24,7 +25,7 @@ using namespace mg::orch;
 static_assert(!std::is_same_v<SessionStage, DurableSessionStage>, "coordinator and durable session stages are distinct types");
 static_assert(!std::is_same_v<SessionConfig, DurableSessionConfig>, "coordinator and durable session configs are distinct types");
 
-int main() {
+MG_TEST_MAIN(orchestration_headers_check) {
     int failures = 0;
     if (sessionStageName(SessionStage::Plan) != "plan") ++failures;
     if (durableSessionStageName(DurableSessionStage::Plan) != "plan") ++failures;

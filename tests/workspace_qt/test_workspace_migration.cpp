@@ -8,6 +8,7 @@
 // intact, with the copy; a child process killed inside the migration transaction leaves the original intact and a later
 // open completes the upgrade; a newer schema is refused writable and read-only with zero bytes changed; a read-only open
 // of an older workspace is refused without a copy. Process-kill evidence only: no power cut is simulated or claimed.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -295,7 +296,7 @@ private slots:
             }
             QProcess child;
             child.setProgram(QStringLiteral(MG_MIGRATION_CHILD));
-            child.setArguments({db(d), QString::number(target)});
+            child.setArguments({QStringLiteral(MG_MIGRATION_CHILD_PROGRAM), db(d), QString::number(target)});
             child.start();
             QVERIFY(child.waitForStarted(30000));
             QByteArray buffer;
@@ -353,5 +354,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceMigration)
+MG_QTEST_GUILESS_MAIN(test_workspace_migration, TestWorkspaceMigration)
 #include "test_workspace_migration.moc"

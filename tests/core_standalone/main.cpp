@@ -1,4 +1,5 @@
 // Links only mg_core (no Qt) — proves the core boundary (MG-009) and smoke-tests the MIDI round trip.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/core/score.h"
@@ -7,7 +8,7 @@
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(core_standalone_check) {
     mg::Composition c;
     c.timeMap.setTempo(0, 128.0);
     mg::Track t;

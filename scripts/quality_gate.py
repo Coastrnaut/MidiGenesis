@@ -3,8 +3,8 @@
 owner-blocked criteria as blocked (never passed) and states the release status.
 
 Usage:
-  python -I scripts/quality_gate.py run --build-dir DIR [--config Release] [--junit FILE] [--probe EXE] [--jobs N]
-  python -I scripts/quality_gate.py check --build-dir DIR [--config Release] [--probe EXE] [--file PATH]
+  python -I scripts/quality_gate.py run --build-dir DIR [--config Release] [--junit FILE] [--probe EXE [--probe-program NAME]] [--jobs N]
+  python -I scripts/quality_gate.py check --build-dir DIR [--config Release] [--probe EXE [--probe-program NAME]] [--file PATH]
   python -I scripts/quality_gate.py scan [--root DIR]
 
 run   records a test run (ctest with JUnit output, excluding the gate's own tests) or reads --junit, evaluates every
@@ -271,11 +271,11 @@ def test_run_record(results, config):
 
 # ---------------- evaluation ----------------
 
-def probe_counts(probe):
+def probe_counts(probe, program=None):
     if not probe:
         return None
     try:
-        r = subprocess.run([str(probe)], capture_output=True, text=True, timeout=120)
+        r = subprocess.run([str(probe), *([program] if program else [])], capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.SubprocessError):
         return None
     if r.returncode != 0:
@@ -441,7 +441,7 @@ def to_markdown(rep):
 
 # ---------------- check ----------------
 
-def check_report(rep, root, build_dir, config, probe_exe):
+def check_report(rep, root, build_dir, config, probe_exe, probe_program=None):
     errs = []
     if not isinstance(rep, dict) or rep.get("schema") != SCHEMA or rep.get("version") != 1:
         return ["ERROR schema: must be midigenesis.quality_gate version 1"]
@@ -479,7 +479,7 @@ def check_report(rep, root, build_dir, config, probe_exe):
             errs.append(f"ERROR stale-check: {e}")
     else:
         print("stale-check: skipped (no --build-dir)")
-    probe = probe_counts(probe_exe) if probe_exe else rep.get("probe")
+    probe = probe_counts(probe_exe, probe_program) if probe_exe else rep.get("probe")
     if probe_exe and probe is None:
         errs.append("ERROR probe: could not run the probe")
     fresh = build_report(root, run, probe, rep.get("base_revision"))
@@ -525,6 +525,7 @@ def main(argv):
     ap.add_argument("--config", default="Release")
     ap.add_argument("--junit", type=Path)
     ap.add_argument("--probe", type=Path)
+    ap.add_argument("--probe-program", default=None)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--file", type=Path)
     ap.add_argument("--root", type=Path, default=ROOT)
@@ -550,7 +551,7 @@ def main(argv):
         except (OSError, ET.ParseError) as e:
             print(f"ERROR cannot read JUnit results: {e}")
             return 2
-        rep = build_report(root, test_run_record(results, a.config), probe_counts(a.probe), git_head(root))
+        rep = build_report(root, test_run_record(results, a.config), probe_counts(a.probe, a.probe_program), git_head(root))
         out = root / REPORT
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -568,7 +569,7 @@ def main(argv):
     except (OSError, ValueError) as e:
         print(f"ERROR cannot read {path}: {e}")
         return 2
-    errs = check_report(rep, root, a.build_dir, a.config, a.probe)
+    errs = check_report(rep, root, a.build_dir, a.config, a.probe, a.probe_program)
     for e in errs:
         print(e)
     if errs:

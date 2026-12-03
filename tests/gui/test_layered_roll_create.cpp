@@ -2,6 +2,7 @@
 // B toggles the draw tool (mode text); a click on empty space adds exactly one note to the active track as one
 // document change and one undo step; dragging sets the length; Escape and focus loss cancel; a locked active track
 // refuses with a message and adds nothing; Ctrl+Enter adds after the note cursor while Enter still confirms the scope.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -140,5 +141,5 @@ void TestLayeredRollCreate::keyboardCreateAndEnter() {
     QCOMPARE(changed.count(), 1);
 }
 
-QTEST_MAIN(TestLayeredRollCreate)
+MG_QTEST_MAIN(test_layered_roll_create, TestLayeredRollCreate)
 #include "test_layered_roll_create.moc"

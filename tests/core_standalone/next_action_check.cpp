@@ -4,6 +4,7 @@
 // resume after reopening, collaborative milestones, done, closed); blocked tasks name exactly the prerequisites they
 // wait for and their states (oracle: MG-358 readyTasks); counts are actual and no text contains a percentage or a time
 // estimate; the derivation writes nothing. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <regex>
 #include <string>
@@ -214,7 +215,7 @@ std::string convergence() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(next_action_check) {
     struct Case {
         const char* name;
         std::string (*run)();

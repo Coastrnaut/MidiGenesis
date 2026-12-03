@@ -4,6 +4,7 @@
 // (recording tee == digest) and the raster grab equals that routine's image; hit testing and click selection are
 // identical before and after a path change and after a simulated context loss (view, selection and overlays kept);
 // an earlier loss keeps Auto on software for the session; MIDIGENESIS_ROLL_RENDER is honoured at construction.
+#include "mg_test_main.h"
 #include <QPainter>
 #include <QtTest>
 
@@ -255,5 +256,5 @@ void TestLayeredRollAccel::realProbeIsReported() {
     qInfo("MG-429 Auto decision here: %s (%s)", d.reason.c_str(), d.text.c_str());
 }
 
-QTEST_MAIN(TestLayeredRollAccel)
+MG_QTEST_MAIN(test_layered_roll_accel, TestLayeredRollAccel)
 #include "test_layered_roll_accel.moc"

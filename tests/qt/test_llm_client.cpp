@@ -1,6 +1,7 @@
 // MG-062 / MG-063: loopback OpenAI-compatible client tested against an in-test mock HTTP server.
 // This verifies protocol handling only (timeouts, cancellation, schema failure, offline fallback); it is not a
 // real model run.
+#include "mg_test_main.h"
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
@@ -180,5 +181,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestLlmClient)
+MG_QTEST_GUILESS_MAIN(test_llm_client, TestLlmClient)
 #include "test_llm_client.moc"

@@ -3,6 +3,7 @@
 // guard over a memory store: integrity problems, unknown integrity and low space refuse before anything is written;
 // a commit failing with a store error (disk full simulated by the store's injected failure) leaves history identical
 // and makes later writes fail until a recheck passes; reads pass through.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -164,7 +165,7 @@ int checkGuard() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_health_core_check) {
     int rc = 0;
     for (auto f : {checkReport, checkGuard})
         if (f() != 0) rc = 1;

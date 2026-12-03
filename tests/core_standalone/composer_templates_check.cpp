@@ -3,6 +3,7 @@
 // templates; every built-in template parses, passes the scan and renders with its defaults to a valid brief whose
 // description equals the preview; a skeleton oracle shows rendering adds nothing but the visible values; typed-value
 // refusals; catalogue properties (unique ids, both categories, known genres); filtering.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -62,7 +63,7 @@ std::string skeleton(const std::string& body) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_templates_check) {
     // ---- a valid template ----
     {
         auto t = parseTemplate(tpl());

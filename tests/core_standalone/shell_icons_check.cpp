@@ -7,6 +7,7 @@
 // - every shell icon use names an existing icon;
 // - refusals: wrong grid, unknown element, relative path command, colour other than currentColor, malformed text;
 // - arcs: a half circle flattened from "A" ends exactly at its end point and stays on the radius.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <set>
@@ -21,7 +22,7 @@
 using namespace mg;
 using namespace mg::shell;
 
-int main() {
+MG_TEST_MAIN(shell_icons_check) {
     const auto& icons = builtinIcons();
     CHECK(icons.size() == 16);
     std::set<std::string> ids;

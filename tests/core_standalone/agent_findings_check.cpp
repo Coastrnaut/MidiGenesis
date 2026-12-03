@@ -7,6 +7,7 @@
 // measurement basis, the stated-finding label, no listening or reasoning claims, idempotent recording, empty report,
 // invalid findings, unknown task and read-only refusals, damaged records as notes, viewing writes nothing, and a
 // 64-task x 64-finding timing smoke. Scripted fixtures only: no provider is contacted.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <stdexcept>
@@ -64,7 +65,7 @@ CriticFinding finding(const std::string& metric, const std::string& kind, int ba
 }
 }  // namespace
 
-int run() {
+static int run() {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "findings", ids).take();
@@ -252,7 +253,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(agent_findings_check) {
     try {
         return run();
     } catch (const std::exception& e) {

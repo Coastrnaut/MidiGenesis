@@ -1,6 +1,7 @@
 // MG-519 streaming preview through the shared transport (logical playback: no audio device is opened, so nothing
 // here measures device output). Long oscillator songs stream from a worker; every transport operation that ends or
 // moves playback cancels the worker; meters refuse streamed audio instead of guessing.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <chrono>
 #include <thread>
@@ -170,5 +171,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestStreamingPreview)
+MG_QTEST_GUILESS_MAIN(test_streaming_preview, TestStreamingPreview)
 #include "test_streaming_preview.moc"

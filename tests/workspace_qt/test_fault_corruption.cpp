@@ -12,6 +12,7 @@
 // recovery must land exactly on an acknowledged version with its whole history. For detected damage the recovery
 // options are checked: writes refused, read-only inspection, restore from a verified backup as a NEW song folder, and
 // the original damaged file left as it was.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -689,5 +690,5 @@ void TestFaultCorruption::incompleteJournal() {
           static_cast<std::size_t>(frames), cases.size(), dist.c_str());
 }
 
-QTEST_GUILESS_MAIN(TestFaultCorruption)
+MG_QTEST_GUILESS_MAIN(test_fault_corruption, TestFaultCorruption)
 #include "test_fault_corruption.moc"

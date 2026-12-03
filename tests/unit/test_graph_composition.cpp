@@ -3,6 +3,7 @@
 // including disconnected and odd-degree graphs that must fail with typed errors (Königsberg). Each strategy's notes
 // must expose its graph structure exactly over seeds and metres, and the property must fail for the other strategies
 // and for existing walk, Markov, motif and progression strategies. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <array>
@@ -459,5 +460,5 @@ void TestGraphComposition::contextChordsAreOnlyRead() {
 
 void TestGraphComposition::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestGraphComposition)
+MG_QTEST_GUILESS_MAIN(test_graph_composition, TestGraphComposition)
 #include "test_graph_composition.moc"

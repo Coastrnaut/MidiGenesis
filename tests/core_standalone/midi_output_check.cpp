@@ -1,4 +1,5 @@
 // Qt-free external MIDI output schedule and safe reset check (MG-523): links only mg_core, runs in every preset.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 
@@ -13,7 +14,7 @@ using namespace mg::midi;
 
 static_assert(output::kResetControllersPerChannel == 4, "sustain off, All Sound Off, Reset All Controllers, All Notes Off");
 
-int main() {
+MG_TEST_MAIN(midi_output_core_check) {
     Composition c;
     c.timeMap.setTempo(0, 120);
     Track a;

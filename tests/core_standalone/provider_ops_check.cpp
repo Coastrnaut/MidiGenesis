@@ -1,6 +1,7 @@
 // Qt-free provider operations check (MG-176+): links only mg_core and runs in the core-only preset, proving the
 // budget/resilience/privacy/audit layers keep the MG-009 boundary (no Qt, no network). Scripted providers only:
 // protocol evidence, never a real model run. Each provider-operations feature appends a step here.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -122,7 +123,7 @@ int auditStep() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(provider_ops_check) {
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
     if (int rc = privacyStep()) return rc;

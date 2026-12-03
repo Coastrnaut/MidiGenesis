@@ -2,6 +2,7 @@
 // Structural validation of the embedded DDL (tables, STRICT, foreign keys + indexes, bounds, pragmas), negative DDL
 // fixtures, migration planning and the pinned migration hash. Execution of the DDL is covered by the independent
 // SQLite oracle tests/scripts/test_workspace_schema.py.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -155,7 +156,7 @@ int checkMigrationPlanning() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_schema_core_check) {
     if (checkShippedSchema()) return 1;
     if (checkNegativeDdl()) return 1;
     if (checkMigrationPlanning()) return 1;

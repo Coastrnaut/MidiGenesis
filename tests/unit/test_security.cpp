@@ -1,5 +1,6 @@
 // MG-125: deterministic mutation fuzzing of every untrusted-input parser in mg_core.
 // Each target must return a value or a typed error without crashing, hanging or accepting out-of-range data.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -104,5 +105,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestSecurity)
+MG_QTEST_GUILESS_MAIN(test_security, TestSecurity)
 #include "test_security.moc"

@@ -10,6 +10,7 @@
 //   background in all three themes; icons stay sharp at the device pixel ratio;
 // - track colours follow the stable track ID: across 200 random reorder/add/remove sequences the roll's colour of every
 //   track equals the MG-410 rule in every theme, whatever the track order.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -262,5 +263,5 @@ void TestThemeTokens::trackColoursFollowStableIds() {
     qInfo() << "track colours compared:" << compared;
 }
 
-QTEST_MAIN(TestThemeTokens)
+MG_QTEST_MAIN(test_theme_tokens, TestThemeTokens)
 #include "test_theme_tokens.moc"

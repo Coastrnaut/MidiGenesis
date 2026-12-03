@@ -2,6 +2,7 @@
 // document says plainly how many steps are kept; the window reads the caps from settings (memory/undoHistoryMb,
 // memory/renderCacheMb), applies them to the history and the transport's render cache, falls back to the defaults with
 // a message for invalid values, and reports a render that is too large to keep.
+#include "mg_test_main.h"
 #include <QSettings>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -102,5 +103,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestMemoryBudget)
+MG_QTEST_MAIN(test_memory_budget, TestMemoryBudget)
 #include "test_memory_budget.moc"

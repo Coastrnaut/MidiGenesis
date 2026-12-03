@@ -2,6 +2,7 @@
 // tests prove the arm procedure (matched budgets, repair turns, the read-only MGL tools, failure handling, A4 from the
 // claude-direct-mgl plan, report fields), never model quality. Mock cells are marked and never count as results; the
 // real runs are made by the developer tool tests/tools/real_validation.cpp (bench) and are not part of CTest.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -299,5 +300,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestComparativeRealArms)
+MG_QTEST_GUILESS_MAIN(test_comparative_real_arms, TestComparativeRealArms)
 #include "test_comparative_real_arms.moc"

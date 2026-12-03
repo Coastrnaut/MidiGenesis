@@ -3,6 +3,7 @@
 // - offer rule: only NotSeen and not a smoke run; transitions after the start screen and after the tour;
 // - steps: seven in the brief's order with title, text (<= 60 words), keys and a panel reference anchor;
 // - navigation: Back is a no-op on step 1, Next walks to step 7 and finishes there, position text in words.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -96,7 +97,7 @@ int navigation() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_guided_tour_check) {
     if (codec() || rules() || steps() || navigation()) return 1;
     std::printf("shell_guided_tour_check: OK\n");
     return 0;

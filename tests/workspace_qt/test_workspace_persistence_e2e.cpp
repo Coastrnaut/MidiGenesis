@@ -9,6 +9,7 @@
 // opening it sends nothing either. Per-stage counts prove the fingerprint holds what each stage produced, and a changed
 // proposal status is shown to change it (the oracle is not vacuous). Process-kill evidence only; no power cut is
 // simulated or claimed.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -44,7 +45,7 @@ class TestWorkspacePersistenceE2e : public QObject {
     QByteArray runAndKill(const QString& db, const QString& stage) {
         QProcess child;
         child.setProgram(QStringLiteral(MG_E2E_CHILD));
-        child.setArguments({db, stage});
+        child.setArguments({QStringLiteral(MG_E2E_CHILD_PROGRAM), db, stage});
         child.start();
         if (!child.waitForStarted(30000)) return {};
         QByteArray buffer;
@@ -155,5 +156,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspacePersistenceE2e)
+MG_QTEST_GUILESS_MAIN(test_workspace_persistence_e2e, TestWorkspacePersistenceE2e)
 #include "test_workspace_persistence_e2e.moc"

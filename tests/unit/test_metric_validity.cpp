@@ -2,6 +2,7 @@
 // synthetic test value (provenance "synthetic-test") and every report on such data says it is not human evidence.
 // Hand values: Spearman/Kendall from their definitions; Krippendorff alpha identities. Fixtures: the MG-273 original
 // synthetic reference set.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -201,5 +202,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricValidity)
+MG_QTEST_GUILESS_MAIN(test_metric_validity, TestMetricValidity)
 #include "test_metric_validity.moc"

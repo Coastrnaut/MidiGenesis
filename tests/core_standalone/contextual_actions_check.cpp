@@ -6,6 +6,7 @@
 // only a scripted mock seam (labelled mock) with the dispatch record written before the call, out-of-region replies are
 // refused and seam errors recorded as failed, records replay as interrupted / uncertain without resending, and locked
 // notes never change. Nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -479,7 +480,7 @@ std::string replay() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(contextual_actions_check) {
     struct Case {
         const char* name;
         std::string (*run)();

@@ -5,6 +5,7 @@
 // the list; context/locked overlaps are not ambiguous; stale picks are refused; the list closes on scope or song
 // changes. Randomized >= 2,000 gestures on songs with forced duplicates: no press ever guesses, and every edit's targets
 // equal the explicit selection.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -268,7 +269,7 @@ int checkRandom() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_overlap_check) {
     if (checkTexts() || checkPickList() || checkRandom()) return 1;
     std::puts("pianoroll_overlap_check: OK");
     return 0;

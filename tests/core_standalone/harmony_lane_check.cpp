@@ -2,6 +2,7 @@
 // Lane positions/keys against hand-computed bar/beat values on a 4/4 -> 3/4 fixture with a key change; every edit
 // kind previews exactly what it commits, undo is exact, notes/tracks/sections/tempo stay byte-identical; locks; invalid
 // inputs; new overlaps refused; stale references (delete, move, re-symbol, unrelated change) and stale previews refused.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -278,7 +279,7 @@ int checkStale() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(harmony_lane_check) {
     CHECK(checkLane() == 0);
     CHECK(checkEdits() == 0);
     CHECK(checkStale() == 0);

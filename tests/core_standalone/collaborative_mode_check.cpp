@@ -1,6 +1,7 @@
 // Qt-free MG-368 collaborative mode check (mg_core only; every preset including core-only): a full collaborative
 // session with two milestones stages every safe candidate on the draft, main's version token is identical after every
 // step until the person's merge, and the merge is the only new version of main.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -12,7 +13,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int main() {
+MG_TEST_MAIN(collaborative_mode_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "collab", ids).take();

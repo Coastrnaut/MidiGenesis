@@ -1,6 +1,7 @@
 // MG-174 strict client tool use (core, Qt-free code under a QtTest harness). Scripted providers only: these tests
 // prove the loop protocol (correlation ids, schema validation, refusal of unknown tools, bounds, stop reasons),
 // never model quality. Real-provider behaviour is MG-181.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/toolloop.h"
@@ -330,5 +331,5 @@ void TestToolLoop::resultsAreClipped() {
     QCOMPARE(q.lastRequest().turns[2].toolResults[0].content, std::string("\xC3\xA9..."));
 }
 
-QTEST_GUILESS_MAIN(TestToolLoop)
+MG_QTEST_GUILESS_MAIN(test_tool_loop, TestToolLoop)
 #include "test_tool_loop.moc"

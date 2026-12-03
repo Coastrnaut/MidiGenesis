@@ -4,6 +4,7 @@
 // (declining changes nothing), the budget line names the remaining requests, applying reassigns only the unfinished
 // task, the change survives reopening in a new store instance, nothing is sent (request journal unchanged; no provider
 // exists), offline needs no consent, read-only disables Hand off; names and tab order. Automated offscreen checks only.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -170,5 +171,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestProviderHandoffDialog)
+MG_QTEST_MAIN(test_provider_handoff_dialog, TestProviderHandoffDialog)
 #include "test_provider_handoff_dialog.moc"

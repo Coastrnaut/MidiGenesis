@@ -1,6 +1,7 @@
 // MG-425 scale and chord guides in the layered roll (offscreen): the roll starts with guides off and draws exactly the
 // pre-feature output; K and J toggle the scale and chord guides; guides add patterned/outlined background marks and
 // labels only (note rectangles and the song unchanged); the accessible description names key and chord.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
@@ -86,5 +87,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestLayeredRollGuides)
+MG_QTEST_MAIN(test_layered_roll_guides, TestLayeredRollGuides)
 #include "test_layered_roll_guides.moc"

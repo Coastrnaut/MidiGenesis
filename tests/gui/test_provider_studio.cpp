@@ -4,6 +4,7 @@
 // only, accounts are never switched on usage limits, cost/transcript settings persist without secrets, and mock mode
 // is labelled as a mock. Fake keys and example.com addresses only; the only server contacted is a 127.0.0.1 mock and
 // its replies are never a real model result.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QDir>
@@ -558,5 +559,5 @@ void TestProviderStudio::controlsHaveAccessibleNames() {
         QVERIFY2(ps->findChild<QWidget*>(name), name);
 }
 
-QTEST_MAIN(TestProviderStudio)
+MG_QTEST_MAIN(test_provider_studio, TestProviderStudio)
 #include "test_provider_studio.moc"

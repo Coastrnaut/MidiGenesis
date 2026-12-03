@@ -8,6 +8,7 @@
 //   is shown at Simple;
 // - MG-395 layouts: every default Simple dock of every workspace is shown at Simple; the Simple layout is a subset of
 //   the Professional one (unchanged MG-395 rule).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <fstream>
 #include <set>
@@ -113,7 +114,7 @@ int layouts() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(shell_levels_check, int argc, char** argv) {
     if (argc < 2) {
         std::printf("usage: shell_levels_check <ia-catalogue.json>\n");
         return 2;

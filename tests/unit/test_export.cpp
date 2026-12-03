@@ -1,5 +1,6 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 export tests (written before implementation). Writes a reference bundle
 // into MG_ARTIFACT_DIR for the independent Python oracle test (oracle.export_bundle).
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QXmlStreamReader>
@@ -178,5 +179,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestExport)
+MG_QTEST_GUILESS_MAIN(test_export, TestExport)
 #include "test_export.moc"

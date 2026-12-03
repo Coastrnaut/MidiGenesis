@@ -4,6 +4,7 @@
 // and the stored content items (count, bytes and identities): nothing changes and no content is stored; the alternative
 // starts with exactly the source content and empty undo stacks, and editing it never touches the source. Invalid names
 // (including case variants), main, unknown or damaged sources, forged names and read-only workspaces are refused.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <string>
@@ -186,7 +187,7 @@ int checkRefusals() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_branch_creation_core_check) {
     if (checkCreateFromAnySource()) return 1;
     if (checkRefusals()) return 1;
     std::printf("workspace_branch_creation_check: OK\n");

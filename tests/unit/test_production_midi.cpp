@@ -1,5 +1,6 @@
 // MG-295 MIDI production export tests (written before the implementation): articulation mapping, controller lanes,
 // per-track stems, stem metadata, DAW import checklist, negatives, determinism and the historical byte identity.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -427,5 +428,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProductionMidi)
+MG_QTEST_GUILESS_MAIN(test_production_midi, TestProductionMidi)
 #include "test_production_midi.moc"

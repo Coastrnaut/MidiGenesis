@@ -5,6 +5,7 @@
 // (a task running at the change keeps the guided rule and is held for review; a task started after it is staged on the
 // draft; a kept task started again uses the new policy), and applying a policy sends nothing, moves no task and writes
 // no song version. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -255,7 +256,7 @@ std::string rollback() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(run_policy_check) {
     struct Case {
         const char* name;
         std::string (*run)();

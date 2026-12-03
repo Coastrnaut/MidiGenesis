@@ -4,6 +4,7 @@
 // loop survives an A/B switch on the same ticks; nothing else changes: no re-render, the same audio fingerprint, the
 // songs and mixer untouched, the loop cleared exactly; refusals keep the previous loop; the panel's spin boxes and
 // buttons drive it by keyboard.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QPushButton>
 #include <QSpinBox>
@@ -146,5 +147,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestLoopRegionAudition)
+MG_QTEST_MAIN(test_loop_region_audition, TestLoopRegionAudition)
 #include "test_loop_region_audition.moc"

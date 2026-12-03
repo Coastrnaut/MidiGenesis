@@ -4,6 +4,7 @@
 // drag keeps differences and stops at 1, Alt lets each note reach its own limit; Escape and focus loss cancel with no
 // change and restore the selection; a Shift ramp line sets time-linear values; Up/Down/R keys; the dragged note sounds
 // at each previewed velocity (note-off before each re-trigger) and is silent at the end.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
@@ -196,5 +197,5 @@ void TestVelocityLane::keys() {
     QVERIFY(r.lane.accessibleDescription().contains(QStringLiteral("1 selected with velocity 31 to 31")));
 }
 
-QTEST_MAIN(TestVelocityLane)
+MG_QTEST_MAIN(test_velocity_lane, TestVelocityLane)
 #include "test_velocity_lane.moc"

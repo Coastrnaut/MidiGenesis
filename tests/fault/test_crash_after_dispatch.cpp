@@ -9,6 +9,7 @@
 // candidate or proposal appears that had not been committed. Only an acknowledged retry sends exactly one new request.
 // Sensitivity: an automatic resend, a refund (the open ledger attempt settled as unsent) and a lost request record are
 // reported by the oracle. Process-kill simulation only; no power cut (MG-351 owner step). Scripted, labelled mocks only.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -69,7 +70,7 @@ class TestCrashAfterDispatch : public QObject {
     Json killAt(const QTemporaryDir& dir, const QString& point, std::string& folder) {
         folder = u8(dir.filePath(QStringLiteral("song")));
         QDir().mkpath(QString::fromStdString(folder));
-        const ChildRun run = runToReady(QStringLiteral(MG_FAULT_DISPATCH_CHILD), {QString::fromStdString(folder), point});
+        const ChildRun run = runToReady(QStringLiteral(MG_FAULT_DISPATCH_CHILD), {QStringLiteral(MG_FAULT_DISPATCH_CHILD_PROGRAM), QString::fromStdString(folder), point});
         allChildOutput() += run.output + run.errors;
         if (!run.ok || run.point != point) {
             qWarning() << run.why;
@@ -222,5 +223,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCrashAfterDispatch)
+MG_QTEST_MAIN(test_crash_after_dispatch, TestCrashAfterDispatch)
 #include "test_crash_after_dispatch.moc"

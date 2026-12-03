@@ -6,6 +6,7 @@
 // the offline plan needs a shown fallback announcement; only the person adopts, once, and adoption starts a session
 // whose tasks equal the plan preview, records the guided plan approval and readies the root tasks; provenance reads
 // back (edited or not); a request without a result is listed uncertain after reopening and nothing is resent.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -100,7 +101,7 @@ bool hasCode(const std::vector<PlanReason>& rs, const std::string& prefix) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(llm_song_plan_check) {
     const PlanDraft base = baseDraft();
     const std::string mglText = validMgl();
     LP_CHECK(!mglText.empty());

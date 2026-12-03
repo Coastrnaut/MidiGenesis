@@ -3,6 +3,7 @@
 // mark the workspace draft dirty; Plan song stores the brief first - the slot receiving planRequested re-reads the
 // workspace and finds the identical text and hash; invalid fields, the legacy (no workspace) document and a read-only
 // second instance refuse with nothing emitted; the brief is restored after reopening the workspace.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
@@ -195,5 +196,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestBriefPanel)
+MG_QTEST_MAIN(test_brief_panel, TestBriefPanel)
 #include "test_brief_panel.moc"

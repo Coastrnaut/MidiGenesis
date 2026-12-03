@@ -3,6 +3,7 @@
 // become a candidate; invalid output is quarantined (codes and paths only) or summarized; tool calls, tool results and
 // staged candidates of a tool run are checked the same way; nothing is executed, no branch moves, nothing is approved.
 // Scripted fixtures only (no provider, no network).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -466,5 +467,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ResultIngestionTest)
+MG_QTEST_GUILESS_MAIN(test_result_ingestion, ResultIngestionTest)
 #include "test_result_ingestion.moc"

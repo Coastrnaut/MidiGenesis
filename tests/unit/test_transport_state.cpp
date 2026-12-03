@@ -1,5 +1,6 @@
 // MG-512 transport state machine (Qt-free core, exercised through QtTest): one owner at a time, preemption notices,
 // identical seek/pause/stop semantics for every owner kind, clamping, stale refusal and end-of-material detection.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/core/transport.h"
@@ -188,5 +189,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestTransportState)
+MG_QTEST_APPLESS_MAIN(test_transport_state, TestTransportState)
 #include "test_transport_state.moc"

@@ -7,6 +7,7 @@
 // - wheel: action mapping, 8 x 15 units == 1 x 120 units for every action, scroll amounts per notch;
 // - display scales 1, 1.25, 1.5, 2: simulated physical pointer positions floored to logical pixels keep the invariant;
 // - fit: target notes fully visible with the margin, the next ladder level would not fit; empty bounds unchanged.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -241,7 +242,7 @@ int fit() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_navigation_check) {
     if (ladders() != 0) return 1;
     if (anchoredZoom() != 0) return 1;
     if (pan() != 0) return 1;

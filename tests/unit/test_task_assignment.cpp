@@ -1,6 +1,7 @@
 // MG-360 task assignment on the in-memory store: version 1 at session creation, attributable history, reassignment
 // of role / provider profile / scope / base revision / constraints / seed without any change to the score (branch
 // heads, revision count and snapshot hashes unchanged), state rules, validation and stale refusal.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/orchestration/session_service.h"
@@ -264,5 +265,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestTaskAssignment)
+MG_QTEST_APPLESS_MAIN(test_task_assignment, TestTaskAssignment)
 #include "test_task_assignment.moc"

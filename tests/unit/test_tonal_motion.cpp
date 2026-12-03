@@ -2,6 +2,7 @@
 // read through the public API and validated with an independent key model; the rendered notes are decoded and
 // must sound exactly the planned chords; each strategy's rule is checked and must fail for the other five.
 // Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -345,5 +346,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestTonalMotion)
+MG_QTEST_GUILESS_MAIN(test_tonal_motion, TestTonalMotion)
 #include "test_tonal_motion.moc"

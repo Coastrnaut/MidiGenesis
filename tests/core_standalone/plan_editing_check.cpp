@@ -4,6 +4,7 @@
 // editing store nothing; saves are durable, stale saves are refused with nothing stored; rejection and alternatives
 // keep the source byte-identical; start creates exactly one session whose tasks equal the preview; agents, the system
 // and read-only workspaces are refused; a tampered revision is reported damaged; reopening lists the same plans.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <map>
@@ -38,7 +39,7 @@ std::size_t countEvents(ws::WorkspaceStore& store) { return store.read().value()
 std::size_t countSessions(ws::WorkspaceStore& store) { return store.read().value()->sessions().value().size(); }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(plan_editing_check) {
     // ---- validation ----
     PlanDraft d = defaultPlanDraft();
     CHECK(d.sections.size() == 3 && d.songKinds.size() == 4 && d.sectionKinds.size() == 4);

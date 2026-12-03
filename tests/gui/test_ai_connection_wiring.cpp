@@ -2,6 +2,7 @@
 // status bar, real chain sends through the window's provider factory (mock adapter via the factory test seam) feed it,
 // failures post to the MG-537 alert history, and Retry runs one check of the same provider through an injected checker.
 // No provider, LM Studio or network is contacted.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -170,5 +171,5 @@ void TestAiConnectionWiring::aiSettingsButtonOpensThePage() {
     QVERIFY(wiring->openAiSettings() == page);  // one page per window
 }
 
-QTEST_MAIN(TestAiConnectionWiring)
+MG_QTEST_MAIN(test_ai_connection_wiring, TestAiConnectionWiring)
 #include "test_ai_connection_wiring.moc"

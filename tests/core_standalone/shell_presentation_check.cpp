@@ -8,6 +8,7 @@
 // - view-state changes never alter the song view;
 // - dispatcher: refusal table (unknown, disabled, no_song, read_only, stale) x five sources calls no handler and gives
 //   the same code for every source; one handler call per accepted dispatch; bounded log; duplicate/empty ids.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -230,7 +231,7 @@ int dispatcher() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_presentation_check) {
     if (tables()) return 1;
     if (publishRules()) return 1;
     if (fiveViewOracle()) return 1;

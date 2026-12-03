@@ -4,6 +4,7 @@
 // to the pre-restore content, restoring version 5 again returns exactly to it; restore by named version and from
 // another branch (source unchanged); preview summary equals the MG-383 diff and writes nothing; refusals (nothing to
 // restore, unknown, stale, read-only); a restore brings back the target lock state as undo does write no version, decision or event.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -140,7 +141,7 @@ int checkRefusals() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_revision_restore_core_check) {
     if (checkRestore()) return 1;
     if (checkRefusals()) return 1;
     std::puts("workspace_revision_restore_check: OK");

@@ -1,5 +1,6 @@
 // MG-464 MGL compile guard (Qt-free): the full decision table (plan state x song has notes x plan valid x dry run current
 // x confirmed) against an independently written expectation, and the confirmation key changing with each of its inputs.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -10,7 +11,7 @@ using namespace mg::ws;
 
 #define GC_CHECK(x) do { if (!(x)) { std::printf("mgl_compile_guard_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(mgl_compile_guard_check) {
     int rows = 0, confirmations = 0, refusals = 0, allowed = 0;
     for (PlanState s : {PlanState::None, PlanState::Attached, PlanState::Detached})
         for (bool notes : {false, true})

@@ -1,6 +1,7 @@
 // Qt-free MG-371 cancellation check (mg_core only; every preset including core-only): a cancel wakes a waiting worker at
 // once, calls a bound provider's cancel once, keeps completed work, records the request in flight and refuses further
 // requests.
+#include "mg_test_main.h"
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -15,7 +16,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int main() {
+MG_TEST_MAIN(cancellation_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "cancel", ids).take();

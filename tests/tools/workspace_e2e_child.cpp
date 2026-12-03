@@ -11,6 +11,7 @@
 //   edited      + a manual edit after the undo
 // It then computes the persistence fingerprint, prints "READY <stage> <json>" (flushed) and blocks until the parent kills
 // it with TerminateProcess: no destructor, close or flush runs. Offline; test-time only.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -61,7 +62,7 @@ const std::vector<std::string> kStages = {"brief", "intent", "dispatched", "rece
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_e2e_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 3) {
         std::fprintf(stderr, "usage: workspace_e2e_child <db> <stage>\n");

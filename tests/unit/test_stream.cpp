@@ -1,6 +1,7 @@
 // MG-175 streaming (core, Qt-free code under a QtTest harness): SSE decoding of arbitrarily fragmented input and
 // the Claude Messages stream accumulator. Event bodies are hand-written in the documented shapes (official
 // streaming page, fetched 2026-11-30). No network.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/stream.h"
@@ -232,5 +233,5 @@ void TestStream::refusalInStream() {
     QVERIFY(r.text.empty());
 }
 
-QTEST_GUILESS_MAIN(TestStream)
+MG_QTEST_GUILESS_MAIN(test_stream, TestStream)
 #include "test_stream.moc"

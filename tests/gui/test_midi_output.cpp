@@ -2,6 +2,7 @@
 //   MOCK             every behaviour slot drives MockMidiOutputPort with a MOCK clock (timing measured on that clock);
 //   API-ENUMERATION  winmmOutputEnumerationSmoke reads the real WinMM output list, opens nothing, asserts no count;
 //   ACTUAL           playing to a real device and listening for stuck notes is owner-pending, never claimed here.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QLabel>
@@ -287,5 +288,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestMidiOutput)
+MG_QTEST_MAIN(test_midi_output, TestMidiOutput)
 #include "test_midi_output.moc"

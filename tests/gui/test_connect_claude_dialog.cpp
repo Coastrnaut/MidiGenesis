@@ -1,5 +1,6 @@
 // MG-587: the "Connect Claude" dialog (offscreen). The models port is a scripted MOCK (no network, never a real
 // connection); the commit port records calls. Every key-shaped text contains "fake".
+#include "mg_test_main.h"
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -211,5 +212,5 @@ void TestConnectClaudeDialog::noOpusOfferNeedsSecondConfirm() {
     QCOMPARE(commit->calls.size(), 3);
 }
 
-QTEST_MAIN(TestConnectClaudeDialog)
+MG_QTEST_MAIN(test_connect_claude_dialog, TestConnectClaudeDialog)
 #include "test_connect_claude_dialog.moc"

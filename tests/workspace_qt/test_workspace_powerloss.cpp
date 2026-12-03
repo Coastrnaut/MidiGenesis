@@ -10,6 +10,7 @@
 //    commit fails, nothing of it is visible (head, versions, events, blob list unchanged), integrity is clean, a retry
 //    commits.
 // Process termination does not model drive caches or power loss: NO hardware power-cut result is produced or claimed.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -37,7 +38,7 @@ struct Run {
 
 Run runChild(const QString& db, int saves, const QStringList& extra) {
     QProcess p;
-    p.start(QStringLiteral(MG_POWERLOSS_CHILD), QStringList{db, QString::number(saves)} + extra);
+    p.start(QStringLiteral(MG_POWERLOSS_CHILD), QStringList{QStringLiteral(MG_POWERLOSS_CHILD_PROGRAM), db, QString::number(saves)} + extra);
     Run r;
     if (!p.waitForFinished(60000)) {
         p.kill();
@@ -150,7 +151,7 @@ void TestWorkspacePowerloss::repeatedKillsBetweenSaves() {
     std::map<std::string, std::string> acknowledged;
     for (int cycle = 0; cycle < 10; ++cycle) {
         QProcess p;
-        p.start(QStringLiteral(MG_POWERLOSS_CHILD), QStringList{db, QStringLiteral("1000")});
+        p.start(QStringLiteral(MG_POWERLOSS_CHILD), QStringList{QStringLiteral(MG_POWERLOSS_CHILD_PROGRAM), db, QStringLiteral("1000")});
         QVERIFY(p.waitForStarted(10000));
         const int killAfterAcks = cycle % 4;  // 0 = right after READY, before any save
         int acks = 0;
@@ -239,5 +240,5 @@ void TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestWorkspacePowerloss)
+MG_QTEST_GUILESS_MAIN(test_workspace_powerloss, TestWorkspacePowerloss)
 #include "test_workspace_powerloss.moc"

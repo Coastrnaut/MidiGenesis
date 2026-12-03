@@ -2,6 +2,7 @@
 // tasks requeued, never-sent requests abandoned), lets running tasks finish and then pauses with a checkpoint; resume
 // keeps completed tasks unchanged, requeues interrupted ones and never resends requests whose outcome is unknown.
 // Scripted fixtures only; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -206,5 +207,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPauseResume)
+MG_QTEST_GUILESS_MAIN(test_pause_resume, TestPauseResume)
 #include "test_pause_resume.moc"

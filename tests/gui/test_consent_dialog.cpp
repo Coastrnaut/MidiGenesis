@@ -1,5 +1,6 @@
 // MG-171 consent dialog: shows destination, data categories, model, limits and cost; nothing is granted without
 // an explicit "Allow"; "Do not allow" is the default; every control is named for assistive technology.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QLabel>
@@ -110,5 +111,5 @@ void TestConsentDialog::accessibleNames() {
     QVERIFY(summary->accessibleName().isEmpty() && !summary->text().isEmpty());
 }
 
-QTEST_MAIN(TestConsentDialog)
+MG_QTEST_MAIN(test_consent_dialog, TestConsentDialog)
 #include "test_consent_dialog.moc"

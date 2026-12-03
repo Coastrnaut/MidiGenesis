@@ -1,6 +1,7 @@
 // MG-263 rhythmic descriptors: known rhythm fixtures across meters and swing (worked values in comments),
 // disagreement with the baseline rhythm metrics, tempo invariance and unknown handling. Written before the
 // implementation. Grid unit = one sixteenth = 120 ticks at PPQ 480.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -272,5 +273,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricRhythm)
+MG_QTEST_GUILESS_MAIN(test_metric_rhythm, TestMetricRhythm)
 #include "test_metric_rhythm.moc"

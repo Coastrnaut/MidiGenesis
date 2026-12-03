@@ -2,6 +2,7 @@
 // validator denies injection markers, malformed or unparseable structured output, oversized or too deeply nested
 // content, invalid encodings, control and bidirectional-override characters and tools that were not offered in the
 // request, before musical code sees them. Qt-free contract; scripted mocks only, never a real model.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <string>
 
@@ -162,5 +163,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ResponseIsolationTest)
+MG_QTEST_GUILESS_MAIN(test_response_isolation, ResponseIsolationTest)
 #include "test_response_isolation.moc"

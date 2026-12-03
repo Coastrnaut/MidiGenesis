@@ -2,6 +2,7 @@
 // (export granted, as the user would at launch) and writes each returned MusicXML document into the directory given as argv[1]
 // so that tests/cmake/mcp_musicxml_xsd_test.cmake can validate it against the vendored MusicXML 4.0 XSD. The MCP server itself
 // never writes files; this helper only stands in for the user saving the returned content.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -39,7 +40,7 @@ TRACK LEAD { ROLE lead; ENGINE contour_arch }
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(mcp_export_dump, int argc, char** argv) {
     if (argc != 2) {
         std::fprintf(stderr, "usage: mcp_export_dump OUTDIR\n");
         return 2;

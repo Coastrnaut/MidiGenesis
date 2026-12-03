@@ -2,6 +2,7 @@
 // a transport status that never takes focus and whose text is its accessible name, throttled announcements, and focus
 // left where it was during playback updates. A mock clock drives the status refresh. No screen-reader speech is claimed:
 // the test counts the announcements the label sends.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QLabel>
@@ -215,5 +216,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPlaybackAccessibility)
+MG_QTEST_MAIN(test_playback_accessibility, TestPlaybackAccessibility)
 #include "test_playback_accessibility.moc"

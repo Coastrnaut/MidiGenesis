@@ -4,7 +4,7 @@
 The table comes from the core itself (`role_tool_use_check --json` prints orch::roleToolSetsToJson()), so the document
 can never drift from the code; the rationale per role lives here and every provider role must have one.
 
-Usage: python -I scripts/role_toolsets_doc.py write|check --exe PATH_TO_role_tool_use_check [--doc PATH]
+Usage: python -I scripts/role_toolsets_doc.py write|check --exe PATH_TO_role_tool_use_check [--program NAME] [--doc PATH]
 Exit 0 OK, 1 stale or invalid, 2 unusable input. Standard library only; read-only except `write`.
 """
 import argparse
@@ -63,9 +63,9 @@ RATIONALE = {
 }
 
 
-def table(exe: str) -> dict:
+def table(exe: str, program: str | None = None) -> dict:
     try:
-        p = subprocess.run([str(Path(exe).resolve()), "--json"], capture_output=True, text=True, timeout=120)
+        p = subprocess.run([str(Path(exe).resolve()), *([program] if program else []), "--json"], capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise SystemExit(f"role toolsets doc: cannot run {exe}: {e}")
     if p.returncode:
@@ -133,9 +133,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=("write", "check"))
     ap.add_argument("--exe", required=True)
+    ap.add_argument("--program", default=None)
     ap.add_argument("--doc", default=str(DOC))
     a = ap.parse_args(argv)
-    t = table(a.exe)
+    t = table(a.exe, a.program)
     errs = problems(t)
     for e in errs:
         print(f"FAIL: {e}")

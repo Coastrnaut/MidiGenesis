@@ -2,6 +2,7 @@
 // and scrolling on either view, and the scroll bar, keep both views on the same viewport; overlay hides the before view
 // and shows the difference strip; the difference text; comparing, toggling and scrolling never change the open song,
 // its undo depth, any branch head, the version history or the latest checkpoint; legacy mode compares the saved file.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QScrollBar>
@@ -150,5 +151,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTimelineComparePanel)
+MG_QTEST_MAIN(test_timeline_compare_panel, TestTimelineComparePanel)
 #include "test_timeline_compare_panel.moc"

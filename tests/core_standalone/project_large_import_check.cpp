@@ -3,6 +3,7 @@
 // input: the file size bound, the nesting bound and the element-count bound still refuse before a score is built.
 // Optimized builds import the MG-543 notes1m fixture through loadProject and the workspace legacy reader (MG-332);
 // debug builds use notes100k and print that notes1m was skipped. No timing is measured or asserted.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -119,7 +120,7 @@ void hostile(const std::filesystem::path& dir) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(project_large_import_check) {
     std::error_code ec;
     const auto dir = std::filesystem::temp_directory_path() / ("mg_project_large_import_" + std::to_string(std::rand()));
     std::filesystem::create_directories(dir, ec);

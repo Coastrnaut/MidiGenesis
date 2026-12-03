@@ -2,6 +2,7 @@
 // Per-bar measured values equal the MG-276 evaluation view; per-bar targets equal the covering section; section means
 // and differences; overlap, no sections, no notes; a target edit changes exactly one Section::energy (JSON identical
 // after restoring it) and undo is exact; refusals; generation requests describe the section and never change the song.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <limits>
@@ -151,7 +152,7 @@ int checkRequests() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(energy_curve_check) {
     CHECK(checkCurve() == 0);
     CHECK(checkEdits() == 0);
     CHECK(checkRequests() == 0);

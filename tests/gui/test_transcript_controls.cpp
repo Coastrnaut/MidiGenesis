@@ -4,6 +4,7 @@
 // read-only mode. On a real SQLite workspace with versions, a candidate, audit rows and DPAPI transcripts, deleting
 // every transcript leaves the song, its history, the candidate, the audit rows and the stored music intact.
 // Automated offscreen checks only: not a screen-reader walkthrough and not user research.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
 #include <QPushButton>
@@ -266,5 +267,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTranscriptControls)
+MG_QTEST_MAIN(test_transcript_controls, TestTranscriptControls)
 #include "test_transcript_controls.moc"

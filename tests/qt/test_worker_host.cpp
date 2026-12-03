@@ -1,5 +1,6 @@
 // MG-068 worker protocol against the mock worker (no model is involved and no inference is claimed) and
 // MG-138 manifest listing: only general-purpose LLM entries are supported after the round-2 removal.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -20,7 +21,7 @@ class TestWorkerHost : public QObject {
 private slots:
     void handshakeAndRequest() {
         WorkerHost h;
-        auto info = h.start(worker(), {"normal"});
+        auto info = h.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "normal"});
         QVERIFY2(info.ok(), info.ok() ? "" : info.error().message.c_str());
         QCOMPARE(info.value().name, QString("mock-worker"));
         QVERIFY(info.value().capabilities.contains("infill"));
@@ -32,20 +33,20 @@ private slots:
     }
     void protocolMismatchRefused() {
         WorkerHost h;
-        auto info = h.start(worker(), {"wrongversion"});
+        auto info = h.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "wrongversion"});
         QVERIFY(!info.ok());
         QVERIFY(QString::fromStdString(info.error().message).contains("protocol"));
         QVERIFY(!h.running());
     }
     void crashTimeoutBadJson() {
         WorkerHost crash;
-        QVERIFY(crash.start(worker(), {"crash"}).ok());
+        QVERIFY(crash.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "crash"}).ok());
         auto rc = crash.request("infill", {{"start", 0}, {"end", 1920}});
         QVERIFY(!rc.ok());
         QCOMPARE(QString::fromStdString(rc.error().code), QString("worker.crashed"));
         WorkerHost hang;
         WorkerLimits lim; lim.requestTimeoutMs = 500;
-        QVERIFY(hang.start(worker(), {"hang"}, lim).ok());
+        QVERIFY(hang.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "hang"}, lim).ok());
         QElapsedTimer t; t.start();
         auto rh = hang.request("infill", {{"start", 0}, {"end", 1920}});
         QVERIFY(!rh.ok());
@@ -53,7 +54,7 @@ private slots:
         QVERIFY(t.elapsed() < 5000);
         QVERIFY(!hang.running());  // killed
         WorkerHost bad;
-        QVERIFY(bad.start(worker(), {"badjson"}).ok());
+        QVERIFY(bad.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "badjson"}).ok());
         auto rb = bad.request("infill", {{"start", 0}, {"end", 1920}});
         QVERIFY(!rb.ok());
         QCOMPARE(QString::fromStdString(rb.error().code), QString("worker.bad_message"));
@@ -62,7 +63,7 @@ private slots:
     }
     void cancellation() {
         WorkerHost h;
-        QVERIFY(h.start(worker(), {"hang"}).ok());
+        QVERIFY(h.start(worker(), {QStringLiteral(MG_MOCK_WORKER_PROGRAM), "hang"}).ok());
         h.cancelAfter(200);
         QElapsedTimer t; t.start();
         auto r = h.request("infill", {{"start", 0}, {"end", 1920}});
@@ -102,5 +103,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkerHost)
+MG_QTEST_GUILESS_MAIN(test_worker_host, TestWorkerHost)
 #include "test_worker_host.moc"

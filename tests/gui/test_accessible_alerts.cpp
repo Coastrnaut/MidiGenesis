@@ -3,6 +3,7 @@
 // update handler, with assertive or polite politeness. The same text appears in the status bar. Keyboard focus never
 // changes and no window opens. Identical repeats are not announced again, and the in-memory history keeps the last 20.
 // Qt events are counted; no screen reader is involved (MG-540).
+#include "mg_test_main.h"
 #include <QAccessible>
 #include <QApplication>
 #include <QLabel>
@@ -235,5 +236,5 @@ void TestAccessibleAlerts::providerRefusalAndApprovals() {
     QCOMPARE(QApplication::activeModalWidget(), nullptr);
 }
 
-QTEST_MAIN(TestAccessibleAlerts)
+MG_QTEST_MAIN(test_accessible_alerts, TestAccessibleAlerts)
 #include "test_accessible_alerts.moc"

@@ -5,6 +5,7 @@
 // Unresolved findings are reproduced by measuring the head again; every count equals the size of its id list; coverage
 // per section equals an oracle; unknown metrics are listed apart; the text never presents a score, grade, taste or
 // listening claim and always states the measurement basis; an empty song measures nothing honestly; nothing is written.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -54,7 +55,7 @@ std::string lower(std::string s) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(reviewer_dashboard_check) {
     // Empty song: nothing can be measured, said plainly.
     {
         ws::MemoryWorkspaceStore store;

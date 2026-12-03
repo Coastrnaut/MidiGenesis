@@ -2,6 +2,7 @@
 // new candidate while the original stays byte-identical; the payload preview includes the annotation note only when
 // ticked; a provider request with a scripted sender (no provider contacted) and consent stores a mock-labelled child;
 // declined consent sends nothing; without a sender the provider route is refused before anything is saved.
+#include "mg_test_main.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -124,5 +125,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRevisionRequestPanel)
+MG_QTEST_MAIN(test_revision_request_panel, TestRevisionRequestPanel)
 #include "test_revision_request_panel.moc"

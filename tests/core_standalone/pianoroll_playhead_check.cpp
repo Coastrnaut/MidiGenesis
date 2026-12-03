@@ -6,6 +6,7 @@
 //   gestures: no automatic scroll while suspended or disabled or during a gesture; with follow active and playing the
 //   playhead is visible after every update; resume rules; paging lands the playhead at 10% of the width;
 // - overlay: playhead line (Overlay layer) and loop band (Grid layer) positions, culling, hidden/stale; texts.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -257,7 +258,7 @@ int overlay() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_playhead_check) {
     if (conversions() != 0) return 1;
     if (follow() != 0) return 1;
     if (overlay() != 0) return 1;

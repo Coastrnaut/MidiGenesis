@@ -1,5 +1,6 @@
 // MG-162 MGL editor support (core, Qt-free API): highlighting, completion, plan check, lock probe. Expected spans, contexts and
 // names are written by hand from the contract (independent oracle); plans are original. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -238,5 +239,5 @@ void TestMglEditorSupport::detectsLocks() {
     QVERIFY(mgl::compositionHasLocks(c));
 }
 
-QTEST_APPLESS_MAIN(TestMglEditorSupport)
+MG_QTEST_APPLESS_MAIN(test_mgl_editor_support, TestMglEditorSupport)
 #include "test_mgl_editor_support.moc"

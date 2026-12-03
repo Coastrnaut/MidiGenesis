@@ -1,5 +1,6 @@
 // MG-147 MGL design contract: versioned JSON AST, strict schema fixtures, canonical dump, single score model.
 // Written before the implementation (red phase recorded in .autonomy/evidence/MG-147/).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QDir>
@@ -347,5 +348,5 @@ void TestMglAst::diagnosticFormatting() {
     QCOMPARE(sink.diagnostics().back().code, std::string("mgl.too_many_diagnostics"));
 }
 
-QTEST_GUILESS_MAIN(TestMglAst)
+MG_QTEST_GUILESS_MAIN(test_mgl_ast, TestMglAst)
 #include "test_mgl_ast.moc"

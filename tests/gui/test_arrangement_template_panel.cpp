@@ -2,6 +2,7 @@
 // filter/family narrow it; detail and preview text; Create alternative never changes the open song: legacy mode writes a
 // new file and refuses an existing one, attached mode stores an alternative branch while the main head token stays the
 // same; a stale preview is refused and refreshed; locked material disables creation.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFile>
@@ -160,5 +161,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestArrangementTemplatePanel)
+MG_QTEST_MAIN(test_arrangement_template_panel, TestArrangementTemplatePanel)
 #include "test_arrangement_template_panel.moc"

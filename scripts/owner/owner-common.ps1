@@ -91,6 +91,18 @@ function Find-OwnerBuildTool {
     return ''
 }
 
+# Test and tool programs under tests/ are linked into the consolidated runners (mg_core_tests, mg_qt_tests,
+# mg_studio_tests) and run as `<runner> <program> [args]`. Returns @{ Exe = runner path; Program = name } for the Release
+# runner that holds $Name, or $null when it is not built.
+function Find-OwnerTestProgram {
+    param([Parameter(Mandatory = $true)][string]$BuildDir, [Parameter(Mandatory = $true)][string]$Name)
+    foreach ($runner in 'mg_core_tests', 'mg_qt_tests', 'mg_studio_tests') {
+        $exe = Find-OwnerBuildTool -BuildDir $BuildDir -Name $runner
+        if ($exe -and (@(& $exe --list 2>$null) -contains $Name)) { return [pscustomobject]@{ Exe = $exe; Program = $Name } }
+    }
+    return $null
+}
+
 # MG-429 / MG-544 render benchmarks on the real windows platform plugin (never offscreen). Writes raw logs and the
 # frame-budget report into $OutDir and returns a summary. $Mode labels the run (console-hardware-gl, remote-desktop).
 function Invoke-OwnerRenderBenchmarks {
@@ -103,29 +115,29 @@ function Invoke-OwnerRenderBenchmarks {
     foreach ($k in $ExtraEnvironment.Keys) { $envs[$k] = $ExtraEnvironment[$k] }
     $summary = [ordered]@{ roll_render_bench = 'not built'; layered_roll_accel = 'not built'; frame_budget = 'not built'; renderer = 'unknown'; software_gl = $null }
 
-    $bench = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'roll_render_bench'
+    $bench = Find-OwnerTestProgram -BuildDir $BuildDir -Name 'roll_render_bench'
     if ($bench) {
         Write-OwnerLog $Log "## roll_render_bench --frames $Frames (windows platform)"
-        $r = Invoke-OwnerProcess -Exe $bench -Arguments @('--frames', "$Frames") -Environment $envs -TimeoutSec 1800
+        $r = Invoke-OwnerProcess -Exe $bench.Exe -Arguments @($bench.Program, '--frames', "$Frames") -Environment $envs -TimeoutSec 1800
         Set-Content -LiteralPath (Join-Path $OutDir 'roll-render-bench.log') -Value (ConvertTo-OwnerRedacted $r.Output) -Encoding UTF8
         Write-OwnerLog $Log (ConvertTo-OwnerRedacted $r.Output)
         $summary.roll_render_bench = "exit $($r.ExitCode)"
         $m = [regex]::Match($r.Output, 'renderer ([^,]+(?:\([^)]*\))?)')
         if ($m.Success) { $summary.renderer = $m.Groups[1].Value.Trim() }
     }
-    $accel = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'test_layered_roll_accel'
+    $accel = Find-OwnerTestProgram -BuildDir $BuildDir -Name 'test_layered_roll_accel'
     if ($accel) {
         Write-OwnerLog $Log "## test_layered_roll_accel (windows platform)"
-        $r = Invoke-OwnerProcess -Exe $accel -Environment $envs -TimeoutSec 900
+        $r = Invoke-OwnerProcess -Exe $accel.Exe -Arguments @($accel.Program) -Environment $envs -TimeoutSec 900
         Set-Content -LiteralPath (Join-Path $OutDir 'layered-roll-accel.log') -Value (ConvertTo-OwnerRedacted $r.Output) -Encoding UTF8
         Write-OwnerLog $Log (ConvertTo-OwnerRedacted $r.Output)
         $summary.layered_roll_accel = "exit $($r.ExitCode)"
     }
-    $fb = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'frame_budget_bench'
+    $fb = Find-OwnerTestProgram -BuildDir $BuildDir -Name 'frame_budget_bench'
     if ($fb) {
         $report = Join-Path $OutDir 'frame-budget.json'
         Write-OwnerLog $Log "## frame_budget_bench --frames $BudgetFrames --runs $BudgetRuns (windows platform)"
-        $r = Invoke-OwnerProcess -Exe $fb -Arguments @('--out', $report, '--frames', "$BudgetFrames", '--runs', "$BudgetRuns") -Environment $envs -TimeoutSec $BudgetTimeoutSec
+        $r = Invoke-OwnerProcess -Exe $fb.Exe -Arguments @($fb.Program, '--out', $report, '--frames', "$BudgetFrames", '--runs', "$BudgetRuns") -Environment $envs -TimeoutSec $BudgetTimeoutSec
         Set-Content -LiteralPath (Join-Path $OutDir 'frame-budget.log') -Value (ConvertTo-OwnerRedacted $r.Output) -Encoding UTF8
         Write-OwnerLog $Log (ConvertTo-OwnerRedacted $r.Output)
         $summary.frame_budget = "exit $($r.ExitCode)"

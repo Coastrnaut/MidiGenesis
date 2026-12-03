@@ -4,6 +4,7 @@
 // with the piece fingerprint (MG-159 revision of stored plan + piece), full JSON and the lock digest checked after
 // every step. Oracles: the Qt-free core (independent applyTransaction on a project built from the stored plan) and
 // fingerprints recorded before each step. Plans are original (tests/fixtures/mgl/workbench/plan.mgl).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QComboBox>
@@ -448,5 +449,5 @@ void TestComposerWorkbench::rejectDropsTheProposal() {
     QVERIFY(wbp.statusText().contains(QStringLiteral("Rejected")));
 }
 
-QTEST_MAIN(TestComposerWorkbench)
+MG_QTEST_MAIN(test_composer_workbench, TestComposerWorkbench)
 #include "test_composer_workbench.moc"

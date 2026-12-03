@@ -1,6 +1,7 @@
 // Qt-free check for MG-530 accessible notes: links only mg_core and runs in every preset incl. core-only.
 // Oracle: the expected spoken strings are written out literally here (not produced by the code under test); list
 // membership is compared with a brute-force rectangle scan of every note; building the list must not change inputs.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -46,7 +47,7 @@ bool intersectsView(const PixelRect& r, const Viewport& vp) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_accessible_notes_check) {
     Composition c;
     c.timeMap = TimeMap(480);
     c.timeMap.setMeter(0, 4, 4);

@@ -1,6 +1,7 @@
 // MG-172 provider settings: versioned per-user settings, validators, secure migration of legacy layouts,
 // capability summary, conversion into the adapter configurations and the optional anthropic-workspace-id
 // header. Every exchange is with a 127.0.0.1 mock server; keys are fake. No real network call, no real key.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -491,5 +492,5 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
     QCOMPARE(srv.connections, 0);
 }
 
-QTEST_GUILESS_MAIN(TestProviderSettings)
+MG_QTEST_GUILESS_MAIN(test_provider_settings, TestProviderSettings)
 #include "test_provider_settings.moc"

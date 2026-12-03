@@ -2,6 +2,7 @@
 // tests/core_standalone/resume_routing_scenario.h with a real close-and-reopen as the restart. An interrupted durable
 // tool loop resumes from its last durable record at every interruption point without repeating a paid call (scripted
 // mock provider, no network); linked reservations stay charged once across the journal and ledger views after reopen.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -60,5 +61,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestResumeRoutingSqlite)
+MG_QTEST_GUILESS_MAIN(test_resume_routing_sqlite, TestResumeRoutingSqlite)
 #include "test_resume_routing_sqlite.moc"

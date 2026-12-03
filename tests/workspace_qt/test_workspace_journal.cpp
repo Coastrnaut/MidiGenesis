@@ -5,6 +5,7 @@
 // run completes. History is never deleted: the content hash of every version and the counts of branches and events are
 // equal before and after, read through an independent read-only connection. journal_size_limit reads back 64 MiB;
 // read-only opens report the journal as not maintainable. Process-level evidence only: no power-cut claim.
+#include "mg_test_main.h"
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -229,5 +230,5 @@ void TestWorkspaceJournal::readOnlyAndPragma() {
     QVERIFY(c.ok() && !c->supported);
 }
 
-QTEST_MAIN(TestWorkspaceJournal)
+MG_QTEST_MAIN(test_workspace_journal, TestWorkspaceJournal)
 #include "test_workspace_journal.moc"

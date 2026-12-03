@@ -2,6 +2,7 @@
 // Scene build and typed errors, interval-index queries against a brute-force oracle (1,000 random windows over a
 // 100,000-note song), bounded examination for one-screen windows, hit testing under both policies, draw-list
 // determinism, ordering, batching and clipping, and the recording backend as oracle for every backend.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -493,7 +494,7 @@ int checkRebuild() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_scene_check) {
     if (checkBuild() || checkQueries() || checkHits() || checkDrawList() || checkRebuild()) return 1;
     std::puts("pianoroll_scene_check: OK");
     return 0;

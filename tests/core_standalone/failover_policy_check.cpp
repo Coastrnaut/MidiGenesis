@@ -4,6 +4,7 @@
 // fallback); the decorator (one inner call, not retryable, pause recorded with the MG-485 attempt); the pause log
 // (pending, user-only, single resolution, choice/profile/consent rules, wait-and-retry reserves a new attempt and is
 // refused when the budget is exhausted while the pause stays pending).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 
@@ -151,7 +152,7 @@ int checkDecoratorAndLog() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(failover_policy_core_check) {
     try {
         if (checkDecisions()) return 1;
         if (checkDecoratorAndLog()) return 1;

@@ -2,6 +2,7 @@
 // The failure classification matrix (specs/372-mg-372-retry-policy/data-model.md), the limits rule and the decision
 // table, then the shared mock-provider scenario (tests/core_standalone/retry_policy_scenario.h) on the memory store,
 // with a read-only store refusal. Mock providers only; nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -157,7 +158,7 @@ int checkSessionIntegration() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(retry_policy_core_check) {
     try {
         if (checkClassification() || checkDecisions() || checkReadOnly() || checkSessionIntegration()) return 1;
         MemoryWorkspaceStore store;

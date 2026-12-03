@@ -5,6 +5,7 @@
 // accepted only inside the instruction (patch matrix with boundary ticks, chosen notes, other tracks, locks); saved
 // instructions are person-only, listed identically after reopen, refused on read-only workspaces; nothing creates a
 // song version; 100,000-note timing.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <set>
@@ -89,7 +90,7 @@ bool hasCode(const IngestResult& r, const std::string& prefix) {
 std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(100000).value().size(); }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(region_instructions_check) {
     auto f = makeSong();
     const auto& song = f.song;
     CHECK(song.timeMap.barToTick(8) == 15360);

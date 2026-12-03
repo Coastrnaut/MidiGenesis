@@ -2,6 +2,7 @@
 // Acceptance: supported events roundtrip (compile(decompile(c)) has the same supported events as c); unsupported expressive
 // events are reported with counts. The rich fixture, its expected plan text and expected report are hand-written
 // (tests/fixtures/mgl/decompile/). Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -372,5 +373,5 @@ void TestMglDecompiler::randomCompositionsProperty() {
     qInfo("60 random compositions roundtripped in %lld ms", static_cast<long long>(timer.elapsed()));
 }
 
-QTEST_GUILESS_MAIN(TestMglDecompiler)
+MG_QTEST_GUILESS_MAIN(test_mgl_decompiler, TestMglDecompiler)
 #include "test_mgl_decompiler.moc"

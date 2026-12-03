@@ -2,6 +2,7 @@
 // independent dynamic program written here (never the library optimiser), signature properties with a
 // distinctness matrix, typed infeasibility, pins (locks) and baseline preservation. Written before the
 // implementation (red phase).
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -531,5 +532,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestVoiceLeading)
+MG_QTEST_GUILESS_MAIN(test_voice_leading, TestVoiceLeading)
 #include "test_voice_leading.moc"

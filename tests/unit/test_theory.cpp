@@ -1,4 +1,5 @@
 // MG-021..MG-030 music theory acceptance tests (written before the implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -344,5 +345,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestTheory)
+MG_QTEST_GUILESS_MAIN(test_theory, TestTheory)
 #include "test_theory.moc"

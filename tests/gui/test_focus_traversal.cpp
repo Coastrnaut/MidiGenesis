@@ -1,6 +1,7 @@
 // MG-528 focus traversal: no keyboard traps (window and studio dialogs), region-ordered Tab path, F6/Shift+F6 pane
 // jumps, visible focus outline on the custom canvases, no context change on focus (offscreen; RUN_SERIAL).
 // Automation only: it shows the focus paths exist in Qt, not that any person finds them usable.
+#include "mg_test_main.h"
 #include <QAbstractItemView>
 #include <QAction>
 #include <QApplication>
@@ -273,5 +274,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestFocusTraversal)
+MG_QTEST_MAIN(test_focus_traversal, TestFocusTraversal)
 #include "test_focus_traversal.moc"

@@ -7,6 +7,7 @@
 // uncertain, then the startup scan (MG-346) reads every session; a crash (no close) followed by recoverSession marks the
 // task uncertain through mark_uncertain, the person's retry and abandon move it through retry_uncertain and cancel, and
 // the session loads after every step. Tasks outside orchestration sessions keep the MG-339..341 projection.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -290,7 +291,7 @@ int checkLateReceiptHasNoLegalMove() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_journal_lifecycle_core_check) {
     if (checkReceiptAndFailure()) return 1;
     if (checkGracefulCloseWithRequestInFlight()) return 1;
     if (checkCrashRecoveryUncertain()) return 1;

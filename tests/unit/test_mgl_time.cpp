@@ -1,6 +1,7 @@
 // MG-151 MGL time and duration: exact bar/beat <-> tick conversion, note values with dots and tuplets, pickups,
 // changing meter/tempo, agreement with the canonical score time map, composition JSON and MIDI roundtrip, and
 // refusal of impossible times. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -312,5 +313,5 @@ void TestMglTime::largeBarsWithoutOverflow() {
     QCOMPARE(tl.positionToTick({kMaxBar + 1, Rational(1)}).error().code, std::string("mgl.time.bar_range"));
 }
 
-QTEST_GUILESS_MAIN(TestMglTime)
+MG_QTEST_GUILESS_MAIN(test_mgl_time, TestMglTime)
 #include "test_mgl_time.moc"

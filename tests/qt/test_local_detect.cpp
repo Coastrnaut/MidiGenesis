@@ -4,6 +4,7 @@
 // `ports` override). Response bodies are synthetic fixtures shaped after LM Studio's documented model lists (S1040,
 // S1041); the owner-shaped fixture uses the owner's model name and its reported 66048-token loaded context. A mock reply
 // is never a real model result.
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -519,5 +520,5 @@ void TestLocalDetect::serviceRunsOffThreadAndRefusesPlainLaunch() {
     QCOMPARE(svc.last()->state, DetectState::NoServer);
 }
 
-QTEST_GUILESS_MAIN(TestLocalDetect)
+MG_QTEST_GUILESS_MAIN(test_local_detect, TestLocalDetect)
 #include "test_local_detect.moc"

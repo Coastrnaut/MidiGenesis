@@ -5,6 +5,7 @@
 //   canonical <portable canonical state>
 // It links the workspace adapter only - no transcript cipher, no credential store, no provider code - so a song that
 // opens here needs no DPAPI key and no secret. Exit 0 on success, 2 on any failure (the error code is printed).
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -15,7 +16,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "portable_canonical.h"
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fault_portable_import, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 3) return 2;
     const QStringList args = QCoreApplication::arguments();

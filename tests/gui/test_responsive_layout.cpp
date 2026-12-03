@@ -10,6 +10,7 @@
 // - Edit splitter: roll not collapsible, sizes saved per level and restored, corrupt state ignored, Reset layout;
 // - automatic fold on a 1000x600 window (bottom, then right, then left) and unfold on 1600x900, user folds untouched;
 // - capture mode (argument "capture" with MG_CAPTURE_DIR): writes window renders of every workspace at 1280x720.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDir>
 #include <QDockWidget>
@@ -489,5 +490,5 @@ void TestResponsiveLayout::capture() {
     }
 }
 
-QTEST_MAIN(TestResponsiveLayout)
+MG_QTEST_MAIN(test_responsive_layout, TestResponsiveLayout)
 #include "test_responsive_layout.moc"

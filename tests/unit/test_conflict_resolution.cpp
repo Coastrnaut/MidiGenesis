@@ -3,6 +3,7 @@
 // nothing collides, and staged for review with reasons (write, id, read, lock, constraint, plan, track, recheck) when
 // something does; concurrent proposals on one base conflict on writes, ids and read dependencies. Records are
 // append-only and idempotent; nothing is merged automatically.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <functional>
@@ -261,5 +262,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ConflictResolutionTest)
+MG_QTEST_GUILESS_MAIN(test_conflict_resolution, ConflictResolutionTest)
 #include "test_conflict_resolution.moc"

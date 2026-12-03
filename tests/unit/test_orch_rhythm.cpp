@@ -2,6 +2,7 @@
 // meter-aware candidate rhythms evaluated by dry runs, locks, proposals through the MG-202 state, provider commentary.
 // Fixtures are original inline MGL plans in 4/4, 3/4, 6/8 and 7/8 (PPQ 96). Oracles are independent of the
 // specialist: onset sets recomputed from note start ticks and Jaccard distances recomputed here.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -468,5 +469,5 @@ void TestOrchRhythm::providerCommentary() {
     QCOMPARE(orch::rhythmReviewToJson(offline).dump(), orch::rhythmReviewToJson(orch::reviewRhythm(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchRhythm)
+MG_QTEST_GUILESS_MAIN(test_orch_rhythm, TestOrchRhythm)
 #include "test_orch_rhythm.moc"

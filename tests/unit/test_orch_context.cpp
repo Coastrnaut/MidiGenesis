@@ -2,6 +2,7 @@
 // exact preservation of every lock and reference id (or refusal), role-needed classes kept at the coarsest level,
 // exact-note retrieval, minimization. Fixtures: a ~1200 s lead-composer plan compiled to a long score and an original
 // inline MGL plan. Oracles in this file recount ids, chords and note counts directly from the score.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -436,5 +437,5 @@ void TestOrchContext::badOptions() {
     QVERIFY(orch::compressContext(*s, {}).ok());
 }
 
-QTEST_GUILESS_MAIN(TestOrchContext)
+MG_QTEST_GUILESS_MAIN(test_orch_context, TestOrchContext)
 #include "test_orch_context.moc"

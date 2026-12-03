@@ -5,6 +5,7 @@
 // kinds, times, actors and details equal the stored events in order; stage rows completed / skipped / current / not
 // reached with recorded times and actors; a session without stage changes shows plan current only; malformed event
 // note; reopen byte-identical; read-only works; unknown session refused; 1000-entry timing smoke.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <stdexcept>
@@ -21,7 +22,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int run() {
+static int run() {
     auto counter = std::make_shared<std::int64_t>(1700000000000);
     auto clock = [counter] {
         *counter += 1000;
@@ -145,7 +146,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(stage_history_check) {
     try {
         return run();
     } catch (const std::exception& e) {

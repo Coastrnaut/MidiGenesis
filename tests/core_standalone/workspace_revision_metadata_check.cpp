@@ -4,6 +4,7 @@
 // hand-written oracle table; every node of the revision graph is attributable; invalid provider details are refused
 // before anything is stored; no stored event carries a transcript-like sentinel, key-like or e-mail-like text; a
 // conflicting second commit record and a failed save are handled; payloads without the marker read as derived.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -293,7 +294,7 @@ int checkDriftAndFailures() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_revision_metadata_core_check) {
     if (checkAllOperations()) return 1;
     if (checkProviderValidation()) return 1;
     if (checkDriftAndFailures()) return 1;

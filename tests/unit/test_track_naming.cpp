@@ -1,5 +1,6 @@
 // MG-529: Qt-free wording for track colours and track descriptions (mg_core, pianoroll module).
 // Colour words are approximate (hue family + light/dark); the track number and pattern remain the exact cues.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/pianoroll/naming.h"
@@ -59,5 +60,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTrackNaming)
+MG_QTEST_MAIN(test_track_naming, TestTrackNaming)
 #include "test_track_naming.moc"

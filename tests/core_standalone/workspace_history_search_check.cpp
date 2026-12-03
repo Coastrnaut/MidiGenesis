@@ -5,6 +5,7 @@
 // positive and negative cases. 200 seeded histories x 20 random queries compare the index with the reference scan
 // (content and order), paging (no repeat, no skip), the examined bound (never more than the matches of the most
 // selective single filter), incremental extension against a rebuild, and that searching writes nothing.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -543,7 +544,7 @@ int checkTiming() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_history_search_core_check) {
     if (checkPlanted() != 0) return 1;
     if (checkSeeded() != 0) return 1;
     if (checkTiming() != 0) return 1;

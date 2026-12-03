@@ -6,6 +6,7 @@
 // imported workspace's description equals the source's exactly; every version decodes there with the same content hash;
 // the graph check is clean; neither the marker nor the fake key appears in the archive file or the imported workspace, which holds
 // no transcript. A backup whose manifest history was altered is refused; a manifest without history still verifies.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -259,5 +260,5 @@ void TestHistoryPortability::alteredHistoryRefused() {
     }
 }
 
-QTEST_MAIN(TestHistoryPortability)
+MG_QTEST_MAIN(test_history_portability, TestHistoryPortability)
 #include "test_history_portability.moc"

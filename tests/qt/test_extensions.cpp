@@ -1,4 +1,5 @@
 // MG-120: discovery reads manifests only; API/version mismatches are refused; nothing auto-loads.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -58,5 +59,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestExtensions)
+MG_QTEST_GUILESS_MAIN(test_extensions, TestExtensions)
 #include "test_extensions.moc"

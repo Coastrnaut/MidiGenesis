@@ -3,6 +3,7 @@
 // re-textured candidates from the catalog orchestration, idiom and voice-leading strategies, locks, proposals through
 // the MG-202 state and provider commentary. Fixtures are original inline MGL plans and hand-built notes (PPQ 96, 4/4 =
 // 384 ticks per bar). The oracle uses literal instrument values (strings 28..103 x8, violin 55..103 x2).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -544,5 +545,5 @@ void TestOrchOrchestrator::providerCommentary() {
     QCOMPARE(orch::orchestrationReviewToJson(offline).dump(), orch::orchestrationReviewToJson(orch::analyseOrchestration(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchOrchestrator)
+MG_QTEST_GUILESS_MAIN(test_orch_orchestrator, TestOrchOrchestrator)
 #include "test_orch_orchestrator.moc"

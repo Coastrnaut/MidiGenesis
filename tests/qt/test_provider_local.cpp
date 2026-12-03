@@ -1,5 +1,6 @@
 // MG-167: the local OpenAI-compatible transport implementing the provider contract, tested only against a
 // 127.0.0.1 mock HTTP server. Protocol handling only; never a real model run (MG-181 is separate).
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -267,5 +268,5 @@ void TestProviderLocal::legacyCompleteStillWorks() {
     QVERIFY(rb.error.find("500") != std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestProviderLocal)
+MG_QTEST_GUILESS_MAIN(test_provider_local, TestProviderLocal)
 #include "test_provider_local.moc"

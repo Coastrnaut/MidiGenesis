@@ -1,6 +1,7 @@
 // MG-272 metric localization: a planted dissonant cluster in bar 5 of an otherwise consonant piece is found by bar
 // and track slices without mutating the composition or any song-level value; suggestions, confidence, unknown
 // slices and error paths. Written before the implementation. 4/4, 120 BPM, PPQ 480.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -232,5 +233,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestLocalization)
+MG_QTEST_GUILESS_MAIN(test_localization, TestLocalization)
 #include "test_localization.moc"

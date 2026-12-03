@@ -11,6 +11,7 @@
 //   kill   blocks at that statement (before it runs, or after it ran) and prints "READY kill <json>"; the test kills it.
 //   ack    prints "READY ack <json>" after the approval returned (acknowledged); the test kills it.
 // Offline; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -38,7 +39,7 @@ std::string verb(const std::string& sql) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fault_approval_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 3) {
         std::fprintf(stderr, "usage: fault_approval_child <song-folder> count|kill <tx> <stmt> <before|after>|ack\n");

@@ -2,6 +2,7 @@
 // every rating in this test is a synthetic test value (provenance "synthetic-test"), and every report on such data
 // must say it is not human evidence. The tests never read the sealed holdout prompt file; prompts are original test
 // prompts written here.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -302,5 +303,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestHumanStudy)
+MG_QTEST_GUILESS_MAIN(test_human_study, TestHumanStudy)
 #include "test_human_study.moc"

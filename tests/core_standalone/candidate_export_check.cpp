@@ -6,6 +6,7 @@
 // parses, the bundle lists exactly three stored entries. No overwrite: a taken name refuses the whole export and leaves
 // the existing file byte-identical; a simulated failure removes only this export's files; a free name is suggested.
 // Tampering is reported by verification; wrong content identity and bad requests write nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -228,7 +229,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_export_core_check) {
     const int rc = run();
     if (rc == 0) std::printf("candidate_export_check: OK\n");
     return rc;

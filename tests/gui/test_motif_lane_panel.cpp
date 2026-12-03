@@ -1,6 +1,7 @@
 // MG-440 motif lane panel (offscreen, read-only): spoken names; motif and occurrence rows with relations in words;
 // the filter narrows to one motif; keyboard selection of an occurrence emits its exact track and time range; the list
 // is rebuilt after a document change; the panel never changes the song.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QListWidget>
 #include <QSignalSpy>
@@ -95,5 +96,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestMotifLanePanel)
+MG_QTEST_MAIN(test_motif_lane_panel, TestMotifLanePanel)
 #include "test_motif_lane_panel.moc"

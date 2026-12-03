@@ -1,5 +1,6 @@
 // Qt-free orchestration check (MG-202+): links only mg_core and runs in every preset including the core-only one,
 // proving the orchestration module keeps the MG-009 / ADR 0003 boundary. Each orchestration feature appends a step.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -42,7 +43,7 @@ mg::mgl::TxOp program(int p) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(orchestration_core_check) {
     namespace orch = mg::orch;
     auto parsed = mg::mgl::parseText(kPlan);
     CHECK(parsed.ok());

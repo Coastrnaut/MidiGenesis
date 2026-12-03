@@ -1,6 +1,7 @@
 // MG-377..MG-381: persistent versions on real workspace files (SQLite store, mg_workspace_qt) through the workspace
 // service: the storage-level head-advance guard and duplicate refusals, rollback of a dropped transaction, and the
 // revision graph check after reopening the database.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -269,5 +270,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceVersions)
+MG_QTEST_GUILESS_MAIN(test_workspace_versions, TestWorkspaceVersions)
 #include "test_workspace_versions.moc"

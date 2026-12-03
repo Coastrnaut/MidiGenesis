@@ -8,6 +8,7 @@
 //   other section = Analyze, Ctrl+4 from History opens Approvals); the hub follows the MG-602 level;
 // - switching pages and sections keeps song, revision, selection, locks and transport (playing);
 // - the page seam for MG-598..602 (addToPage, review sections); the classic shell has no pages.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QLabel>
@@ -461,5 +462,5 @@ void TestStudioPages::classicHasNoPages() {
     QVERIFY(w.findChild<QAction*>("actionReturnToStart"));
 }
 
-QTEST_MAIN(TestStudioPages)
+MG_QTEST_MAIN(test_studio_pages, TestStudioPages)
 #include "test_studio_pages.moc"

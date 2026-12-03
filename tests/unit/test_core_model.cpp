@@ -1,4 +1,5 @@
 // MG-011 time model, MG-012 note/track model, MG-013 schema, MG-019 random streams.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/core/json.h"
@@ -222,5 +223,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCoreModel)
+MG_QTEST_GUILESS_MAIN(test_core_model, TestCoreModel)
 #include "test_core_model.moc"

@@ -7,6 +7,7 @@
 //   drawnNotes() and hitTest() unchanged (overlay is never a hit target);
 // - text: committed fixture (argv[1]) for a fixed proposal, every change in exactly one line, cap;
 // - timing: diff of two 100,000-note songs measured and printed (NFR-002 target < 1 s on this host).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -465,7 +466,7 @@ int timing() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(pianoroll_proposal_check, int argc, char** argv) {
     if (argc < 2) {
         std::fprintf(stderr, "usage: pianoroll_proposal_check <proposal_text.txt>\n");
         return 2;

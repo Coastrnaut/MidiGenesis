@@ -8,6 +8,7 @@
 //   clean/     setup + approval with an observing hook (the "after" state; records the statement list)
 //   k<N>-before/, k<N>-after/  setup + approval with statement N failing before / after it executed (test hook)
 // Prints one JSON line: statements, sql[], baseline, clean, runs[{k, phase, path, ok, error}]. Offline; test-time only.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -142,7 +143,7 @@ int fail(const mg::Error& e) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_fault_fixture, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 2) {
         std::fprintf(stderr, "usage: workspace_fault_fixture <directory>\n");

@@ -6,6 +6,7 @@
 // deterministic order; status from durable decisions; an independent filter written here for every offered facet value
 // and combinations; reopen gives an identical list; browsing writes nothing and creates no provider attempt; a damaged
 // candidate event fails loudly; 500 candidates are listed within the bound (time printed). Scripted fixtures only.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -61,7 +62,7 @@ std::vector<std::string> oracle(const CandidateBrowser& all, const CandidateFilt
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_browser_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "browser", ids).take();

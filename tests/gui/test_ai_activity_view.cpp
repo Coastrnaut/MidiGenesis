@@ -4,6 +4,7 @@
 // "0 of 1 tasks finished"), Enter on a row emits its details link and the approval link opens the AI composer's
 // Approvals tab; without a song workspace the view says so. The MG-594 AI actions toolbar is shown in this shell.
 // Offline engine only; nothing is sent.
+#include "mg_test_main.h"
 #include <QDockWidget>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -149,5 +150,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAiActivityView)
+MG_QTEST_MAIN(test_ai_activity_view, TestAiActivityView)
 #include "test_ai_activity_view.moc"

@@ -41,25 +41,25 @@ $ErrorActionPreference = 'Stop'
 
 $repo = Get-OwnerRepoRoot
 if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build\windows-msvc' }
-$probe = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'midi_roundtrip_probe'
+$probe = Find-OwnerTestProgram -BuildDir $BuildDir -Name 'midi_roundtrip_probe'
 $qtBin = Get-OwnerQtBin -BuildDir $BuildDir
 
 if ($DryRun) {
-    Write-Host "DRY RUN: kind $Kind; probe: $(if ($probe) { ConvertTo-OwnerRedacted $probe } else { 'not built (build Release first)' })"
+    Write-Host "DRY RUN: kind $Kind; probe: $(if ($probe) { (ConvertTo-OwnerRedacted $probe.Exe) + ' ' + $probe.Program } else { 'not built (build Release first)' })"
     Write-Host "DRY RUN: steps: list ports -> choose -> output phrase -> listen $ListenSeconds s -> round trip: $([bool]$RoundTrip)"
     Write-Host "DRY RUN: evidence would go to .autonomy/evidence/MG-521/owner-<timestamp>/ and MG-523/owner-<timestamp>/"
     Write-Host "midi-device-check: DRY RUN OK"
     exit 0
 }
 if (-not $probe) {
-    Write-Host "midi_roundtrip_probe.exe not found under $(ConvertTo-OwnerRedacted $BuildDir). Build first:"
-    Write-Host "  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16 --target midi_roundtrip_probe"
+    Write-Host "mg_qt_tests.exe with the midi_roundtrip_probe program not found under $(ConvertTo-OwnerRedacted $BuildDir). Build first:"
+    Write-Host "  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16 --target mg_qt_tests"
     exit 2
 }
 if ($qtBin) { $env:PATH = $qtBin + ';' + $env:PATH; $env:QT_PLUGIN_PATH = Join-Path $qtBin '..\plugins' }
 
 function Invoke-Probe([string[]]$ProbeArgs) {
-    $lines = @(& $probe @ProbeArgs 2>&1 | ForEach-Object { $s = [string]$_; Write-Host $s; $s })
+    $lines = @(& $probe.Exe $probe.Program @ProbeArgs 2>&1 | ForEach-Object { $s = [string]$_; Write-Host $s; $s })
     return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Lines = $lines }
 }
 

@@ -9,6 +9,7 @@
 // - Accessibility: window and controls named and described, step position in words, Tab order Back -> Next -> Skip
 //   (Back skipped while disabled), mnemonics that avoid the menu-bar access keys (the tour is non-modal); token
 //   palette (no style sheet).
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QLabel>
@@ -404,5 +405,5 @@ void TestGuidedTour::accessibleNamesAndTabOrder() {
     t->skipTour();
 }
 
-QTEST_MAIN(TestGuidedTour)
+MG_QTEST_MAIN(test_guided_tour, TestGuidedTour)
 #include "test_guided_tour.moc"

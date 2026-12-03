@@ -3,6 +3,7 @@
 // roll); labels follow the middle-C setting; pointer press/slide/release audition through a recording output; Escape,
 // focus loss, hide, leaving the strip and scrolling the key away stop the note; keyboard-only navigation and Space
 // audition (auto-repeat ignored); accessible texts; no output -> status text; the song never changes.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QHBoxLayout>
 #include <QMenu>
@@ -270,5 +271,5 @@ void TestLayeredRollKeyboard::noOutputSaysSo() {
     QVERIFY(r.out.events().empty());
 }
 
-QTEST_MAIN(TestLayeredRollKeyboard)
+MG_QTEST_MAIN(test_layered_roll_keyboard, TestLayeredRollKeyboard)
 #include "test_layered_roll_keyboard.moc"

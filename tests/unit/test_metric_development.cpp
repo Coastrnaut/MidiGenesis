@@ -1,6 +1,7 @@
 // MG-267 development metrics: known transforms of an opening motif, developed vs shuffled controls, returns,
 // novelty, balance and unknowns (worked values in comments). Written before the implementation.
 // Melodies are built from cells of four intervals with explicit inter-onset intervals (ticks, PPQ 480).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -183,5 +184,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricDevelopment)
+MG_QTEST_GUILESS_MAIN(test_metric_development, TestMetricDevelopment)
 #include "test_metric_development.moc"

@@ -2,10 +2,10 @@
 # tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including core-only.
 
 # MG-585: online-offer default policy (no contact before acceptance, announced fallback, no automatic switch or resend).
-add_executable(online_offer_check core_standalone/online_offer_check.cpp)
+mg_test_program(mg_core_tests online_offer_check core_standalone/online_offer_check.cpp)
 target_link_libraries(online_offer_check PRIVATE mg_core)
 mg_apply_flags(online_offer_check)
-add_test(NAME core.online_offer COMMAND online_offer_check)
+add_test(NAME core.online_offer COMMAND mg_core_tests online_offer_check)
 set_tests_properties(core.online_offer PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_check: OK" TIMEOUT 300)
 
 if(Python3_FOUND)
@@ -24,10 +24,10 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND WIN32)
 endif()
 
 # MG-586: start screen rules (show table, preferences, recent songs, choices, connection words, action journey).
-add_executable(shell_start_screen_check core_standalone/shell_start_screen_check.cpp)
+mg_test_program(mg_core_tests shell_start_screen_check core_standalone/shell_start_screen_check.cpp)
 target_link_libraries(shell_start_screen_check PRIVATE mg_core)
 mg_apply_flags(shell_start_screen_check)
-add_test(NAME core.shell_start_screen COMMAND shell_start_screen_check)
+add_test(NAME core.shell_start_screen COMMAND mg_core_tests shell_start_screen_check)
 set_tests_properties(core.shell_start_screen PROPERTIES PASS_REGULAR_EXPRESSION "shell_start_screen_check: OK" TIMEOUT 300)
 
 # MG-586: the start screen dialog starts studio windows (offscreen); serial like the other studio suites.

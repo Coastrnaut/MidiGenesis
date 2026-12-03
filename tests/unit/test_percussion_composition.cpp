@@ -3,6 +3,7 @@
 // from its strategy's documented set on the step grid, each strategy's structural property is read from the notes and
 // must fail for the other strategies and for existing drum strategies, and a Drums track lands on channel 10.
 // Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -344,5 +345,5 @@ void TestPercussionComposition::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestPercussionComposition)
+MG_QTEST_GUILESS_MAIN(test_percussion_composition, TestPercussionComposition)
 #include "test_percussion_composition.moc"

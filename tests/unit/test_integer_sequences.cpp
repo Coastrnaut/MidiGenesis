@@ -3,6 +3,7 @@
 // independent re-derivation in this file that uses a different construction from the one in the generator. Each
 // strategy's mapping is then read back from its notes, must hold over seeds and metres, and must fail for the other
 // strategies and for the existing sequence strategies it could be confused with. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -392,5 +393,5 @@ void TestIntegerSequences::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestIntegerSequences)
+MG_QTEST_GUILESS_MAIN(test_integer_sequences, TestIntegerSequences)
 #include "test_integer_sequences.moc"

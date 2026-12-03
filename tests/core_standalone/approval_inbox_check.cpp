@@ -6,6 +6,7 @@
 // an item that is no longer waiting, marks a candidate stale once main moved and refuses approving it; reject is
 // durable; compare reports exact patch differences and stores nothing; reopening lists the same inbox; nothing creates
 // a provider attempt.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -84,7 +85,7 @@ int policyStaging() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(approval_inbox_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "inbox", ids).take();

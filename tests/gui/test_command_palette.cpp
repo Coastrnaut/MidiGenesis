@@ -3,6 +3,7 @@
 // matrix (no song, song, undo available, read-only workspace); keyboard-only search + Enter runs an available command
 // exactly once through its own QAction; Enter on an unavailable command runs nothing and shows the reason; Escape runs
 // nothing and returns focus; rows and fields have spoken names; nothing is stored and no network object is created.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QLabel>
@@ -218,5 +219,5 @@ void TestCommandPalette::escapeRunsNothing() {
     QCOMPARE(ran.count(), 0);
 }
 
-QTEST_MAIN(TestCommandPalette)
+MG_QTEST_MAIN(test_command_palette, TestCommandPalette)
 #include "test_command_palette.moc"

@@ -1,6 +1,7 @@
 // MG-256 Qt-free generator browser check (written before the implementation): strategy query semantics against an
 // independent brute-force filter, preview = MG-254 one-stage pipeline = direct strategy run, deterministic export,
 // disabled strategies, pins format and its typed errors. Links only mg_core; runs in every preset incl. core-only.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -170,7 +171,7 @@ int pins() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(strategy_browser_check) {
     try {
         if (queries()) return 1;
         if (previews()) return 1;

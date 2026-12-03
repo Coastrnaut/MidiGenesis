@@ -8,6 +8,7 @@
 // success; read-only stores refuse without pausing paid work; reserved AI-outcome keys are refused; checkpoints never
 // create versions while accepted edits (MG-342 autosave) still commit on their own event-driven schedule; a new
 // scheduler restores the stored bundle.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -200,7 +201,7 @@ int checkReservedAndEventDriven() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_checkpoint_core_check) {
     if (checkOptions()) return 1;
     if (checkTimer()) return 1;
     if (checkStageCloseManual()) return 1;

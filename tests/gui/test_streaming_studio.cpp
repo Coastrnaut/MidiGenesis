@@ -1,6 +1,7 @@
 // MG-175 studio: a streamed Claude plan that is cancelled, times out or ends early never changes the score (no
 // partial commit); a complete stream is applied once. Offscreen; 127.0.0.1 mock; fake key in an in-memory store.
 // No real network call; a real Claude call is MG-181.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -156,5 +157,5 @@ void TestStreamingStudio::completeStreamIsAppliedOnce() {
     QVERIFY(QString::fromStdString(md.at("planProvenance")).contains("nondeterministic"));
 }
 
-QTEST_MAIN(TestStreamingStudio)
+MG_QTEST_MAIN(test_streaming_studio, TestStreamingStudio)
 #include "test_streaming_studio.moc"

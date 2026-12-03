@@ -51,8 +51,8 @@ if ($DryRun) {
     Write-Host "DRY RUN: would refuse here: $($session.Remote)"
     Write-Host "DRY RUN: build folder $(ConvertTo-OwnerRedacted $BuildDir)"
     foreach ($t in 'roll_render_bench', 'test_layered_roll_accel', 'frame_budget_bench') {
-        $p = Find-OwnerBuildTool -BuildDir $BuildDir -Name $t
-        Write-Host ("DRY RUN: {0}: {1}" -f $t, $(if ($p) { ConvertTo-OwnerRedacted $p } else { 'not built (build Release first)' }))
+        $p = Find-OwnerTestProgram -BuildDir $BuildDir -Name $t
+        Write-Host ("DRY RUN: {0}: {1}" -f $t, $(if ($p) { (ConvertTo-OwnerRedacted $p.Exe) + ' ' + $p.Program } else { 'not built (build Release first)' }))
     }
     Write-Host "DRY RUN: would set QT_OPENGL=desktop and QT_QPA_PLATFORM=windows, write .autonomy/evidence/MG-429/owner-<timestamp>/"
     Write-Host "gpu-console-check: DRY RUN OK"
@@ -64,7 +64,7 @@ if ($session.Remote) {
     Write-Host "result would not be hardware evidence. Sign in at the machine's own keyboard and screen and run this again."
     exit 3
 }
-if (-not (Find-OwnerBuildTool -BuildDir $BuildDir -Name 'roll_render_bench')) {
+if (-not (Find-OwnerTestProgram -BuildDir $BuildDir -Name 'roll_render_bench')) {
     Write-Host "Release tools not found under $(ConvertTo-OwnerRedacted $BuildDir). Build first:"
     Write-Host "  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16"
     exit 2

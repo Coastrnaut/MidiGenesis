@@ -1,4 +1,5 @@
 // MG-110..MG-113 core editing semantics (written before implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/generators/edit.h"
@@ -127,5 +128,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestEdit)
+MG_QTEST_GUILESS_MAIN(test_edit, TestEdit)
 #include "test_edit.moc"

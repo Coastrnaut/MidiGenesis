@@ -11,6 +11,7 @@
 //   cancelled dialog writes nothing.
 // - The keyboard guide names only key combinations bound to their commands; Ctrl+Return is free in the window map.
 // - No network object is created.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QFile>
@@ -289,5 +290,5 @@ void TestFirstRunAccessibility::guideNamesBoundKeys() {
     QVERIFY(p->keyboardGuideLabel()->wordWrap());
 }
 
-QTEST_MAIN(TestFirstRunAccessibility)
+MG_QTEST_MAIN(test_first_run_accessibility, TestFirstRunAccessibility)
 #include "test_first_run_accessibility.moc"

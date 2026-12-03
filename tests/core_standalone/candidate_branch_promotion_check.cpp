@@ -6,6 +6,7 @@
 // collides; the origin names the candidate, its content hash, role, provider, task and base version and verifies, also
 // after reopening the service on the same store; branches not kept from a candidate have no origin; refusals store
 // nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <string>
@@ -207,7 +208,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_branch_promotion_core_check) {
     const int rc = run();
     if (rc == 0) std::printf("candidate_branch_promotion_check: OK\n");
     return rc;

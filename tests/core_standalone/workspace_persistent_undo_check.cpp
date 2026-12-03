@@ -4,6 +4,7 @@
 // two stacks; the session is "restarted" by destroying the service and the document bridge and reopening the same
 // store, and the undo/redo state and the content of every undo/redo result (score, locks, plan state, constraints via
 // the envelope hash) must be identical. Mismatching, stale, read-only and empty undo attempts are refused.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -307,7 +308,7 @@ int checkRefusals() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_persistent_undo_core_check) {
     if (checkScriptedSequenceAndRestart()) return 1;
     if (checkRefusals()) return 1;
     std::printf("workspace_persistent_undo_check: OK\n");

@@ -13,6 +13,7 @@
 //   --screenshots  PNGs rendered by QWidget::grab() of the live widgets (window in three themes, each dock in the
 //                  light theme) plus manifest.json labelling each image "actual" with method and platform.
 // Exit codes: 0 ok, 1 enumeration error, 2 usage, 3 path leak in output. No network object may exist (exit 1).
+#include "mg_test_main.h"
 #include <QScrollArea>
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -276,7 +277,7 @@ int fail(const QString& msg, int code = 1) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);  // headless: Qt widget dialogs, never OS pickers
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("MidiGenesis UX inventory"));

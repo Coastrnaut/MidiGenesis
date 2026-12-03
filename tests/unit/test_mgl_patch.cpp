@@ -1,6 +1,7 @@
 // MG-155 MGL exact note directives: explicit notes, velocity, articulation, controller and pitch-bend patches with
 // bounded regions. Acceptance: valid MIDI and no unintended changes beyond the region. The base composition and the
 // oracle are hand-written fixtures (tests/fixtures/mgl/patch/). Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -385,5 +386,5 @@ void TestMglPatch::parserFuzz() {
     QVERIFY(accepted > 50);
 }
 
-QTEST_GUILESS_MAIN(TestMglPatch)
+MG_QTEST_GUILESS_MAIN(test_mgl_patch, TestMglPatch)
 #include "test_mgl_patch.moc"

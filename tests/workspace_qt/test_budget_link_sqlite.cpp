@@ -2,6 +2,7 @@
 // the scenario of tests/core_standalone/budget_link_scenario.h with a real close-and-reopen as the restart, so the link
 // column, both recoveries and the single accounted total are checked against durable state. Also checks that the
 // file reaches schema version 6 with the unique link index.
+#include "mg_test_main.h"
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -54,5 +55,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestBudgetLinkSqlite)
+MG_QTEST_GUILESS_MAIN(test_budget_link_sqlite, TestBudgetLinkSqlite)
 #include "test_budget_link_sqlite.moc"

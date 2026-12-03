@@ -5,6 +5,7 @@
 // recovery copies: a new project file that loads back equal, a numbered name when the same second is taken, the song's
 // own folder refused, a missing folder refused, and the suggested folder never inside the song folder. The real engine
 // faults (full, locked, read-only, simulated I/O) are tests/workspace_qt/test_workspace_disk_faults.cpp.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <string>
@@ -116,7 +117,7 @@ int checkRecoveryCopy() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_disk_fault_core_check) {
     if (checkClassification()) return 1;
     if (checkFailedCommitNeverSaved()) return 1;
     if (checkRecoveryCopy()) return 1;

@@ -1,6 +1,7 @@
 // MG-367 on a real SQLite workspace file: the plan approval and every patch decision (approve, reject, revise) are
 // listed identically after close and reopen; the approved candidate is the only new version of the target branch and
 // the reopened session still refuses agent decisions. Scripted fixtures only; nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -88,5 +89,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestGuidedSqlite)
+MG_QTEST_GUILESS_MAIN(test_guided_sqlite, TestGuidedSqlite)
 #include "test_guided_sqlite.moc"

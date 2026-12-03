@@ -1,6 +1,7 @@
 // MG-488 through the shared pipeline: every MG-482 chain's privacy layer refuses raw audio or file content before the
 // adapter (zero adapter calls), a scoped context passes and is exactly what the payload preview (MG-487) shows. Mock
 // adapters and an offline-mode real adapter only; nothing is contacted.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <memory>
 
@@ -89,5 +90,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ContextChainTest)
+MG_QTEST_GUILESS_MAIN(test_context_chain, ContextChainTest)
 #include "test_context_chain.moc"

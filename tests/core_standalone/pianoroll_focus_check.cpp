@@ -3,6 +3,7 @@
 // locked notes, one edit per gesture (preview only while moving), clamping, cancel, delete, validation refusals with
 // typed codes (song unchanged), and a randomized driver of >= 2,000 gestures over random songs and layer settings that
 // applies every produced edit and requires all inactive tracks to stay identical.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -301,7 +302,7 @@ int checkRandomGestures() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_focus_check) {
     if (checkScope() || checkGestures() || checkValidation() || checkRandomGestures()) return 1;
     std::puts("pianoroll_focus_check: OK");
     return 0;

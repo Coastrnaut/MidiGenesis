@@ -4,6 +4,7 @@
 // refusal (bad digest, negative reservation, missing task, read-only store, injected commit failure, failed save
 // tracker, budget limit, non-intent attempt) leaves the sender uncalled; a sender failure after the mark leaves the
 // attempt dispatched; budget usage follows the per-state counting rules.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -188,7 +189,7 @@ int checkBudget() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_intent_core_check) {
     try {
         if (checkIntentBeforeSend()) return 1;
         if (checkRefusalsNeverSend()) return 1;

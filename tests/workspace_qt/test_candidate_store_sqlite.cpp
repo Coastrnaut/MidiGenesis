@@ -2,6 +2,7 @@
 // transcripts disabled, the database is closed and reopened, and the candidate is listed, loaded with every hash
 // verified and approved by the person (committed hash equals the candidate hash); no transcript rows exist and no
 // fixture prompt text reaches the database files.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -105,5 +106,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCandidateStoreSqlite)
+MG_QTEST_GUILESS_MAIN(test_candidate_store_sqlite, TestCandidateStoreSqlite)
 #include "test_candidate_store_sqlite.moc"

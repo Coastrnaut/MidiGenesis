@@ -1,6 +1,7 @@
 // MG-160 MGL preview and dry run: resource estimate, semantic diff and diagnostics without executing generation.
 // Acceptance: no score mutation during preview; bounded compile time. Estimates for the fixture plans are hand-computed
 // (see comments); a counting generator registry proves that no generator runs. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -421,5 +422,5 @@ void TestMglPreview::boundedTime() {
     QVERIFY2(ms < 1000, "preview of a 2,000-bar plan must stay under 1 s");
 }
 
-QTEST_GUILESS_MAIN(TestMglPreview)
+MG_QTEST_GUILESS_MAIN(test_mgl_preview, TestMglPreview)
 #include "test_mgl_preview.moc"

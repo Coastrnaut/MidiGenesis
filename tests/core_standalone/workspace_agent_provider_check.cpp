@@ -3,6 +3,7 @@
 // metadata of agent versions and of the person's approvals of them names them instead of reading unknown: the offline
 // workbench (offline / native-workbench), stored orchestration candidates (the task provenance), and saved candidates
 // with explicit labels; labels are sanitized, an empty model reads "unreported" and key-shaped labels are never recorded.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -99,7 +100,7 @@ int checkStoredCandidate() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_agent_provider_core_check) {
     if (checkLabels()) return 1;
     if (checkWorkbench()) return 1;
     if (checkStoredCandidate()) return 1;

@@ -3,6 +3,7 @@
 // sets the studio's shared selection to exactly the stored region (bars and tracks) and shows the task's details;
 // Right then Enter selects the next event; an event whose tracks are not in the song leaves the selection unchanged
 // with the reason; the accessible description names the focused event; reading writes nothing.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QVBoxLayout>
@@ -140,5 +141,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTaskEventStrip)
+MG_QTEST_MAIN(test_task_event_strip, TestTaskEventStrip)
 #include "test_task_event_strip.moc"

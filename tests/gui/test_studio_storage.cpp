@@ -4,6 +4,7 @@
 // reopening; an eligible candidate is previewed and removed (exactly the previewed bytes, SQLite foreign keys and the
 // integrity report clean, the graph check clean, every other version still loads after reopening); an ineligible
 // candidate cannot be checked; the window's Storage and cleanup command exists with an access key. No provider here.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QLabel>
 #include <QListWidget>
@@ -132,5 +133,5 @@ void TestStudioStorage::windowCommand() {
     QVERIFY(a->text().contains('&'));
 }
 
-QTEST_MAIN(TestStudioStorage)
+MG_QTEST_MAIN(test_studio_storage, TestStudioStorage)
 #include "test_studio_storage.moc"

@@ -391,7 +391,7 @@ reasoning token count is.
    directory on `PATH`:
 
    ```powershell
-   build\windows-msvc\Release\hybrid_run.exe --model qwen/qwen3.8-27b `
+   build\windows-msvc\Release\mg_qt_tests.exe hybrid_run --model qwen/qwen3.8-27b `
      --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
      --revision (git rev-parse HEAD)
    ```
@@ -434,7 +434,7 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
 
 ```powershell
-build\windows-msvc\Release\provider_smoke.exe --key-file C:\path\to\claude-api.txt `
+build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
 ```
 
