@@ -25,7 +25,7 @@
    - The template prose is regular enough for the offline parser, so X2 cannot discriminate.
    - It is reported as a ceiling or null result, with the template named as the limitation.
    - Any paraphrase follow-up is exploratory and is labelled so.
-5. **2026-12-03, X4 run (`exp/x4_run.py`, binary `build/windows-msvc/Release/midigenesis_ws.exe`).**
+7. **2026-12-03, X4 run (`exp/x4_run.py`, binary `build/windows-msvc/Release/midigenesis_ws.exe`).**
    - Edits go through `change.commit`, which takes a whole replacement score. There is no operation that names a
      track or note by reference, so "a reference to a nonexistent track or note id" cannot be expressed as written.
      The id faults were run as an unallocated note id (at or above `nextId`), a duplicate note id and a duplicate
