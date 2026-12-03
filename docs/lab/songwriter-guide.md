@@ -53,8 +53,13 @@ comes from. Metrics are guards, not goals; only listening decides quality.
 
 - Plan registers for the whole mix, not part by part. Synthwave layout that cut clashes from 0.68 to 0.11:
   bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio A5..A6.
-- Accompaniment engines need more than an octave (`gen.bad_range`). `bi_*` bass engines need at least 15
-  semitones (`bass_interaction.infeasible`).
+- Accompaniment engines need more than an octave (`gen.bad_range`); `gv_ghost_variation` and
+  `at_ostinato_development` need at least 24 semitones. `bi_*` bass engines need at least 15 semitones
+  (`bass_interaction.infeasible`).
+- The gate checks each role's default instrument range whatever REGISTER says (bass lowest E1). A D1 bass fails
+  silently.
+- The product melody metrics read only the first LEAD track, so check every melody track (lab
+  `songs2/melody.py`). One track cannot switch THEME per section, so the split is forced.
 - Mute drums in intros (`IN INTRO { MUTE }`). Switch the drum engine per section (`IN CHORUS { ENGINE drums_rock }`)
   for lift.
 - Engines to avoid in full songs: `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`,
@@ -63,7 +68,7 @@ comes from. Metrics are guards, not goals; only listening decides quality.
 ## Per-genre starting points
 
 See the [engine cookbook](engine-cookbook.md) shortlists, and the worked songs in [songs/](songs/) (lofi, pop,
-synthwave, folk waltz) and [songs2/](songs2/) (pending: boom-bap, cinematic, neo-soul, deep house).
+synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, deep house; collisions 0.02-0.04 after whole-mix layouts, e.g. a neo-soul string pad above the vocal at G5..G6).
 
 ## Known measurement traps
 
