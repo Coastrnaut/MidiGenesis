@@ -13,3 +13,12 @@ if(Python3_EXECUTABLE)
     set_tests_properties(workspace.ws_cli_process PROPERTIES PASS_REGULAR_EXPRESSION "ws_cli_check: OK" RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+if(Python3_EXECUTABLE)
+    # MG-629: album layer through the real midigenesis_ws and SQLite store (set, add-track, sequence, check, export).
+    add_test(NAME workspace.album_cli
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/album_cli_check.py"
+                $<TARGET_FILE:midigenesis_ws> "${MG_FIXTURE_DIR}/album" "${CMAKE_CURRENT_BINARY_DIR}/album_cli_process")
+    set_tests_properties(workspace.album_cli PROPERTIES PASS_REGULAR_EXPRESSION "album_cli_check: OK" RUN_SERIAL TRUE
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
