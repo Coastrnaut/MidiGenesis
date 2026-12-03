@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
  "current": "RP-038..RP-117 (in progress as one batch, spec specs/rp-001-evidence-round2)",
- "next_action": "Apply round-2 review fixes to argument notes and wording (rp-001 T023-T027 follow-up); merge scout candidates into lit/C##.json and re-review them (T042); rerun integrate.py (T043); close RP-038..RP-117 with final counts (T044); then RP-118..RP-137 via specs/rp-002-argument-nodes.",
+ "next_action": "Per-feature Spec Kit runs: waves of claim agents (5 features each) for C01..C20; Phase B (implement: merge and verify scout candidates, argument_note, argument-nodes/CXX.md; converge) after the review-fix pass; then independent re-review, integrate.py, close features against acceptance.",
  "features": [
   {
    "id": "RP-001",
@@ -413,7 +413,8 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ]
-   }
+   },
+   "spec": "specs/rp-038-c01-r1-evidence"
   },
   {
    "id": "RP-039",
@@ -439,7 +440,8 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ]
-   }
+   },
+   "spec": "specs/rp-039-c01-r2-evidence"
   },
   {
    "id": "RP-040",
@@ -465,7 +467,8 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ]
-   }
+   },
+   "spec": "specs/rp-040-c01-r3-evidence"
   },
   {
    "id": "RP-041",
@@ -491,7 +494,8 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ]
-   }
+   },
+   "spec": "specs/rp-041-c01-r4-evidence"
   },
   {
    "id": "RP-042",
@@ -517,7 +521,8 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ]
-   }
+   },
+   "spec": "specs/rp-042-c02-r1-evidence"
   },
   {
    "id": "RP-043",
@@ -543,7 +548,8 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ]
-   }
+   },
+   "spec": "specs/rp-043-c02-r2-evidence"
   },
   {
    "id": "RP-044",
@@ -569,7 +575,8 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ]
-   }
+   },
+   "spec": "specs/rp-044-c02-r3-evidence"
   },
   {
    "id": "RP-045",
@@ -595,7 +602,8 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ]
-   }
+   },
+   "spec": "specs/rp-045-c02-r4-evidence"
   },
   {
    "id": "RP-046",
@@ -621,7 +629,8 @@
      "claim-evidence-matrix.csv",
      "lit/C03.json"
     ]
-   }
+   },
+   "spec": "specs/rp-046-c03-r1-evidence"
   },
   {
    "id": "RP-047",
@@ -647,7 +656,8 @@
      "claim-evidence-matrix.csv",
      "lit/C03.json"
     ]
-   }
+   },
+   "spec": "specs/rp-047-c03-r2-evidence"
   },
   {
    "id": "RP-048",
@@ -673,7 +683,8 @@
      "claim-evidence-matrix.csv",
      "lit/C03.json"
     ]
-   }
+   },
+   "spec": "specs/rp-048-c03-r3-evidence"
   },
   {
    "id": "RP-049",
@@ -699,7 +710,8 @@
      "claim-evidence-matrix.csv",
      "lit/C03.json"
     ]
-   }
+   },
+   "spec": "specs/rp-049-c03-r4-evidence"
   },
   {
    "id": "RP-050",
@@ -725,7 +737,8 @@
      "claim-evidence-matrix.csv",
      "lit/C04.json"
     ]
-   }
+   },
+   "spec": "specs/rp-050-c04-r1-evidence"
   },
   {
    "id": "RP-051",
@@ -751,7 +764,8 @@
      "claim-evidence-matrix.csv",
      "lit/C04.json"
     ]
-   }
+   },
+   "spec": "specs/rp-051-c04-r2-evidence"
   },
   {
    "id": "RP-052",
@@ -777,7 +791,8 @@
      "claim-evidence-matrix.csv",
      "lit/C04.json"
     ]
-   }
+   },
+   "spec": "specs/rp-052-c04-r3-evidence"
   },
   {
    "id": "RP-053",
@@ -803,7 +818,8 @@
      "claim-evidence-matrix.csv",
      "lit/C04.json"
     ]
-   }
+   },
+   "spec": "specs/rp-053-c04-r4-evidence"
   },
   {
    "id": "RP-054",
@@ -829,7 +845,8 @@
      "claim-evidence-matrix.csv",
      "lit/C05.json"
     ]
-   }
+   },
+   "spec": "specs/rp-054-c05-r1-evidence"
   },
   {
    "id": "RP-055",
@@ -855,7 +872,8 @@
      "claim-evidence-matrix.csv",
      "lit/C05.json"
     ]
-   }
+   },
+   "spec": "specs/rp-055-c05-r2-evidence"
   },
   {
    "id": "RP-056",
@@ -881,7 +899,8 @@
      "claim-evidence-matrix.csv",
      "lit/C05.json"
     ]
-   }
+   },
+   "spec": "specs/rp-056-c05-r3-evidence"
   },
   {
    "id": "RP-057",
@@ -907,7 +926,8 @@
      "claim-evidence-matrix.csv",
      "lit/C05.json"
     ]
-   }
+   },
+   "spec": "specs/rp-057-c05-r4-evidence"
   },
   {
    "id": "RP-058",
@@ -933,7 +953,8 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ]
-   }
+   },
+   "spec": "specs/rp-058-c06-r1-evidence"
   },
   {
    "id": "RP-059",
@@ -959,7 +980,8 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ]
-   }
+   },
+   "spec": "specs/rp-059-c06-r2-evidence"
   },
   {
    "id": "RP-060",
@@ -985,7 +1007,8 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ]
-   }
+   },
+   "spec": "specs/rp-060-c06-r3-evidence"
   },
   {
    "id": "RP-061",
@@ -1011,7 +1034,8 @@
      "claim-evidence-matrix.csv",
      "lit/C06.json"
     ]
-   }
+   },
+   "spec": "specs/rp-061-c06-r4-evidence"
   },
   {
    "id": "RP-062",
@@ -1037,7 +1061,8 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ]
-   }
+   },
+   "spec": "specs/rp-062-c07-r1-evidence"
   },
   {
    "id": "RP-063",
@@ -1063,7 +1088,8 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ]
-   }
+   },
+   "spec": "specs/rp-063-c07-r2-evidence"
   },
   {
    "id": "RP-064",
@@ -1089,7 +1115,8 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ]
-   }
+   },
+   "spec": "specs/rp-064-c07-r3-evidence"
   },
   {
    "id": "RP-065",
@@ -1115,7 +1142,8 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ]
-   }
+   },
+   "spec": "specs/rp-065-c07-r4-evidence"
   },
   {
    "id": "RP-066",
@@ -1141,7 +1169,8 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ]
-   }
+   },
+   "spec": "specs/rp-066-c08-r1-evidence"
   },
   {
    "id": "RP-067",
@@ -1167,7 +1196,8 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ]
-   }
+   },
+   "spec": "specs/rp-067-c08-r2-evidence"
   },
   {
    "id": "RP-068",
@@ -1193,7 +1223,8 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ]
-   }
+   },
+   "spec": "specs/rp-068-c08-r3-evidence"
   },
   {
    "id": "RP-069",
@@ -1219,7 +1250,8 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ]
-   }
+   },
+   "spec": "specs/rp-069-c08-r4-evidence"
   },
   {
    "id": "RP-070",
@@ -1245,7 +1277,8 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ]
-   }
+   },
+   "spec": "specs/rp-070-c09-r1-evidence"
   },
   {
    "id": "RP-071",
@@ -1271,7 +1304,8 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ]
-   }
+   },
+   "spec": "specs/rp-071-c09-r2-evidence"
   },
   {
    "id": "RP-072",
@@ -1297,7 +1331,8 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ]
-   }
+   },
+   "spec": "specs/rp-072-c09-r3-evidence"
   },
   {
    "id": "RP-073",
@@ -1323,7 +1358,8 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ]
-   }
+   },
+   "spec": "specs/rp-073-c09-r4-evidence"
   },
   {
    "id": "RP-074",
@@ -1349,7 +1385,8 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ]
-   }
+   },
+   "spec": "specs/rp-074-c10-r1-evidence"
   },
   {
    "id": "RP-075",
@@ -1375,7 +1412,8 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ]
-   }
+   },
+   "spec": "specs/rp-075-c10-r2-evidence"
   },
   {
    "id": "RP-076",
@@ -1401,7 +1439,8 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ]
-   }
+   },
+   "spec": "specs/rp-076-c10-r3-evidence"
   },
   {
    "id": "RP-077",
@@ -1427,7 +1466,8 @@
      "claim-evidence-matrix.csv",
      "lit/C10.json"
     ]
-   }
+   },
+   "spec": "specs/rp-077-c10-r4-evidence"
   },
   {
    "id": "RP-078",
@@ -1453,7 +1493,8 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ]
-   }
+   },
+   "spec": "specs/rp-078-c11-r1-evidence"
   },
   {
    "id": "RP-079",
@@ -1479,7 +1520,8 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ]
-   }
+   },
+   "spec": "specs/rp-079-c11-r2-evidence"
   },
   {
    "id": "RP-080",
@@ -1505,7 +1547,8 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ]
-   }
+   },
+   "spec": "specs/rp-080-c11-r3-evidence"
   },
   {
    "id": "RP-081",
@@ -1531,7 +1574,8 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ]
-   }
+   },
+   "spec": "specs/rp-081-c11-r4-evidence"
   },
   {
    "id": "RP-082",
@@ -1557,7 +1601,8 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ]
-   }
+   },
+   "spec": "specs/rp-082-c12-r1-evidence"
   },
   {
    "id": "RP-083",
@@ -1583,7 +1628,8 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ]
-   }
+   },
+   "spec": "specs/rp-083-c12-r2-evidence"
   },
   {
    "id": "RP-084",
@@ -1609,7 +1655,8 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ]
-   }
+   },
+   "spec": "specs/rp-084-c12-r3-evidence"
   },
   {
    "id": "RP-085",
@@ -1635,7 +1682,8 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ]
-   }
+   },
+   "spec": "specs/rp-085-c12-r4-evidence"
   },
   {
    "id": "RP-086",
@@ -1661,7 +1709,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ]
-   }
+   },
+   "spec": "specs/rp-086-c13-r1-evidence"
   },
   {
    "id": "RP-087",
@@ -1687,7 +1736,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ]
-   }
+   },
+   "spec": "specs/rp-087-c13-r2-evidence"
   },
   {
    "id": "RP-088",
@@ -1713,7 +1763,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ]
-   }
+   },
+   "spec": "specs/rp-088-c13-r3-evidence"
   },
   {
    "id": "RP-089",
@@ -1739,7 +1790,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ]
-   }
+   },
+   "spec": "specs/rp-089-c13-r4-evidence"
   },
   {
    "id": "RP-090",
@@ -1765,7 +1817,8 @@
      "claim-evidence-matrix.csv",
      "lit/C14.json"
     ]
-   }
+   },
+   "spec": "specs/rp-090-c14-r1-evidence"
   },
   {
    "id": "RP-091",
@@ -1791,7 +1844,8 @@
      "claim-evidence-matrix.csv",
      "lit/C14.json"
     ]
-   }
+   },
+   "spec": "specs/rp-091-c14-r2-evidence"
   },
   {
    "id": "RP-092",
@@ -1817,7 +1871,8 @@
      "claim-evidence-matrix.csv",
      "lit/C14.json"
     ]
-   }
+   },
+   "spec": "specs/rp-092-c14-r3-evidence"
   },
   {
    "id": "RP-093",
@@ -1843,7 +1898,8 @@
      "claim-evidence-matrix.csv",
      "lit/C14.json"
     ]
-   }
+   },
+   "spec": "specs/rp-093-c14-r4-evidence"
   },
   {
    "id": "RP-094",
@@ -1869,7 +1925,8 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ]
-   }
+   },
+   "spec": "specs/rp-094-c15-r1-evidence"
   },
   {
    "id": "RP-095",
@@ -1895,7 +1952,8 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ]
-   }
+   },
+   "spec": "specs/rp-095-c15-r2-evidence"
   },
   {
    "id": "RP-096",
@@ -1921,7 +1979,8 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ]
-   }
+   },
+   "spec": "specs/rp-096-c15-r3-evidence"
   },
   {
    "id": "RP-097",
@@ -1947,7 +2006,8 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ]
-   }
+   },
+   "spec": "specs/rp-097-c15-r4-evidence"
   },
   {
    "id": "RP-098",
@@ -1973,7 +2033,8 @@
      "claim-evidence-matrix.csv",
      "lit/C16.json"
     ]
-   }
+   },
+   "spec": "specs/rp-098-c16-r1-evidence"
   },
   {
    "id": "RP-099",
@@ -1999,7 +2060,8 @@
      "claim-evidence-matrix.csv",
      "lit/C16.json"
     ]
-   }
+   },
+   "spec": "specs/rp-099-c16-r2-evidence"
   },
   {
    "id": "RP-100",
@@ -2025,7 +2087,8 @@
      "claim-evidence-matrix.csv",
      "lit/C16.json"
     ]
-   }
+   },
+   "spec": "specs/rp-100-c16-r3-evidence"
   },
   {
    "id": "RP-101",
@@ -2051,7 +2114,8 @@
      "claim-evidence-matrix.csv",
      "lit/C16.json"
     ]
-   }
+   },
+   "spec": "specs/rp-101-c16-r4-evidence"
   },
   {
    "id": "RP-102",
@@ -2077,7 +2141,8 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ]
-   }
+   },
+   "spec": "specs/rp-102-c17-r1-evidence"
   },
   {
    "id": "RP-103",
@@ -2103,7 +2168,8 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ]
-   }
+   },
+   "spec": "specs/rp-103-c17-r2-evidence"
   },
   {
    "id": "RP-104",
@@ -2129,7 +2195,8 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ]
-   }
+   },
+   "spec": "specs/rp-104-c17-r3-evidence"
   },
   {
    "id": "RP-105",
@@ -2155,7 +2222,8 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ]
-   }
+   },
+   "spec": "specs/rp-105-c17-r4-evidence"
   },
   {
    "id": "RP-106",
@@ -2181,7 +2249,8 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ]
-   }
+   },
+   "spec": "specs/rp-106-c18-r1-evidence"
   },
   {
    "id": "RP-107",
@@ -2207,7 +2276,8 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ]
-   }
+   },
+   "spec": "specs/rp-107-c18-r2-evidence"
   },
   {
    "id": "RP-108",
@@ -2233,7 +2303,8 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ]
-   }
+   },
+   "spec": "specs/rp-108-c18-r3-evidence"
   },
   {
    "id": "RP-109",
@@ -2259,7 +2330,8 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ]
-   }
+   },
+   "spec": "specs/rp-109-c18-r4-evidence"
   },
   {
    "id": "RP-110",
@@ -2285,7 +2357,8 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ]
-   }
+   },
+   "spec": "specs/rp-110-c19-r1-evidence"
   },
   {
    "id": "RP-111",
@@ -2311,7 +2384,8 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ]
-   }
+   },
+   "spec": "specs/rp-111-c19-r2-evidence"
   },
   {
    "id": "RP-112",
@@ -2337,7 +2411,8 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ]
-   }
+   },
+   "spec": "specs/rp-112-c19-r3-evidence"
   },
   {
    "id": "RP-113",
@@ -2363,7 +2438,8 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ]
-   }
+   },
+   "spec": "specs/rp-113-c19-r4-evidence"
   },
   {
    "id": "RP-114",
@@ -2389,7 +2465,8 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ]
-   }
+   },
+   "spec": "specs/rp-114-c20-r1-evidence"
   },
   {
    "id": "RP-115",
@@ -2415,7 +2492,8 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ]
-   }
+   },
+   "spec": "specs/rp-115-c20-r2-evidence"
   },
   {
    "id": "RP-116",
@@ -2441,7 +2519,8 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ]
-   }
+   },
+   "spec": "specs/rp-116-c20-r3-evidence"
   },
   {
    "id": "RP-117",
@@ -2467,7 +2546,8 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ]
-   }
+   },
+   "spec": "specs/rp-117-c20-r4-evidence"
   },
   {
    "id": "RP-118",
@@ -2477,7 +2557,8 @@
    "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-118-c01-argument"
   },
   {
    "id": "RP-119",
@@ -2487,7 +2568,8 @@
    "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-119-c02-argument"
   },
   {
    "id": "RP-120",
@@ -2497,7 +2579,8 @@
    "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-120-c03-argument"
   },
   {
    "id": "RP-121",
@@ -2507,7 +2590,8 @@
    "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-121-c04-argument"
   },
   {
    "id": "RP-122",
@@ -2517,7 +2601,8 @@
    "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-122-c05-argument"
   },
   {
    "id": "RP-123",
@@ -2527,7 +2612,8 @@
    "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-123-c06-argument"
   },
   {
    "id": "RP-124",
@@ -2537,7 +2623,8 @@
    "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-124-c07-argument"
   },
   {
    "id": "RP-125",
@@ -2547,7 +2634,8 @@
    "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-125-c08-argument"
   },
   {
    "id": "RP-126",
@@ -2557,7 +2645,8 @@
    "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-126-c09-argument"
   },
   {
    "id": "RP-127",
@@ -2567,7 +2656,8 @@
    "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-127-c10-argument"
   },
   {
    "id": "RP-128",
@@ -2577,7 +2667,8 @@
    "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-128-c11-argument"
   },
   {
    "id": "RP-129",
@@ -2587,7 +2678,8 @@
    "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-129-c12-argument"
   },
   {
    "id": "RP-130",
@@ -2597,7 +2689,8 @@
    "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-130-c13-argument"
   },
   {
    "id": "RP-131",
@@ -2607,7 +2700,8 @@
    "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-131-c14-argument"
   },
   {
    "id": "RP-132",
@@ -2617,7 +2711,8 @@
    "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-132-c15-argument"
   },
   {
    "id": "RP-133",
@@ -2627,7 +2722,8 @@
    "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-133-c16-argument"
   },
   {
    "id": "RP-134",
@@ -2637,7 +2733,8 @@
    "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-134-c17-argument"
   },
   {
    "id": "RP-135",
@@ -2647,7 +2744,8 @@
    "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-135-c18-argument"
   },
   {
    "id": "RP-136",
@@ -2657,7 +2755,8 @@
    "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-136-c19-argument"
   },
   {
    "id": "RP-137",
@@ -2667,7 +2766,8 @@
    "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
    "status": "pending",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "spec": "specs/rp-137-c20-argument"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -2676,6 +2776,10 @@
   {
    "date": "2026-12-03",
    "event": "Synced ledger to evidence round 2: workers and 5 independent re-reviews done for all 80 reasons; integrate.py 248 verified links (from 201), 80/80 reasons >=2, 70 >=3, 16 without a direct link; RP-038..RP-117 set in_progress pending review fixes and scout merge."
+  },
+  {
+   "date": "2026-12-03",
+   "event": "Owner decision: split into 100 Spec Kit features, one per ledger feature RP-038..RP-137 (specs/rp-NNN-cXX-...); each runs all eight Spec Kit skills (specify..converge). rp-001/rp-002 remain as umbrella packages. Wave 1 (C01-C06) started: Phase A specify..analyze; Phase B implement+converge after the review-fix pass releases lit/C##.json."
   }
  ]
 }
