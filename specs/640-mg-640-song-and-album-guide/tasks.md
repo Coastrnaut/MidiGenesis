@@ -44,8 +44,8 @@
 
 - [X] T015 Generate the reference block with `--write`, then run the checker (green) and self-test; logs .autonomy/evidence/MG-640/green-check.log and selftest.log
 - [X] T016 Link the chapter from docs/guides/quickstart.md "Next steps" (one line) and run docs_check.py over the slot; log .autonomy/evidence/MG-640/docs-check.log
-- [ ] T017 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` -j 16; log .autonomy/evidence/MG-640/ctest-governance-docs.log
-- [ ] T018 Write .autonomy/evidence/MG-640/notes.md (source revision, commands, results, limitations, divergence from MG-639) and commit scoped changes
+- [X] T017 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` -j 16; log .autonomy/evidence/MG-640/ctest-governance-docs.log
+- [X] T018 Write .autonomy/evidence/MG-640/notes.md (source revision, commands, results, limitations, divergence from MG-639) and commit scoped changes
 
 ## Requirement to test map
 
@@ -72,3 +72,7 @@
 
 Phase 1 -> Phase 2 -> US1 -> (US2, US3, US4, US5 in any order; same file, so sequential) -> Phase 8.
 Parallel: T003-T006 are one file (sequential); T007 [different file] may run alongside T004-T006.
+
+## Phase 9: Convergence
+
+- [X] T019 Record in specs/640-mg-640-song-and-album-guide/contracts/guide-check.md that an option absent from a usage text is accepted only when an mg-verify block of the guide runs it (docs.check executes it), as for `mgl validate --lint`, per FR-003 (partial)

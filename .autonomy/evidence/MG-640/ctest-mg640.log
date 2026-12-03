@@ -1,9 +1,9 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
     Start 1117: docs.song_album_guide_mg640
     Start 1118: docs.song_album_guide_negative
-1/2 Test #1118: docs.song_album_guide_negative ...   Passed   13.54 sec
-2/2 Test #1117: docs.song_album_guide_mg640 ......   Passed   15.27 sec
+1/2 Test #1117: docs.song_album_guide_mg640 ......   Passed    0.88 sec
+2/2 Test #1118: docs.song_album_guide_negative ...   Passed    0.79 sec
 
 100% tests passed out of 2
 
-Total Test time (real) =  16.84 sec
+Total Test time (real) =   1.04 sec

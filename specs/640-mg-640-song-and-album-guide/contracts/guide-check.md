@@ -15,3 +15,8 @@ POLICY-MISSING, QUALITY-CLAIM, PENDING-OUTSIDE, GENERATED-STALE, GENERATED-MISSI
 `--write`: rewrites only the generated block (refused when any other defect exists, to avoid recording unknown names).
 
 Security: no network, no key files, product tools only, temporary directories removed after use.
+
+Options outside the usage text: an option that a tool's usage text does not list (today `--lint` of
+`midigenesis mgl validate`, which the MG-619 usage text omits) is accepted only when an `mg-verify` block of the
+guide runs that tool and sub-command with it, because `docs.check` executes those blocks and fails on a wrong exit
+code or output. Any other unlisted option is UNKNOWN-OPTION.
