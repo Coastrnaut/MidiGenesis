@@ -117,7 +117,7 @@ void TestSettingsWindow::catalogueReachability() {
     std::atomic<int> detects{0};
     scriptDetection(w, detects);
     SettingsWindow* sw = settingsWindowFor(&w);
-    QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+    QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
     QVERIFY(f.open(QIODevice::ReadOnly));
     const auto doc = QJsonDocument::fromJson(f.readAll());
     int reached = 0;

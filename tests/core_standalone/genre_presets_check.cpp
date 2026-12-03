@@ -120,7 +120,7 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "calibrate") return calibrate();
 
     const auto& all = gen::genreProfiles();
-    const std::string registerText = readText(std::string(MG_DOCS_DIR) + "/research/sources.json");
+    const std::string registerText = readText(std::string(MG_DOCS_DIR) + "/lab/engineering/research/sources.json");
     check(!registerText.empty(), "docs/lab/engineering/research/sources.json readable");
     std::set<std::string> catalogue;
     for (const auto& m : analysis::metricCatalog()) catalogue.insert(m.id);

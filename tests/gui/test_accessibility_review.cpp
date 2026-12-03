@@ -25,7 +25,7 @@ struct Row {
 };
 
 QList<Row> readRows(QStringList* scriptIds) {
-    QFile f(QStringLiteral(MG_DOCS_DIR "/round3/evaluation/accessibility-review.md"));
+    QFile f(QStringLiteral(MG_DOCS_DIR "/lab/engineering/rounds/round3/evaluation/accessibility-review.md"));
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     const QStringList lines = QString::fromUtf8(f.readAll()).split('\n');
     QList<Row> rows;
