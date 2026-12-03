@@ -103,7 +103,7 @@ Non-inferential links (stated by both nodes; carry no argument):
 | C13 - C19 | P5 siblings; C19 relates to C13 |
 | C14 - C20 | relate (C20: X7 negative delimits only what it could detect) |
 | C16 - C17 | relate (C17 states it; C16 reciprocates) |
-| C16 - C18 | siblings |
+| C16 - C18 | relate (tempo; C16 states "relates to C18 (tempo)", C18 states "relates to ... C16 (tempo)") |
 | C18 - C19 | relate (proposed in both) |
 | C19 - C20 | relate (provenance) |
 

@@ -108,3 +108,8 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 ## Phase 13: Convergence
 
 - [X] T050 Replace FR-003's whole-file `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers, notes and Check excluded; the node is 275 by that rule, 291 by whole-file `wc -w`), with a dated note, per FR-003 and RP-002 T049 (contradicts) — done: FR-003 amended with a dated note (RP-002 rule, hard limit 275); checklist CHK011 note updated; node 275 by the RP-002 rule
+
+## Phase 14: Convergence
+
+- [X] T051 Replace quickstart step 1 (whole-file count 291 and the old `Final wording.`-style labels, which report all six fields missing) with the RP-002 six-field one-liner FR-003 names since T050, with a dated note, per FR-003 and SC-001 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 275') with a dated note
+- [ ] T052 Add the Check line to the C14 node (it has none) in the recorded form "- **Check:** review-round6-C14 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per rp-002 FR-007 (missing) — open: the C14 node edit was not in this pass's node touch-ups (lead decision)

@@ -126,3 +126,8 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T050 Node Warrant joining clause: "So, jointly, ... stop reasons expose incompleteness (R4)." -> "Jointly, ... stop reasons expose detectable incompleteness (R4)." (Claim (final) and C12-R4 limit it to mechanically detectable incompleteness; tests-only retry note kept per review-round6-C12 W3; word-neutral; node 271) — done
 - [X] T051 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
 - [X] T052 Trace the new joining clause: trace.md row under "Joining-clause review (independent reviewer, 2026-12-03)" — done
+
+## Phase 15: Convergence
+
+- [X] T053 Replace quickstart step 3 (whole-file `split()`, prints 291 > 275) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-003 and contracts/node.md item 2 (contradicts) — done: quickstart step 3 runs the RP-002 one-liner (prints '6 271') with a dated note
+- [ ] T054 Restyle the C12 node Check line ("round-6 re-review applied") to the recorded form "- **Check:** review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (outside the word count) and update the contracts/node.md and data-model.md Check rows ("pending adversarial check (lead)") with dated notes, per rp-002 FR-007 and contracts/node.md (partial) — open: the C12 node edit was not in this pass's node touch-ups (lead decision)

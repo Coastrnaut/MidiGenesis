@@ -145,3 +145,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 ## Phase 18: Convergence
 
 - [X] T045 Update the spec Clarification and data-model Check line ("pending adversarial check (lead)") to the recorded form the node carries (review-round5-C19, pass), with dated notes, per contracts/c19-node.md item 1 (contradicts) — done: spec Clarification and data-model updated with dated notes
+
+## Phase 19: Convergence
+
+- [X] T046 Replace quickstart step 2 (its one-liner counts the six bullet markers too and prints 281 > 275) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-003 (contradicts) — done: quickstart step 2 runs the RP-002 one-liner (prints '6 275') with a dated note

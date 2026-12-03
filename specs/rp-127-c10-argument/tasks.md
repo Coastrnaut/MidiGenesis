@@ -137,3 +137,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 - [X] T049 Amend contracts/c10-node.md item 1 ("with `## C10`") to the `### C10 (RP-127) - <short title>` heading that FR-011 and the Clarifications now name, with a dated note, per FR-011 and contracts/c10-node.md item 1 (contradicts) — done: contracts/c10-node.md item 1 now names the heading `### C10 (RP-127) - <short title>` with a dated note
 - [X] T050 Update the C10 node Open items sentence "C09 edge (spec clarification: qualifies C09) flagged: C09 names no C10 edge": C09 Edges now list "qualified by C10 (opt-in transcripts)" and C10 Edges mark the edge reciprocated (outside the six fields), per contracts/c10-node.md item 6 (contradicts) — done: C10 Open items now read "C09 edge ... reciprocated: C09 Edges list 'qualified by C10 (opt-in transcripts)'" (outside the six fields; node stays 274)
+
+## Phase 16: Convergence
+
+- [X] T051 Replace quickstart step 1 (old labels `**Final wording`/`**Counterargument`, whole-file count: prints two False and 532) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers, Check line and notes excluded), with a dated note, per SC-001/SC-003 (contradicts) — done: quickstart step 1 now runs the RP-002 one-liner (prints '6 274') with a dated note

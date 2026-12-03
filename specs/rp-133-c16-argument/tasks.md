@@ -104,3 +104,7 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T
 ## Phase 17: Convergence
 
 - [X] T054 Update the data-model Check entry ("pending (lead adversarial check)") to the recorded state the node carries (review-round8-C16), with a dated note, per contracts/c16-node.md (contradicts) — done: data-model Check entry gives the recorded form with a dated note
+
+## Phase 18: Convergence
+
+- [X] T055 Update the C16 Open items note "C18 still lists 'C16 sibling' and argument-map.md 'C16 - C18 siblings': flagged" now that C18 reads "relates to ... C16 (tempo)" and the map row uses the relates-to form (RP-135 T052), outside the six fields, per FR-007/FR-011 and SC-004 (partial) — done: C16 Open items now record both relabels (RP-135 T052, 2026-12-03); six fields unchanged (275)

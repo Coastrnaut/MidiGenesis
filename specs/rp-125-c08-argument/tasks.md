@@ -92,4 +92,4 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 15: Convergence
 
-- [ ] T033 Add the Check line to the C08 node (it has none) in the recorded form "- **Check:** review-round5-C08 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C08 node edits belong to the agent holding C03-C08 (lead)
+- [x] T033 Add the Check line to the C08 node (it has none) in the recorded form "- **Check:** review-round5-C08 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C08 node edits belong to the agent holding C03-C08 (lead) — done: Check line added to C08 (2026-12-03), word count unchanged (274)
