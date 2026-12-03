@@ -12,3 +12,7 @@ arxiv:2411.07772,Automatic Album Sequencing,2024,full_text,exclude,late-breaking
 doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,intra-set distance as diversity,C18-R4
 doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,corpus self-originality baseline,C18-R4
 arxiv:2509.13658,SSIMuse,2025,full_text,include,bar-level replication detection,C18-R4
+ismir:2015-janssen,A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments,2015,full_text,include,annotated cross-melody segment occurrences detected with measured error,C18-R2
+doi:10.1080/09298215.2016.1208666,Evaluating the Role of Repeated Patterns in Folk Song Classification and Compression,2016,title,exclude,publisher PDF blocked; not read,C18-R2
+doi:10.1177/1029864912448329,Melodic similarity among folk songs: An annotation study,2012,title,exclude,repository PDF behind bot challenge; not read,C18-R2
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,exclude,revision 2 (for R4 only): diversity not duplication,C18-R4
