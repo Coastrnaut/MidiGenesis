@@ -1,0 +1,188 @@
+{"ts": "2026-12-03T15:58:30+00:00", "rp": "RP-157", "reason": "claim", "source": "openalex", "query": "reproducibility research software [probe; HTTP 429]", "hits": null, "screened": 0}
+{"ts": "2026-12-03T15:58:44+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "reproducibility Jupyter notebooks large-scale study re-execution failure", "hits": 9060650, "screened": 20}
+{"ts": "2026-12-03T15:58:45+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "reproducibility Jupyter notebooks large-scale study re-execution failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:58:46+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "research code re-execution failure causes dependencies R Python", "hits": 15797413, "screened": 20}
+{"ts": "2026-12-03T15:58:47+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "research code re-execution failure causes dependencies R Python", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:58:48+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "Dockerfile build failures reproducibility study", "hits": 6843224, "screened": 20}
+{"ts": "2026-12-03T15:58:49+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "Dockerfile build failures reproducibility study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:58:50+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "container reproducibility limitations scientific software", "hits": 2914624, "screened": 20}
+{"ts": "2026-12-03T15:58:51+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "container reproducibility limitations scientific software", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:58:53+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "nondeterminism deep learning training reproducibility same environment", "hits": 5440110, "screened": 20}
+{"ts": "2026-12-03T15:58:54+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "nondeterminism deep learning training reproducibility same environment", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:58:55+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "floating point nondeterminism GPU bitwise reproducibility", "hits": 523778, "screened": 20}
+{"ts": "2026-12-03T15:58:58+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "floating point nondeterminism GPU bitwise reproducibility", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:58:59+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "artifact evaluation badges reproducibility effectiveness", "hits": 2646484, "screened": 20}
+{"ts": "2026-12-03T15:59:00+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "artifact evaluation badges reproducibility effectiveness", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:02+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "replication versus reproduction computational science terminology", "hits": 17347162, "screened": 20}
+{"ts": "2026-12-03T15:59:03+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "replication versus reproduction computational science terminology", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:04+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref", "query": "software environment decay dependency drift reproducibility over time", "hits": 4632417, "screened": 20}
+{"ts": "2026-12-03T15:59:05+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-arxiv", "query": "software environment decay dependency drift reproducibility over time", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:06+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "hidden technical debt machine learning systems entanglement", "hits": 8439692, "screened": 20}
+{"ts": "2026-12-03T15:59:08+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "hidden technical debt machine learning systems entanglement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:09+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "implementation details matter deep reinforcement learning comparison", "hits": 6071399, "screened": 20}
+{"ts": "2026-12-03T15:59:10+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "implementation details matter deep reinforcement learning comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:11+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "benchmark lottery evaluation sensitivity machine learning", "hits": 5553554, "screened": 20}
+{"ts": "2026-12-03T15:59:12+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "benchmark lottery evaluation sensitivity machine learning", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:13+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "unified framework re-evaluation reported improvements vanish", "hits": 3736874, "screened": 20}
+{"ts": "2026-12-03T15:59:16+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "unified framework re-evaluation reported improvements vanish", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:17+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "ablation study interaction effects non-additive components", "hits": 12280493, "screened": 20}
+{"ts": "2026-12-03T15:59:18+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "ablation study interaction effects non-additive components", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:19+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "evaluation harness differences language model benchmark results", "hits": 7778917, "screened": 20}
+{"ts": "2026-12-03T15:59:21+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "evaluation harness differences language model benchmark results", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:59:22+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "music information retrieval evaluation validity critique", "hits": 6628907, "screened": 20}
+{"ts": "2026-12-03T15:59:23+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "music information retrieval evaluation validity critique", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:24+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "modular pipeline component swap confounding comparison", "hits": 1529621, "screened": 20}
+{"ts": "2026-12-03T15:59:25+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "modular pipeline component swap confounding comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:25+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref", "query": "shared task benchmark overfitting leakage survey", "hits": 1183547, "screened": 20}
+{"ts": "2026-12-03T15:59:27+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-arxiv", "query": "shared task benchmark overfitting leakage survey", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:27+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "equivalence testing null results tutorial", "hits": 1601119, "screened": 20}
+{"ts": "2026-12-03T15:59:29+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "equivalence testing null results tutorial", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:30+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "statistical power null findings uninformative", "hits": 2742430, "screened": 20}
+{"ts": "2026-12-03T15:59:32+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "statistical power null findings uninformative", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:32+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "publication bias file drawer negative results", "hits": 1842718, "screened": 20}
+{"ts": "2026-12-03T15:59:34+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "publication bias file drawer negative results", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:35+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "negative results machine learning research value", "hits": 18901886, "screened": 20}
+{"ts": "2026-12-03T15:59:36+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "negative results machine learning research value", "hits": 9, "screened": 9}
+{"ts": "2026-12-03T15:59:37+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "absence of evidence interpretation nonsignificant results", "hits": 2289895, "screened": 20}
+{"ts": "2026-12-03T15:59:40+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "absence of evidence interpretation nonsignificant results", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:41+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "null results replication failure implementation bugs machine learning", "hits": 5243033, "screened": 20}
+{"ts": "2026-12-03T15:59:42+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "null results replication failure implementation bugs machine learning", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:43+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "reporting negative results computer science", "hits": 18076398, "screened": 20}
+{"ts": "2026-12-03T15:59:44+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "reporting negative results computer science", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:45+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "falsification hypothesis testing negative evidence limits", "hits": 2324481, "screened": 20}
+{"ts": "2026-12-03T15:59:47+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "falsification hypothesis testing negative evidence limits", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:47+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref", "query": "negative results music information retrieval generation", "hits": 6178659, "screened": 20}
+{"ts": "2026-12-03T15:59:49+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-arxiv", "query": "negative results music information retrieval generation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:59:49+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "journal data and code sharing policy effectiveness computational reproducibility", "hits": 6206956, "screened": 20}
+{"ts": "2026-12-03T15:59:51+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "journal data and code sharing policy effectiveness computational reproducibility", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:52+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "code availability statements upon request compliance", "hits": 610022, "screened": 20}
+{"ts": "2026-12-03T15:59:53+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "code availability statements upon request compliance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:54+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "peer reviewers inspect code artifacts survey", "hits": 1559662, "screened": 20}
+{"ts": "2026-12-03T15:59:57+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "peer reviewers inspect code artifacts survey", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:59:58+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "model cards documentation completeness audit", "hits": 3433500, "screened": 20}
+{"ts": "2026-12-03T15:59:59+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "model cards documentation completeness audit", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:04+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "provenance tracking usability scientific workflows", "hits": 2557879, "screened": 20}
+{"ts": "2026-12-03T16:00:05+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "provenance tracking usability scientific workflows", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:06+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "transparency accountability limits algorithmic systems", "hits": 4928222, "screened": 20}
+{"ts": "2026-12-03T16:00:09+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "transparency accountability limits algorithmic systems", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:00:10+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "open washing generative AI openness", "hits": 1975712, "screened": 20}
+{"ts": "2026-12-03T16:00:12+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "open washing generative AI openness", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:13+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "algorithmic audit access limitations", "hits": 806689, "screened": 20}
+{"ts": "2026-12-03T16:00:14+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "algorithmic audit access limitations", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T16:00:15+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref", "query": "README documentation quality research software", "hits": 16471613, "screened": 20}
+{"ts": "2026-12-03T16:00:16+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-arxiv", "query": "README documentation quality research software", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:00:17+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "large language model output nondeterminism temperature zero", "hits": 6608361, "screened": 20}
+{"ts": "2026-12-03T16:00:18+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "large language model output nondeterminism temperature zero", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:19+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "ChatGPT behavior change over time", "hits": 4937329, "screened": 20}
+{"ts": "2026-12-03T16:00:21+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "ChatGPT behavior change over time", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:22+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "reproducibility crisis machine learning survey", "hits": 4228968, "screened": 20}
+{"ts": "2026-12-03T16:00:23+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "reproducibility crisis machine learning survey", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T16:00:25+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "reproducibility music information retrieval research", "hits": 18517952, "screened": 20}
+{"ts": "2026-12-03T16:00:26+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "reproducibility music information retrieval research", "hits": 6, "screened": 6}
+{"ts": "2026-12-03T16:00:28+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "LLM research reproducibility closed models", "hits": 15747259, "screened": 20}
+{"ts": "2026-12-03T16:00:29+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "LLM research reproducibility closed models", "hits": 16, "screened": 10}
+{"ts": "2026-12-03T16:00:31+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "reproducibility of AI research state of the art", "hits": 18005566, "screened": 20}
+{"ts": "2026-12-03T16:00:33+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "reproducibility of AI research state of the art", "hits": 42, "screened": 10}
+{"ts": "2026-12-03T16:00:34+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "research software as scientific instrument reproducibility", "hits": 16589175, "screened": 20}
+{"ts": "2026-12-03T16:00:35+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "research software as scientific instrument reproducibility", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:00:36+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref", "query": "computational reproducibility empirical study failure rate", "hits": 8957960, "screened": 20}
+{"ts": "2026-12-03T16:00:37+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-arxiv", "query": "computational reproducibility empirical study failure rate", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:02:59+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "A large-scale study on research code quality and execution", "hits": 18577061, "screened": 3}
+{"ts": "2026-12-03T16:03:00+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "A large-scale study on research code quality and execution", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:01+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Problems and opportunities in training deep learning software systems: an analysis of variance", "hits": 15782222, "screened": 3}
+{"ts": "2026-12-03T16:03:02+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Problems and opportunities in training deep learning software systems: an analysis of variance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:03+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Learning from, understanding, and supporting DevOps artifacts for Docker", "hits": 12358535, "screened": 3}
+{"ts": "2026-12-03T16:03:04+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Learning from, understanding, and supporting DevOps artifacts for Docker", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:05+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Repeatability in computer systems research", "hits": 16215977, "screened": 3}
+{"ts": "2026-12-03T16:03:07+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Repeatability in computer systems research", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:08+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Sources of irreproducibility in machine learning: a review", "hits": 10970934, "screened": 3}
+{"ts": "2026-12-03T16:03:09+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Sources of irreproducibility in machine learning: a review", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:10+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "Implementation matters in deep policy gradients: a case study on PPO and TRPO", "hits": 11696568, "screened": 3}
+{"ts": "2026-12-03T16:03:11+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "Implementation matters in deep policy gradients: a case study on PPO and TRPO", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:12+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "Deep reinforcement learning that matters", "hits": 3372176, "screened": 3}
+{"ts": "2026-12-03T16:03:14+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "Deep reinforcement learning that matters", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:15+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "The benchmark lottery", "hits": 41951, "screened": 3}
+{"ts": "2026-12-03T16:03:17+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "The benchmark lottery", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:18+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "A metric learning reality check", "hits": 3124574, "screened": 3}
+{"ts": "2026-12-03T16:03:19+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "A metric learning reality check", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:20+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "Accounting for variance in machine learning benchmarks", "hits": 3455942, "screened": 3}
+{"ts": "2026-12-03T16:03:20+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "Accounting for variance in machine learning benchmarks", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:21+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "A simple method to determine if a music information retrieval system is a horse", "hits": 9065950, "screened": 3}
+{"ts": "2026-12-03T16:03:22+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "A simple method to determine if a music information retrieval system is a horse", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:23+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "Lessons from the trenches on reproducible evaluation of language models", "hits": 13479033, "screened": 3}
+{"ts": "2026-12-03T16:03:24+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "Lessons from the trenches on reproducible evaluation of language models", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:24+00:00", "rp": "RP-157", "reason": "R2", "source": "crossref-title", "query": "Hidden technical debt in machine learning systems", "hits": 8284749, "screened": 3}
+{"ts": "2026-12-03T16:03:25+00:00", "rp": "RP-157", "reason": "R2", "source": "datacite-title", "query": "Hidden technical debt in machine learning systems", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:26+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "Equivalence tests: a practical primer for t tests, correlations, and meta-analyses", "hits": 1653940, "screened": 3}
+{"ts": "2026-12-03T16:03:26+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "Equivalence tests: a practical primer for t tests, correlations, and meta-analyses", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:27+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "Replication of null results: absence of evidence or evidence of absence?", "hits": 2205440, "screened": 3}
+{"ts": "2026-12-03T16:03:28+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "Replication of null results: absence of evidence or evidence of absence?", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:29+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "Quantifying support for the null hypothesis in psychology: an empirical investigation", "hits": 3288675, "screened": 3}
+{"ts": "2026-12-03T16:03:30+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "Quantifying support for the null hypothesis in psychology: an empirical investigation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:31+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "Troubling trends in machine learning scholarship", "hits": 3917189, "screened": 3}
+{"ts": "2026-12-03T16:03:32+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "Troubling trends in machine learning scholarship", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:32+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "Absence of evidence is not evidence of absence", "hits": 1227564, "screened": 3}
+{"ts": "2026-12-03T16:03:33+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "Absence of evidence is not evidence of absence", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:03:33+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "An empirical analysis of journal policy effectiveness for computational reproducibility", "hits": 9354842, "screened": 3}
+{"ts": "2026-12-03T16:03:34+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "An empirical analysis of journal policy effectiveness for computational reproducibility", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:35+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "Many researchers were not compliant with their published data sharing statement", "hits": 3617757, "screened": 3}
+{"ts": "2026-12-03T16:03:35+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "Many researchers were not compliant with their published data sharing statement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:36+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "What is documented in AI? Systematic analysis of 32K AI model cards", "hits": 11397414, "screened": 3}
+{"ts": "2026-12-03T16:03:38+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "What is documented in AI? Systematic analysis of 32K AI model cards", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:38+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "Seeing without knowing: limitations of the transparency ideal and its application to algorithmic accountability", "hits": 195420, "screened": 3}
+{"ts": "2026-12-03T16:03:40+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "Seeing without knowing: limitations of the transparency ideal and its application to algorithmic accountability", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:42+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "LLM is like a box of chocolates: the non-determinism of ChatGPT in code generation", "hits": 3425772, "screened": 3}
+{"ts": "2026-12-03T16:03:42+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "LLM is like a box of chocolates: the non-determinism of ChatGPT in code generation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:44+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "How is ChatGPT behavior changing over time", "hits": 5128247, "screened": 3}
+{"ts": "2026-12-03T16:03:44+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "How is ChatGPT behavior changing over time", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:03:46+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "LLM stability: a detailed analysis with some surprises", "hits": 8149018, "screened": 3}
+{"ts": "2026-12-03T16:03:47+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "LLM stability: a detailed analysis with some surprises", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:28+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Problems and Opportunities in Training Deep Learning Software Systems An Analysis of Variance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:29+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Problems and Opportunities in Training Deep Learning Software Systems An Analysis of Variance", "hits": 15782223, "screened": 2}
+{"ts": "2026-12-03T16:04:30+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "A Siren Song of Open Source Reproducibility", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:04:30+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "A Siren Song of Open Source Reproducibility", "hits": 2454239, "screened": 2}
+{"ts": "2026-12-03T16:04:32+00:00", "rp": "RP-157", "reason": "R3", "source": "datacite-title", "query": "How do implementation bugs affect the results of machine learning algorithms", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:33+00:00", "rp": "RP-157", "reason": "R3", "source": "crossref-title", "query": "How do implementation bugs affect the results of machine learning algorithms", "hits": 7644014, "screened": 2}
+{"ts": "2026-12-03T16:04:35+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Vessel A Taxonomy of Reproducibility Issues for Container Images", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:35+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Vessel A Taxonomy of Reproducibility Issues for Container Images", "hits": 1251309, "screened": 2}
+{"ts": "2026-12-03T16:04:36+00:00", "rp": "RP-157", "reason": "R1", "source": "datacite-title", "query": "Identical runs disagree more than different models", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:36+00:00", "rp": "RP-157", "reason": "R1", "source": "crossref-title", "query": "Identical runs disagree more than different models", "hits": 2760749, "screened": 2}
+{"ts": "2026-12-03T16:04:37+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "LLM Stability A detailed analysis with some surprises", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:38+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "LLM Stability A detailed analysis with some surprises", "hits": 8149028, "screened": 2}
+{"ts": "2026-12-03T16:04:39+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "Reproducibility in Computational Linguistics Is Source Code Enough", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:39+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "Reproducibility in Computational Linguistics Is Source Code Enough", "hits": 1883942, "screened": 2}
+{"ts": "2026-12-03T16:04:41+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:41+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology", "hits": 6265720, "screened": 2}
+{"ts": "2026-12-03T16:04:42+00:00", "rp": "RP-157", "reason": "R4", "source": "datacite-title", "query": "Rethinking open source generative AI open washing and the EU AI Act", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:42+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "Rethinking open source generative AI open washing and the EU AI Act", "hits": 1706274, "screened": 2}
+{"ts": "2026-12-03T16:04:43+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "Leakage and the reproducibility crisis in machine-learning-based science", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:44+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "Leakage and the reproducibility crisis in machine-learning-based science", "hits": 18296757, "screened": 2}
+{"ts": "2026-12-03T16:04:45+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "Does It Actually Run? An Execution-Based Reproducibility Study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T16:04:45+00:00", "rp": "RP-157", "reason": "claim", "source": "crossref-title", "query": "Does It Actually Run? An Execution-Based Reproducibility Study", "hits": 13531658, "screened": 2}
+{"ts": "2026-12-03T16:07:23+00:00", "rp": "RP-157", "reason": "R4", "source": "europepmc", "query": "DOI lookup: 10.1073/pnas.1708290115 OR 10.1016/j.jclinepi.2022.05.019 OR 10.1177/2515245918773742", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T16:12:33+00:00", "rp": "RP-157", "reason": "R1", "source": "openalex-id", "query": "doi:10.1038/s41597-022-01143-6", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:49+00:00", "rp": "RP-157", "reason": "R1", "source": "openalex-id", "query": "doi:10.1145/3736731.3746153", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:50+00:00", "rp": "RP-157", "reason": "R1", "source": "openalex-id", "query": "doi:10.48550/arxiv.2204.07610", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:50+00:00", "rp": "RP-157", "reason": "R1", "source": "openalex-id", "query": "doi:10.21203/rs.3.rs-11098237/v1", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:50+00:00", "rp": "RP-157", "reason": "R1", "source": "openalex-id", "query": "doi:10.5334/tismir.4", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:50+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.1709.06560", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:51+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2005.12729", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:51+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2103.03098", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:51+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.1007/978-3-030-58595-2_41", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:51+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2107.07002", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:51+00:00", "rp": "RP-157", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2405.14782", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "R3", "source": "openalex-id", "query": "doi:10.48550/arxiv.2305.04587", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "R4", "source": "openalex-id", "query": "doi:10.1038/s42256-024-00857-z", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "R4", "source": "openalex-id", "query": "doi:10.1145/3589806.3600042", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "R4", "source": "openalex-id", "query": "doi:10.1016/j.patter.2023.100804", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "R4", "source": "openalex-id", "query": "doi:10.1609/aaai.v32i1.11503", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:52+00:00", "rp": "RP-157", "reason": "claim", "source": "openalex-id", "query": "doi:10.1145/3697010", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:53+00:00", "rp": "RP-157", "reason": "claim", "source": "openalex-id", "query": "doi:10.1162/99608f92.5317da47", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:12:53+00:00", "rp": "RP-157", "reason": "claim", "source": "openalex-id", "query": "doi:10.48550/arxiv.2408.04667", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:13+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "doi:10.48550/arxiv.2408.04667", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:13+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "doi:10.1609/aaai.v32i1.11503", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:14+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "doi:10.48550/arxiv.2307.09009", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:14+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "doi:10.48550/arxiv.2308.02828", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:15+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "doi:10.48550/arxiv.2402.05160", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:13:15+00:00", "rp": "RP-157", "reason": "claim", "source": "datacite-title", "query": "doi:10.48550/arxiv.2207.07048", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T16:14:19+00:00", "rp": "RP-157", "reason": "R4", "source": "crossref-title", "query": "Leakage and the reproducibility crisis in machine-learning-based science (DOI known from claim-level hit)", "hits": 1, "screened": 1}
