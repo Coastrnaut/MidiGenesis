@@ -12,7 +12,7 @@ unchecked for the lead.
 
 - [x] CHK001 - Are all production-strategy stages (S0-S8 and S1.5) required to appear as steps in the chapter? [Completeness, Spec §FR-001]
 - [x] CHK002 - Is "reachable command or tool" defined precisely enough (which tools, which catalogues) to be decided mechanically? [Clarity, Spec §FR-002, Clarifications]
-- [ ] CHK003 - Are the album steps (bible, track list, sequencing, checks, metrics, export) each listed as requirements? [Completeness, Spec §US2]
+- [x] CHK003 - Are the album steps (bible, track list, sequencing, checks, metrics, export) each listed as requirements? [Completeness, Spec §US2]
 - [x] CHK004 - Is the generated reference block's content and staleness rule specified? [Completeness, Spec §FR-006]
 - [x] CHK005 - Are the required policy statements enumerated, not left to judgement? [Clarity, Spec §FR-007]
 - [x] CHK006 - Is the quality-claim denylist defined (or referenced) so a reviewer can tell what is forbidden? [Clarity, Spec §FR-008, research R4]
@@ -42,7 +42,7 @@ unchecked for the lead.
 ## Non-functional: network, privacy, durability, keyboard, evidence
 
 - [x] CHK017 - Is "no network, no provider, no key files" required of the checker itself? [Completeness, Spec §NFR-001]
-- [ ] CHK018 - Is the durability rule (save before send, no automatic resend on reopen) part of the required statements? [Coverage, Spec §FR-007]
+- [x] CHK018 - Is the durability rule (save before send, no automatic resend on reopen) part of the required statements? [Coverage, Spec §FR-007]
 - [x] CHK019 - Is a keyboard route required for studio steps? [Coverage, Spec §FR-014]
 - [x] CHK020 - Is the checker's runtime bound specified? [Measurability, Spec §NFR-003]
 - [x] CHK021 - Are evidence logs (red and green phase) required in a fixed location? [Traceability, plan, tasks]
