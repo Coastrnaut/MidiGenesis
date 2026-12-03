@@ -260,9 +260,12 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
     // The other exercises are technique plans outside the repair and are reported, not asserted.
     {
         const std::map<std::string, std::size_t> repairedThemeFindings = {
-            {"songs/ambient_tidal_glass.mgl", 0}, {"songs/cinematic_northern_gate.mgl", 7}, {"songs/folk_hill_country.mgl", 4},
+            // MG-620: lint.theme.loop_length now also checks themes that are not whole bars (one predicate with the validator's
+            // mgl.compile.theme_loop): cinematic CALL (7/4 bars) against march and calm +2, folk TUNE (9/8 bars) against
+            // chorus +1, pop HOOK (3/2 bars) against chorus +1; lofi LINE (3 bars over 4) was already reported.
+            {"songs/ambient_tidal_glass.mgl", 0}, {"songs/cinematic_northern_gate.mgl", 9}, {"songs/folk_hill_country.mgl", 5},
             {"songs/house_night_signal.mgl", 0},  {"songs/jazz_late_set.mgl", 0},           {"songs/latin_salt_harbor.mgl", 0},
-            {"songs/lofi_rain_study.mgl", 5},     {"songs/pop_bright_window.mgl", 3},        {"songs/rock_iron_road.mgl", 0},
+            {"songs/lofi_rain_study.mgl", 5},     {"songs/pop_bright_window.mgl", 4},        {"songs/rock_iron_road.mgl", 0},
             {"exercises/ex11_walking_bass.mgl", 0}};
         std::size_t plans = 0, repaired = 0, exerciseFindings = 0;
         for (const auto* dir : {"songs", "exercises"})

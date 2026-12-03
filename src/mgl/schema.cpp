@@ -89,7 +89,7 @@ Json buildSchema() {
     defs["phraseItem"] = obj({{"oneOf", arr({closed({{"ref", refObj("identifier")}, {"transforms", arrayOf(refObj("transform"), true)}}, {"ref"}),
                                              closed({{"rest", refObj("duration")}}, {"rest"})})}});
     defs["phrase"] = closed({{"name", refObj("identifier")}, {"items", arrayOf(refObj("phraseItem"), true)}}, {"items", "name"});
-    defs["follow"] = closed({{"kind", enumOf({"harmony", "track"})}, {"target", refObj("identifier")}}, {"kind", "target"});
+    defs["follow"] = closed({{"kind", enumOf({"harmony", "track"})}, {"mode", enumOf({"snap", "transpose"})}, {"target", refObj("identifier")}}, {"kind", "target"});
     defs["register"] = closed({{"low", refObj("pitch")}, {"high", refObj("pitch")}}, {"high", "low"});
     defs["params"] = obj({{"type", "object"}, {"propertyNames", refObj("identifier")}, {"additionalProperties", number}});
     defs["override"] = closed({{"section", refObj("identifier")}, {"engine", refObj("identifier")}, {"density", number},

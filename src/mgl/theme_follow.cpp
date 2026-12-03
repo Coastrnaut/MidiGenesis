@@ -1,0 +1,169 @@
+// MGL harmony-aware themes (MG-620). Contract: specs/620-mg-620-harmony-aware-themes/contracts/theme-follow.md.
+#include "midigenesis/mgl/theme_follow.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <map>
+#include <set>
+#include <string>
+
+#include "midigenesis/mgl/harmony.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::mgl {
+namespace {
+
+std::string ratText(const Rational& r) { return r.den == 1 ? std::to_string(r.num) : std::to_string(r.num) + "/" + std::to_string(r.den); }
+
+int foldMidi(int p) {
+    while (p > 127) p -= 12;
+    while (p < 0) p += 12;
+    return p;
+}
+
+const ChordEvent* chordAt(const std::vector<ChordEvent>& chords, Tick t) {
+    const ChordEvent* cur = nullptr;
+    for (const auto& c : chords)
+        if (c.start <= t && t < c.start + c.duration) cur = &c;  // last match, as docs/lab/songs/fit.py
+    return cur;
+}
+
+bool isChordTone(const ChordEvent& c, int pitch) {
+    return std::find(c.pitchClasses.begin(), c.pitchClasses.end(), ((pitch % 12) + 12) % 12) != c.pitchClasses.end();
+}
+
+// Nearest chord tone; ties: nearer the previous realized pitch, then lower.
+int snap(int pitch, const ChordEvent& c, const std::optional<int>& prev) {
+    for (int d = 1; d <= 11; ++d) {
+        const int lo = pitch - d, hi = pitch + d;
+        const bool okLo = lo >= 0 && isChordTone(c, lo);
+        const bool okHi = hi <= 127 && isChordTone(c, hi);
+        if (okLo && okHi) {
+            if (prev && std::abs(hi - *prev) < std::abs(lo - *prev)) return hi;
+            return lo;
+        }
+        if (okLo) return lo;
+        if (okHi) return hi;
+    }
+    return pitch;
+}
+
+// Diatonic degree (octave-aware; a chromatic pitch takes the scale degree below it), as compiler.cpp absoluteDegree.
+int absoluteDegree(int pitch, int tonic, const std::vector<int>& iv) {
+    const int n = static_cast<int>(iv.size());
+    const int rel = pitch - tonic;
+    const int oct = rel >= 0 ? rel / 12 : -((-rel + 11) / 12);
+    const int r = rel - oct * 12;
+    int idx = 0;
+    for (int i = 0; i < n; ++i)
+        if (iv[static_cast<std::size_t>(i)] <= r) idx = i;
+    return oct * n + idx;
+}
+
+int degreePitch(int degree, int tonic, const std::vector<int>& iv) {
+    const int n = static_cast<int>(iv.size());
+    const int oct = degree >= 0 ? degree / n : -((-degree + n - 1) / n);
+    const int idx = degree - oct * n;
+    return tonic + oct * 12 + iv[static_cast<std::size_t>(idx)];
+}
+
+int transpose(int pitch, const ChordEvent& c, const KeySignature& key, const std::vector<int>* iv) {
+    const int rel = ((c.root - key.tonic) % 12 + 12) % 12;
+    if (iv && !iv->empty()) {
+        const auto it = std::find(iv->begin(), iv->end(), rel);
+        if (it != iv->end()) {
+            const int n = static_cast<int>(iv->size());
+            const int d = static_cast<int>(it - iv->begin());
+            const int steps = (d < n - d) ? d : -(n - d);  // smallest move, ties down
+            // the pitch's diatonic degree relative to the tonic in the pitch's own octave layout
+            const int tonicBase = ((key.tonic % 12) + 12) % 12;
+            const int deg = absoluteDegree(pitch, tonicBase, *iv);
+            const int chromatic = pitch - degreePitch(deg, tonicBase, *iv);
+            return foldMidi(degreePitch(deg + steps, tonicBase, *iv) + chromatic);
+        }
+    }
+    const int shift = rel >= 6 ? rel - 12 : rel;  // -6..+5
+    return foldMidi(pitch + shift);
+}
+
+}  // namespace
+
+bool themeFitsLoop(const Rational& theme, const Rational& loop) {
+    if (theme.num <= 0 || loop.num <= 0 || theme.den <= 0 || loop.den <= 0) return true;
+    const Rational a = loop / theme;  // whole number of themes per loop?
+    const Rational b = theme / loop;  // whole number of loops per theme?
+    return a.den == 1 || b.den == 1;
+}
+
+bool isStrongBeat(const MusicalTimeline& tl, Tick tick) {
+    auto bp = tl.tickToPosition(tick);
+    if (!bp.ok()) return false;
+    const auto& b = bp.value();
+    if (b.beat == Rational(1, 1)) return true;
+    int num = 4;
+    for (const auto& s : tl.segments())
+        if (s.startBar <= b.bar) num = s.numerator;
+    return num == 4 && b.beat == Rational(3, 1);
+}
+
+bool followsHarmony(const TrackStmt& t) { return !t.engine && t.theme && t.follow && t.follow->kind == FollowKind::Harmony; }
+
+void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const MusicalTimeline& tl, const KeySignature& key, FollowMode mode) {
+    std::optional<int> prev;
+    const auto scale = theory::findScale(key.scale);
+    const std::vector<int>* iv = scale.ok() ? &scale.value().intervals : nullptr;
+    for (auto& n : notes) {
+        const ChordEvent* c = chordAt(chords, n.start);
+        if (c && !c->pitchClasses.empty()) {
+            if (mode == FollowMode::Transpose) n.pitch = transpose(n.pitch, *c, key, iv);
+            else if (!isChordTone(*c, n.pitch) && isStrongBeat(tl, n.start)) n.pitch = snap(n.pitch, *c, prev);
+        }
+        prev = n.pitch;
+    }
+}
+
+std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
+    std::vector<Diagnostic> out;
+    std::map<std::string, std::size_t> harmonyIndex;
+    for (std::size_t i = 0; i < doc.harmonies.size(); ++i) harmonyIndex.emplace(doc.harmonies[i].name, i);
+    std::set<std::string> seen;
+    for (const auto& cell : a.cells) {
+        if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size() || cell.section >= a.sections.size()) continue;
+        const auto& t = doc.tracks[cell.track];
+        if (t.engine || !t.theme) continue;
+        const std::vector<MotifNote>* notes = nullptr;
+        std::string path;
+        SourceLocation loc;
+        if (auto m = motifs.motifs.find(*t.theme); m != motifs.motifs.end()) notes = &m->second.notes;
+        else if (auto p = motifs.phrases.find(*t.theme); p != motifs.phrases.end()) notes = &p->second.notes;
+        if (!notes || notes->empty()) continue;
+        if (std::none_of(notes->begin(), notes->end(), [](const MotifNote& n) { return n.pitch.has_value(); })) continue;
+        for (std::size_t i = 0; i < doc.themes.size(); ++i)
+            if (doc.themes[i].name == *t.theme) { loc = doc.themes[i].loc; path = "/themes/" + std::to_string(i); }
+        for (std::size_t i = 0; i < doc.phrases.size(); ++i)
+            if (doc.phrases[i].name == *t.theme) { loc = doc.phrases[i].loc; path = "/phrases/" + std::to_string(i); }
+        const auto& sec = a.sections[cell.section];
+        const std::string hname = sec.harmony.value_or("main");
+        const auto h = harmonyIndex.find(hname);
+        if (h == harmonyIndex.end()) continue;
+        const auto loopBars = static_cast<std::int64_t>(expandHarmonyBars(doc.harmonies[h->second]).size());
+        auto perBar = tl.ticksPerBar(sec.startBar);
+        if (loopBars <= 0 || !perBar.ok()) continue;
+        const Rational loop = tl.ticksToWholeNotes(perBar.value() * loopBars);
+        const Rational theme = totalLength(*notes);
+        if (themeFitsLoop(theme, loop) || !seen.insert(*t.theme + "|" + hname).second) continue;
+        Diagnostic d;
+        d.severity = Severity::Warning;
+        d.code = "mgl.compile.theme_loop";
+        d.message = "THEME " + *t.theme + " lasts " + ratText(theme) + " whole notes but harmony " + hname + " loops every " + ratText(loop) +
+                    " whole notes, so the melody starts each cycle over a different chord (track '" + t.name + "')";
+        d.hint = "make the theme " + ratText(loop) + " whole notes long (or a whole fraction or multiple of it), change the harmony loop" +
+                 std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to track " + t.name + " so its strong beats land on chord tones");
+        d.path = path;
+        d.location = loc;
+        out.push_back(std::move(d));
+    }
+    return out;
+}
+
+}  // namespace mg::mgl

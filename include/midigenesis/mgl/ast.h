@@ -176,10 +176,13 @@ struct PhraseStmt {
 };
 
 enum class FollowKind { Harmony, Track };
+// MG-620: how a theme track realizes FOLLOW HARMONY (absent = Snap). Engines ignore it.
+enum class FollowMode { Snap, Transpose };
 
 struct FollowSpec {
     FollowKind kind = FollowKind::Harmony;
     std::string target;
+    std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE`; only with kind Harmony
 };
 
 // MG-154 section-specific strategy of a track (applies only to `section`).
