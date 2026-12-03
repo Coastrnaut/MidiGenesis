@@ -72,3 +72,23 @@ Note (T021, 2026-12-03): node is 260 words (251 excluding field labels and headi
 - [X] T025 Check the node word count and that every cited work is a counted link (revision >= 3 with source_url and cache_sha256) or a reviewed contrary entry; record the count as a note, per FR-003/FR-004 (missing)
 
 Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no pending markers. Warrant cites only C07 links (Kung-Robinson, Berenson, Gray, Haerder-Reuter, Bernstein Ch.6, Gray et al. 1976, Ellis-Gibbs, SeraEdit, arXiv 2609.34994); Counterargument cites reviewed contrary entries (Pinckard, Gomez Ferro-Yabandeh, de Jesus, Pillai, Rebello). C05 edge dropped; C06 edge justified.
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 7, 2026-12-03)
+
+**Goal**: paper text for C07 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T026 Verify the code facts of paper-code-mismatches item(s) 7 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/state.cpp:363-368 and include/midigenesis/core/score.h:67-76 (section lock compares the Section record, not notes)
+- [X] T027 Correct `docs/lab/paper/lit/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T028 Correct `docs/lab/paper/argument-nodes/C07.md`: Qualifiers: section locks check metadata at commit, MGL refuses note edits (<= 275 words, whole file); shorten fields, never drop them
+- [X] T029 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C07.json` parses
+
+## Phase 11: Convergence
+
+- [X] T030 Rewrite the code-alignment sentence of `gaps` in docs/lab/paper/lit/C07.json so a locked section's notes are protected only by a region lock (state.cpp:369) or MGL replaceRegion (transaction.cpp:93-103) and an envelope-level proposal changing them passes the commit (read from code, not tested), logging the previous wording, per review-round5-C07 W5 and claim_wording.gaps_fix (contradicts)
+- [X] T031 Fix the stray 'and' in the closing list of `revised_claim`, logging the previous wording, per review-round5-C07 W10 (partial)
+- [X] T032 Edit docs/lab/paper/argument-nodes/C07.md: Qualifiers 'Section locks guard only section metadata at commit; envelope edits to their notes pass.'; Final wording '; only at the checked granularity'; Experiments 'state unchanged; stale cases are whole older scores; no AI actor' and 'locked-track'; Edges 'P4 with C08, C09, C20'; keep <= 275 words by wc -w on the whole file, per review-round5-C07 W6, W11 and node_review.issues (partial)
+- [X] T033 Add claim-level `redteam_response` items CL-07.. answering every review-round5-C07 finding (W1-W11, redteam_response_audit issues, node edges for argument-map.md/C06.md left to the lead) with answer_type a/b/c/d, per reconcile-brief answer codes (missing)
+- [X] T034 Add 'reviewed (...)' suffixes to the three displaced-reason `change` fields that still say 'needs independent re-review', per review-round5-C07 W9 (partial)
+- [X] T035 Validate: C07.json parses and keeps indent=1 format; every reason link has non-empty source_url and access full_text; simulate counts (R1 4/1, R2 5/1, R3 3/0, R4 4/2); `python -I scripts/quality_gate.py scan` clean; record node word count as a note, per FR-003/FR-004 and the brief (missing)
+
+Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275; same rule as rounds 3-5), six fields. Counts simulated with tools/integrate.py load_reviews()/countable() and the revision-3 provenance gate: R1 4/1, R2 5/1, R3 3/0, R4 4/2 (unchanged). Eight revision-2 links have no source_url (allowed by the revision < 3 rule; unchanged). quality_gate scan: 0 wording hits. Map edits left to the lead: argument-map.md 'P3 needs P4 ... (C05 -> C07)' and C06.md reciprocity of 'supports C06'.

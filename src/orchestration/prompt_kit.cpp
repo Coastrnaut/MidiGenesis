@@ -410,9 +410,11 @@ std::string nameOf(const std::string& statement) {
     return sp == std::string::npos ? statement : statement.substr(sp + 1);
 }
 
+// Constrained decoding rejects maxItems on arrays (HTTP 400 in the MG-642 real run, 2026-12-03); the limit of three
+// changes is enforced by checkCriticDiff instead.
 Json criticDiffSchema() {
     return Json::parse(R"({"type":"object","properties":{"schema":{"type":"string"},"base_revision":{"type":"string"},)"
-                       R"("changes":{"type":"array","maxItems":3,"items":{"type":"object","properties":{)"
+                       R"("changes":{"type":"array","items":{"type":"object","properties":{)"
                        R"("op":{"type":"string","enum":["replace","add","remove"]},"statement":{"type":"string"},"new":{"type":"string"},)"
                        R"("evidence":{"type":"array","items":{"type":"string"}},"expected":{"type":"string"}},)"
                        R"("required":["op","statement","evidence","expected"],"additionalProperties":false}}},)"

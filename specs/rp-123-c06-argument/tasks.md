@@ -78,3 +78,12 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 - [X] T027 Correct the claim-level `redteam_response` (aesthetic bearing copied onto Huang and Hidaka; revised_claim wording) and add round-4 entries, per review redteam_response_review claim (partial)
 - [X] T028 Rewrite `docs/lab/paper/argument-nodes/C06.md` from the review's proposed_node (<= 275 words): no pending tag on Ding; Adnan-Kuhn not in the warrant until re-review confirms its count; R2 re-check as a design property; R3 "code and reasoning"; quality qualifier cites Pan only; counterargument "model means 17-99.8%" with the partial literature answer; ImpossibleBench Sec 5.2 marked "(pending re-review)", per review node_review (contradicts)
 - [X] T029 Log the DataCite identity lookup for Huang et al. (10.48550/arxiv.2402.14285) and the RP-123 round-4 decision in `search-log-C06.jsonl`, per review no_direct_search_review (missing)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 12, 2026-12-03)
+
+**Goal**: paper text for C06 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T030 Verify the code facts of paper-code-mismatches item(s) 12 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/revision_specialist.cpp:192-199 (seeded regeneration), src/analysis/localization.cpp:136-147 (self-median check), src/orchestration/independent_critic.cpp:56-61, :91 (constraints received, unused), full_song_workflow callers tests/real_validation only
+- [X] T031 Correct `docs/lab/paper/lit/C06.json` to match the code, neutrally and without product promises: `gaps` (code-alignment sentence); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T032 Correct `docs/lab/paper/argument-nodes/C06.md`: Experiments: shipped loop is test-tool only and reseeds against a self-median check (<= 275 words, whole file); shorten fields, never drop them
+- [X] T033 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C06.json` parses

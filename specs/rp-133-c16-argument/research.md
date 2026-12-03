@@ -113,3 +113,42 @@ lit/C16.json (wording_log); claim-level answers in `redteam_response_claim`; per
 | C16.json counterargument, gaps, claim-level redteam_response CL-01..CL-03 with answer_type | review-round4-C16 claim_wording (3), redteam_coverage |
 
 Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); limit 275.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim sentence 2: 'metre information changes timing statistics, and cross-part relations are measurable (chord agreement across representations; audio beat alignment under conditioning; one symbolic fit rating)' | review-round5 wording_proposals.node_claim; PopMAG Table (representation contrast under identical chord conditioning); JukeDrummer (audio, indirect) |
+| C16.json revised_claim sentence 2 (reviewer text) and wording_log entry | review-round5 wording_proposals.revised_claim_sentence_2, claim_wording |
+| Qualifiers: 'renderer-dependent proxy (MIDI numbers)' (2 words trimmed to stay word-neutral) | unchanged meaning; RP-100 R3 |
+| Open items: merges reviewed in round 5; counts unchanged at 17/10; BandCondiNet awaiting review; narrow R2 red team pending | review-round5 node_review issue 6, matrix_check, redteam_recommendation |
+| C16.json gaps: BandCondiNet symbolic cross-track ablation on chord accuracy (0.4946 to 0.4844; 0.4024 to 0.3855), the onset gap stays open | arXiv 2407.10462 Table (screened full text; docs/pdf/arxiv-2407.10462.pdf sha256 383528ab...) |
+
+Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); unchanged from round 4; limit 275.
+
+## Review round 6, supplementary red team redteam-RP-153-R2 and the tempo-range audit (2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim: by construction, cross-part alignment is rule conformance, not coordination | redteam-C16-R2 claim_level_comment; Jacoby, Polak and London 2021 (C16-R2 contrary) |
+| Claim: cross-part metrics respond to setup (chord-condition adherence; audio beat alignment; one symbolic fit rating), none part-to-part, unvalidated without shuffled and real references | C16-R2 revised_text (RP-099 T045); PopMAG, BandCondiNet (Sec 3.1.1 Eq. 1), JukeDrummer, Makris 2022 Table 4; contrary MuseGAN, Salem 2025, COCOLA, APA |
+| Claim: 'soft in generation; genre specialist checks tempo hard' | main 9f61236b: song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-545 |
+| Warrant: 'timing statistics (R1)'; 'cross-part metrics are computable and responsive (R2)' | review-round6 node_review issue 2; R1 and R2 revised_text |
+| Qualifiers: '(MIDI numbers)' and Response wording trimmed to keep the limit; meaning unchanged | word budget |
+| Open items: Counted 18, 11 direct; R2 4 (3); BandCondiNet counted; supplementary red team answered, 5 merges | review-round6 matrix_check and node_review issue 3; RP-099 T046-T047 |
+| C16.json revised_claim, gaps, counterargument; claim-level CL-04..CL-07 (round redteam-RP-153-R2) | redteam-C16-R2 claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording; review-round6 claim_wording |
+
+Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275.
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim: 'genre specialist checks tempo hard, exceptions honoured' | review-round7 node_review issue 2; main 9f61236b genre_specialist.cpp:56-71 (met/missed), 181-200 and 327-343 (hard user tempo or stated exception -> 'excepted'), 497-545 (staged clamp candidate) |
+| Warrant 'measurable performance parameters' and Response 'the claim is trivial' (2 words trimmed so the Claim fits) | word budget; meaning unchanged |
+| Open items: 5 redteam-RP-153-R2 merges reviewed in round 7; tempo line with exact line ranges and the exception path | review-round7 node_review issue 5, code_check items 1-2 |
+| C16.json revised_claim: head, Salem clause, tempo clause (staged, not applied), 'with overlapping intervals' | review-round7 wording_proposals revised_claim_head, revised_claim_salem, revised_claim_tempo; claim_wording issue 1; Makris 2022 Table 4 |
+| C16.json gaps anchor sentence: MuseGAN and Salem et al. 2025 are symbolic works with shuffled or ground-truth anchors | review-round7 wording_proposals.gaps_anchor_sentence |
+| C16.json counterargument: 'FAD (CLAP)'; 'fail to separate unconditioned output from real music' | review-round7 fixes_needed 3 and 6; COCOLA (ICASSP 2025, doi 10.1109/ICASSP49660.2025.10888146) |
+
+Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275. Counts unchanged: 18 counted, 11 direct.

@@ -89,3 +89,7 @@ re-review".
 ## Phase 9: Convergence
 
 - [X] T029 Set music_domain true on the C20-R2 MARBLE link (music audio benchmark) with a change note, per FR-004 and review-round4-C20 links C20-R2 (missing)
+
+## Phase 10: Round-5 review (review-round5-C20, 2026-12-03)
+
+- [X] T030 Add proceedings_doi 10.52202/075280-1722, pages 39626-39647 and cache_file arxiv-2306.10548.pdf to the C20-R2 MARBLE link (verdict partial and directness indirect unchanged), with a change note and reasons[C20-R2].round5_review_response, per FR-004 and review-round5-C20 W8 (optional)

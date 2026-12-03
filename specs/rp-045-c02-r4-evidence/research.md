@@ -48,3 +48,7 @@
   3. Concession: Self-Refine improves constrained generation, and self-correction works on verifiable tasks (Kamoi
      Sec 5.1).
   4. Concession: most of the evidence comes from one group, and no countable music study exists (Dai 2026 is partial).
+
+## Round 5 results (review-round5-C02, 2026-12-03)
+
+- Stechly: detailed feedback (83-87%) beat resampling 68% in Blocksworld, binary 60% did not; timeout Sec 5 (PDF pp.7-8); propagated to argument_note, R4-F3, must_answer and node. SIMMER locator Sec 5.4; argument_note precision (latent and total failures). Dai 2026 music_domain true. R4-F1, F2, F7, F9 updated. Counts: R4 7 counted, 6 direct (with review-round5).

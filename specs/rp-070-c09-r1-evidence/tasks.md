@@ -119,3 +119,11 @@ worktree source before any wording is written.
 - [X] T036 Fill Zheng et al. FAST 2013 `verification.identity` with the OpenAlex re-query (W1444959585: title, 4 authors, 2013, FAST) done with the bearer header, falling back to the reviewer's re-query record if OpenAlex refuses per review-round4 contrary_reviews[Zheng 2013] (partial)
 - [X] T037 Append "red team RP-146: 0 of 197 screened" to C09-R1 `no_direct_search` per review-round4 no_direct_search_review[C09-R1] (partial)
 - [X] T038 Append one search-log line (tag RP-070 review-round4) recording the identity re-query and the code checks per FR-005 (missing)
+
+## Phase 11: Convergence
+
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+
+- [X] T039 Replace the stale `redteam_response[0].action` "merged contrary (redteam-RP-146, awaiting re-review)" with "merged contrary (redteam-RP-146; accepted in review round 4)" and log it in `wording_log` per review-round5 redteam_response_audit.badly_answered_or_stale[0] (contradicts)
+- [X] T040 Point `redteam_response[10]` (claim level) to the C09 counterargument field and argument-nodes/C09.md instead of the non-existent "C09-ARG (RP-126)" per review-round5 redteam_response_audit.badly_answered_or_stale[2] (contradicts)
+- [X] T041 Add `answer_type` to all 12 C09-R1 `redteam_response` items (0 c, 1 c, 2 c, 3 d, 4 c, 5 b, 6 c, 7 c, 8 b, 9 c, 10 c; review-round-4 log item c), checking each against its response per review-round5 redteam_response_audit.proposed_answer_types (missing)

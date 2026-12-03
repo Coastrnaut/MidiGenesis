@@ -61,3 +61,7 @@ lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
 
 ## Phase 10: Convergence
 - [X] T023 Recode the Tam et al. redteam_response item answer_type from d to c (Tam stays as a partial link), per review-round6 redteam_answer_types (contradicts)
+
+## Phase 11: Convergence
+- [X] T024 C11-R4 revised_text and argument_note: empty output at the output limit is typed as an output-limit failure (response.truncated, raise the limit; src/ai/resilience.cpp:95-99, 148-156) and truncated replies are not parsed (structured.cpp:372-373); the infrastructure/format/task categories are the analysis rule, per lit/review-round7-C11.json issue 5 (contradicts)
+- [X] T025 Atil et al. record: also_bears_on ["C11-R1"], locator "Abstract; Sec 7.1, Fig. 1, Table 2", cache_file, cache_sha256 (recomputed), source_url, openalex W4402385990, verified block, per review-round7 issue 7 (partial)

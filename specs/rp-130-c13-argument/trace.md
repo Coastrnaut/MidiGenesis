@@ -115,3 +115,9 @@ melody_guards.cpp cites the docs/lab/mcp-trial.md evolve_search gaming case (rea
 | Counterargument | distribution metrics ranked systems as listeners did; learned evaluator per clip | contrary entries | C13-R1 arxiv:2511.07268 (FMD exact, KLD/OA close); arxiv:2506.19085 (every FAD variant, 7,800 preferences); arxiv:2603.22677 (MuQ-Eval, learned per-sample) | Table 1; Fig. 5; Sec. 5 |
 | Response | conceded for system ranking; no symbolic per-piece validation was found | claim-level | lit/C13.json `counterargument`, `redteam_response` CL-02, CL-04 | - |
 | Edges | C14 wording shortened (X7: no sign of discarded trade-offs) | unchanged meaning | experiments.md X7 | - |
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | lit/C13.json gaps and C13-R3 argument_note (code alignment 2026-12-03; src/evolution/campaign.cpp:160-164; MG-622 merged, not yet gated) |

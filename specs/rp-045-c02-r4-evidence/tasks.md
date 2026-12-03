@@ -113,3 +113,13 @@ Status: implemented, awaiting re-review.
 - [X] T037 Rewrite C02-R4 revised_text per reason_tests[C02-R4].proposal (acceptance test with retries; GPT-4-era scope; frontier self-checks; encoded errors only) and update argument_note (contradicts)
 - [X] T038 Update redteam_response R4-F3, F4, F5, F6/F7 and must_answer per redteam_response_review (partial)
 - [X] T039 Log the reviewer's five music-resampling queries (3 Crossref, 2 arXiv) tagged RP-045, drop the unbacked red-team parenthesis from no_direct_search, and update quickstart Results, per no_direct_search_review (missing)
+
+## Phase 11: Convergence
+
+- [X] T040 Correct Stechly et al. (arxiv:2402.08115) finding, bearing and locator: detailed feedback (not binary 60%) beat resampling 68% in Blocksworld; timeout in Sec 5 (PDF pp.7-8); propagate to argument_note, redteam_response R4-F3 and must_answer, per review-round5-C02 W7 (contradicts)
+- [X] T041 Fix SIMMER locator to 'Table 3 (PDF p.7); Sec 5.4 and Fig. 4 (PDF p.9)' and add the optional argument_note precision (latent and total failures; execution feedback nearly eliminated immediate failures), per review-round5-C02 W10, W8 (partial)
+- [X] T042 Set music_domain true on the Dai et al. 2026 twelve-tone records (arxiv:2607.11334), per review-round5-C02 W11 (partial)
+- [X] T043 Update stale redteam_response R4-F1, R4-F2, R4-F9 (concession in argument_note) and delete the copied Stechly sentence in R4-F7, per review-round5-C02 W9 (contradicts)
+- [X] T044 Record a round-5 review_response on C02-R4, wording_log entries and search-log note "RP-045 round-5 fix"; update quickstart Results (missing)
+
+Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).

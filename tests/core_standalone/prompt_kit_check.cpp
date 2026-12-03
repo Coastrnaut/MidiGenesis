@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/independent_critic.h"
@@ -177,6 +178,11 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(contains(req.system, "mg.critic.mgl_diff/1") && contains(req.system, "TRACK BASS") && contains(req.system, "at most 3"));
         PK_CHECK(contains(req.turns.at(0).text, "F1 ! register_collisions") && contains(req.turns.at(0).text, "rev-7") && contains(req.turns.at(0).text, "TRACK PAD"));
         PK_CHECK(req.outputSchema.has_value() && req.maxTokens == 800);
+        {  // the schema must be in the subset providers accept for constrained decoding (MG-642 real run: maxItems -> HTTP 400)
+            const auto rep = ai::checkProviderSchema(*req.outputSchema);
+            for (const auto& pr : rep.problems) std::printf("prompt_kit_check: schema problem %s\n", pr.c_str());
+            PK_CHECK(rep.ok);
+        }
 
         auto good = checkCriticDiff(diffReply(R"([{"op":"replace","statement":"TRACK PAD","new":"TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER G5..G6 }","evidence":["F1"],"expected":"register_collisions 0.39 -> <= 0.2"}])"),
                                     kPlan, "rev-7", facts, {"TRACK BASS"});

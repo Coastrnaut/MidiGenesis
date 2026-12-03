@@ -1,0 +1,479 @@
+{
+ "reviewer": "independent-review-round6-C01",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C01 (RP-038..RP-041, RP-118) for commit baf9e8dc, which answers review-round5-C01. It covers every changed or new link and contrary entry: the rescoped R3 and its new revision-3 links (Text2Score, MuseCoco text-to-attribute, nl2spec, NL2TL) and new contrary entries (ComposerX via Text2Score, nl2spec 44.4%); PICARD and MusicConstraintBench re-scoped verdicts; the R4 per-field gap; the Text2midi correction and hash; the four argument_notes; the R3/R4 round-5 trails; and argument-nodes/C01.md. Redteam-C01-R3R4 files were not read. Sorts after review-round5-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Diffed C01.json between baf9e8dc^ and baf9e8dc by reason and work_key (4 new R3 links, 2 new R3 contrary entries, 18 changed entries). Identity via Crossref (nl2spec, NL2TL, Text2midi), DataCite (3 arXiv DOIs) and OpenAlex with the bearer header (3 W-IDs). Recomputed the sha256 of 14 cached PDFs in C:/GIT/MidiGenesis/docs/pdf; all match their records. Read the published CC BY nl2spec version (Springer) as well. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Counted the search-log trail lines. 4 arXiv spot-check queries over HTTPS. Directness for C01: measured on symbolic music = direct; non-music or a trained non-LLM extractor = indirect.",
+ "links": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2605.13431: Bhandari, Chang, Roy, Ronchini, Benetos, Herremans, Colton, 2026; OpenAlex W7161119968 via bearer header; arXiv v2 stamp 29 Jul 2026 on the PDF)",
+   "locator_checked": "yes, with a page fix: Table 2 is PDF p.5 and Table 4 PDF p.6, but the 'Plan Quality Ablation' text (88.89 to 69.26%) is on PDF p.7",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2605.13431.pdf sha256 d077cfa1...72d6 recomputed, matches; Abstract, Methods (GPT-5.1 1-shot planner), Baselines, Table 2, Prompt Adherence analysis, Table 4 and Plan Quality Ablation read",
+   "notes": "All numbers confirmed: GPT-5.1 plan delivers key 97.41, time signature 99.14, tempo 92.24, instruments 83.15% (Table 2); weaker planners lower key match 88.89 (Gemma4 31B) to 69.26% (GLM4.1V 9B) and instruments 87.43 to 73.26% (Table 4, Welch vs Gemma4 31B only). The planner is an untrained general LLM prompted 1-shot, which matches C01's population, so direct for the prose-to-targets step. Limits the record must keep: plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say smaller planners write 'internally inconsistent plans', so part of the drop may be decoder behaviour on out-of-distribution plans rather than target extraction. Two omissions that matter for R3: (1) in the same Table 2, the LLM-only ComposerX (also GPT-5.1) matches key 100.00% and time signature 100.00% on its valid outputs, and Text2Score's 97.41% key is significantly LOWER (marked *, p < 0.05, Welch); (2) all Table 2 metrics are computed on valid files only, and ComposerX produced valid files for 50.00% of prompts. Both belong in the finding or counterevidence, not only in the contrary entry. Fix the locator page and add openalex W7161119968."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (arXiv 2306.00110v1, 31 May 2023; OpenAlex W4379251846 as in R1/R4)",
+   "locator_checked": "yes, with a page fix: Sec 4.3.1 is PDF p.8 and Tables 5-6 PDF p.9 (correct); App. B.3 text is p.15 but Table 12 itself is on PDF p.16",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2306.00110.pdf sha256 a203a761...debe recomputed, matches; Sec 4.1 (ASA definition), Sec 4.3.1, Tables 5, 6, 12 read",
+   "notes": "99.96% ASA with multiple heads on the template-synthesised standard test set (Table 5; every Table 12 attribute 99.62-100%) and 75.88 / 78.11% ASA on 17 musician-written texts (Table 6) confirmed; Table 6 is text-to-attribute ASA, not end-to-end control accuracy. Indirect is right (trained BERT classifier, not an LLM writing a plan). Add to limitations: the template test set comes from the training distribution; 17 texts, no interval, and the paper does not say who labelled the musician texts' ground-truth attributes. Cross-reason reuse: MuseCoco now carries R1, R3 and R4."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (OpenAlex W7214058364; DataCite)",
+   "locator_checked": "yes (Table 3 and Sec 5.3, PDF p.6)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5...170d recomputed, matches; Table 3 Mixed 0.160 -> 0.393, Single 0.225 -> 0.685 confirmed",
+   "notes": "Verdict changed from supports (review-round5, old R3 wording) to partial for the rescoped R3. The link's own limitations say it 'does not measure the prose-to-targets step': constraints are already explicit in the prompt and there is no plan. What it supports is only the trailing clause 'once targets are explicit they can be checked automatically', which the reason itself assigns to C06. Counting it here would re-import the C06 evidence that round 5 asked to move out. Keep it as context for the C01 -> C06 relation."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (Crossref: CAV 2023, LNCS, pp.383-396, Cosler, Hahn, Mendoza, Schmitt, Trippel; DataCite 10.48550/arxiv.2303.04864; OpenAlex W4384521943; published version CC BY 4.0)",
+   "locator_checked": "yes (arXiv v1: Sec 4.2 and Table 1, PDF p.9). Published version: Table 1 on PDF p.9 = printed p.391",
+   "finding_accurate": "yes for the core numbers (16/36 = 44.4% first pass with Codex; 21/36 = 58.3% with in-distribution examples; 31/36 = 86.11% interactive); one side clause is wrong: 'earlier non-LLM methods solved 1-2' - the 1/36 baseline is nl2ltl (GPT-3 or Rasa) and the 2/36 baseline is a fine-tuned T5 language model",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/2303.04864.pdf sha256 dcaac508...15f2 recomputed, matches (arXiv v1, 8 Mar 2023). I also read the published CC BY version (Springer VoR, sha256 4e067470...8983, kept in reviewer scratch only)",
+   "notes": "Supports 'the prose-to-targets step can be performed by an LLM, measured, and is lossy' for non-music formal specifications. Three corrections: (1) the published version, which the worker brief says to prefer, adds GPT-3.5-turbo: 33.3% first pass, 47.2% with in-distribution examples, 58.3% interactive (Table 1, p.391); the R3 range '44.4-77.7%' should start at 33.3%; (2) the four in-distribution examples were drawn from the 36-item test set and stayed in it, so 58.3% is contaminated; (3) the five experts wrote items they judged challenging for neural translation, one sentence each with at most five propositions, so 44.4% is a hard-set figure for 2023 models, not a representative rate. Its strongest C01-relevant finding is not in the record: exposing sub-translations for correction raised accuracy to 86.1% (1.4 loops on average), and Codex sub-translations let Bloom solve 4 of 11 more without a human. That is evidence that an exposed intermediate form can be corrected, which is a better 'why' for R3 than lossiness."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2023.emnlp-main.985",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (Crossref: EMNLP 2023, pp.15880-15903, Chen, Gandhi, Zhang, Fan; DataCite 10.48550/arxiv.2305.07766; OpenAlex W4389519952)",
+   "locator_checked": "yes (77.7% is in Sec 1, PDF p.2, not the Abstract; Table 2 PDF p.7; >95% in the Abstract)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/2305.07766.pdf sha256 233168da...df6d recomputed, matches (arXiv v2, 22 Mar 2024); Abstract, Sec 1, Sec 7.1 and Tables 2-3 read",
+   "notes": "GPT-4 few-shot end-to-end 77.7% over 300 samples (100 per domain via the ChatGPT Plus web interface, Sec 1), per domain 62 / 87 / 84% (Table 2), confirmed; the fine-tuned lifted T5 with GPT-3 AP detection exceeds 95% (Table 2). Add the per-domain spread (62-87%) and that the GPT-4 test was ad hoc through a consumer UI. Also relevant and unrecorded: the paper's own best route decomposes the translation (AP recognition, then lifted parsing), which beats direct end-to-end translation; that supports an explicit intermediate step, though in a trained pipeline."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; arXiv 2109.05093 sha256 3621f5c3...ffd4 recomputed, matches)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Partial confirmed for the rescoped R3: grammar and schema validity during decoding, not extraction of the brief's targets; same finding counted under R2."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (OpenAlex W7168327706)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2607.11334.pdf sha256 55b8cfd1...a7d762 recomputed, matches",
+   "notes": "Partial confirmed: its pipeline compiles the brief to a specification, but the prose-to-spec step is not measured separately and the gain is the whole harness."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: source_url https://arxiv.org/pdf/2306.00110v1 added; sha256 a203a761... recomputed, matches",
+   "notes": "Only provenance fields changed in baf9e8dc. Verdict unchanged."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: figaro-2201.10936v4.pdf sha256 6ca3f144... recomputed, matches",
+   "notes": "Stale 'change' field fixed as asked in round 5. Direct for 'explicit attributes are followed' only."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2109.00663.pdf sha256 22730e83... recomputed, matches",
+   "notes": "Stale 'change' field fixed. Direct for 'explicit attributes are followed' only."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (OpenAlex W7168327706)",
+   "locator_checked": "yes (App. I, PDF p.15: five raters, 40 judgements per cell, task-clustered CI [.75, .95] adherence, Fleiss' kappa -.13 to .03)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 55b8cfd1... matches",
+   "notes": "Round-5 fix applied correctly: expert limits now in finding and limitations. Note that the 40 judgements are repeated ratings of 8 tasks; the authors themselves do not treat them as independent."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 85a7f5a5... matches",
+   "notes": "Unchanged in baf9e8dc; restated so this file is complete for R1."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "acl:2024.findings-acl.373",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: acl-2024.findings-acl.373.pdf sha256 d843c60f... matches",
+   "notes": "Provenance fields only. Unchanged."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "arxiv:2201.11227",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2201.11227.pdf sha256 48271537... matches",
+   "notes": "Provenance fields only. Unchanged."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2109.05093.pdf sha256 3621f5c3... matches",
+   "notes": "Provenance fields only. Unchanged."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (prior rounds)",
+   "notes": "Unchanged link; the R2 revised_text arithmetic is now right: 1,750 - 514 = 1,236 = 516 with no ABC + 720 not admitted."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Table 1, PDF p.7: MuseCoco 40.63, BFT 65.27, proposed 78.33; global 78.14 / 81.54 / 82.55)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: 2407.04331.pdf sha256 4a8b65f9... recomputed, matches",
+   "notes": "Base 40.63% added and author string fixed ('Haiming Xu'), as asked in round 5."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes (App. B.4, Table 13, PDF p.16: Key 57.42, Tempo 92.71, Time Signature 99.14, Bar 71.80, Time 65.82, Artist 50.03)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 a203a761... matches",
+   "notes": "R1 copy-over text removed; per-field gap stated; the Table 6 temper is correct. Weakness not in the record: the 57.42% key gap is a 2023 attribute-conditioned model. Text2Score (2026), a plan-conditioned trained decoder, delivered the prompt's key in 97.41% and time signature in 99.14% from a GPT-5.1 plan (Table 2). Delivered match includes plan errors, so its realiser's key accuracy is at least that. The 'large key gap' is therefore a property of one older realiser, not of learned realisers in general. See missed_contrary."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes (Table 6: row-form/order 27.1 -> 99.4, non-collision 33.5 -> 58.3, texture 69.0 -> 74.6)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 55b8cfd1... matches",
+   "notes": "'Not controlled by code alone' and 'true by design' applied in finding, entailment and limitations. Supports only 'code-enforced properties are delivered', as the entailment now says."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (same work as the R3 link; OpenAlex W7161119968)",
+   "locator_checked": "yes (Table 2, PDF p.5; Prompt Adherence paragraph, PDF p.6)",
+   "accurate": "partly",
+   "notes": "100.00% key and time signature on ComposerX's valid outputs, 50.00% valid files and instrument hallucination confirmed. Two things are missing and they cut in opposite directions. (a) Text2Score's 97.41% key is marked significantly lower than ComposerX's 100.00% (*, p < 0.05, Welch), and ComposerX tempo is 99.16% vs 92.24% (***). So with the same LLM (GPT-5.1), direct reading of explicit key, metre and tempo was at least as good as the plan route, and significantly better on key and tempo. (b) Table 2 is computed on valid files only, and ComposerX's are half the prompts. Its 100% is conditional on producing valid ABC at all. ComposerX is a multi-agent LLM system (4,484 calls), not one-shot direct writing. The bearing 'the plan's advantage lies in other fields (instruments, structure) and in delivery' is fair. 'Reads the brief as well' in the argument_note, counterargument and node understates (a); write 'as well or better on key and tempo, on its valid half'. Add openalex and a verified block."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (Crossref CAV 2023; OpenAlex W4384521943)",
+   "locator_checked": "yes (Table 1, arXiv v1 PDF p.9)",
+   "accurate": "yes",
+   "notes": "16/36 = 44.4% confirmed. The published version adds GPT-3.5-turbo at 33.3% first pass (Table 1, p.391); use the lower figure or both."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "source_url and cache_sha256 now present (round-5 fix applied); hash matches."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "source_url and cache_sha256 now present; hash matches."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.1609/aaai.v39i22.34516",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok (Crossref: AAAI 39(22), pp.23478-23486, 2025, Bhandari, Roy, Wang, Puri, Colton, Herremans)",
+   "locator_checked": "yes (Table 2 on PDF p.7; text on p.6)",
+   "accurate": "yes",
+   "notes": "Corrected entry confirmed against Table 2: rows (layout-shifted in pdftotext) are CR, CLAP, TB 39.70 vs 21.71 (p = 0.1102), TBT 65.80 vs 54.63 (p = 0.2051), CK 33.60 vs 13.70 (p < 0.0001), CKD 35.60 vs 14.59 (p < 0.0001). Hash: I recomputed docs/pdf/doi_10.1609_aaai.v39i22.34516.pdf as d82aba4c2c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6 (64 hex), which equals the recorded cache_sha256. The round-5 review quoted a 62-character string missing '2c' after 'd82aba4c'; that was a transcription error in the review, and the worker's value is correct. Optional: TBT (tempo bin with tolerance) is also not significant; cite it beside TB."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Author string fixed. The R1 argument_note still says 'followed only 65-78%'; add 'from 40.63% for the base model' for consistency with R4."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2603.03305",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes (sha256 3cf7053f... matches)",
+   "accurate": "yes",
+   "notes": "'Resembles plan-then-compile' removed; the entailment now says DCCD is a decoding remedy, not a typed plan. Fixed."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round6-C01",
+   "identity": "ok",
+   "locator_checked": "yes (Fig. 1 p.1; Sec 5.2 p.6: 0.992 -> 0.419 for Direct MusicRLVR)",
+   "accurate": "yes",
+   "notes": "Conflation fixed (0.797 Mixed; 0.992 at one and 0.419 at four constraints over all items); source_url and cache_sha256 added."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "MuseCoco, FIGARO, Dai, MusicConstraintBench (premise) and the twelve-tone harness, all supports, all direct under the C01 rule. Round-5 fixes applied (Text2midi key only, expert-study limits, MusicRLVR wording). Overlap: R1's opening clause 'explicit intermediate musical attributes give the system checkable targets' is now also the whole premise of the rescoped R3; one of the two has to give it up (see reason_tests)."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged: ChatMusician and 2609.34994 direct; Synchromesh and PICARD indirect. 'Of attempts' fix and the 516 + 720 split are correct."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Countable: Text2Score (direct), MuseCoco text-to-attribute (indirect), nl2spec (indirect, non-music) and NL2TL (indirect, non-music). Partial: MusicConstraintBench (changed from supports, because it does not measure the rescoped step), PICARD, the twelve-tone harness. Only one direct link, and that link's own Table 2 holds the strongest contrary result: with the same LLM, direct reading of explicit key and tempo beat the plan route. The count clears the 2-link gate, but the reason's argument is weak (see reason_tests)."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "MuseBarControl, MuseCoco Table 13 and twelve-tone Table 6, all supports. The per-field statement is now honest. Missed contrary: Text2Score's plan-conditioned trained decoder delivers key 97.41% and time signature 99.14%, so the large key gap rests on one 2023 realiser."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C01-R3",
+   "answers_why": "partly",
+   "because_test": "weak: passes only as an enabling premise, and half of the new wording is a cost",
+   "restates_other_claim": "no longer restates C06 (the verification gain is moved to an edge); now overlaps C01-R1's first clause",
+   "comment": "Read as 'C01 holds because a typed plan is the step where a prose brief becomes explicit, checkable targets, a step that can be performed and measured but is lossy'. (1) 'Can be performed and measured' says the step is feasible, not that it helps. (2) 'Lossy' is a cost of the plan route, and the evidence for it (MuseCoco 75.88-78.11%, nl2spec 44.4% or 33.3%, NL2TL 77.7%) argues against C01 unless something recovers the loss. (3) 'Checkable targets' is R1's opening clause again. (4) The only same-model comparison, Text2Score vs ComposerX (both GPT-5.1), shows the direct route reading explicit key and tempo significantly better than the plan route, on the half of prompts where it produced valid ABC. So the links establish that the step exists, matters (errors propagate, Text2Score Table 4) and loses targets. They do not show that making it explicit beats implicit reading. What would make R3 a C01-specific reason with a real 'why' is the property the evidence does show: an exposed intermediate form can be inspected and corrected before notes exist (nl2spec: interactive correction of exposed sub-translations 44.4 -> 86.1%, 1.4 loops; Codex sub-translations lift Bloom without a human, 4 of 11; Text2Score's authors propose inspecting and overriding the plan; NL2TL's decomposed route beats end-to-end translation). A direct writer's reading of the brief is visible only in its notes. That framing turns 'lossy' from a concession into the reason the step should be exposed, and it does not restate R1 or C06. Its limits must be stated: the correction evidence is non-music and partly human-in-the-loop, and no music study scores or corrects an LLM plan against the brief."
+  },
+  {
+   "reason": "C01-R4",
+   "answers_why": "yes",
+   "because_test": "passes as a design argument",
+   "comment": "The per-field gap and 'true by construction' are now stated. Remaining weakness: the large key gap is a MuseCoco (2023) result. Text2Score's trained, plan-conditioned decoder reached 97.41% key and 99.14% time signature from a GPT-5.1 plan. Say 'large for key and chords in MuseCoco and MuseBarControl', not for learned realisers in general. The blind red team running in parallel should test this."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C01-R1",
+   "verdict": "follows",
+   "comment": "Round-5 fixes applied: expert limits, Text2midi restricted to key (tempo n.s.), MusicRLVR phrased without a two-stage comparison. Minor: the MuseBarControl clause ('65-78%') should start from 40.63% as in R4."
+  },
+  {
+   "reason": "C01-R2",
+   "verdict": "follows",
+   "comment": "Unchanged and accurate."
+  },
+  {
+   "reason": "C01-R3",
+   "verdict": "partly follows; understates the strongest counterevidence",
+   "comment": "The links named are now all countable or marked partial, so the note follows from counted links, except that 'MusicConstraintBench shows explicit targets are machine-checkable' now rests on a partial link (fine as context, not as entailment). 'Its quality bounds delivered adherence' is stronger than Text2Score shows; the ablation shows delivered key and instrument match fall with weaker planners, with plan accuracy never scored and a trained decoder in between. Write 'tracks'. 'ComposerX 100.00% on valid outputs ... reads the brief as well' understates: on key and tempo the direct route was significantly better (p < 0.05 and p < 0.001), on the 50% of prompts with valid output. The 44.4-77.7% range should use the published nl2spec (GPT-3.5-turbo 33.3%) and say both studies are 2023-era. The concession ('no study scores an LLM's music plan directly against the brief'; checking benefit is C06's) is honest."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "follows; one missed contrary",
+   "comment": "Per-field figures, 'not controlled by code alone', 'true by construction', the 0.992 -> 0.419 fix and 'unmeasured' are all applied correctly. Add Text2Score's plan-conditioned trained decoder (key 97.41%, time signature 99.14%) to the counterevidence sentence beside NotaGen and MusicRLVR."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C01-R3",
+   "verdict": "logged; one count mismatch; method narrow",
+   "comment": "16 arXiv queries are logged in search-log-C01.jsonl (RP-040 round5 trail). Their 'returned' values sum to 83 but 'examined' sums to 62 (the information-extraction query returned 46 and examined 25); the string says 'Screened 83 records by title'. Write 62 screened, or log all 83 as examined. The 5 failed HTTP attempts are mentioned but not logged. OpenAlex answered with the bearer header during this review (3 identity lookups), so the 3 refused OpenAlex searches can now be rerun. My 4 arXiv spot checks found nothing music-specific beyond Text2Score. They did find newer NL-to-LTL evaluations of contemporary LLMs (arXiv 2604.07321; 2608.06287, abstract-only, unverified) that should be screened, since nl2spec and NL2TL use 2023 models. 'None scores an LLM's music plan directly against the brief' holds provisionally."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "logged and consistent",
+   "comment": "6 arXiv queries, returned 0+1+1+5+0+1 = 8, matching '8 records screened by title, 2 by abstract'; IteraSong and the composer-style paper are in the screening CSV. 'Narrow gap stands' is acceptable. Note that Text2Score, already in the file, bears on R4's premise (see missed_contrary)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count_six_fields": 274,
+  "within_275": true,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Claim (final) now matches lit/C01.json revised_claim word for word. OK.",
+   "Response: 'planner quality governs delivered key match (Text2Score 88.89 to 69.26%)' is accurate but selective. The same table shows the direct, LLM-only route (ComposerX, same GPT-5.1) matching explicit key 100.00% against the plan route's 97.41% (p < 0.05), on valid outputs. That is the strongest counter to R3, and the node does not mention it. Add, for example: 'direct LLM writing matched explicit key and metre on its valid half (ComposerX), so the plan's gain is in other fields and in delivery'.",
+   "'LLM prose-to-spec 44-78%' should be 33-78% if the published nl2spec (GPT-3.5-turbo 33.3%) is used.",
+   "Warrant R4 'learned realisers miss key and chords that code sets by construction' overgeneralises one 2023 realiser; Text2Score's trained decoder delivers key 97.41%. Write 'a learned realiser (MuseCoco) misses key...'.",
+   "'(pending re-review)' markers: this review resolves them. R3 is 4 countable / 1 direct, and MusicConstraintBench is partial for R3.",
+   "Edges: 'enables C06 (plan supplies its checked targets)' is overstated. C06's evidence (code, reasoning, text; MusicConstraintBench reranking) gets explicit targets from the prompt, with no plan. C06's own node lists no C01 edge, and argument-map.md line 31 lists only C15-C18. Either weaken it to 'C01 supplies one source of targets for C06' (non-inferential) or add a justified edge in both nodes and the map. 'Depends on C03' and 'C02 same pillar only' are fine.",
+   "Experiments: X1 72/72 byte-identical and X2 (tie at ceiling on tempo, key, metre; genre 24/24 vs 6/24 post hoc) match experiments.md. OK.",
+   "Counterargument handled honestly at claim level (conceded); the R3-specific counter (ComposerX) is the gap."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "revised_claim": "Acceptable as is. It already concedes that checking or verifier training raises adherence without a plan.",
+  "proposals": [
+   "R3 revised_text (reframe so the reason gives a 'why' that is specific to C01 and is not R1's premise): 'Because a typed plan exposes the translation of a prose brief into explicit targets as an artefact that can be inspected and corrected before any notes exist, and that translation is measurably lossy: in symbolic music, delivered key and instrument match track the planning LLM (Text2Score: key 97.41% with GPT-5.1, 88.89% to 69.26% with weaker planners) and a trained extractor drops from 99.96% on template text to 75.88-78.11% on musician-written briefs (MuseCoco); outside music, untrained LLMs translate prose requirements into formal specifications correctly in 33.3-77.7% of cases, and correcting the exposed intermediate translation raised this to 86.1% (nl2spec; NL2TL). A direct writer makes the same translation implicitly, visible only in its notes, and for explicit key, metre and tempo it can read the brief as well or better (ComposerX, on its valid half). No study scores or corrects an LLM-written music plan against the brief.'",
+   "R1 revised_text: if R3 is reframed as above, R1 keeps 'checkable targets'; if R3 keeps its current wording, drop R1's opening clause to remove the duplication.",
+   "R4 revised_text: 'learned generators given explicit attributes realise them unevenly' -> add 'in MuseCoco and MuseBarControl; a newer plan-conditioned decoder reaches 97.41% key (Text2Score)'.",
+   "Counterargument (claim level): replace 'ComposerX, LLM-only, reads explicit key and metre as well' with 'ComposerX, LLM-only with the same GPT-5.1, matched explicit key and metre on 100% of its valid outputs (key significantly above the plan route) but produced valid ABC for only 50% of prompts'."
+  ]
+ },
+ "missed_contrary": [
+  {
+   "reason": "C01-R4",
+   "claim": "C01",
+   "work_key": "arxiv:2605.13431",
+   "locator": "Table 2 (PDF p.5); Methods (GPT-5.1 1-shot planner)",
+   "finding": "A trained plan-conditioned decoder, given a GPT-5.1 bar-wise plan, delivered the prompt's key signature in 97.41%, time signature in 99.14% and tempo in 92.24% of valid outputs (238 prompts).",
+   "bearing": "The large key gap in R4 (MuseCoco 57.42%) is not general to learned realisers; a 2026 realiser is near ceiling on key and metre. This narrows the fields where a deterministic compiler is designed to help to chords (and perhaps key for older realisers)."
+  },
+  {
+   "reason": "C01-R3",
+   "claim": "C01",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18 (published version)",
+   "locator": "Table 1 (printed p.391, PDF p.9 of the CC BY VoR)",
+   "finding": "GPT-3.5-turbo translated 12/36 (33.3%) correctly on first pass, 17/36 (47.2%) with in-distribution examples, 21/36 (58.3%) interactively.",
+   "bearing": "Lower first-pass figure for a general chat LLM than the Codex 44.4% recorded."
+  },
+  {
+   "reason": "C01-R3",
+   "claim": "C01",
+   "work_key": "arxiv:2604.07321; arxiv:2608.06287 (abstract-only, unverified)",
+   "locator": "Abstracts",
+   "finding": "Newer evaluations of contemporary LLMs on NL-to-LTL: one reports LLMs better on syntax than semantics, improved by detailed prompts and by recasting as code completion; the other reports practically significant performance from six modern LLMs without fine-tuning on 15 requirements.",
+   "bearing": "The 2023-era 44.4% and 77.7% may understate current LLMs; screen and read before citing either range as representative."
+  }
+ ],
+ "schema_checks": {
+  "revision3_links_provenance": "all revision>=3 links in C01-R1..R4 have source_url, cache_sha256 and access full_text; every sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf matched (2605.13431, 2306.00110, 2609.23665, 2303.04864, 2305.07766, 2607.11334, 2407.04331, 2109.05093, 2201.10936v4, 2109.00663, ACL 2024.findings-acl.373, 2201.11227, 2603.03305, AAAI 34516)",
+  "revision3_contrary_provenance": "all revision-3 contrary entries carry source_url and cache_sha256 (R1 ijcai 1134, 2609.23665, 2407.04331; R2 079017-0774, 2607.11334, 2603.03305, 2606.08722; R3 2609.23665, 2607.11334, 2605.13431, 2303.04864; R4 ijcai 1134, 2609.23665)",
+  "redteam_response_answer_type": "FAILS the convention: the 34 reason-level redteam_response items in C01-R1 (11), R2 (9), R3 (7) and R4 (7) use the key 'answer' (values a-d), not 'answer_type'. C07-C20 use 'answer_type'. Only the 4 claim-level round5 items (CL-R5-01..04) have 'answer_type'. Rename the key; values are all valid (a, b, c or d).",
+  "verdict_proposed": "integrate.py ignores verdict_proposed; this file records real verdicts for every revision-3 link, so C01 counts change only after the lead reruns tools/integrate.py.",
+  "claim_evidence_matrix": "STALE: claim-evidence-matrix.csv still lists displaced R3 links (Atil, Ouyang, Yuan) and old R4 links (DeepBach, Anticipatory, MMM, Chen 2020), and not the round-4/5 links. Per-reason counts in the matrix do not match C01.json or this review. Rerun integrate.py."
+ },
+ "fixes_needed": [
+  "R3 Text2Score link: locator page (Plan Quality Ablation text is PDF p.7); add the ComposerX significance (key 100.00 vs 97.41%, p < 0.05; tempo 99.16 vs 92.24%, p < 0.001) and the valid-files-only condition (ComposerX 50%) to counterevidence; openalex W7161119968.",
+  "R3 MuseCoco link: Table 12 is on PDF p.16; add 'template test set is in-distribution; 17 texts; label source not stated'.",
+  "R3 MusicConstraintBench: record as partial for the rescoped R3 (does not measure prose-to-targets).",
+  "R3 nl2spec: prefer the published CC BY version (Table 1, p.391), add GPT-3.5-turbo 33.3% / 47.2% / 58.3%; fix 'earlier non-LLM methods' (nl2ltl uses GPT-3 or Rasa; T5 is fine-tuned); note the in-distribution examples stayed in the test set; openalex W4384521943.",
+  "R3 NL2TL: 77.7% is in Sec 1 (p.2), not the Abstract; add per-domain 62/87/84% and the consumer-UI ad hoc test; openalex W4389519952.",
+  "R3 revised_text and argument_note: reframe as in claim_wording (inspectable and correctable translation), or drop R1's opening clause; 'bounds' -> 'tracks'; 'reads the brief as well' -> 'as well or better on key and tempo, on its valid half'.",
+  "R3 no_direct_search: '83 screened' vs 62 examined in the log; log the HTTP attempts; rerun the 3 OpenAlex searches (the bearer key works now); screen arXiv 2604.07321 and 2608.06287.",
+  "R4: add Text2Score Table 2 as contrary (trained plan-conditioned decoder: key 97.41%, time signature 99.14%) and limit 'large key gap' to MuseCoco.",
+  "Text2Score R3 contrary entry: add significance and valid-half caveat; openalex; verified block.",
+  "redteam_response: rename 'answer' to 'answer_type' in all 34 reason-level items.",
+  "Node: add the ComposerX counter, 33-78%, R4 warrant scoped to MuseCoco, drop '(pending re-review)', weaken or justify the C06 edge (argument-map.md and C06 node do not list it).",
+  "Lead: rerun integrate.py (matrix stale)."
+ ],
+ "redteam_needed": {
+  "needed": true,
+  "scope": "C01-R3 and C01-R4 as reworded in baf9e8dc",
+  "why": "Running in parallel (redteam-C01-R3R4, not read by this reviewer). RP-118 should not close until its findings are answered."
+ },
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Round 6: R1 5/5, R2 4/2, R3 4/1 (Text2Score direct; MuseCoco extractor, nl2spec, NL2TL indirect; MusicConstraintBench, PICARD, twelve-tone partial), R4 3/3. R3 clears the count gate but its argument is weak: 'lossy' is a cost, 'checkable targets' repeats R1, and the only same-model comparison (Text2Score vs ComposerX) favours the direct route on explicit key and tempo. Reframe R3 around inspectable, correctable translation. R4 misses Text2Score as contrary. redteam_response uses 'answer' instead of 'answer_type'. Matrix stale."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 19,
+  "supports": 16,
+  "partial": 3,
+  "contrary_entries_reviewed": 8,
+  "verdict_changed": [
+   "C01-R3 MusicConstraintBench (2609.23665) supports -> partial (rescoped R3)"
+  ],
+  "directness_changed": []
+ }
+}

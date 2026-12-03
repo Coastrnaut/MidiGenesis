@@ -70,3 +70,5 @@ Run 2026-12-03 (RP-074 implement):
   not ATT-caused); Kollnig 2022b: "potential violations". Both reviewed, indirect.
 - argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-074 (round 4).
 - Evidence checklists are reviewer-owned and stay unticked (documented default: proceed, as in earlier rounds).
+- Round 5 (review-round5-C10.json): MG-292 idle stated as short (about 1 s); client-side loopback enforcement named
+  (netpolicy.cpp:112, 147-151); RT1-03/04 stale status removed; argument_note rev 8; counts unchanged 6 countable, 3 direct.

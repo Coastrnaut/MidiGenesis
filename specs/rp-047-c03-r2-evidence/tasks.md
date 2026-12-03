@@ -80,3 +80,8 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 ## Phase 11: Convergence
 
 - [X] T033 Replace "count by the red team from the extracted table" in the Dash and Agres (doi:10.1145/3672554) C03-R2 contrary finding with "reviewer re-count, round 4" and align its verification note per review-round5-C03.json contrary_reviews[R2 doi:10.1145/3672554] (partial)
+
+## Phase 12: Convergence
+
+- [X] T034 Add answer_type (equal to the recorded answer code) to the ten C03-R2 redteam_response items that lack it per review-round6-C03.json structural_check (partial)
+- [X] T035 Replace "Unreviewed until the lead re-review" in the Dash and Agres contrary verification with the round-6 review outcome per review-round6-C03.json contrary_reviews[R2 doi:10.1145/3672554] (partial)

@@ -32,3 +32,15 @@
 | Red team: Claim narrowed (architectures and explicit-repeat representations; recurrence within bounds; adherence untested) | lit/C17.json revised_claim (red-team wording adapted) | redteam-C17.json proposed_claim_wording |
 | Red team: Counterargument TOMI ILS 0.16/0.10/0.09 vs 0.16/0.22/0.48; Museformer; Suri 24-39% | TOMI, Museformer, Suri contrary entries (C17-R1) | redteam-C17.json strongest_counterargument |
 | Red team: qualifiers per narrowed R1-R4; six fields 273 words | lit/C17.json R1-R4 revised_text | SC-003 |
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps (code alignment 2026-12-03; src/mgl/compiler.cpp:693) |
+
+## Review round 6 (2026-12-03, review-round6-C17.json)
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps: no engine reads TENSION; the compose-request projection reports it lossy (src/mgl/compiler.cpp:693); the direct compile only stores it (src/mgl/arrangement.cpp:332); origin/main a3408665 |

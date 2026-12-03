@@ -1,7 +1,7 @@
 {
  "claim": "C20",
  "claim_text": "An openly documented hybrid platform can serve as a reproducible computational research instrument.",
- "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable; for that path we measured byte-identical output across runs on one machine and one build (X1) and propose cross-machine and cross-compiler output hashes as a further experiment. LLM-dependent results are recorded (what was sent and received) but not reproducible; repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct.",
+ "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable; for that path we measured byte-identical output across runs on one machine and one build (X1) and propose cross-machine and cross-compiler output hashes as a further experiment. LLM-dependent results are recorded (by default request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, which are off by default) but not reproducible; repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct.",
  "reasons": [
   {
    "id": "C20-R1",
@@ -102,7 +102,7 @@
     {
      "work_key": "doi:10.1109/MSR66628.2025.00115",
      "title": "Does Functional Package Management Enable Reproducible Builds at Scale? Yes.",
-     "authors": "Julien Malka; Stefano Zacchiroli; Th\u00e9o Zimmermann",
+     "authors": "Julien Malka; Stefano Zacchiroli; Théo Zimmermann",
      "year": 2025,
      "venue": "2025 IEEE/ACM 22nd International Conference on Mining Software Repositories (MSR), pp. 775-787",
      "doi": "10.1109/MSR66628.2025.00115",
@@ -651,6 +651,8 @@
      "year": 2023,
      "venue": "NeurIPS 2023 Datasets and Benchmarks Track (arXiv 2306.10548, camera-ready version)",
      "doi": "10.48550/arxiv.2306.10548",
+     "proceedings_doi": "10.52202/075280-1722",
+     "pages": "39626-39647",
      "arxiv": "2306.10548",
      "openalex": "",
      "url": "https://arxiv.org/abs/2306.10548",
@@ -665,9 +667,10 @@
      "counterevidence": "Sec 5: dataset licensing and missing standard preprocessing limited the benchmark, so a fixed interface still inherits dataset bias",
      "cache_sha256": "b89593b94aa22b490568f865244ba794169f43eb90d3f6cf415458265a225072",
      "cache_path": "out/paper-cache/arxiv-2306.10548.pdf",
+     "cache_file": "arxiv-2306.10548.pdf",
      "source_url": "https://arxiv.org/pdf/2306.10548",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-115 round-3 fix (review-round3-C20): directness direct -> indirect; doi added; 2026-12-03 RP-115 round-4 fix (review-round4-C20): music_domain true (music audio benchmark)",
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-115 round-3 fix (review-round3-C20): directness direct -> indirect; doi added; 2026-12-03 RP-115 round-4 fix (review-round4-C20): music_domain true (music audio benchmark); 2026-12-03 RP-115 round-5 optional fix (review-round5-C20 W8): proceedings_doi 10.52202/075280-1722 and pages 39626-39647 (Crossref NeurIPS 36, per review), cache_file set (sha256 b89593b9... matches docs/pdf copy)",
      "lead_fix": "finding restores 'and model size' and marks the confound statement as motivation; entailment narrowed, per review-round2-C07-C08-C09-C20.json",
      "directness_note": "Indirect under the C20 rule: MARBLE builds a fixed evaluation interface and benchmarks models; it does not test reproducibility or documentation (no re-run, re-implementation or replication measured). DOI identity checked via DataCite (Yuan et al., 25 creators, 2023). Review round 3 supersedes FR-012's 'unchanged' for directness and doi only; verdict stays partial.",
      "music_domain": true
@@ -1084,6 +1087,14 @@
      "finding": "Biderman, Engstrom, Henderson, Bouthillier contrary entries correct",
      "response": "No change.",
      "action": "none"
+    }
+   ],
+   "round5_review_response": [
+    {
+     "finding": "W8 (optional): MARBLE record lacks proceedings DOI, pages and cache_file",
+     "response": "proceedings_doi, pages and cache_file added; verdict partial and directness indirect unchanged (not counted).",
+     "action": "link fields",
+     "answer_type": "c"
     }
    ]
   },
@@ -1701,7 +1712,7 @@
     {
      "work_key": "doi:10.1007/s10844-013-0249-4",
      "title": "Evaluation in Music Information Retrieval",
-     "authors": "Juli\u00e1n Urbano; Markus Schedl; Xavier Serra",
+     "authors": "Julián Urbano; Markus Schedl; Xavier Serra",
      "year": 2013,
      "venue": "Journal of Intelligent Information Systems 41(3), pp. 345-369",
      "doi": "10.1007/s10844-013-0249-4",
@@ -1902,10 +1913,10 @@
      "url": "https://arxiv.org/abs/2207.07048",
      "version": "published (read as arXiv version)",
      "access": "full_text",
-     "locator": "Abstract (p. 1); Sec 1 scope and definitions (p. 1); model info sheets (abstract; p. 8)",
+     "locator": "Abstract (p. 1); Sec 1 scope and definitions (p. 1); Sec 2 lower-bound paragraph; Sec 3.4 limitations of model info sheets; Sec 4 Finding 1 and Fig. 1 caption; App. C",
      "finding": "A survey found leakage errors reported in 17 fields affecting 329 papers, found by later re-examination; in a reproduction of civil-war prediction papers whose code and data were available, every paper claiming complex ML beat logistic regression failed to reproduce once leakage was fixed, and the authors state none of those errors could have been caught by reading the papers. They distinguish computational reproducibility from correct analysis.",
-     "entailment": "contrary: Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
-     "bearing": "Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
+     "entailment": "contrary: Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, the authors argue that their model info sheets would enable detection in each case (Sec 4; App. C maps each leakage type to sheet questions, an argument, not a test) and note that sheet claims cannot be verified without computational reproducibility (Sec 3.4); yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
+     "bearing": "Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, the authors argue that their model info sheets would enable detection in each case (Sec 4; App. C maps each leakage type to sheet questions, an argument, not a test) and note that sheet claims cannot be verified without computational reproducibility (Sec 3.4); yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
      "context": "Survey of leakage reports across fields plus a reproduction study of civil-war-prediction papers using their own code and data.",
      "limitations": "ML-based science; detection depended on a dedicated outside effort.",
      "directness": "direct",
@@ -1924,12 +1935,12 @@
       "identity_source": "OpenAlex W4385576721 and Crossref 10.1016/j.patter.2023.100804 (Patterns): title, first author Kapoor, 2023 match",
       "identity_ok": true,
       "sha256_ok": true,
-      "locator_read": "Abstract (17 fields, 329 papers; errors not catchable by reading the papers; model info sheets) and Sec 1 (computational reproducibility defined) read in pdftotext output",
+      "locator_read": "Abstract (17 fields, 329 papers; errors not catchable by reading the papers; model info sheets) and Sec 1 (computational reproducibility defined) read in pdftotext output; round 5: Sec 2 lower-bound paragraph, Sec 3.4, Sec 4 Finding 1, Fig. 1 caption and App. C re-read",
       "notes": "Mixed bearing; also bears on the claim level (re-execution is not correctness).",
       "date": "2026-12-03",
       "by": "RP-117"
      },
-     "change": "2026-12-03 RP-117: merged from red team RP-157 after independent verification; needs lead re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): 'artifacts available' and 'not catchable by reading' scoped to the civil-war reproductions (verified Sec 4, arXiv p. 4-5); 2026-12-03 RP-117 round-4 fix (review-round4-C20): model info sheets (Sec 4, App. C) and Sec 2 lower bound added (verified in arxiv-2207.07048.pdf text)"
+     "change": "2026-12-03 RP-117: merged from red team RP-157 after independent verification; needs lead re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): 'artifacts available' and 'not catchable by reading' scoped to the civil-war reproductions (verified Sec 4, arXiv p. 4-5); 2026-12-03 RP-117 round-4 fix (review-round4-C20): model info sheets (Sec 4, App. C) and Sec 2 lower bound added (verified in arxiv-2207.07048.pdf text); 2026-12-03 RP-117 round-5 fix (review-round5-C20 W1, W3): model info sheets reworded as the authors' argument (Sec 4; App. C mapping; Sec 3.4 sheet claims unverifiable without computational reproducibility); locator extended (re-read in pdftotext output of arxiv-2207.07048.pdf, sha256 c433bced... matches)"
     },
     {
      "work_key": "doi:10.1609/aaai.v32i1.11503",
@@ -1973,8 +1984,8 @@
     }
    ],
    "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level.",
-   "argument_note": "Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.",
-   "argument_note_revision": 6,
+   "argument_note": "Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (the authors argue, without testing, that their model info sheets would have exposed it), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.",
+   "argument_note_revision": 7,
    "revised_text_previous": "Because available code, documented settings and recorded derivation trails let reviewers and auditors inspect how results were produced.",
    "redteam_response": [
     {
@@ -2135,6 +2146,26 @@
      "response": "music_domain false set on the Raff link and contrary and on Gundersen and Kjensmo; finding amended.",
      "action": "fields"
     }
+   ],
+   "round5_review_response": [
+    {
+     "finding": "W1/issue 1: Kapoor bearing and entailment say model info sheets 'detected' the leakage; the source argues they would enable detection (Sec 4; App. C mapping) and Sec 3.4 says sheet claims cannot be verified without computational reproducibility",
+     "response": "Reworded to the reviewer's text after re-reading Sec 4, Fig. 1 caption, Sec 3.4 and App. C; the 'supports documentation as enabling inspection' clause removed as unsupported.",
+     "action": "contrary entailment and bearing",
+     "answer_type": "c"
+    },
+    {
+     "finding": "W2: R4 argument_note parenthesis states sheet detection as an observed result",
+     "response": "Parenthesis replaced: the authors argue, without testing, that the sheets would have exposed it.",
+     "action": "argument_note revision 7",
+     "answer_type": "c"
+    },
+    {
+     "finding": "W3 (optional): Kapoor locator lists only abstract, Sec 1 and p. 8",
+     "response": "Locator extended with Sec 2, Sec 3.4, Sec 4 Finding 1 and Fig. 1 caption, App. C (all re-read).",
+     "action": "contrary locator",
+     "answer_type": "c"
+    }
    ]
   }
  ],
@@ -2149,7 +2180,7 @@
    "how_it_compares": "mir_eval standardizes MIR evaluation implementations; MidiGenesis metrics registry plays a similar role."
   }
  ],
- "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data.",
+ "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round5-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/store.h:265-289 transcript-free audit row; include/midigenesis/workspace/transcripts.h:40; src/workspace/transcripts.cpp:63-64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviations.md item 18).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: revision-3 links and argument notes added",
@@ -2165,7 +2196,14 @@
   "2026-12-03 RP-117 round 3: C20-R4 argument_note revision 5 (Raff caveat restored; Raff and Farris removed; Kapoor scoped to the civil-war reproductions; Hentschel partial; provisional markers removed); Gundersen and Kjensmo moved to contrary with source URL; Raff and Farris dropped; per review-round3-C20.json",
   "2026-12-03 RP-137 round 3: counterargument scoped to one machine and one build (X1); gaps rewritten with round-3 counts; node warrant, qualifiers, response and edges per review-round3-C20.json",
   "2026-12-03 RP-117 round 4: C20-R4 argument_note revision 6 (Simmhan partial, not counted; 329 papers a lower bound found mostly from paper content; model info sheets in the civil-war case), Kapoor bearing, music_domain fields, per review-round4-C20.json",
-  "2026-12-03 RP-137 round 4: counterargument last sentence tightened (separable only to the extent plans take the deterministic path X1 tested), per review-round4-C20.json"
+  "2026-12-03 RP-137 round 4: counterargument last sentence tightened (separable only to the extent plans take the deterministic path X1 tested), per review-round4-C20.json",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-137 items 4, 16 C20.revised_claim: replaced; previous wording: \"LLM-dependent results are recorded (what was sent and received) but not reproducible\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-137 items 4, 16 C20.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W1: C20-R4 contrary Kapoor and Narayanan entailment: model info sheets argued, not shown to detect (Sec 4, Sec 3.4, App. C re-read in arxiv-2207.07048.pdf); previous wording: \"contrary: Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.\"",
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W1: C20-R4 contrary Kapoor and Narayanan bearing: model info sheets argued, not shown to detect (Sec 4, Sec 3.4, App. C re-read in arxiv-2207.07048.pdf); previous wording: \"Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.\"",
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W3: C20-R4 contrary Kapoor and Narayanan locator; previous wording: \"Abstract (p. 1); Sec 1 scope and definitions (p. 1); model info sheets (abstract; p. 8)\"",
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W2: C20-R4.argument_note revision 6 -> 7 (model info sheets argued, not tested); previous wording: \"Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.\"",
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W4-W6: gaps counts label (round 5), code cites (store.h:265-289, transcripts.cpp:63-64; verified at origin/main a3408665) and deviation pointer (deviations.md item 18); previous wording: \"Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviation to log).\""
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
@@ -2269,6 +2307,38 @@
    "finding": "argument-map.md lines 27, 32-33, 69 lack the narrowed C20 scope",
    "response": "Not edited (lead action); flagged in trace.md.",
    "action": "flag to lead"
+  }
+ ],
+ "round5_review_response": [
+  {
+   "finding": "W4: gaps 'Counts after review-round3-C20' is stale",
+   "response": "Now 'after review-round5-C20'; counts unchanged (R1 4/3, R2 4/4, R3 4/4, R4 6/2).",
+   "action": "gaps",
+   "answer_type": "c"
+  },
+  {
+   "finding": "W5: gaps cites transcripts.cpp:64 and lacks the hash-only audit row cite",
+   "response": "Cites store.h:265-289 (transcript-free ProviderAuditRecord) and transcripts.cpp:63-64, verified at origin/main a3408665.",
+   "action": "gaps",
+   "answer_type": "c"
+  },
+  {
+   "finding": "W6: '(deviation to log)' is stale; deviations.md item 18 logs it",
+   "response": "Replaced with '(deviations.md item 18)' (read lines 109-112).",
+   "action": "gaps",
+   "answer_type": "c"
+  },
+  {
+   "finding": "W7 (optional): node Check line stale",
+   "response": "Updated to name review-round5-C20 (outside the word count).",
+   "action": "argument-nodes/C20.md",
+   "answer_type": "c"
+  },
+  {
+   "finding": "argument-map.md lines 27, 32-33, 69 still lack the narrowed C20 scope (carried flag)",
+   "response": "Not edited (lead-owned file, outside this brief); flagged again in trace.md and the report.",
+   "action": "flag to lead",
+   "answer_type": "c"
   }
  ]
 }

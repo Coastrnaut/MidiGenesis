@@ -96,3 +96,15 @@ MVP: the contrary merges and the concession (US2, P1). Then the supporting merge
 ## Phase 10: Convergence
 
 - [X] T033 Replace the stale "awaiting re-review" markers in reasons[C19-R2].note and reasons[C19-R2].redteam_response[].action with "reviewed in review-round3-C19" (every merged work is covered by that review), in lit/C19.json per review-round3-C19 argument_notes and redteam_answer_review (partial)
+
+## Phase 11: Convergence
+
+- [X] T034 Replace "re-harmonised" in reasons[C19-R2].revised_text with the review wording (re-rhythmed, ornamented, placed in an inner voice or outside the reference set can pass unflagged) and in argument_note with the review code description (transposed and uniformly time-scaled top-line copies caught; re-rhythmed or ornamented copies change the n-grams and can pass; inner voices not compared; a re-harmonised melody is caught while it stays its track top line; coarse ratio and interval clamps), per review-round4-C19 argument_notes[C19-R2] and claim_wording (contradicts)
+- [X] T035 State R2 weaknesses openly in argument_note: exactly 2 counted links (one downgrade blocks the gate), Malandrino et al. evaluated by its authors, Yin et al. flags not validated against copying ground truth, neither tests the MidiGenesis detector, eight contrary entries against two links, per review-round4-C19 reasons[C19-R2] (partial)
+- [X] T036 Correct the Deng et al. contrary finding/bearing (Table 2 is the Anticipatory Music Transformer fine-tuned on TheoryTab; MAESTRO only Table 1 and App. E), version source_url to v5 for Deng and v1 for Morreale (sha256 verified), add cache_file velardo2016.pdf to the Velardo contrary duplicate, change Deng answer_type d to c and reword the R2 must_answer response (a paper using the screen must report reference set, detector and threshold itself; the report stores neither), with R2 review_response items, in lit/C19.json per review-round4-C19 contrary_reviews and redteam_answer_review (contradicts)
+
+## Phase 12: Convergence (review-round5-C19)
+
+- [X] T037 Correct the Deng et al. contrary finding to "MAESTRO enters only the attribution validation (Table 1) and the setup in App. C" and the round-4 review_response item to "Table 1 and App. C", with wording_log entries, per review-round5-C19 issue 1 (contradicts)
+- [X] T038 Add to reasons[C19-R2].argument_note the reference-normalised overlap and 0.35 default flag threshold (src/analysis/analysis.cpp:635, 640; analysis.h:86) and "a flag and a fixed disclaimer" (analysis.cpp:624), verified on origin/main, per review-round5-C19 issue 3 (partial)
+- [X] T039 Append to the R2 must_answer redteam_response that recall for partial quotations is bounded by the 35% threshold before RQ19, and add review-round5 items with answer_type to reasons[C19-R2].review_response, per review-round5-C19 redteam_answer_review (partial)

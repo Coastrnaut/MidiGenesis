@@ -56,3 +56,11 @@ MVP = US1 (blind opposing case). US2/US3 complete the deliverable; all three are
 
 - [X] T014 Remove the JukeDrummer directness dispute from C16-R2 audit in docs/lab/paper/lit/redteam-C16.json and apply the paper convention (music generation, audio included, is direct; perception studies and reviews are indirect) per FR-005 (contradicts)
 - [X] T015 Record in each reason's base_rate_comment of docs/lab/paper/lit/redteam-C16.json which audit points overlap review-round3-C16 (dynamics control only joint in FIGARO; Makris 2022 rating-only) and which are new per FR-007 (partial)
+
+## Phase 7: Convergence
+
+- [X] T016 Write the blind negation of the replaced C16-R2 (revised_text in lit/C16.json; inputs: claim_text, revised_claim, R2 text/revised_text, scope.md only) and >= 10 preregistered R2 queries into specs/rp-153-c16-redteam/r2-supplement.md before the first R2 query is run per FR-001, FR-002, US1/AC1 (partial)
+- [X] T017 Run every preregistered R2 query (OpenAlex primary; Crossref, DataCite, arXiv API or Europe PMC when OpenAlex returns 429, recorded in the log), log each call to the NEW file docs/lab/paper/lit/search-log-redteam-C16-R2.jsonl, screen the top 15 hits per query into the NEW docs/lab/paper/lit/screening-redteam-C16-R2.csv and compute the R2 base rate per FR-003, FR-004, FR-006, SC-001, SC-002 (partial)
+- [X] T018 Verify each included R2 work (identity, OA PDF in docs/pdf with sha256, locator read, numbers, quote < 15 words, direct, music_domain) and draft the R2 opposing argument with a timestamp before reading any C16-R2 links per FR-005, SC-003, US1 (partial)
+- [X] T019 Unblind: read the C16-R2 links, contrary entries, notes, argument_note, the C16 node, review files and first-round redteam-C16.json; audit the R2 selection and give a verdict, proposed wording, must_answer and a claim-level comment per FR-007, SC-004, US2 (partial)
+- [X] T020 Write the NEW docs/lab/paper/lit/redteam-C16-R2.json (R2 only plus claim-level comment; indent=1, UTF-8, LF), validate JSON/JSONL/CSV parsing, quote lengths and sha256, and confirm that no first-round file changed per FR-008, FR-009, SC-005 (partial)

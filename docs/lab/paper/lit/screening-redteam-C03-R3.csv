@@ -1,0 +1,576 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+10.70675/d28fcb0czd6e9z4d4az8050z242d5f6c9efb,Automatic music transcription of symbolic and polyphonic performances,,C03-R3,irrelevant,exclude,off-topic for R3
+10.5334/tismir.65,Attend to Chords: Improving Harmonic Analysis of Symbolic Music Using Transformer-Based Models,2021,C03-R3,opposes,include,
+10.1162/comj_a_00209,Automatic Functional Harmonic Analysis,2013,C03-R3,mixed,exclude,"formal harmony model (theories informal, model formalises them); no OA full text verified"
+10.1016/j.acha.2015.12.002,Evaluation of small elements of the eigenvectors of certain symmetric tridiagonal matrices with high relative accuracy,2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/interspeech.2014-340,Accuracy evaluation of esophageal voice analysis based on automatic topology generated-voicing source HMM,2014,C03-R3,irrelevant,exclude,off-topic for R3
+10.1017/cbo9780511615429.013,Harmonic analysis and automatic continuity,2003,C03-R3,irrelevant,exclude,off-topic for R3
+10.21428/4020e7ff.5e17f1de,MIR for Early Music Documents: Technologies behind the Semi-Automatic Encoding of Mensural Sources into Symbolic Scores,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/853972,Harmonic Progressions and Prolongation in Post-Tonal Music,1991,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/09298215.2017.1356855,High-Accuracy Frequency Analysis of Harmonic Signals Using Improved Phase Difference Estimation and Window Switching,2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.70675/f273f52az0906z443cza443z172023a62cf5,Automatic Symbolic Goal Abstraction via Reachability Analysis in Hierarchical Reinforcement Learning,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1017/cbo9780511546990.010,Automatic generation of symbolic traces,2007,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9780203424575-7,"Intuition, analysis and symbolic forms",2002,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/iceee.2017.8108844,Symbolic harmonic distortion analysis of op-amp based memristive amplifiers,2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.1093/gmo/9781561592630.article.51086,Harmonic degree,2001,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/854188,Berg's Wozzeck: Harmonic Language and Dramatic Design,1986,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.19251022,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.19254502,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20778397,A Unified Theory of Hypercomplex Systems,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20778398,A Unified Theory of Hypercomplex Systems,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17539180,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17539179,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.16030289,Recursive Harmonic Cosmogenesis: An Integrative Study from Spiral Foundations to Consciousness Fields,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15702132,Codex Recursive Intelligence Architecture (CRIA): An AI Consciousness Engine Built on Glyphic Collapse,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15853508,"Universal Controlled Harmonics: Hyperbolic String Theory Redox (UCH-HSTR) – Recursive Spiral Architecture of Consciousness, Subspace, and Reality",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1768708,Cognitive encoding modeling of musical sequences for vocal performance and intelligent music composition.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-45945-9,Self-supervised multimodal transformer for fine-grained detection of controlled perturbation events in piano performance.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-53657-3,Multi-source music knowledge graph construction and prosodic evolution trajectory prediction via DRL-VAE collaborative learning.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0344490,Visual processing of musical syntax and its relationship to sight-reading ability.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-13064-6,Advancing deep learning for expressive music composition and performance modeling.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1903971,"From perceptual rule transformation to listener attribution judgments: a blind-listening experiment on AI-generated, human-AI collaborative, and human-composed music.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-54981-4,Multi-agent collaboration for coherent long-video music synthesis.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1111/ejn.70662,Early Musical Predictions in the Brain as Indexed by the Mismatch Negativity-From Acoustic Deviants to Cognitive Musical Errors.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0327442,A two-stage deep learning framework for lead instrument recognition in polyphonic music featuring Chinese instruments.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.dib.2025.112364,"""RaagaDhvani: A novel augmented multi-feature dataset: Advancing emotion recognition in Carnatic music with multimodal features and hybrid deep learning"".",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-19348-1,Intelligent generation method of drum music scores based on improved CNN and STFT.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/frcha.2025.1721717,The neuroesthetics of music as an alternative therapeutic model for enhancing youth mental wellbeing.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1725791,The neuro-psychological dimensions of piano interaction: from mental health therapy to intelligent systems.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.neures.2025.105001,"The neurobiology of human sequential signal prediction: Insights from language, music, and mathematics.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s12124-026-10033-0,"Musical Episodic Modulation of Human Functioning: Anticipation Mechanisms, Personal Sense, and Emotional Recall.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.3862/table-7,Table 7: Inter-annotator agreement (Cohen’s $\kappa$) between annotators.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj.1811/table-3,Table 3: Inter-annotator agreement of constructed ME corpus.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerjcs.913/table-2,Table 2: Inter-annotator agreement for the Cancer dataset.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.4049/table-3,Table 3: The inter-annotator agreement for the ten experts.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.47952/gro-publ-103,Messverfahren zum Inter-annotator-agreement (IAA),2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/978-94-024-0881-2_11,Inter-annotator Agreement,2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.3204/table-6,Table 6: Inter-annotator agreement scores between all possible LLM pairs for the CQ categorical responses.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerjcs.200/table-3,Table 3: Inter-annotator agreement (Krippendorff’s alpha) of estimated behavior ratings using different incorporation methods.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.4115/table-3,"Table 3: Pairwise inter-annotator agreement on our dataset measured with Cohen’s $\kappa$, Spearman’s rank correlation ($\rho$), and Krippendorff’s $\alpha$.",,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.3862/supp-1,Supplemental Information 1: Human Annotation Process and Inter-Annotator Agreement for Automatic Error Category Validation in LLM-Generated Mathematical Solutions.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1088/2632-2153/ae5442/data1,Supplementary data,,C03-R3,irrelevant,exclude,off-topic for R3
+10.3897/aca.9.e205952,Accelerating EICAT Assessments Using AI &amp;amp; Evaluating inter-annotator/LLM agreement,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/978-3-319-43958-7_55,Low Inter-Annotator Agreement in Sentence Boundary Detection and Annotator Personality,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.3115/v1/w14-2904,Inter-annotator Agreement for ERE annotation,2014,C03-R3,irrelevant,exclude,off-topic for R3
+10.21105/joss.02989,pygamma-agreement: Gamma $\gamma$ measure for inter/intra-annotator agreement in Python,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.dib.2025.112104,MADOran: A morphologically annotated dataset of Oran.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.jbi.2016.07.016,A computational framework for converting textual clinical diagnostic criteria into the quality data model.,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.1136/jamia.2009.001560,"Mayo clinical Text Analysis and Knowledge Extraction System (cTAKES): architecture, component evaluation and applications.",2010,C03-R3,irrelevant,exclude,off-topic for R3
+10.1136/jamia.2009.001412,Evaluation of a generalizable approach to clinical information retrieval using the automated retrieval console (ARC).,2010,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s10579-012-9214-z,The Hebrew CHILDES corpus: transcription and morphological analysis.,2013,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.cell.2017.01.039,Human Adaptive Immunity Rescues an Inborn Error of Innate Immunity.,2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/1471-2105-7-s5-s11,"NERBio: using selected word conjunctions, term normalization, and global patterns to improve biomedical named entity recognition.",2006,C03-R3,irrelevant,exclude,off-topic for R3
+pmc5905517,Abstracts for the Sixth Biennial SIRS Conference,2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.3736/table-2,Table 2: Examples of memes that triggered annotator disagreement.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/isbi53787.2023.10230706,Leveraging Inter-Annotator Disagreement for Semi-Supervised Segmentation,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-7391084/v1,Dealing with Annotator Disagreement in Hate Speech Classification,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-9236082/v1,FI-RC: Analysing Annotator Disagreement through a Culturally Aware Lexicon,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/09298215.2020.1716811,Explaining harmonic inter-annotator disagreement using Hugo Riemann's theory of ‘harmonic function’,2020,C03-R3,opposes,exclude,"no OA full text (publisher bot-check, not bypassed); not verified"
+10.31235/osf.io/4wu7r,Reconsidering Annotator Disagreement about Racist Language: Noise or Signal?,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.70314/is.2024.sikdd.7,Multilingual Hate Speech Modeling by Leveraging Inter-Annotator Disagreement,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/interspeech.2018-1933,Demonstrating and Modelling Systematic Time-varying Annotator Disagreement in Continuous Emotion Annotation,2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2026.law-main.5,Beyond Annotator Disagreement: Guideline-Induced Errors in Arabic Hate Speech Annotation,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2025.emnlp-main.144,NUTMEG: Separating Signal From Noise in Annotator Disagreement,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/nss/mic44867.2021.9875787,Segmentation of the Hippocampus Head and Body: Comparison of Single Annotator and Multi-annotator,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/interspeech.2022-10379,Unsupervised Symbolic Music Segmentation using Ensemble Temporal Prediction Errors,2022,C03-R3,mixed,exclude,unsupervised symbolic segmentation; no abstract; not read
+10.2139/ssrn.5271896,Annotator Reliability and Probabilistic Consensus for Semantic Segmentation in Digital Pathology,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2025.emnlp-main.1800,Beyond Averages: Learning with Annotator Disagreement in STS,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/2026.emnlp-main.2370,Beyond Consensus: Perspectivist Modeling and Evaluation of Annotator Disagreement in NLP,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-44473-w,Multimodal generative adversarial networks for piano fingering correction and performance expressiveness modeling through audio-visual feature fusion.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+pmc13817277,Letter of Thanks for UEG Week 2026 Reviewers,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.11594/nstp.2022.2433,A Rule-based Spelling Checker for Correcting Punctuation Errors in Indonesia Text using KEBI 1.0 Checker,2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/interspeech.2021-291,Automatic Speech Recognition Systems Errors for Objective Sleepiness Detection Through Voice,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9781315167749-8,Introduction to Voice Leading and Counterpoint,2019,C03-R3,irrelevant,exclude,off-topic for R3
+10.23919/eusipco54536.2021.9616299,Automatic Speech Recognition systems errors for accident-prone sleepiness detection through voice,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9780203997208-3,Three-Voice Counterpoint,2005,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9780203997208-2,Two-Voice Counterpoint,2005,C03-R3,irrelevant,exclude,off-topic for R3
+10.47344/sdubnts.v58i1.690,AUTOMATIC ERROR CORRECTION: EVALUATINGPERFORMANCE OF SPELL CHECKER TOOLS,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.1117/12.2028657,Using a mask rule checker as an electrical rule checker,2013,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/icter53630.2021.9774800,A Rule Based Approach for Detection and Correction of Grammar Errors in Written Active Voice Sinhala Sentences,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.31390/gradschool_disstheses.3412,Palestrina's Use of Triple Meter in Four-Voice Counterpoint.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/speechprosody.2012-14,Automatic detection of voice creak,2012,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/t-c.1975.224250,A Totally Self-Checking Checker Design for the Detection of Errors in Periodic Signals,1975,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/smcsia.2003.1232410,Automatic backdoor analysis with a network intrusion detection system and an integrated service checker,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1190/1.1436894,Counterpoint,1992,C03-R3,irrelevant,exclude,off-topic for R3
+10.17760/d10017331,The chart checker,,C03-R3,irrelevant,exclude,off-topic for R3
+10.7551/mitpress/12513.003.0011,Formalization of Prolongational Reduction,1996,C03-R3,mixed,exclude,GTTM formalisation chapter; no OA
+10.7551/mitpress/12513.003.0009,Formalization of Time-Span Reduction,1996,C03-R3,mixed,exclude,GTTM formalisation chapter; no OA
+10.3115/993268.993334,A unified theory of irony and its computational formalization,1996,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerjcs.2229/table-6,Table 6: Ambiguity rules.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9781351069168-1,“Rules”,2019,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9781315660455,"Rethinking Difference in Gender, Sexuality, and Popular Music",2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.30535/mto.23.3.6,Tonal Ambiguity in Popular Music’s Axis Progressions,2017,C03-R3,opposes,exclude,redundant with de Clercq 2017 (key ambiguity in one progression family); not read in full
+10.30535/mto.23.3.4,"Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982–1991",2017,C03-R3,opposes,include,
+10.1017/cbo9781316275887.015,Formal ambiguity and generic reinterpretation in the late instrumental music,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.30535/mto.18.3.9,Ambiguity,2012,C03-R3,irrelevant,exclude,off-topic for R3
+10.71156/2994-7073.1411,Review of Bending the Rules of Music Theory: Lessons from Great Composers,2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.30535/mto.19.1.3,Radiohead’s “Pyramid Song”,2013,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/843606,Music Programs: An Approach to Music Theory through Computational Linguistics,1976,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9781315660455-1,Introduction,2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.4324/9781315660455-11,Afterword,2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.16787703,Recursive Harmonic Architecture and Nexus: A Universal Symbolic Logic Substrate for Emergence and Resolution,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18359260,"The Nexus Recursive Harmonic Framework: Reality as Unbounded, Observerless Computation (SILR / RHA / CST) Ver 2",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18358304,"The Nexus Recursive Harmonic Framework   ## Reality as Unbounded, Observerless Computation (SILR / RHA / CST)",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.16821664,The Nexus Framework: A Unified Prestack for Emergent Structure Across Domains,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18371755,THE NEXUS HARMONIC FRAMEWORK: THE DUAL‑WAVE RESOLUTION,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15706638,The Clay Millennium Problems as Recursive System Attractors,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18270838,"Completeness and Convergence in Discrete Complex Systems: A Comprehensive Synthesis of Lattice Dynamics, Synchronization, and Information Geometry",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18371688,"THE NEXUS WAIST: A Dual‑Wave Treatise on Adversarial AI Validation, Mirror‑Bridge Computation, and Reversibility in the Folded View",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20261120,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23443083,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23307883,"Copeland Ontologic Registry 0x-0032: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22876490,From Sunrise to Our Genome — Can We Still Hear the Music — SETE — Variations and Cadences — BAcc-NOVELTY,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23249845,From Sunrise to Our Genome — Can We Still Hear the Music — SETE — Variations and Cadences — BAcc-NOVELTY,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23105376,"Copeland Ontologic Registry 0a-0032: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22968302,"Copeland Ontologic Registry 0s-0030: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s11571-026-10496-2,Linguistics and human brain: a perspective of computational neuroscience.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1098/rstb.2022.0410,Aesthetics and predictive processing: grounds and prospects of a fruitful encounter.,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/e26050430,"Information Theory, Living Systems, and Communication Engineering.",2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.1017/wtc.2022.3,"Capture and express, question and understand: Gloves in gestural electronic music performance.",2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/frai.2023.1124045,Sketching the vision of the Web of Debates.,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2019.00802,Learning and Consolidation as Re-representation: Revising the Meaning of Memory.,2019,C03-R3,irrelevant,exclude,off-topic for R3
+10.1037/dec0000083,A formal model of fuzzy-trace theory: Variations on framing effects and the Allais paradox.,2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/brainsci2040790,"Brain. Conscious and unconscious mechanisms of cognition, emotions, and language.",2012,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/biology5020021,"Cognition, Information Fields and Hologenomic Entanglement: Evolution in Light and Shadow.",2016,C03-R3,irrelevant,exclude,off-topic for R3
+pmc12755232,Full GSA 2025 Abstract Book PDF,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/s12868-019-0538-0,28th Annual Computational Neuroscience Meeting: CNS*2019.,2019,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s150511312,The Elderly's Independent Living in Smart Homes: A Characterization of Activities and Sensing Infrastructure Survey to Facilitate Services Development.,2015,C03-R3,irrelevant,exclude,off-topic for R3
+10.1068/i0466aap,Putting reward in art: A tentative prediction error account of visual art.,2011,C03-R3,irrelevant,exclude,off-topic for R3
+10.2174/1874440001004010070,Neurally and mathematically motivated architecture for language and thought.,2010,C03-R3,irrelevant,exclude,off-topic for R3
+10.1098/rsos.181055,A theory and methodology to quantify knowledge.,2019,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2608.12426,"Large Language Models Can Follow Instructions, But Not Many at Once: Phase Transitions in Compositional Constraint Satisfaction",2026,C03-R3,supports,include,
+arxiv:2503.10617,Compositional Subspace Representation Fine-tuning for Adaptive Large Language Models,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1162/coli_a_00523,Large Language Model Instruction Following: A Survey of Progresses and Challenges,2024,C03-R3,supports,exclude,instruction-following survey; not music; redundant with CSE
+10.1109/robio58561.2023.10355013,A Modular Framework for Robot Embodied Instruction Following by Large Language Model,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2026.eacl-long.62,Deconstructing Instruction-Following: A New Benchmark for Granular Evaluation of Large Language Model Instruction Compliance Abilities,2026,C03-R3,mixed,exclude,no abstract; direction unclear from title
+10.18653/v1/2023.findings-emnlp.907,InstOptima: Evolutionary Multi-objective Instruction Optimization via Large Language Model-based Instruction Operators,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2024.mrl-1.15,Vikhr: Constructing a State-of-the-art Bilingual Open-Source Instruction-Following Large Language Model for Russian,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/app16052173,Enterprise E-Mail Classification Using Instruction-Following Large Language Models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2024.findings-acl.818,RefuteBench: Evaluating Refuting Instruction-Following for Large Language Models,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.22215/etd/2025-16544,Knowledge-Enhanced Language Models: Integrating Structured Knowledge Graphs in Large Language Model for Multiple-Choice Question-Answering Tasks,,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2024.emnlp-main.33,Evaluating the Instruction-Following Robustness of Large Language Models to Prompt Injection,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3724/2096-7004.di.2024.0010,TIFD: Tibetan Instruction-Following Dataset for Large Language Models Supervised Fine-Tuning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.64643/ijirt.208736-459,"Intent Hallucination in Large Language Models: A Systematic Review of Instruction Following, Detection, And Mitigation Techniques",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2025.emnlp-main.1051,Metric Calculating Benchmark: Code-Verifiable Complicate Instruction Following Benchmark for Large Language Models,2025,C03-R3,supports,exclude,code-verifiable constraints in text; not music; no abstract
+10.21203/rs.3.rs-11385664/v1,Direct wireless large language model inference from high-altitude platform stations under payload constraints,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5333592,Ladel: Lane Detection Via Multimodal Large Language Model with Visual Instruction Tuning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6507698,From Content to Instruction: Comparing Zero-Shot and Theory-Guided Prompting in Large Language Model-Assisted Curriculum Development,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24322599,"MYSTERIOUS EASTERN CULTURE NANO-NEURAL INTERFACES AND VOLITIONAL FEEDBACK FAMILY 26  ·  F126–F130  ·  Scientific Technical Notebook v1.0 讓古老的謎題保有詩意,讓未來的科學保有謙遜;讓每一個尚未解開的問題,都有機會成為下一個文明的起點。 Let ancient mysteries retain their poetry, and future science its humility; let every unanswered question become a possible beginning for the next civilization. 33 × STARLI  |  White Rainbow Epoch Prospective · Nonclinical · Falsifiable · Recomputable. All numerical examples are synthetic. No clinical efficacy or special quantum mechanism is established. F126 · Low-Disturbance Volitional Signal Acquisition with Nano-Neural Electrodes at the Limit F127 · Flexible Nano-Neural Interfaces for Motor Intention Tracking at the Limit F128 · Biocompatible Nano-Interfaces and Long-Term Signal Stability at the Limit F129 · Nano-Neurofeedback Interfaces and User Control Authority at the Limit F130 · Failure Detection and Safe Stopping in Nano-Neural Interfaces at the Limit   Scientific position and cultural inheritance Listening without intrusion The oldest descriptions of cultivated attention ask how a person can become sensitive to subtle changes without forcing them. The corresponding engineering question is less metaphysical: how much can a recording interface change the system that it purports to observe? In F126 the answer begins with calibrated noise and a waveform reference, not a claim about a new bodily force. A nanoscale surface can change effective interfacial area, but a recording comparison must match bandwidth, source amplitude, circuit loading and temperature. The evoked-SNR gain in decibels is meaningful only together with waveform distortion and an independently logged absence of unintended output. The Taoist ideal of restraint can inspire a low-disturbance design goal. It cannot establish the electrical performance of a probe. A successor may reject the material hypothesis while preserving a useful recording standard. The flexibility of a boundary A flexible interface is not defined merely by the adjective soft. Its mechanical response depends on modulus, thickness, neutral axis, layer adhesion and applied curvature. F127 investigates how that mechanical boundary relates to the timely reconstruction of a declared voluntary action. Start with an inert bend fixture and a known source, then separate movement artifacts from the processing chain. Measure latency between independent timestamps and retain uncaptured events. Compare passive material and a strong classical decoder before proposing a more complex feature map. The historical imagery of softness overcoming rigidity may motivate a design, but the engineering test is force closure and a traceable time budget. A new substrate is not evidence that intentions have become transparent. The slow alteration of an interface F128 moves from an initial clean surface to the evolving history of a material. Adsorption, hydration, reference aging and physical damage can change impedance for different reasons. A single magnitude reading at one frequency rarely identifies the origin of its own drift. An inert bath and circuit standard can support a prospective comparison of signed daily impedance drift. Keep all mapped channels, fix the baseline time following an explicitly recorded equilibration period, and measure independent material signatures rather than treating the electrical trajectory as a microscope. A nonbiological bench cannot establish long-term biocompatibility. An apparently quiet trace may hide a changed surface. The appropriate inheritance is a protocol that distinguishes material alterations and permits an independent negative result. Authority before feedback F129 puts the person ahead of the decoder. A prediction of intended movement and an authorization to issue a command are distinct objects, even if the prediction is excellent. A historical practice of voluntary attention only strengthens the need to preserve a person's ability to withdraw. A hardware-free state machine can separate the request, the acknowledgment and the independently observed terminal state. Simulate conflicting events and loss of network; record deadlines and failed transitions under a fixed manual-priority rule. Never exercise fault injections on a human-connected actuator. A feedback design that cannot distinguish its own inference from the user's permission is not ready to be a trusted interface. Natural language may express consent, but the experiment requires a bounded and revocable authorization record. Failure is a research object F130 asks whether a future detector notices failures before a virtual system violates its declared authority boundary. An alarm detector is not the same as a safety guarantee; an unknown event is not a normal event merely because its features resemble ordinary operation. The independent synthetic fault library defines eligible events before training. Count all faults by class, including intermittent events and missed critical events, and keep the state-transition log separate from the detector output. A confidence interval must accompany a low observed miss rate. A system may be impressive in routine operation and still fail under a shared clock error or ambiguous restart. The successor needs a record of what could not be detected, not just a demonstration of a well-detected case.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5061/dryad.7h44j108r,TreeSegAgent: Agentic tree instance segmentation via a multi-anchor pipeline,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18233709,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23352136,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22087090,Applied Identity Physics: The Label-Swap Pattern Catalog — Recognition Infrastructure for FCA Category 3 Compliance in Corpus-Adjacent Research,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20370288,"The Universal Aperture Transport System: A Meta-Computational Ontology of Large Language Model Inference, Exhaust Annihilation, and the Nexus Harmonic Framework",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21941613,DeHoLTZ tau v.20: seed ∑ cos(π(√2)ⁿτ) / 2 dS/tau >0 uniting mainstream physics. (DB with 1600+ posts) Entropi drives the universe not time(sec) No ad hocs or free parameters needed not a  a ToE,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22833431,"Remote ID Solved ""Who Is Flying."" It Never Solved ""Who Allowed That.""",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22833430,"Remote ID Solved ""Who Is Flying."" It Never Solved ""Who Allowed That.""",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21402378,HIV-1 - HOST-CENTRIC SEQUESTRATION PARADIGM SCIENTIFIC VALIDATION & HIV CURE PATH. AN ADVANCED LOGICAL SYNTHESIS & EMPIRICAL VALIDATION OF HIV-1 LATENCY AS ACTIVE CELLULAR SELF-PRESERVATION - QUIESCENCE CD4+ T CELLS,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21402379,HIV-1 - HOST-CENTRIC SEQUESTRATION PARADIGM SCIENTIFIC VALIDATION & HIV CURE PATH. AN ADVANCED LOGICAL SYNTHESIS & EMPIRICAL VALIDATION OF HIV-1 LATENCY AS ACTIVE CELLULAR SELF-PRESERVATION - QUIESCENCE CD4+ T CELLS,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.19652204,"Generative Artificial Intelligence in Real-World Applications: A Survey of Architectures, Use Cases, and Implementation Challenges",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.19652205,"Generative Artificial Intelligence in Real-World Applications: A Survey of Architectures, Use Cases, and Implementation Challenges",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/frai.2026.1831918,GMTW-Ro: a deterministic benchmark for evaluating large language models on grounded Romanian tasks.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.xcrm.2026.103020,Transforming large language models into medical specialists via knowledge injection.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/s12911-026-03962-8,Conditional synthesis of training data for clinical NLP tasks in Spanish and English.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1039/d6sc06485j,A large language model-based autonomous agent for scanning tunnelling microscopy.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0361996,OpenMedEval: Benchmarking 172 open-source LLMs on 326K medical questions across 93 datasets.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-46563-1,Prompt injection attacks on educational large language models for higher and vocational education.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/jimaging12090414,Physics-Preserving Attention-Guided Artifact Removal for Spaceborne Optical Images.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41597-026-07884-y,SnowRef-Drive: A Global Instruction-Driven Traffic Video Segmentation Dataset for Adverse Weather Driving Scenarios.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s26144655,A Lightweight Vision-Language-Action Policy with Progress-Aware Hybrid Execution for UAV Waypoint Navigation in AirSim.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/e28111257,"Detecting Behavioral Anomalies in LLM Response Sequences: A Leakage-Free Benchmark and Comparative Study of Predictive, Distance, and Change-Point Detectors.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/s12911-026-03633-8,A framework for extraction of clinical information from radiological mammography reports using large language models and retrieval augmented generation.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-62884-7,Domain-specific versus general large language models: a review and empirical benchmark in real medical texts.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.7759/cureus.109161,Robustness of a Large Language Model (LLM)-Based Virtual Patient for Japanese History-Taking Training Under Direct and Indirect Instructional Contamination.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/frai.2026.1783410,How to systematically and quantifiably remove meaning?,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2196/86453,"""Small"" Large Language Models in the Hospital: Evaluation Study on Real-World Data in a Resource-Constrained Setting.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2605.13431,Text2Score: Generating Sheet Music From Textual Prompts,2026,C03-R3,irrelevant,exclude,"trained realiser of an LLM plan; claim-level, not R3"
+10.1016/b978-0-443-30046-2.00002-8,Employing a large language model to solve constraint satisfaction,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5642250,Constraint-Aware Self-Improving Large Language Model for Clinical Role Model Generation,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6675119,Mapping the Dissonance Delta: A Diachronic Analysis of Cognitive Friction and Constraint Adherence in Large Language Models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-9487834/v1,Mapping the Dissonance Delta: A Diachronic Analysis of Cognitive Friction and Constraint Adherence in Large Language Models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.58837/chula.the.2025.193,Music generation using large language models : a case study on traditional Thai music,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/nse66660.2025.00010,StreamLLM: Enhancing Constraint Programming with Large Language Model-Generated Streamliners,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.24963/ijcai.2024/1134,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2024,C03-R3,irrelevant,exclude,duplicate DOI record of NotaGen
+10.24963/ijcai.2025/1134,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,C03-R3,irrelevant,exclude,"trained symbolic model (claim-level alternative), no bearing on R3 checkability"
+10.3390/app15126518,Large Language Model-Driven Framework for Automated Constraint Model Generation in Configuration Problems,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7050418,Auditing Token Padding and Token Accounting in Large Language Models: A Constraint-Adherence Metric and a Multi-Provider Empirical Study,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-3845824/v1,Instruction Multi-Constraint Molecular Generation Using a Teacher-Student Large Language Model,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/jmmp10040117,Toward Large Language Model-Driven Symbolic Topology Optimisation for Rapid Structural Concept Generation in Manufacturable Design,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.14711/thesis-hdl152429,Multimodal Large Language Model for Medical Report Generation,,C03-R3,irrelevant,exclude,off-topic for R3
+10.5220/0014756900004940,Large Language Model Generation Safety: A Comprehensive Investigation,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/b978-0-443-30046-2.00014-4,Enabling large language model with plug-and-play symbolic reasoning components,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15825436,The Recursive Harmonic System Architecture of Reality,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.45472,"Annual Reports Of Education, Health And Sport 9781329876002",2013,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/e27090901,ERLD-HC: Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation.,2025,C03-R3,mixed,exclude,trained harmony-constrained model; bears on claim-level alternative more than R3; not read
+10.1371/journal.pone.0350846,From catwalk to kitchen: A qualitative study of luxury fashion companies' diversification into hospitality and restaurant sector.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-36095-z,Knowledge graph enhanced cross modal generative adversarial network for martial arts motion reconstruction and heritage preservation.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1136/bmjph-2024-002517,Caregiver beliefs and practices about communication disorders in early childhood development centres from Durban: A qualitative study.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.12688/openreseurope.20127.2,The cultural sector in China through the lens of cultural policies concepts.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.36834/fv597x83,International Congress on Academic Medicine: 2026 medical education abstracts.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/s40635-026-00962-w,ESICM LIVES 2026.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+pmc11688754,Full GSA 2024 Abstract Book PDF,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fnhum.2014.00401,"Neurobiological, cognitive, and emotional mechanisms in melodic intonation therapy.",2014,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fnins.2013.00279,"How musical training affects cognitive development: rhythm, reward and other modulating variables.",2013,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.fsisyn.2022.100313,Interpol review of digital evidence for 2019-2022.,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.16910/jemr.10.6.1,"ECEM 2017: Abstracts, August, 20<sup>th</sup> to 24<sup>th</sup>, 2017, University of Wuppertal, Germany, Edited by Ralph Radach, Heiner Deubel, Christian Vorstius & Markus J. Hofmann.",2017,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fnhum.2016.00501,The Structural and Functional Organization of Cognition.,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6641752,"Structural Simulation Benchmark for Reasoning Large Language Models: Accuracy, Reliability, and Failure Modes",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/access.2026.3747050/mm1,HeroBench: An Executable Benchmark for Long-Horizon Planning and Feasibility Reasoning in Large Language Models_supp1-3747050.pdf,,C03-R3,irrelevant,exclude,off-topic for R3
+10.5210/fm.v31i1.14491,Measuring susceptibility: A benchmark for conspiracy theory adherence in large language models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6731995,EntKGBench: A Benchmark for Evaluating Large Language Model Reasoning on Real-World Enterprise Knowledge Graphs,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7204118,Xyraiq: A Multi-Tier Behavioral Stress Benchmark for Large Language Model Evaluation with Hashable Audit Provenance,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.4882305,Mlke: A Benchmark for Multilingual Knowledge Editing on Large Language Model,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7261327,"From Small to Large: Assessing Medical Reasoning, Benchmark Contamination, and Model Scaling in Language Models​",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-10415268/v1,"A Multi-Model, Multi-Domain Benchmark of Large Language Model Agreement with Humans and with Each Other in Sentiment Classification",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.64898/2026.10.23.26366376,Scoring the NIH Stroke Scale from bedside exam transcripts: a synthetic benchmark of a decision model and a large language model,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.20944/preprints202604.0920.v1,Toward a Possibilistic Language Model: Grounding Large Language Model Uncertainty in Epistemic Support-Point Theory and Possibility Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.64898/2026.04.27.26351582,Silent numerical failures in large language model–generated pharmacokinetic simulation code: a benchmark against target-controlled infusion validation criteria using the Marsh propofol model,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7095458,"Small Bias, Large Failure: Anchoring Collapses a Market of Language-Model Agents",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.59543/avhexs22,"Reasoning About the Non-Existent in Large Language Models: Benchmark Success, Negation Failure, and Exploratory Creativity",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.63317/5kocg97rooga,Estonian Native Large Language Model Benchmark,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.21203/rs.3.rs-9960161/v1,"How Well Do Large Language Models Agree with Humans — and Each Other? A Multi-Model, Multi-Domain Sentiment Benchmark Study",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24598759,Agent-Field/agentfield: v0.1.147-rc.12,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24485031,Agent-Field/agentfield: v0.1.147-rc.11,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24484741,Agent-Field/agentfield: v0.1.147-rc.10,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24484396,Agent-Field/agentfield: v0.1.147-rc.8,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24476493,Agent-Field/agentfield: v0.1.147-rc.6,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24476459,Agent-Field/agentfield: v0.1.147-rc.7,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24469588,Agent-Field/agentfield: v0.1.147-rc.5,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24468816,Agent-Field/agentfield: v0.1.147-rc.4,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24468112,Agent-Field/agentfield: v0.1.147-rc.3,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24467244,Agent-Field/agentfield: v0.1.147-rc.2,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18290141,"THE NEXUS RECURSIVE UNIVERSE: Vol 1 - Explanation, Examples and Toolkit",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18371198,The Flat and the Hierarchical: Recusing the Orthodoxy of the Noun-Verb Gap,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.16541987,"The Unreasonable Resonance: A Synthesis of Number Theory, Physics, and Information in the Quest for Cosmic Order",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1841361,CA-MuSiC: a Culture-Aware Multilingual Skill Cognition Model for MOOC review understanding.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1970053,"How much can music listening habits tell us about mental health? An interpretable machine learning benchmark using genre preference and self-reported anxiety, depression, insomnia, and obsessive-compulsive symptoms.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2196/100013,Rethinking the Prevention of Cognitive Decline in Healthy Older Adults: The Motor-Cognitive Active Gamified Immersive Cultural (MAGIC) Exergames.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s26175638,Advances and Challenges in Non-Contact Acoustic Signal-Based Bearing Fault Diagnosis: A Review.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/00049530.2026.2760020,Governance-ready AI in mental health.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-66277-8,Persona-prompted LLM agents achieve modest but genuine prediction of human social media reactions.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/jintelligence14080179,Bridging Cognitive Architecture and Developmental Measurement for Artificial General Intelligence.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1752280,Towards a theory of human creativity sustained by embodied collective intelligence.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s26227344,Semantic and Multimodal Approaches to Content Restoration: An Image-Centered Review.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-53749-0,An adaptive emotion aware music education system using machine learning for personalized emotional wellbeing enhancement.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2025.1667730,Psychological predictors of music performance anxiety among vocal students: a gender-based SEM analysis.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1707116,AI expectation violations and learner engagement in EFL contexts: a cognitive-affective recovery model.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1186/s13636-026-00459-0,The Hi-Audio online platform for recording and distributing multi-track music datasets.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-34084-2,Computation of sentence similarity score through hybrid deep learning with a special focus on negation sentence.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.03627,Not All Reasoning Generalizes: A Case Study on Learning Generalizable Reasoning Strategies in RLVR,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.20612,Learning Design Taste through Verifiable Synthetic Environments and Agentic Reinforcement Learning,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.31821,Exploring Multi-Player Social Games as Verifiable Training Grounds for Large Language Models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.40092,"Decision-Observable Reinforcement Learning: Priced Audits, Verified Outcomes, and Certified Memory",2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.21538,Optimistic Verifiers Get Hacked: Reward Hacking Under an Exact Process Oracle,2026,C03-R3,opposes,include,
+arxiv:2610.28819,LIFT: Scoped Constraints for Evaluating and Training Instruction Following,2026,C03-R3,mixed,exclude,scoped instruction constraints; not music; not read
+arxiv:2610.19525,Diagnosing and Correcting Reward Hacking in Verifiable Instruction Following,2026,C03-R3,opposes,include,
+arxiv:2610.01800,LineupRL: Verifiable Reinforcement Learning for Time Series Captioning via Caption-to-Series Identification,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.39835,Aligning Medical Vision Language Models at the Capability Boundary with Entropy Adaptive Rubric Grounding,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.00332,The Weakest Link: Distilling LLM Reasoning with Worst-Case Constrained Reinforcement Learning,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.28303,Reward Misspecification Degrades Chain-of-Thought Monitorability,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.11123,When Interfaces Speak: Data-Aware Generative UI Harness for Active Interaction,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.12822,Reward Hacking as a Transmissible Strategy in Multi-Agent Coding Systems,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2610.26496,Mitigating Reward Hacking in Preference Reward Models with Evolving Penalties,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2609.09776,Proof-Carrying Cognition: Closing the Verification Gap with Reality-Settled Reward,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7716059,Reward Hacking Is an Accounting Error: Eliminating Specification Gaming and the Alignment Tax via Conservation-Gated Reinforcement Learning and Anchored Verifier Evolution,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5166087,A Large Language Model-Driven Reward Design Framework Via Dynamic Feedback for Reinforcement Learning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/2026.findings-emnlp.1586,Uncovering and Mitigating Aggregation-Induced Reward Hacking in Multi-Reward Reinforcement Learning,2026,C03-R3,opposes,exclude,redundant reward-hacking evidence; not music; full text not read
+10.1016/b978-0-12-683650-9.50009-1,Reward and Reinforcement in Selective Learning: Considerations with Respect to a Mathematical Model of Learning,1969,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/springerreference_178761,Average-Reward Reinforcement Learning,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/icsc65596.2025.11140447,"Reward Hacking in Reinforcement Learning and RLHF: A Multidisciplinary Examination of Vulnerabilities, Mitigation Strategies, and Alignment Challenges",2025,C03-R3,opposes,exclude,reward-hacking overview; no OA full text verified
+10.18653/v1/2026.findings-acl.1682,Mending the Holes: Mitigating Reward Hacking in Reinforcement Learning for Multilingual Translation,2026,C03-R3,opposes,exclude,redundant reward-hacking evidence (translation); not read
+10.3390/engproc2026153005,Reward Hacking in Reinforcement Learning-Based Myoelectric Prosthesis Control: Challenges Beyond Tracking-Based Rewards,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/2026.findings-emnlp.980,Multimodal Reward Hacking in Reinforcement Learning,2026,C03-R3,opposes,exclude,redundant reward-hacking evidence (multimodal); not read
+10.2139/ssrn.4850588,Adaptive Multi-Model Fusion Learning for Sparse-Reward Reinforcement Learning,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.52202/085713-3370,Progress Reward Model for Reinforcement Learning via Large Language Models,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2025.emnlp-main.378,NOVER: Incentive Training for Language Models via Verifier-Free Reinforcement Learning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/indiscon50162.2020.00026,Implementation of Language-Action Reward Network in Reinforcement Learning by Using Natural Language,2020,C03-R3,irrelevant,exclude,off-topic for R3
+10.1561/9781638283973,Constrained Reinforcement Learning with Average Reward Objective: Model-Based and Model-Free Algorithms,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.5220/0014448500004052,Meta Deep Reinforcement Learning Based on Supervised Learning of Correspondence between Model Parameters and Reward Functions as Externally Conditioned Queries,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23628630,"What a Trustworthiness Claim Can Certify: Fairness Criteria, Robustness Evaluations, Interpretability Evidence and Negative Safety Results",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.23628631,"What a Trustworthiness Claim Can Certify: Fairness Criteria, Robustness Evaluations, Interpretability Evidence and Negative Safety Results",2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2609.35677,"Verifier Errors in RLVR: Reward Hacking, Limits of Feedback, and Selective Control",2026,C03-R3,opposes,include,
+10.5281/zenodo.20142976,Recursive AI Drift: A 2025 Prediction Timeline External Validation Audit and Technical Note,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20129957,Recursive AI Drift: A 2025 Prediction Timeline External Validation Audit and Technical Note,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20129958,Recursive AI Drift: A 2025 Prediction Timeline External Validation Audit and Technical Note,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20135911,Recursive AI Drift: A 2025 Prediction Timeline External Validation Audit and Technical Note,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2508.14313,AIRL-S: Unifying Reinforcement Learning and Search-Based Test-Time Scaling via Adversarial Inverse Reinforcement Learning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2606.04847,MusaCoder: Native GPU Kernel Generation with Full-Stack Training on Moore Threads GPU,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2605.30914,Automating Formal Verification with Reinforcement Learning and Recursive Inference,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2605.29009,Label-Free Reinforcement Learning via Cross-Model Entropy,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2605.18721,General Preference Reinforcement Learning,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.20944/preprints202608.2057.v2,Strategic Verification for Long-Running LLM Agents,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.20944/preprints202608.2057.v1,Strategic Verification for Long-Running LLM Agents,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/e28070811,"Entropy Regularization in Deep Reinforcement Learning: A Structured Review Across Classical Control, Generative Policies, and Reasoning Language Models.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41586-025-09422-z,DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning.,2025,C03-R3,supports,exclude,verifiable-reward RL in math/code; not music; general
+42137051,Latent Chain-of-Thought for Visual Reasoning.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.patter.2025.101260,Unleashing the potential of prompt engineering for large language models.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2511.10289,Music Flamingo: Scaling Music Understanding in Audio Language Models,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2501.10428,Perception-Guided EEG Analysis: A Deep Learning Approach Inspired by Level of Detail (LOD) Theory,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2501.15304,Music Generation using Human-In-The-Loop Reinforcement Learning,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1093/gmo/9781561592630.article.a2267268,Music Learning Theory,2014,C03-R3,irrelevant,exclude,off-topic for R3
+10.31219/osf.io/5khm2,Reinforcement Learning Jazz Improvisation: When Music Meets Game Theory,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.4415091,A Novel Xi'An Drum Music Generation Method Based on Bi-Lstm Deep Reinforcement Learning,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/3389303,Musical Learning and Reinforcement Theory,1960,C03-R3,irrelevant,exclude,off-topic for R3
+10.1117/12.2667902,DJ-Agent: music theory directed a cappella accompaniment generation using deep reinforcement learning,2023,C03-R3,supports,exclude,music-theory-directed RL reward; no OA full text
+10.18297/etd/1195,Computationally generated music using reinforcement learning.,,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/bigdata59044.2023.10386567,Music Generation using Human-In-The-Loop Reinforcement Learning,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.17760/d20868123,"Tuning into adolescence: neurocognitive development of music learning, reward, and memory",,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s44163-026-00968-z,Deep reinforcement learning for adaptive music emotion recognition and generation,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-63194-8,Adaptive learning path generation in virtual reality music education via deep reinforcement learning,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/cmss66566.2025.11182322,Music Melody Generation and Style Transfer Combining Deep Reinforcement Learning and Variational Autoencoder,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/842975,The Real-Time Generation of Music with a Digital Computer,1964,C03-R3,irrelevant,exclude,off-topic for R3
+10.29228/asos.69590,MUSIC EDUCATION WITH MUSIC LEARNING THEORY (MLT),2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.30535/mto.31.4.9,What Does a Corpus of Music Represent? Commentary on “Diversity in Music Corpus Studies”,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2307/843091,Music Reading Reconsidered as a Code-Learning Problem,1957,C03-R3,irrelevant,exclude,off-topic for R3
+10.17863/cam.4800,25th Annual Computational Neuroscience Meeting: CNS-2016.,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24442270,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.24442269,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17983566,The Nexus Recursive Harmonic Framework: Formalizing Reality as Recursive Computation,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20088791,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20088790,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20646951,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15620957,Reassessing Intelligence A Critique of A Brief History of Intelligence and a Holistic Framework for Human-Like AI,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.15620958,Reassessing Intelligence A Critique of A Brief History of Intelligence and a Holistic Framework for Human-Like AI,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1794715,"A study on the emotional accuracy of generative AI music from the perspective of the ""Emotion Wheel"" theory.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-16458-8,Intelligent generation and optimization of resources in music teaching reform based on artificial intelligence and deep learning.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-21571-9,Emotionally consistent music melody generation algorithm integrating prompt perception and hyper-network optimization.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-28518-0,A DeepSeek cross-modal platform for personalized art education in Autism Spectrum Disorder.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.2265,Deep gradient reinforcement learning for music improvisation in cloud computing framework.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/brainsci16101031,Leisure Activities: A Narrative Review of Established Evidence and New Perspectives on the Cognitive Reserve Framework in Healthy Populations Across the Adult Lifespan.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1763858,The impact of a group music game intervention on cooperative behavior in 5- to 6-year-old children.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1818085,Playfulness causes meaningful wellbeing: an investigation of 125 global playful memories.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-49309-1,Joint optimization of dynamic pricing and personalized recommendation for telecommunications value added services via multi agent reinforcement learning.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1073/pnas.2500494122,Predictive processes shape individual musical preferences.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0335853,Random rotational embedding Bayesian optimization for human-in-the-loop personalized music generation.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s25185893,Diffusion-Based Frequency Hopping for Collision Mitigation in Dense Bluetooth Networks.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2025.1592370,From distraction to addiction? Understanding academic cyberslacking as a behavioral dependency among medical students.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1093/pnasnexus/pgag236,Six misconceptions about large language models: A minimal model and diagnostic taxonomy.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7291106,A Draft--Verifier Speculative Sampling Framework for Accelerating Diffusion-Based Super-Resolution,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/02664769723431,Best linear unbiased estimates in ranked-set sampling with particular reference to imperfect ordering,1997,C03-R3,irrelevant,exclude,off-topic for R3
+10.21437/interspeech.2011-257,Data sampling and dimensionality reduction approaches for reranking ASR outputs using discriminative language models,2011,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/lsp.2026.3720982/mm1,A KL Certificate for Best-of- Reranking in Language-Model Inference_supp1-3720982.pdf,,C03-R3,mixed,exclude,supplementary file of best-of-N certificate; not a paper
+10.1109/slt54892.2023.10023434,N-Best Hypotheses Reranking for Text-to-SQL Systems,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.32013/zll10oq,Review: When your best metadata isn't good enough: working with an imperfect specification,2008,C03-R3,irrelevant,exclude,off-topic for R3
+10.1017/cbo9781316550892.006,Probability Sampling under Imperfect Frame,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.55415/test001,When your best metadata isn't good enough: working with an imperfect specification,2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.32013/k0nxcis,Review:When your best metadata isn't good enough: working with an imperfect specification,2008,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/2026.findings-emnlp.374,Target-Local Verifier Choice in Best-of-K Reasoning Selection,2026,C03-R3,mixed,exclude,verifier choice in best-of-K; not music; not read
+10.32473/flairs.v34i1.128491,Leveraging Linguistic Coordination in Reranking N-Best Candidates For End-to-End Response Selection Using BERT,2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.459521,Second-Best Pricing for Imperfect Substitutes in Urban Networks,2003,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7570819,"Convenience sampling in research: Types, justifications, applications, and limitations",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7596619,"Purposive Sampling in Research: Types, Justifications, Applications, and Limitations",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/icwapr.2016.7731631,Exploiting rich feature representation for SMT N-best reranking,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,C03-R3,mixed,exclude,duplicate preprint of ERLD-HC
+10.1007/978-1-4615-1525-8_5,Constrained Coding for Hard Decoders,2001,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/icaibd69640.2026.11637240,Pentatonic-Net: Structure-Aware Symbolic Guqin Generation via Constrained Transformer Decoding,2026,C03-R3,supports,exclude,constrained decoding in a trained model (supports R3 point d); no OA full text
+10.1504/ijict.2026.10076785,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.52202/085713-3599,Constrained Posterior Sampling: Time Series Generation with Hard Constraints,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.14711/thesis-991013340359603412,Knowledge grounded generation with inference-time optimization and constrained decoding,,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2023.emnlp-main.905,Self-Ensemble of N-best Generation Hypotheses by Lexically Constrained Decoding-best Generation Hypotheses by Lexically Constrained Decoding,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.5220/0005344001770188,Constrained Agglomerative Hierarchical Software Clustering with Hard and Soft Constraints,2015,C03-R3,irrelevant,exclude,off-topic for R3
+10.1504/ijict.2026.152436,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5220/0005953200520064,Synthetic Workload Generation of Broadcast Related HEVC Stream Decoding for Resource Constrained Systems,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.4978368,Discovery of Green's Function Based on Symbolic Regression with Physical Hard Constraints,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.52202/068431-1944,Relation-Constrained Decoding for Text Generation,2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/isit.2002.1023587,Hard and soft-decision list decoding of AG codes using Grobner basis solutions of constrained interpolations,,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.16899394,The Harmonic Ninth (H₉): π/9 (.35) as the Keystone of Recursive Harmonic Architecture (RHA),2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17673767,A Unified Framework for Computational Substrate Access via Adaptive Harmonic Rasterization Collapse,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18994697,"The Nexus Framework: Recursive Harmonic Operations Across Physical, Digital, and Cognitive Domains",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fnhum.2026.1893045,From a surgeon's stroke to a third hemisphere-The auxilium architecture for brain restoration and extension.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyt.2025.1669530,The ARCH model: a neuroevolutionary framework for behavioral execution.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.7554/elife.109400,High-fidelity neural speech reconstruction through an efficient acoustic-linguistic dual-pathway framework.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/bs15081056,"What Drives ""Group Roaming""? A Study on the Pathway of ""Digital Persuasion"" in Media-Constructed Landscapes Behind Chinese Conformist Travel.",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/brainsci15070734,Evolutionary Trajectories of Consciousness: From Biological Foundations to Technological Horizons.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+pmc12282809,2nd International Conference on Public Health and Health Sciences (PHHS2025),2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/19420889.2024.2366249,Epistolution: a new principle necessary to a learning-first theory of life.,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.1101/2025.04.05.647237,An engine for systematic discovery of cause-effect relationships between brain structure and function,2025,C03-R3,irrelevant,exclude,off-topic for R3
+pmc12945368,ABSTRACTS FOR SYMPOSIA,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2018.01060,"The Triadic Roots of Human Cognition: ""Mind"" Is the Ability to go Beyond Dyadic Associations.",2018,C03-R3,irrelevant,exclude,off-topic for R3
+10.3390/s23010062,Deep Learning in Diverse Intelligent Sensor Based Systems.,2022,C03-R3,irrelevant,exclude,off-topic for R3
+pmc12945384,ABSTRACTS FOR E-POSTERS,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2607.23722,E-Bench: Benchmarking Multi-Step Tool-Use Agents in Real-World Product Scenarios,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2606.08722,Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding,2026,C03-R3,mixed,exclude,no constraint-adherence measure; abstract-level bearing only
+arxiv:2402.16153,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,C03-R3,mixed,exclude,"music-theory understanding of a fine-tuned LLM, not constraint checking"
+10.64628/aai.7ty9vfdks,"A language generation program’s ability to write articles, produce code and compose poetry has wowed scientists",2020,C03-R3,irrelevant,exclude,off-topic for R3
+10.5220/0013271800004558,Advancements and Challenges of Large Language Model-Based Code Generation and Completion,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.36227/techrxiv.171392799.96378624/v1,Code Generation from Flowchart using Optical Character Recognition &amp; Large Language Model,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.5040/9781623560621.02755,compose,2005,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5172919,Chatcivic: A Domain-Specific Large Language Model (Llm) for Design Code Interpretation,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5396508,Large Language Model Guided Self-Debugging Code Generation,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5047555,Chatcivic: A Domain-Specific Large Language Model (Llm) for Design Code Interpretation,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7360198,A System-level Software Requirements Dataset for Large Language Model Code Generation,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/aiiot61789.2024.10579034,Mystery Game Script Compose Based on a Large Language Model,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.1109/fllm63129.2024.10852497,Can Large Language Model Detect Plagiarism in Source Code?,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6818764,Large Language Model as a Code Generator in Simplified Domain-Specific Modelling,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.7360361,A Prompt Pattern Catalogue for Requirements-Model-driven Code Generation using Large Language Models,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1080/08098131.2016.1180131,“Compose oneself for compose”: songwriting workshop,2016,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.5286780,Large Language Model-Based Code-Mixed Product Review Generation from Aspect-Based Ratings,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2024.findings-naacl.66,Testing the Effect of Code Documentation on Large Language Model Code Understanding,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.22831847,THE LEADERSHIP COMPASS,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17983253,The Nexus 4 Recursive Harmonic Framework: A Computational Architecture of Reality,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17330190,Nexus 4: The Renderedness Law and the Ψ-Collapse Principle,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17336238,The Nexus Dual-Phase Law: A Unified Recursive Framework,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17330397,Renderedness and the Ψ‑Collapse Principle: A Unified Formalism for Nexus‑4 Recursive Harmonic Architecture,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21819509,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20199282,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21870219,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20828140,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18463804,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.20302815,No Form Action Theory,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18609199,"Big Bang was the Phase Transition, not the Explosive Event.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.7759/cureus.114096,"Serious Games: Human-AI Interaction, Evolution, and Co-evolution.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s13347-026-01235-w,AI and the Responsibility-Bearing Status of Authorship.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2025.1441178,"The development and face validity of the music therapy sensory instrument for cognition, consciousness, and awareness (MuSICCA).",2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-025-15501-y,Intelligent emotion sensing using BERT BiLSTM and generative AI for proactive customer care.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1145/3772318.3790652,"""I Don't Trust it, but I Use it"": Navigating Trust, Privacy, and Identity in Disabled People's Use of Generative AI.",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.7717/peerj-cs.1356,Automated composition of Galician Xota-tuning RNN-based composers for specific musical styles using deep Q-learning.,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/s13347-025-00971-9,Human Life as &lt;i&gt;Terra Nullius&lt;/i&gt;: Socially Blind Engineering in Facebook's Foundational Technologies.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2025.1549755,GPT is all you need.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1093/cercor/bhae482,Neural encoding of semantic structures during sentence production.,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2023.1158172,AffectMachine-Classical: a novel system for generating affective classical music.,2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2025.1583185,Brain's geometries for movements and beauty judgments. A contribution of topos geometries.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.heliyon.2024.e32092,Firefly algorithm-based LSTM model for Guzheng tunes switching with big data analysis.,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.1016/j.patter.2023.100789,"BrainCog: A spiking neural network based, brain-inspired cognitive intelligence engine for brain-inspired AI and brain simulation.",2023,C03-R3,irrelevant,exclude,off-topic for R3
+10.12688/openreseurope.17614.2,An ontology-driven knowledge graph for tourism information management.,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2603.21282,"Fusing Memory and Attention: A study on LSTM, Transformer and Hybrid Architectures for Symbolic Music Generation",2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2511.13987,Artificial Intelligence Agents in Music Analysis: An Integrative Perspective Based on Two Use Cases,2025,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,C03-R3,irrelevant,exclude,off-topic for R3
+10.5334/tismir.57,Investigating the Perceptual Validity of Evaluation Metrics for Automatic Piano Music Transcription,2020,C03-R3,irrelevant,exclude,off-topic for R3
+10.1145/3746278.3759392,SyMuRBench: Benchmark for Symbolic Music Representations,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2026.gem-main,"Proceedings of the Fifth Workshop on Generation, Evaluation and Metrics (GEM)",2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1007/978-3-642-13287-2_5,Evaluation Metrics,2010,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2022.gem-1,"Proceedings of the Second Workshop on Natural Language Generation, Evaluation, and Metrics (GEM)",2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2026.gem-main.79,Position: What Are We Measuring? Rethinking Evaluation in Natural Language Generation,2026,C03-R3,mixed,exclude,NLG evaluation position; not music; no abstract
+10.18653/v1/2021.gem-1,"Proceedings of the 1st Workshop on Natural Language Generation, Evaluation, and Metrics (GEM 2021)",2021,C03-R3,irrelevant,exclude,off-topic for R3
+10.36948/ijfmr.2026.v08i05.89740,Audio Analysis and Symbolic Music Note Generation,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1093/oxfordhb/9780190248093.013.38,Challengesto Reliability and Validity in the Evaluation of Music Teaching,2019,C03-R3,irrelevant,exclude,off-topic for R3
+10.1002/symb.150,Talking About My Generation: A Sociology of Baby Boomer Music Fans,2015,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2026.gem-main.41,Cross-Domain Semantic Fidelity Evaluation for Meaning-to-Text Generation,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.2139/ssrn.6211879,Computational Creativity in Algorithmic Music Composition: Symbolic Deep Learning Generation Inspired by Beethoven,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.18653/v1/2022.gem-1.39,Multilingual Social Media Text Generation and Evaluation with Few-Shot Prompting,2022,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.17641669,The Nexus Recursive Harmonic Framework: A Self-Referential and Self-Governing Universe,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18167760,Recursive Ai with Codette,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.21622291,Recursive Ai with Codette,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18167802,Recursive Ai with Codette,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.5281/zenodo.18149880,Neurodivergent Mental Health Through Oscillatory Information Exchange,2025,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1844703,Adaptive teaching assistance model combining generative AI and big data analytics.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.7189/jogh.16.01006,Editor's view: 'Evergreen' songs as an experimental model for studying cultural evolution and long-term cultural fitness through ideometrics.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1896230,Psychological mechanisms linking perceived value of traditional music to cultural identity and communication effects in the digital survival of intangible cultural heritage: a cross-cultural comparative study.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1038/s41598-026-45673-0,Teaching activity design and psychological practice of music majors under a convolutional neural network and transformer module.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0344078,How does social media reshape virtual acculturation? A game-mediated framework for cross-cultural adaptation.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.3389/fpsyg.2026.1846392,EEG signatures of mindfulness-based artistic-contemplative sound interventions: a pilot study on aesthetic states of consciousness.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+10.1371/journal.pone.0360478,Integrating large language model-generated culturally adapted verbal suggestions into music therapy for university students: A pilot randomized exploratory study.,2026,C03-R3,irrelevant,exclude,off-topic for R3
+arxiv:2611.26958,A Novel Dataset and Framework for Schenkerian Optical Music Recognition,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.15957,Harmonic Representations in Symbolic Music Transformers are Localized and Controllable,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2607.08806,Tonnetz-Driven Graph Wedgelet for Harmonic Complexity Reduction in Music Scores,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2606.21018,LK Jam: System Architecture and Implementation of a Real-Time Human-AI Interactive Music Generation System using Role-Aware GRU,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2605.16539,"vega-mir: An information-theoretic Python toolkit for symbolic music, with applications to harmonic graphs and rubato spectra",2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2603.26478,Probabilistic Multilabel Graphical Modelling of Motif Transformations in Symbolic Music,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2510.10249,ProGress: Structured Music Generation via Graph Diffusion and Hierarchical Music Analysis,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2501.04630,Evaluating Interval-based Tokenization for Pitch Representation in Symbolic Music Analysis,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2405.09901,Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2306.16955,Predicting Music Hierarchies with a Graph-Based Neural Decoder,2023,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2107.14009,PKSpell: Data-Driven Pitch Spelling and Key Signature Estimation,2021,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2105.05385,A Statistical Model for Melody Reduction,2021,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2002.02393,Continuous Melody Generation via Disentangled Short-Term Representations and Structural Conditions,2020,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1810.10002,"Chord Recognition in Symbolic Music: A Segmental CRF Model, Segment-Level Features, and Comparative Evaluations on Classical and Popular Music",2018,C03-R3-supplementary,opposes,include,
+arxiv:1705.07104,Efficient Learning of Harmonic Priors for Pitch Detection in Polyphonic Music,2017,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.03447,Dark Energy Survey Year 6 Results: fast and interpretable posterior predictive checks for correlated cosmic probes,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2607.13587,From Prediction to Collaboration: Interactive Symbolic Music Analysis,2026,C03-R3-supplementary,mixed,exclude,interactive symbolic analysis; not read
+arxiv:2606.04938,AdS$_9$ solutions in type II supergravities,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2409.20443,A holistic exploration of the potentially recoverable redshift information of Stage IV galaxy surveys,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2310.05931,Astronomy of the Earth-Moon system and the Eschatological Expectations of the Christian Historians of the 5th century CE,2023,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2307.03544,Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise Features,2023,C03-R3-supplementary,opposes,include,
+arxiv:2208.06719,StraKLIP: A novel pipeline for detection and characterization of close-in faint companions through Karhunen-Loêve Image Processing algorithm,2022,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2109.11949,Non-perturbative aspects of gauge theories from gauge-gravity dualities,2021,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2108.03269,Information-theoretical Limits of Recursive Estimation and Closed-loop Control in High-contrast Imaging,2021,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2103.05320,Combining information from multiple cosmological surveys: inference and modeling challenges,2021,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1909.12603,"Organisational Social Influence on Directed Hierarchical Graphs, from Tyranny to Anarchy",2019,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1811.01010,Holographic glueballs from the circle reduction of Romans supergravity,2018,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1405.0616,Automated Attribution and Intertextual Analysis,2014,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1201.5378,Localized O6-plane solutions with Romans mass,2012,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.00647,Group-Invariant Statistics Determine Embedding Geometry: Harmonic Analysis of Representations from Bach to the Night Sky,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2606.05522,Exploring LLMs for South Asian Music Understanding and Generation,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2601.11968,MuseAgent-1: Interactive Grounded Multimodal Understanding of Music Scores and Performance Audio,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2511.17323,MusicAIR: A Multimodal AI Music Generation Framework Powered by an Algorithm-Driven Core,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2510.16273,MuseTok: Symbolic Music Tokenization for Generation and Semantic Understanding,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2510.19858,Analysing Knowledge Construction in Online Learning: Adapting the Interaction Analysis Model for Unstructured Large-Scale Discourse,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2509.04059,Towards an AI Musician: Synthesizing Sheet Music Problems for Musical Reasoning,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2505.18186,Discovering and Steering Interpretable Concepts in Large Generative Music Models,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2503.22853,Teaching LLMs Music Theory with In-Context Learning and Chain-of-Thought Prompting: Pedagogical Strategies for Machines,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2412.16526,Text2midi: Generating Symbolic Music from Captions,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2411.07439,Music Discovery Dialogue Generation Using Human Intent Analysis and Large Language Models,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2407.18787,Automatic Detection of Moral Values in Music Lyrics,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2404.09956,Tango 2: Aligning Diffusion-based Text-to-Audio Generations through Direct Preference Optimization,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2310.19998,Generative retrieval-augmented ontologic graph and multi-agent strategies for interpretive large language model-based materials design,2023,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2612.00896,"Recognition Gains, Compositional Gaps: Rethinking Spatial Reasoning in Vision-Language Models",2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2611.37957,MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.12201,SteerablePlex: Can We Steer Full-Duplex Models?,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.29010,An Evidence-Driven Multi-Agent Compound AI System for Head and Neck Proton Radiotherapy Planning,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2610.01238,Mixture-Trained Merging for Unified Multi-Objective Models,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.25636,RoboFollow: Unveiling the Instruction Following Mirage in Embodied Agents,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.05043,EuroAlpaca: Task-Preserving Localisation of Instruction Data for European Languages,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.39869,GrammarRL: Effective Grammar-Constrained Decoding via Reinforcement Learning,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.06970,CantoneseLLM v2: Reasoning in a Low-Resource Language,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.37709,VIF-Bench: Evaluating Visual Instruction Following in Multi-Reference Image Generation,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.06106,The Algorithmic Flattening of Sound: Computational Evidence and Justice Implications of AI Music Homogenization,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.25973,SciMIF: Understanding Multimodal Instruction Following in Scientific Domains,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.29352,Cross-Relational Preference Learning for Better LLM Instruction Following,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2611.01313,Are Fake Citations a Form of Reward Hacking? A Pre-Registered Study of Post-Training and Citation Cues,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.01572,From Production Traffic to Post-Training: Building a Self-Hosted LLM That Covers the Corporate Request Mix,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.12623,SteerDuplex: Steerable Duplex Speech Dialogue Models,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.06649,Inducing Emergent Misalignment from Reward Hacks with Iterative DPO,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2606.01934,HMPO: Hybrid Median-length Policy Optimization for Chain-of-Thought Compression,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2606.09447,AliyunConsoleAgent: Training Web Agents in Real-World Cloud Environments via Distillation and Reinforcement Learning,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2606.07520,TinyJudge: Unverifiable Constraint Alignment via Lightweight Specialist Ensembles,2026,C03-R3-supplementary,mixed,exclude,unverifiable soft constraints need learned judges; redundant; not music
+arxiv:2605.28218,IFMTBench: A Comprehensive Benchmark for Multilingual Translation Instruction Following,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2604.20051,Bootstrapping Post-training Signals for Open-ended Tasks via Rubric-based Self-play on Pre-training Text,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2602.10006,"Answer First, Reason Later: Aligning Search Relevance via Mode-Balanced Reinforcement Learning",2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2601.22801,Clipping-Free Policy Optimization for Large Language Models,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2601.04954,Precision over Diversity: High-Precision Reward Generalizes to Robust Instruction Following,2026,C03-R3-supplementary,supports,exclude,redundant with Yoon et al.; abstract-level read only; not music
+arxiv:2609.00640,TUTTI: Toward generalizable audio-to-score transcription via fully synthesized data,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.13291,ScorePrompts: Natural-Language Exploration of Symbolic Music Scores through Analysis,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.03040,Calliphony: A Calligraphy-Driven Interface for Real-Time Generative Music Performance,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.00576,UOT-IR: Structured Routing of High-Polyphony Symbolic Music into Fixed-Budget Representations,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.30694,Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2604.05343,Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2511.07118,On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2511.00793,Gesture2Music: A Low-Latency Real-Time Framework for Continuous Gesture-Driven Music Generation,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2509.12267,A Traditional Approach to Symbolic Piano Continuation,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2507.20128,Diffusion-based Symbolic Music Generation with Structured State Space Models,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2409.03055,SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints,2024,C03-R3-supplementary,mixed,include,
+arxiv:2305.03530,Exploring Softly Masked Language Modelling for Controllable Symbolic Music Generation,2023,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2202.06180,Learning long-term music representations via hierarchical contextual constraints,2022,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2002.03862,Cross-modal variational inference for bijective signal-symbol translation,2020,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2018,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.1080/09298215.2019.1613436,Annotator subjectivity in harmony annotations of popular music,2019,C03-R3-supplementary,opposes,exclude,"no OA full text (publisher bot-check, not bypassed); not verified"
+10.4324/9781315568058-9,In Perfect Harmony: Popular Music and Cola Advertising,2016,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.1080/03007760601061290,In Perfect Harmony: Popular Music and Cola Advertising,2008,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.5040/9781501343612.0012,Curator Subjectivity: Influence and Bias in Popular Music Exhibitions,2019,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.5429/2225-0301.2009.08,Between rock and a harmony place,2011,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.47749/t/unicamp.2013.917829,Serial Annotator,,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9780203354858,Women and Popular Music,2013,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.1080/03007766.2013.791068,Victory through Harmony: The BBC and Popular Music in World War II,2013,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9780203354858-4,Introduction,2013,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9780203354858-10,"The lonely road: Joni Mitchell, Blue and female subjectivity",2013,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9781003055099-7,Music production subjectivity and creativity,2022,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.1093/acprof:oso/9780195372014.003.0001,“Victory through Harmony”,2011,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9781315622569-15,"Melody, harmony, counterpoint and form",2016,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.4324/9781003331155-54,Modal Harmony,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+10.53755/pmcs.2025.9.2.1,Analysis of Harmonic Trends in Korean Popular Music for Practical Music Harmony Education,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2611.03839,PianoBench: Evaluating Musical Perception and Reasoning in Language Models,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2611.29375,MusicListenBench: Can Audio LLMs Hear the Difference Yet?,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,C03-R3-supplementary,mixed,include,
+arxiv:2609.33757,YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.11505,Structural priors for data-efficient language learning,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2609.34556,"RoPE is Dead, Long Live RoPE: Towards Scalable Data-aware Positional Encodings",2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.23065,Cultural Moment Benchmark: Evaluating Video Cultural Reasoning and Grounding in Southeast Asia,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2608.29480,Note-Level Temporal Grounding of Musical Concepts in Large Audio-Language Models,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2607.01849,Decomposer: Learning to Decompile Symbolic Music to Programs,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2607.06015,Music I Care About: Automated Multimodal Benchmarking of LLM Music Perception Skills on (Almost) Any Music,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2601.11556,CSyMR: Benchmarking Compositional Music Information Retrieval in Symbolic Music Reasoning,2026,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2511.06483,SAR-LM: Symbolic Audio Reasoning with Large Language Models,2025,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2406.19349,IndoToxic2024: A Demographically-Enriched Dataset of Hate Speech and Toxicity Types for Indonesian Language,2024,C03-R3-supplementary,irrelevant,exclude,off-topic for R3
+arxiv:2004.10246,Music Generation with Temporal Structure Augmentation,2020,C03-R3-supplementary,irrelevant,exclude,off-topic for R3

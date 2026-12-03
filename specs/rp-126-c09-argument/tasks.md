@@ -91,3 +91,12 @@ engineering_citation_audit) after the RP-070..073 round-4 fixes.
 - [X] T024 Fix the claim `counterargument`: "fewer than 10% of past commits buildable in half of 80 projects" -> "half of 79 re-built Java projects" per review-round4 claim_wording.revised_claim_issue (1) (contradicts)
 - [X] T025 Rewrite `docs/lab/paper/argument-nodes/C09.md`: Ryan "(expert Delphi, formats only)"; drop every "(pending re-review)" and "RP-146 merges pending re-review"; build figure "under 10% of commits buildable in half of 79 Java projects"; Qualifiers add "R4 needs the MidiGenesis schema to read the tables" and "re-executing code or environments" instead of "executable archives"; C07 edge "Gray, Haerder-Reuter; Pillai contrary in both; count once"; Check line updated; at most 275 words per review-round4 node_review.issues and FR-001..FR-011 (contradicts)
 - [X] T026 Self-audit the node and claim fields against the counted links (R1 2/0, R2 5/3, R3 4/2, R4 3/0) and record the word count per SC-002 and SC-003 (partial)
+
+## Phase 10: Convergence
+
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+
+- [X] T027 Add a claim-level `redteam_response` with CL-01 (claim_verdict narrow, b), CL-02 (strongest_counterargument, c) and CL-03 (proposed_claim_wording, b) to `docs/lab/paper/lit/C09.json` per review-round5 redteam_response_audit.proposed_answer_types.claim-level (missing)
+- [X] T028 Align `revised_claim` and the node Qualifiers with the R4 schema fix ("interpreting" the tables needs the MidiGenesis schema; word-neutral) and log the claim change in `wording_log` per review-round5 argument_notes[C09-R4] (contradicts)
+- [X] T029 Update the node Check line to "round-5 re-review applied; lead re-check pending"; keep the node at most 275 words (whole-file `wc -w`, the rule of earlier rounds); decide the optional '20% (same-agent)' counterargument wording without weakening the stated counterargument per review-round5 node_review.issues (partial)
+- [X] T030 Self-audit: counts unchanged (R1 2/0, R2 5/3, R3 4/2, R4 3/0) by simulating tools/integrate.py; every link keeps source_url/access/sha256 as before; record in trace.md per SC-002, SC-003 (partial)

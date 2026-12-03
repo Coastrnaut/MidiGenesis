@@ -55,3 +55,7 @@
   Each edge is flagged "to confirm" against the provisional P1 → P2 dependency.
 - **Alternatives considered**: C16 (rhythm/expression). It is not a C02 edge; it is not motif-related in the current
   wording.
+
+## Round 5 results (review-round5-C02, 2026-12-03)
+
+- Node R3 warrant 'an explicit timeline made boundaries audible'; R4 red-team line 'detailed feedback in Blocksworld'; Open items round 5; 274 words in the six fields (wc -w between title and **Sources**). Claim-level review_response and wording_log entry in lit/C02.json. Edge asymmetries left to the lead.

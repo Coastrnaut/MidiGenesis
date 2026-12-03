@@ -77,7 +77,7 @@ awaiting re-review"; the lead re-reviews, counts and runs tools/integrate.py.
 
 ## Phase 7: Convergence
 
-- [ ] T019 When the OpenAlex search budget resets, repeat the 6 RP-110 direct-link queries on OpenAlex, append them to lit/search-log-C19.jsonl, and update reasons[C19-R1].no_direct_search (or merge a qualifying music study) per FR-009 (partial: the queries ran on Crossref and DataCite because OpenAlex returned HTTP 429)
+- [X] T019 When the OpenAlex search budget resets, repeat the 6 RP-110 direct-link queries on OpenAlex, append them to lit/search-log-C19.jsonl, and update reasons[C19-R1].no_direct_search (or merge a qualifying music study) per FR-009 (partial: the queries ran on Crossref and DataCite because OpenAlex returned HTTP 429) - closed 2026-12-03 by substitution (T035): keyed OpenAlex retry HTTP 429 x5 (daily_budget), queries rerun on the arXiv API and Europe PMC, logged in search-log-C19.jsonl
 
 ## Phase 8: Convergence
 
@@ -100,3 +100,14 @@ awaiting re-review"; the lead re-reviews, counts and runs tools/integrate.py.
 ## Phase 10: Convergence
 
 - [X] T032 Replace the stale "awaiting re-review" markers in reasons[C19-R1].note and reasons[C19-R1].redteam_response[].action with "reviewed in review-round3-C19" (every merged work is covered by that review), in lit/C19.json per review-round3-C19 argument_notes and redteam_answer_review (partial)
+
+## Phase 11: Convergence
+
+- [X] T033 Change the Morreale et al. redteam_response answer_type from d to c (one link moved, reason kept), version the Souza et al. source_url to https://arxiv.org/pdf/2010.00330v3 (download sha256 equals cache_sha256) and note on the Foscarin et al. link and contrary duplicate that the HAL PDF was fetched by browser (HAL serves a bot-check page to scripts), in lit/C19.json per review-round4-C19 redteam_answer_review and provenance_review (partial)
+- [X] T034 Add round-4 items to reasons[C19-R1].review_response and a wording_log entry citing review-round4-C19, in lit/C19.json (missing)
+
+## Phase 12: Convergence (review-round5-C19)
+
+- [X] T035 Repeat the five RP-110 direct-link queries once on OpenAlex with the bearer key; on HTTP 429 log the attempt in lit/search-log-C19.jsonl and rerun the query strings on the arXiv API and Europe PMC (never keyless), then restate reasons[C19-R1].no_direct_search and close T019 by substitution, per FR-009 and review-round5-C19 no_direct_search_review (partial)
+- [X] T036 Reword cache_source_note on the Foscarin et al. link and contrary duplicate (scripted request refused once in review-round4-C19, succeeded 2026-12-03 with sha256 equal to cache_sha256 in review-round5-C19), with wording_log entries, per review-round5-C19 provenance_review issue 2 (contradicts)
+- [X] T037 Add review-round5 items with answer_type to reasons[C19-R1].review_response (issue 2, optional issue 5 AI session audit app_version at include/midigenesis/ai/audit.h:62, src/ai/audit.cpp:101, T019 retry), per review-round5-C19 claims (missing)

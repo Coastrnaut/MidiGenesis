@@ -1,0 +1,510 @@
+{
+ "reviewer": "independent-review-round5-C16",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C16 (RP-098..RP-101, RP-133) after commit 02cb32cc, which answered review-round4-C16.json: the replaced C16-R2 (status, note with original text, new revised_text, argument_note) judged as a new reason against its counted links; every round-4 fix (Huang R1 entailment/limitations/counterevidence; Fradet, PMT Baseline 3, Jazz Transformer, Oore, MuseGAN, MMT, Sturm and Loughran-O'Neill contrary corrections and source_urls; MMT published DOI; directness relabels JukeDrummer and Oore indirect, PopMAG direct, Cancino-Chacon scope; Nelias R4 tempo half); R3 and R4 argument_notes including the MidiGenesis code facts and the genre profile count at pin 6e97dd06; redteam_response answer_type coverage; revision>=3 provenance; revised_claim, counterargument and gaps; argument-nodes/C16.md; per-reason counts. Sorts after review-round4-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
+ "method": "Field-level diff of lit/C16.json at 02cb32cc^ and 02cb32cc (scratch script). Identity: Crossref works/10.1109/icassp49357.2023.10094628 (MMT) checked by this reviewer; the others carried from rounds 2-4 where the record was unchanged. sha256 recomputed for every file in C:/GIT/MidiGenesis/docs/pdf and matched to all 32 cache_sha256 values in C16.json; three source_urls re-downloaded (Makris 2019, BEAT, JCMS galley), all hash-identical. Text by pdftotext -layout/-raw; read by the reviewer: Huang et al. Table 3 and Table 5, PopMAG Table 5, JukeDrummer Table 1 and Sec 6, Makris 2022 Sec 6.2 and Table 4, MuseGAN Table 2, MMT Tables 2-3 and Sec 4.3, Fradet Table 3, Cancino-Chacon Sec 3.1.2.1. Code facts read only at 6e97dd06 via git show (genre_profiles.cpp; song.cpp lines 18-75, 105, 240-250; ai.cpp 340-350; genre_specialist.cpp 50-72 and 490-512) and docs/research/source-register.md at the same pin. X3 checked against experiments.md and deviations.md items 2 and 13. Counts simulated with tools/integrate.py's own load_reviews/countable rules and its revision>=3 provenance gate. Three arXiv API queries (https, 4 s apart) for missed R2 counterevidence. Directness: umbrella definition of specs/rp-001-evidence-round2/spec.md (symbolic music or LLM-driven music generation; reviews and design arguments indirect). Every link is restated with its directness so integrate.py reads this file's labels.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: ACM MM 2020 pp. 1180-1188, Huang and Yang)",
+   "locator_checked": "yes (Table 3 and Table 5 re-read in pdftotext -raw output)",
+   "finding_accurate": "yes for finding and entailment; one error in limitations (Table 5 p-value)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2002.00212.pdf sha256 fc12c621... matches",
+   "notes": "Round-4 fixes applied correctly: entailment credits duration tokens only (Baseline 2 0.0394/0.1372 = Baseline 3 0.0396/0.1383), counterevidence points to the contrary entry. New error in limitations: Table 5 gives REMI vs Baseline 3 as 92 wins vs 60 losses with p = 0.0187; p = 0.0440 is the Baseline 3 vs Baseline 1 row. The listening test used 'REMI without Chord', not full REMI. Write '92 vs 60, p = 0.0187, REMI without Chord vs Baseline 3, Table 5'. (The round-4 review introduced the 0.044 figure; this corrects it.) Directness: direct under the umbrella definition (specs/rp-001-evidence-round2/spec.md: symbolic music or LLM-driven music generation). The directness_note cites a 'music-claim rule (symbolic music or music generation)' instead, which would make audio studies such as JukeDrummer direct; cite the umbrella definition."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1007/s00521-018-3708-6",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref NCA 31(6):1793-1804)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: source_url (cir.di.ionio.gr author copy) downloaded by this reviewer: sha256 da8681ca... equals the record and docs/pdf/makris2018.pdf",
+   "notes": "Restated with directness for integrate.py; no content change in 02cb32cc."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (OpenAlex W4221148975, prior rounds)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/figaro-2201.10936v4.pdf sha256 6ca3f144... matches; revision 3 with source_url and cache_sha256",
+   "notes": "Restated. FIGARO's ablation is joint (description tokens removed together), as the argument_note says."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2604.19532",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (OpenAlex W7155158103, prior round)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: source_url (PMLR v306 assets) downloaded by this reviewer: sha256 40f8d4d9... equals the record and docs/pdf/pmlr2026-beat-tokenization.pdf",
+   "notes": "Restated. Comparator REMI is itself meter-aware, as the argument_note says."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1145/3394171.3413721",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (prior rounds; ACM MM 2020, Ren et al.)",
+   "locator_checked": "yes (Table 5 rows 1-3 re-read: CA 0.647 +- 0.013, 0.552 +- 0.019, 0.181 +- 0.020; same model for all representations)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2008.07703.pdf sha256 3b558025... matches",
+   "notes": "Supports the replaced R2 for its symbolic half: a cross-part chord metric separates three representations of one chord-conditioned model by far more than its reported spread. It is still not a conditioning effect (all rows chord-conditioned), as the new directness_note says. The entailment field still reads 'how parts see each other's context changes it measurably'; acceptable (representation determines what context each part sees), but say 'representation, under identical chord conditioning'. No shuffled or unconditioned baseline for CA, so the R2 proviso ('checked against a shuffled or unconditioned baseline') is not met by this link."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (prior rounds; Wu, Chiu, Yang, ISMIR 2022)",
+   "locator_checked": "yes (Table 1 re-read: B/DB-F1 .340/.339 with low-level beat, .110/.114 without; mid .212, high .132)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2210.06007.pdf sha256 33480d14... matches",
+   "notes": "Indirect (audio drum generation, beat F1 on audio; umbrella definition). C16.json now agrees. The only with/without-conditioning contrast in R2. Table 1 reports no spread for F1, so 'by more than their noise' is not shown for this metric, only a large unconditioned-vs-conditioned gap; F1 is against one human drum track (Sec 7: no single correct accompaniment)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2603.01101",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (prior rounds; arXiv v1, ICLR 2026 per comment)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2603.01101.pdf sha256 052a3270... matches",
+   "notes": "Kept partial and indirect (audio; cross-track modules' effect on CBS not isolated; Table 6 ablation reports FAD only). Under the replaced R2 it would still be audio, between-model evidence."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1109/waspaa.2019.8937261",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref WASPAA 2019 pp. 35-39)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/lattner2019-1908.00948.pdf sha256 db29c702... matches",
+   "notes": "Kept partial and indirect (audio onset functions; regenerates a reference kick track)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1007/978-3-031-03789-4_12",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (prior round; EvoMUSART 2022, LNCS 13221)",
+   "locator_checked": "yes (Table 4 p. 13 and Sec 6.2 re-read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2202.04464.pdf sha256 e89b8a4f... matches",
+   "notes": "Under the replaced R2 ('metrics that separate systems by more than their noise') this is the weakest link: Grooviness 3.31 +- 0.15 vs 3.01 +- 0.15 (95% CIs touch at 3.16; the authors report the difference as significant), real drums 3.17 +- 0.16 overlapping both; 10 samples per system; no unconditioned control. It still supports 'a cross-part rhythmic-fit rating discriminates between two conditioned systems', narrowly. Kept countable; the argument_note should say 'by a small margin'."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "arxiv:1905.06118",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (arXiv v2; PMLR 97)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/ax-1905.06118.pdf sha256 b4710a65... matches",
+   "notes": "Restated; unchanged."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.3389/fdigh.2018.00025",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: Front. Digit. Humanit. 5, 2018)",
+   "locator_checked": "yes (Sec 3.1.2.1 'Probabilistic Approaches' re-read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/cancino2018.pdf sha256 9eae0baf... matches",
+   "notes": "Round-4 scope fix applied correctly: the velocity statement sits in Sec 3.1.2.1 on probabilistic approaches, and the timing descriptors are 'a variety'. Indirect (review, descriptive)."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref NCA 32:955-967)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/ax-1808.03715.pdf sha256 aa1d0a6a... matches",
+   "notes": "Indirect (design rationale), now also in C16.json. Restated."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/nelias2022-commphys-swing.pdf sha256 248a479c... matches",
+   "notes": "Restated direct (onset manipulation of symbolic material; the outcome is ratings, as the red team's directness dispute notes and the argument_note concedes)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (DataCite 10.5281/zenodo.1416635)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/ismir2004-151.pdf sha256 a5f76452... matches",
+   "notes": "Restated; one line with ismir:2004-165."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-165",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (DataCite 10.5281/zenodo.1416219)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/ismir2004-165.pdf sha256 86772d4d... matches",
+   "notes": "Restated; same corpus and authors as ismir:2004-151 (one independent line)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref NCA 32(9):4773-4784)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/yang-lerch2020.pdf sha256 5420e9b3... matches",
+   "notes": "Restated."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: nelias2022-commphys-swing.pdf sha256 248a479c... matches",
+   "notes": "Restated direct for the tempo half only (within-style tempo dependence on note-level transcriptions); sub-genre invariance cuts against finer genre conditioning. The new directness_note is accurate except that it cites the 'music-claim rule'; cite the umbrella definition."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3389/fdigh.2017.00020",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: Front. Digit. Humanit. 4:20, 2017)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/srinivasamurthy2017-fdigh-hindustani.pdf sha256 b90624e1... matches",
+   "notes": "Restated."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3758/s13423-016-1093-7",
+   "reviewer": "independent-review-round5-C16",
+   "identity": "ok (Crossref: Psychon. Bull. Rev. 24:474-480)",
+   "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/polak2016-pbr-malian.pdf sha256 82f0042f... matches",
+   "notes": "Restated (literature comparison)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (Table 3 raw rows)",
+   "accurate": "yes",
+   "notes": "Bearing now exact: Baseline 2 0.0394/0.1372 = Baseline 3 0.0396/0.1383; most ablated REMI row 0.0199/0.0595 vs training 0.0607/0.2163. source_url added."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2310.08497",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (Table 2 TSEtime; Table 3 classification)",
+   "accurate": "yes",
+   "notes": "'Not applicable, impossible by construction' and POP909 corrections applied. Classification gaps checked: TS+Dur vs Pos+Dur 0.973/0.969 (top-20), 0.941/0.927 (top-100), 0.983/0.963 (emotion): 0.4, 1.4, 2.0 points. Bearing now says token-syntax error, not timing regularity. Correct."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2008.01307",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (prior round)",
+   "accurate": "yes",
+   "notes": "Bearing now a qualifier, not a controlled result; data description corrected. source_url added."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (prior round)",
+   "accurate": "yes",
+   "notes": "finding_note added (a grid cannot represent staggered melody). source_url added."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1609/aaai.v32i1.11312",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (Table 2 re-read in -raw output)",
+   "accurate": "yes, with one omission",
+   "notes": "'scratch composer 1.37 vs train 1.57 for the first track pair (B-G)' is exact. Omission: the from-scratch jamming model (1.56 B-G) sits at the training value, so TD does not separate every system from data; say 'composer and hybrid models differ from the training value by more than the shuffle gap'. The authors state smaller TD is better, so the overshoot reading (generated below human) is the reviewers' and red team's, not the authors'."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2207.06983",
+   "identity": "ok (Crossref works/10.1109/icassp49357.2023.10094628: Multitrack Music Transformer, ICASSP 2023 pp. 1-5, Dong, Chen, Dubnov, McAuley, Berg-Kirkpatrick; checked by this reviewer)",
+   "sha256": "match",
+   "locator_checked": "yes (Tables 2-3)",
+   "accurate": "yes, one nuance",
+   "notes": "Groove 93.05 (ground truth) / 91.90 MMM / 92.90 REMI+ / 92.09 MMT; all within 1.2 points; listener order 3.77 > 3.33 > 3.17. Nuance: the MMT-vs-MMM groove difference (92.09 +- 0.49 vs 91.90 +- 0.64, 95% CIs) lies within overlapping intervals, so 'its order matched listeners' is not a resolved ordering; say 'order matched listeners, with MMM and MMT within overlapping intervals'."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "identity": "ok",
+   "sha256": "n/a (contrary entry has no cache fields)",
+   "locator_checked": "yes (Sec 7: no single correct drum accompaniment)",
+   "accurate": "yes",
+   "notes": "Revision-3 contrary entry without source_url, cache_sha256 or access; the parent link carries them. Add them for consistency (not counted either way)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "arxiv:1306.1461",
+   "identity": "ok (2013 preprint; JNMR claim dropped)",
+   "sha256": "match",
+   "locator_checked": "yes (prior round)",
+   "accurate": "yes",
+   "notes": "22-point drop now attributed to artist filtering and repetitions; Fig. 6d 'further deterioration' added; 'bears on R4 in general, not on MidiGenesis presets' correct."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "arxiv:2207.06983",
+   "identity": "ok (published DOI recorded)",
+   "sha256": "match",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Bearing reworded exactly as round 4 proposed."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.5920/jcms.2017.12",
+   "identity": "ok",
+   "sha256": "match; source_url galley downloaded by this reviewer, sha256 901119b9... equal",
+   "locator_checked": "yes (prior round)",
+   "accurate": "yes",
+   "notes": "byline_note accurate."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "identity": "ok",
+   "sha256": "n/a (no cache fields on the contrary entry)",
+   "locator_checked": "yes (prior rounds)",
+   "accurate": "yes",
+   "notes": "Revision-3 contrary entry without source_url/cache_sha256/access; the parent link carries them. Add for consistency."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2407.10462",
+   "title": "BandCondiNet: Parallel Transformers-based Conditional Popular Music Generation with Multi-View Features",
+   "access": "abstract_only (reviewer, arXiv API)",
+   "why": "Symbolic multitrack conditional generator with a Cross-Track Transformer module meant to strengthen inter-track harmony; the abstract reports it led on 9 of 10 metrics on the shorter dataset, the exception being Chord Accuracy. If its ablation removes the cross-track module and reports inter-track metrics, it is the first symbolic with/without cross-part-context contrast found for R2 (support), and the Chord Accuracy exception bears on whether chord agreement tracks cross-part modelling (contrary). Not in screening-C16.csv or screening-redteam-C16.csv. Verify the full text before use; a candidate for the R2 red team."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C16-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Huang, Makris 2019, FIGARO, BEAT; all direct. Round-4 fixes applied (grid credit removed, Fradet 'cannot produce', POP909). New error: Huang limitations p-value (0.0187, not 0.044; REMI without Chord). revised_text says 'timing regularity', but Huang's Bar/Position effect is downbeat salience and FIGARO's is time-signature accuracy; 'timing statistics' is what the counted links show."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "PopMAG (direct), JukeDrummer (indirect, audio), Makris 2022 (direct, small margin). SyncTrack and Lattner-Grachten partial. Status 'replaced' with the original text in note: correct. The replacement passes the because test only for the measurability half of the claim's second sentence; the revised_claim still credits conditioning with the symbolic chord-agreement change, which no counted link shows (see why_because_review). The argument_note compares gaps on different metrics (CA and F1 vs TD); fix. Needs a narrow blind red team (see redteam_recommendation)."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Gillick (direct), Nelias (direct), Cancino-Chacon (indirect), Oore (indirect). Status narrowed and the 'Partly accepted' response are honest. Velocity-route sentence (MGL notes, PATCH VELOCITY, song-level energy scaling) checked against the pinned source: song.cpp line 247 at 6e97dd06, velocity x (0.75 + 0.35 x energy)."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "6 links, 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). Code facts now correct and complete (see genre_profile_count and code_facts)."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (last written at bf370120) is stale for C16: it shows 3 R1 links, PopMAG indirect, Cancino-Chacon direct, 3 R4 links, and lacks BEAT, Makris 2022, Nelias, Srinivasamurthy and London-Polak-Jacoby. Simulated with integrate.py rules and all review files: R1 4/4, R2 3/2, R3 4/2, R4 6/2 (countable/direct), 17 counted and 10 direct, both before and after this file (no count change). Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C16-R1",
+   "verdict": "follows; fixes applied",
+   "comment": "Both round-4 fixes are in (Baseline 2 = Baseline 3; invalid backward positions). Answers Fradet, Jazz Transformer, PMT Baseline 3 and Oore. Only residual: the note says 'timing statistics' while revised_text says 'timing regularity'; align revised_text to the note."
+  },
+  {
+   "reason": "C16-R2",
+   "verdict": "mostly follows; one invalid comparison and one overstatement",
+   "comment": "(1) 'both gaps are large relative to MuseGAN's 0.01-0.10 shuffle gap' compares a chord-accuracy proportion (0-1) and a beat F1 with tonal distance (values 0.8-1.6 in a tonal space); differences on different metrics are not commensurable, so the sentence shows nothing. The honest contrast: PopMAG's gap is about 20 times its reported spread (+-0.013-0.020); JukeDrummer reports no spread; MuseGAN's TD moved only 1-10% between real and re-paired tracks. (2) 'Makris et al. 2022 add one symbolic listener rating' should add 'by a small margin (95% CIs touch)'. (3) MMT: 'its order matched listeners' should note overlapping intervals for MMM vs MMT. (4) The red team's paywalled item doi:10.2307/843786 (cross-part metrical conflict can be idiomatic) is 'accepted' in redteam_response but stated nowhere in the note, qualifiers or node; add 'alignment is not a universal target' to the note, or relabel the answer. The conclusion (supports measuring cross-part relations, not coordinating parts; role rhythms unsupported) is honest."
+  },
+  {
+   "reason": "C16-R3",
+   "verdict": "follows",
+   "comment": "Scope fix applied; MidiGenesis velocity routes stated and verified in the pinned source."
+  },
+  {
+   "reason": "C16-R4",
+   "verdict": "follows",
+   "comment": "Follows from counted links and answers Sturm, MMT and Loughran-O'Neill. Code facts verified at 6e97dd06: song.cpp:105 note 'tempo outside the preset's typical range (allowed)'; ai.cpp:345-347 conflict only beyond 0.9 x min or 1.1 x max; genre_specialist.cpp:55-70 met/missed with 0.01 BPM tolerance; 495-510 clamps to [tempoMin, tempoMax]. 'Theory, method or single-study sources' is slightly loose: S059 is a composer's collected writings (Reich); write 'theory, method, composer-writing or single-study sources'."
+  }
+ ],
+ "why_because_review": {
+  "reason": "C16-R2",
+  "verdict": "answers 'why?' for measurability only; the because test passes for half of the claim's sentence; the claim wording must change; blind red team needed",
+  "comment": "Why test: the replaced R2 ('cross-part relations have metrics that separate systems by more than their noise, provided each metric is checked against a shuffled or unconditioned baseline') is a distinct proposition, no longer a restatement of the claim, and it answers 'why believe cross-part relations are usefully measurable?': PopMAG's chord agreement separates systems by about 20 times its spread, JukeDrummer's beat F1 triples with conditioning, and a listener rating separates two conditioned systems narrowly. Because test: 'Explicit parameters make attributes settable and measurable, and in learned generators conditioning measurably changes relations between parts, because cross-part relations have discriminating metrics' is sensible for the measurability part. But the claim's verb is that conditioning measurably changes relations between parts (chord agreement, symbolic; ...). Of the counted links only JukeDrummer (audio, indirect) shows a conditioning effect; the symbolic chord-agreement evidence is a representation contrast under identical conditioning, as R2's own note now says. So the claim attributes to conditioning a symbolic effect that its replaced reason explicitly disowns. Either reword the claim (wording_proposals.revised_claim_sentence_2) or reword R2 to carry the conditioning effect honestly (audio only). Further limits: R2 connects only to the claim's second sentence (cross-part relations are not among 'timing, density and velocity parameters'); its proviso (baseline check) is met by one counted link only (JukeDrummer's unconditioned row); and 'noise' is shown only where spread is reported (PopMAG, Makris 2022), not for JukeDrummer."
+ },
+ "redteam_recommendation": {
+  "needed": "yes, narrow (C16-R2 only)",
+  "comment": "Red team RP-153 attacked the old R2 (conditioning coordinates parts; role rhythms), and its concession produced this replacement. The replacement's proposition (symbolic cross-part metrics discriminate beyond noise when checked against baselines) is a metric-validity claim that no blind opposing search has targeted. Its natural counterevidence is different: inter-track metric reliability and validity studies, objective-vs-listener disagreement for multitrack metrics, and real-vs-shuffled baselines. One unscreened candidate surfaced in three reviewer arXiv queries (BandCondiNet, missed_contrary). Brief the red team blind (no C16.json), R2 text only, at least 6 queries across 2 sources, and require it to report any symbolic with/without cross-part-context ablation (which would also close the 'no study found' gap)."
+ },
+ "genre_profile_count": {
+  "verdict": "the worker's figure is correct: 52 profiles, 24 'general practice convention', 28 cite source-register entries",
+  "method": "Read-only: git show 6e97dd06:src/generators/genre_profiles.cpp and song.cpp; parsed the 10 historicalProfiles() Doc rows and the 42 newProfiles() make(...) calls by their final sources argument; genrePresets() in song.cpp has 10 entries; genreProfiles() concatenates historical and new.",
+  "counts": {
+   "historical": {
+    "profiles": 10,
+    "general_practice": 5,
+    "register_cited": 5
+   },
+   "new": {
+    "profiles": 42,
+    "general_practice": 19,
+    "register_cited": 23
+   },
+   "total": {
+    "profiles": 52,
+    "general_practice": 24,
+    "register_cited": 28
+   }
+  },
+  "register_entries_cited": "S001, S017, S020, S021, S048, S049, S052, S053, S054, S055, S058, S059 (two new profiles cite two entries each: 'S054, S058' and 'S058, S059')",
+  "prior_reviewer_discrepancy": "Round 4's 40/19/21 matches the new profiles only, with the two two-entry source strings dropped (19 + 21 = 40) and the 10 historical profiles omitted. 52/24/28 is correct; round 4's figure is superseded."
+ },
+ "code_facts": "Verified at 6e97dd06: song.cpp:105 (out-of-range tempo allowed with a note), song.cpp:247 (velocity x (0.75 + 0.35 x energy) at song level), ai.cpp:345-347 (+-10% warning), genre_specialist.cpp:55-70 (met/missed, 0.01 BPM) and 495-510 (clamp proposal). All as stated in the R3 and R4 argument_notes and the R4 must_answer response.",
+ "redteam_response_check": {
+  "answer_type_present": "48 of 48 reason-level items and 3 of 3 claim-level items (CL-01..03) carry answer_type; codes a-d per the reconcile brief legend",
+  "issues": [
+   "C16-R2 item 2 (doi:10.2307/843786, paywalled, not merged) is coded 'b' but nothing was narrowed and the accepted point is stated nowhere; either state it in the R2 argument_note (then 'c') or mark it unanswered.",
+   "The claim-level 'redteam_response_claim' key was replaced by 'redteam_response' with CL-01..03; consistent with the brief."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "pass for all links",
+  "comment": "Every link (19) has source_url, cache_sha256 and access 'full_text'; every revision>=3 link (FIGARO, BEAT, Lattner-Grachten, Makris 2022, Nelias R3 and R4, Srinivasamurthy, Polak) passes integrate.py's provenance gate. All 32 cache_sha256 values in C16.json match files in C:/GIT/MidiGenesis/docs/pdf (recomputed). Three source_urls re-downloaded by this reviewer (Makris 2019 author copy, BEAT PMLR asset, JCMS galley) are hash-identical to the records. Two revision-3 contrary entries (C16-R2 JukeDrummer Sec 7; C16-R4 Gouyon 54/698) still lack source_url/cache_sha256/access; not counted, but add them for consistency. The three new search-log lines use fields 'feature/purpose/result' instead of the schema's 'filters/returned/examined/notes'."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C16 reason carries no_direct_search; 'no study measures' is now 'no study found measures' in revised_claim, R2 revised_text and the node. The three new search-log lines are identity/provenance actions, not searches."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C16.md",
+  "word_count": "273 alphanumeric tokens in the six fields (the same counter gives 271 for the previous version, which round 4 reported as 272); 280 by whitespace split; 289 with the heading. Within 275 only under the six-field token convention, with 1-2 words of slack: every fix below must be word-neutral.",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Claim: 'metre information and shared-context conditioning measurably change timing regularity and cross-part relations (chord agreement; ...)' repeats the revised_claim's misattribution: chord agreement is a representation contrast, not a conditioning effect. Proposed (same length): see wording_proposals.node_claim.",
+   "Warrant R2 'cross-part relations have discriminating metrics (R2, replaced; not role rhythms)' follows from counted links.",
+   "Response numbers match experiments.md X3 (density 0.4 and 0.6 truncated to identical output; energy rho >= 0.8 in 0 of 6 for mean velocity); the Experiments line matches (rho 0.88-0.89, post hoc 0.97-0.98).",
+   "Response 'Bar/Position added downbeat salience only (Pop Music Transformer) and allowed invalid positions (Fradet)' is accurate.",
+   "Counterargument handled honestly (deterministic engine conceded; microtiming conceded; Nelias as the one positive pattern).",
+   "Open items: 'Counted 17, 10 direct: R1 4 (4), R2 3 (2), R3 4 (2), R4 6 links in 5 lines (2)' matches the simulation; the merged contrary entries can drop 'pending re-review' after this review.",
+   "Edges: 'depends on C03' reciprocated (C03.md supports C16); C01 lists C16; C18 lists C16 as sibling; C13 and C15 do not mention C16, acceptable while marked proposed."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C16",
+  "revised_claim_verdict": "acceptable after one fix",
+  "issues": [
+   "Sentence 2 attributes the symbolic chord-agreement change to 'shared-context conditioning'; R2's own note says it is a representation contrast under identical conditioning (wording_proposals.revised_claim_sentence_2).",
+   "The velocity-routes sentence (MGL notes, PATCH VELOCITY, song-level energy scaling) is verified in the pinned source.",
+   "The counterargument field now states the red team's strongest counterargument with the answer; gaps updated (Makris 2022, Witek as contrary, paywalled items). Both acceptable."
+  ]
+ },
+ "wording_proposals": {
+  "r2_revised_text": "Because relations between generated parts can be measured with metrics that move with how the parts are generated: under identical chord conditioning, chord agreement ranged from 0.181 to 0.647 across representations (symbolic), beat conditioning raised beat F1 against a reference drum part from 0.11 to 0.34 (audio), and listeners rated one conditioned model's rhythmic fit above another by a small margin (symbolic, no unconditioned control); some symbolic cross-part metrics barely separate real from randomly re-paired tracks, so each metric must be checked against a shuffled or unconditioned baseline. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+  "revised_claim_sentence_2": "In learned generators, explicit metre information measurably changes timing statistics, and relations between parts are measurable and move with the generation setup (chord agreement across representations under identical chord conditioning, symbolic; beat alignment with and without beat conditioning, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+  "r2_argument_note_sentence": "PopMAG's chord agreement separates representations of one chord-conditioned model by about 20 times its reported spread (0.647 vs 0.181, +-0.013-0.020; not a conditioning effect), JukeDrummer's beat conditioning raised beat F1 from 0.11 to 0.34 (audio, one reference drum part, no spread reported), and Makris et al. 2022 add one symbolic listener rating of rhythmic fit that separated two conditioned systems by a small margin; by contrast MuseGAN's tonal distance moved only 1-10% between real and randomly re-paired tracks, so a gap on one metric says nothing about another, and each metric needs its own shuffled or unconditioned baseline.",
+  "r1_revised_text": "Replace 'measurably changes the timing regularity of generated music' with 'measurably changes the timing statistics (downbeat salience, groove consistency, metre adherence) of generated music'.",
+  "huang_limitations": "'listeners preferred REMI without Chord over Baseline 3 in pairwise comparison (92 vs 60, p = 0.0187, Table 5)'.",
+  "node_claim": "'In learned generators, metre information changes timing statistics, and cross-part relations are measurable (chord agreement across representations; audio beat alignment under conditioning; one symbolic fit rating), not reliably toward human values.'"
+ },
+ "fixes_needed": [
+  "Huang R1 link limitations: p = 0.0187 and 'REMI without Chord' (Table 5).",
+  "revised_claim and node Claim: stop attributing the symbolic chord-agreement change to conditioning (wording_proposals).",
+  "C16-R2 argument_note: remove the cross-metric gap comparison; add 'small margin' for Makris 2022 and overlapping intervals for MMT MMM-vs-MMT; state the doi:10.2307/843786 point or recode its answer_type.",
+  "C16-R2 revised_text: drop 'by more than their noise' (no spread reported for JukeDrummer), per wording_proposals.",
+  "C16-R1 revised_text: 'timing regularity' -> 'timing statistics (...)'.",
+  "MuseGAN R2 contrary bearing: 'composer and hybrid models' (jamming 1.56 B-G sits at the training value).",
+  "directness_notes on Huang, PopMAG and Nelias: cite the umbrella definition (specs/rp-001-evidence-round2/spec.md), not a 'music-claim rule (symbolic music or music generation)' that would make JukeDrummer direct.",
+  "Two revision-3 contrary entries (R2 JukeDrummer Sec 7; R4 Gouyon 54/698): add source_url, cache_sha256, access.",
+  "R4 argument_note: 'theory, method, composer-writing or single-study sources'.",
+  "Screen arxiv:2407.10462 (BandCondiNet) in screening-C16.csv; brief a narrow blind red team for the replaced R2.",
+  "search-log-C16.jsonl: use the schema fields for the three new lines.",
+  "Re-run tools/integrate.py (matrix stale)."
+ ],
+ "integrate_py_note": "integrate.py ignores contrary_reviews, missed_contrary, redteam_response and directness_note; contrary verdicts here are informational. It takes directness from the latest review per reason+work_key, so every C16 link is restated above; the matrix needs a re-run to show the round-3..5 labels.",
+ "claims": [
+  {
+   "id": "C16",
+   "comment": "Round 5: counts unchanged at R1 4/4, R2 3/2, R3 4/2, R4 6/2 (17 counted, 10 direct). Round-4 fixes applied correctly, including all contrary corrections, the published MMT DOI, source_url on every link and merge (hash-identical where re-downloaded), answer_type on all 51 red-team items, and the genre profile count (52/24/28 is correct; round 4's 40/19/21 omitted the 10 historical profiles and two two-source strings). The replaced R2 is a real reason, not a restatement, and answers 'why' for measurability; but the claim still credits conditioning with a symbolic chord-agreement effect that R2 disowns, the R2 note compares gaps across incommensurable metrics, and the replacement has not faced a blind red team (recommend a narrow one). One new numeric error: Huang Table 5 p = 0.0187 (not 0.044), REMI without Chord."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 19,
+  "supports": 17,
+  "partial": 2,
+  "contrary_entries_reviewed": 11,
+  "directness_changed": [],
+  "directness_restated": "all 19 links (C16.json labels now agree with the reviews for every link)",
+  "countable_added": [],
+  "countable_removed": [],
+  "missed_works": 1,
+  "numeric_errors_found": 1
+ }
+}

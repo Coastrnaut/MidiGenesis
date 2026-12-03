@@ -81,3 +81,7 @@ MVP = US2 (the only new evidence). US1 is a consistency check; US3 closes the re
 - [X] T029 Set `review_status` to "reviewed (review-round4-C07)" on the C07-R1 entries the round-4 review verified (SeraEdit link; Pinckard, de Jesus, Gomez Ferro contrary) in docs/lab/paper/lit/C07.json, per review-round4-C07 claim_wording.record_fixes[4] (partial)
 - [X] T030 Add `answer_type` (a/b/c/d per the brief legend) to every C07-R1 `redteam_response` item, per reconcile-brief answer codes (missing)
 - [X] T031 Record in C07-R1 note that the round-4 review confirmed the approval path (document_bridge approve carries the proposal's base token, so a stale approval is refused) and that MOODS stays partial for R1, per review-round4-C07 argument_notes[0] and links[1] (missing)
+
+## Phase 11: Convergence
+
+- [X] T032 Replace the stale status strings on C07-R1 in docs/lab/paper/lit/C07.json: redteam_response[0] action '(revision 3, awaiting re-review)' -> '(revision 3; reviewed in review-round4-C07)', and append a 'reviewed (...)' suffix to the four link/contrary `change` fields that still say 'needs independent re-review', logging each previous wording in `wording_log`, per review-round5-C07 W9 and redteam_response_audit.issues[1] (partial)

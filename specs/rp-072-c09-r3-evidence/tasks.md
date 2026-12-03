@@ -98,3 +98,11 @@ argument_notes[C09-R3], redteam_response_audit.issues[1]).
 - [X] T022 Add the optional precision to the C09-R3 `argument_note` (Xu's 41.7% concerns cross-agent pairs, 0.5% of co-active pairs) without exceeding four sentences per review-round4 argument_notes[C09-R3] (partial)
 - [X] T023 Rewrite the Sterman et al. CSCW 2022 and Variolite (CHI 2017) screening rows and `redteam_response[2]`: open access (Sterman hybrid OA under CC-BY; Variolite bronze OA per OpenAlex) but the ACM DL blocked automated download (HTTP 403 on 2026-12-03), so not read; a person can read them; not "inaccessible" per review-round4 redteam_response_audit.issues[1] (contradicts)
 - [X] T024 Append one search-log line (tag RP-072 review-round4) for the OpenAlex OA check and the blocked download per FR-004 (missing)
+
+## Phase 11: Convergence
+
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+
+- [X] T025 Read Sterman et al. CSCW 2022 in full if an open-access copy is reachable without bypassing a bot check; if read, merge it as a verified contrary entry (`merged_from` redteam-RP-146, revision 3, awaiting re-review), rewrite `redteam_response[2]`, update the screening row and append a search-log line (tag RP-072 review-round5), and record whether it changes any answer per review-round5 redteam_response_audit.badly_answered_or_stale[3] and closure_verdict.standing_limits (partial)
+- [X] T026 Replace the stale `redteam_response[0].action` and point `redteam_response[9]` to the C09 counterargument field and argument-nodes/C09.md per review-round5 redteam_response_audit.badly_answered_or_stale[0,2] (contradicts)
+- [X] T027 Add `answer_type` to all 11 C09-R3 `redteam_response` items (0 b, 1 c, 2 c, 3 b, 4 b, 5 b, 6 b, 7 b, 8 c, 9 c; log item c) per review-round5 redteam_response_audit.proposed_answer_types (missing)

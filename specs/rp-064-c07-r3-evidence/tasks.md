@@ -79,3 +79,10 @@ MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only 
 - [X] T027 Replace the MOODS sentence in the C07-R3 argument_note with the reviewer's wording (MOODS as context; no counted music study tests locks), per review-round4-C07 argument_notes[2] (contradicts)
 - [X] T028 Rewrite C07-R3 `no_direct_search` to cover the whole reason (no counted music link), per review-round4-C07 no_direct_search_review[1] (contradicts)
 - [X] T029 Set review_status "reviewed (review-round4-C07)" on the reviewed R3 entries and add `answer_type` to every C07-R3 redteam_response item, per review-round4-C07 record_fixes[4] and the brief legend (missing)
+
+## Phase 11: Convergence
+
+- [X] T030 Re-read origin/main (a3408665) src/orchestration/state.cpp:333-369, src/mgl/transaction.cpp:93-103, src/workspace/service.cpp:508-524 and include/midigenesis/core/score.h:67-76, then narrow the Governance Decay (doi:10.48550/arxiv.2606.22528) contrary `bearing` in C07-R3 with the reviewer's section-grain wording, logging the previous wording, per review-round5-C07 W2 and code_citation_audit.errors[1] (contradicts)
+- [X] T031 Add the section-grain caveat to C07-R3 `argument_note` ('(for a locked section only its record; its notes through MGL operations or a region lock)'), logging the previous wording, per review-round5-C07 W3 and argument_notes[2] (partial)
+- [X] T032 Rewrite the C07-R3 `revised_text` parenthesis so it says the notes of a locked section are protected only by MGL region operations or a region lock and an envelope-level proposal that changes them is accepted, logging the previous wording, per review-round5-C07 W4 and code_citation_audit.errors[0] (contradicts)
+- [X] T033 Add 'reviewed (review-round4-C07)' suffixes to the two C07-R3 link `change` fields (MOODS, SeraEdit) that still say 'needs independent re-review', per review-round5-C07 W9 (partial)

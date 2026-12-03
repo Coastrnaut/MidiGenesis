@@ -17,3 +17,9 @@
   (compiled output is what is exported and roundtripped), C08 supports C05 (tools inspect exported symbolic data,
   proposed), qualified-by C13 (loss counts are diagnostics, not quality). Final list set after reading the C05 and
   C13 rows in `argument-map.md` during Phase B.
+
+## Review round 5 (review-round5-C08.json, 2026-12-03)
+
+- **Decision**: Apply every wording proposal verbatim (TSM "six of seven pairs", SMB gap qualified as quartet, "after the first tick", smf.cpp:231-251 applied at :317, node "doubled pitches, unequal chord durations"). **Rationale**: re-checked against SMB Table 2 (quartet 92.3/93.3 vs 39.8/82.9) and origin/main a3408665 (package.cpp:249-250 bpmAt(0); smf.cpp:231-251, call :317). No count changes.
+- **Decision**: manuscript.md Sec 3.8 is not edited in this pass (another agent holds it); the replacement "first bar" -> "first tick" is reported to the lead.
+- Node words: 275 by `wc -w` on the whole file including the heading (round-4 method), 273 without the heading; limit 275.

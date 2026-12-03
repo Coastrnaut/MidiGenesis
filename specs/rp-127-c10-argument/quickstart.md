@@ -71,3 +71,6 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
 - Edge to C04-C06 downgraded to flagged (C04.md, C05.md, C06.md do not reciprocate; argument-map P5 only).
 - Claim-level redteam_response CL-01 (b), CL-02 (c), CL-03 (b) added.
 - Six fields: about 271 words (16-word warrant sentence cut). T017 (heading form) stays open for the lead.
+- Round 5 (review-round5-C10.json): one MG-292 list (startup, short idle, settings edits, declined consent) in
+  revised_claim, counterargument, CL-02 and node; gaps and node name the track-name tool-result path (reported to
+  engineering); C12 edge reciprocated; six fields 275 words by wc -w including bold labels (266 without). T017 stays open.

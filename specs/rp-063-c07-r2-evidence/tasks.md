@@ -75,3 +75,8 @@ MVP = US2 (the logged closure is the only new evidence). US1 and US3 are consist
 - [X] T026 Add `source_url` and `cache_file` to the C07-R2 Kung-Robinson link (https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf; docs/pdf/kung1981.pdf) and Bernstein et al. Ch.6 link (https://www.microsoft.com/en-us/research/wp-content/uploads/2016/05/chapter6.pdf; docs/pdf/bhg1987-chapter6.pdf), verifying each URL's download sha256 against the cached copy, per review-round4-C07 links[2-3] PROVENANCE GATE (missing)
 - [X] T027 Replace "storage studies replicated from 2014 to 2024" with "reported repeatedly from 2014 to 2024" in the C07-R2 argument_note, per review-round4-C07 argument_notes[1] (contradicts)
 - [X] T028 Set review_status "reviewed (review-round4-C07)" on the reviewed C07-R2 entries (Kung-Robinson, Bernstein, SeraEdit; Pillai, Rebello, Ramos, Madan-Tiwari, Hapuarachchi contrary) and add `answer_type` to every C07-R2 redteam_response item, per review-round4-C07 record_fixes[4] and the brief legend (missing)
+
+## Phase 10: Convergence
+
+- [X] T029 Fix the malformed Ramos et al. 2024 (doi:10.14778/3681954.3681980) contrary `bearing` in C07-R2 ('(a separate study, not a replication)., so' -> '(a separate study, not a replication), so'), logging the previous wording, per review-round5-C07 W1 and contrary_reviews[0] (contradicts)
+- [X] T030 Replace the stale status strings on C07-R2: redteam_response[0] action '(revision 3, awaiting re-review)' -> '(revision 3; reviewed in review-round4-C07)', and add 'reviewed (...)' suffixes to the two link `change` fields that still say 'needs independent re-review', per review-round5-C07 W9 (partial)

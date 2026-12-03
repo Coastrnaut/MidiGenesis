@@ -384,7 +384,9 @@ Chew 2019; Wallis et al. 2011; Agres et al. 2023). Section 5.3 shows how far thi
 ### 3.4 Provider layer (implemented, tested-repo, observed)
 
 A provider-neutral factory serves Claude through its official API and a local Qwen model through LM Studio on the
-loopback interface. The logs we cite used one model version each: `claude-opus-5-5` and `qwen/qwen3.8-27b`.
+loopback interface. The logs we cite used one model version each: `claude-opus-5-5` and `qwen/qwen3.8-27b`. The Claude
+connect step selects the newest Opus model available to the key, so versions are recorded, not pinned, and no check
+compares the requested with the served model.
 The layer is designed to enforce the following project requirements:
 - an offline default, with no outbound connection until the person accepts;
 - recorded consent for cloud use;
@@ -394,7 +396,11 @@ The layer is designed to enforce the following project requirements:
 - no automatic resend of a request whose outcome is uncertain;
 - no silent switch between remote providers.
 
-These parts are tested in the repository. There is no traffic capture, so we claim no privacy guarantee. The
+These parts are tested in the repository. Request redaction covers the system text, turn text and tool descriptions,
+not the content of tool results, and nothing checks that the local server binds to loopback. On the shipped paths,
+automatic resend after a provider failure is limited to rate-limit refusals; a durable retry policy in the workspace
+library would retry HTTP 500, 502 and 503 twice, but only tests call it. There is no traffic capture, so we claim no
+privacy guarantee. The
 provider layer is design rationale, not an evaluated result; no study we found evaluates such a layer. One reason per
 mechanism: local processing sends no data to a remote operator (Kleppmann et al. 2019); free text sent to an LLM can
 carry inferable personal information (Staab et al. 2024); default-deny destinations block exfiltration paths that
@@ -436,7 +442,8 @@ reconstruction of earlier states (Maddox et al. 2016).
 
 The metric registry lists 110 metrics with directions and validity tooling (baseline inventory, unpinned binary; the
 pinned CLI has no metric-listing command). The command line `analyze` of the pinned build reports 39 of them
-(Section 4.5). A ranking module provides non-dominated sorting and crowding distance. A composite score is also
+(Section 4.5). A ranking module provides non-dominated sorting and crowding distance; inside a front it orders candidates by the
+weighted preference score first and uses crowding distance only to break ties. A composite score is also
 reported; it is a fixed weighted sum over the analyzer's metrics, with a weight profile chosen by the project's genre
 preset. Two analyzer limits matter for interpretation: the analyzer reads only the first lead track, and the theme
 recurrence metric reads 0 for MGL songs because their themes are not tagged. Metrics capture selected constructs
@@ -446,11 +453,14 @@ only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagno
 
 An export bundle can be replayed with `reproduce`. During the baseline inventory, `generate --preset
 progressive_trance --seed 2026` matched the README's stated result exactly (160 bars, 7 tracks, 6,970 notes), and
-`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists; it drops percussion tracks and says so.
+`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists; it drops percussion tracks and says so, but it also drops tempo changes after the
+first bar, key changes, differing durations within one chord and duplicate pitches without listing them, and MIDI export
+rewrites same-pitch overlaps without a count.
 
 ### 3.9 Not implemented
 
-There is no album, setlist or collection layer (planned). There is no command-line entry point to the originality
+The pinned build has no album, setlist or collection layer. An album layer has since been merged on the main branch
+(MG-629/630, pass at the batch gate on main a3408665, 2026-12-03); it is not evaluated here. There is no command-line entry point to the originality
 screening and diversity fingerprints, which exist in the core.
 
 **Table 2.** Status summary.
@@ -471,7 +481,7 @@ screening and diversity fingerprints, which exist in the core.
 | 110 metrics and validity tooling | implemented, tested-repo, tested-X6 (39 reachable by CLI) |
 | Pareto ranking | implemented, tested-repo, tested-X7 |
 | Originality screening | implemented, tested-repo; no CLI entry point |
-| Album layer | planned |
+| Album layer | not in the pinned build; merged on main since (MG-629/630, pass at the batch gate on main a3408665, 2026-12-03), not evaluated |
 
 ---
 
@@ -915,8 +925,8 @@ Three are deferred.
 | RQ01: direct-notation LLM vs MGL plus engines vs engines only | Blocked (provider) | An owner-approved provider cap; matched briefs, model versions, token budgets and repair turns per arm; the existing direct-notes path (8-bar windows) as the comparison arm; brief adherence scored as in X2 but on free-form prose |
 | RQ04: role agents vs a single generalist | Blocked (provider) | A cap; budget-matched single-agent and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ideally the coordinator running more than 9 of the 20 roles |
 | RQ05: LLM tool-grounded diagnosis | Blocked (provider) | A cap; offline seeded faults (constructible now); three arms: no tools, precomputed facts, tool calls; scoring of supported vs unsupported diagnoses |
-| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions; one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell |
-| RQ18: album-level shared plan | Blocked (product) | An album layer in the product (none exists), then a provider cap for the shared-plan arm; lab-script checks on authored plans are possible offline |
+| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (the connect step currently selects the newest Opus, so a pin option or a served-model check is needed); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell |
+| RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged (MG-629/630, pass at the batch gate on main a3408665, 2026-12-03), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD; a provider cap is needed only for an LLM-planned shared-plan arm |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
 | RQ19: originality screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, and lawful reference material |

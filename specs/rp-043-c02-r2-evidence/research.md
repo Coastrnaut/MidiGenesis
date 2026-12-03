@@ -32,3 +32,7 @@
   provisional support for "controllable", with its small effect. Concede the looping inflation (MT SD 0.67 > YY 0.63;
   POP909_lm 100% label repetition) and the Collins null result.
 - **Rationale**: At most 4 sentences; counted links first.
+
+## Round 5 results (review-round5-C02, 2026-12-03)
+
+- Zhou et al. condition-adherence ratings stated on a 10-point scale; review_response added. Counts unchanged: R2 3 counted, 3 direct.

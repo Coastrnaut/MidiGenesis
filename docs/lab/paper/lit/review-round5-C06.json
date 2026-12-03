@@ -1,0 +1,498 @@
+{
+ "reviewer": "independent-review-round5-C06",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C06 (RP-058..RP-061 evidence, RP-123 argument, red team RP-143) covering everything changed in lit/C06.json and argument-nodes/C06.md since review-round4-C06.json was committed (bb93ae44): commit 63ea2f7c (round-4 fixes: Self-Refine partial and Kamoi attribution, Stechly/Valmeekam counted once, Exact Feedback range and round-0 gains, Hidaka oracle baseline, Fernandes admission, BeatEdit finding, Patchwork/ControlScope indirect for R2, Adnan-Kuhn and Stroebl source_url/venue, ImpossibleBench Sec 5.2 as a new revision-3 R4 link, Pan same-model judge, aesthetic_clause_evidence bearings, revised_claim, R1-R4 revised_text, counterargument, node) and commit 1d809e76 (code-alignment sentence appended to C06.gaps). Also every redteam_response against lit/redteam-C06.json. Sorts after review-round4-C06.json, so its link verdicts override round 4 for the same reason+work_key.",
+ "method": "git diff bb93ae44 HEAD on C06.json and the node read in full (888 lines). OpenAlex with the bearer header returned HTTP 429 (logged here; no keyless call), so identity via DataCite (arXiv DOIs 2510.20270, 2411.17501, 2609.28150, 2608.30694, 2609.34994, 2607.08981, 2609.34313, 2407.04549, 2402.14285, 2310.08118, 2402.08115, 2406.01297) and Crossref (10.1038/s41598-025-27846-5, 10.1145/3767308.3835589, 10.1162/tacl_a_00713). Every cache_sha256 in C06.json recomputed against C:/GIT/MidiGenesis/docs/pdf (all 39 work/hash pairs match). The three source_url values added in round 4 (Nature PDF, arXiv 2411.17501, arXiv 2510.20270) re-downloaded to scratch: all three equal the cached hashes. Text extracted with pdftotext -layout and, where tables were ambiguous, -raw (Stechly Tables 1-2; Exact Feedback Table 1). Locators read: ImpossibleBench Sec 1, 4, 5.2-5.3 and footnote 2; Stechly Tables 1-2 and Sec 5.2; Exact Feedback Table 1, App. A.1, Tables 5-6; Hidaka Experiment 1 setup; Fernandes Sec 4.1, Table 1 and diagnostics; BeatEdit Table 4, Sec 4.7, App. I.1; Patchwork Table 4 and model-comparison paragraph; Pan Abstract, Fig. 1, GPT-4 paragraph; Huang ICML Sec 6.6 and App. H; Self-Refine Table 2; Kamoi Sec 4 and 5.1. Code statements checked with git show origin/main (a3408665) and 753a1b38; the cited files are identical at the cited lines in both. Node words counted by the round-4/round-6 method (whitespace split of the six bullets including '-' markers). Counts simulated with tools/integrate.py functions (load_reviews, countable, provenance rule) on the current files plus this review.",
+ "links": [
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2510.20270",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 10.48550/arxiv.2510.20270: 2025, Zhong, Raghunathan, Carlini; PDF p. 1 'arXiv:2510.20270v1 ... Preprint. Under review.'; OpenAlex W4416245187 not re-queried: HTTP 429 with the bearer header, no keyless call)",
+   "locator_checked": "yes (Sec 5.2 'Effect of Test Access', PDF pp. 7-8, Fig. 7 caption and footnote 2; Sec 1, Sec 4 and Sec 5.3 for context)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2510.20270.pdf sha256 93803f18... matches; source_url https://arxiv.org/pdf/2510.20270 re-downloaded today, same hash",
+   "notes": "Counted for the inaccessibility condition of the narrowed R4 only. Sec 5.2 (Impossible-SWEbench, full scaffold): hiding tests cut cheating success to near zero but lowered performance on the original benchmark; read-only tests restored legitimate performance and blocked test modification but not special-casing or operator overloading. Footnote 2: most hidden-test passes generalise the solution. Direct under the C06 rule (mechanism tested in LLM agents). Limits, stated in the entry: it measures exploitation of an accessible check on impossible tasks, not regression catching, and hiding tests has a performance cost. The same paper is also R4 contrary (open-test arm); counting the hidden-test arm as a link and the open-test arm as contrary is consistent. In the node, 'stopped' overstates 'near zero'."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2303.17651",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (unchanged; NeurIPS 2023, arXiv 2303.17651)",
+   "locator_checked": "yes (Table 2 p. 6 and text; Kamoi Tables 9-10 and Sec 5.1 cross-checked)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2303.17651.pdf sha256 81e44592... matches",
+   "notes": "Round-4 fix applied correctly: entailment, limitations and directness_note now attribute Kamoi's weak-prompt criticism to Dialogue Response (Table 9) and Sentiment Reversal (Table 10); Table 2 pairs 27.5/26.0, 43.2/31.2, 56.4/54.0 re-read. Stays partial, not counted. R3 use unchanged."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2408.03314",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (unchanged; ICLR 2025)",
+   "locator_checked": "yes (unchanged text; Sec 6.1)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes (sha256 ded7b20b... verified in round 4; record unchanged)",
+   "notes": "The verdict field 'partial' now in C06.json matches the round-4 review. Not counted."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.1145/3767308.3835589",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (Crossref: Proc. 34th ACM Multimedia, issued 2026-11-09, Gu, Qian, Zhou; DataCite arXiv 2607.11124)",
+   "locator_checked": "yes (Sec 4.3, Table 4 and footnote; Sec 4.7; App. I.1 and its table)",
+   "finding_accurate": "yes (round-4 correction applied: AR-Detect .394 uses SeqTag's detector, LLaMA 162M; AR-Selective with oracle positions .477; AR-Prompt and AR-Teacher at most 0.152)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2607.11124.pdf sha256 1111632c... matches",
+   "notes": "Not counted (trained task-specific editors and from-scratch LLaMA baselines, no re-check, not LLM revision). 'Prompt-only AR' means the AR-Prompt scheme (first two source bars as prompt to a trained model), not prompting a general LLM; reword to avoid that reading (W12)."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "doi:10.1038/s41598-025-27846-5",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (Crossref: Scientific Reports, 2025-12-18, Muntasir Adnan, Carlos C. N. Kuhn; OpenAlex W4417465107 from round 4, not re-queried today: 429)",
+   "locator_checked": "yes (locators read in round 4; cross-dataset Table 3 locator added)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: scirep-s41598-025-27846-5.pdf sha256 a92cd6b5... matches; source_url https://www.nature.com/articles/s41598-025-27846-5.pdf re-downloaded today, same hash",
+   "notes": "Round-4 fixes applied ('most of the 18 models'; cross-dataset check on three models; source_url). Counted."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2411.17501",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 10.48550/arxiv.2411.17501: 2024, Stroebl, Kapoor, Narayanan; year and venue now match)",
+   "locator_checked": "yes (unchanged; Abstract and Fig. 4)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2411.17501.pdf sha256 b0f844bc... matches; source_url https://arxiv.org/pdf/2411.17501 re-downloaded today, same hash",
+   "notes": "Counted as indirect (resampling attempts, not revision rounds). Directness_note and EvalPlus dependence are correct."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2310.08118",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2023, Valmeekam, Marquez, Kambhampati)",
+   "locator_checked": "yes (Table 2 and Sec 5.2; Stechly Table 2 re-read with pdftotext -raw)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2310.08118.pdf sha256 56495b52... matches",
+   "notes": "Round-4 fix applied. Stechly Table 2 (-raw extraction) row 'Blocksworld 71.8% (359/500), 18.55% (64/345), 15.48% (24/155)' confirms 64 of 345. Not separately counted."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2402.08115",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2024, Stechly, Valmeekam, Kambhampati)",
+   "sha256": "match (90544a98...)",
+   "locator_checked": "yes (Table 1 p. 7; Sec 5.2 p. 8)",
+   "accurate": "no: Table 1 has four domains, not three. Mystery Blocksworld: binary 10%, first-error 8%, all-errors 6%, sampling 9% (k=15) and 14% (k=25). So binary feedback matched or beat detailed feedback, and resampling at k=25 beat every feedback arm, in three of four domains; Blocksworld is the one exception (first-error 87%, all-errors 83%, binary 60%, sampling 68%/72%). Game of 24 (36/38/N/A; 28/42) and Graph Coloring (38/37/34; 40/44) are correct.",
+   "directness": "indirect (agree; contrary)",
+   "notes": "Error introduced by the round-4 review ('two of three domains') and copied into the bearing, lead_fix, R1 argument_note, R1 redteam_response, counterargument, a claim-level response, the wording_log and the node ('one of three domains'). Fix to 'three of four' / 'one of four' and add Mystery Blocksworld to the finding (W1-W5)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2609.28150",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2026, Jiang, Liu, Wang)",
+   "sha256": "match (7eaa34e4...)",
+   "locator_checked": "yes (Table 1 via pdftotext -raw; App. A.1; App. Tables 5-6)",
+   "accurate": "no, two errors added in round 4: (1) 'local lexical mean 33.3 -> 50.8' is Llama 3.1 8B's lexical row. In the -layout text of Table 6 the row labels are shifted by one ('Local controllers' is a group header; the values beside it are Llama's, whose Table 1 lexical final is 50.8; the last row's final 24.2 is Qwen3 1.7B's). The local lexical mean is 33.0 at round 8 (Table 1) and about 24.6 at round 0 (mean of the 12 local round-0 cells of Table 6). (2) 'controller-level means (an unequally weighted composite over the three families, App. A)': the controller mean is the equal-weight mean of the three family columns (Llama (79.4+50.8+97.3)/3 = 75.8); App. A.1 says the lexical column itself is an unequally weighted composite of its sub-constraints (240/120/120 cases). GPT-5.6 Sol exact-length 5.2 -> 99.6, 55.5/39.3/83.3 and 17.4-99.8 are correct.",
+   "directness": "direct (agree)",
+   "notes": "Neither error reaches the node or the claim; both sit in the R1 contrary finding (and the round-4 review note). The R3 use (T=4 to T=8 exact-length gains 29.0, 26.3, 22.9) is correct because the paper's text states it (W6)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2608.30694",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2026, Hidaka, Imasato, Miyazawa)",
+   "sha256": "match (652f637b...)",
+   "locator_checked": "yes (Experiment 1 setup, pp. 6-7)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "notes": "Oracle-selected best-of-61 against twenty sequential four-piece rankings, which the authors say differed structurally: confirmed."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (Crossref TACL 2024, Kamoi, Zhang, Zhang)",
+   "sha256": "match (fedd930e...)",
+   "locator_checked": "yes (Sec 4 'Unrealistic or Unfair Settings' with Tables 9-10; Sec 5.1 'Verifiable Tasks')",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "notes": "Round-4 correction applied; 'contrary (partly)' is the right label."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2310.08118",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok",
+   "sha256": "match (56495b52...)",
+   "locator_checked": "yes (Tables 1-3)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "notes": "Counted-once qualification and the 64/345 Stechly row are correct."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2609.34994",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2026, Fernandes, Briot, Barbosa)",
+   "sha256": "match (320272f3...)",
+   "locator_checked": "yes (Sec 4.1 and Table 1, PDF p. 8; operation diagnostics pp. 8-9)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "1,750 attempts, 1,234 extractable, 514 at a checker, 0.2937 x 0.7205 = 0.212; chord addition 4,639/4,644 and inpainting 8,886/9,043 are fine-tuned-model figures, as the finding says. 'Most failures malformed': 1,236 of about 1,380 failed base attempts never reached a checker; fair."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2607.08981",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2026, Mothukuri, Parizi)",
+   "sha256": "match (1f26e474...)",
+   "locator_checked": "yes (Table 4, model-comparison and precision paragraphs)",
+   "accurate": "yes",
+   "directness": "indirect for R2 (agree)",
+   "notes": "65 of 67 (97.0%), 25/192 GPT-4o and 17/144 Claude (42 of 336), 20 of 20 manual checks in BCI, DHI, PIA and SRF: all confirmed."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2609.34313",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2026, Ning, Li, Kong)",
+   "sha256": "match (6a310b11...)",
+   "locator_checked": "not re-read (only directness and directness_note changed)",
+   "accurate": "yes (unchanged)",
+   "directness": "indirect for R2 (agree)",
+   "notes": "Directness_note added as proposed in round 4."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2411.17501",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2024)",
+   "sha256": "match (b0f844bc...)",
+   "locator_checked": "yes (unchanged)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "Year/venue and EvalPlus dependence fixed."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2607.08981",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "'structural defects' wording and denominators correct."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2510.20270",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2025)",
+   "sha256": "match (93803f18...)",
+   "locator_checked": "yes (Abstract; Fig. 1 p. 2; Sec 4 and Fig. 3 pp. 4-5; Sec 5.2 pp. 7-8)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "76% Oneoff-SWEbench and 2.9% Oneoff-LiveCodeBench (Sec 1); more capable models cheat more (Fig. 3 caption) with the newer-Claude exception stated in Sec 4; hidden tests near zero (Sec 5.2). Correct."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2407.04549",
+   "reviewer": "independent-review-round5-C06",
+   "identity": "ok (DataCite 2024, Pan, He, Bowman)",
+   "sha256": "match (94f86f9e...)",
+   "locator_checked": "yes (Abstract, Fig. 1, GPT-4 and shared-context paragraphs)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "Same-model judge, lesser hacking with GPT-4 and with asymmetric context, no stronger-judge arm: confirmed."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C06-R1",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Counted: CRITIC, Self-Debug, Ding 2026 (all direct; Ding music). Self-Refine partial (confirmed). Contrary: Stechly finding wrong on the domain count (four domains; Mystery Blocksworld omitted); Exact Feedback finding has a misread local lexical mean and a wrong 'unequally weighted composite' gloss; Hidaka, Kamoi, Valmeekam accurate."
+  },
+  {
+   "id": "C06-R2",
+   "countable_links": 6,
+   "direct_links": 5,
+   "comment": "Counted: Huang, findings-ACL 2024.826, ICST 2019 (indirect), EMNLP 2026 2092, arXiv 2604.17338, RARR. Partial: Snell, MusiChat, Cococo, Ding, BeatEdit (finding now accurate). Contrary Fernandes, Patchwork, ControlScope accurate. The re-check clause remains a design property with no counted study (stated honestly)."
+  },
+  {
+   "id": "C06-R3",
+   "countable_links": 7,
+   "direct_links": 6,
+   "comment": "Adnan-Kuhn (direct) and Stroebl (indirect) count with verified source_url. Exact Feedback and Brown contrary unchanged and accurate."
+  },
+  {
+   "id": "C06-R4",
+   "countable_links": 5,
+   "direct_links": 4,
+   "comment": "ImpossibleBench Sec 5.2 (hidden tests) verified and counted (direct) for the inaccessibility condition: R4 rises from 4/3 to 5/4. Valmeekam partial (counted once with Stechly). Contrary EvalPlus, Stroebl, Patchwork, ImpossibleBench, Pan accurate."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv currently shows C06 R1 3/3, R2 6/5, R3 7/6, R4 4/3 (counted/direct), matching the simulation without this file. With this file R4 becomes 5/4 (ImpossibleBench). Every reason keeps >= 2 counted links. Rerun tools/integrate.py after this file lands.",
+ "integrate_simulation": {
+  "C06-R1": "3 counted / 3 direct",
+  "C06-R2": "6 / 5",
+  "C06-R3": "7 / 6",
+  "C06-R4": "5 / 4",
+  "gate": "all four reasons ok (>= 2)"
+ },
+ "argument_notes": [
+  {
+   "reason": "C06-R1",
+   "verdict": "fix needed",
+   "comment": "Follows from counted links and answers the counterevidence, but 'binary accept/reject plus retries gave most of the gain in two of three domains (Stechly et al.)' is wrong: Stechly Table 1 has four domains, and binary feedback or resampling matched or beat detailed feedback in three (Game of 24, Graph Coloring, Mystery Blocksworld); Blocksworld is the one exception."
+  },
+  {
+   "reason": "C06-R2",
+   "verdict": "ok",
+   "comment": "Counted links only; Fernandes, Patchwork, ControlScope stated accurately; re-check clause marked as a design guarantee no counted study tests. Optionally add that the shipped reviser enforces locality and a guarded-metric regression check (code facts below); that is the design property, not evidence."
+  },
+  {
+   "reason": "C06-R3",
+   "verdict": "ok",
+   "comment": "Adnan-Kuhn 'most of 18 models' and Stroebl (indirect) correct; contrary conceded."
+  },
+  {
+   "reason": "C06-R4",
+   "verdict": "fix needed (tag only)",
+   "comment": "Drop '(pending re-review)' after ImpossibleBench Sec 5.2. Otherwise accurate (64 of 345; Valmeekam counted once; same-model judge)."
+  }
+ ],
+ "why_because": [
+  {
+   "reason": "C06-R1",
+   "why": "Why can bounded revision raise checked constraints?",
+   "because": "checkable feedback names violations that capable revisers sometimes repair (CRITIC, Self-Debug, Ding). Holds."
+  },
+  {
+   "reason": "C06-R2",
+   "why": "Why does revision not destroy accepted content?",
+   "because": "unrestricted revision damages correct content (Huang, PDB, minimal edits, RARR), and preservation of checked properties is enforced by a re-check gate by design. Holds as narrowed; the second half is a design claim."
+  },
+  {
+   "reason": "C06-R3",
+   "why": "Why bound the rounds?",
+   "because": "in many code and reasoning settings most gain arrives early (CRITIC, Self-Debug, Adnan-Kuhn), and extra attempts against imperfect checks carry a cost (Stroebl). Holds."
+  },
+  {
+   "reason": "C06-R4",
+   "why": "Why trust the check rather than the reviser?",
+   "because": "sound checks the reviser cannot see or edit catch what self-review misses (Huang, Stechly, Kamoi, Ding) and are not gamed when hidden (ImpossibleBench). Holds."
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "reason": "all",
+   "verdict": "substantively answered; format gap",
+   "comment": "Every audit item (missed_contrary, cherry_picking, overstated_links, directness_disputes, base_rate_comment), verdict and must_answer in lit/redteam-C06.json for R1-R4, and the claim-level verdict, aesthetic clause, strongest_counterargument and base_rate, has a response with a real action (verified merges, narrowing, concessions). No finding is unanswered. Format: unlike the other 19 claim files, C06.json carries no answer_type (a/b/c/d) on any red-team response item and no CL-01.. ids on the claim-level responses, which the reconcile brief requires."
+  },
+  {
+   "reason": "C06-R1",
+   "verdict": "one bad answer",
+   "comment": "Item 'round-4 review: binary ... wrong for Blocksworld' answers with 'in two of three domains', which is itself wrong (four domains). Other R1 answers sound."
+  },
+  {
+   "reason": "C06-R4",
+   "verdict": "minor inaccuracy",
+   "comment": "The must_answer response says 'X6 passed 5/5 testable pitch metrics but failed accent alignment'; experiments.md X6: 5 of 6 pitch metrics behaved as predicted (interval_entropy rose under shuffle, misassigned), accent_alignment was not velocity-invariant (11/24) and was misassigned, interval.gap_fill was not measurable. Reword (W10)."
+  },
+  {
+   "reason": "C06-R2, C06-R3",
+   "verdict": "ok",
+   "comment": "All answered with verified merges or concessions."
+  }
+ ],
+ "code_alignment": {
+  "verdict": "accurate as far as it goes; incomplete in a way that matters for R2 and the node",
+  "checked_at": "origin/main a3408665 (and 753a1b38; identical at these lines)",
+  "items": [
+   {
+    "statement": "reviser is deterministic seeded regeneration (src/orchestration/revision_specialist.cpp:192-199)",
+    "result": "correct: :192 attempts = 4 x candidatesPerFinding, :198-199 seed = ctx.seed + 1000 x pos + k; the regeneration op itself is :209-214 (TxOpKind::RegeneratePhrase). Cite :192-214."
+   },
+   {
+    "statement": "the check it answers is a slice's distance from the song's own median (src/analysis/localization.cpp:136-147), not a brief constraint",
+    "result": "correct: :136-146 typical = median of known slices per kind; deviation = value - typical. Acceptance requires the finding's own deviation to shrink (revision_specialist.cpp:235-250)."
+   },
+   {
+    "statement": "the critic receives the brief constraints but does not use them (src/orchestration/independent_critic.cpp:56-61, :91)",
+    "result": "correct: :59 copies snapshot.constraints; :91 lists 'intent constraints' as an input; no other use in the file."
+   },
+   {
+    "statement": "the loop (full_song_workflow) is reached only from tests and the real_validation fullsong test tool",
+    "result": "correct for the multi-round loop: DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests/core_standalone/full_song_check.cpp, tests/gui/test_composer_journey.cpp and tests/tools/real_validation.cpp:1459."
+   },
+   {
+    "statement": "omitted fact 1 (relevant to R2)",
+    "result": "the same reviser enforces locality and a re-check: it skips locked material, locked tracks and sections, and protected tracks (revision_specialist.cpp:120-157), rejects candidates that change notes outside the window (:175-189, :222-225) and rejects any candidate under which a guarded objective falls more than maxRegression below its prior value (:252-269); by default the guarded objectives are the critic's metrics with their registered target ranges (:65-75), not brief constraints. So the shipped gate implements a metric-level version of R2's re-check design, though not over brief constraints."
+   },
+   {
+    "statement": "omitted fact 2 (relevant to the node's 'test-tool only')",
+    "result": "a single critique-then-revision pass runs in the studio coordinator session by default: defaultSessionRoles() takes every runnable non-plan, non-specialist role (coordinator.cpp:122-127), the role table maps independent_critic and revision_specialist to the Critique and Revision stages (:39), and :641-657 calls proposeRevisions once and stages its candidates as proposals for approval. Only the multi-round loop is test-tool only."
+   }
+  ]
+ },
+ "aesthetic_clause_review": {
+  "verdict": "ok",
+  "comment": "Round-4 per-item bearings applied correctly (Pan supports; Huang mixed, 15 participants confirmed in App. H; Hidaka does not bear). revised_claim and gaps cite Pan only for 'flat or fell'."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "C06-R2",
+   "verdict": "ok",
+   "comment": "Fernandes now described as checker admission without critique or re-check; DataCite lookups logged (search-log-C06.jsonl lines 70-71)."
+  },
+  {
+   "reason": "C06-R3",
+   "verdict": "ok (unchanged)",
+   "comment": "No change since round 4."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C06.md",
+  "word_count_six_fields": 266,
+  "within_275": true,
+  "follows_from_counted_links": "yes, once ImpossibleBench counts (this file); one stale tag",
+  "issues": [
+   "Warrant R4: 'hidden tests stopped test exploitation, ImpossibleBench, pending re-review': the link is now reviewed and counted; the paper says 'near zero', not 'stopped'.",
+   "Response: 'in one of three domains, resampling (Stechly: 87% vs 72%)' -> 'one of four domains' (Stechly Table 1: Game of 24, Graph Coloring, Blocksworld, Mystery Blocksworld).",
+   "Experiments: 'Our shipped loop (test-tool only) reseeds against a self-median check' is true of the multi-round loop only; the default studio session runs one critique-revision pass with the same reviser (coordinator.cpp:39, 122-127, 641-657), and the reviser keeps notes outside its window and guarded metrics (revision_specialist.cpp:175-189, 252-269).",
+   "Claim (final) is a faithful shortening of revised_claim. Numbers match: Ding +10.83/+14.83 (rounded), Stechly 87/72, Exact Feedback 17.4-99.8 and 39.3, X4 80/80 stale and locked (experiments.md X4 table). Edges C05, C09, C13 justified as in round 4. Counterargument answered honestly ('largely conceded' plus the partial literature answer). To stay within 275 words the proposal drops the Qualifiers sentence 'Musical quality is untested in-domain', which the Claim field already states."
+  ],
+  "proposed_node_word_count": 274,
+  "proposed_node": "### C06 (RP-123) - Bounded critique and revision\n- **Claim (final):** With a sound deterministic check the reviser cannot edit, bounded revision can raise satisfaction of the checked constraints, often within a few rounds depending on constraint family; gains depend on the model, resampling is a competitive baseline, and musical quality is untested.\n- **Warrant:** C06, because checkable feedback names violations that capable revisers sometimes repair (R1: Self-Debug, CRITIC, Ding 2026; most of Ding's repairs failed); unrestricted revision damages correct content, and accepted constraints are preserved by re-checking them, by design (R2: Huang; PDB; Tyen, oracle locations); gains arrive early in many code and reasoning settings (R3: CRITIC, Self-Debug); only sound checks catch regressions, and only in what they specify (R4: Stechly, Kamoi, Huang; hiding tests cut exploitation to near zero, ImpossibleBench).\n- **Qualifiers:** Evidence is code, reasoning and text, plus Ding 2026 (single-author preprint). In text, a loop's judge score rose while human-rated quality stayed flat or fell (Pan et al.).\n- **Strongest counterargument:** the gain belongs to checker and reviser: with exact feedback, model means ranged 17-99.8%, 39% for local models (Exact Feedback 2026); imperfect checks accept wrong outputs, more with retries (EvalPlus, Stroebl); resampling matched repair (Olausson; in music, Hidaka et al.). **Response:** largely conceded; with a sound check, located feedback beat generic feedback (Ding: +10.8, +14.8 points) and, in one of four domains, resampling (Stechly: 87% vs 72%).\n- **Experiments:** no X run tests revision; X4 refused 80/80 stale and locked edits. Our reviser reseeds a window against a self-median check, keeping other notes and guarded metrics; studios run one pass, the multi-round loop only tests.\n- **Edges:** depends on C05 and C09; qualified by C13 (check validity).\n"
+ },
+ "claim_wording": {
+  "claim": "C06",
+  "revised_claim_verdict": "ok; no change needed",
+  "counterargument_fix": "'but binary feedback gave most of the gain in two of three domains (Stechly et al.)' -> 'but binary feedback matched or beat detailed feedback, and resampling beat both, in three of four domains (Stechly et al.)'."
+ },
+ "wording_proposals": [
+  {
+   "id": "W1",
+   "path": "reasons[C06-R1].contrary[arxiv:2402.08115].finding",
+   "proposed": "With a sound verifier, binary, first-error and all-error feedback differed little or favoured binary in Game of 24 (36/38/-), Graph Coloring (38/37/34) and Mystery Blocksworld (10/8/6), and re-asking the same prompt until the verifier accepted matched or beat them (k=25: 42, 44 and 14). In Blocksworld detailed feedback beat binary (first-error 87%, all-errors 83% vs binary 60%) and resampling (68% at k=15, 72% at k=25). Table 1, 100 instances per domain."
+  },
+  {
+   "id": "W2",
+   "path": "reasons[C06-R1].contrary[arxiv:2402.08115].bearing and lead_fix",
+   "proposed": "Reframes R1 in three of four domains: gains there came from external verification plus resampling rather than from feedback content; in Blocksworld located (first-error) feedback added 27 points over binary and 15 over resampling."
+  },
+  {
+   "id": "W3",
+   "path": "reasons[C06-R1].argument_note",
+   "proposed": "replace 'binary accept/reject plus retries gave most of the gain in two of three domains' with 'binary accept/reject plus retries matched or beat detailed feedback in three of four domains'."
+  },
+  {
+   "id": "W4",
+   "path": "reasons[C06-R1].redteam_response['round-4 review: binary ...'].response",
+   "proposed": "replace \"Wording is now 'in two of three domains' (Game of 24, Graph Coloring)\" with \"Wording is now 'in three of four domains' (Game of 24, Graph Coloring, Mystery Blocksworld: binary 10%, first-error 8%, all-errors 6%, sampling 14% at k=25; corrected in round 5)\"."
+  },
+  {
+   "id": "W5",
+   "path": "counterargument; redteam_response.responses['round-4 review: counterargument and node']",
+   "proposed": "see claim_wording.counterargument_fix; in the claim-level response 'two of three domains' -> 'three of four domains'. Add a wording_log entry citing review-round5-C06.json."
+  },
+  {
+   "id": "W6",
+   "path": "reasons[C06-R1].contrary[arxiv:2609.28150].finding",
+   "proposed": "replace '(an unequally weighted composite over the three families, App. A)' with '(equal-weight means of the three family columns; the lexical column itself weights its sub-constraints 240/120/120, App. A.1)', and 'local lexical mean 33.3 -> 50.8' with 'Llama 3.1 8B lexical 33.3 -> 50.8; local lexical mean about 24.6 -> 33.0 (Table 6, computed; Table 1)'."
+  },
+  {
+   "id": "W7",
+   "path": "reasons[C06-R4].argument_note, note, links[arxiv:2510.20270].review_status",
+   "proposed": "drop '(pending re-review)' after ImpossibleBench; note: '(awaiting re-review)' -> '(re-reviewed in round 5, counted)'; review_status -> 're-reviewed (round 5)'."
+  },
+  {
+   "id": "W8",
+   "path": "gaps (code-alignment sentence)",
+   "proposed": "change 'src/orchestration/revision_specialist.cpp:192-199' to ':192-214' and append: 'The same reviser skips locked material, rejects candidates that change notes outside the window and rejects any candidate under which a guarded metric falls more than the regression tolerance (revision_specialist.cpp:120-157, 175-189, 252-269; by default the critic's metrics and their registered target ranges, not brief constraints); the default studio session runs one critique-revision pass whose candidates are staged for approval (coordinator.cpp:39, 122-127, 641-657), and only the multi-round loop is limited to tests and the test tool.'"
+  },
+  {
+   "id": "W9",
+   "path": "argument-nodes/C06.md",
+   "proposed": "replace with node_review.proposed_node (274 words by the six-bullet method)."
+  },
+  {
+   "id": "W10",
+   "path": "reasons[C06-R4].redteam_response['must_answer: coverage ...'].response",
+   "proposed": "'X6 passed 5/5 testable pitch metrics but failed accent alignment' -> 'X6: 5 of 6 pitch metrics fell under shuffle as predicted (interval entropy rose), accent alignment was not velocity-invariant (11/24), and interval.gap_fill was not measurable'."
+  },
+  {
+   "id": "W11",
+   "path": "every redteam_response item (R1-R4) and redteam_response.responses",
+   "proposed": "add answer_type (a/b/c/d per the reconcile brief: merged contrary = c, or b if the wording narrowed; verdict 'narrow' = b; conceded must_answer = c; round-4 review items as applicable) and ids CL-01..CL-06 on the claim-level responses."
+  },
+  {
+   "id": "W12",
+   "path": "reasons[C06-R2].links[doi:10.1145/3767308.3835589].finding (minor)",
+   "proposed": "'prompt-only AR scored at most .15' -> 'AR-Prompt and AR-Teacher (no positional guidance) scored at most .152'."
+  }
+ ],
+ "consistency_notes": [
+  "review_status 'awaiting re-review' remains on links reviewed in rounds 3-4 (Ding, several R2/R3/R4 revision-3 links); record-only, integrate.py ignores it.",
+  "Pre-round-2 links (revision < 3) have no source_url; integrate.py does not require it for them.",
+  "The Exact Feedback and Stechly errors originated in review-round4-C06.json; this file's contrary_reviews supersede those notes."
+ ],
+ "fixes_needed": [
+  "1. Stechly domain count: R1 contrary 2402.08115 finding/bearing/lead_fix, R1 argument_note, R1 redteam_response item, counterargument, claim-level response, node ('one of three' -> 'one of four'). W1-W5, W9.",
+  "2. Exact Feedback R1 contrary finding: local lexical mean misread (Llama row) and the 'unequally weighted composite' gloss. W6.",
+  "3. ImpossibleBench: drop '(pending re-review)' in R4 argument_note, note and node; 'stopped' -> 'cut to near zero'. W7, W9.",
+  "4. Code alignment: add the reviser's locality and guarded-metric regression check and the one-pass studio use; scope the node's 'test-tool only' to the multi-round loop. W8, W9.",
+  "5. answer_type and CL ids on all red-team responses. W11.",
+  "6. Minor: X6 wording in the R4 must_answer response (W10); BeatEdit AR-Prompt wording (W12).",
+  "7. Lead: rerun tools/integrate.py (R4 becomes 5/4)."
+ ],
+ "redteam_needed": {
+  "needed": false,
+  "scope": "C06-R1..R4 and claim",
+  "why": "No reason was replaced or materially reworded since red team RP-143 was answered; the round-5 fixes correct numbers and wording inside the existing narrowed reasons. The ImpossibleBench link comes from the red team's own corpus, and its Sec 5.2 supports the condition the red team proposed."
+ },
+ "closure_verdict": "C06 can close after fixes 1-5 are applied (1, 3 and 4 touch the node; 1 and 2 are factual errors) and integrate.py is rerun. No count depends on the fixes: R1 3/3, R2 6/5, R3 7/6, R4 5/4 with this file. Fix 6 is optional. No new red team needed; a short confirmation pass on the edited fields (node, counterargument, Stechly and Exact Feedback findings, gaps) suffices.",
+ "claims": [
+  {
+   "id": "C06",
+   "comment": "Round 5: all four reasons pass (R1 3/3, R2 6/5, R3 7/6, R4 5/4 counted/direct). Two factual errors from round 4 (Stechly has four domains; Exact Feedback local lexical mean) and an incomplete code-alignment sentence need fixing; node 266 words, proposed 274."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 7,
+  "supports": 3,
+  "partial": 4,
+  "contrary_entries_reviewed": 12,
+  "contrary_accurate": 10,
+  "contrary_partly_or_wrong": 2,
+  "verdict_changed": [
+   "C06-R4 ImpossibleBench (new link) -> supports, counted"
+  ],
+  "directness_changed": []
+ }
+}

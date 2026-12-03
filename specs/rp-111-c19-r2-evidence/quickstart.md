@@ -36,3 +36,8 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Deng et al. moved from links to contrary (similarity correlated near zero with retraining attribution); Morreale et al. received from C19-R1 as contrary.
 - Wording: "an independent symbolic test" (Yuan et al.); Barron-Cedeno recall 0.66 vs 0.48 is across two PAN competitions with different corpora.
 - Screen scope from code (src/analysis/analysis.cpp:598-640; src/evolution/diversity_search.cpp:219): a library function with no shipped GUI/CLI/MCP caller, comparing each pitched track's top line as 6-grams of interval and duration-ratio class; transposed copies caught, re-rhythmed or re-harmonised not.
+
+## Results (review-round4-C19)
+
+- "re-harmonised" removed: revised_text uses the review wording (re-rhythmed, ornamented, inner-voice or outside-reference borrowings can pass); argument_note gives the review code description and states R2 weaknesses (exactly 2 links, Malandrino self-evaluated, neither tests the MidiGenesis detector, 8 contrary vs 2 links).
+- Deng finding names the TheoryTab setting of Table 2; Deng v5 and Morreale v1 URLs (sha256 equal); Deng answer code d -> c; must_answer reworded (the report stores neither threshold nor detector). R2 stays 2 / 2.

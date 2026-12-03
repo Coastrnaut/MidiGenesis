@@ -1,0 +1,235 @@
+{
+ "reviewer": "independent-review-round6-C14",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C14 (RP-090..RP-093, RP-131, red team RP-151) covering everything changed in lit/C14.json and argument-nodes/C14.md since review-round5-C14.json (commit 5fa6d02f): the round-5 fixes of commit 7cffd3db (Nordmoen locator and status, Hu status and verification, Stavseth finding and bearing, Royer CelebA clause and pages, Jakob and Blume bearing and locator, Kurin precision, Astolfi R1 method, R1/R3/R4 argument_note revision 7, R4 revised_text, RT1-03/RT2-01/RT3-03/RT3-04/RT4-03 answers, node Warrant with Nordmoen) and the code-alignment edits of commit 1d809e76 (C14.gaps sentence on score-first ranking and the evolve.search caps; node Final wording 'neither X7 nor our score-first, 64-evaluation search meets it'; node Qualifiers/Experiments/Edges trims). Sorts after review-round5-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "git diff 5fa6d02f HEAD on C14.json and the node (word diff read in full). Identity re-resolved for the six changed works via OpenAlex with the bearer header (W3111726204 Nordmoen, W2909282283 Stavseth, W2156900292 Jakob and Blume, W7133241239 Royer, W7133242594 Kurin, W7133252856 Hu; all 200, titles and years match) and Crossref (titles, venues, years and pages match: Algorithms 7:166-185; NeurIPS 36 16917-16941; NeurIPS 35 12169-12183; NeurIPS 36 48510-48533). sha256 of every revision-3 entry with a docs/pdf cache recomputed (8 files: arxiv-2012.04375, -2201.04122, -2203.02697, -2308.13985, -2310.08910, -2406.10429, -2502.06876, europepmc-PMC6329020.xml): all match. Text extracted by the reviewer with pdftotext -layout (JATS XML stripped of tags) and the changed clauses read: Royer Sec 5 Table 1 (PDF p. 9) and Table 2 (p. 10) including all CelebA averages and the 'PB2 and CAGrad ... comparable' sentence; Stavseth Results bias, stability and coverage paragraphs; Nordmoen Sec III (p. 7), III-A, III-B (p. 8), Figs 4-11 (pp. 8-11), Sec IV (p. 13); Jakob and Blume Sec 4.1 (PDF p. 14 = journal p. 179), Sec 4.3.3 (PDF p. 16 = p. 181), Sec 5 (PDF p. 17 = p. 182); Kurin Sec 1 (p. 2, 'standard regularization'); Hu Sec 4.1-4.2 (pp. 7-8), Fig. 3 (p. 9), App. D.3 (p. 23). Code facts checked with git show at origin/main (a3408665) and at the cited 753a1b38: src/analysis/ranking.cpp, include/midigenesis/analysis/ranking.h, src/mcp/evolution_tools.cpp, src/generators/discovery_lab.cpp, include/midigenesis/evolution/diversity_search.h (ranking.cpp and evolution_tools.cpp identical at both revisions). Counts simulated with the integrate.py countable() and provenance rule over all lit/review-*.json plus this file. Node words counted with wc -w as in rounds 4-5.",
+ "links": [
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.3389/frobt.2021.639173",
+   "reviewer": "independent-review-round6-C14",
+   "identity": "ok (OpenAlex W3111726204; Crossref Frontiers in Robotics and AI 8:639173, 2021)",
+   "locator_checked": "yes: Sec III-A from p. 7, Fig. 4 p. 8, Fig. 8 p. 10, Sec III-B p. 8, Fig. 11 p. 11, Sec IV p. 13 of the arXiv v1 copy; the round-5 page fix is correct",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2012.04375.pdf, sha256 b0c6843f... matches",
+   "notes": "Round-5 fixes applied (locator, status, review_status, screening row, RT3-04, R3 argument_note, node Warrant). Still indirect (evolutionary robotics, hand-chosen descriptor). Countable."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/075280-2106",
+   "reviewer": "independent-review-round6-C14",
+   "identity": "ok (OpenAlex W7133252856; Crossref NeurIPS 36, pp. 48510-48533)",
+   "locator_checked": "yes: Sec 4.1-4.2 pp. 7-8, Fig. 3 / SARCOS p. 9, App. D.3 p. 23",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2308.13985.pdf, sha256 matches",
+   "notes": "Stale status and verification fixed as asked in round 5. Countable."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1177/2050312118822912",
+   "identity": "ok (OpenAlex W2909282283; Crossref SAGE Open Medicine 7, 2019)",
+   "locator_checked": "yes (Europe PMC XML sha256 a0e7f3f4... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Body-based finding verified: 5% missing little or no bias at n = 200 and n = 1000; CCA 'performed well in the high sample setting, but had the highest bias of all methods in the low sample setting'; CCA, MICE LOG and MIMCA best coverage overall; HD, MI LCA and partly RF poor coverage at >= 20%. Note the study has four missingness levels (5, 10, 20, 40%); '20-40%' is fine. The CCA n = 200 sentence is stated generally, not only at 20-40%; the R4 revised_text ('bias grew at 20-40% missing, more at n = 200, where complete-case analysis was the most biased method') is an acceptable compression."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/075280-0740",
+   "identity": "ok (OpenAlex W7133241239; Crossref NeurIPS 36, pp. 16917-16941)",
+   "locator_checked": "yes: Table 1 p. 9, Table 2 p. 10, Sec 6 convex-front sentence p. 10",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "CelebA numbers verified in Table 2 (first block): PB2 91.28, CAGrad 91.27, uniform 91.23, PBT 91.21. Precision (optional): GradDrop also averages 91.27, tying CAGrad; the authors' sentence names only PB2 and CAGrad, so the finding follows the text. RT2-05's answer still lists only 'Sec 1 C2-C4 p. 2 read' (see issues)."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.3390/a7010166",
+   "identity": "ok (OpenAlex W2156900292; Crossref Algorithms 7:166-185)",
+   "locator_checked": "yes: journal pages map to the arXiv copy (PDF p. 1 = p. 166); Sec 4.1 with 625 and 2401 on p. 179, Sec 4.3.3 on p. 181, Sec 5 on p. 182",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Self-contradiction removed; Sec 4.3.3 added to locator. RT2-04 still cites only Sec 4.1 and Sec 5 (minor)."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/068431-0884",
+   "identity": "ok (OpenAlex W7133242594; Crossref NeurIPS 35, pp. 12169-12183)",
+   "locator_checked": "yes (Sec 1 p. 2: differences not significant or 'bridged by standard regularization')",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "'unitary scalarization with standard regularization' matches the text."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2406.10429",
+   "identity": "ok (DataCite; prior rounds)",
+   "locator_checked": "yes (sha256 a44e46a4... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Limitation now copied from R1 and names PerCo, but this R3 copy's method field still omits PerCo while the R1 copy includes it: internal inconsistency (minor)."
+  }
+ ],
+ "missed_contrary": [],
+ "verdict_proposed_check": {
+  "verdict": "unchanged; no real verdict missing",
+  "comment": "No verdict_proposed field changed since round 5; every downgrade has a real verdict in review-round3-C14.json."
+ },
+ "provenance_check": {
+  "verdict": "ok",
+  "comment": "All 8 revision-3 entries with a docs/pdf cache path match their sha256; the 14 other revision-3 entries use legacy bare cache names (e.g. arxiv-2410.06084.pdf, out/paper-cache/...) unchanged since round 3 and carry source_url and cache_sha256, so the integrate.py provenance rule passes. Not re-hashed this round (out of scope: unchanged)."
+ },
+ "redteam_answers_review": {
+  "verdict": "every finding answered with answer_type (R1 10, R2 11, R3 10, R4 8, claim RTC-01..04); round-5 stale items RT1-03, RT2-01, RT3-03, RT3-04 and RT4-03 fixed; two stale details remain; no finding unanswered or badly answered",
+  "issues": [
+   "RT2-05 (Royer, answer_type c): answer still says 'Sec 1 C2-C4 p. 2 read'; add 'Sec 5 Tables 1-2 (pp. 9-10) and Sec 6 read in round 5; on CelebA PB2-tuned weights and CAGrad were best and comparable, PBT below uniform'. Field path: reasons[C14-R2].redteam_response.responses[RT2-05].answer.",
+   "RT2-04 (Jakob and Blume): answer cites Sec 4.1 and Sec 5 only; the bearing now also rests on Sec 4.3.3 (p. 181). Field path: reasons[C14-R2].redteam_response.responses[RT2-04].answer."
+  ],
+  "claim_level": "RTC-01 (b), RTC-02 (c), RTC-03 (b), RTC-04 (b) answered. RTC-02's concession ('not a property shown for MidiGenesis') is consistent with the new code facts; no new red team finding is touched by 1d809e76."
+ },
+ "code_alignment_review": {
+  "statement_1": {
+   "text": "C14.gaps: 'MidiGenesis's ranking orders candidates inside a front by the weighted preference score first and uses crowding distance only to break ties (src/analysis/ranking.cpp:133-140), so its within-front selection is score-first rather than crowding-based diversity maintenance'",
+   "verdict": "accurate but incomplete",
+   "evidence": "origin/main src/analysis/ranking.cpp:132-140 (comparator: front, then preference score with none last, then crowding, then id; identical at 753a1b38). But ranking.cpp:142-157 then builds a diversity archive (archiveSize 5, archiveMinDistance 0.05 RMS distance on the common objective scale; include/midigenesis/analysis/ranking.h:42-43), and the discovery lab shortlist skips semantic near-duplicates in rank order (src/generators/discovery_lab.cpp:399-411). MAP-Elites, novelty search and deterministic crowding exist only as research candidates outside the default path (include/midigenesis/evolution/diversity_search.h:1-9). So 'score-first' is right for ordering, but the sentence must not be read as 'no diversity maintenance': there is a post-ranking distance filter (objective space in the ranking module; a semantic descriptor in the discovery lab)."
+  },
+  "statement_2": {
+   "text": "C14.gaps: 'MCP evolve.search caps population at 16, generations at 8 and evaluations at 64 (src/mcp/evolution_tools.cpp:1147-1150), far below the pool sizes the claim's condition needs'",
+   "verdict": "caps accurate; locator imprecise; 'far below' holds for five objectives only",
+   "evidence": "Schema caps at src/mcp/evolution_tools.cpp:1139-1141 (intSchema(2,16), (1,8), (1,64); defaults 8, 3, 24); 1147-1150 is the tool description restating them; budget enforced at 409-413 (canEvaluate stops at max_evaluations including rejected evaluations); survivors are truncated in rankCandidates order (front, then score) at 458-466 and evolve.search does not use the ranking archive (rankOrder, 398-408, reads only .ranked). evolve.search objectives are caller-stated: with two conflicting objectives 64 evaluations may well populate a front, so 'far below the pool sizes the condition needs' is true only against the five-objective front of Jakob and Blume (625 points at 5 per axis), not in general."
+  },
+  "statement_3": {
+   "text": "Node Final wording: 'neither X7 nor our score-first, 64-evaluation search meets it'",
+   "verdict": "overstated / category error",
+   "evidence": "'it' is the condition (few genuinely conflicting objectives; pool large enough to populate the front). Score-first ordering is a property of the selection method, not of the condition, so the search cannot 'fail the condition' by being score-first; and the 64-evaluation cap fails the pool-size condition only for many objectives (statement 2). The sentence also has no counterpart in revised_claim, which still ends with 'X7 did not meet the condition', so the node and C14.json now disagree."
+  },
+  "unlisted_code_fact_R4": {
+   "text": "(not in the paper text) how the ranking treats unknown values",
+   "verdict": "recommend stating",
+   "evidence": "Under the default Incomparable policy (include/midigenesis/analysis/ranking.h:29-31, 41; ranking.cpp:40-44) a candidate with an unknown objective is incomparable to every candidate, so it can neither dominate nor be dominated and stays in front 0; within the front it is then ordered by a preference score averaged over its known objectives only (ranking.cpp:86-96, ws / known; knownWeightShare recorded). That is explicit for dominance but available-case for the score that orders the front, which is the treatment R4 (Sterne et al.; Stavseth et al. at n = 200) warns about. closest_work 'explicit unknowns' is true for dominance only."
+  }
+ },
+ "reasons": [
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "direct_links": 1,
+   "direct_links_music_rule": 1,
+   "comment": "Freitas and Guimaraes (indirect), Jaques et al. (direct). argument_note revision 7 adds the round-5 sentence verbatim (existence only; per-pair measurement is an inference). Passes the why-test at the minimum, as in round 5."
+  },
+  {
+   "id": "C14-R2",
+   "countable_links": 5,
+   "direct_links": 2,
+   "direct_links_music_rule": 1,
+   "comment": "Akhter, Emmerich and Deutz, Hu (indirect); Freitas and Guimaraes, Kapoor (direct, first conjunct). Unchanged."
+  },
+  {
+   "id": "C14-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "direct_links_music_rule": 0,
+   "comment": "Mouret and Clune, Pugh et al., Nordmoen et al. (indirect), QDAIF (direct under the C14 rule only). Two independent groups."
+  },
+  {
+   "id": "C14-R4",
+   "countable_links": 4,
+   "direct_links": 0,
+   "direct_links_music_rule": 0,
+   "comment": "Le Digabel and Wild, Sterne et al., Gelbart et al., Bussemaker et al. Unchanged."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C14-R1",
+   "verdict": "follows from counted links; round-5 fix applied verbatim",
+   "comment": "X7 numbers match experiments.md."
+  },
+  {
+   "reason": "C14-R2",
+   "verdict": "follows; unchanged (revision 6)",
+   "comment": "Royer 'with tuned weights' still accurate (DomainNet)."
+  },
+  {
+   "reason": "C14-R3",
+   "verdict": "follows; round-5 fix applied",
+   "comment": "Nordmoen added as independent comparative support. 'the MidiGenesis similarity measure' is now ambiguous given the code: the ranking archive uses RMS objective-space distance and the discovery lab a semantic descriptor; optionally name which (see code_alignment_review)."
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "follows; round-5 fix applied",
+   "comment": "CCA n = 200 clause added. Recommended: one sentence on MidiGenesis's own treatment (incomparable for dominance, known-only average for the within-front score), since that is what the proposed X experiment would test."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C14-R3",
+   "verdict": "adequate; unchanged"
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "adequate; unchanged"
+  }
+ ],
+ "screening_review": {
+  "verdict": "consistent",
+  "comment": "Nordmoen row now 'reviewed round 5, countable'; Stavseth row adds the CCA n = 200 result. No forbidden-wording term in the changed rows."
+ },
+ "matrix_check": "claim-evidence-matrix.csv now has 23 C14 rows; counted R1 2/1, R2 5/2, R3 4/1, R4 4/0, matching the simulation with this file. arxiv:2606.09780 no longer listed as a link.",
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C14.md",
+  "word_count": "274 (wc -w)",
+  "follows_from_counted_links": "Warrant yes (all cited links counted); Final wording no: its new clause rests on code facts recorded only in gaps, and it misstates them (see code_alignment_review.statement_3).",
+  "issues": [
+   "Final wording clause 'neither X7 nor our score-first, 64-evaluation search meets it' is a category error (score-first is a method property, not part of the condition) and overgeneralizes the 64-evaluation cap; it also diverges from revised_claim.",
+   "Experiments numbers match experiments.md (median 8 of 10; median |rho| <= 0.22; chord-tone vs groove -0.22; 0.68 vs 0.70, P = 0.15; weights never varied). experiments.md calls 0.68 a mean; the node gives no statistic label, acceptable.",
+   "Qualifiers and Edges trims change no content. Counterargument handled honestly."
+  ],
+  "proposed_node_275_words": "## C14\n\n**Final wording.** When few objectives genuinely conflict and the pool is large enough to populate the front, nondominated selection with diversity maintenance can retain trade-offs one fixed weighted sum discards; better music is not shown; X7 missed the condition; our search ranks score-first within 64 evaluations.\n\n**Warrant.** Some musical objective pairs conflict (R1: Freitas and Guimaraes; Jaques et al.); a nondominated set keeps unsupported, including balanced, points one fixed weighted sum misses (R2: Akhter et al.; Emmerich and Deutz; Hu et al.; Freitas and Guimaraes; Kapoor et al.); diversity-aware selection keeps them distinct (R3: Mouret and Clune; Pugh et al.; QDAIF; Nordmoen et al.); frequent unknowns need explicit handling (R4: Le Digabel and Wild; Sterne et al.; Gelbart et al.; Bussemaker et al.).\n\n**Qualifiers.** Conflict is pair-specific (Yang et al.; Astolfi et al.); weighted-sum, R3, R4 evidence non-music; similarity measure unvalidated; handling mattered little at 5% missing (Stavseth et al.), or for classifiers at 25-50% (Shadbahr et al.); no music study compares both rankings.\n\n**Counterargument.** RP-151: with five nearly unrelated objectives and pools of ten, Pareto retention cannot beat a score; a five-objective front needs 625 points (Jakob and Blume), and single scalarizations matched Pareto-seeking optimizers in training (Xin et al.; Kurin et al.). Conceded: such pools show nothing a few weightings or a Chebyshev score would miss.\n\n**Experiments.** X7: median 8 of 10 nondominated; nearly unrelated objectives (median |rho| <= 0.22; chord-tone vs groove rho -0.22); 0.68 of nondominated outside the composite's top 3 (random: 0.70, P = 0.15); weights never varied. No gain; R3, R4 untested.\n\n**Edges.** Depends on C13 (objectives are diagnostics); qualifies C06's candidate selection; P5 with C10-C13, C19.\n",
+  "verdict": "fix the Final wording clause"
+ },
+ "claim_wording": {
+  "claim": "C14",
+  "revised_claim": "needs one sentence to match the node and the code: append after 'so X7 shows neither a loss from the composite nor a gain from Pareto retention.'",
+  "revised_claim_sentence_proposed": "MidiGenesis's own ranking orders each front by the weighted preference score and uses crowding distance only to break ties, and its MCP evolutionary search evaluates at most 64 candidates (population at most 16), far fewer than a five-objective front needs; outside that search, ranked lists then skip near-duplicates by an unvalidated distance.",
+  "node_final_wording_proposed": "When few objectives genuinely conflict and the pool is large enough to populate the front, nondominated selection with diversity maintenance can retain trade-offs one fixed weighted sum discards; better music is not shown; X7 missed the condition; our search ranks score-first within 64 evaluations.",
+  "gaps_code_sentence_proposed": "Code alignment (2026-12-03, origin/main): MidiGenesis's ranking orders candidates inside a front by the weighted preference score first and uses crowding distance only to break ties (src/analysis/ranking.cpp:132-140), then keeps a small archive of candidates at least 0.05 apart in RMS objective distance (ranking.cpp:142-157; ranking.h:42-43); the discovery lab skips semantic near-duplicates in rank order (src/generators/discovery_lab.cpp:399-411); MAP-Elites and novelty search exist only as research candidates outside the default path (include/midigenesis/evolution/diversity_search.h:1-9). MCP evolve.search caps population at 16, generations at 8 and evaluations at 64 (src/mcp/evolution_tools.cpp:1139-1141, enforced at 409-413), truncates survivors in that score-first order (458-466) and does not use the archive; with five objectives that is far below the hundreds of points a front needs (Jakob and Blume). Under the default incomparable policy a candidate with an unknown objective stays in the first front and is ordered by a score averaged over its known objectives only (ranking.cpp:40-44, 86-96).",
+  "r4_argument_note_sentence_proposed": "MidiGenesis treats unknowns explicitly in dominance (incomparable) but orders each front by a score averaged over known objectives only, an available-case treatment; whether that changes rankings is untested.",
+  "worker_field_fixes": [
+   "argument-nodes/C14.md Final wording: replace per node_final_wording_proposed (275 words).",
+   "C14.revised_claim: append revised_claim_sentence_proposed; log the old text in wording_log.",
+   "C14.gaps: replace the code-alignment sentence by gaps_code_sentence_proposed (locator 1139-1141 for the caps; five-objective qualifier; archive and near-duplicate filter; unknown treatment).",
+   "C14.wording_log: the 1d809e76 entry records only gaps; add that the node Final wording changed, with its previous text.",
+   "C14-R2 RT2-05 and RT2-04 answers: add the round-5 sections read (see redteam_answers_review).",
+   "C14-R3 contrary Astolfi: method field add 'and PerCo, the authors' image-and-text-to-image compression model' as in the R1 copy.",
+   "Optional: C14-R4 argument_note add r4_argument_note_sentence_proposed (stays within counted links plus a code fact); Royer finding may add 'GradDrop also 91.27'."
+  ]
+ },
+ "claims": [
+  {
+   "id": "C14",
+   "comment": "Round 6: all round-5 fixes (7cffd3db) verified in full text and correct; counts unchanged R1 2/1, R2 5/2, R3 4/1, R4 4/0. The code-alignment edit (1d809e76) is accurate on the comparator and the evolve.search caps, but cites the description lines rather than the schema caps, omits the ranking's distance archive and the discovery lab near-duplicate filter, and states the 64-evaluation shortfall without the five-objective qualifier. The node's new Final wording clause treats score-first ordering as failing the condition and is not reflected in revised_claim. C14 can close after the Final wording, revised_claim and gaps fixes; these are wording and code-fact edits to the claim, no reason replaced or materially reworded, so no new red team is needed."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 2,
+  "newly_countable": [],
+  "rejected": 0,
+  "contrary_entries_reviewed": 5,
+  "contrary_finding_partly": 0,
+  "contrary_bearing_partly": 0,
+  "missed_contrary": 0,
+  "sha256_checked": 8,
+  "sha256_mismatch": 0,
+  "code_statements_checked": 3,
+  "code_statements_accurate": 1,
+  "code_statements_partly": 2
+ }
+}

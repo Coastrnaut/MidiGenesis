@@ -17,3 +17,7 @@
 
 ## D4 Counts
 - **Decision**: report matrix counts (4 counted, 2 direct); flag ledger baseline (2/0) as stale.
+
+## D5 Sterman et al. CSCW 2022 (review round 5)
+- **Decision**: read the CC-BY author copy in full (ACM DL still answers with a bot check, not bypassed) and merge it as an R3 contrary entry (mixed; 18 interviews, no musicians), awaiting re-review.
+- **Rationale**: it questions the one-main-line promotion model and VCS adoption by creative practitioners, not whether branches isolate; R3 wording and counts unchanged.

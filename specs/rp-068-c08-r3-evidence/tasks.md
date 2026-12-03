@@ -80,3 +80,7 @@ MVP = US1 + US2 (verified contrary merge). US3 follows in the same pass over C08
 - [X] T028 Correct the MusicXML export code facts in the C08-R3 argument_note and must_answer response from src/export/package.cpp: listed drops (percussion, dynamics, controllers, legato, overlaps, sub-1/32 timing); unlisted silent drops (tempo changes after tick 0, key changes, within-chord duration differences, duplicate pitches deduplicated); checkMusicXmlStructure runs only in the MCP export tool and tests per review-round4 argument_notes C08-R3 (2) (contradicts)
 - [X] T029 Reword the Parada-Cabaleiro and Torrente bearing to "standard converters lost" (some losses are **kern format limits) per review-round4 contrary_reviews C08-R3 Parada (partial)
 - [X] T030 Correct the C08-R3 cherry_picking/directness responses (support survives in weaker form) and add `answer_type` codes to all C08-R3 `redteam_response` items; add a `wording_log` entry and validate C08.json per review-round4 redteam_coverage (1)-(2) / FR-007 / FR-008 (partial)
+
+## Phase 11: Convergence (review round 5)
+
+- [X] T031 Name the comparison in the C08-R3 Beyer and Dai link counterevidence: "Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff)" after re-reading Table 5 p. 5; add a `review_response` item with `answer_type` and a `wording_log` entry with the previous wording per review-round5-C08.json wording_proposals reasons[C08-R3] / FR-007 (partial)

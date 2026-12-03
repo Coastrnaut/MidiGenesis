@@ -104,3 +104,25 @@ C19-R2 contrary; Velardo et al. and Stober and Dornis partial; Ritchie and Fosca
 
 Node words (six fields, heading and Check line excluded, quickstart rule): 275 (limit 275). Untraced statements: 0.
 No "(pending re-review)" markers remain: every merged work was reviewed in review-round3-C19.
+
+## Review-round4-C19 revision (2026-12-03, T025)
+
+Counts per review-round4-C19: C19-R1 3 / 0; C19-R2 2 / 2; C19-R3 4 / 1; C19-R4 7 / 4 (Pichot et al. now counted,
+indirect). Word-neutral node fixes; node words 275 (limit 275).
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| Q2' | Warrant | Recorded lineage can be queried and compared (R1: Souza et al.) | matrix C19-R1 Souza et al. (doi:10.1002/cpe.6544, counted, indirect; backward and forward lineage queries); replaces Miles et al., a requirements analysis | counted |
+| Q8' | Qualifiers | Compares each track's top line, catching transposed but not re-rhythmed or inner-voice copies | src/analysis/analysis.cpp:598-640 (top line per onset; 6-grams of clamped interval and log2 duration-ratio class); a re-harmonised melody stays caught while it is its track's top line | code |
+| G1 | (gaps, not node) | X4 invalid class counts 56 exit-4 parameter refusals among 80 | experiments.md X4; lit/C19.json gaps | experiment result |
+
+## Review-round5-C19 revision (2026-12-03, T030)
+
+Counts unchanged: C19-R1 3 / 0; C19-R2 2 / 2; C19-R3 4 / 1; C19-R4 7 / 4. Word-neutral node edit (issue 6): +4 words in the
+screen qualifier, offset by "at an in-sample cutoff" -> "in-sample" (-3) and "the library screen" -> "the screen" (-1);
+node words 275 by quickstart Step 2 (limit 275).
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| Q7'' | Qualifiers | An independent symbolic test matched 30/40 court outcomes in-sample | Yuan et al. 2023, C19-R2 contrary (reviewed); cutoff fitted on the same cases | contrary (reviewed), not sole support |
+| Q8'' | Qualifiers | No shipped GUI, CLI or MCP path runs the screen; it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies | origin/main a3408665: src/analysis/analysis.cpp:628 (top note per onset), :635 (overlap = shared grams / reference's distinct grams), :640 (flag at >= threshold); include/midigenesis/analysis/analysis.h:86 (default 0.35); callers tests only (test_analysis.cpp:245,250; test_diversity.cpp:212) | code |

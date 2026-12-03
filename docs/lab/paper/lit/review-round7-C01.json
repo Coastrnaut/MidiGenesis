@@ -1,0 +1,438 @@
+{
+ "reviewer": "independent-review-round7-C01",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 69c574b4, which answers review-round6-C01 and redteam-C01-R3R4. Covers the reframed R3 and narrowed R4 texts, argument_notes and statuses, the new revised_claim and counterargument, every revision-3 entry merged from redteam-RP-138 (SCAP link; Hallucination Snowball, Underspecification, BEAVER, Stechly, Mustango, Wang contrary under R3; MusicConstraintBench Table 23 link and Text2midi, Text2Score, SCG, Anticipation-RNN, Mustango, Wang contrary under R4), the changed nl2spec, NL2TL, MuseCoco, Text2Score, MuseBarControl links, the R1 argument_note (Text2midi TBT, MuseBarControl), redteam_response (CL-R6-01..08, R1-R6-01, R3-R6-01..20, R4-R6-01..21), the search-log and screening additions and argument-nodes/C01.md. Sorts after review-round6-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "git show 69c574b4 and a key-by-key diff of lit/C01.json against 69c574b4^. Recomputed sha256 for every revision-3 entry's cached PDF in C:/GIT/MidiGenesis/docs/pdf (all match). Extracted 16 PDFs with pdftotext -layout and -raw and read every locator myself (MusicConstraintBench Table 23, Table 2, Sec 5.6, p.19; Text2Score Table 2, Table 4, pp.5-7; nl2spec published Table 1 and pp.390-392; NL2TL Sec 1 and Table 2; MuseCoco Tables 5-6, 9-10, 12-13; MuseBarControl Tables 1-2 and Sec 5.2; Text2midi Table 2; SCAP Table 2; Hallucination Snowball, Underspecification, BEAVER abstracts and Sec 1; Stechly Table 1 and p.7 text; Mustango Table 2 and App. C; Wang Secs 5.1-5.2; SCG Tables 3-4; Anticipation-RNN Sec 4). Identity via DataCite (9 arXiv DOIs) and Crossref (5 published DOIs). OpenAlex with the bearer header returned HTTP 429 (daily_budget); no keyless call was made. Counts simulated with tools/integrate.py on a scratch copy of the paper directory. Directness rule for C01 as in round 6: measured on symbolic music = direct; non-music, audio or a trained non-LLM extractor = indirect.",
+ "links": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2605.13431: Bhandari, Chang, Roy, Ronchini, Benetos, Herremans, Colton, 2026; OpenAlex W7161119968 as recorded, not re-queried: the bearer call returned HTTP 429 daily_budget this round)",
+   "locator_checked": "yes (Table 2 p.5; Prompt Adherence paragraph and Table 4 p.6; Plan Quality Ablation text and 'internally inconsistent plans' p.7)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2605.13431.pdf sha256 d077cfa1...72d6 recomputed, matches; pages 5-7 read (pdftotext -raw and -layout)",
+   "notes": "All finding numbers confirmed: key 97.41, time signature 99.14, tempo 92.24, instruments 83.15% (Table 2); Table 4 key 88.89 / 79.91** / 80.34* / 69.26***, instruments 87.43 to 73.26%. 'Tracks' is the authors' own word ('Output quality therefore tracks plan quality directly', p.7). Counterevidence correct: ComposerX key 100.00 (*), tempo 99.16 (***), time signature 100.00 (no mark, n.s.), valid files 50.00%. One error in limitations (also in the R3 contrary entry, R3-R6-03/05 and the claim-level counterargument): the paper does NOT place the tempo-unit gap at the plan step. It says the slightly lower tempo match 'relative to Midi-LLM' (not ComposerX) is partly 'a formatting translation gap during generation' (p.6), stage unspecified; 75 BPM per eighth and 150 BPM per quarter are the same tempo, so part of the shortfall may be a metric artefact rather than a lost target. Write 'a formatting gap during generation (stage not identified)'. Also worth recording: tempo does not track the planner (Gemma4 31B 95.73% > GPT-5.1 92.24%), so 'key and instrument match track the planning LLM' must stay limited to key and instruments, as it is. Missed support for the reframed R3: the authors' Limitations (p.7) propose a human composer 'directly inspecting and overriding the plan before generation' as the remedy for plan mismatch, the exposure argument R3 now makes (a proposal, not measured)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (arXiv 2306.00110; OpenAlex W4379251846 as recorded; not re-queried, 429)",
+   "locator_checked": "yes (Sec 4.3.1 p.8 and Tables 5-6 p.9; Table 12 caption and values p.16, its text reference p.15; Tables 9-10 p.14)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2306.00110.pdf sha256 a203a761...debe matches",
+   "notes": "99.96% (Table 5), 75.88 / 78.11% on 17 musician texts (Table 6), 'Key 0: major, 1: minor, 2: NA' and key 'judged with the note pitches based on musical rules' (Tables 9-10) confirmed. Round-6 limitations applied. Indirect is right (trained BERT)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite; OpenAlex W7214058364 as recorded)",
+   "locator_checked": "yes (Table 3 and Sec 5.3 p.6; key-verifier calibration p.19)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5...170d matches",
+   "notes": "Partial confirmed (verdict_proposed now partial): constraints are explicit in the prompt, so it does not measure prose-to-targets. 0.890 / 0.750 key-verifier agreement confirmed (p.19; 0.750 also p.4)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref: nl2spec, LNCS CAV 2023, pp.383-396, Cosler, Hahn, Mendoza, Schmitt, Trippel; OpenAlex W4384521943 as recorded)",
+   "locator_checked": "yes (Table 1 printed p.391; study setup p.390; teacher-student and 31/36, 1.4 loops on pp.391-392)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/doi-10.1007_978-3-031-37703-7_18.pdf sha256 4e067470...8983 matches; preprint cache 2303.04864.pdf also matches",
+   "notes": "Table 1 read: nl2ltl 1/36, T-5 2/36, Bloom 5/36, Codex 16/36 (44.4%), 21/36 (58.3%) with ID examples, 31/36 (86.1%) interactive; GPT-3.5-turbo 12/36 (33.3%), 17/36 (47.2%), 21/36 (58.3%). The four ID examples 'remaining in the set' and the unsupervised teacher-student result (4 of 11) confirmed. Two wording points for the reason text, not the link: (1) the 86.1% is human expert correction of sub-translations (the authors edited them, 1.4 loops on average; 5 instances still translated by hand), so R3's 'correcting the exposed sub-translations raised this to 86.1% (nl2spec; NL2TL)' must say 'by a human' and must not cite NL2TL, which has no correction step; (2) the paper reports that at least 9 of 36 items contain ambiguous language and shows the exposed sub-translations resolving it, the strongest available answer to the Underspecification contrary; cite it in the argument_note."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2023.emnlp-main.985",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref: EMNLP 2023 pp.15880-15903, Chen, Gandhi, Zhang, Fan; DataCite 10.48550/arxiv.2305.07766; OpenAlex W4389519952 as recorded)",
+   "locator_checked": "yes (77.7% and ChatGPT Plus ad hoc test Sec 1 p.2; Table 2 p.7)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/2305.07766.pdf sha256 233168da...f6d matches",
+   "notes": "GPT-4 ad hoc 62 / 87 / 84%, GPT-3 end-to-end 38.25-58.73%, T5 + GPT-3 AP detection 94.61-96.73% (Table 2) confirmed. Round-6 fixes applied."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2611.00685",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2611.00685: Wu, Wang, Zhu, ... 2026, title matches; OpenAlex W7225158654 taken from the red-team record, whose OpenAlex calls were keyless; not re-verified with the bearer key (429 this round))",
+   "locator_checked": "yes (Table 2 p.4; evaluation setup with 586 Song Describer clips p.4)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2611.00685.pdf sha256 844ccb8f...05d8 matches",
+   "notes": "Song Describer Music DSG 0.689 base; 0.723 / 0.735 / 0.738 / 0.756 with the Qwen3.5-35B rewriter (+6.2, +5.5, +7.0, +6.8%); Null 0.712-0.730 (+2.0 to +3.1%) confirmed. Partial and indirect agreed: audio, retrained generator, LLM-based metric. The rewriter adds roughly 3-4 relative points over Null, the only part attributable to the LLM translation step."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite; OpenAlex W4400434698 as recorded)",
+   "locator_checked": "yes (Table 1 and Sec 5.2 p.7; Table 2 and Sec 5.3.1 pp.7-8)",
+   "finding_accurate": "no: 40.63% is MuseCoco's MUSICALITY score (subjective vote share), not chord accuracy",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2407.04331.pdf sha256 4a8b65f9...17e4 matches",
+   "notes": "FACTUAL ERROR, introduced in round 5 at review-round5's request and endorsed by review-round6 (both reviews were wrong). Table 1 has three columns: Musicality (%), Chord Acc. (%), Average Global Attribute Acc. (%). MuseCoco's row is 40.63 / - / 78.14; BFT - / 65.27 / 81.54; MuseBarControl 43.75 / 78.33 / 82.55. The text (Sec 5.2, p.7) gives musicality as 43.75% versus 40.63% and says MuseCoco 'lacks the capability to generate specific chords aligned with each bar'. So the base model has NO chord accuracy; it cannot take bar-level chord controls at all. Correct finding: 'bar-level chord accuracy 65.27% with bar-level fine-tuning and 78.33% with pre-training plus counterfactual loss (Table 1; ablation 65.27 / 71.15 / 72.22 / 78.33, Table 2); MuseCoco itself cannot condition on bar-level chords; global attribute accuracy 78.14 / 81.54 / 82.55%'. Remove '40.63% untrained' from finding, entailment, bearing, R4 revised_text, R4 argument_note, R4 note, R1 argument_note and R1-R6-01; text_round5, counterargument_round5 and wording_log are history and can carry a correction note. The reason holds with the corrected figures. Counted again once the finding is corrected; until then finding_accurate is 'no' and integrate.py will not count it."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (arXiv 2306.00110; OpenAlex W4379251846 as recorded)",
+   "locator_checked": "yes (Table 13 values p.16; Tables 9-10 p.14)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 a203a761...debe matches",
+   "notes": "Key 57.42, Time 65.82, Bar 71.80, Tempo 92.71, Time Signature 99.14, Artist 50.03, average 80.42% (Table 13) and the extraction rules (Table 10: time signature, tempo and bar 'directly extracted from MIDI'; key judged from pitches by rules) confirmed. Direct with the construct caveat. Two fixes: (1) 'context' still carries R1 text ('GPT-4 via web UI on 21 prompts x 5 clips'), which is not Table 13's setting; replace with 'attribute-to-music stage conditioned on given attribute values; own test set'. (2) Missed support in the same table: Bar (bar count) 71.80% and Time (duration) 65.82% are also realised only partially although bar count is read directly from the MIDI; these are the length-type fields R4 now says a compiler owns, so cite them beside 57.42% instead of leaving header-level tempo and time signature as MuseCoco's only non-key figures."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite; OpenAlex W7168327706 as recorded)",
+   "locator_checked": "yes (unchanged in 69c574b4)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 55b8cfd1...a7d762 matches",
+   "notes": "Unchanged link; restated so this file is complete for R4. True by construction of its own repair, as conceded."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2609.23665: Liu, Tang, 2026; OpenAlex W7214058364 as recorded)",
+   "locator_checked": "yes (Table 23 p.25; Sec 5.6 p.8; key-verifier calibration p.19)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5...170d matches; Table 23 read with pdftotext -raw (labels and numbers on one line) and -layout (numbers one line above labels)",
+   "notes": "Row mapping verified two ways: -raw keeps each label on the line with its numbers, and the mapping agrees with Sec 5.6 (Qwen3-32B and Llama-3.1-70B reach 0.719-0.868 on key and final against 0.242 and 0.278 for Qwen3-4B) and with Table 2's last column (Llama-3.1-70B 0.197, MiniMax-M3 0.215 in both tables). So: Qwen3-4B key 0.242 / meter 0.109 / length 0.016; Qwen3-8B 0.125 / 0.079 / 0.043; Qwen3-32B 0.767 / 0.219 / 0.148 (structure 0.150); Llama-3.1-70B 0.719 / 0.234 / 0.097; MiniMax-M3 0.468 / 0.248 / 0.281; ChatMusician-7B 0.159 / 0.378 / 0.049. The finding is accurate: general LLMs' metre at most 0.248 (MiniMax-M3), length at most 0.281 (MiniMax-M3), structure at most 0.150; Direct MusicRLVR (4B) 0.735 / 0.820 / 0.657 / 0.658, all 0.580. Direct for R4's second clause (general LLMs writing notes miss metre and length far more than key). Add to limitations: Table 23 is over all items and an output rejected by the validation gate fails every family (p.24), so the low metre and length figures mix format validity with bookkeeping; for C01 both are structural failures, but say so. See schema_checks on the fixer's 'row-offset' explanation (the numbers are right, the explanation of the red team's figure is not)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Table 2 p.5; Prompt Adherence p.6)",
+   "accurate": "partly",
+   "notes": "Significance, valid-half condition and instrument hallucination confirmed; that ComposerX matches key and time signatures reliably is the authors' own reading (p.6). Wrong: 'The plan route's tempo shortfall is partly a unit translation at the plan/format step'. The paper compares with Midi-LLM, calls it 'a formatting translation gap during generation', and does not say which stage; 75 BPM per eighth = 150 BPM per quarter. Use the authors' wording and drop 'the plan step can itself introduce errors' as a finding of this paper (it remains a fair general point from the planner ablation and the 'internally inconsistent plans' remark)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref)",
+   "locator_checked": "yes (Table 1 p.391)",
+   "accurate": "yes",
+   "notes": "33.3% / 44.4% first pass confirmed."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2608.14588",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Singh, Pawar, 2026)",
+   "locator_checked": "yes (Abstract and Sec 1 p.1)",
+   "accurate": "yes",
+   "notes": "72.0 to 50.9%, 23.7%, 60.7 to 58.4% (2.3 pp), 16.2% with handoff gates, 346 injected errors confirmed. Fair contrary; indirect, finance, injected errors, no typed plan, single preprint."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2607.01953",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Richter, Papadakis, 2026)",
+   "locator_checked": "yes (Abstract p.1; Sec I)",
+   "accurate": "yes",
+   "notes": "Over 10% MBPP, 3% HumanEval, 32% LiveCodeBench, rate rising to over 5 times under injected underspecification (Abstract); Sec I says up to 5.5x on individual benchmarks and 10% to over 50% on MBPP. Accurate."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2409.02038",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Chen, Yang, Li, ... 2024)",
+   "locator_checked": "yes (Abstract and Sec 1 p.1)",
+   "accurate": "yes",
+   "notes": "About 82% for GPT-4o on public benchmarks, 10.8% for GPT-5.2 agentic frameworks, 30.1% with oracle hints, 9,128 pairs, 812 tables confirmed. Bearing correctly limited (SQL far harder than key/tempo fields)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2402.08115",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Stechly, Valmeekam, Kambhampati, 2024)",
+   "locator_checked": "yes (Table 1 p.7)",
+   "accurate": "partly",
+   "notes": "Two inaccuracies inherited from the red team: (1) graph colouring with a sound verifier is 34-38% (B.F. 38, F.E.F. 37, A.E.F. 34), not 36-38%; 36-38% is Game of 24; (2) 'self-critique lowers accuracy' omits Blocksworld, where LLM self-critique RAISED accuracy from 40% to 55% (Table 1; the authors call it a modest improvement, p.7). Add both. The bearing (sound external checks help far more than self-critique) still holds."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2024.naacl-long.459",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref NAACL 2024 pp.8293-8316)",
+   "locator_checked": "yes (Table 2 p.8; App. C p.12)",
+   "accurate": "yes",
+   "notes": "94.5% predictor accuracy on TestB with explicit control sentences, CK 41.75, PCM 17.99 (23.94 FMACaps), TB 21.25-41.00% confirmed. Not reflected in R3's text: if explicit fields are read at 94.5%, R3's 'measurably lossy' should be scoped to implicit, ambiguous or non-template content; the revised_text and argument_note do not mention Mustango. Indirect (audio) here, but the same work is labelled 'direct' under R4 (inconsistent)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2608.11899",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Wang, 2026)",
+   "locator_checked": "yes (Secs 5.1-5.2 p.4; abstract p.1; Table 2 p.5 holds LeVo2 0.055)",
+   "accurate": "yes",
+   "notes": "66.7 / 67.4%, LeVo2 0.055, four-beat 96.9 to 56.3%, native attribute field confirmed."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2412.16526",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref AAAI 39(22) pp.23478-23486)",
+   "locator_checked": "yes (Table 2 p.7)",
+   "accurate": "yes",
+   "notes": "TB 39.70 vs 21.71 (p=0.1102), TBT 65.80 vs 54.63 (p=0.2051), CK 33.60 vs 13.70, CKD 35.60 vs 14.59 confirmed. Also confirms the R1 argument_note change (TBT beside TB)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Table 2 p.5; metadata adherence method p.5)",
+   "accurate": "yes",
+   "notes": "97.41 / 99.14 / 92.24%, baselines key 40.00 / 25.42 / 56.65%, relative-key tolerance confirmed. '25.42-56.65%' covers all three end-to-end baselines (Midi-LLM 40.00% inside the range)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2402.14285",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite: Huang, Ghatare, Liu, ... 2024)",
+   "locator_checked": "yes (Tables 3-4 p.7)",
+   "accurate": "yes",
+   "notes": "0.831 no guidance, 0.821 MuseCoco, 0.761 FIGARO expert, 0.273 SCG, 0.284 Classifier+SCG, note density 2.486 to 0.131 and the OA trade-off remark confirmed."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.1007/s00521-018-3868-4",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok with caveat (Crossref: published title 'Anticipation-RNN: enforcing unary constraints in sequence generation, with application to interactive music generation', Neural Computing and Applications, pp.995-1005; the arXiv 2017 preprint read has a different title; work_key is the published DOI but the 'doi' field is the arXiv DOI)",
+   "locator_checked": "yes (Sec 4 p.8; Fig. 7 p.7)",
+   "accurate": "yes",
+   "notes": "10000 sequences, requirement fulfilled for all, proportionality shown in Fig. 7 confirmed for the preprint. Make 'doi' match the work_key or state that only the preprint was read."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.18653/v1/2024.naacl-long.459",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (Crossref)",
+   "locator_checked": "yes (Table 2 p.8)",
+   "accurate": "yes",
+   "notes": "Figures confirmed. Directness recorded 'direct' here but 'indirect' under R3, while its directness_scope says audio with fallible extractors; under the C01 rule (symbolic music = direct) it is indirect. Its 'doi' field here is the arXiv DOI while the R3 copy carries the NAACL DOI; align."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2608.11899",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Secs 5.1-5.2 p.4)",
+   "accurate": "yes",
+   "notes": "Confirmed; indirect correct."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round7-C01",
+   "identity": "ok",
+   "locator_checked": "yes (Fig. 1, Sec 5.2; p.19)",
+   "accurate": "yes",
+   "notes": "Key-verifier agreement added correctly."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Links unchanged in 69c574b4; round-6 verdicts stand. Only the argument_note and R1-R6-01 changed, and they now repeat the false '40.63% untrained' chord figure (see MuseBarControl)."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged in 69c574b4."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Countable: Text2Score (direct), MuseCoco text-to-attribute, nl2spec, NL2TL (indirect). Partial: MusicConstraintBench, PICARD, twelve-tone harness, SCAP. Counts unchanged from round 6; the reframing is better argued, but the only evidence that exposure plus correction helps is nl2spec (non-music, human correction)."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Countable now: MuseCoco Table 13, twelve-tone Table 6, MusicConstraintBench Table 23 (new, direct). MuseBarControl is not countable until its finding drops the false 40.63% chord figure; once corrected it counts again (4 / 4)."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C01-R3",
+   "answers_why": "yes, conditionally",
+   "because_test": "passes as a mechanism argument: 'C01 holds because a plan exposes a lossy prose-to-targets translation where it can be inspected and corrected before notes exist' is C01-specific and no longer restates R1 or C06",
+   "comment": "The benefit is conditional on someone or something actually checking the plan against the brief. The only measured gain from correcting an exposed translation is nl2spec (human experts, 36 hard LTL items); Stechly shows LLM self-critique is an unreliable checker in most domains, and no music study measures plan correction. 'Measurably lossy' is shown for musician-written prose (MuseCoco) and formal logic (nl2spec, NL2TL), but Mustango reads explicit control sentences at 94.5%, so lossiness should be scoped to implicit or non-template content. The reason must say that the exposure benefit is unmeasured in music and that the corrector in the only evidence was a human."
+  },
+  {
+   "reason": "C01-R4",
+   "answers_why": "yes",
+   "because_test": "passes, narrowed: a compiler sets encoded fields by construction, and general LLMs writing notes miss metre and length far more than key",
+   "comment": "The new MusicConstraintBench Table 23 link carries the second clause directly. Two problems: (1) the '40.63% untrained' chord figure is false (it is MuseCoco's musicality score); (2) 'bar-level chords' appears among the fields where direct LLM writing fails (revised_claim, R4 text, node), but no C01 link measures chord adherence of a general LLM writing notes: MusicConstraintBench has no chord family and MuseBarControl is a learned realiser. Either drop chords from the direct-writing list or cite evidence."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C01-R1",
+   "verdict": "follows, with one factual error",
+   "comment": "Text2midi TBT 65.80 vs 54.63% (p=0.2051) correct. 'MuseBarControl shows bar-level chords followed in only 40.63% of cases by the untrained base model' is false: write 'MuseCoco cannot take bar-level chord controls; bar-level fine-tuning reaches 65.27% and MuseBarControl 78.33%'."
+  },
+  {
+   "reason": "C01-R2",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  },
+  {
+   "reason": "C01-R3",
+   "verdict": "follows from counted links, with three wording fixes",
+   "comment": "All named supports are countable. Fixes: (1) say the 86.1% came from human correction of exposed sub-translations (nl2spec); (2) add Mustango (explicit fields read at 94.5%) to the counterevidence, since it limits where the translation is lossy; (3) recommended: nl2spec reports at least 9 of 36 items ambiguous and resolved through the exposed sub-translations, the best available answer to Underspecification. The ComposerX statement is now accurate ('key significantly above the plan route', valid half)."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "partly follows; one false figure and one unsupported field",
+   "comment": "Remove '40.63% untrained'. 'Matters mainly for metre, length and bar-level chords rather than key': metre and length follow from Table 23; chords do not follow from any link about general LLMs. Cite MuseCoco Bar 71.80% and Time 65.82% as learned-realiser length-type gaps. The counterevidence paragraph (Text2Score, SCG, MusicRLVR, Anticipation-RNN, Text2midi, Mustango) and the concessions are honest."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C01-R3",
+   "verdict": "logged and consistent",
+   "comment": "62 screened of 83 returned now stated; 5 failed HTTP attempts logged with returned 0; 3 OpenAlex reruns logged as 429 with no keyless fallback; 3 Crossref fallbacks (20 each, 60 screened) logged; 2604.07321 and 2608.06287 screened in full text and excluded as context (screening CSV). This reviewer's own bearer OpenAlex call also returned 429 (daily_budget); no keyless call was made."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "logged and consistent",
+   "comment": "The round-6 addition relies on the red team's blind trail (search-log-redteam-C01-R3R4.jsonl). Note for the lead: that red team's search_note says its OpenAlex queries ran on the anonymous pool (no key header) after a 429, which breaks the owner's bearer-only rule; the merged works' OpenAlex IDs come from those calls and are labelled 'red-team record'. Identities are independently confirmed by DataCite/Crossref here, so no link depends on them, but the IDs are unverified and the breach should be recorded."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count_six_fields": "277 by the round-6 method (whitespace split of the six bullets including the '-' markers; that method gives 274 for the previous node); 271 without the 6 bullet markers",
+  "within_275": false,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Over 275 by the convention used in round 6 (277). Cut at least 2 words, e.g. 'which it misses increasingly as constraints stack' -> 'increasingly as constraints stack'.",
+   "Claim (final) matches lit/C01.json revised_claim word for word.",
+   "Metre is used in two senses in one sentence: direct writing 'goes structurally wrong' on metre (MusicConstraintBench: bar-duration bookkeeping, at most 0.248) yet 'on explicit key and metre a plan-free LLM can read the brief as well' (ComposerX: declared time signature 100%). Read literally, it contradicts itself. Write 'bar-duration bookkeeping' in the first list and 'the requested key and time signature' in the second.",
+   "'bar-level chords' in the claim and in the Response ('the plan's case rests on validity, metre, length and chords') is not supported by any counted link about general LLMs writing notes (see reason_tests R4).",
+   "Warrant R3 and R4 follow from counted links. Qualifier '33-78% only outside music' correct.",
+   "Strongest counterargument is the red team's and is stated accurately; the response concedes honestly.",
+   "Experiments: X2 (tie at ceiling on tempo, key, metre; genre 24/24 vs 6/24 post hoc) and X1 (72/72, moved to C20) match experiments.md.",
+   "Edges: 'supplies one source of targets to C06 (non-inferential)' matches the R3 edge record; argument-map.md line 31 lists C01 -> C15-C18 only, which is fine for a non-inferential relation; the line-32 item stays with the lead.",
+   "Open items: 'general-LLM metre at most 0.248, not 0.378' is right; reword the implied misreading (see schema_checks.row_offset_claim)."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "revised_claim": "Accept with two edits: (1) disambiguate metre: '... mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping) ...; a plan-free LLM can read an explicitly requested key and time signature as well'; (2) drop 'bar-level chords' from the direct-writing failures unless a link about general LLMs writing chords is added.",
+  "proposals": [
+   "R3 revised_text: '... outside music, untrained LLMs translate curated prose requirements into formal specifications correctly in 33.3-77.7% of cases (nl2spec; NL2TL), and human correction of the exposed sub-translations raised one set to 86.1% (nl2spec, 1.4 loops) ...'; add after the music figures: 'explicit control sentences, by contrast, are read near ceiling (Mustango, 94.5%, audio)'.",
+   "R4 revised_text: replace 'bar-level chords reach 40.63% untrained and 65.27-78.33% after training (MuseBarControl)' with 'MuseCoco cannot take bar-level chords, and bar-level training reaches 65.27-78.33% (MuseBarControl)'; add 'and bar count and duration in 71.80% and 65.82%' after MuseCoco's mode figure.",
+   "Claim-level counterargument and R3 contrary: replace 'the plan step itself introduced a tempo-unit error (p.6)' with 'its lower tempo match is partly a formatting gap during generation (75 BPM per eighth written as 150 BPM per quarter, p.6)'.",
+   "CL-R6-05, R4-R6-02 and the R4 note: replace the 'row-offset' explanation (see schema_checks.row_offset_claim)."
+  ]
+ },
+ "missed_contrary": [
+  {
+   "reason": "C01-R3",
+   "claim": "C01",
+   "work_key": "doi:10.48550/arxiv.2402.08115",
+   "locator": "Table 1 (PDF p.7)",
+   "finding": "In Blocksworld, LLM self-critique raised GPT-4 accuracy from 40% to 55%, though below a sound verifier (60-87%).",
+   "bearing": "The contrary entry lists only the domains where self-critique hurts; the effect depends on the domain and on the verifier's false-negative rate."
+  },
+  {
+   "reason": "C01-R3",
+   "claim": "C01",
+   "work_key": "arxiv:2605.13431 (missed support)",
+   "locator": "Limitations and Future Work (PDF p.7)",
+   "finding": "The authors propose that a human composer can inspect and override the plan before generation to correct semantic mismatch, owing to the transparent two-stage design.",
+   "bearing": "Supports the exposure framing of R3 as the authors' own design rationale (not measured)."
+  },
+  {
+   "reason": "C01-R4",
+   "claim": "C01",
+   "work_key": "arxiv:2306.00110 (missed support)",
+   "locator": "App. B.4 Table 13 (PDF p.16)",
+   "finding": "MuseCoco's realiser matches bar count in 71.80% and duration ('Time') in 65.82% of samples, although bar count is read directly from the MIDI.",
+   "bearing": "Length-type fields are also weak for this learned realiser, which supports R4's narrowed metre/length profile better than the header-level tempo and time-signature figures."
+  }
+ ],
+ "schema_checks": {
+  "row_offset_claim": "The fixer's NUMBERS are right; its EXPLANATION is wrong. In Table 23 (p.25) the -layout text layer prints each row's numbers one line above its label, while -raw keeps them together; both give ChatMusician-7B meter 0.378 and MiniMax-M3 0.248, the highest general LLM. But the red team did not misread a row: its figure is the paper's own sentence in Sec 5.6 (PDF p.8), 'no zero-shot model exceeds 0.378 on meter, 0.281 on length or 0.150 on structure', which is correct for the table's zero-shot group, and that group includes the music-trained ChatMusician-7B. The red team's error was scope: it applied a bound over all zero-shot models to 'general LLMs'. Its key figures (0.719-0.767) already use the correct mapping. Reword CL-R6-05, R4-R6-02, the R4 note and the R4 link limitations to: 'the red team's 0.378 is the paper's bound over all zero-shot models (Sec 5.6), set by the music-trained ChatMusician-7B; for general-purpose LLMs, C01's population, the bound is 0.248 (MiniMax-M3)'.",
+  "revision3_provenance": "All 38 revision-3 link and contrary entries in C01-R1..R4 carry a cache file and sha256; every hash recomputed in C:/GIT/MidiGenesis/docs/pdf matches (plus the nl2spec preprint cache).",
+  "answer_type": "All reason-level and claim-level (round5, round6) redteam_response items use 'answer_type' (round-6 fix applied); values a-d.",
+  "redteam_coverage": "Every finding in redteam-C01-R3R4.json has a recorded response: R3 verdict, must_answer, proposed_wording, 5 missed_contrary, 2 missed_support, 2 cherry_picking, 3 overstated_links, 2 directness_disputes, base_rate (R3-R6-01..19); R4 verdict, proposed_wording, 3 must_answer parts, 7 missed_contrary, 2 cherry_picking, 3 overstated_links, 2 directness_disputes, base_rate (R4-R6-01..20); claim level CL-R6-01..04. Substantively weak answers: R3-R6-03 and R3-R6-05 adopt the red team's unsupported 'plan-step tempo error'; R3-R6-11 (Mustango) is merged but not reflected in R3's text; CL-R6-05 mis-explains 0.378.",
+  "review_round6_coverage": "All 12 round-6 fixes_needed applied (locators, ComposerX significance and valid half, MuseCoco limits, MusicConstraintBench partial, nl2spec published version and GPT-3.5-turbo, NL2TL Sec 1, R3 reframe with 'tracks', R3 trail counts and HTTP/OpenAlex logging, R4 Text2Score contrary, answer_type, node fixes), CL-R6-08 correct. The round-6 request 'MuseBarControl from 40.63%' was itself wrong and was applied as asked.",
+  "minor_record_fixes": "R4 MuseCoco link 'context' carries stale R1 text; Mustango directness differs between R3 (indirect) and R4 (direct) and its R4 'doi' field is the arXiv DOI; Anticipation-RNN 'doi' field is the arXiv DOI while the work_key is the NCA DOI; Stechly numbers (34-38% not 36-38%; Blocksworld self-critique 40 to 55%); SCAP still carries review_status 'awaiting re-review' (this file reviews it).",
+  "verdict_proposed": "integrate.py ignores verdict_proposed; this file records verdicts for every changed or new link, so counts change only after the lead reruns tools/integrate.py.",
+  "claim_evidence_matrix": "STALE: claim-evidence-matrix.csv still shows round-5 reviewers, no MusicConstraintBench R4 row and no SCAP R3 row; rerun integrate.py."
+ },
+ "fixes_needed": [
+  "MuseBarControl (R4 link and every copy): 40.63% is MuseCoco's musicality score, not chord accuracy; MuseCoco has no bar-level chord accuracy. Fix finding, entailment, bearing, R4 revised_text, R4 note, R4 argument_note, R1 argument_note, R1-R6-01; add a correction note to text_round5, counterargument_round5 and wording_log. Check the manuscript and assertionoutline.md for the same figure.",
+  "CL-R6-05 / R4-R6-02 / R4 note / R4 MusicConstraintBench limitations: replace 'row-offset error' with 'scope error' (0.378 is the paper's Sec 5.6 bound over all zero-shot models, set by music-trained ChatMusician-7B; general LLMs at most 0.248).",
+  "Text2Score tempo-unit gap: remove 'at the plan/format step' and 'the plan step itself introduced a tempo-unit error' from the R3 link limitations, the R3 contrary entry, R3-R6-03, R3-R6-05 and the claim-level counterargument; use the authors' 'formatting translation gap during generation' (compared with Midi-LLM; equal tempi in different beat units).",
+  "R3 revised_text and argument_note: '86.1%' is human correction and nl2spec only (not NL2TL); scope 'lossy' with Mustango's 94.5% for explicit control sentences.",
+  "revised_claim and node: disambiguate metre (bar-duration bookkeeping vs reading the requested time signature); drop 'bar-level chords' from direct-writing failures or add evidence.",
+  "Node: 277 words by the round-6 method; cut at least 2.",
+  "R4 MuseCoco: replace stale R1 'context'; add Bar 71.80% and Time 65.82%.",
+  "R4 MusicConstraintBench limitations: add that gate-rejected outputs fail every family (p.24).",
+  "Stechly contrary: graph colouring sound verifier 34-38%; add Blocksworld self-critique 40 to 55%.",
+  "Mustango R4 contrary: directness indirect (audio), doi field to the NAACL DOI; Anticipation-RNN doi field consistent with work_key.",
+  "Lead: record that redteam-C01-R3R4 used keyless OpenAlex after a 429 (owner rule breach); OpenAlex IDs of the merged red-team works are unverified (identities confirmed by DataCite/Crossref).",
+  "Lead: rerun integrate.py (matrix stale)."
+ ],
+ "redteam_needed": {
+  "needed": false,
+  "scope": "C01-R3 and C01-R4 as reworded in 69c574b4",
+  "why": "redteam-C01-R3R4 has run and every finding is answered on record. The reframed R3 adopts the review's proposal and concedes the red team's points; a new red team is not needed if the fixes above are applied."
+ },
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Round 7: R1 5/5, R2 4/2, R3 4/1, R4 3/3 (MuseBarControl uncounted until its false 40.63% chord figure is removed; 4/4 after). Reframed R3 passes as a conditional mechanism argument; narrowed R4 is well supported by the new MusicConstraintBench Table 23 link. Errors to fix: MuseBarControl 40.63% is musicality, not chords; 'row-offset' mis-explains the red team's 0.378 (the paper's Sec 5.6 bound including ChatMusician); Text2Score's tempo gap is not located at the plan step; 'bar-level chords' unsupported as a direct-writing failure; metre used in two senses in the claim; node 277 words."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 10,
+  "supports": 8,
+  "partial": 2,
+  "finding_inaccurate": [
+   "C01-R4 doi:10.48550/arxiv.2407.04331 (40.63% is musicality)"
+  ],
+  "contrary_entries_reviewed": 15,
+  "verdict_changed": [],
+  "directness_changed": []
+ }
+}

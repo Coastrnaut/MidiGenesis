@@ -59,6 +59,19 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
   is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
   CMake file (the gate, CI and `agent_slot.ps1` configure explicitly).
+- **Interrupted agents must be resumable (lesson 2026-12-03)**: three agents stopped on a usage limit. One was in
+  the middle of `git merge main` and two had uncommitted edits. Their agent IDs were lost when the lead's context was
+  compacted, so fresh agents had to work out the state again. The limit had also cleared long before the reset date
+  the error message gave. So:
+  - Agents commit work in progress after every Spec Kit step and every logical unit, so a stop leaves a clean slot.
+  - Agents merge main at the start or right before finishing, resolve the whole merge in one go and commit it at
+    once; a merge is never left open while building or testing.
+  - The lead keeps `.claude/worktrees/ROSTER.md` (gitignored) current: one line per running agent with agent id,
+    slot, branch, feature, stage and start time. The lead updates it at every spawn, report and failure, and reads it
+    after a compaction to resume agents with SendMessage instead of starting fresh ones.
+  - When an agent fails (limit, crash), the lead records the slot state in the roster immediately (`git status`,
+    MERGING or not, last commit). It retries a limit failure at the next natural checkpoint instead of waiting for
+    the date in the error message.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
@@ -103,7 +116,10 @@ Generic requirements.md items: product-facing names (CLI commands, MCP tools, di
 constitution-mandated constraints (Qt-free core, `python -I`) are not implementation details; internal function or
 class names in a spec are.
 
-## Research lead (owner, 2026-12-02)
+## Research lead (owner, 2026-12-02; this section is owned by the research session)
+- Section ownership (owner, 2026-12-03): CLAUDE.md serves both sessions. The research session edits only this
+  section; engineering edits every other section. Each change is a small commit touching CLAUDE.md alone, reaching
+  main between gates. A change needed in the other side's section goes to that session as a message.
 - A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)
   uses MidiGenesis to make strong songs and albums as MIDI. It develops strategies and plans for engineering to
   implement, including the full-song and album production strategy with Claude and Qwen.
@@ -115,6 +131,10 @@ class names in a spec are.
   provider budget without a new owner-approved cap, and leaves in-flight engineering files and LM Studio runs alone.
 - Blind A/B listening: randomized order, answer key kept outside the listening folder, metrics treated as guards
   rather than quality judgements.
+- Keep research agent slots full (owner, 2026-12-03): run every independent research ledger feature in parallel
+  (one agent per claim, disjoint files), refill at every agent notification, and never sit idle while
+  `docs/lab/paper/ledger.json` has open features. Doc-only research agents are not bound by the engineering
+  build-slot cap.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

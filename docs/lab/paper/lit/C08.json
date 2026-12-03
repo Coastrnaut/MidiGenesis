@@ -1,7 +1,7 @@
 {
  "claim": "C08",
  "claim_text": "Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.",
- "revised_claim": "Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run.",
+ "revised_claim": "Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first tick, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.",
  "reasons": [
   {
    "id": "C08-R1",
@@ -690,7 +690,7 @@
      "review_status": "awaiting re-review",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "entailment": "Measured, in weaker form: on the same scores a MusicXML-derived encoding had fewer duration (3.72% vs 13.63%) and staff (0.01% vs 3.41%) errors than MuseScore-made MIDI and carried stems MIDI cannot hold (1.54% stem error), which supports the \"structure MIDI lacks\" clause; it had fewer errors, not none.",
-     "counterevidence": "Same table: the MusicXML-derived tokenization still had 2.64% missing notes and 1.54% stem errors; Octuple (MIDI-like) tokens lost far more; nothing here tests reader-to-reader agreement on MusicXML.",
+     "counterevidence": "Same table: the MusicXML-derived tokenization still had 2.64% missing notes and 1.54% stem errors; Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff); nothing here tests reader-to-reader agreement on MusicXML.",
      "source_url": "https://arxiv.org/pdf/2410.00210",
      "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
      "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference; corrected to Ours 2.64/0.40/3.72/0.01/1.54 vs MIDI 3.04/4.64/13.63/3.41; source_url added; fewer errors, not none."
@@ -892,12 +892,20 @@
      "action": "concede",
      "answer_type": "c"
     }
+   ],
+   "review_response": [
+    {
+     "finding": "review-round5 links Beyer and Dai (R3): \"Octuple (MIDI-like) tokens lost far more\" should name the comparison",
+     "response": "Accepted; re-read Table 5 p. 5 (Octuple 17.51% duration, 16.34% staff, against the MusicXML-derived 3.72% and 0.01%).",
+     "action": "counterevidence names the MusicXML-derived tokenization and the two figures",
+     "answer_type": "b"
+    }
    ]
   },
   {
    "id": "C08-R4",
    "text": "Because canonicalization makes losses measurable.",
-   "revised_text": "Because canonical music-aware forms (bar trees, canonicalised MusicXML, onset-matched note events) give a comparison tool fixed units to match, so differences between two score files can be listed and counted for that tool and metric; the counts are not tool-independent (two diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one; OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other; MUSTER sub-scores lead to different conclusions), agree only moderately with human-judged severity, and need well-formed input. The evidence comes from optical music recognition, score-diff and one-way format-translation work, not generator roundtrips; in this paper only the MGL roundtrip (X5) is measured, with one comparison (canonical note events).",
+   "revised_text": "Because canonical music-aware forms (bar trees, canonicalised MusicXML, onset-matched note events) give a comparison tool fixed units to match, so differences between two score files can be listed and counted for that tool and metric; the counts are not tool-independent (two diff tools differed 2.1-4.4x on six of seven pairs and agreed on one; OMR-NED was 1.1-2.3 times SER, and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other; MUSTER sub-scores lead to different conclusions), agree only moderately with human-judged severity, and need well-formed input. The evidence comes from optical music recognition, score-diff and one-way format-translation work, not generator roundtrips; in this paper only the MGL roundtrip (X5) is measured, with one comparison (canonical note events).",
    "status": "conceded",
    "links": [
     {
@@ -1133,8 +1141,8 @@
      "access": "full_text",
      "locator": "Abstract; Sec 2; Table 1 (\"Partial results for the demos\", p. 2, read from the rendered page because pdftotext interleaves the columns); Sec 3",
      "method": "Two demos: 5 piano-sonata movements each compared with 3 manually edited versions (DCML), and 10 comparisons of jazz solo transcriptions (FiloSax); TSM-diff vs MusicDiff diff counts and run times.",
-     "finding": "On the same score pairs, TSM-diff and MusicDiff reported different numbers of differences on five of six listed pairs (DCML1 max 19 vs 54; DCML2 min 73 vs 320, max 304 vs 772; DCML3 min 432 vs 1166, max 633 vs 1322; FiloSax min 323 vs 858) and the same number on one (DCML1 min 1 vs 1); MusicDiff gave no result within 15 minutes for the largest FiloSax comparison.",
-     "bearing": "Opposes a tool-independent loss count: two music-aware diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one. Supports the narrowed reason that differences are enumerable for a named tool. Part of the gap is diff granularity (a TSM-diff diff groups the nodes of one time interval), and TSM-diff is the authors' own tool.",
+     "finding": "On the same score pairs, TSM-diff and MusicDiff reported different numbers of differences on six of seven pairs with results from both tools (DCML1 max 19 vs 54; DCML2 min 73 vs 320, max 304 vs 772; DCML3 min 432 vs 1166, max 633 vs 1322; FiloSax min 323 vs 858) and the same number on one (DCML1 min 1 vs 1); MusicDiff gave no result within 15 minutes for the largest FiloSax comparison.",
+     "bearing": "Opposes a tool-independent loss count: two music-aware diff tools differed 2.1-4.4x on six of seven pairs and agreed on one. Supports the narrowed reason that differences are enumerable for a named tool. Part of the gap is diff granularity (a TSM-diff diff groups the nodes of one time interval), and TSM-diff is the authors' own tool.",
      "limitations": "Late-breaking demo, partial results, the authors' own tool; counts are of diffs, not losses; different diff granularity explains part of the gap.",
      "directness": "direct",
      "quote": "Music score files are more difficult to compare than their text-based equivalents",
@@ -1144,7 +1152,8 @@
      "revision": 3,
      "review_status": "awaiting re-review",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: ratio range 2.1-4.4x (1322/633 = 2.09); DCML1 min pair (1 vs 1) added."
+     "round4_fix": "review-round4-C08.json: ratio range 2.1-4.4x (1322/633 = 2.09); DCML1 min pair (1 vs 1) added.",
+     "round5_fix": "review-round5-C08.json: Table 1 has seven pairs with results from both tools; six differ (2.1-4.4x) and one agrees, so \"five of six listed pairs\" became \"six of seven pairs\" (the round-4 review withdrew its own count)."
     },
     {
      "work_key": "doi:10.48550/arxiv.2506.10488",
@@ -1160,7 +1169,7 @@
      "locator": "Sec 3 (evaluation metric; MusicDiff needs parseable scores); Table 2 (OMR-NED vs SER, 5-fold CV)",
      "method": "685-page benchmark; a Sheet Music Transformer baseline evaluated with SER and the new MusicDiff-based OMR-NED on the same predictions.",
      "finding": "On the same Sheet Music Transformer predictions, OMR-NED was 1.1-2.3 times SER across the eight Table 2 rows (above 2x only for quartet kern, 92.3 vs 39.8), and the gap between the kern and ekern encodings was 1.0 point under OMR-NED (quartet 92.3 vs 93.3) but 43.1 points under SER (39.8 vs 82.9); both metrics put kern ahead of ekern in all four textures. The authors call measuring OMR performance an open problem, and MusicDiff needs parseable scores.",
-     "bearing": "Opposes reading a count as the loss: the magnitude (up to 2.3x) and especially the size of an encoding difference (1 vs 43 points) depend on the metric. Checked against Table 2: both metrics order kern ahead of ekern in every texture, so the red team's \"ranked encodings oppositely\" overstates, and its \">2x by metric\" holds for one of eight rows only; the disagreement is in magnitude and gap size, not order.",
+     "bearing": "Opposes reading a count as the loss: the magnitude (up to 2.3x) and especially the size of an encoding difference (quartet: 1 vs 43 points) depend on the metric. Checked against Table 2: both metrics order kern ahead of ekern in every texture, so the red team's \"ranked encodings oppositely\" overstates, and its \">2x by metric\" holds for one of eight rows only; the disagreement is in magnitude and gap size, not order.",
      "limitations": "OMR evaluation, not generator export; the metric authors promote OMR-NED. Screened but not used by C08 (gaps).",
      "directness": "direct",
      "quote": "Measuring OMR performance remains an open problem",
@@ -1170,7 +1179,8 @@
      "revision": 3,
      "review_status": "awaiting re-review",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: \"more than twofold\" replaced by 1.1-2.3x and the 1 vs 43 point encoding gap; order rebuttal kept."
+     "round4_fix": "review-round4-C08.json: \"more than twofold\" replaced by 1.1-2.3x and the 1 vs 43 point encoding gap; order rebuttal kept.",
+     "round5_fix": "review-round5-C08.json: the 1.0 vs 43.1 point kern-ekern gap is the quartet texture only (monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2); \"quartet\" added wherever the gap is cited."
     },
     {
      "work_key": "doi:10.48550/arxiv.2608.04511",
@@ -1226,7 +1236,7 @@
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
-   "argument_note": "Foscarin et al. (canonical bar trees: a list of differences, whose similarity value the authors call not useful per se), Hajic jr. et al. and Mayer et al. (MusicXML canonicalised before TEDn; one group, one canonicalizer), and Napoles et al. 2018 (onset-matched note events) show that canonical forms give a comparison tool fixed units, so differences between score files become enumerable for the tool used. The measured contrary evidence shows the numbers are tool- and metric-specific: TSM-diff and MusicDiff differed 2.1-4.4x on five of six listed pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other, though both ordered the encodings the same (Sheet Music Benchmark), the choice of MUSTER sub-score changes the conclusion (Wang et al. 2026), and Torras et al. 2024 argue that single metrics cannot support definite conclusions. Conceded: the reason is reworded from \"losses measurable\" to \"differences enumerable for a named tool and metric\"; counts agree only moderately with human severity (Hajic jr. et al.: Spearman about 0.57 against a ceiling of about 0.82) and need well-formed input; MV2H, mir_eval, the MEC 2019 abstract and Hentschel et al. are not relied on. X5 uses one comparison (canonical note events of MGL roundtrips, 21/44 identical); no second tool or metric was applied, so robustness of its conclusion across tools is untested.",
+   "argument_note": "Foscarin et al. (canonical bar trees: a list of differences, whose similarity value the authors call not useful per se), Hajic jr. et al. and Mayer et al. (MusicXML canonicalised before TEDn; one group, one canonicalizer), and Napoles et al. 2018 (onset-matched note events) show that canonical forms give a comparison tool fixed units, so differences between score files become enumerable for the tool used. The measured contrary evidence shows the numbers are tool- and metric-specific: TSM-diff and MusicDiff differed 2.1-4.4x on six of seven pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other, though both ordered the encodings the same (Sheet Music Benchmark), the choice of MUSTER sub-score changes the conclusion (Wang et al. 2026), and Torras et al. 2024 argue that single metrics cannot support definite conclusions. Conceded: the reason is reworded from \"losses measurable\" to \"differences enumerable for a named tool and metric\"; counts agree only moderately with human severity (Hajic jr. et al.: Spearman about 0.57 against a ceiling of about 0.82) and need well-formed input; MV2H, mir_eval, the MEC 2019 abstract and Hentschel et al. are not relied on. X5 uses one comparison (canonical note events of MGL roundtrips, 21/44 identical); no second tool or metric was applied, so robustness of its conclusion across tools is untested.",
    "why_because_test": {
     "why": "Why can roundtrip differences of editable MIDI and MusicXML outputs be enumerated after normalisation for a named comparison tool and metric? Because canonical music-aware forms (bar trees, canonicalised MusicXML, onset-matched note events) give a comparison tool fixed units to match, so differences between two score files can be listed and counted for that tool and metric.",
     "because_link": "Claim (roundtrip differences enumerable after normalisation for a named tool and metric) because (canonical forms give the diff tool fixed units to match): the reason supplies the mechanism, not only a restatement of the claim.",
@@ -1237,7 +1247,7 @@
    "redteam_response": [
     {
      "finding": "missed_contrary: Wang and Jacquemard 2026 TSM diff (counts 2.2-4.4x apart on identical pairs; MusicDiff >15 min)",
-     "response": "Verified (DataCite 10.48550/arxiv.2610.38545, OpenAlex W7224838453, sha256 8ae5b43c..., Table 1 read; round 4: pairing confirmed from the rendered page) and merged as contrary; conceded in revised_text. Round-4 correction: the counts differed 2.1-4.4x on five of six listed pairs (not 2.2-4.4x) and agreed on one (DCML1 min, 1 vs 1); part of the gap is diff granularity.",
+     "response": "Verified (DataCite 10.48550/arxiv.2610.38545, OpenAlex W7224838453, sha256 8ae5b43c..., Table 1 read; round 4: pairing confirmed from the rendered page) and merged as contrary; conceded in revised_text. Round-4 correction: the counts differed 2.1-4.4x on six of seven pairs (not 2.2-4.4x) and agreed on one (DCML1 min, 1 vs 1); part of the gap is diff granularity.",
      "action": "merge contrary; concede",
      "answer_type": "c"
     },
@@ -1307,10 +1317,24 @@
      "action": "concede",
      "answer_type": "c"
     }
+   ],
+   "review_response": [
+    {
+     "finding": "review-round5 contrary TSM diff: \"five of six listed pairs\" is six of seven pairs with results from both tools",
+     "response": "Accepted; Table 1 has eight rows, seven with counts from both tools, six differing 2.1-4.4x and DCML1 min agreeing (1 vs 1); FiloSax max has no MusicDiff result.",
+     "action": "fixed in finding, bearing, revised_text, argument_note, redteam_response[0], CL-02, counterargument and node",
+     "answer_type": "c"
+    },
+    {
+     "finding": "review-round5 contrary Sheet Music Benchmark: the 1 vs 43 point kern-ekern gap is quartet-only",
+     "response": "Accepted; Table 2 other textures: monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2.",
+     "action": "\"quartet\" added in bearing, revised_text, argument_note, counterargument and CL-02",
+     "answer_type": "b"
+    }
    ]
   }
  ],
- "counterargument": "Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats, and the loss count is a property of the comparison tool and metric: converters render the same MIDI into different notation (Wang et al. 2026), MusPy does not parse most MusicXML expression text (Long et al. 2026), two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap (Sheet Music Benchmark). Cross-tool inspection can therefore surface tool artefacts rather than musical differences.",
+ "counterargument": "Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats, and the loss count is a property of the comparison tool and metric: converters render the same MIDI into different notation (Wang et al. 2026), MusPy does not parse most MusicXML expression text (Long et al. 2026), two score-diff tools differ 2.1-4.4x on six of seven pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and, in the quartet texture, 1 vs 43 points in the size of an encoding gap (Sheet Music Benchmark). Cross-tool inspection can therefore surface tool artefacts rather than musical differences.",
  "closest_work": [
   {
    "work_key": "arxiv:2008.01951",
@@ -1321,7 +1345,7 @@
    "how_it_compares": "Score diff with canonical tree model; MidiGenesis would apply similar canonicalization to export roundtrips."
   }
  ],
- "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added.",
+ "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added. Code alignment (2026-12-03, origin/main): bundle MusicXML export writes tempo and key only at bar 1, gives each chord one duration and removes duplicate pitches, without adding these to its unsupported list (src/export/package.cpp:223, :229, :244, :249-250; the list is built at :186-310); SMF v2 resolves same-pitch overlaps (src/midi/smf.cpp:231-251, applied at :317) without a count; checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: argument notes added (no link changes)",
@@ -1340,7 +1364,21 @@
   "2026-12-03 RP-067 (review-round4-C08.json): Beyer and Dai Table 5 misreading corrected in the C08-R2 link, contrary, revised_text and argument_note (Ours 3.72% vs MIDI 13.63% duration); source_url added; onset clause rests on Raffel and Ellis; Borovik corrected; answer_type codes added",
   "2026-12-03 RP-068 (review-round4-C08.json): C08-R3 Beyer and Dai Table 5 misreading corrected (fewer errors, not none) in link, revised_text, argument_note and responses; source_url added; package.cpp code facts corrected (unlisted tempo/key/within-chord drops; structure check only in the MCP export tool); Parada bearing \"lost by standard converters\"; answer_type codes added",
   "2026-12-03 RP-069 (review-round4-C08.json): C08-R4 TSM 2.1-4.4x on five of six pairs (DCML1 min agreed); SMB 1.1-2.3x and 1 vs 43 point encoding gap (order rebuttal kept, red team \">2x\" not conceded); Torras indirect (\"argue\"); revised_text adopts the reviewer's because-version, drops \"reproducibly\", severity \"only moderately\"; why_because_test re-run; answer_type codes added",
-  "2026-12-03 RP-125 (review-round4-C08.json): revised_claim \"use formats that named tools read\"; counterargument TSM 2.1-4.4x and SMB up to 2.3x / 1 vs 43 points; claim_redteam_response moved to claim-level redteam_response CL-01..CL-03 with answer_type (red team \">2x by metric\" not conceded on the facts); node rewritten"
+  "2026-12-03 RP-125 (review-round4-C08.json): revised_claim \"use formats that named tools read\"; counterargument TSM 2.1-4.4x and SMB up to 2.3x / 1 vs 43 points; claim_redteam_response moved to claim-level redteam_response CL-01..CL-03 with answer_type (red team \">2x by metric\" not conceded on the facts); node rewritten",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-125 item 10 C08.revised_claim: replaced; previous wording: \"and no MIDI or MusicXML export and re-import was run.\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-125 item 10 C08.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4 contrary TSM diff finding: \"reported different numbers of differences on five of six listed pairs (\" -> \"reported different numbers of differences on six of seven pairs with results from both tools (\"; previous wording: \"On the same score pairs, TSM-diff and MusicDiff reported different numbers of differences on five of six listed pairs (DCML1 max 19 vs 54; DCML2 min 73 vs 320, max 304 vs 772; DCML3 min 432 vs 1166, max 633 vs 1322; FiloSax min 323 vs 858) and the same number on one (DCML1 min 1 vs 1); MusicDiff gave no result within 15 minutes for the largest FiloSax comparison.\"",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4 contrary TSM diff bearing: \"differed 2.1-4.4x on five of six listed pairs and agreed on one\" -> \"differed 2.1-4.4x on six of seven pairs and agreed on one\"; previous wording: \"Opposes a tool-independent loss count: two music-aware diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one. Supports the narrowed reason that differences are enumerable for a named tool. Part of the gap is diff granularity (a TSM-diff diff groups the nodes of one time interval), and TSM-diff is the authors' own tool.\"",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4 contrary Sheet Music Benchmark bearing: \"especially the size of an encoding difference (1 vs 43 points)\" -> \"especially the size of an encoding difference (quartet: 1 vs 43 points)\"; previous wording: \"Opposes reading a count as the loss: the magnitude (up to 2.3x) and especially the size of an encoding difference (1 vs 43 points) depend on the metric. Checked against Table 2: both metrics order kern ahead of ekern in every texture, so the red team's \"ranked encodings oppositely\" overstates, and its \">2x by metric\" holds for one of eight rows only; the disagreement is in magnitude and gap size, not order.\"",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4.revised_text: \"two diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one; OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other\" -> \"two diff tools differed 2.1-4.4x on six of seven pairs and agreed on one; OMR-NED was 1.1-2.3 times SER, and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other\"; previous wording: \"Because canonical music-aware forms (bar trees, canonicalised MusicXML, onset-matched note events) give a comparison tool fixed units to match, so differences between two score files can be listed and counted for that tool and metric; the counts are not tool-independent (two diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one; OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other; MUSTER sub-scores lead to different conclusions), agree only moderately with human-judged severity, and need well-formed input. The evidence comes from optical music recognition, score-diff and one-way format-translation work, not generator roundtrips; in this paper only the MGL roundtrip (X5) is measured, with one comparison (canonical note events).\"",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4.argument_note: \"differed 2.1-4.4x on five of six listed pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other\" -> \"differed 2.1-4.4x on six of seven pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other\"; previous wording: \"Foscarin et al. (canonical bar trees: a list of differences, whose similarity value the authors call not useful per se), Hajic jr. et al. and Mayer et al. (MusicXML canonicalised before TEDn; one group, one canonicalizer), and Napoles et al. 2018 (onset-matched note events) show that canonical forms give a comparison tool fixed units, so differences between score files become enumerable for the tool used. The measured contrary evidence shows the numbers are tool- and metric-specific: TSM-diff and MusicDiff differed 2.1-4.4x on five of six listed pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other, though both ordered the encodings the same (Sheet Music Benchmark), the choice of MUSTER sub-score changes the conclusion (Wang et al. 2026), and Torras et al. 2024 argue that single metrics cannot support definite conclusions. Conceded: the reason is reworded from \"losses measurable\" to \"differences enumerable for a named tool and metric\"; counts agree only moderately with human severity (Hajic jr. et al.: Spearman about 0.57 against a ceiling of about 0.82) and need well-formed input; MV2H, mir_eval, the MEC 2019 abstract and Hentschel et al. are not relied on. X5 uses one comparison (canonical note events of MGL roundtrips, 21/44 identical); no second tool or metric was applied, so robustness of its conclusion across tools is untested.\"",
+  "2026-12-03 RP-069 (review-round5-C08.json) C08-R4.redteam_response[0].response: \"differed 2.1-4.4x on five of six listed pairs (not 2.2-4.4x)\" -> \"differed 2.1-4.4x on six of seven pairs (not 2.2-4.4x)\"; previous wording: \"Verified (DataCite 10.48550/arxiv.2610.38545, OpenAlex W7224838453, sha256 8ae5b43c..., Table 1 read; round 4: pairing confirmed from the rendered page) and merged as contrary; conceded in revised_text. Round-4 correction: the counts differed 2.1-4.4x on five of six listed pairs (not 2.2-4.4x) and agreed on one (DCML1 min, 1 vs 1); part of the gap is diff granularity.\"",
+  "2026-12-03 RP-068 (review-round5-C08.json) C08-R3 link Beyer and Dai counterevidence: \"Octuple (MIDI-like) tokens lost far more\" -> \"Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff)\"; previous wording: \"Same table: the MusicXML-derived tokenization still had 2.64% missing notes and 1.54% stem errors; Octuple (MIDI-like) tokens lost far more; nothing here tests reader-to-reader agreement on MusicXML.\"",
+  "2026-12-03 RP-125 (review-round5-C08.json) redteam_response CL-02.response (TSM): \"TSM-diff vs MusicDiff 2.1-4.4x on five of six pairs\" -> \"TSM-diff vs MusicDiff 2.1-4.4x on six of seven pairs\"; previous wording: \"Conceded on the facts that hold (MusPy expression text, converter dominance, 13.63% duration loss, TSM-diff vs MusicDiff 2.1-4.4x on five of six pairs). Not conceded: the red team's \">2x by metric\" is itself overstated, since OMR-NED is 1.1-2.3 times SER (above 2x in 1 of 8 Sheet Music Benchmark rows) and both metrics order the encodings the same; the real metric dependence is the size of an encoding gap (1 vs 43 points). Answer: the claim is reduced to what survives, namely that differences are enumerable for a named tool and metric, which each of those studies itself demonstrates; for MidiGenesis MIDI and MusicXML exports this is a proposal, not a result, and the node says so.\"",
+  "2026-12-03 RP-125 (review-round5-C08.json) redteam_response CL-02.response (SMB, optional consistency fix): \"the size of an encoding gap (1 vs 43 points)\" -> \"the size of an encoding gap (quartet texture: 1 vs 43 points)\"; previous wording: \"Conceded on the facts that hold (MusPy expression text, converter dominance, 13.63% duration loss, TSM-diff vs MusicDiff 2.1-4.4x on six of seven pairs). Not conceded: the red team's \">2x by metric\" is itself overstated, since OMR-NED is 1.1-2.3 times SER (above 2x in 1 of 8 Sheet Music Benchmark rows) and both metrics order the encodings the same; the real metric dependence is the size of an encoding gap (1 vs 43 points). Answer: the claim is reduced to what survives, namely that differences are enumerable for a named tool and metric, which each of those studies itself demonstrates; for MidiGenesis MIDI and MusicXML exports this is a proposal, not a result, and the node says so.\"",
+  "2026-12-03 RP-125 (review-round5-C08.json) counterargument: \"two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap\" -> \"two score-diff tools differ 2.1-4.4x on six of seven pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and, in the quartet texture, 1 vs 43 points in the size of an encoding gap\"; previous wording: \"Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats, and the loss count is a property of the comparison tool and metric: converters render the same MIDI into different notation (Wang et al. 2026), MusPy does not parse most MusicXML expression text (Long et al. 2026), two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap (Sheet Music Benchmark). Cross-tool inspection can therefore surface tool artefacts rather than musical differences.\"",
+  "2026-12-03 RP-125 (review-round5-C08.json) revised_claim: \"tempo changes after the first bar\" -> \"tempo changes after the first tick\"; previous wording: \"Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first bar, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.\"",
+  "2026-12-03 RP-125 (review-round5-C08.json) gaps: \"src/midi/smf.cpp:231-245\" -> \"src/midi/smf.cpp:231-251, applied at :317\"; previous wording: \"No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added. Code alignment (2026-12-03, origin/main): bundle MusicXML export writes tempo and key only at bar 1, gives each chord one duration and removes duplicate pitches, without adding these to its unsupported list (src/export/package.cpp:223, :229, :244, :249-250; the list is built at :186-310); SMF v2 resolves same-pitch overlaps (src/midi/smf.cpp:231-245) without a count; checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116).\""
  ],
  "redteam_response": [
   {
@@ -1353,7 +1391,7 @@
   {
    "id": "CL-02",
    "finding": "strongest_counterargument: cross-tool inspection measures the tools, not the music; counts vary 2-4x by tool and >2x by metric; no own MIDI/MusicXML roundtrip, so \"measured roundtrip comparison\" is a proposal",
-   "response": "Conceded on the facts that hold (MusPy expression text, converter dominance, 13.63% duration loss, TSM-diff vs MusicDiff 2.1-4.4x on five of six pairs). Not conceded: the red team's \">2x by metric\" is itself overstated, since OMR-NED is 1.1-2.3 times SER (above 2x in 1 of 8 Sheet Music Benchmark rows) and both metrics order the encodings the same; the real metric dependence is the size of an encoding gap (1 vs 43 points). Answer: the claim is reduced to what survives, namely that differences are enumerable for a named tool and metric, which each of those studies itself demonstrates; for MidiGenesis MIDI and MusicXML exports this is a proposal, not a result, and the node says so.",
+   "response": "Conceded on the facts that hold (MusPy expression text, converter dominance, 13.63% duration loss, TSM-diff vs MusicDiff 2.1-4.4x on six of seven pairs). Not conceded: the red team's \">2x by metric\" is itself overstated, since OMR-NED is 1.1-2.3 times SER (above 2x in 1 of 8 Sheet Music Benchmark rows) and both metrics order the encodings the same; the real metric dependence is the size of an encoding gap (quartet texture: 1 vs 43 points). Answer: the claim is reduced to what survives, namely that differences are enumerable for a named tool and metric, which each of those studies itself demonstrates; for MidiGenesis MIDI and MusicXML exports this is a proposal, not a result, and the node says so.",
    "action": "concede; narrow",
    "answer_type": "b"
   },
@@ -1363,6 +1401,38 @@
    "response": "Adopted with small changes: \"comparison tool and metric\" made explicit, the format-coverage sentence kept from round 3, and the X5 sentence extended with \"no MIDI or MusicXML export and re-import was run\". Round 4: \"let named tools read the same material\" became \"use formats that named tools read\", since no MidiGenesis export was re-read by a named tool.",
    "action": "adopt",
    "answer_type": "b"
+  }
+ ],
+ "review_response": [
+  {
+   "finding": "review-round5 code_alignment_review: \"tempo changes after the first bar\" should be \"after the first tick\"",
+   "response": "Accepted and verified on origin/main a3408665: src/export/package.cpp:249-250 writes one metronome mark from bpmAt(0), so a tempo change inside bar 1 is also dropped.",
+   "action": "revised_claim fixed; manuscript Sec 3.8 replacement reported to the lead (manuscript not edited here)",
+   "answer_type": "b"
+  },
+  {
+   "finding": "review-round5 code_alignment_review: gaps smf.cpp range cuts resolveSameKeyOverlaps short",
+   "response": "Accepted and verified: comment :231, function :232-251, call at :317 for every non-V1 export.",
+   "action": "gaps cites src/midi/smf.cpp:231-251, applied at :317",
+   "answer_type": "b"
+  },
+  {
+   "finding": "review-round5 claim_wording / counterargument: TSM count and quartet qualifier",
+   "response": "Accepted.",
+   "action": "counterargument fixed",
+   "answer_type": "c"
+  },
+  {
+   "finding": "review-round5 node_review: TSM count and \"chord-member durations\"",
+   "response": "Accepted; package.cpp:223 replaces chord-member durations by the group's longest, it does not drop them.",
+   "action": "node Qualifiers: \"six of seven pairs\"; \"doubled pitches, unequal chord durations\"",
+   "answer_type": "b"
+  },
+  {
+   "finding": "review-round5 redteam_coverage: R4 redteam_response[0] and CL-02 repeat the wrong count",
+   "response": "Accepted.",
+   "action": "both responses say six of seven pairs",
+   "answer_type": "c"
   }
  ]
 }
