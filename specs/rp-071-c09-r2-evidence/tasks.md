@@ -96,3 +96,13 @@ argument_notes, redteam_response_audit, claim_wording). Figures re-read in the c
 - [X] T023 Wu et al. 2026: limitations "preprint; NeurIPS 2026 workshop paper" (read in the PDF), and replace the argument_note sentence with the two-repository wording (AI-attribution channels disagreed; trailer on 1 of 39 commits revising the agent-notes file in one repository) per review-round4 contrary_reviews[Wu 2026] and argument_notes[C09-R2] (contradicts)
 - [X] T024 Keep the R2 Pillai contrary entry for disclosure and make its counted-once note explicit (listed for disclosure, counted once under C09-R1) per review-round4 contrary_reviews[Pillai] (partial)
 - [X] T025 Append one search-log line and screening rows (tag RP-071 review-round4) for the re-read figures per FR-004 (missing)
+
+## Phase 10: Convergence
+
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+
+- [X] T026 Correct the Maes-Bermejo 2022 denominator in `finding`, `locator`, `limitations` and `verification.locator`: 14.40% of the replication's commits with a build configuration (Table 4; 14,664 of 101,811), not "about 15% of all commits"; 15.10% in Table 5 includes Ant configurations; re-read Tables 3-5 in the cached PDF first per review-round5 contrary_reviews[Maes-Bermejo 2022] (contradicts)
+- [X] T027 Apply the same correction to `redteam_response[0]` and `[12]` responses per review-round5 wording_proposals[8,9] (contradicts)
+- [X] T028 Replace the stale `redteam_response[0].action` "awaiting re-review" and point `redteam_response[11]` to the C09 counterargument field and argument-nodes/C09.md per review-round5 redteam_response_audit.badly_answered_or_stale[0,2] (contradicts)
+- [X] T029 Optional precision in the C09-R2 `argument_note`: Maes-Bermejo 2024 all tests passed in a mean 52.53% of test-buildable snapshots (22.12% of all) per review-round5 argument_notes[C09-R2] (partial)
+- [X] T030 Add `answer_type` to all 13 C09-R2 `redteam_response` items (0 b, 1 c, 2 c, 3 b, 4 c, 5 d, 6 b, 7 b, 8 c, 9 b, 10 b, 11 c; log item c), update the screening row and append a search-log line (tag RP-071 review-round5) per review-round5 redteam_response_audit.proposed_answer_types and FR-004 (missing)

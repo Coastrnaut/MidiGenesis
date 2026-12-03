@@ -18,3 +18,18 @@ check line.
 | X4 80/80, X1 72/72 and 60/60 | `adversarial-review.md` / X results (unchanged from earlier node) | experiment record |
 
 Untraced factual statements: 0. Guarantee claims: 0 ("designed (not measured)"; "C09 measures nothing").
+
+# RP-126 round-5 self-audit (2026-12-03, review-round5-C09.json)
+
+Node `docs/lab/paper/argument-nodes/C09.md`: 274 words (`wc -w`, whole file incl. header and Check line, the rule of
+earlier rounds; limit 275). Changes word-neutral: Qualifiers "reading" -> "interpreting" the tables; Check line round-5.
+Optional "20% (same-agent)" counterargument wording not applied: dropping the 42% cross-agent figure would weaken the
+stated counterargument, and the range is accurate.
+
+Counts by simulating tools/integrate.py (load_reviews, countable, prov_ok) over lit/C09.json with all review files:
+R1 2/0, R2 5/3, R3 4/2, R4 3/0 (unchanged from round 4 and the matrix). Every link keeps access full_text; links
+without source_url are pre-round-2 (revision < 3) and need none under prov_ok; no link field was dropped.
+
+Sterman et al. CSCW 2022 read in full (CC-BY author copy, sha256 a4a69194...) and merged as R3 contrary (awaiting
+re-review); it changes no answer: it concerns promoting one main line and adoption, not branch isolation.
+Claim-level redteam_response CL-01 b, CL-02 c, CL-03 b added; answer_type on all 49 per-reason items.
