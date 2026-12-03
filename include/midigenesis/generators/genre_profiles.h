@@ -11,6 +11,15 @@
 
 namespace mg::gen {
 
+// MG-635 calibrated metric band: the normalized value range of one catalogued metric that the profile's own songs
+// (compose seeds 1..8, default request) fall in, widened by 0.05 and clamped to 0..1. A convention description,
+// never a quality judgement. `basis` names the seeds and any register source.
+struct GenreBand {
+    std::string metricId;
+    double low = 0.0, high = 1.0;
+    std::string basis;
+};
+
 struct GenreProfile {
     GenrePreset preset;
     std::string family;            // electronic, acoustic, jazz, classical, ambient, experimental, popular
@@ -19,6 +28,7 @@ struct GenreProfile {
     std::string harmonicTendency;  // documented harmonic language
     std::string sources;           // research register ids and/or "general practice convention"
     bool historical = false;       // true for the 10 MG-060 presets (unchanged)
+    std::vector<GenreBand> bands;  // MG-635: calibrated bands (empty for the profiles before MG-635)
 };
 
 // Historical presets first (MG-060 order, identical parameters), then the new profiles.

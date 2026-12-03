@@ -105,6 +105,14 @@ target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(melody_guards_check)
 add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
+# gate-passing compose and MGL fixtures; every preset incl. core-only).
+mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)
+target_link_libraries(genre_presets_check PRIVATE mg_core)
+target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(genre_presets_check)
+add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
+set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)

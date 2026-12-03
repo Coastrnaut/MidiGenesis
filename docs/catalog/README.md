@@ -2,7 +2,7 @@
 
 The engines that write notes are catalog strategies: deterministic, parameterised generators, each with an id,
 category, roles, parameter ranges, provenance and a fixture hash. The catalog currently holds
-<!--count:strategies-->292 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->52 genre
+<!--count:strategies-->292 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->57 genre
 profiles that combine them (both numbers are compared with the built tool by the documentation checker).
 
 | Page | Contents |
@@ -50,7 +50,7 @@ progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
 folk_waltz	acoustic	3/4	96	Folk waltz
 ...
-52 presets
+57 presets
 ```
 
 Each strategy is distinct: `test_catalog` requires pairwise-different output on a shared random stream, and the

@@ -1,7 +1,7 @@
 # Genre profiles (MG-250)
 
-The song engine offers 52 genre profiles: the 10 historical MG-060 presets (unchanged) and 42 profiles added in
-MG-250. Each profile is selected by id (`midigenesis generate --preset <id>`, AI plans, campaigns) and composes a
+The song engine offers 57 genre profiles: the 10 historical MG-060 presets (unchanged), 42 profiles added in
+MG-250 and 5 popular-song profiles added in MG-635. Each profile is selected by id (`midigenesis generate --preset <id>`, AI plans, campaigns) and composes a
 complete multitrack song with existing engines only. API: `include/midigenesis/generators/genre_profiles.h`
 (`genreProfiles()`, `findGenreProfile()`, `profileRequest()`, which also applies the profile's metre; the CLI
 composes in 4/4: it has no metre option).
@@ -85,3 +85,19 @@ Parameters: `src/generators/song.cpp` (`genrePresets()`); family and documentati
 | `spectral_drift` | Spectral drift | experimental | 4/4 | 50-80 (64) | C major | `emerge:16,bloom:32,rise:16,dissolve:16` | straight 0.00; no pulse emphasis; continuous glissando-like ascent | classical grammar, 4 bar(s)/chord; functional major backdrop, four bars per chord | Lead: `shepard_ascent` (synth_lead); Pad: `ambient_texture` (synth_pad); Strings: `fourier_contour` (strings) from energy 0.3 | general practice convention |
 | `funk` | Funk | popular | 4/4 | 95-115 (104) | E dorian | `intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4` | swing_16th 0.50; syncopated 16ths with ghost notes and moderate swing | modal grammar, 4 bar(s)/chord; dorian vamp, four bars per chord | Drums: `drums_breakbeat`; Bass: `bass_syncopated` (electric_bass); Guitar: `gv_ghost_variation` (clean_guitar); Brass: `rg_complementary` (brass_section) from energy 0.55 | S020 |
 | `boom_bap` | Boom-bap | popular | 4/4 | 84-96 (90) | A minor | `intro:4,verse1:16,hook1:8,verse2:16,hook2:8,verse3:16,hook3:8,outro:4` | mpc_58 0.75; strong MPC-style 16th swing, kick and snare backbeat | jazz grammar, 2 bar(s)/chord; minor seventh chords from the jazz grammar, two bars per chord | Drums: `pc_breakbeat_variation`; Bass: `bass_root_fifth` (synth_bass); Piano: `comp_block` (electric_piano); Lead: `motif_repetition` (flute) from energy 0.5 | general practice convention |
+
+## Popular-song profiles (MG-635)
+
+Five profiles appended after the MG-250 profiles (none of the earlier 52 changed). Each convention is mapped to its
+register source and locator in [docs/round5/research/genre-presets.md](../round5/research/genre-presets.md). Each
+profile also carries calibrated metric bands (`GenreProfile::bands`: the range its own songs for seeds 1..8 fall in,
+widened by 0.05) and a weight profile of the same name, and has an original MGL fixture under
+`tests/fixtures/mgl/genres/` that lints without errors and passes the hard gate (CTest `core.genre_presets`).
+
+| id | name | family | metre | tempo BPM (default) | key | form | groove and feel | harmony | roles | sources |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `pop` | Pop | popular | 4/4 | 96-124 (112) | C major | `intro:4,verse1:16,prechorus1:8,chorus1:16,verse2:16,prechorus2:8,chorus2:16,bridge:8,chorus3:16,outro:4` | straight 0.00; straight backbeat, snare on two and four | pop grammar, 1 bar(s)/chord; diatonic major, IV and vi colour | Drums: `drums_rock` from energy 0.3; Bass: `bass_root_fifth` (electric_bass); Piano: `comp_broken` (acoustic_piano); Pad: `pad_voice_led` (synth_pad) from energy 0.45; Lead: `motif_repetition` (synth_lead) | S1257, S1258 |
+| `rock` | Rock | popular | 4/4 | 100-140 (120) | E major | `intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:16,chorus3:16,outro:8` | straight 0.00; live-band backbeat, bass following the kick | pop grammar, 1 bar(s)/chord; strong IV-I motion | Drums: `drums_rock`; Bass: `bass_octave` (electric_bass); Guitar: `comp_ostinato` (clean_guitar); Lead: `call_response` (clean_guitar) from energy 0.3 | S1258, S1121, S1120, S1257 |
+| `lofi_hiphop` | Lo-fi hip-hop | popular | 4/4 | 60-84 (74) | F major | `intro:4,loop1:16,loop2:16,break:8,loop3:16,outro:4` | swing_16th 0.25; light 16th swing (about 1.2:1), relaxed placement | jazz grammar, 1 bar(s)/chord; seventh-chord loop | Drums: `drums_breakbeat` from energy 0.3; Bass: `gv_laid_back_bass` (electric_bass); Piano: `comp_comping` (electric_piano); Lead: `contour_descending` (clean_guitar) from energy 0.5 | S1250, S1251, S1252, S1253 |
+| `rnb` | R&B | popular | 4/4 | 60-100 (80) | Eb major | `intro:4,verse1:16,chorus1:16,verse2:16,chorus2:16,bridge:8,chorus3:16,outro:8` | laid_back 0.25; laid-back groove, ghost notes, anticipating bass | jazz grammar, 1 bar(s)/chord; extended-chord loops | Drums: `drums_broken_beat`; Bass: `bi_syncopated_anticipation` (electric_bass); Piano: `gv_ghost_variation` (electric_piano); Strings: `pad_voice_led` (strings) from energy 0.45; Lead: `ornamented_phrase` (synth_lead) | S1256, S1253 |
+| `trap` | Trap | popular | 4/4 | 130-160 (140) | C#/Db minor | `intro:8,hook1:16,verse1:16,hook2:16,verse2:16,hook3:16,outro:8` | straight 0.00; half-time snare at a doubled tempo, triplet layer, near-quantized | pop grammar, 2 bar(s)/chord; natural minor static loop | Drums: `drums_half_time`; Percussion: `rg_hemiola` from energy 0.3; Bass: `bass_pedal` (synth_bass); Chords: `comp_ostinato` (electric_piano); Lead: `contour_inverted_arch` (synth_lead) from energy 0.4 | S1254, S1255, S1253 |
