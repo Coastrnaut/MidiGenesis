@@ -1,8 +1,9 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; Round 5 MG-612..MG-643, full songs and albums with Claude and Qwen from the research engineering plan, was approved by the owner 2026-12-03 and is planned in `docs/round5/round5-plan.md`; MG-612 makes it the active plan; the Round 3 plan MG-302..MG-581 is archived in docs/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `docs/lab/engineering/autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; Round 5 MG-612..MG-643, full songs and albums with Claude and Qwen from the research engineering plan, was approved by the owner 2026-12-03 and is planned in `docs/lab/engineering/rounds/round5/round5-plan.md`; MG-612 makes it the active plan; the Round 3 plan MG-302..MG-581 is archived in docs/lab/engineering/rounds/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
-After every ledger update regenerate `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write` (CTest `governance.owner_review` fails when stale).
+After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
 
 ## Hard rules
 - **No co-author or AI attribution anywhere**: no `Co-Authored-By:` trailers, no "Generated with
@@ -16,7 +17,7 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   uncertain requests. Pasting a Claude API key may connect with the newest Opus and derived parameters (MG-587/588);
   a running loopback LM Studio model may be auto-detected and offered (MG-589).
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
-- Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
+- Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).

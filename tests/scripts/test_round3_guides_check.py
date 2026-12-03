@@ -17,8 +17,8 @@ CHECKER = REPO / "scripts" / "round3_guides_check.py"
 sys.path.insert(0, str(REPO / "scripts"))
 import round3_guides_check as rgc  # noqa: E402
 
-INPUTS = ["src/workspace/schema", "docs/round3/ux/keyboard.md", "docs/round3/ux/inventory.json",
-          "docs/round4/ux/ia-catalogue.json"]
+INPUTS = ["src/workspace/schema", "docs/lab/engineering/rounds/round3/ux/keyboard.md", "docs/lab/engineering/rounds/round3/ux/inventory.json",
+          "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"]
 
 
 def append(text):

@@ -1,6 +1,6 @@
 // MG-533 theme contrast audit (offscreen studio window). For each theme the window's actual palette is audited after
 // MainWindow::applyTheme: every text pair reaches 4.5:1 and every focus/selection/boundary pair 3:1 (design targets,
-// unrounded); disabled text is listed as exempt. docs/round3/ux/contrast-audit.md must equal the live table, list the
+// unrounded); disabled text is listed as exempt. docs/lab/engineering/rounds/round3/ux/contrast-audit.md must equal the live table, list the
 // exceptions and make no conformance claim. A planted failing palette is reported (negative control).
 #include "mg_test_main.h"
 #include <QApplication>
@@ -42,7 +42,7 @@ MainWindow::Options opts(QTemporaryDir& d) {
     return o;
 }
 QString docText() {
-    QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/round3/ux/contrast-audit.md");
+    QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/lab/engineering/rounds/round3/ux/contrast-audit.md");
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     return QString::fromUtf8(f.readAll());
 }
@@ -115,7 +115,7 @@ private slots:
             live += "\n### " + theme + "\n\n" + contrastAuditMarkdown(contrastAudit(w.palette(), theme));
         }
         const QString doc = docText();
-        QVERIFY2(!doc.isEmpty(), "docs/round3/ux/contrast-audit.md missing");
+        QVERIFY2(!doc.isEmpty(), "docs/lab/engineering/rounds/round3/ux/contrast-audit.md missing");
         const int b = doc.indexOf("<!-- contrast-audit:begin -->"), e = doc.indexOf("<!-- contrast-audit:end -->");
         QVERIFY(b >= 0 && e > b);
         const QString table = doc.mid(b + int(strlen("<!-- contrast-audit:begin -->")), e - b - int(strlen("<!-- contrast-audit:begin -->")));

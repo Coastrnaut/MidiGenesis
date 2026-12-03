@@ -1,6 +1,6 @@
 #pragma once
 // Studio 2.0 semantic icons (MG-403). Qt-free, part of mg_core.
-// The icons are the project's original MG-312 drawings (docs/round3/design/icons/*.svg, 16x16 grid, single colour
+// The icons are the project's original MG-312 drawings (docs/lab/engineering/rounds/round3/design/icons/*.svg, 16x16 grid, single colour
 // "currentColor"); the build embeds the files and this module parses the small SVG subset they use into flattened
 // shapes, so the GUI draws them with the theme's colour at any scale without an SVG renderer and without image assets.
 // Supported subset (anything else is refused): <path d> with absolute M, L, H, V, A, Z; <rect x y width height rx>;

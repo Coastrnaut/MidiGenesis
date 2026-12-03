@@ -1,9 +1,9 @@
 // MG-286 comparative benchmark tool (links mg_core only, no Qt, no network).
 //   compare_tool run [--repo DIR] [--prompts N] [--seeds 2026,7,99] [--budget 24] [--resamples 10000]
 //                    [--out FILE] [--timing FILE]
-//       runs the offline arms on docs/protocol/prompts/tuning.json (development mode: a holdout set is refused)
+//       runs the offline arms on docs/lab/engineering/protocol/prompts/tuning.json (development mode: a holdout set is refused)
 //   compare_tool check REPO
-//       rebuilds docs/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
+//       rebuilds docs/lab/engineering/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
 //       regenerates sample cells exactly; exit 1 on any difference
 //   compare_tool merge-real [--repo DIR] --cells A.jsonl,B.jsonl [--meta META.json] [--out FILE]
 //       adds real-model cells (written by tests/tools/real_validation bench) to the committed offline report and
@@ -95,13 +95,13 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
                 return 1;
             }
             std::string pre;
-            if (!readFile(repo / "docs" / "protocol" / "preregistration-v1.json", pre)) { std::fprintf(stderr, "cannot read preregistration\n"); return 2; }
+            if (!readFile(repo / "docs" / "lab" / "engineering" / "protocol" / "preregistration-v1.json", pre)) { std::fprintf(stderr, "cannot read preregistration\n"); return 2; }
             auto pj = mg::Json::parse(pre);
             if (!pj) return 2;
             expected = pj.value()["holdout_sha256"].asString();
             mode = mg::bench::PromptMode::FinalEvaluation;
         } else {
-            promptFile = repo / "docs" / "protocol" / "prompts" / "tuning.json";
+            promptFile = repo / "docs" / "lab" / "engineering" / "protocol" / "prompts" / "tuning.json";
         }
         if (!readFile(promptFile, text)) { std::fprintf(stderr, "cannot read prompts\n"); return 2; }
         auto set = mg::bench::loadPromptSet(text, expected, mode);
@@ -128,7 +128,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
             else return usage();
         }
         std::string text;
-        if (!readFile(repo / "docs" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        if (!readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
         auto j = mg::Json::parse(text);
         if (!j) return 1;
         mg::Json report = j.value();
@@ -172,7 +172,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
         if (argc < 3) return usage();
         const fs::path repo = argv[2];
         std::string text, prompts;
-        if (!readFile(repo / "docs" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        if (!readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
         auto j = mg::Json::parse(text);
         if (!j) { std::fprintf(stderr, "report is not JSON\n"); return 1; }
         auto rep = mg::bench::reportFromJson(j.value());
@@ -181,7 +181,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
             std::fprintf(stderr, "MISMATCH: recomputed comparisons differ from the committed report\n");
             return 1;
         }
-        if (!readFile(repo / "docs" / "protocol" / "prompts" / "tuning.json", prompts)) return 2;
+        if (!readFile(repo / "docs" / "lab" / "engineering" / "protocol" / "prompts" / "tuning.json", prompts)) return 2;
         auto set = mg::bench::loadPromptSet(prompts, rep.value().promptSha256, mg::bench::PromptMode::Development);
         if (!set) { std::fprintf(stderr, "%s: %s\n", set.error().code.c_str(), set.error().message.c_str()); return 1; }
         // regenerate sample cells exactly: first, middle and last prompt, every arm, first seed

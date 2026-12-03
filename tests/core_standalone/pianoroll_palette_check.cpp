@@ -72,7 +72,7 @@ int checkTokens() {
     CHECK(broken([](Json& t) { t["themes"]["dark"]["colors"].mutObject().erase("canvas"); }));
     CHECK(broken([](Json& t) { t["trackPalette"]["highContrast"] = Json("neon"); }));
     CHECK(broken([](Json& t) { t = Json("not tokens"); }));
-    std::puts("tokens: OK (embedded bytes equal docs/round3/design/tokens.json; 8 broken documents refused)");
+    std::puts("tokens: OK (embedded bytes equal docs/lab/engineering/rounds/round3/design/tokens.json; 8 broken documents refused)");
     return 0;
 }
 

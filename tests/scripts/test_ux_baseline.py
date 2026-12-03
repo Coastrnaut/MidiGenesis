@@ -192,7 +192,7 @@ class UxBaselineCheckTest(unittest.TestCase):
         self.assertIn("DEFECT", r.stdout)
 
     def test_committed_baseline_verifies(self):
-        self.assertTrue(UB.JSON_PATH.exists(), "docs/round3/ux/usability-baseline.json is not committed yet")
+        self.assertTrue(UB.JSON_PATH.exists(), "docs/lab/engineering/rounds/round3/ux/usability-baseline.json is not committed yet")
         base = json.loads(UB.JSON_PATH.read_text(encoding="utf-8"))
         md = UB.MD_PATH.read_text(encoding="utf-8")
         self.assertEqual(UB.verify(base, md, TASKS_TEXT, INVENTORY), [])

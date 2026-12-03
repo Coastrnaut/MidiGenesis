@@ -1,5 +1,5 @@
 #pragma once
-// MG-286 comparative benchmark. Runs the offline arms of the frozen preregistration (docs/protocol/
+// MG-286 comparative benchmark. Runs the offline arms of the frozen preregistration (docs/lab/engineering/protocol/
 // preregistration-v1.json) on an original prompt set and reports, per (arm, prompt, seed), the preregistered metric
 // outcomes O1..O5, the MIDI hash, evaluations used, wall time and cost (always 0: no provider is called), then the
 // paired comparisons (Wilcoxon signed-rank, Holm over the 12-cell primary family, rank-biserial r with a bootstrap

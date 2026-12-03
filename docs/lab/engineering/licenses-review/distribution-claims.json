@@ -1,0 +1,192 @@
+{
+  "schema": "midigenesis.distribution-claims",
+  "version": 1,
+  "review": "docs/lab/engineering/licenses-review/packaging-review.md",
+  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails scripts/distribution_check.py. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
+  "claims": [
+    {
+      "id": "DC-01",
+      "component": "MidiGenesis executables, sample extension, manifests and documents",
+      "claim": "Original MidiGenesis code and data are distributed under the MIT license; the package carries LICENSE and the third-party notices.",
+      "status": "verified",
+      "dependencies": [],
+      "notice_terms": ["MIT"],
+      "evidence": ["LICENSE", "docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/sbom.log"]
+    },
+    {
+      "id": "DC-02",
+      "component": "Qt 6.11.1 libraries and plugins",
+      "claim": "Qt is used under LGPL-3.0-only as separate, unmodified DLLs the user can replace; the LGPL-3.0/GPL-3.0 texts ship in share/midigenesis/licenses.",
+      "status": "verified",
+      "dependencies": ["Qt"],
+      "notice_terms": ["Qt", "LGPL-3.0-only"],
+      "evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json", ".autonomy/evidence/MG-299/staged-package/check_package.log", "docs/lab/engineering/licenses-review/review-register.md"]
+    },
+    {
+      "id": "DC-03",
+      "component": "FFmpeg n7.1.3 libraries bundled by Qt Multimedia",
+      "claim": "FFmpeg ships as Qt's unmodified LGPL build (no GPL or nonfree configure flags) under LGPL-2.1-or-later with its license text.",
+      "status": "verified",
+      "dependencies": ["Qt"],
+      "notice_terms": ["FFmpeg", "LGPL-2.1-or-later"],
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+    },
+    {
+      "id": "DC-04",
+      "component": "SQLite inside the Qt qsqlite driver",
+      "claim": "SQLite is under the SQLite Blessing (public-domain dedication); only the qsqlite driver is deployed.",
+      "status": "verified",
+      "dependencies": ["Qt"],
+      "notice_terms": ["SQLite"],
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+    },
+    {
+      "id": "DC-05",
+      "component": "LGPL corresponding-source mechanism (Qt, FFmpeg)",
+      "claim": "Corresponding source for the exact Qt and FFmpeg versions is offered to recipients through a written offer in the notices: at least three years from the last distribution of the binary, to any third party, at no more than the cost of physically performing distribution, requested by an issue in the project's GitHub repository.",
+      "status": "verified",
+      "owner_decision": "OD-1",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: written offer. Counsel review is still advised before any public release.",
+      "dependencies": ["Qt"],
+      "notice_terms": ["corresponding source", "written offer", "OD-1"],
+      "evidence": ["docs/licenses/THIRD_PARTY_NOTICES.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+    },
+    {
+      "id": "DC-06",
+      "component": "Microsoft Visual C++ runtime 14.51",
+      "claim": "The deployed CRT DLLs may be redistributed with the application under the Visual Studio distributable-code terms: they are unmodified files from VC\\Redist\\MSVC\\14.51.36231\\x64\\Microsoft.VC145.CRT, a subfolder of VC\\redist, which Microsoft's Visual Studio 2026 distributable-code list (S200) allows to be distributed with a program (debug_nonredist folders excluded).",
+      "status": "verified",
+      "owner_decision": "OD-2",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: verify, then ship. Verified against the official list (S200); re-verify that living page at each release.",
+      "dependencies": ["Microsoft Visual C++ Redistributable"],
+      "notice_terms": ["Visual C++"],
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+    },
+    {
+      "id": "DC-07",
+      "component": "FluidSynth 2.6.3 with SDL3 and libsndfile",
+      "claim": "FluidSynth and the libraries from its official zip are user-installed, loaded at run time from a user-configured path, and never bundled.",
+      "status": "not-shipped",
+      "dependencies": ["FluidSynth"],
+      "notice_terms": ["FluidSynth"],
+      "forbidden_patterns": ["*fluidsynth*", "sdl3*.dll", "*sndfile*"]
+    },
+    {
+      "id": "DC-08",
+      "component": "SoundFonts",
+      "claim": "No SoundFont is bundled; a user-installed SoundFont is used only when its SHA-256 has an approved manifest entry.",
+      "status": "not-shipped",
+      "dependencies": ["SoundFonts"],
+      "notice_terms": ["SoundFont"],
+      "forbidden_patterns": ["*.sf2", "*.sf3", "*.sfz", "*.dls"]
+    },
+    {
+      "id": "DC-09",
+      "component": "libprojectM 4.1.8 and presets",
+      "claim": "libprojectM and its presets are user-installed and loaded from a user-supplied absolute path; never bundled.",
+      "status": "not-shipped",
+      "dependencies": ["libprojectM"],
+      "notice_terms": ["projectM"],
+      "forbidden_patterns": ["*projectm*", "*.milk", "*.prjm"]
+    },
+    {
+      "id": "DC-10",
+      "component": "GLEW 2.3.1",
+      "claim": "GLEW is a user-installed runtime dependency of a user-installed libprojectM; never bundled.",
+      "status": "not-shipped",
+      "dependencies": ["GLEW"],
+      "notice_terms": ["GLEW"],
+      "forbidden_patterns": ["glew*.dll", "glew*.lib"]
+    },
+    {
+      "id": "DC-11",
+      "component": "Model weights",
+      "claim": "No model weights are downloaded or bundled.",
+      "status": "not-shipped",
+      "dependencies": ["Model weights"],
+      "notice_terms": ["model weights"],
+      "forbidden_patterns": ["*.gguf", "*.safetensors", "*.onnx", "*.ckpt", "*.pt", "*.pth", "*.h5", "*.tflite"]
+    },
+    {
+      "id": "DC-12",
+      "component": "vcpkg",
+      "claim": "No vcpkg-built library is shipped: every shipped file maps to MidiGenesis, Qt, FFmpeg, SQLite or the VC++ runtime.",
+      "status": "verified",
+      "dependencies": ["vcpkg"],
+      "evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log"]
+    },
+    {
+      "id": "DC-13",
+      "component": "Anthropic Claude API",
+      "claim": "The package ships no API key, key file or account data; the user uses their own key under their own agreement with Anthropic, with opt-in network consent.",
+      "status": "not-shipped",
+      "service": true,
+      "dependencies": ["Anthropic Claude API"],
+      "notice_terms": ["Anthropic"],
+      "forbidden_patterns": ["claude-api*.txt", "*.keys.txt", "*-api-keys.txt", "*.pem", "*.key"],
+      "evidence": ["docs/guides/provider-operations.md"]
+    },
+    {
+      "id": "DC-14",
+      "component": "LM Studio with a local Qwen model",
+      "claim": "LM Studio and any local model are user-installed; MidiGenesis neither ships nor downloads them and connects only to a localhost endpoint the user configures.",
+      "status": "not-shipped",
+      "service": true,
+      "dependencies": ["LM Studio with a local Qwen model"],
+      "notice_terms": ["LM Studio"],
+      "evidence": ["docs/guides/provider-operations.md"]
+    },
+    {
+      "id": "DC-15",
+      "component": "Qt third-party attributions",
+      "claim": "share/midigenesis/licenses/Qt-third-party-attributions.html, generated at install time from the deployed release tree and the Qt documentation installed with Qt, lists every shipped Qt DLL and plugin (including the optional Qt OpenGL / OpenGLWidgets modules that MG-429 links) and, for each of their documentation modules, every third-party component with its copyright notices and full license texts.",
+      "status": "verified",
+      "owner_decision": "OD-3",
+      "decided": "2026-12-01",
+      "decision": "Owner decision 2026-12-01: \"Generate full page\". scripts/qt_attribution.py generates the page as the last install step (an unmapped Qt DLL or plugin stops the install); scripts/check_package.py and ctest governance.qt_attribution refuse a shipped Qt DLL or plugin that the page does not cover. Supersedes the 2026-11-30 overview copy (licenses-used-in-qt.html), whose gap was the missing notices and license texts. Distribution stays on hold (OD-4).",
+      "dependencies": ["Qt"],
+      "evidence": [".autonomy/evidence/MG-579/packaging-follow-up/od3-qt-attribution.log", ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log", ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md", ".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"]
+    },
+    {
+      "id": "DC-16",
+      "component": "SBOM",
+      "claim": "The SPDX 2.3 SBOM of the staged Release install maps every shipped file to a license (0 unresolved) and matches the package manifest hashes.",
+      "status": "verified",
+      "dependencies": [],
+      "evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log", ".autonomy/evidence/MG-299/staged-package/distribution-check.log"]
+    },
+    {
+      "id": "DC-17",
+      "component": "Clean Windows install",
+      "claim": "The ZIP package installs and runs on a clean Windows 11 machine (Windows Sandbox or fresh VM) without developer tools.",
+      "status": "pending-human-validation",
+      "human_validation": true,
+      "dependencies": []
+    },
+    {
+      "id": "DC-18",
+      "component": "Publication of a binary package",
+      "claim": "No MidiGenesis binary package is published and no tag or release is created (the MG-135 v0.1.0 tag and release are held).",
+      "status": "on-hold",
+      "owner_decision": "OD-4",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: hold for now; no tag, no release, no publication.",
+      "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 must also be closed (closed by the owner on 2026-12-01)",
+      "dependencies": [],
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+    },
+    {
+      "id": "DC-19",
+      "component": "Local model license wording",
+      "claim": "User documentation says any OpenAI-compatible local server works and names qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181 evidence), with the license as stated on its official model card (Apache-2.0, S201) and a link.",
+      "status": "verified",
+      "owner_decision": "OD-5",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: name as a tested example.",
+      "dependencies": ["LM Studio with a local Qwen model"],
+      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+    }
+  ]
+}

@@ -16,8 +16,8 @@ import ux_glossary_check as chk  # noqa: E402
 class GlossaryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg310_"))
-        shutil.copytree(ROOT / "docs" / "round3" / "ux", self.tmp / "docs" / "round3" / "ux")
-        self.ux = self.tmp / "docs" / "round3" / "ux"
+        shutil.copytree(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux", self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux")
+        self.ux = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
         self.g = self.ux / "glossary.md"
 
     def tearDown(self):

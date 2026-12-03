@@ -6,13 +6,13 @@ Usage:
   python -I scripts/ux_inventory.py check       --tool PATH/ux_inventory.exe [--program NAME]
   python -I scripts/ux_inventory.py screenshots --tool PATH/ux_inventory.exe [--program NAME]
 
-generate writes docs/round3/ux/inventory.json and inventory.md. check regenerates both in memory and exits 1 with
+generate writes docs/lab/engineering/rounds/round3/ux/inventory.json and inventory.md. check regenerates both in memory and exits 1 with
 "DRIFT ..." lines when they differ from the committed files, "UNRESOLVED <id>" for review references
-(docs/round3/ux/baseline-review.md, docs/round3/ux/task-analysis.md when present) that are not inventory ids, and
+(docs/lab/engineering/rounds/round3/ux/baseline-review.md, docs/lab/engineering/rounds/round3/ux/task-analysis.md when present) that are not inventory ids, and
 "ORACLE ..." when the menus/actions/docks declared in src/gui/mainwindow.cpp differ from the live enumeration.
 screenshots runs the tool under the windows platform by default (--platforms windows,offscreen adds offscreen
 captures, whose text is unreadable on Windows hosts because offscreen has no system fonts); PNGs of at most 200 KB go to
-docs/round3/ux/screenshots/, larger ones to .autonomy/evidence/MG-302/screenshots/ (manifest lists both).
+docs/lab/engineering/rounds/round3/ux/screenshots/, larger ones to .autonomy/evidence/MG-302/screenshots/ (manifest lists both).
 The Qt tool needs the Qt bin directory on PATH. Never touches the network.
 """
 import argparse
@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UX_DIR = ROOT / "docs" / "round3" / "ux"
+UX_DIR = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
 SHOT_DIR = UX_DIR / "screenshots"
 EVIDENCE_SHOTS = ROOT / ".autonomy" / "evidence" / "MG-302" / "screenshots"
 REVIEW_FILES = ("baseline-review.md", "task-analysis.md")
@@ -478,9 +478,9 @@ def cmd_check(a):
     else:
         errs += diff_inventories(committed, inv)
         if jpath.read_text(encoding="utf-8").replace("\r\n", "\n") != dumps(inv):
-            errs.append("DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory")
+            errs.append("DRIFT file docs/lab/engineering/rounds/round3/ux/inventory.json differs from the regenerated inventory")
         if not mpath.exists() or mpath.read_text(encoding="utf-8").replace("\r\n", "\n") != render_md(inv):
-            errs.append("DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering")
+            errs.append("DRIFT file docs/lab/engineering/rounds/round3/ux/inventory.md differs from the regenerated rendering")
     for name in REVIEW_FILES:
         p = UX_DIR / name
         if p.exists():
