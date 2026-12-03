@@ -99,3 +99,17 @@ lit/C16.json (wording_log); claim-level answers in `redteam_response_claim`; per
 | Bar/Position not separated from grid resolution | Pop Music Transformer Table 3 Baseline 3 (contrary); Fradet 2023 (contrary, pending) | contrary |
 | Yet adherence is not automatic: energy did not move velocity | experiments.md X3 energy (rho >= 0.8 in 0 of 6) | X result |
 | Microtiming conceded; one jazz pattern raised swing | C16-R3 contrary Senn, Datseris; link Nelias | yes / contrary |
+
+## Review round 4 trace (review-round4-C16.json, 2026-12-03)
+
+| Node statement (changed) | Source |
+|---|---|
+| Claim: 'velocity via MGL' | deviations.md item 2 (no strategy parameter named velocity); src/mgl/parser.cpp PATCH VELOCITY; song.cpp energy scaling |
+| Warrant: R2 'cross-part relations have discriminating metrics (R2, replaced; not role rhythms)' | C16-R2 status replaced, revised_text (RP-099 T029) |
+| Qualifiers: 'no study found' | search-log-C16 lines 15-16; red-team screen; review round 4 no_direct_search_review |
+| Response: Bar/Position downbeat salience only; invalid positions | Pop Music Transformer Table 3 (Baseline 2 = Baseline 3); Fradet Table 2 (TSEtime not applicable to TimeShift) |
+| Response: X3 density 0.4 and 0.6 identical; energy did not control mean velocity | experiments.md X3 lines 66-82; deviations.md item 13 |
+| Open items: 17 counted, 10 direct; R2 3 (2), R3 4 (2), R4 6 links in 5 lines (2) | review-round4-C16 reasons; lead decision 2026-12-03 (JukeDrummer indirect; Oore indirect; Nelias direct, tempo half) |
+| C16.json counterargument, gaps, claim-level redteam_response CL-01..CL-03 with answer_type | review-round4-C16 claim_wording (3), redteam_coverage |
+
+Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); limit 275.

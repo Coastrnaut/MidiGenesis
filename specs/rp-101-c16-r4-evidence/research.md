@@ -70,3 +70,21 @@
   not corpus-derived; out-of-range tempos are allowed with a note (song.cpp). No corpus label noise enters them; they
   are not validated against a corpus. Inside a range = conformity (fidelity), not quality.
 - Counts unchanged: C16-R4 6 counted, 2 direct; contrary 2 + 3 merged pending re-review.
+
+## Review round 4 (review-round4-C16.json, 2026-12-03)
+
+- Code facts re-counted at the pin (git show 6e97dd06:src/generators/genre_profiles.cpp, parsed per profile block):
+  52 profiles, 24 labelled 'general practice convention' (19 of the 42 in newProfiles, 5 of the 10 historical) and 28
+  citing source-register entries (S001, S017, S020, S021, S048, S049, S052-S055, S058, S059: theory, method or
+  single-study sources, none a tempo corpus). The reviewer's '19 of 40, 21 sourced' counts only part of the list; the
+  record states the full count. HEAD adds 5 profiles after the pin (not counted).
+- Tolerance by component: song.cpp:105 allows out-of-range tempo with a note; ai.cpp:345 warns beyond +-10%;
+  genre_specialist.cpp:55-70 scores tempo met/missed with 0.01 BPM tolerance and 495-510 proposes clamping. Stated in
+  argument_note and the must_answer response. 'non-monotone targets' dropped (no code or experiment reference).
+- Sturm: 22-point drop from artist filtering and repetitions (Sec 4.2 re-read), not the mislabelings; the 'JNMR 2014
+  journal version' claim dropped (DataCite IsVersionOf target has a different title).
+- MMT: 'did not reliably track listener ratings'; published DOI 10.1109/icassp49357.2023.10094628 (Crossref).
+- Nelias: direct, supports the tempo half of R4 only (lead decision 2026-12-03; review round 4 records supports).
+  R4: 6 links, 5 independent lines, 2 direct.
+- source_url added to the three R4 merges (Loughran and O'Neill galley PDF sha256 matches the cache); answer_type
+  codes on every R4 item.

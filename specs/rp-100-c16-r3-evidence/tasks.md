@@ -58,3 +58,11 @@ MVP: US1.
 - [X] T025 Add to the Oore link limitations that its R3 support is design rationale (10 ms steps, 32 velocity bins), not a test of control, per redteam-C16 R3 overstated_links (partial)
 - [X] T026 Record C16-R3 redteam_response (each audit item, including the paywalled Davies 2013 and Fruhauf 2013 left unread, verdict, must_answer, base rate) and rewrite the argument_note, per reconcile brief (missing)
 - [X] T027 Record the red-team answers, verification and counts (R3 4 counted, 3 direct) in specs/rp-100-c16-r3-evidence/research.md, per FR trace (missing)
+
+## Phase 9: Convergence
+- [X] T028 Label Oore et al. indirect for R3 (design rationale tests no mechanism) with a directness_note, keeping all counting fields, per review-round4-C16 links C16-R3 and lead decision 2026-12-03 (contradicts)
+- [X] T029 Correct the Cancino-Chacon R3 link scope to 'most probabilistic performance models reviewed' (several timing descriptors) with a directness_note (indirect, review), and the same phrase in the argument_note, per review-round4-C16 links and argument_notes C16-R3 (partial)
+- [X] T030 Set the R3 verdict response to 'Partly accepted' (control and perception readings conceded; encoding reason kept, narrowed), correct the directness response to 4 counted, 2 direct, rewrite the must_answer response with X3 'energy does not control velocity (rho >= 0.8 in 0 of 6)' and the song-level energy-to-velocity scaling that X3 previews bypass, and add answer_type codes, per review-round4-C16 status_review, redteam_coverage (4) and experiment_check (contradicts)
+- [X] T031 State in the R3 argument_note that MidiGenesis has no strategy parameter named velocity (deviations.md item 2): velocity is set per note or by PATCH VELOCITY in MGL and scaled by section energy at song level, per review-round4-C16 argument_notes C16-R3 (partial)
+- [X] T032 Add source_url to the two R3 merges (Cancino-Chacon Sec 4.1.3, Pop Music Transformer finer grid), per review-round4-C16 provenance_review (partial)
+- [X] T033 Record the round-4 changes in specs/rp-100-c16-r3-evidence/research.md, per FR trace requirement (missing)
