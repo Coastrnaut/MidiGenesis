@@ -58,6 +58,12 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-614: generation specialists in the AI song session (per-track windows, guard facts, fair budget; mock only).
+mg_test_program(mg_core_tests specialist_roles_check core_standalone/specialist_roles_check.cpp)
+target_link_libraries(specialist_roles_check PRIVATE mg_mcp)
+mg_apply_flags(specialist_roles_check)
+add_test(NAME core.specialist_roles COMMAND mg_core_tests specialist_roles_check)
+set_tests_properties(core.specialist_roles PROPERTIES PASS_REGULAR_EXPRESSION "specialist_roles_check: OK")
 # MG-611 follow-up: resumable role tool loops (stable loop ids, replay, unknown-outcome decision, budget carry-over).
 mg_test_program(mg_core_tests role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
 target_link_libraries(role_loop_resume_check PRIVATE mg_core)

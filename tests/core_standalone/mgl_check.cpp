@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
@@ -353,6 +354,28 @@ MG_TEST_MAIN(mgl_core_check) {
         auto campaign = mg::mgl::fuzzInputs({std::string(kReference), "MGL 1\nSECTION S 2 BARS\nTRACK T { ENGINE bass_octave; ROLE BASS }\n"}, fo);
         CHECK(campaign.ok() && campaign.cases == 40);
         CHECK(mg::mgl::sanitizeText("a\x1b[31m\x01", 64) == "a\\x1b[31m\\x01");
+    }
+
+    // MG-615: a played THEME is a project motif, its notes are tagged and theme recurrence measures it (Qt-free core).
+    {
+        const char* tp = "MGL 1\nSECTION A 2 BARS\nSECTION B 2 BARS\nHARMONY { C | F | G | C }\n"
+                         "THEME MAIN { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK LEAD { ROLE LEAD; THEME MAIN }\n"
+                         "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\n";
+        auto tpp = mg::mgl::parseText(tp);
+        CHECK(tpp.ok());
+        auto tr = mg::mgl::compile(*tpp.document);
+        CHECK(tr.ok());
+        CHECK(tr.composition->motifs.size() == 1 && tr.composition->motifs[0].id == "MAIN");
+        std::size_t tagged = 0;
+        for (const auto& t : tr.composition->tracks)
+            for (const auto& n : t.notes) {
+                if (t.name == "LEAD") CHECK(n.motifId == "MAIN");
+                else CHECK(n.motifId.empty());
+                tagged += n.motifId.empty() ? 0 : 1;
+            }
+        CHECK(tagged == 16);
+        auto trm = mg::analysis::findMetric(mg::analysis::computeMetrics(*tr.composition), "longform.theme_recurrence");
+        CHECK(trm && !trm->unknown && trm->value == 1.0);
     }
 
     std::puts("mgl_check: OK (MGL linked without Qt)");
