@@ -1,0 +1,7 @@
+NEGATIVE: pop KEYS REGISTER removed temporarily
+1/2 Test   #3: core.mgl_lint ....................***Failed  Required regular expression not found. Regex=[mgl_lint_check: OK
+  15:1: warning lint.theme.strong_beat_chord: THEME LINE note 8 (D5) falls CHECK failed: f.rule.rfind("lint.theme.", 0) == 0 [songs/pop_bright_window.mgl: unexpected 23:1: warning lint.register.missing: track 'KEYS' runs engine comp_broken without REGISTER, so it may use the whole A0..C8 (21..108) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))] (C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\core_standalone\mgl_lint_check.cpp:288)
+2/2 Test #222: test_mgl_corpus ..................***Failed    0.75 sec
+0% tests passed, 2 tests failed out of 2
+The following tests FAILED:
+	  3 - core.mgl_lint (Failed)

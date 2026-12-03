@@ -1,0 +1,749 @@
+{
+ "rock_iron_road": {
+  "gate": true,
+  "midi_sha256": "061c7856852e07068e3540d7a8b80e46666e9df3982825e66e513c2f9d8d1526",
+  "pinned": "d26a6c52034a9dc3334a3bdbe9181fc2e4a9b882ae60a61d7900105d8446b7ac",
+  "tracks": {
+   "BASS": {
+    "role": "bass",
+    "notes": 1400,
+    "range": [
+     31,
+     52
+    ],
+    "span": 21,
+    "distinct": 12,
+    "stepwise": 0.009,
+    "interval_entropy": 0.275,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 64,
+      "range": [
+       36,
+       52
+      ],
+      "span": 16,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.183
+     },
+     "VERSE_A": {
+      "notes": 192,
+      "range": [
+       36,
+       52
+      ],
+      "span": 16,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.193
+     },
+     "CHORUS_A": {
+      "notes": 128,
+      "range": [
+       31,
+       50
+      ],
+      "span": 19,
+      "distinct": 8,
+      "stepwise": 0.0,
+      "interval_entropy": 0.249
+     },
+     "VERSE_B": {
+      "notes": 192,
+      "range": [
+       36,
+       52
+      ],
+      "span": 16,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.193
+     },
+     "CHORUS_B": {
+      "notes": 128,
+      "range": [
+       31,
+       50
+      ],
+      "span": 19,
+      "distinct": 8,
+      "stepwise": 0.0,
+      "interval_entropy": 0.249
+     },
+     "SOLO": {
+      "notes": 256,
+      "range": [
+       31,
+       52
+      ],
+      "span": 21,
+      "distinct": 12,
+      "stepwise": 0.05,
+      "interval_entropy": 0.314
+     },
+     "BREAKDOWN": {
+      "notes": 128,
+      "range": [
+       36,
+       52
+      ],
+      "span": 16,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.19
+     },
+     "CHORUS_C": {
+      "notes": 184,
+      "range": [
+       31,
+       50
+      ],
+      "span": 19,
+      "distinct": 8,
+      "stepwise": 0.0,
+      "interval_entropy": 0.254
+     },
+     "OUTRO": {
+      "notes": 128,
+      "range": [
+       36,
+       52
+      ],
+      "span": 16,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.19
+     }
+    }
+   },
+   "GUITAR": {
+    "role": "piano",
+    "notes": 875,
+    "range": [
+     64,
+     76
+    ],
+    "span": 12,
+    "distinct": 9,
+    "stepwise": 0.07,
+    "interval_entropy": 0.501,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 40,
+      "range": [
+       64,
+       71
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.0,
+      "interval_entropy": 0.386
+     },
+     "VERSE_A": {
+      "notes": 120,
+      "range": [
+       64,
+       71
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.0,
+      "interval_entropy": 0.395
+     },
+     "CHORUS_A": {
+      "notes": 80,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.129,
+      "interval_entropy": 0.49
+     },
+     "VERSE_B": {
+      "notes": 120,
+      "range": [
+       64,
+       71
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.0,
+      "interval_entropy": 0.395
+     },
+     "CHORUS_B": {
+      "notes": 80,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.129,
+      "interval_entropy": 0.49
+     },
+     "SOLO": {
+      "notes": 160,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.127,
+      "interval_entropy": 0.528
+     },
+     "BREAKDOWN": {
+      "notes": 80,
+      "range": [
+       64,
+       71
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.0,
+      "interval_entropy": 0.393
+     },
+     "CHORUS_C": {
+      "notes": 115,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.133,
+      "interval_entropy": 0.491
+     },
+     "OUTRO": {
+      "notes": 80,
+      "range": [
+       64,
+       71
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.0,
+      "interval_entropy": 0.393
+     }
+    }
+   },
+   "LEAD": {
+    "role": "lead",
+    "notes": 274,
+    "range": [
+     64,
+     76
+    ],
+    "span": 12,
+    "distinct": 8,
+    "stepwise": 0.448,
+    "interval_entropy": 0.767,
+    "strong_beat_chord_tones": 0.739,
+    "sections": {
+     "SOLO": {
+      "notes": 134,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.605,
+      "interval_entropy": 0.629
+     },
+     "CHORUS_C": {
+      "notes": 140,
+      "range": [
+       64,
+       76
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.28,
+      "interval_entropy": 0.786
+     }
+    }
+   }
+  }
+ },
+ "jazz_late_set": {
+  "gate": true,
+  "midi_sha256": "97ce9d5eeb48c5e63345eec1bdc217a441f12335a8470c1c5f06f78bf36f3972",
+  "pinned": "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
+  "tracks": {
+   "BASS": {
+    "role": "bass",
+    "notes": 660,
+    "range": [
+     29,
+     53
+    ],
+    "span": 24,
+    "distinct": 22,
+    "stepwise": 0.274,
+    "interval_entropy": 0.662,
+    "strong_beat_chord_tones": 0.97,
+    "sections": {
+     "HEAD_A": {
+      "notes": 128,
+      "range": [
+       29,
+       53
+      ],
+      "span": 24,
+      "distinct": 22,
+      "stepwise": 0.276,
+      "interval_entropy": 0.652
+     },
+     "SOLO_1": {
+      "notes": 128,
+      "range": [
+       29,
+       53
+      ],
+      "span": 24,
+      "distinct": 22,
+      "stepwise": 0.276,
+      "interval_entropy": 0.652
+     },
+     "SOLO_2": {
+      "notes": 128,
+      "range": [
+       29,
+       53
+      ],
+      "span": 24,
+      "distinct": 22,
+      "stepwise": 0.276,
+      "interval_entropy": 0.652
+     },
+     "TRADES": {
+      "notes": 128,
+      "range": [
+       29,
+       53
+      ],
+      "span": 24,
+      "distinct": 22,
+      "stepwise": 0.276,
+      "interval_entropy": 0.652
+     },
+     "HEAD_B": {
+      "notes": 148,
+      "range": [
+       29,
+       53
+      ],
+      "span": 24,
+      "distinct": 22,
+      "stepwise": 0.273,
+      "interval_entropy": 0.651
+     }
+    }
+   },
+   "PIANO": {
+    "role": "piano",
+    "notes": 802,
+    "range": [
+     68,
+     78
+    ],
+    "span": 10,
+    "distinct": 8,
+    "stepwise": 0.069,
+    "interval_entropy": 0.307,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "HEAD_A": {
+      "notes": 156,
+      "range": [
+       68,
+       78
+      ],
+      "span": 10,
+      "distinct": 8,
+      "stepwise": 0.071,
+      "interval_entropy": 0.307
+     },
+     "SOLO_1": {
+      "notes": 155,
+      "range": [
+       68,
+       78
+      ],
+      "span": 10,
+      "distinct": 8,
+      "stepwise": 0.071,
+      "interval_entropy": 0.309
+     },
+     "SOLO_2": {
+      "notes": 156,
+      "range": [
+       68,
+       78
+      ],
+      "span": 10,
+      "distinct": 8,
+      "stepwise": 0.071,
+      "interval_entropy": 0.307
+     },
+     "TRADES": {
+      "notes": 155,
+      "range": [
+       68,
+       78
+      ],
+      "span": 10,
+      "distinct": 8,
+      "stepwise": 0.071,
+      "interval_entropy": 0.309
+     },
+     "HEAD_B": {
+      "notes": 180,
+      "range": [
+       68,
+       78
+      ],
+      "span": 10,
+      "distinct": 8,
+      "stepwise": 0.062,
+      "interval_entropy": 0.306
+     }
+    }
+   },
+   "SAX": {
+    "role": "lead",
+    "notes": 430,
+    "range": [
+     58,
+     70
+    ],
+    "span": 12,
+    "distinct": 8,
+    "stepwise": 0.583,
+    "interval_entropy": 0.726,
+    "strong_beat_chord_tones": 0.52,
+    "sections": {
+     "HEAD_A": {
+      "notes": 130,
+      "range": [
+       58,
+       70
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.512,
+      "interval_entropy": 0.7
+     },
+     "SOLO_1": {
+      "notes": 144,
+      "range": [
+       58,
+       70
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.609,
+      "interval_entropy": 0.735
+     },
+     "HEAD_B": {
+      "notes": 156,
+      "range": [
+       58,
+       70
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.622,
+      "interval_entropy": 0.688
+     }
+    }
+   },
+   "TRUMPET": {
+    "role": "lead",
+    "notes": 500,
+    "range": [
+     65,
+     77
+    ],
+    "span": 12,
+    "distinct": 8,
+    "stepwise": 0.832,
+    "interval_entropy": 0.545,
+    "strong_beat_chord_tones": 0.887,
+    "sections": {
+     "SOLO_2": {
+      "notes": 256,
+      "range": [
+       65,
+       77
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.858,
+      "interval_entropy": 0.532
+     },
+     "TRADES": {
+      "notes": 244,
+      "range": [
+       65,
+       77
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.804,
+      "interval_entropy": 0.549
+     }
+    }
+   }
+  }
+ },
+ "latin_salt_harbor": {
+  "gate": true,
+  "midi_sha256": "64c99442f6876e834cc17cf68482c7c203e841a46b75193c7b1b3294d3eea4aa",
+  "pinned": "12fe390a7a3e51edf98bed8f08adaac3fc0d0e3afe4203eaaa21d6a28d5d929f",
+  "tracks": {
+   "BASS": {
+    "role": "bass",
+    "notes": 375,
+    "range": [
+     36,
+     55
+    ],
+    "span": 19,
+    "distinct": 7,
+    "stepwise": 0.0,
+    "interval_entropy": 0.458,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 24,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.471
+     },
+     "VERSE_A": {
+      "notes": 96,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.48
+     },
+     "MONTUNO_A": {
+      "notes": 72,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.396
+     },
+     "VERSE_B": {
+      "notes": 72,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.479
+     },
+     "MONTUNO_B": {
+      "notes": 87,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.399
+     },
+     "OUTRO": {
+      "notes": 24,
+      "range": [
+       36,
+       55
+      ],
+      "span": 19,
+      "distinct": 7,
+      "stepwise": 0.0,
+      "interval_entropy": 0.471
+     }
+    }
+   },
+   "PIANO": {
+    "role": "piano",
+    "notes": 625,
+    "range": [
+     63,
+     74
+    ],
+    "span": 11,
+    "distinct": 6,
+    "stepwise": 0.052,
+    "interval_entropy": 0.492,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 40,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.447
+     },
+     "VERSE_A": {
+      "notes": 160,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.45
+     },
+     "MONTUNO_A": {
+      "notes": 120,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.128,
+      "interval_entropy": 0.492
+     },
+     "VERSE_B": {
+      "notes": 120,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.45
+     },
+     "MONTUNO_B": {
+      "notes": 145,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.123,
+      "interval_entropy": 0.491
+     },
+     "OUTRO": {
+      "notes": 40,
+      "range": [
+       63,
+       74
+      ],
+      "span": 11,
+      "distinct": 6,
+      "stepwise": 0.0,
+      "interval_entropy": 0.447
+     }
+    }
+   },
+   "BRASS": {
+    "role": "lead",
+    "notes": 158,
+    "range": [
+     51,
+     58
+    ],
+    "span": 7,
+    "distinct": 5,
+    "stepwise": 0.669,
+    "interval_entropy": 0.505,
+    "strong_beat_chord_tones": 0.409,
+    "sections": {
+     "MONTUNO_A": {
+      "notes": 60,
+      "range": [
+       53,
+       58
+      ],
+      "span": 5,
+      "distinct": 4,
+      "stepwise": 0.889,
+      "interval_entropy": 0.357
+     },
+     "MONTUNO_B": {
+      "notes": 98,
+      "range": [
+       51,
+       58
+      ],
+      "span": 7,
+      "distinct": 5,
+      "stepwise": 0.538,
+      "interval_entropy": 0.514
+     }
+    }
+   },
+   "FLUTE": {
+    "role": "lead",
+    "notes": 239,
+    "range": [
+     67,
+     79
+    ],
+    "span": 12,
+    "distinct": 8,
+    "stepwise": 0.624,
+    "interval_entropy": 0.684,
+    "strong_beat_chord_tones": 0.446,
+    "sections": {
+     "VERSE_A": {
+      "notes": 128,
+      "range": [
+       67,
+       79
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.701,
+      "interval_entropy": 0.662
+     },
+     "VERSE_B": {
+      "notes": 111,
+      "range": [
+       67,
+       79
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.544,
+      "interval_entropy": 0.656
+     }
+    }
+   }
+  }
+ }
+}
