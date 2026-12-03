@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-038..RP-117 (in progress as one batch, spec specs/rp-001-evidence-round2)",
- "next_action": "Per-feature Spec Kit runs: waves of claim agents (5 features each) for C01..C20; Phase B (implement: merge and verify scout candidates, argument_note, argument-nodes/CXX.md; converge) after the review-fix pass; then independent re-review, integrate.py, close features against acceptance.",
+ "current": "RP-164",
+ "next_action": "RP-164 X8 recorded-plan study and RP-165 manuscript v2 (audit 2026-12-03); C13 RP-086..089/130/150 wait on OpenAlex",
  "features": [
   {
    "id": "RP-001",
@@ -3228,6 +3228,32 @@
    "progress": {
     "speckit": "closed by review-round5-C20 (fixes applied 2026-12-03); counts R1 4/3 R2 4/4 R3 4/4 R4 6/2"
    }
+  },
+  {
+   "id": "RP-164",
+   "title": "X8 recorded LLM plans offline: replay the 183 accepted Claude/Qwen MGL plans of MG-286 through the pinned build (validator, determinism, roundtrip, cross-build MIDI identity, plan+engines vs parser-only arms A0-A3 on the same 30 prompts)",
+   "kind": "experiment",
+   "priority": "P0",
+   "acceptance": "Analysis plan committed (exp/x8-plan.md, sha256 in the commit message) before any run; pinned binaries d5590d71/69333a75 verified by sha256; 0 USD, zero outbound connections, no model call; results per arm and provider in exp results with counts (census, no Wilson intervals for deterministic outcomes) and paired contrasts within provider only; recorded-vs-current midi_sha256 identity reported; nulls and not_estimable reported as such; full Spec Kit run under specs/rp-164-x8-recorded-plans with 0 unchecked checklist items.",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-164-x8-recorded-plans",
+   "progress": {}
+  },
+  {
+   "id": "RP-165",
+   "title": "Manuscript revision v2 from the 2026-12-03 reviewer audit (scratchpad reeval-paper.md findings 4-23 now; reframing, length cut and X8 integration after RP-164)",
+   "kind": "writing",
+   "priority": "P0",
+   "acceptance": "Every audit finding answered (fixed, or rebutted with evidence) in specs/rp-165-manuscript-v2/status.md; deviation count and pinned-build scope consistent; no claim verdict or evidence count changed without an integrate.py rerun; nodes <=275 words; T10 scan 0.",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [
+    "RP-164 for the reframing and X8 sections"
+   ],
+   "spec": "specs/rp-165-manuscript-v2",
+   "progress": {}
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
