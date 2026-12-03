@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <set>
+#include <string>
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/midi/smf.h"
@@ -28,6 +30,46 @@ Composition base(int bars = 8, int tonic = 0, const char* scale = "major") {
 Track track(Composition& c, TrackRole r, int ch) { Track t; t.id = c.allocateId(); t.role = r; t.channel = ch; t.name = roleName(r); return t; }
 void add(Composition& c, Track& t, Tick s, Tick d, int p, int v = 90) { t.notes.push_back({c.allocateId(), s, d, p, v}); }
 double val(const std::vector<MetricResult>& m, const char* id) { auto r = findMetric(m, id); return r && !r->unknown ? r->value : -1; }
+// MG-617: independent mirror of the lab reference docs/lab/songs2/melody.py over named tracks (top note per onset
+// across the tracks, intervals between consecutive onsets; stepwise over nonzero moves, entropy over min(12,|i|)
+// normalized by log2(13), range (hi - lo) / 24).
+struct LabMelody { double stepwise = 0, entropy = 0, range = 0; };
+LabMelody labMelody(const Composition& c, const std::set<std::string>& names) {
+    std::map<Tick, int> top;
+    for (const auto& t : c.tracks)
+        if (names.count(t.name))
+            for (const auto& n : t.notes) { auto it = top.find(n.start); if (it == top.end() || n.pitch > it->second) top[n.start] = n.pitch; }
+    std::vector<int> line;
+    for (auto& [k, p] : top) line.push_back(p);
+    std::vector<int> iv;
+    for (std::size_t i = 1; i < line.size(); ++i) iv.push_back(line[i] - line[i - 1]);
+    LabMelody r;
+    int nz = 0, steps = 0;
+    std::map<int, double> h;
+    for (int x : iv) { if (x) { ++nz; if (std::abs(x) <= 2) ++steps; } h[std::min(12, std::abs(x))] += 1; }
+    r.stepwise = nz ? double(steps) / nz : 0;
+    double e = 0;
+    for (auto& [k, v] : h) { double q = v / double(iv.size()); e -= q * std::log2(q); }
+    r.entropy = e / std::log2(13.0);
+    r.range = double(*std::max_element(line.begin(), line.end()) - *std::min_element(line.begin(), line.end())) / 24.0;
+    return r;
+}
+// Verse lead (bars 0-3) and chorus lead (bars 4-7) with different interval profiles; one shared onset where the
+// chorus track is higher (tests the top-note rule across tracks).
+Composition splitMelodySong(const std::vector<int>& chorus) {
+    Composition c = base(8);
+    c.sections = {{"verse", "verse", 0, 4, 0.5, 0.5, false}, {"chorus", "chorus", 4, 4, 0.8, 0.5, false}};
+    Track v; v.id = c.allocateId(); v.role = TrackRole::Lead; v.channel = 0; v.name = "VOX_VERSE";
+    Track ch; ch.id = c.allocateId(); ch.role = TrackRole::Lead; ch.channel = 1; ch.name = "VOX_CHORUS";
+    const int verse[] = {60, 62, 64, 62, 60, 62, 64, 65, 64, 62, 60, 59, 60, 62, 64, 62};
+    for (int i = 0; i < 16; ++i) add(c, v, i * 480, 450, verse[i]);
+    for (std::size_t i = 0; i < chorus.size(); ++i) add(c, ch, 7680 + static_cast<Tick>(i) * 480, 450, chorus[i]);
+    add(c, ch, 7 * 480, 450, 69);  // same onset as a verse note, higher: the merged line keeps 69
+    c.tracks.push_back(v);
+    c.tracks.push_back(ch);
+    return c;
+}
+const std::vector<int> kChorus = {67, 72, 69, 76, 72, 67, 64, 72, 71, 67, 74, 79, 72, 67, 72, 76};
 }  // namespace
 
 class TestAnalysis : public QObject {
@@ -275,6 +317,86 @@ private slots:
         r = findMetric(computeMetrics(c), "longform.theme_recurrence");
         QVERIFY(r && !r->unknown && std::abs(r->value - 1.0 / 3.0) < 1e-9);
         QVERIFY2(r->explanation.find("VERSE") != std::string::npos, r->explanation.c_str());
+    }
+    // MG-617: the melody metrics read every Lead-role track merged (top note per onset) and match the lab reference.
+    void wholeMelodyMergesAllLeads() {
+        const auto c = splitMelodySong(kChorus);
+        const auto src = melodySource(c);
+        QVERIFY(src.kind == MelodySourceKind::Lead);
+        QCOMPARE(src.tracks, (std::vector<std::string>{"VOX_VERSE", "VOX_CHORUS"}));
+        QVERIFY2(src.note.find("no Lead-role track") == std::string::npos, src.note.c_str());
+        QCOMPARE(melodySourceKindName(src.kind), std::string("lead"));
+        const auto line = melodyNotes(c);
+        QCOMPARE(line.size(), std::size_t(32));
+        QCOMPARE(line[7].pitch, 69);
+        const auto ref = labMelody(c, {"VOX_VERSE", "VOX_CHORUS"});
+        const auto m = computeMetrics(c);
+        QVERIFY(std::abs(val(m, "melody.stepwise_ratio") - ref.stepwise) < 1e-9);
+        QVERIFY(std::abs(val(m, "melody.interval_entropy") - ref.entropy) < 1e-9);
+        QVERIFY(std::abs(val(m, "melody.range_usage") - ref.range) < 1e-9);
+        const auto verseOnly = labMelody(c, {"VOX_VERSE"});
+        QVERIFY(std::abs(val(m, "melody.stepwise_ratio") - verseOnly.stepwise) > 0.05);  // not the first lead alone
+        const auto st = findMetric(m, "melody.stepwise_ratio");
+        QVERIFY2(st->explanation.find("lead tracks VOX_VERSE, VOX_CHORUS") != std::string::npos, st->explanation.c_str());
+    }
+    void wholeMelodyFollowsChorusEdit() {
+        const auto m1 = computeMetrics(splitMelodySong(kChorus));
+        std::vector<int> edited = kChorus;
+        for (std::size_t i = 0; i < edited.size(); ++i) edited[i] = 72 + static_cast<int>(i % 4);  // stepwise chant
+        const auto m2 = computeMetrics(splitMelodySong(edited));
+        int changed = 0;
+        for (const char* id : {"melody.stepwise_ratio", "melody.interval_entropy", "melody.range_usage"})
+            if (std::abs(val(m1, id) - val(m2, id)) > 0.02) ++changed;
+        QVERIFY(changed >= 1);
+    }
+    void wholeMelodyWithoutLeadUsesThemeTracks() {
+        Composition c = base(8);
+        Track horns = track(c, TrackRole::Brass, 0), violins = track(c, TrackRole::Strings, 1), pad = track(c, TrackRole::Pad, 2), bass = track(c, TrackRole::Bass, 3);
+        horns.name = "HORNS"; violins.name = "VIOLINS"; pad.name = "PAD"; bass.name = "BASS";
+        for (int i = 0; i < 8; ++i) { add(c, horns, i * 480, 450, 60 + (i % 3) * 2); horns.notes.back().motifId = "HERO"; }
+        for (int i = 0; i < 8; ++i) { add(c, violins, 3840 + i * 480, 450, 72 + (i % 2) * 5); violins.notes.back().motifId = "RISE"; }
+        for (int i = 0; i < 8; ++i) add(c, pad, i * 1920, 1900, 96);  // highest track, but no theme: not melody
+        for (int i = 0; i < 8; ++i) { add(c, bass, i * 960, 900, 40); bass.notes.back().motifId = "RIFF"; }  // bass themes never count
+        c.tracks = {horns, violins, pad, bass};
+        const auto src = melodySource(c);
+        QVERIFY(src.kind == MelodySourceKind::Theme);
+        QCOMPARE(src.tracks, (std::vector<std::string>{"HORNS", "VIOLINS"}));
+        QVERIFY2(src.note.find("no Lead-role track") != std::string::npos, src.note.c_str());
+        const auto m = computeMetrics(c);
+        const auto ref = labMelody(c, {"HORNS", "VIOLINS"});
+        QVERIFY(std::abs(val(m, "melody.stepwise_ratio") - ref.stepwise) < 1e-9);
+        QVERIFY(std::abs(val(m, "melody.interval_entropy") - ref.entropy) < 1e-9);
+        const auto st = findMetric(m, "melody.interval_entropy");
+        QVERIFY2(st->explanation.find("no Lead-role track") != std::string::npos, st->explanation.c_str());
+    }
+    void wholeMelodyFallbackSaysNoLead() {
+        Composition c = base(8);
+        Track piano = track(c, TrackRole::Piano, 0), pad = track(c, TrackRole::Pad, 1);
+        piano.name = "KEYS"; pad.name = "AIR";
+        for (int i = 0; i < 16; ++i) add(c, piano, i * 480, 450, 60 + (i % 5));
+        for (int i = 0; i < 16; ++i) add(c, pad, i * 480, 450, 80 + (i % 3));
+        c.tracks = {piano, pad};
+        const auto src = melodySource(c);
+        QVERIFY(src.kind == MelodySourceKind::Fallback);
+        QCOMPARE(src.tracks, (std::vector<std::string>{"AIR"}));
+        QVERIFY2(src.note.find("no Lead-role track") != std::string::npos && src.note.find("AIR") != std::string::npos, src.note.c_str());
+        const auto st = findMetric(computeMetrics(c), "melody.stepwise_ratio");
+        QVERIFY(st && !st->unknown);
+        QVERIFY2(st->explanation.find("no Lead-role track") != std::string::npos, st->explanation.c_str());
+    }
+    void wholeMelodyNoMelodyIsUnknown() {
+        Composition c = base(4);
+        Track drums = track(c, TrackRole::Drums, 9);
+        for (int i = 0; i < 16; ++i) add(c, drums, i * 480, 100, 36);
+        c.tracks = {drums};
+        const auto src = melodySource(c);
+        QVERIFY(src.kind == MelodySourceKind::None && src.tracks.empty());
+        QVERIFY2(src.note.find("no Lead-role track") != std::string::npos, src.note.c_str());
+        for (const char* id : {"melody.stepwise_ratio", "melody.interval_entropy", "melody.range_usage"}) {
+            const auto r = findMetric(computeMetrics(c), id);
+            QVERIFY(r && r->unknown);
+            QVERIFY2(r->explanation.find("no melody track") != std::string::npos, r->explanation.c_str());
+        }
     }
 };
 

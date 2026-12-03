@@ -157,7 +157,7 @@
       "direction": "more stepwise motion among moving intervals",
       "family": "baseline.melody",
       "fixture": "c_major_song, syncopated_expressive",
-      "formula": "intervals iv of the melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset); count(|iv| in 1..2) / count(iv != 0)",
+      "formula": "intervals iv of the whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass tracks playing a theme, else the pitched track with the highest mean pitch; top note per onset); count(|iv| in 1..2) / count(iv != 0)",
       "id": "melody.stepwise_ratio",
       "kind": "descriptor",
       "overlap": "shared-input: melody.interval_entropy, melody.leap_recovery, melody.contour_variety",
@@ -959,7 +959,7 @@
       "id": "interval.mean_abs",
       "kind": "descriptor",
       "overlap": "shared-input: melody.stepwise_ratio, interval.leap_ratio",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.1,
@@ -980,7 +980,7 @@
       "id": "interval.leap_ratio",
       "kind": "descriptor",
       "overlap": "shared-input: melody.stepwise_ratio, interval.mean_abs",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.05,
@@ -1001,7 +1001,7 @@
       "id": "interval.contour_reversal_rate",
       "kind": "descriptor",
       "overlap": "high-overlap: melody.contour_variety",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.25,
@@ -1022,7 +1022,7 @@
       "id": "interval.longest_repeat",
       "kind": "descriptor",
       "overlap": "shared-input: melody.motif_recurrence",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.02,
@@ -1043,7 +1043,7 @@
       "id": "interval.gap_fill",
       "kind": "conformance",
       "overlap": "shared-input: melody.leap_recovery",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.4,
@@ -1064,7 +1064,7 @@
       "id": "interval.transition_entropy",
       "kind": "descriptor",
       "overlap": "shared-input: melody.interval_entropy",
-      "scope": "melody line (Lead track, else highest-mean pitched track; top note per onset)",
+      "scope": "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "melodic expectation literature (register map for MG-259: S004, S005); MusPy S030 and jSymbolic S031 vocabulary; original implementation",
       "target_range": [
         0.2,

@@ -93,7 +93,7 @@ Json buildSchema() {
     defs["register"] = closed({{"low", refObj("pitch")}, {"high", refObj("pitch")}}, {"high", "low"});
     defs["params"] = obj({{"type", "object"}, {"propertyNames", refObj("identifier")}, {"additionalProperties", number}});
     defs["override"] = closed({{"section", refObj("identifier")}, {"engine", refObj("identifier")}, {"density", number},
-                               {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}},
+                               {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}, {"theme", refObj("identifier")}},
                               {"section"});
     defs["track"] = closed({{"name", refObj("identifier")}, {"instrument", refObj("identifier")}, {"density", number},
                             {"overrides", arrayOf(refObj("override"), true)}, {"engine", refObj("identifier")}, {"role", refObj("enumWord")},

@@ -291,7 +291,9 @@ ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline&
             ArrangementCell cell;
             cell.track = i;
             cell.section = j;
-            cell.engine = (o && o->engine) ? *o->engine : t.engine.value_or("");
+            // MG-617: an override THEME replaces the track's engine in that section; an override ENGINE still wins.
+            cell.engine = (o && o->engine) ? *o->engine : (o && o->theme) ? std::string() : t.engine.value_or("");
+            cell.theme = (o && o->theme) ? *o->theme : t.theme.value_or("");
             cell.density = (o && o->density) ? o->density : t.density;
             cell.params = t.params;
             if (o) for (const auto& [k, v] : o->params) cell.params[k] = v;

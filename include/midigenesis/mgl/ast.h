@@ -190,6 +190,7 @@ struct SectionOverride {
     std::map<std::string, double> params;  // merged over the track's params
     std::optional<double> variation;    // 0..1
     bool mute = false;
+    std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
 };
 
 struct TrackStmt {
