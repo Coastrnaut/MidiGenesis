@@ -14,3 +14,10 @@ doi:10.1145/2792984,Many-Objective Evolutionary Algorithms: A Survey,2015,title,
 doi:10.1109/CEC.2008.4631121,Evolutionary many-objective optimization: A short review,2008,title,exclude,no lawful full text found,C14-R2
 doi:10.1109/TEVC.2007.910138,On the Evolutionary Optimization of Many Conflicting Objectives,2007,title,exclude,no lawful full text found,C14-R2
 arxiv:2407.01502,AI Agents That Matter (as conflict evidence),2024,full_text,exclude,revision 2: reviewer weak; moved to contrary,C14-R1
+arxiv:2410.06084,Diversity-Rewarded CFG Distillation,2025,full_text,include,ev2 revision 3: quality-diversity conflict in music generation,C14-R1
+arxiv:2310.13032,Quality-Diversity through AI Feedback,2024,full_text,include,ev2 revision 3: QD vs quality-only in creative text (shares senior authors with Mouret 2015 / Pugh 2016),C14-R3
+arxiv:2606.09780,Quality-Diversity Search in Sound Generation,2026,full_text,include,ev2 revision 3: MAP-Elites coverage in audio; single-objective contrary,C14-R3
+arxiv:1403.5607,Bayesian Optimization with Unknown Constraints,2014,full_text,include,ev2 revision 3: explicit modelling beats worst-value imputation,C14-R4
+arxiv:2512.02783,Exploring Definitions of Quality and Diversity in Sonic Measurement Spaces,2025,title,exclude,same lab as Jonsson et al. 2026,C14-R3
+arxiv:2102.07960,A Combination of Multi-Objective Genetic Algorithm and Deep Learning for Music Harmony Generation,2021,title,exclude,not read this round; possible further C14-R1 lead,C14-R1
+arxiv:2204.10463,Mostra,2022,title,exclude,"music recommendation, not generation",C14-R1

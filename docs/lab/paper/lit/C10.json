@@ -75,6 +75,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+     "title": "PAPILLON: Privacy Preservation from Internet-based and Local Language Model Ensembles",
+     "authors": "Li Siyan; Vethavikashini Chithrra Raghuram; Omar Khattab; Julia Hirschberg; Zhou Yu",
+     "year": 2025,
+     "venue": "Proceedings of NAACL 2025 (Long Papers); DOI from OpenAlex W4411119458 and Crossref; arXiv v3 read",
+     "doi": "10.18653/v1/2025.naacl-long.173",
+     "arxiv": "2410.17127",
+     "openalex": "W4411119458",
+     "url": "https://arxiv.org/abs/2410.17127",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (p. 1); Sec 3.1 task definition (p. 3); Sec 6.2, Table 4 (p. 7)",
+     "finding": "Sending real WildChat-derived user queries unredacted to the API model leaks all of their PII (leakage 100 in Table 4); a pipeline in which a local model rewrites the query before delegating reduced leakage to 7.5% while keeping response quality comparable on 85.5% of queries.",
+     "entailment": "Measures, for LLM requests specifically, that what reaches the remote operator is exactly what the client sends, and that keeping processing on a local model removes most of that exposure; this is the design rationale of the reason.",
+     "context": "PUPA benchmark of 901 real user-LLM interactions with PII from WildChat; Llama/Mistral local models, GPT-4o-mini remote; LLM judge for quality and leakage, checked against human raters.",
+     "limitations": "Leakage and quality judged by an LLM; single-turn queries; general chat tasks, not music plans; local models were weaker so the result is a trade-off, not a free gain.",
+     "directness": "direct",
+     "counterevidence": "Simple redaction lowered remote response quality (88.2 to 77.2, Table 4) and local models alone were often less capable (Abstract, Sec 1), so local-only work trades quality for disclosure.",
+     "cache_sha256": "0757c1deea115dd243925e77291ed935448d29fe83176f9c06aed28d8a7d5091",
+     "cache_file": "out/paper-cache/arxiv-2410.17127.pdf",
+     "source_url": "https://arxiv.org/pdf/2410.17127",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -84,9 +109,19 @@
      "locator": "Sec 2.2 (p. 3)",
      "finding": "Local-first designs must still synchronise data across devices, and most cross-device sync services also store a copy on a server, so offline-by-default does not by itself mean zero network traffic.",
      "bearing": "The reason holds only for work that truly stays local; any later sync or provider call reintroduces disclosure."
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+     "title": "PAPILLON",
+     "locator": "Abstract (p. 1); Sec 6.2, Table 4 (p. 7)",
+     "finding": "Locally hostable models are often less capable than hosted frontier models, and redacting the query before sending it lowered remote response quality from 88.2 to 77.2.",
+     "bearing": "Keeping work local reduces disclosure at a quality cost; the claim must not imply offline output is equally good.",
+     "revision": 3
     }
    ],
-   "note": "Original reason was a tautology; narrowed to the design rationale that local processing avoids remote access. The literature supports the rationale, not a measured MidiGenesis outcome."
+   "note": "Original reason was a tautology; narrowed to the design rationale that local processing avoids remote access. The literature supports the rationale, not a measured MidiGenesis outcome. Evidence round 2: PAPILLON adds a direct LLM measurement of leakage to the remote model.",
+   "argument_note": "Kleppmann et al. and Spiekermann and Cranor give the architectural argument that client-side processing keeps data from the operator, Hoepman's SEPARATE strategy states it as a design pattern, and PAPILLON measures it for LLM requests: unredacted queries expose all their PII to the API, local pre-processing cut that to 7.5%. Together they entail that work done locally sends nothing to a remote operator. The strongest counterevidence, also from PAPILLON and from Kleppmann's sync caveat, is conceded: local models are weaker, so the boundary trades quality for disclosure, and any later sync or accepted provider call reintroduces exposure.",
+   "argument_note_revision": 3
   },
   {
    "id": "C10-R2",
@@ -158,6 +193,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
+     "title": "Protecting Users From Themselves: Safeguarding Contextual Privacy in Interactions with Conversational Agents",
+     "authors": "Ivoline C. Ngong; Swanand Ravindra Kadhe; Hao Wang; Keerthiram Murugesan; Justin D. Weisz; Amit Dhurandhar; Karthikeyan Natesan Ramamurthy",
+     "year": 2025,
+     "venue": "Findings of the Association for Computational Linguistics: ACL 2025, pp. 26196-26220 (Crossref); arXiv v2 read",
+     "doi": "10.18653/v1/2025.findings-acl.1343",
+     "arxiv": "2502.18509",
+     "openalex": "W4412944535",
+     "url": "https://arxiv.org/abs/2502.18509",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1 (p. 2); Sec 4.1 \"Contextual Privacy Evaluation of Real-World Queries\" (p. 5); Sec 4.3.1, Table 3 (pp. 6-7)",
+     "finding": "Of 11,305 single-turn ShareGPT conversations screened by an LLM judge, about 8,000 showed potential contextual-integrity violations and 2,849 (25.2%) were definitive cases where users included sensitive details not needed for their goal; local small models could reformulate prompts to remove much of that non-essential information.",
+     "entailment": "Gives a prevalence figure, from real LLM prompts, for payloads carrying sensitive content beyond what the task requires, which is the half of the reason that previously rested on one anecdote; it also shows minimization of the outgoing text is feasible.",
+     "context": "ShareGPT single-turn conversations; Llama-3.1-405B as judge with manual spot checks; Mixtral, Llama-3.1-8B and DeepSeek-R1-distill run locally via Ollama for reformulation.",
+     "limitations": "Prevalence comes from an LLM judge with only qualitative manual checks; ShareGPT users chose to share conversations; free-text chat, not structured music plans.",
+     "directness": "direct",
+     "counterevidence": "Attribute-level utility after reformulation was only about 0.57 (Sec 4.3.1, Table 3, p. 7), so minimization removed some task-relevant detail.",
+     "cache_sha256": "830433802fd575183bc1f6199fb0e08a106c098cee34bee97c21b69ae1f8164e",
+     "cache_file": "out/paper-cache/arxiv-2502.18509.pdf",
+     "source_url": "https://arxiv.org/pdf/2502.18509",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -174,9 +234,19 @@
      "locator": "Sec 5.3.1",
      "finding": "Participants often judged that useful help required sharing private details.",
      "bearing": "Minimization can cost utility; the tradeoff must be measured, not assumed."
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
+     "title": "Protecting Users From Themselves",
+     "locator": "Sec 4.3.1, Table 3 (p. 7); Sec 4.3.2 (p. 7)",
+     "finding": "After privacy reformulation, attribute-level utility was only about 0.57 (judge-based utility 0.82-0.86).",
+     "bearing": "Minimizing the payload can drop task-relevant detail; minimization needs a utility check.",
+     "revision": 3
     }
    ],
-   "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'."
+   "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'. Evidence round 2: Ngong et al. add a prevalence figure (25.2% of screened ShareGPT prompts) for task-unnecessary sensitive detail, so the 'more than the task needs' half no longer rests on one anecdote; still LLM-judged.",
+   "argument_note": "Hoepman's MINIMISE strategy supplies the principle; Staab et al. show free text lets LLMs infer personal attributes; Zhang et al. and now Ngong et al. show that real prompts carry sensitive details, with Ngong giving a prevalence figure (2,849 of 11,305 ShareGPT prompts, 25.2%, with details unnecessary for the task). Jointly they entail that sending less text limits what the recipient can learn and that real payloads exceed task needs. Conceded: redaction can leave inferable content (Staab) and minimization costs some utility (Ngong, PAPILLON), so the claim stays a design rationale, not a measured MidiGenesis reduction.",
+   "argument_note_revision": 3
   },
   {
    "id": "C10-R3",
@@ -246,6 +316,31 @@
      "directness": "indirect",
      "counterevidence": "Reports utility degradation (77% vs 84% tasks) and notes that capability systems need ecosystem participation (p. 23).",
      "cache_sha256": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7"
+    },
+    {
+     "work_key": "arxiv:2504.11703",
+     "title": "Progent: Securing AI Agents with Privilege Control",
+     "authors": "Tianneng Shi; Jingxuan He; Zhun Wang; Hongwei Li; Linyu Wu; Wenbo Guo; Dawn Song",
+     "year": 2025,
+     "venue": "arXiv preprint 2504.11703 (v3, 2026); not found in a peer-reviewed venue via OpenAlex W4416541023",
+     "doi": "",
+     "arxiv": "2504.11703",
+     "openalex": "W4416541023",
+     "url": "https://arxiv.org/abs/2504.11703",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 2.2 (p. 3, calls matching no rule are blocked by default); Sec 8.1 and Fig. 3 (p. 8)",
+     "finding": "A deterministic tool-call policy in which only task-needed calls are allowed and unmatched calls are blocked by default cut prompt-injection attack success on AgentDojo from 39.9% to 1.0% (and on ASB from 70.3% to 3.9%) while keeping utility, including blocking an injected send of the inbox to an attacker address.",
+     "entailment": "Directly measures, in LLM agents, that default-deny destination/action policies close exfiltration paths that the agent otherwise exposes.",
+     "context": "AgentDojo and ASB benchmarks with GPT-4o agents; policies generated by an LLM and checked by an SMT solver.",
+     "limitations": "Preprint; tool-call policies on agents, not a network host allowlist; policies were partly LLM-generated.",
+     "directness": "direct",
+     "counterevidence": "The authors state it cannot stop attacks that stay within the least privilege, e.g. preference manipulation (Sec 3, p. 5).",
+     "cache_sha256": "6b96e0a25ddd5df8afc368e8f8f3798bf911caf40db23945617cc5d1f2f36f26",
+     "cache_file": "out/paper-cache/arxiv-2504.11703.pdf",
+     "source_url": "https://arxiv.org/pdf/2504.11703",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -255,9 +350,19 @@
      "locator": "Threat-model scope discussion (p. 5)",
      "finding": "Policy enforcement cannot stop text-to-text manipulation that does not change data flow.",
      "bearing": "Allowlisting narrows destinations but does not prevent disclosure to an allowed provider."
+    },
+    {
+     "work_key": "arxiv:2504.11703",
+     "title": "Progent",
+     "locator": "Sec 3 defense scope (p. 5)",
+     "finding": "Privilege policies cannot stop attacks that operate within the privileges the task legitimately needs.",
+     "bearing": "An allowlist closes unlisted destinations but nothing that flows to an allowed provider.",
+     "revision": 3
     }
    ],
-   "note": "Narrowed: destination allowlists reduce exfiltration channels; they do not reduce what is sent to an allowed provider."
+   "note": "Narrowed: destination allowlists reduce exfiltration channels; they do not reduce what is sent to an allowed provider. Evidence round 2: Progent adds a direct LLM-agent measurement of default-deny tool policies.",
+   "argument_note": "Saltzer and Schroeder give fail-safe defaults and least privilege; Greshake et al. show LLM-integrated applications expose exfiltration channels via injected instructions; CaMeL and Progent show, on AgentDojo, that deterministic default-deny policies on data flows or tool calls block those channels (Progent: attack success 39.9% to 1.0%). Together they entail the reason. The counterevidence is conceded rather than refuted: both CaMeL and Progent state that policies cannot stop manipulation within allowed flows, so an allowlist narrows destinations but does not limit what reaches the accepted provider.",
+   "argument_note_revision": 3
   },
   {
    "id": "C10-R4",
@@ -308,6 +413,31 @@
      "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
      "revision": 2,
      "change": "locator and finding replaced (reviewer: Sec 5.5.2 concern came from 2 of 19 interviewees and concerns provider training); now cites the ShareGPT content analysis, which supports the narrowed reason"
+    },
+    {
+     "work_key": "doi:10.1609/aies.v8i3.36735",
+     "title": "Understanding Privacy Norms Around LLM-Based Chatbots: A Contextual Integrity Perspective",
+     "authors": "Sarah Tran; Hongfan Lu; Isaac Slaughter; Bernease Herman; Aayushi Dangol; Yue Fu; Lufei Chen; Biniyam Gebreyohannes; Bill Howe; Alexis Hiniker; Nicholas Weber; Robert Wolfe",
+     "year": 2025,
+     "venue": "Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society 8(3), pp. 2522-2534 (Crossref); arXiv v1 read",
+     "doi": "10.1609/aies.v8i3.36735",
+     "arxiv": "2508.06760",
+     "openalex": "W4415195234",
+     "url": "https://arxiv.org/abs/2508.06760",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1 contributions (p. 2); usage results (p. 7); Fig. 2 (p. 9)",
+     "finding": "In a survey of 300 US ChatGPT users, 82% rated chatbot conversations as sensitive or highly sensitive, and 47.0% reported using ChatGPT for health advice, 35.3% for personal finances and 26.7% for mental-health support.",
+     "entailment": "An independent, self-report method (survey) agrees with the two content analyses already cited: chatbot transcripts commonly hold material users themselves regard as sensitive, so a default transcript store would hold it.",
+     "context": "Online survey experiment with factorial vignettes, 300 US ChatGPT users.",
+     "limitations": "Self-reported use, US sample; general chatbot use rather than music-production sessions; does not evaluate retention controls.",
+     "directness": "direct",
+     "counterevidence": "Despite rating chats as sensitive, many respondents still discussed sensitive topics, so retention defaults address storage, not what is sent.",
+     "cache_sha256": "5bd322a51b10f13e9538db09d5dffdcf43e8b30359c6b1d962d6a6c01f261759",
+     "cache_file": "out/paper-cache/arxiv-2508.06760.pdf",
+     "source_url": "https://arxiv.org/pdf/2508.06760",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -319,7 +449,7 @@
      "bearing": "Retention controls do not address what the user chooses to send; and local encrypted storage was not evaluated in any work found."
     }
    ],
-   "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.'",
+   "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.' Evidence round 2: Tran et al. (AIES 2025 survey) added as a third, method-independent source.",
    "removed_links": [
     {
      "work_key": "arxiv:2012.07805",
@@ -328,7 +458,9 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: extraction from provider training data does not bear on a retained local transcript."
     }
-   ]
+   ],
+   "argument_note": "Three independent methods agree that LLM transcripts commonly contain sensitive material: automated PII detection on WildChat (Mireshghallah et al., over 70% of queries with detected PII), qualitative content analysis of ShareGPT (Zhang et al.), and a survey of 300 users (Tran et al., 82% rate chats as sensitive; 47% discuss health). From this it follows that a transcript store kept by default would hold such text, so opt-in retention avoids creating it. Conceded: no work evaluates opt-in encrypted local transcript stores, and retention controls do nothing about what users choose to send (Zhang et al. Sec 5.3.1).",
+   "argument_note_revision": 3
   }
  ],
  "counterargument": "Disclosure is driven mainly by what is sent to an accepted provider, not by architecture: once the person opts in, a full plan is sent and the provider's own retention applies. Local-first and allowlists then only reduce disclosure to non-provider parties, and minimization may reduce output quality. Local models may be weaker, pushing users to cloud providers anyway.",

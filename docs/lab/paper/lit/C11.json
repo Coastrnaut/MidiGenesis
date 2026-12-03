@@ -75,6 +75,31 @@
      "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
      "revision": 2,
      "change": "phrased as a risk; version caveat added (reviewer)"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+     "title": "OLMES: A Standard for Language Model Evaluations",
+     "authors": "Yuling Gu; Oyvind Tafjord; Bailey Kuehl; Dany Haddad; Jesse Dodge; Hannaneh Hajishirzi",
+     "year": 2025,
+     "venue": "Findings of the Association for Computational Linguistics: NAACL 2025, pp. 5005-5033 (Crossref); arXiv v2 read",
+     "doi": "10.18653/v1/2025.findings-naacl.282",
+     "arxiv": "2406.08446",
+     "openalex": "W4411120158",
+     "url": "https://arxiv.org/abs/2406.08446",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Table 1 (p. 1); Sec 1 (p. 2)",
+     "finding": "Published ARC-Challenge scores for the same models differed across references with different, often under-specified setups (shots, formulation, normalization); under one reference Llama2-13B and Llama3-8B looked similar, under another the gap exceeded 10 points.",
+     "entailment": "Shows that implementation choices outside the model change scores and even model rankings, which a fully specified common task contract removes.",
+     "context": "Multiple-choice QA benchmarks, open base models; comparison of published setups and new experiments.",
+     "limitations": "Base models on multiple-choice QA, not hosted chat models on generation tasks.",
+     "directness": "direct",
+     "counterevidence": "OLMES itself evaluates each model with whichever formulation (cloze or multiple-choice) suits it (Abstract), conceding that one fixed format disadvantages some models.",
+     "cache_sha256": "769ceafbf5f99bf62e579b3b54630b5e0f95852493ef0284182b6f6ff583f8cf",
+     "cache_file": "out/paper-cache/arxiv-2406.08446.pdf",
+     "source_url": "https://arxiv.org/pdf/2406.08446",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -99,9 +124,19 @@
      "finding": "Across 6.5M instances, 20 LLMs and 39 tasks, semantically equivalent instruction paraphrases changed both absolute scores and model rankings; the authors argue that little can be concluded from single-instruction evaluation.",
      "bearing": "One common task contract is itself a confound; local-versus-remote comparisons should vary the prompt wording rather than rely on a single template.",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+     "title": "OLMES",
+     "locator": "Abstract (p. 1)",
+     "finding": "The standard lets each model be scored with the task formulation that suits it (cloze for small models, multiple-choice for larger ones).",
+     "bearing": "A common contract must allow model-appropriate formats or it becomes a treatment that favours some models.",
+     "revision": 3
     }
    ],
-   "note": "Narrowed to acknowledge that the contract itself is a treatment."
+   "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
+   "argument_note": "HELM, Biderman et al. and OLMES each show that evaluation implementation choices (scenarios, prompt style, formulation, normalization) change scores by large margins and can reorder models, and Kapoor et al. (partial) report non-standard re-implemented scripts in agent papers. Together they entail that a fixed common task contract removes this source of confounding. The strongest counterevidence (Sclar et al., Mizrahi et al., Tam et al., and OLMES's own per-model formulation choice) is conceded in the revised reason: one fixed prompt is itself a treatment, so comparisons should vary prompt wording and allow model-appropriate formats.",
+   "argument_note_revision": 3
   },
   {
    "id": "C11-R2",
@@ -175,10 +210,46 @@
      "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
      "revision": 2,
      "change": "volume/issue added and figure stated exactly (reviewer)"
+    },
+    {
+     "work_key": "arxiv:2410.20247",
+     "title": "Model Equality Testing: Which Model Is This API Serving?",
+     "authors": "Irena Gao; Percy Liang; Carlos Guestrin",
+     "year": 2025,
+     "venue": "ICLR 2025 (arXiv v2 camera-ready header; OpenAlex W4404313858)",
+     "doi": "",
+     "arxiv": "2410.20247",
+     "openalex": "W4404313858",
+     "url": "https://arxiv.org/abs/2410.20247",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 7-8), footnote 7",
+     "finding": "Auditing nine commercial providers that serve four Llama models, a two-sample test flagged 11 of 31 endpoints as serving output distributions different from Meta's reference weights; only two providers disclosed distribution-altering optimizations (quantization, semantic caching).",
+     "entailment": "Shows that a model name declared by a provider does not guarantee the behaviour actually served, so capabilities must be checked per provider and pinned version rather than assumed from the declaration.",
+     "context": "Llama-3/3.1 8B-405B endpoints from nine API providers, Summer 2024; MMD tests with a string kernel.",
+     "limitations": "Tests output distributions, not structured-output or budget features; one model family; snapshot in time.",
+     "directness": "indirect",
+     "counterevidence": "Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 8), so a detected difference need not matter for a given task.",
+     "cache_sha256": "07aa991f780630045e3f44104f3f63fbc496c4abb431c0c2ca9c7bca3746e98d",
+     "cache_file": "out/paper-cache/arxiv-2410.20247.pdf",
+     "source_url": "https://arxiv.org/pdf/2410.20247",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
-   "contrary": [],
-   "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it."
+   "contrary": [
+    {
+     "work_key": "arxiv:2410.20247",
+     "title": "Model Equality Testing",
+     "locator": "Sec 5, Fig. 4 right (p. 8)",
+     "finding": "Output-distribution differences between providers correlated only moderately with task-accuracy differences.",
+     "bearing": "Per-provider checks should test the capability the task needs, not general sameness of the served model.",
+     "revision": 3
+    }
+   ],
+   "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it. Evidence round 2: Gao et al. (ICLR 2025) added; provider endpoints under one model name serve different models.",
+   "argument_note": "JSONSchemaBench measures that structured-output engines support different subsets of JSON Schema; Chen et al. show the same named model changed its output formatting between versions; Gao et al. show 11 of 31 provider endpoints for the same named Llama model served different distributions, mostly undisclosed; Tran and Kiela (partial) report a thinking budget documented as a guide. Jointly they entail that declared capabilities and model names do not fix actual behaviour, so checks must be per provider and pinned version. Conceded: no study evaluates request-time capability gating itself, and some detected deviations were small in task terms.",
+   "argument_note_revision": 3
   },
   {
    "id": "C11-R3",
@@ -280,7 +351,9 @@
      "revision": 2
     }
    ],
-   "note": ""
+   "note": "",
+   "argument_note": "FrugalGPT and Kapoor et al. show API prices and agent costs differ by up to two orders of magnitude at similar accuracy, and Hybrid LLM shows routing between a small local-class and a large model trades cost against quality depending on the quality gap. Together they entail that only per-call cost and latency records reveal these trade-offs. The counterevidence is answered by scoping: raw latency mixes serving infrastructure with the model (HELM) and token counts are not comparable across tokenizers (Petrov et al.), so records should be normalised per task and treated as descriptive.",
+   "argument_note_revision": 3
   },
   {
    "id": "C11-R4",
@@ -372,7 +445,9 @@
      "bearing": "Category labels may misattribute causes."
     }
    ],
-   "note": "Narrowed from \"transport vs composition\" to infrastructure/format vs task failures."
+   "note": "Narrowed from \"transport vs composition\" to infrastructure/format vs task failures.",
+   "argument_note": "StableToolBench shows many tool-benchmark failures came from unavailable or unauthorised APIs, Chen et al. show a version's apparent code-quality collapse was mostly formatting (10% to 70% executable after stripping), and Tam et al. separate parsing errors from accuracy effects. Together they entail that unless infrastructure and format failures are separated from task failures they are misread as model quality. Conceded: nondeterminism across runs (Atil et al.) and shared surface symptoms with different root causes (Cemri et al.) mean categories need repeated runs and remain approximate.",
+   "argument_note_revision": 3
   }
  ],
  "counterargument": "Differences between a local and a remote model under one layer may reflect the layer's prompt/format choices, unequal feature support, provider accounting and run-to-run nondeterminism rather than model capability (Sclar et al. 2024; Tam et al. 2024; Tran and Kiela 2026 App. G; Atil et al.), and provider models drift over time (Chen et al. 2024). A single prompt template is itself a treatment (Mizrahi et al. TACL 2024), and token-based usage is tokenizer-dependent (Petrov et al. NeurIPS 2023).",
