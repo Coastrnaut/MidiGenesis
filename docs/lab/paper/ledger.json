@@ -1071,7 +1071,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1085,7 +1085,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "RP-144 answered (R4 replaced by edit locality); merges awaiting re-review; integrate.py rerun needed"
+    "speckit": "applying round-4 re-review fixes"
    },
    "spec": "specs/rp-062-c07-r1-evidence"
   },
@@ -1099,7 +1099,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1113,7 +1113,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "RP-144 answered (R4 replaced by edit locality); merges awaiting re-review; integrate.py rerun needed"
+    "speckit": "applying round-4 re-review fixes"
    },
    "spec": "specs/rp-063-c07-r2-evidence"
   },
@@ -1127,7 +1127,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1141,7 +1141,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "RP-144 answered (R4 replaced by edit locality); merges awaiting re-review; integrate.py rerun needed"
+    "speckit": "applying round-4 re-review fixes"
    },
    "spec": "specs/rp-064-c07-r3-evidence"
   },
@@ -1155,7 +1155,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1169,7 +1169,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "RP-144 answered (R4 replaced by edit locality); merges awaiting re-review; integrate.py rerun needed"
+    "speckit": "applying round-4 re-review fixes"
    },
    "spec": "specs/rp-065-c07-r4-evidence"
   },
@@ -2731,14 +2731,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-144 (lit/redteam-C07.json) is answered in the node and in lit/C07.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-144 red team"
    ],
    "spec": "specs/rp-124-c07-argument",
    "progress": {
-    "speckit": "RP-144 answered (R4 replaced by edit locality); merges awaiting re-review; integrate.py rerun needed"
+    "speckit": "applying round-4 re-review fixes"
    }
   },
   {
@@ -3784,6 +3784,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-074,RP-075,RP-076,RP-077,RP-127: implemented_awaiting_review - round-4 fixes applied; Brandimarte awaiting re-review; RP-127 T017 heading form open"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-062,RP-063,RP-064,RP-065,RP-124: in_progress - applying round-4 re-review fixes"
   }
  ]
 }
