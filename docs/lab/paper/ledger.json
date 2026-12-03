@@ -233,8 +233,11 @@
    "id": "RP-025",
    "title": "Novelty audit",
    "acceptance": "Compare closest work across architecture, controls, resource use and evidence; no first-ever assertions.",
-   "status": "pending",
-   "evidence": []
+   "status": "in_review",
+   "evidence": [
+    "novelty-matrix.md"
+   ],
+   "note": "Open before citing: SeraEdit full text (403), ComposerX camera-ready pages, M6(GPT)3 and MusicAgent full reads, model licences."
   },
   {
    "id": "RP-026",
