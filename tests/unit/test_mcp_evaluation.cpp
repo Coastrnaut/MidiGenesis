@@ -41,6 +41,20 @@ TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER A1..A2 }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
 )";
 
+// MG-618: a bass theme reaching D1 (26) in every bar of two sections, below the synth_bass range 28..67.
+const char* kLowBass = R"(MGL 1
+COMPOSITION "Low bass"
+TEMPO 100
+KEY D_MINOR
+METER 4/4
+SECTION B1 2 BARS
+SECTION B2 2 BARS
+HARMONY { Dm | Bb }
+THEME LOW { MOTIF D1 F1 A1 D2; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK DRUMS { ROLE drums; ENGINE drums_rock }
+TRACK BASS { ROLE bass; THEME LOW; PROGRAM 38 }
+)";
+
 const char* kTools[] = {"evaluate.gate", "evaluate.metrics", "evaluate.diagnose", "evaluate.compare", "evaluate.uncertainty"};
 
 Json target(const mgtest::McpWorkspaceFixture::Opened& o) { return args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}}); }
@@ -77,6 +91,7 @@ class TestMcpEvaluation : public QObject {
 private slots:
     void toolsRegistered();
     void gate();
+    void gateListsEveryRangeError();
     void metricVectorMatchesLibrary();
     void diagnoseMatchesLibrary();
     void compareAndDominance();
@@ -119,6 +134,40 @@ void TestMcpEvaluation::gate() {
     const auto lib = analysis::hardGate(score, cfg);
     QCOMPARE(fail.structured["diagnostics"].size(), lib.diagnostics.size());
     QCOMPARE(fail.structured["lock_reference"].asString(), std::string("none"));
+}
+
+// MG-618: one call lists every out-of-range note; track and track_index match score.summary.
+void TestMcpEvaluation::gateListsEveryRangeError() {
+    mgtest::McpWorkspaceFixture f({{"low.mgl", kLowBass}});
+    const auto o = f.open("low.mgl");
+    auto summary = f.call("score.summary", target(o));
+    QVERIFY2(!summary.isError, summary.text.c_str());
+    std::vector<std::string> names;
+    for (const auto& t : summary.structured["tracks"].asArray()) names.push_back(t["name"].asString());
+    auto g = f.call("evaluate.gate", target(o));
+    QVERIFY2(!g.isError, g.text.c_str());
+    QVERIFY(!g.structured["passed"].asBool(true));
+    std::vector<std::int64_t> ticks;
+    for (const auto& d : g.structured["diagnostics"].asArray()) {
+        QVERIFY2(d["track"].isString() && d["track_index"].isNumber(), g.text.c_str());
+        const std::int64_t idx = d["track_index"].asInt();
+        if (d["track_id"].asInt() == 0) {
+            QCOMPARE(idx, std::int64_t{-1});
+            QCOMPARE(d["track"].asString(), std::string());
+            continue;
+        }
+        QVERIFY2(idx >= 0 && idx < static_cast<std::int64_t>(names.size()), g.text.c_str());
+        QCOMPARE(d["track"].asString(), names[static_cast<std::size_t>(idx)]);
+        if (d["code"].asString() == "gate.range") {
+            QCOMPARE(d["track"].asString(), std::string("BASS"));
+            QVERIFY2(d["message"].asString().find("synth_bass") != std::string::npos, g.text.c_str());
+            QVERIFY2(d["message"].asString().find("28..67") != std::string::npos, g.text.c_str());
+            ticks.push_back(d["tick"].asInt());
+        }
+    }
+    std::sort(ticks.begin(), ticks.end());
+    ticks.erase(std::unique(ticks.begin(), ticks.end()), ticks.end());
+    QVERIFY2(ticks.size() >= 2, g.text.c_str());  // both sections reported in one call
 }
 
 void TestMcpEvaluation::metricVectorMatchesLibrary() {

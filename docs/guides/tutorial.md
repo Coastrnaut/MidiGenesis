@@ -54,7 +54,10 @@ wrote ref.wav seconds=301 peak_dbfs=-2.2445 clipped=0 instruments=midigenesis-os
 
 `validate` prints warnings such as `score.overlap` (two notes of the same pitch overlapping) and still exits 0; it
 exits 5 only on errors. `analyze` prints JSON with the metrics, a composite score and the hard gate;
-`analyze --weights jazz` scores against another genre's weight profile. The metrics are explained estimates, not
+`analyze --weights jazz` scores against another genre's weight profile. When the hard gate fails, `analyze` adds
+`hardGateReasons` listing every reason; a range reason names the note, the instrument range used (from the track's
+PROGRAM, or the role default when the PROGRAM is not a catalogued instrument for the role) and any REGISTER, and
+`mgl compile` prints the same reasons after `gate: fail`. The metrics are explained estimates, not
 judgements of quality ([metrics](../metrics/README.md)). `render` uses the built-in oscillator synth
 (`midigenesis-osc-v1`), not a SoundFont; sampled preview with a user-installed FluidSynth is a studio feature
 ([instrument preview](instrument-preview.md)).
