@@ -166,6 +166,14 @@ mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
 
+# MG-102 / research mismatch item 10 (C08): MusicXML writes tempo and key changes; what it cannot write is reported
+# (fidelity report), and scores without such changes keep their pinned output hashes. Qt-free, every preset.
+mg_test_program(mg_core_tests musicxml_fidelity_core_check core_standalone/musicxml_fidelity_check.cpp)
+target_link_libraries(musicxml_fidelity_core_check PRIVATE mg_core)
+mg_apply_flags(musicxml_fidelity_core_check)
+add_test(NAME core.musicxml_fidelity_standalone COMMAND mg_core_tests musicxml_fidelity_core_check)
+set_tests_properties(core.musicxml_fidelity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_fidelity_check: OK")
+
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
 target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
