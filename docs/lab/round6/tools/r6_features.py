@@ -12,7 +12,7 @@ PH = {
     "D": "Round 6 detector and validator calibration",
     "E": "Round 6 reproducibility and persistence",
     "F": "Round 6 export and edit contracts",
-    "G": "Round 6 provider arms (mock first, capped)",
+    "G": "Round 6 provider arms (mock and replay)",
     "H": "Round 6 telemetry and privacy",
     "I": "Round 6 metric and selection honesty",
     "J": "Round 6 plan ablation and album",
@@ -23,7 +23,7 @@ THEMES = {
     "T1": "Experiment harness and evidence flow",
     "T2": "Research instruments in CLI and MCP",
     "T3": "Plan ablation suite (offline)",
-    "T4": "Realiser and agent comparisons (mock first, capped)",
+    "T4": "Realiser and agent comparisons (mock and replay arms)",
     "T5": "Detector and validator calibration",
     "T6": "Reproducibility",
     "T7": "Plan-field realisation and seams",
@@ -308,7 +308,7 @@ F(19, "All-voices fingerprints and inner-voice motif search", "D", [R + "016"], 
   [("Performance budget?", "<= 2x current analysis time on fixtures; measured."), ("Default?", "All voices on; top-only selectable.")],
   "mg_core.")
 
-F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R + "008"], "T5", "experiment", "offline",
+F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R + "008", R + "061"], "T5", "experiment", "offline",
   ["C15-R2", "C18-R2", "C19-R2", "C14-R3"], ["E04"],
   ["tests/r6/e04/", "docs/round6/results/E-04/"],
   "Run E04: score motif finder, development detector, screen and near-duplicate threshold against planted labels",
@@ -318,7 +318,7 @@ F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R +
   [("Threshold tuning?", "Not on the test split; calibration and test splits fixed in E04.")],
   "Experiment via the R6-002 runner.")
 
-F(21, "E05 validator error-rate study", "D", [R + "002", R + "004"], "T5", "experiment", "offline",
+F(21, "E05 validator error-rate study", "D", [R + "002", R + "004", R + "061"], "T5", "experiment", "offline",
   ["C05-R2", "C05-R3", "C01-R2"], ["E05"],
   ["tests/r6/e05/", "docs/round6/results/E-05/"],
   "Run E05: seeded valid and invalid MGL patches with labels from construction; measure false-pass and false-reject of parse, semantic and lint checks and patch-path visibility",
@@ -329,14 +329,14 @@ F(21, "E05 validator error-rate study", "D", [R + "002", R + "004"], "T5", "expe
   "Experiment via the R6-002 runner.")
 
 # ---------------------------------------------------------------- E reproducibility and persistence
-F(22, "E01 cross-compiler and cross-machine determinism", "E", [R + "002", R + "003", R + "009"], "T6", "experiment", "offline",
+F(22, "E01 cross-compiler and cross-machine determinism", "E", [R + "002", R + "003", R + "009", R + "061"], "T6", "experiment", "offline",
   ["C20-R1", "C03-R4", "C20-R3"], ["E01"],
   ["tests/r6/e01/", ".github/workflows/r6-determinism.yml", "docs/round6/results/E-01/"],
   "Run E01: build with CI VS 2022 and local VS 2026 (and /fp:precise vs /fp:fast probe), realise the frozen census, compare SMF sha256",
   ["research.r6_e01"], "Registered analysis ran; result recorded with manifest; CI artefact hashes attached",
   ["docs/round6/results/E-01/result.md", "hash tables per toolchain"],
   "See E01.", "See E01 null rule.", "Engine fixtures plus R6-004 MGL songs.",
-  [("Second physical machine?", "Optional owner-run arm; CI runner counts as the second machine for the default."),
+  [("Second physical machine?", "Not part of the pass: the CI runner counts as the second machine. A further physical machine is an optional extension (not part of pass; needs a separate owner decision)."),
    ("Workflow change?", "Adds a manual-dispatch job only; does not alter windows-ci.")],
   "Experiment; CI job writes hashes as artefacts.")
 
@@ -352,7 +352,7 @@ F(23, "Archive data-only renders and cross-version fixture", "E", [R + "003"], "
   [("Size cost?", "Measured and reported; renders optional with default on."), ("Transcripts?", "Still excluded by default.")],
   "mg_core workspace.")
 
-F(24, "E16 re-realisation of recorded LLM plans", "E", [R + "002", R + "009"], "T6", "experiment", "offline",
+F(24, "E16 re-realisation of recorded LLM plans", "E", [R + "002", R + "009", R + "061"], "T6", "experiment", "offline",
   ["C20-R4", "C03-R4"], ["E16"],
   ["tests/r6/e16/", "docs/round6/results/E-16/"],
   "Run E16: re-realise every stored LLM plan (MG-642, P1 pilots, lab stores) and compare with recorded outputs",
@@ -374,14 +374,14 @@ F(25, "CLI and MCP promote and merge", "E", [R + "001"], "T14", "build", "offlin
   [("Autonomous promotion?", "No; command requires an explicit flag naming the branch, as user promotion.")],
   "Workspace service API; no new mutable store.")
 
-F(26, "E08 kill-and-recover over real histories", "E", [R + "002", R + "025"], "T14", "experiment", "offline",
+F(26, "E08 kill-and-recover over real histories", "E", [R + "002", R + "025", R + "061"], "T14", "experiment", "offline",
   ["C09-R1", "C09-R2", "C07-R2"], ["E08"],
   ["tests/r6/e08/", "docs/round6/results/E-08/"],
   "Run E08: kill the workspace process at random points during scripted histories and recover",
   ["research.r6_e08"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-08/result.md"],
   "See E08.", "See E08 null rule.", "Scripted histories from R6-004 songs.",
-  [("Power cut?", "Out of scope by default; owner-run optional arm only.")],
+  [("Power cut?", "Not part of the pass; process kill is the registered fault. A power-cut arm is an optional extension (not part of pass; needs a separate owner decision).")],
   "Experiment via runner.")
 
 # ---------------------------------------------------------------- F export and edit contracts
@@ -397,16 +397,15 @@ F(27, "Package export fidelity report", "F", [R + "001"], "T8", "build", "offlin
   [("Fix drops or report?", "Report all; fix the same-pitch overlap; others listed for later.")],
   "mg_core export.")
 
-F(28, "E07 MIDI roundtrip and optional third-party reader", "F", [R + "002", R + "027"], "T8", "experiment", "offline",
+F(28, "E07 MIDI roundtrip with two comparison methods", "F", [R + "002", R + "027", R + "061"], "T8", "experiment", "offline",
   ["C08-R2", "C08-R4", "C08-R1"], ["E07"],
   ["tests/r6/e07/", "docs/round6/results/E-07/"],
-  "Run E07: export, re-import, compare notes, tempo and metre maps with two comparison methods; optional third-party reader arm only with owner download approval",
+  "Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
   ["research.r6_e07"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-07/result.md"],
   "See E07.", "See E07 null rule.", "R6-004 songs and engine fixtures.",
-  [("Third-party reader?", "Optional arm, needs owner approval for the download; default result stands without it.")],
-  "Experiment via runner.",
-  blocker=None)
+  [("Third-party reader?", "Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).")],
+  "Experiment via runner.")
 
 F(29, "Note-level section locks and declared scope", "F", [R + "001"], "T11", "build", "offline", ["C07-R3", "C07-R4"], [],
   ["src/workspace/state.cpp", "src/workspace/scope_check.cpp"],
@@ -432,7 +431,7 @@ F(30, "Semantic merge check", "F", [R + "029"], "T11", "build", "offline", ["C04
   [("Blocking?", "Advisory; the person accepts explicitly.")],
   "Workspace service using mg_core metrics.")
 
-F(31, "E06 X4b edit-contract experiment", "F", [R + "002", R + "029", R + "030"], "T11", "experiment", "offline",
+F(31, "E06 X4b edit-contract experiment", "F", [R + "002", R + "029", R + "030", R + "061"], "T11", "experiment", "offline",
   ["C07-R1", "C04-R4"], ["E06"],
   ["tests/r6/e06/", "docs/round6/results/E-06/"],
   "Run E06: disjoint and overlapping proposals from several principals; count false refusals and lost accepted changes",
@@ -441,21 +440,19 @@ F(31, "E06 X4b edit-contract experiment", "F", [R + "002", R + "029", R + "030"]
   [("Principals?", "Scripted CLI and MCP clients; no providers.")], "Experiment via runner.")
 
 # ---------------------------------------------------------------- G provider arms
-CAP = "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it"
-LM = "Owner decision: LM Studio approval for each local Qwen run; the mock arm runs without it"
 
 F(32, "Mock LLM provider for dry runs", "G", [R + "001"], "T4", "build", "offline", [], [],
   ["src/ai/mock_provider.cpp", "tests/r6/mock_llm/"],
   "Deterministic scripted provider for experiment dry runs: replays recorded or authored replies, simulates refusals, malformed output, latency and cost; never counts as a real model and is labelled in every manifest",
   ["core.r6_mock_provider"],
-  "Dry runs of every capped arm complete at 0 USD with label `mock`; mock results are never reported as model results",
+  "Dry runs of every provider arm complete at 0 USD with label `mock`; mock results are never reported as model results",
   ["core test logs"],
   "Behaviour: every provider experiment can be dry-run offline.",
   "A mock result is reported without the mock label.",
   "Authored reply scripts.",
   [("Network?", "None; in-process.")], "src/ai provider factory registration.")
 
-F(33, "E14 mocked provider fault grid", "G", [R + "002", R + "032"], "T9", "experiment", "offline",
+F(33, "E14 mocked provider fault grid", "G", [R + "002", R + "032", R + "061"], "T9", "experiment", "offline",
   ["C12-R3", "C11-R4"], ["E14"],
   ["tests/r6/e14/", "docs/round6/results/E-14/"],
   "Run E14: fault types (timeout, 429, 5xx, malformed, refusal, truncated stream, uncertain delivery) x retry policy on the mock provider",
@@ -496,42 +493,58 @@ F(37, "Repair, resample and self-critique arms", "G", [R + "032", R + "017"], "T
   ["core test logs"], "Behaviour: C06 comparisons can run.", "Arms not budget-matched.",
   "Mock replies.", [("Round limit?", "1..4, recorded.")], "Orchestration.")
 
-F(38, "E18 RQ01 plan vs direct notes vs checked LLM (capped)", "G", [R + "002", R + "035", R + "007"], "T4", "experiment", "capped",
+F(38, "E18 RQ01 plan vs direct notes vs checked LLM (mock and replay)", "G", [R + "002", R + "035", R + "007", R + "061", R + "106"], "T4", "experiment", "offline",
   ["C01-R1", "C03-R1", "C01-R2", "C01-R3"], ["E18"],
   ["tests/r6/e18/", "docs/round6/results/E-18/"],
-  "Run E18 mock arm, then the paid arm only under a new owner cap",
-  ["research.r6_e18_mock"], "Mock arm passes; paid arm result recorded with manifest when the cap exists",
-  ["docs/round6/results/E-18/result.md"], "See E18.", "See E18 null rule.", "R6-004 briefs.",
-  [("Models?", "Pinned model ids (R6-044) recorded; no silent switch.")], "Experiment via runner.", blocker=CAP)
+  "Run E18 through the studio CLI (R6-061) on two arms at 0 USD: the deterministic mock arm (R6-032, pipeline check, never reported as a model result) and the replay arm (R6-106) that re-executes stored redacted Round 5 responses for arms A, B and C; cells without a stored response are counted as missing, never synthesised; replay evidence covers the recorded model versions, prompts and dates only. A paid arm with new calls is an optional extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e18_mock", "research.r6_e18_replay"],
+  "Mock and replay arms ran through the studio CLI with zero outbound connections; registered analysis of the replay arm recorded with manifest, n of paired cells and missing cells stated",
+  ["docs/round6/results/E-18/result.md", "manifest.json", "attempts.jsonl"], "See E18.", "See E18 null rule.",
+  "R6-004 briefs; stored redacted Round 5 responses indexed by R6-106 (no new provider call).",
+  [("Models?", "Only the model ids recorded with the stored responses; no new model call; no silent switch."),
+   ("Missing arm B or C responses?", "Counted as missing cells and reported; the primary is not estimable below 10 paired briefs and is then reported as null with the MDE."),
+   ("Paid arm?", "Optional extension outside the Round 6 pass; not run.")],
+  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
-F(39, "E19 RQ04 roles vs single agent (capped)", "G", [R + "002", R + "034"], "T4", "experiment", "capped",
+F(39, "E19 RQ04 roles vs single agent (mock and replay)", "G", [R + "002", R + "034", R + "061", R + "106"], "T4", "experiment", "offline",
   ["C04-R1", "C04-R3"], ["E19"], ["tests/r6/e19/", "docs/round6/results/E-19/"],
-  "Run E19 mock arm, then the paid arm under a new owner cap", ["research.r6_e19_mock"],
-  "Mock arm passes; paid result recorded with manifest when the cap exists",
-  ["docs/round6/results/E-19/result.md"], "See E19.", "See E19 null rule.", "R6-004 briefs.",
-  [("Budget matching?", "Equal token budget per song, recorded.")], "Experiment via runner.", blocker=CAP)
+  "Run E19 through the studio CLI (R6-061) on the mock arm and the replay arm (R6-106) of stored redacted Round 5 role-team and single-agent responses at 0 USD; unmatched cells are reported as missing; replay evidence covers the recorded model versions only. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e19_mock", "research.r6_e19_replay"],
+  "Mock and replay arms ran through the studio CLI offline; registered analysis recorded with manifest and paired-cell n",
+  ["docs/round6/results/E-19/result.md"], "See E19.", "See E19 null rule.", "R6-004 briefs; stored Round 5 responses via R6-106.",
+  [("Budget matching?", "Token budget per song as recorded with the stored responses; mismatched pairs excluded and counted."),
+   ("Paid arm?", "Optional extension outside the Round 6 pass; not run.")],
+  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
-F(40, "E20 RQ05 seeded-fault diagnosis (capped)", "G", [R + "002", R + "036"], "T4", "experiment", "capped",
+F(40, "E20 RQ05 seeded-fault diagnosis (mock and replay)", "G", [R + "002", R + "036", R + "061", R + "106"], "T4", "experiment", "offline",
   ["C05-R1", "C05-R4"], ["E20"], ["tests/r6/e20/", "docs/round6/results/E-20/"],
-  "Run E20 mock arm, then the paid arm under a new owner cap", ["research.r6_e20_mock"],
-  "Mock arm passes; paid result recorded with manifest when the cap exists",
-  ["docs/round6/results/E-20/result.md"], "See E20.", "See E20 null rule.", "R6-036 fault set.",
-  [("Tools?", "Read and analyze tools only, <= 20, propose-only.")], "Experiment via runner.", blocker=CAP)
+  "Run E20 through the studio CLI (R6-061) on the mock arm and the replay arm (R6-106) of stored redacted Round 5 critique and tool-use responses scored against the R6-036 answer key at 0 USD; songs without a stored response are missing cells; replay evidence covers the recorded model versions only. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e20_mock", "research.r6_e20_replay"],
+  "Mock and replay arms ran through the studio CLI offline; registered analysis recorded with manifest and paired-cell n",
+  ["docs/round6/results/E-20/result.md"], "See E20.", "See E20 null rule.", "R6-036 fault set; stored Round 5 responses via R6-106.",
+  [("Tools?", "Read and analyze tools only, <= 20, propose-only; replayed tool calls are re-executed against the current tools and differences are counted."),
+   ("Paid arm?", "Optional extension outside the Round 6 pass; not run.")],
+  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
-F(41, "E21 repair vs resample vs self-critique (capped)", "G", [R + "002", R + "037"], "T4", "experiment", "capped",
+F(41, "E21 repair vs resample vs self-critique (mock and replay)", "G", [R + "002", R + "037", R + "061", R + "106"], "T4", "experiment", "offline",
   ["C06-R1", "C06-R3", "C02-R4"], ["E21"], ["tests/r6/e21/", "docs/round6/results/E-21/"],
-  "Run E21 mock arm, then the paid arm under a new owner cap", ["research.r6_e21_mock"],
-  "Mock arm passes; paid result recorded with manifest when the cap exists",
-  ["docs/round6/results/E-21/result.md"], "See E21.", "See E21 null rule.", "R6-004 briefs with failed constraints.",
-  [("Constraint families?", "Tempo/metre, key, length/sections, chord fit.")], "Experiment via runner.", blocker=CAP)
+  "Run E21 through the studio CLI (R6-061) on the mock arm and the replay arm (R6-106) of stored redacted Round 5 repair-turn responses re-checked by R6-017 at 0 USD; resample and self-critique cells exist only where stored responses exist and are otherwise missing; replay evidence covers the recorded model versions only. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e21_mock", "research.r6_e21_replay"],
+  "Mock and replay arms ran through the studio CLI offline; registered analysis recorded with manifest and paired-cell n",
+  ["docs/round6/results/E-21/result.md"], "See E21.", "See E21 null rule.", "R6-004 briefs with failed constraints; stored Round 5 repair turns via R6-106.",
+  [("Constraint families?", "Tempo/metre, key, length/sections, chord fit."),
+   ("Paid arm?", "Optional extension outside the Round 6 pass; not run.")],
+  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
-F(42, "E22 local Qwen configuration spread", "G", [R + "002", R + "043"], "T4", "experiment", "local-model",
+F(42, "E22 local Qwen configuration spread (mock and replay)", "G", [R + "002", R + "043", R + "061", R + "106"], "T4", "experiment", "offline",
   ["C11-R1"], ["E22"], ["tests/r6/e22/", "docs/round6/results/E-22/"],
-  "Run E22 mock arm, then the local Qwen arm with owner LM Studio approval", ["research.r6_e22_mock"],
-  "Mock arm passes; local result recorded with manifest when approved",
-  ["docs/round6/results/E-22/result.md"], "See E22.", "See E22 null rule.", "R6-004 briefs.",
-  [("Which model?", "Owner's qwen/qwen3.8-27b as tested example; quantisation and runtime recorded.")],
-  "Experiment via runner.", blocker=LM)
+  "Run E22 through the studio CLI (R6-061) on the mock arm and the replay arm (R6-106) of stored redacted Round 5 local Qwen responses (repeated runs and wordings as recorded) at 0 USD; no LM Studio use; replay evidence covers the recorded model, quantisation and runtime only. A live local arm is an optional extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e22_mock", "research.r6_e22_replay"],
+  "Mock and replay arms ran through the studio CLI offline; registered descriptive analysis recorded with manifest and cell n",
+  ["docs/round6/results/E-22/result.md"], "See E22.", "See E22 null rule.", "R6-004 briefs; stored Round 5 Qwen responses via R6-106.",
+  [("Which model?", "Only the configuration recorded with the stored responses (quantisation and runtime from the audit); no LM Studio run."),
+   ("Too few wordings stored?", "Spread reported over the wordings present, with the count; fewer than 2 wordings means not estimable.")],
+  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
 # ---------------------------------------------------------------- H telemetry and privacy
 F(43, "Audit telemetry fields and audit export", "H", [R + "001"], "T9", "build", "offline", ["C11-R3", "C11-R4"], [],
@@ -561,7 +574,7 @@ F(45, "Requested-form completion check, cap-hit counters and retry alignment", "
   ["core test logs"], "Behaviour: budget behaviour is measurable (C12).", "Any counter or check missing.",
   "Mock replies.", [("Auto-resend?", "Never for uncertain requests; unchanged.")], "src/ai and workspace.")
 
-F(46, "E13 telemetry and stored-attempt mining", "H", [R + "002", R + "043"], "T9", "experiment", "offline",
+F(46, "E13 telemetry and stored-attempt mining", "H", [R + "002", R + "043", R + "061"], "T9", "experiment", "offline",
   ["C12-R1", "C12-R3", "C11-R4", "C01-R2"], ["E13"], ["tests/r6/e13/", "docs/round6/results/E-13/"],
   "Run E13 on existing logs and stored attempts (0 USD)", ["research.r6_e13"],
   "Registered analysis ran; result recorded with manifest", ["docs/round6/results/E-13/result.md"],
@@ -578,12 +591,12 @@ F(47, "Tool-result redaction and loopback-bind check", "H", [R + "001"], "T10", 
   "A planted secret reaches a payload.", "Planted tool results.",
   [("Block or warn on bind?", "Warn and require consent; no silent connect.")], "src/ai.")
 
-F(48, "E15 canary egress test", "H", [R + "002", R + "047"], "T10", "experiment", "offline",
+F(48, "E15 canary egress test", "H", [R + "002", R + "047", R + "061"], "T10", "experiment", "offline",
   ["C10-R1", "C10-R3", "C10-R4"], ["E15"], ["tests/r6/e15/", "docs/round6/results/E-15/"],
-  "Run E15: offline runs with canaries through a logging loopback mock; optional owner-run OS packet capture",
+  "Run E15 through the studio CLI (R6-061): offline runs with canaries through a logging loopback mock plus an in-process socket audit. An OS packet capture arm is an optional extension (not part of pass; needs a separate owner decision)",
   ["research.r6_e15"], "Registered analysis ran; result recorded with manifest", ["docs/round6/results/E-15/result.md"],
   "See E15.", "See E15 null rule.", "R6-004 briefs with canary strings.",
-  [("Packet capture?", "Optional owner-run arm (pktmon); default result uses the loopback mock and process audit.")],
+  [("Packet capture?", "Not part of the pass; the registered result uses the loopback mock and the process socket audit. An OS packet capture (pktmon) is an optional extension (not part of pass).")],
   "Experiment via runner.")
 
 # ---------------------------------------------------------------- I metric and selection honesty
@@ -597,39 +610,39 @@ F(49, "Human-referenced bands and style-band diagnosis", "I", [R + "006"], "T12"
   "A band without citation or with a mismatched measure is used.", "Published statistics only; no corpora copied.",
   [("Downloads?", "None; numbers transcribed with citations.")], "mg_core analysis; orchestration change.")
 
-F(50, "E09 seed variance", "I", [R + "002", R + "005"], "T12", "experiment", "offline",
+F(50, "E09 seed variance", "I", [R + "002", R + "005", R + "061"], "T12", "experiment", "offline",
   ["C13-R4", "C13-R1"], ["E09"], ["tests/r6/e09/", "docs/round6/results/E-09/"],
   "Run E09", ["research.r6_e09"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-09/result.md"], "See E09.", "See E09 null rule.", "R6-004 briefs.",
   [("Seeds?", "20 per brief from the 20261203 family.")], "Experiment via runner.")
 
-F(51, "E10 composite exploitation probe", "I", [R + "002", R + "012", R + "007"], "T12", "experiment", "offline",
+F(51, "E10 composite exploitation probe", "I", [R + "002", R + "012", R + "007", R + "061"], "T12", "experiment", "offline",
   ["C13-R3"], ["E10"], ["tests/r6/e10/", "docs/round6/results/E-10/"],
   "Run E10", ["research.r6_e10"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-10/result.md"], "See E10.", "See E10 null rule.", "R6-004 songs.",
   [("Campaign size?", "Fixed in E10.")], "Experiment via runner.")
 
-F(52, "E11 X7b selection comparison and missingness audit", "I", [R + "002", R + "010", R + "007"], "T12", "experiment", "offline",
+F(52, "E11 X7b selection comparison and missingness audit", "I", [R + "002", R + "010", R + "007", R + "061"], "T12", "experiment", "offline",
   ["C14-R1", "C14-R2", "C14-R4"], ["E11"], ["tests/r6/e11/", "docs/round6/results/E-11/"],
   "Run E11", ["research.r6_e11"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-11/result.md"], "See E11.", "See E11 null rule.", "Candidate pools from R6-004 briefs.",
   [("Pool size?", "Fixed in E11.")], "Experiment via runner.")
 
 # ---------------------------------------------------------------- J ablation and album
-F(53, "E02 plan ablation suite", "J", [R + "002", R + "007", R + "011"], "T3", "experiment", "offline",
+F(53, "E02 plan ablation suite", "J", [R + "002", R + "007", R + "011", R + "061"], "T3", "experiment", "offline",
   ["C02-R1", "C17-R1", "C15-R4", "C15-R3"], ["E02"], ["tests/r6/e02/", "docs/round6/results/E-02/"],
   "Run E02: full plan vs flat, THEME stripped, FOLLOW HARMONY stripped, REGISTER off, independent role context",
   ["research.r6_e02"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-02/result.md"], "See E02.", "See E02 null rule.", "R6-004 MGL songs and briefs.",
   [("Ablation by edit?", "Mechanical MGL rewrites, frozen as files before the run.")], "Experiment via runner.")
 
-F(54, "E03 X3b parameter adherence", "J", [R + "002", R + "015", R + "013"], "T7", "experiment", "offline",
+F(54, "E03 X3b parameter adherence", "J", [R + "002", R + "015", R + "013", R + "061"], "T7", "experiment", "offline",
   ["C03-R2", "C16-R1", "C16-R3", "C17-R4"], ["E03"], ["tests/r6/e03/", "docs/round6/results/E-03/"],
   "Run E03", ["research.r6_e03"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-03/result.md"], "See E03.", "See E03 null rule.", "Parameter grid on R6-004 songs.",
   [("Grid?", "Fixed in E03.")], "Experiment via runner.")
 
-F(55, "E17 seam baseline", "J", [R + "002", R + "014"], "T7", "experiment", "offline",
+F(55, "E17 seam baseline", "J", [R + "002", R + "014", R + "061"], "T7", "experiment", "offline",
   ["C02-R3", "C17-R3"], ["E17"], ["tests/r6/e17/", "docs/round6/results/E-17/"],
   "Run E17", ["research.r6_e17"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-17/result.md"], "See E17.", "See E17 null rule.", "R6-004 songs.",
@@ -645,7 +658,7 @@ F(56, "Album checks: palette, signature, arc baseline and order profiles", "J", 
   "A declared album constraint is never checked.", "Album fixtures from R6-004 songs.",
   [("Default arc?", "None preselected; the person chooses a profile.")], "mg_core composer and workspace.")
 
-F(57, "E12 RQ18 offline album experiment", "J", [R + "002", R + "056"], "T13", "experiment", "offline",
+F(57, "E12 RQ18 offline album experiment", "J", [R + "002", R + "056", R + "061"], "T13", "experiment", "offline",
   ["C18-R1", "C18-R2", "C18-R3", "C18-R4"], ["E12"], ["tests/r6/e12/", "docs/round6/results/E-12/"],
   "Run E12", ["research.r6_e12"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-12/result.md"], "See E12.", "See E12 null rule.", "Album briefs in R6-004.",
@@ -656,7 +669,7 @@ F(58, "Evidence bridge to the paper", "K", [R + "002"], "T1", "research-only", "
   ["docs/round6/results/README.md", "scripts/r6/results_registry.py"],
   "A results registry listing every E-NN with outcome, primary estimate, interval, MDE, manifest hash and the claim/reason it informs, for the research lead; null and contrary results listed like supporting ones",
   ["governance.r6_results_registry"],
-  "Registry lists all 22 entries with status (not run / mock only / run) and validates against result files",
+  "Registry lists every E-NN entry with status (not run / mock only / mock and replay / run) and validates against result files; it renders the paper tables from result files only",
   ["docs/round6/results/registry.json"], "Behaviour: results flow to the paper without selection.",
   "An entry with a run result is missing or its outcome differs from the result file.",
   "Result files.", [("Who edits the paper?", "Only the research lead.")], "Python with `python -I`.")
@@ -671,8 +684,8 @@ F(59, "Round 6 scripted journeys", "K", [R + "007", R + "008", R + "025"], "T1",
 F(60, "Round 6 integration and reconciliation", "K",
   [R + "%03d" % i for i in range(2, 60) if i not in (1,)], "T1", "build", "offline", [], [],
   ["docs/round6/", ".autonomy/"],
-  "Full gate, evidence index, owner review, reconciliation of every Round 6 record; capped and local-model experiments reported as blocked or mock-only unless the owner approved them",
-  ["governance.", "docs."], "Full gate green; every Round 6 record passed, blocked with an owner decision, or not_applicable with reason",
+  "Full gate, evidence index, owner review file, reconciliation of every Round 6 record and the Round 6 evidence release: every paper reason mapped to its experiment result or tested instrument, results rendered into the paper tables by R6-058; every experiment ran on its mock and replay or offline arms; optional extensions are listed as not run",
+  ["governance.", "docs."], "Full gate green; every Round 6 record passed or not_applicable with reason; no record blocked; every experiment has a result file with outcome",
   ["docs/round6/final-reconciliation.md"], "Behaviour: the round closes honestly.",
   "A record is marked passed without its evidence.", "-",
-  [("Blocked capped arms?", "Stay blocked with the owner decision named; not failures.")], "Lead-only.")
+  [("Optional extensions?", "Listed as not run; they are outside the Round 6 pass and never block a record.")], "Lead-only.")
