@@ -229,6 +229,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.project = std::move(work);
     c.parentCandidateId = fromCandidate;
     c.transactionJson = mgl::transactionToJson(tx).dump();
+    c.replay = c.transactionJson;
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
@@ -272,6 +273,59 @@ Result<UndoReceipt> WorkspaceSessions::undoCandidate(const std::string& sessionI
     r.restoredRevision = it->second.baseRevision;
     s->candidates.erase(it);
     return r;
+}
+
+Result<const ProjectEntry*> WorkspaceSessions::createSessionProject(const std::string& sessionId, const std::string& title) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    if (s->open.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
+    ProjectEntry pe;
+    do pe.id = newId("p_");
+    while (s->projects.count(pe.id));
+    pe.rootId = "session";
+    std::string t;
+    for (char ch : title)  // printable ASCII only, bounded
+        if (ch >= 0x20 && ch < 0x7F && t.size() < 64) t += ch;
+    pe.name = "session/" + (t.empty() ? std::string("untitled") : t);
+    OpenProject op;
+    op.revision = mgl::revisionOf(op.project);
+    const std::string id = pe.id;
+    s->open.emplace(id, std::move(op));
+    auto [it, ok] = s->projects.emplace(id, std::move(pe));
+    (void)ok;
+    return &it->second;
+}
+
+Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
+                                                           const std::string& fromCandidate, std::string origin, std::string replay) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto op = s->open.find(projectId);
+    if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
+    if (s->candidates.size() >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    const mgl::Project* base = &op->second.project;
+    std::string baseRevision = op->second.revision;
+    if (!fromCandidate.empty()) {
+        auto c = s->candidates.find(fromCandidate);
+        if (c == s->candidates.end() || c->second.projectId != projectId)
+            return Error{"mcp.workspace.unknown_candidate", "unknown candidate id for this project in this session"};
+        base = &c->second.project;
+        baseRevision = c->second.revision;
+    }
+    Candidate c;
+    do c.id = newId("c_");
+    while (s->candidates.count(c.id));
+    c.projectId = projectId;
+    c.baseRevision = baseRevision;
+    c.diff = mgl::diffProjects(*base, result);
+    c.revision = mgl::revisionOf(result);
+    c.project = std::move(result);
+    c.parentCandidateId = fromCandidate;
+    c.origin = std::move(origin);
+    c.replay = std::move(replay);
+    auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
+    (void)ok;
+    return &it->second;
 }
 
 }  // namespace mg::mcp

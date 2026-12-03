@@ -513,6 +513,35 @@ them to be non-empty.
 | S1063 | QStatusBar Class | official page | 2026-12-01 | MG-595 |
 | S1064 | Visibility of System Status (Usability Heuristic #1) | official page | 2026-12-01 | MG-595 |
 | S1065 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-595 |
+| S1100 | ComposerX: Multi-Agent Symbolic Music Composition with LLMs | abstract | 2026-12-02 | MG-614 |
+| S1101 | MuseCoco: Generating Symbolic Music from Text | abstract | 2026-12-02 | MG-619, MG-625, MG-637 |
+| S1102 | CoComposer: LLM Multi-agent Collaborative Music Composition | abstract | 2026-12-02 | MG-614 |
+| S1103 | ByteComposer: a Human-like Melody Composition Method based on Lan... | abstract | 2026-12-02 | MG-633 |
+| S1104 | ChatMusician: Understanding and Generating Music Intrinsically with LLM | abstract | 2026-12-02 | MG-628 |
+| S1105 | Can LLMs "Reason" in Music? An Evaluation of LLMs' Capability of ... | abstract | 2026-12-02 | MG-613, MG-628 |
+| S1106 | Exploring GPT's Ability as a Judge in Music Understanding | abstract | 2026-12-02 | MG-625 |
+| S1107 | CSyMR: Benchmarking Compositional Music Information Retrieval in ... | abstract | 2026-12-02 | MG-626, MG-627 |
+| S1108 | Libretto: Giving LLM Agents a Sense of Musical Structure | abstract | 2026-12-02 | MG-613, MG-619, MG-622 |
+| S1109 | Self-Refine: Iterative Refinement with Self-Feedback | abstract | 2026-12-02 | MG-625 |
+| S1110 | Large Language Models Cannot Self-Correct Reasoning Yet | abstract | 2026-12-02 | MG-625 |
+| S1111 | The algorithmic nature of song-sequencing: statistical regulariti... | abstract | 2026-12-02 | MG-629 |
+| S1112 | An album is a story: Feature arcs in sequences of tracks | abstract | 2026-12-02 | MG-629, MG-630 |
+| S1113 | Automatic Album Sequencing | abstract | 2026-12-02 | MG-629 |
+| S1114 | Hooked: A Game for Discovering What Makes Music Catchy | abstract | 2026-12-02 | MG-615, MG-623, MG-632 |
+| S1115 | Corpus Analysis Tools for Computational Hook Discovery | abstract | 2026-12-02 | MG-623 |
+| S1116 | On Repeat: How Music Plays the Mind | publisher page | 2026-12-02 | MG-615, MG-630 |
+| S1117 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | abstract | 2026-12-02 | MG-631 |
+| S1118 | Large Language Models are not Fair Evaluators | abstract | 2026-12-02 | MG-631 |
+| S1119 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | abstract | 2026-12-02 | MG-631 |
+| S1120 | The melodic-harmonic 'divorce' in rock | abstract | 2026-12-02 | MG-620, MG-621, MG-623, MG-635 |
+| S1121 | Statistical Analysis of Harmony and Melody in Rock Music | bibliographic record | 2026-12-02 | MG-623, MG-635 |
+| S1122 | MM algorithms for generalized Bradley-Terry models | abstract | 2026-12-02 | MG-632 |
+| S1123 | sccache - Shared Compilation Cache (README) | official page | 2026-12-02 | MG-639 |
+| S1124 | <LANG>_COMPILER_LAUNCHER (target property) | official page | 2026-12-02 | MG-639 |
+| S1125 | CMAKE_MSVC_DEBUG_INFORMATION_FORMAT | official page | 2026-12-02 | MG-639 |
+| S1126 | Qwen3.8-27B model card (thinking control) | official page | 2026-12-02 | MG-625, MG-642 |
+| S1127 | Batch processing (Message Batches API) | official page | 2026-12-02 | MG-633 |
+| S1128 | How-to guides (Diataxis) | official page | 2026-12-02 | MG-640 |
 
 ## URL equivalences
 

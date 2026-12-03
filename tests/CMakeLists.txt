@@ -22,6 +22,13 @@ mg_apply_flags(mgl_lint_check)
 add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
 
+# MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
+mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
+target_link_libraries(album_check PRIVATE mg_core)
+mg_apply_flags(album_check)
+add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
@@ -40,6 +47,12 @@ target_link_libraries(model_parameters_check PRIVATE mg_core)
 mg_apply_flags(model_parameters_check)
 add_test(NAME core.model_parameters COMMAND mg_core_tests model_parameters_check)
 set_tests_properties(core.model_parameters PROPERTIES PASS_REGULAR_EXPRESSION "model_parameters_check: OK")
+# MG-618: Qt-free hard gate reasons (every reason, PROGRAM-resolved and named ranges, REGISTER, per-track cap).
+mg_test_program(mg_core_tests gate_reasons_check core_standalone/gate_reasons_check.cpp)
+target_link_libraries(gate_reasons_check PRIVATE mg_core)
+mg_apply_flags(gate_reasons_check)
+add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
+set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
@@ -1613,6 +1626,17 @@ mg_mgl_cli(compile_unwritable 3 "mgl|compile|${MG_MGL_FX}/compile/reference.mgl|
 mg_mgl_cli(inspect 0 "mgl|inspect|${MG_MGL_FX}/transaction/project.mgl" "-DREGEX=engineCells.: 3")
 mg_mgl_cli(inspect_semantic_error 5 "mgl|inspect|${MG_MGL_FX}/cli/semantic_error.mgl")
 mg_mgl_cli(compile_with_base 0 "mgl|compile|${MG_MGL_FX}/compile/reference.mgl|--seed|8|--base|${MG_MGL_OUT}/a.mgproj|--out|${MG_MGL_OUT}/c.mid")
+# MG-618: a failed hard gate lists its reasons and names the instrument range it used (D1 bass, PROGRAM 38: 28..67).
+mg_mgl_cli(gate_d1_compile 0 "mgl|compile|${MG_MGL_FX}/gate/bass_d1.mgl|--out|${MG_MGL_OUT}/gate_d1.mid|--project|${MG_MGL_OUT}/gate_d1.mgproj"
+           "-DREGEX=gate: fail .[0-9]+ reasons?.*gate.range.*BASS: note D1 .26.*synth_bass range E1..G4 .28..67, from PROGRAM 38.. REGISTER D1..D3")
+mg_mgl_cli(gate_d1_analyze 0 "analyze|${MG_MGL_OUT}/gate_d1.mgproj" "-DREGEX=hardGatePassed.: false.*hardGateReasons.*28..67")
+mg_mgl_cli(gate_e1_compile 0 "mgl|compile|${MG_MGL_FX}/gate/bass_e1.mgl|--out|${MG_MGL_OUT}/gate_e1.mid|--project|${MG_MGL_OUT}/gate_e1.mgproj"
+           "-DREGEX=wrote " "-DNOTREGEX=gate: fail")
+mg_mgl_cli(gate_e1_analyze 0 "analyze|${MG_MGL_OUT}/gate_e1.mgproj" "-DREGEX=hardGatePassed.: true" "-DNOTREGEX=hardGateReasons")
+set_tests_properties(cli.mgl_gate_d1_compile PROPERTIES FIXTURES_SETUP mgl_gate_d1)
+set_tests_properties(cli.mgl_gate_d1_analyze PROPERTIES FIXTURES_REQUIRED mgl_gate_d1)
+set_tests_properties(cli.mgl_gate_e1_compile PROPERTIES FIXTURES_SETUP mgl_gate_e1)
+set_tests_properties(cli.mgl_gate_e1_analyze PROPERTIES FIXTURES_REQUIRED mgl_gate_e1)
 mg_mgl_cli(inspect_with_base 0 "mgl|inspect|${MG_MGL_FX}/compile/reference.mgl|--base|${MG_MGL_OUT}/a.mgproj" "-DREGEX=regenerate")
 set_tests_properties(cli.mgl_compile_with_base cli.mgl_inspect_with_base PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 mg_mgl_cli(revision_missing_project 3 "mgl|revision|${MG_MGL_FX}/compile/reference.mgl|${MG_MGL_OUT}/no-such.mgproj")
@@ -1887,6 +1911,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
 # Round 4 AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
+# Round 5 refused plan retention (MG-624).
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

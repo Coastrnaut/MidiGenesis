@@ -7,7 +7,12 @@
 #include <atomic>
 #include <string>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "tool_support.h"
@@ -127,6 +132,53 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
+// MG-626: the person's approval of a stored candidate: a version by the user of kind `approval` whose content hash
+// equals the candidate's, on the branch the candidate was prepared on, after the candidate. Returns its revision id.
+Result<std::string> approvalOf(ws::WorkspaceService& svc, const ws::Snapshot& candidate, const std::string& hash) {
+    std::string origin = "main";
+    if (auto meta = svc.revisionMetadata(candidate.revision.id.str()); meta.ok() && meta->baseRevision) {
+        if (auto base = svc.snapshotAt(meta->baseRevision->str()); base.ok()) origin = base->branch.id.str();
+    }
+    auto hist = svc.history(origin, ws::kMaxHistoryLimit);
+    if (!hist.ok()) return hist.error();
+    for (const auto& v : hist.value()) {
+        if (v.record.sequence <= candidate.revision.sequence) break;  // newest first: nothing older can approve it
+        if (v.record.envelopeHash != hash) continue;
+        auto m = svc.revisionMetadata(v.record.id.str());
+        if (m.ok() && m->operation == "approval" && m->authorType == ws::ActorKind::User && m->resultHash == hash) return v.record.id.str();
+    }
+    return Error{"mcp.song.not_approved",
+                 "the person has not approved this candidate; they approve it in the studio. Nothing was exported or written"};
+}
+
+ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
+    if (!ctx.songWorkspace) return noSong();
+    auto& svc = *ctx.songWorkspace;
+    const std::string rev = a["candidate_revision"].asString(), hash = a["candidate_hash"].asString();
+    auto cand = ws::verifyCandidate(svc, rev, hash);  // an assistant's version with exactly this content
+    if (!cand.ok()) return fail(cand.error());
+    auto approved = approvalOf(svc, cand.value(), hash);
+    if (!approved.ok()) return fail(approved.error());
+    auto snap = svc.snapshotAt(approved.value());
+    if (!snap.ok()) return fail(snap.error());
+    if (snap->revision.envelopeHash != hash) return errorOutcome("ws.workbench.hash: the approved version does not match the candidate");
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(snap->envelope.score));
+    if (bytes.size() > kMaxExportBytes)
+        return fail("mcp.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) + " bytes; export it from the studio");
+    const auto view = ws::planViewOf(snap->envelope);
+    const std::string mglText = view.state == ws::PlanState::Attached ? view.planText : std::string();
+    Json out = Json::object();
+    out["candidate_revision"] = Json(rev);
+    out["approved_revision"] = Json(approved.value());
+    out["mgl"] = Json(mglText);
+    out["mgl_sha256"] = Json(sha256Hex(mglText));
+    out["midi_base64"] = Json(base64Encode(bytes));
+    out["midi_bytes"] = Json(static_cast<std::int64_t>(bytes.size()));
+    out["midi_sha256"] = Json(sha256Hex(bytes));
+    out["written_to_disk"] = Json(false);
+    return ok(std::move(out));
+}
+
 }  // namespace
 
 void registerSongWorkspaceTools(ToolRegistry& r) {
@@ -166,6 +218,19 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
               "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},"origin_branch":{"type":"string"},
               "base_revision":{"type":"string"},"note":{"type":"string"}}})J"),
             {"candidate.write"}, SideEffect::CandidateWrite, propose);
+    addTool(r, "song.export", "Export an approved candidate",
+            "Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a "
+            "Standard MIDI File (base64, at most 180000 bytes) with SHA-256 of each, in the result. Refused with nothing "
+            "returned (mcp.song.not_approved) until the person's approval version with the candidate's content exists. Takes no "
+            "path and writes nothing: no file, no version.",
+            objectSchema({{"candidate_revision", parse(R"J({"type":"string","minLength":40,"maxLength":40,"pattern":"^rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","description":"candidate revision from mgl.compile_candidate or song.propose"})J")},
+                          {"candidate_hash", parse(R"J({"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"candidate content hash from mgl.compile_candidate or song.propose"})J")}},
+                         {"candidate_revision", "candidate_hash"}),
+            parse(R"J({"type":"object","required":["candidate_revision","approved_revision","mgl","mgl_sha256","midi_base64","midi_bytes","midi_sha256","written_to_disk"],"properties":{
+              "candidate_revision":{"type":"string"},"approved_revision":{"type":"string"},"mgl":{"type":"string"},"mgl_sha256":{"type":"string"},
+              "midi_base64":{"type":"string"},"midi_bytes":{"type":"integer","minimum":0,"maximum":180000},"midi_sha256":{"type":"string"},
+              "written_to_disk":{"type":"boolean","enum":[false]}}})J"),
+            {"score.read"}, SideEffect::ReadOnly, exportSong);
 }
 
 }  // namespace mg::mcp
