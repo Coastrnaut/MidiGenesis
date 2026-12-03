@@ -1,0 +1,2 @@
+song-time: 8 metrics, 160 bars, 6986 notes, best of 5: 0.40 ms
+source: 79a8214737a71063e299aaa83f4eccd0725ccb33 + uncommitted metric_tool song-time; probe = generate --prompt "lofi hip hop" --seed 1 (oracle.song_fit work dir)
