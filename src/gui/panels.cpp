@@ -37,7 +37,6 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
-#include "midigenesis/qt/worker.h"
 
 namespace mg::gui {
 
@@ -420,36 +419,19 @@ void JobManager::refreshRow(int id) {
 }
 
 // ---------------- MG-117 ----------------
-ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFile, QWidget* parent,
+ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
                            std::shared_ptr<qt::CredentialStore> store, const QString& credentialTarget)
-    : QWidget(parent), manifestDir_(manifestDir), settingsFile_(settingsFile),
+    : QWidget(parent), settingsFile_(settingsFile),
       store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
       credentialTarget_(credentialTarget.isEmpty() ? QString(qt::kClaudeCredentialTarget) : credentialTarget) {
     setObjectName("modelManager");
     setAccessibleName(tr("Model manager"));
     auto* lay = new QVBoxLayout(this);
-    auto* info = new QLabel(tr("Algorithmic engines: %1 catalog strategies (always available offline). Optional models are never downloaded "
-                               "automatically; an adapter can only connect after its license is approved in models/manifests.")
+    auto* info = new QLabel(tr("Algorithmic engines: %1 catalog strategies (always available offline). Nothing is downloaded "
+                               "automatically; an optional language model connects only to the endpoint you configure here.")
                                 .arg(gen::GeneratorRegistry::builtin().size()), this);
     info->setWordWrap(true);
     lay->addWidget(info);
-    table_ = new QTableWidget(this); nameTableCornerButton(table_);
-    table_->setAccessibleName(tr("Model manifest entries"));
-    table_->setColumnCount(4);
-    table_->setHorizontalHeaderLabels({tr("Entry"), tr("Kind"), tr("Supported"), tr("License status")});
-    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    const auto entries = qt::listManifestEntries(manifestDir_);  // read-only license records (MG-138: no neural adapters)
-    table_->setRowCount(static_cast<int>(entries.size()));
-    for (int i = 0; i < table_->rowCount(); ++i) {
-        const auto& e = entries[static_cast<std::size_t>(i)];
-        table_->setItem(i, 0, new QTableWidgetItem(e.name));
-        table_->setItem(i, 1, new QTableWidgetItem(e.kind));
-        table_->setItem(i, 2, new QTableWidgetItem(e.supported ? tr("yes") : tr("no (removed)")));
-        auto* st = new QTableWidgetItem(e.approved ? tr("approved") : tr("blocked: ") + e.reason);
-        st->setToolTip(e.reason);
-        table_->setItem(i, 3, st);
-    }
-    lay->addWidget(table_);
     endpoint_ = new QLineEdit(this);
     endpoint_->setAccessibleName(tr("Local LLM endpoint"));
     endpoint_->setPlaceholderText("http://127.0.0.1:1234/v1  (optional local LLM on this machine)");
@@ -750,7 +732,6 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     lay->addWidget(limits);
 }
 int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRegistry::builtin().size()); }
-int ModelManager::manifestEntryCount() const { return table_->rowCount(); }
 void ModelManager::persistNetwork() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveNetworkSettings(*st, net_);
@@ -823,8 +804,6 @@ QString ModelManager::llmGateReason() const {
     auto v = qt::validateLoopbackUrl(url);
     if (!v) return QString::fromStdString(v.error().message);
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline mode); choose Local only in the Models panel");
-    auto d = qt::checkManifest(manifestDir_, kLocalLlmManifestEntry);
-    if (!d.approved) return tr("local LLM use is not approved in the model manifest (%1)").arg(d.reason);
     return QString();
 }
 std::optional<qt::LlmEndpointConfig> ModelManager::approvedLlm() const {

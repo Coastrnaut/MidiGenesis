@@ -2,7 +2,7 @@
 """MG-302 / MG-431 / MG-609: native on-screen screenshot inventory (capture, manifest build and display-free checks).
 
 Usage:
-  python -I scripts/screenshot_inventory.py capture --tool PATH [--program NAME] --raw DIR [--timeout 900] [--models-dir DIR]
+  python -I scripts/screenshot_inventory.py capture --tool PATH [--program NAME] --raw DIR [--timeout 900]
       Runs tests/tools/screenshot_inventory (shows real studio windows on the desktop; start it only when the person at
       the computer agreed) under a hard timeout. Snapshots the studio's and Qt's per-user registry keys before and after
       and restores them from the export if anything changed. PNGs go to DIR (outside git).
@@ -16,7 +16,7 @@ Usage:
       (completeness, hashes and sizes of committed PNGs, budget, labels, no absolute or user-profile paths, README
       statements, owner review pending). No MG-609 manifest yet: reported as pending (the lead runs the capture with the
       owner's agreement). Needs no display. Never touches the network.
-  python -I scripts/screenshot_inventory.py plan-run --tool PATH [--program NAME] --out DIR [--models-dir DIR]
+  python -I scripts/screenshot_inventory.py plan-run --tool PATH [--program NAME] --out DIR
       CTest ux.screenshot_inventory_plan: runs the tool with --dry-run --round4-only (offscreen platform forced by the
       tool before the application starts; no window, no image) and then plan-check on DIR/plan.json.
   python -I scripts/screenshot_inventory.py plan-check --plan PATH
@@ -156,8 +156,6 @@ def cmd_capture(a):
     env["TMP"] = env["TEMP"] = str(scratch / "tmp")
     cmd = [str(Path(a.tool).resolve()), *([a.program] if a.program else []), "--out", str(raw), "--timeout-s", str(max(60, a.timeout - 60)),
            "--neutral-dir", str(scratch / "pick")]
-    if a.models_dir:
-        cmd += ["--models-dir", str(Path(a.models_dir).resolve())]
     try:
         r = subprocess.run(cmd, env=env, timeout=a.timeout, capture_output=True, text=True, errors="replace")
         code, out = r.returncode, (r.stdout + r.stderr)
@@ -668,8 +666,6 @@ def cmd_plan_run(a):
     env = dict(os.environ)
     env["QT_QPA_PLATFORM"] = "offscreen"  # belt and braces: the tool forces it itself before the application starts
     cmd = [str(Path(a.tool).resolve()), *([a.program] if a.program else []), "--out", str(out), "--dry-run", "--round4-only", "--timeout-s", "540"]
-    if a.models_dir:
-        cmd += ["--models-dir", str(Path(a.models_dir).resolve())]
     try:
         r = subprocess.run(cmd, env=env, timeout=580, capture_output=True, text=True, errors="replace")
         print((r.stdout + r.stderr).strip()[-4000:])
@@ -840,7 +836,6 @@ def main():
     c.add_argument("--tool", required=True)
     c.add_argument("--program", default=None)
     c.add_argument("--raw", required=True)
-    c.add_argument("--models-dir")
     c.add_argument("--timeout", type=int, default=900)
     b = sub.add_parser("build")
     b.add_argument("--raw", required=True)
@@ -854,7 +849,6 @@ def main():
     pr.add_argument("--tool", required=True)
     pr.add_argument("--program", default=None)
     pr.add_argument("--out", required=True)
-    pr.add_argument("--models-dir")
     pc = sub.add_parser("plan-check")
     pc.add_argument("--plan", required=True)
     sub.add_parser("self-test")
