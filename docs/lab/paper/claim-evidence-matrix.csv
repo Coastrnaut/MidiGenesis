@@ -96,6 +96,7 @@ C05,C05-R2,arxiv:2405.15793,Yang2024sweagent,"Sec 5.1, Table 3 (rows No edit vs 
 C05,C05-R2,arxiv:2310.06770,Jimenez2024swebench,"Sec 2 evaluation metrics (patch applied with unix patch, then tests); Sec 5 paragraph ""Generating patches is easier than generating whole files"" (p. 7); Table 5",direct,independent-review-round5-C05,supports,True
 C05,C05-R2,arxiv:2510.12487,Glukhov2025diffxyz,Sec 4 Tables 1-2; Sec 5 Table 5,indirect,independent-review-round3-C05,supports,True
 C05,C05-R2,arxiv:2609.38257,Tao2026how,"Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",indirect,independent-review-round5-C05,supports,True
+C05,C05-R2,arxiv:2611.29225,Lu2026iterasong,"p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",direct,independent-review-round7-C05,partial,False
 C05,C05-R3,arxiv:2405.15793,Yang2024sweagent,"Sec 5.1 (Guardrails), Table 3; Appendix (edit command linting)",direct,independent-review-round5-C05,supports,True
 C05,C05-R3,arxiv:2304.05128,Chen2024teaching,"Sec 5.2.2, Table 3; Sec 4",direct,independent-review-1,supports,True
 C05,C05-R3,doi:10.1162/tacl_a_00713,Kamoi2024when,"Sec 5.1, Table 5; Abstract findings (2)",indirect,independent-review-1,supports,True
@@ -182,6 +183,8 @@ C08,C08-R4,url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20e
 C08,C08-R4,doi:10.1038/s41597-025-04976-z,,"Methods, p. 3",indirect,independent-review-round3-C08,partial,False
 C09,C09-R1,doi:10.1145/289.291,Haerder1983principles,"Sec 1.2-1.3, pp.291-292 (system failure; global UNDO, partial REDO)",indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C09,C09-R1,url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,Gray1981the,"'Logging and locking', TR pp.11-13, Figs 3-5",indirect,independent-rereview-C07-C08-C09-C20,supports,True
+C09,C09-R1,doi:10.1145/2517349.2522726,Chidambaram2013optimistic,"Sec 6.1 and Table 1 (PDF p. 12, p. 239); Sec 7.1-7.2 and Table 3 (PDF p. 13, p. 240)",indirect,independent-review-round6-C09,supports,True
+C09,C09-R1,doi:10.1145/2815400.2815402,,"Abstract (p. 18); Sec 3.2 atomic-sector assumption (PDF p. 6); Sec 6 Limitations (PDF p. 13, p. 30); Sec 7.3 (PDF p. 15, p. 32)",indirect,independent-review-round6-C09,partial,False
 C09,C09-R2,url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,Gray1981the,"'Time-domain addressing: one solution', TR pp.7-8",indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C09,C09-R2,doi:10.14778/2947618.2947619,Maddox2016decibel,Sec 2.2.2 'Version Control Model',indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C09,C09-R2,doi:10.1145/1084805.1084812,,"Sec 2.1 'Application of provenance', p.32",indirect,independent-review-round4-C09,partial,False
@@ -312,6 +315,7 @@ C14,C14-R1,arxiv:2410.06084,,"Abstract (p. 1); Sec 1 ""Quality-diversity trade-o
 C14,C14-R1,doi:10.1007/s10710-017-9307-y,,Abstract; Sec. 3.1 Multi-Objective Optimization (manuscript p. 7); Sec. 5.2 melody objectives (pp. 13-14),direct,independent-review-round3-C14,partial,False
 C14,C14-R1,arxiv:2511.17879,Wu2026generative,Sec. 1 and Fig. 1 (pp. 1-2); Tables 1-2 (p. 15),direct,independent-review-round3-C14,partial,False
 C14,C14-R1,arxiv:1811.02549,,Sec. 1 (p. 2); Sec. 3 Temperature sweep and Fig. 1 (pp. 3-4),indirect,independent-review-round3-C14,partial,False
+C14,C14-R1,doi:10.23919/eusipco63237.2025.11226365,,Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5) (arXiv v1 pages),indirect,independent-review-round7-C14,partial,False
 C14,C14-R2,arxiv:2405.01480,Akhter2024common,"Sec 2.2 ""Weighted sum method"", Fig. 2 (p. 6); Sec 1 summary (p. 3)",indirect,independent-review-round3-C14,supports,True
 C14,C14-R2,doi:10.5281/zenodo.849964,Freitas2011melody,Sec 3 (p. 4) and Sec 4 results,direct,independent-review-round3-C14,supports,True
 C14,C14-R2,arxiv:2407.01502,Kapoor2025ai,"Sec 2.2, Fig. 1 (pp. 3-4)",direct,independent-review-round3-C14,supports,True
@@ -383,6 +387,7 @@ C17,C17-R2,doi:10.7916/cm.v0i96.5312,,"Section on early repetition, journal pp.2
 C17,C17-R2,doi:10.5281/zenodo.1415623,,"Sec 2.1 (PDF p.3); Sec 2.3 (PDF p.5, 6462 sections); Sec 3-3.2 and Table 1 (PDF pp.5-6); Sec 4-5 (PDF p.7)",indirect,independent-review-round6-C17,partial,False
 C17,C17-R2,hal:hal-01798672,,"Sec II.B-C, II.E-F and Fig. 2 (HAL PDF pp.2-4; proceedings pp.280-282)",indirect,independent-review-round6-C17,partial,False
 C17,C17-R2,doi:10.3389/fpsyg.2017.00416,,Sec 2.2 (PDF pp.3-4); Sec 3.3 (PDF p.6); Fig. 5 (PDF p.10),indirect,independent-review-round6-C17,partial,False
+C17,C17-R2,doi:10.5281/zenodo.3527870,Nieto2019the,"Sec 3.1-3.2 (PDF p. 3, p. 567); Sec 3.3, Figs 4-5 (PDF p. 4, p. 568); 81.1% of segments starting on a downbeat: Fig. 7 text (PDF p. 5, p. 569)",indirect,independent-review-round7-C17,supports,True
 C17,C17-R3,arxiv:2108.05064,Chang2021variablelength,"Sec 1 (PDF p.1); evaluation section, Tables 2-3 (PDF p.6)",direct,independent-review-round6-C17,supports,True
 C17,C17-R3,arxiv:2010.07518,Dai2020automatic,Sec 5 (PDF p.6),direct,independent-review-round6-C17,supports,True
 C17,C17-R3,arxiv:1907.01164,Pati2019learning,Sec 1 and Fig. 1 (PDF pp.1-2); Sec 3 (PDF pp.2-4); Sec 4.3-4.4 and Table 2 (PDF p.5); Sec 4.6 and Fig. 9 (PDF pp.5-6),direct,independent-review-round6-C17,supports,True
@@ -422,6 +427,8 @@ C19,C19-R1,doi:10.1002/cpe.6544,Souza2021workflow,"Abstract; Sec. 2 and Table 1 
 C19,C19-R2,doi:10.1007/s42979-022-01220-y,Yin2022measuring,Abstract; Discussion (pp. 15-16); Figs. 6-8,direct,independent-review-5,supports,True
 C19,C19-R2,doi:10.1007/s10618-022-00835-2,Malandrino2022an,"Sec 5.1, Tables 4-6",direct,independent-review-5,supports,True
 C19,C19-R2,doi:10.1162/comj_a_00359,,p. 70 (plagiarism as application); pp. 79-80 (no common ground truth),direct,independent-review-round4-C19,partial,False
+C19,C19-R2,arxiv:2107.09889,Liu2021finegrained,Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7),direct,independent-review-round6-C19,supports,True
+C19,C19-R2,doi:10.5281/zenodo.14877451,,"Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803; Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",direct,independent-review-round6-C19,partial,False
 C19,C19-R3,doi:10.1038/s42256-024-00878-8,Longpre2024a,"Sec 2 (Data Provenance Explorer/Card), Sec 3.1, Table 2 (preprint)",indirect,independent-review-5,supports,True
 C19,C19-R3,doi:10.1145/3458723,Gebru2021datasheets,"Sec 3.3 (collection process), Sec 3.6 (distribution: license/ToU questions)",indirect,independent-review-5,supports,True
 C19,C19-R3,doi:10.1609/aies.v8i1.36528,Agnew2025sound,Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31),direct,independent-review-round5-C19,supports,True

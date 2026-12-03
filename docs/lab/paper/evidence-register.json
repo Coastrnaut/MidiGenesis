@@ -311,6 +311,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2107.09889",
+   "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
+   "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
+   "year": 2021,
+   "venue": "arXiv preprint (v2, 2023)",
+   "doi": "10.48550/arXiv.2107.09889",
+   "arxiv": "2107.09889",
+   "openalex": "openalex pending",
+   "url": "https://arxiv.org/abs/2107.09889v2",
+   "version": "preprint",
+   "bibkey": "Liu2021finegrained",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2108.05064",
    "title": "Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encoding",
    "authors": "Chin-Jui Chang; Chun-Yi Lee; Yi-Hsuan Yang",
@@ -1827,10 +1841,10 @@
    "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
    "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
    "year": 2026,
-   "venue": "arXiv preprint 2611.29225v1 (AAAI demonstration format)",
-   "doi": "",
+   "venue": "arXiv preprint 2611.29225v1 (arXiv comment: AAAI 2027 Demonstration Program, accepted; extended version with appendix)",
+   "doi": "10.48550/arxiv.2611.29225",
    "arxiv": "2611.29225",
-   "openalex": "",
+   "openalex": "openalex pending (429)",
    "url": "https://arxiv.org/abs/2611.29225",
    "version": "preprint",
    "bibkey": "Lu2026iterasong",
@@ -2831,6 +2845,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.1145/2517349.2522726",
+   "title": "Optimistic crash consistency",
+   "authors": "Vijay Chidambaram; Thanumalayan Sankaranarayana Pillai; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+   "year": 2013,
+   "venue": "Proceedings of the 24th ACM Symposium on Operating Systems Principles (SOSP '13), pp. 228-243",
+   "doi": "10.1145/2517349.2522726",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "url": "https://doi.org/10.1145/2517349.2522726",
+   "version": "published",
+   "bibkey": "Chidambaram2013optimistic",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "doi:10.1145/2723872.2723882",
    "title": "An introduction to Docker for reproducible research",
    "authors": "Carl Boettiger",
@@ -2840,6 +2868,20 @@
    "arxiv": "1410.0846",
    "openalex": "",
    "url": "https://arxiv.org/abs/1410.0846",
+   "version": "published",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
+   "work_key": "doi:10.1145/2815400.2815402",
+   "title": "Using Crash Hoare logic for certifying the FSCQ file system",
+   "authors": "Haogang Chen; Daniel Ziegler; Tej Chajed; Adam Chlipala; M. Frans Kaashoek; Nickolai Zeldovich",
+   "year": 2015,
+   "venue": "Proceedings of the 25th Symposium on Operating Systems Principles (SOSP '15), pp. 18-37",
+   "doi": "10.1145/2815400.2815402",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "url": "https://doi.org/10.1145/2815400.2815402",
    "version": "published",
    "bibkey": null,
    "cited_by_counted_link": false
@@ -3881,6 +3923,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+   "title": "On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation",
+   "authors": "Matteo Petteno; Alessandro Ilic Mezza; Alberto Bernardini",
+   "year": 2025,
+   "venue": "2025 33rd European Signal Processing Conference (EUSIPCO), pp. 441-445",
+   "doi": "10.23919/EUSIPCO63237.2025.11226365",
+   "arxiv": "2511.07118",
+   "openalex": "openalex pending",
+   "url": "https://doi.org/10.23919/EUSIPCO63237.2025.11226365",
+   "version": "published (read in the open arXiv v1 copy)",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
    "work_key": "doi:10.24963/ijcai.2025/1116",
    "title": "Algorithmic Composition Using Narrative Structure and Tension",
    "authors": "Francisco Braga; Gilberto Bernardes; Roger B. Dannenberg; Nuno M. R. Correia",
@@ -4427,6 +4483,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.5281/zenodo.14877451",
+   "title": "Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases",
+   "authors": "Saebyul Park; Halla Kim; Jiye Jung; Juyong Park; Jeounghoon Kim; Juhan Nam",
+   "year": 2024,
+   "venue": "Proceedings of the 25th ISMIR Conference (ISMIR 2024), pp. 799-806",
+   "doi": "10.5281/zenodo.14877451",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "url": "https://doi.org/10.5281/zenodo.14877451",
+   "version": "published",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
    "work_key": "doi:10.5281/zenodo.1492519",
    "title": "StructureNet: Inducing Structure in Generated Melodies",
    "authors": "Gabriele Medeot; Srikanth Cherla; Katerina Kosta; Matt McVicar; Samer Abdallah; Marco Selvi; Ed Newton-Rex; Kevin Webster",
@@ -4452,6 +4522,20 @@
    "url": "https://zenodo.org/record/3527750",
    "version": "published",
    "bibkey": "Bittner2019mirdata",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.5281/zenodo.3527870",
+   "title": "The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music",
+   "authors": "Oriol Nieto; Matthew McCallum; Matthew E. P. Davies; Andrew Robertson; Adam Stark; Eran Egozy",
+   "year": 2019,
+   "venue": "Proceedings of the 20th ISMIR Conference (ISMIR 2019), pp. 565-572",
+   "doi": "10.5281/zenodo.3527870",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "url": "https://doi.org/10.5281/zenodo.3527870",
+   "version": "published",
+   "bibkey": "Nieto2019the",
    "cited_by_counted_link": true
   },
   {
@@ -7609,6 +7693,33 @@
   },
   {
    "claim": "C05",
+   "reason": "C05-R2",
+   "work_key": "arxiv:2611.29225",
+   "locator": "p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",
+   "finding": "Qwen-Max maps natural-language requests to a bounded set of scoped MCP editing primitives (global, track, section, bar/note; deterministic and scoped generative) over a persistent multi-track SongProject; before any mutation a safety module checks that targets exist and are unambiguous, arguments are valid and the operation is supported, and rejects failing requests without modifying the project. Over 20 ten-turn sessions (200 turns; 5 projects from one rule-based pop generator; 10 Chinese, 10 English; one model) the authors report 125/140 mutation turns completed (145/160 with the 20 observation turns), 40/40 scripted invalid requests (for example a nonexistent 'chorus 99' or a 127-semitone transposition) rejected with the revision number unchanged, and 200/200 'state consistency'. The 15 incomplete mutation turns were 3 target-binding errors (the agent supplied section_8 instead of section_9, which validation rejected before mutation) and 12 downstream dependency failures.",
+   "entailment": "Partial for C05-R2: in an LLM music-editing application, edits issued as scoped primitives that name their target failed visibly, as rejections that left the project unchanged, when the model bound the wrong section (3 turns) or a request was invalid (40 scripted turns). It does not test the R2 contrast: there is no whole-artifact or free-form rewrite arm; the rejections come from a separate pre-mutation validator (the C05-R3 mechanism), not from a bounded edit failing to apply; 40 of the 43 rejections were designed invalid user requests, not model-written malformed edits; the paper does not say how validation recognised section_8 as a mismatch; and confinement of each edit to its scope is folded into the authors' scoring rule rather than reported as a count.",
+   "context": "Web DAW (Node.js backend, FluidSynth WASM playback); persistent SongProject with 11-12 tracks, 14-16 sections and 6,241-8,536 note events per project; Qwen-Max calls observation, DAW-control, deterministic and scoped generative primitives through a stdio MCP client-server path; four workflows (track-first, section-first, note-first, mixed) per project.",
+   "limitations": "Five-page demonstration preprint with appendix, not peer reviewed as a full paper; scoring by the authors; one model; five projects from a shared rule-based generator with dependent turns, which the authors call descriptive, not evidence of generalization (App. C); a scoped regeneration adapter in the evaluated build; 'state consistency' undefined; no comparison with whole-project regeneration; no listening or user study.",
+   "directness_worker": "direct",
+   "counterevidence": "15 of 140 mutation turns did not complete, concentrated in 3 sessions (1/7, 2/7 and 3/7 completed); scoped primitives do not ensure the model binds the right target, they make a wrong binding fail.",
+   "access": "full_text",
+   "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+   "source_url": "https://arxiv.org/pdf/2611.29225v1",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round7-C05",
+    "identity": "ok (arXiv API: 2611.29225v1, only version, 2026-11-22, cs.SD; DataCite 10.48550/arxiv.2611.29225: title exact, 8 authors, 2026; OpenAlex pending (429))",
+    "locator_checked": "yes",
+    "finding_accurate": "yes (for the proposed finding below; no C05 finding existed)",
+    "verdict": "partial",
+    "directness": "direct",
+    "notes": "Music LLM application of bounded, scoped MCP edit primitives with pre-mutation validation: 40/40 scripted invalid requests and 3 model mistargets (section_8 for section_9) rejected without mutation; 125/140 mutation turns completed (main text 145/160 including observations); 200/200 'state consistency' undefined. Not 'supports' for R2: no whole-artifact or free-form arm, so the 'instead of silently rewriting the whole artifact' contrast is untested; the visibility comes from a validator (R3 mechanism) rather than from a bounded edit failing to apply; 40 of 43 rejections are designed invalid user requests; scope confinement is part of the scoring rule, not a reported count. Directness direct (mechanism family tested in an LLM music application), scope partial. Note for the lead: the 40/40 pre-mutation rejections are better evidence for C05-R3 (validators enforcing explicit rules), but C05-R3 already has 5 counted links; not proposed here."
+   },
+   "counted": false
+  },
+  {
+   "claim": "C05",
    "reason": "C05-R3",
    "work_key": "arxiv:2405.15793",
    "locator": "Sec 5.1 (Guardrails), Table 3; Appendix (edit command linting)",
@@ -9928,6 +10039,60 @@
     "notes": "TR pp.11-13, Figs 3-5: DO-UNDO-REDO log records for protected actions; undo/redo must be restartable. Conceptual exposition."
    },
    "counted": true
+  },
+  {
+   "claim": "C09",
+   "reason": "C09-R1",
+   "work_key": "doi:10.1145/2517349.2522726",
+   "locator": "Sec 6.1 and Table 1 (PDF p. 12, p. 239); Sec 7.1-7.2 and Table 3 (PDF p. 13, p. 240)",
+   "finding": "Replaying traces of SQLite journaled transactions (its rollback journal, not WAL) at 100 simulated crash points, ext4 with cache flushes always recovered to the pre- or post-transaction state (50 old, 50 new), whereas ext4 without flushes left 73 of 100 crash points inconsistent; OptFS recovered consistently at every tested crash point (and in all 400 crash scenarios of Table 1).",
+   "entailment": "Measures the reason's conditional: a journaled transaction returns storage to the last committed (or previous) state after a crash when the layers below honour write ordering, and often fails when they do not.",
+   "context": "Linux ext4 and OptFS prototype; block-level crash simulation; SQLite and gedit case studies.",
+   "limitations": "Crash points are block-trace reorderings in a simulator that honours flush barriers by construction, so the 'with flush' 100/100 shows what the journal achieves when the device honours ordering, not that real devices do (the C09-R1 contrary entries cover that); SQLite rollback journal, not WAL, on Linux ext4, not Windows NTFS; OptFS prototype evaluated by its authors (same lab as Pillai et al., a contrary entry); not music.",
+   "directness_worker": "indirect",
+   "counterevidence": "Same paper: without flushes 73 of 100 SQLite crash points were inconsistent (recovery fails when ordering is not enforced).",
+   "access": "full_text",
+   "cache_sha256": "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071",
+   "source_url": "https://research.cs.wisc.edu/adsl/Publications/optfs-sosp13.pdf",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round6-C09",
+    "identity": "ok (Crossref: 'Optimistic crash consistency'; Chidambaram, Pillai, Arpaci-Dusseau, Arpaci-Dusseau; Proc. 24th ACM SOSP, pp. 228-243; 2013)",
+    "locator_checked": "yes: Sec 6.1 and Table 1 on PDF p. 12 (p. 239); Sec 7.1-7.2 and Table 3 on PDF p. 13 (p. 240)",
+    "finding_accurate": "yes: Table 3 SQLite columns (100 crash points each): ext4 w/o flush 73 inconsistent / 8 old / 19 new; ext4 w/ flush 0 / 50 / 50; OptFS 0 / 76 / 24. gedit (50 each): 7 / 26 / 17; 0 / 21 / 29; 0 / 36 / 14. Table 1: 400 synthetic crash scenarios all consistent on OptFS. Rows sum correctly.",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "Supports the conditional core of the revised reason: the same SQLite transaction (journal file + fsync, recovery from the log after a crash) recovered to the pre- or post-transaction state at 100/100 crash points when the file system enforced ordering with flushes, and left 73/100 inconsistent when it did not. Limitations to carry in the link: (1) SQLite here uses its rollback (temporary log) journal, not WAL mode, so the finding should say 'journaled transaction' rather than 'write-ahead log'; (2) crash points are block-trace reorderings in a simulator that honours flush barriers by construction, so the 'with flush' 100/100 shows what the log achieves when the device honours ordering, not that real devices do (the C09 contrary entries cover that); (3) Linux ext4 and an OptFS prototype evaluated by its authors; (4) not music. Independence from the counted Haerder/Reuter and Gray links: yes (measured study vs principle papers). Countable: yes, as an indirect link."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C09",
+   "reason": "C09-R1",
+   "work_key": "doi:10.1145/2815400.2815402",
+   "locator": "Abstract (p. 18); Sec 3.2 atomic-sector assumption (PDF p. 6); Sec 6 Limitations (PDF p. 13, p. 30); Sec 7.3 (PDF p. 15, p. 32)",
+   "finding": "A write-ahead log was proved in Coq to recover, after any sequence of crashes, to a state where a transaction's writes are all present or all absent; enumerating 320 crash states of one workload gave 10 logical states, all judged consistent by manual inspection.",
+   "entailment": "Log-based recovery to the last committed transaction holds for an implementation, but only under named assumptions (fail-stop, atomic sectors, trusted runtime): the conditional form of the revised reason.",
+   "context": "FSCQ user-level file system over FUSE on Linux; proof plus one crash-enumeration experiment.",
+   "limitations": "Partial, not counted: a design-property result within a model (fail-stop crashes, atomic sector writes, trusted Haskell runtime; no fsync or deferred durability, single-threaded); the only empirical check is one small, manually judged workload; CrashMonkey/ACE (Mohan et al., arXiv:1810.02904, already a C09-R1 contrary entry) later found a crash-consistency data-loss bug in FSCQ outside the verified model; not SQLite, Windows or music.",
+   "directness_worker": "indirect",
+   "counterevidence": "CrashMonkey (already C09-R1 contrary) found a data-loss bug in FSCQ's unverified code.",
+   "access": "full_text",
+   "cache_sha256": "24a77431800f9d771a97d7647039b3880b7aebdaa5814c78706786a3048c3613",
+   "source_url": "https://pdos.csail.mit.edu/papers/fscq:sosp15.pdf",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round6-C09",
+    "identity": "ok (Crossref: 'Using Crash Hoare logic for certifying the FSCQ file system'; Chen, Ziegler, Chajed, Chlipala, Kaashoek, Zeldovich; Proc. 25th SOSP, pp. 18-37; 2015)",
+    "locator_checked": "yes: Abstract (p. 18); Sec 3.2 atomic-sector assumption (PDF p. 6); Sec 6 Limitations (PDF p. 13); Sec 7.3 (PDF p. 15)",
+    "finding_accurate": "yes: 320 crash states from one workload, 10 distinct logical states, all judged consistent by manual inspection; fsstress found no problems; proof assumes fail-stop crashes and atomic block writes; Haskell runtime trusted; no multiprocessor support and no deferred durability (fsync).",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "Agree with the candidate's 'partial'. A machine-checked proof that a WAL recovers to all-or-nothing transaction state is a design-property result within a model; the only empirical check is one small workload with manually judged states, so it does not measure how often the assumptions hold. CrashMonkey/ACE (arXiv:1810.02904, cached as docs/pdf/repro-crashmonkey-1810.02904.pdf, already a C09-R1 contrary entry) reports a crash-consistency/data-loss bug in FSCQ, confirmed by this reviewer in its abstract and Sec 1. Useful as context for the 'design property within stated assumptions' wording; not countable."
+   },
+   "counted": false
   },
   {
    "claim": "C09",
@@ -13441,6 +13606,33 @@
   },
   {
    "claim": "C14",
+   "reason": "C14-R1",
+   "work_key": "doi:10.23919/eusipco63237.2025.11226365",
+   "locator": "Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5) (arXiv v1 pages)",
+   "finding": "With two existing attribute-regularization losses, attribute controllability and adherence to the latent prior traded off across the loss weight, while a Box-Cox transform of the attribute achieved both.",
+   "entailment": "A measured, formulation-dependent conflict between two objectives of a symbolic music generator: consistent with conflict being pair-specific and needing measurement.",
+   "context": "VIB/VAE melody models on Lakh MIDI; attributes contour, rhythm complexity, pitch range.",
+   "limitations": "Partial, not counted: the conflicting objectives are training-loss terms (KL prior adherence vs attribute-regularisation controllability) traded off across a loss weight, not musically relevant objectives scored on ranked candidates; the paper's power transform removes the conflict, so it supports 'conflict is formulation-specific' at most; self-evaluation (same group as the NM baseline).",
+   "directness_worker": "indirect",
+   "counterevidence": "Same paper: PT satisfies both objectives, so the trade-off is not inherent.",
+   "access": "full_text",
+   "cache_sha256": "70a8b71a8ec19a0f82bea33f666e3514c57fa306da5e8fb307446bd66ffc45b8",
+   "source_url": "https://arxiv.org/pdf/2511.07118v1",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round7-C14",
+    "identity": "ok (DataCite 10.48550/arXiv.2511.07118: title as recorded; Petteno, Mezza, Bernardini; 2025). Correction: a published version exists, Crossref 10.23919/EUSIPCO63237.2025.11226365, 2025 33rd EUSIPCO, pp. 441-445 (arXiv journal_ref also names EUSIPCO 2025). The candidate's 'no publisher DOI found' is wrong; per the brief record both IDs and prefer the published version.",
+    "locator_checked": "yes: Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5)",
+    "finding_accurate": "yes: Table I contour, weight 1e-3: s = 0.4048 (NM), 0.5345 (P&L), 0.5394 (PT), OA 0.88-0.99; weight 1.0: s 0.9994-0.9999, NM OA 0.4382 and MMD 256.854, P&L OA 0.6041; PT OA 0.9224, s 0.9998. 18 models, 22,000 test sequences, about 10M melodies all verified. Text gives s between 0.4 and 0.66 across attributes at 1e-3.",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "Agree not counted. The two objectives in conflict are training-loss terms (KL prior adherence vs attribute-regularisation controllability) traded off across a loss weight, not musically relevant objectives scored on the candidates being ranked, which is what the revised reason requires ('conflict must be measured per pair on the candidates ranked'). The same paper removes the conflict with a power transform, so it supports 'conflict is formulation-specific' at most. Directness: graded indirect, not direct as the candidate proposed: the domain is symbolic melodies, but the study does not test the reason's mechanism (conflict among ranking objectives), so the music-domain rule does not make it direct. Same research group as one of the two baselines (Mezza: NM method), so self-evaluation."
+   },
+   "counted": false
+  },
+  {
+   "claim": "C14",
    "reason": "C14-R2",
    "work_key": "arxiv:2405.01480",
    "locator": "Sec 2.2 \"Weighted sum method\", Fig. 2 (p. 6); Sec 1 summary (p. 3)",
@@ -15358,6 +15550,33 @@
   },
   {
    "claim": "C17",
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.3527870",
+   "locator": "Sec 3.1-3.2 (PDF p. 3, p. 567); Sec 3.3, Figs 4-5 (PDF p. 4, p. 568); 81.1% of segments starting on a downbeat: Fig. 7 text (PDF p. 5, p. 569)",
+   "finding": "In 912 annotated Western popular tracks, tracks have about 10-11 functional segments but only 6-7 distinct segment labels (about 4 in the Beatles set), with chorus and verse most frequent, so section labels typically recur within a song; a repeated label does not mean identical material.",
+   "entailment": "Independent, larger corpus measurement of the pervasiveness premise only: section-level recurrence of labels is the norm in popular songs; it says nothing on recognisability, hooks or generation.",
+   "context": "Human annotations of beats, downbeats and functional sections for 912 tracks.",
+   "limitations": "A repeated label does not mean identical material (verses differ in lyrics and may vary); audio annotations, not symbolic; values are histogram centres stated in the text; label vocabulary not unified ('inst' vs 'instrumental'), which inflates distinct-label counts and so makes the recurrence estimate conservative; genre skewed to EDM/dance; dataset paper.",
+   "directness_worker": "indirect",
+   "counterevidence": "Label recurrence can overstate material repetition (a repeated label does not mean identical material).",
+   "access": "full_text",
+   "cache_sha256": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+   "source_url": "https://zenodo.org/api/records/3527870/files/ismir2019_paper_000068.pdf/content",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round7-C17",
+    "identity": "ok (DataCite: 'The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music'; Nieto, McCallum, Davies, Robertson, Stark, Egozy; 2019; rights CC BY 4.0, openAccess; PDF header: Proc. 20th ISMIR, Delft, pp. 565-572)",
+    "locator_checked": "yes: Sec 3.1 and 3.2 on PDF p. 3 (p. 567); Sec 3.3, Fig. 4 and Fig. 5 on PDF p. 4 (p. 568). Correction: the 81.1% downbeat figure is on PDF p. 5 (p. 569, Fig. 7 text), not p. 568.",
+    "finding_accurate": "yes: 912 tracks; segments per track centred around 10-11 and unique labels per track around 6-7 (text, from Fig. 4 histograms) vs about 4 unique segments in the Beatles set; 'chorus' and 'verse' dominate (Fig. 5); 81.1% of segments start on a downbeat.",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "Supports only the first premise of the revised reason (recurring material is pervasive in popular songs), and narrowly: about 10-11 labelled segments over 6-7 distinct labels implies roughly 4 sections per track re-use a label, with chorus and verse most frequent. It is an independent corpus (Harmonix/Pandora annotators) from Dai et al. (CMU) and Van Balen et al. Caveats to carry in the link: label recurrence is not material identity (verses differ in lyrics and may vary); audio annotations, not symbolic; values are histogram centres stated in the text; the vocabulary is not unified (e.g. 'inst' and 'instrumental'), which would inflate distinct-label counts and so makes the recurrence estimate conservative; genre skewed to EDM/dance; says nothing on recognisability, hooks or generation. The finding sentence should not say 'so annotated sections typically recur' without the label-not-material caveat. Countable: yes, as an indirect link to the pervasiveness premise only."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C17",
    "reason": "C17-R3",
    "work_key": "arxiv:2108.05064",
    "locator": "Sec 1 (PDF p.1); evaluation section, Tables 2-3 (PDF p.6)",
@@ -16411,6 +16630,60 @@
   },
   {
    "claim": "C19",
+   "reason": "C19-R2",
+   "work_key": "arxiv:2107.09889",
+   "locator": "Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)",
+   "finding": "Symbolic n-gram and statistical similarity baselines found near-literal copies (segment-reordered 1.00, key-changed 0.82-0.98) but heavily altered, melody-changed copies at only 0.04-0.14 (the authors' BMM-Det 0.33) (Table 3); on 29 real plagiarism pairs they ranked the true source first for 0.655-0.759 (Table 1).",
+   "entailment": "Cited only for the narrowed main clause: symbolic similarity screens surface near-literal copies and mostly miss heavily altered ones. Not cited for re-rhythmed copies passing unflagged: duration-varied (re-timed) copies were still found at 0.90-0.96 by pitch-based measures, which partly cuts against that clause.",
+   "context": "MPD-Set (simulated plagiarism from Wikifonia MIDI) and 29 real cases; melody-only symbolic comparison.",
+   "limitations": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
+   "directness_worker": "direct",
+   "counterevidence": "Same paper: duration-varied copies found at 0.90-0.96 (cuts against the re-rhythmed clause); melody-change cases reached only 0.33 even for the best method.",
+   "access": "full_text",
+   "cache_sha256": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+   "source_url": "https://arxiv.org/pdf/2107.09889v2",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round6-C19",
+    "identity": "ok (DataCite 10.48550/arXiv.2107.09889 and arXiv API: title as recorded; Liu, He, Gong, Zhang, Yang, Yan; v1 2021-07-21, v2 2023-07-02; no journal_ref; DataCite rights CC BY 4.0)",
+    "locator_checked": "yes: Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)",
+    "finding_accurate": "yes for the numbers: Table 3 baselines (TF-IDF, Tversky, Sum Common, Ukkonen) 1.00 on 'transposition' (= segment reordering), 0.82-0.98 on pitch shift (key change), 0.90-0.96 on duration variance, 0.04-0.14 on melody change; BMM-Det 1.00 / 0.98 / 1.00 / 0.33. Table 1 real-life (29 positive pairs) top-1 accuracy 0.655 / 0.655 / 0.724 / 0.759, BMM-Det 0.828. Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures relative to Table 3, as the candidate noted.",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": "Supports the narrowed reason's main clause directly on symbolic melodies: n-gram similarity reliably surfaces near-literal copies (reordered, transposed) and mostly misses heavily altered ones (VAE melody+rhythm change, 0.04-0.14). Required corrections before merge: (1) the entailment overreaches: 'duration variance' re-times every note of the copied fragment, i.e. a re-rhythmed copy, and pitch-based n-gram measures still found it at 0.90-0.96, so this paper must NOT be cited for the reason's 're-rhythmed ... can pass unflagged' clause (it partly cuts against it for pitch-only features); cite it for near-literal vs heavily altered only. (2) 'Accuracy' is top-1 source ranking among the test songs, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists, consistent with 'error rate unmeasured'. (3) Melody-change cases are VAE outputs the authors say may not legally count as plagiarism, so low recall there is partly a label-validity issue. (4) Per-type n in Table 3 is not stated; baselines' hyperparameter tuned on 80% of MPD-Set; preprint, method authors evaluate. Independent of Yin et al. and Malandrino et al. Countable: yes, direct, with the narrowed entailment."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C19",
+   "reason": "C19-R2",
+   "work_key": "doi:10.5281/zenodo.14877451",
+   "locator": "Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803; Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",
+   "finding": "Across 108 analysed court cases (116 transcribed), symbolic melody similarity separated infringement rulings only moderately (AUC about 0.55-0.69, accuracy about 0.60-0.69, Fig. 3), fitting perceived similarity better than rulings; on 39- and 17-case subsets it reached 0.79 and 0.94 with configurations and thresholds chosen on the same cases.",
+   "entailment": "A symbolic similarity flag carries signal about copying judgments but at a substantial, setting-dependent error rate: supports the 'error rate unmeasured' clause more than the flagging clause.",
+   "context": "Mel2Word tokens with Word2Vec; Tversky and TF-IDF weighting; court outcomes as ground truth.",
+   "limitations": "Partial qualifier, not counted: ground truth is court outcomes, which depend on lyrics, access, arrangement and protectability, so it measures agreement with rulings rather than flagging of near-literal overlap against a reference set; in-sample thresholds and per-subset configurations (footnote 14); graphical values; self-evaluation.",
+   "directness_worker": "direct",
+   "counterevidence": "Weaker agreement with rulings than with perception.",
+   "access": "full_text",
+   "cache_sha256": "cc833647635648f2c3e2e75cc1a1c4ddfc3ff9ba8b634fa44a91097fe88356cb",
+   "source_url": "https://zenodo.org/api/records/14877451/files/000087.pdf/content",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round6-C19",
+    "identity": "ok (DataCite: 'Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases'; Park, Kim, Jung, Park, Kim, Nam; 2024; CC BY 4.0; PDF header Proc. 25th ISMIR, San Francisco)",
+    "locator_checked": "yes: Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803, Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",
+    "finding_accurate": "yes: 116 transcribed cases (32 infringed, 66 denied, 18 settled), 108 analysed; Fig. 3 (all features, TV*TF*IDF) AUC about 0.55-0.69 and accuracy about 0.60-0.69 across dictionary sizes, perceptual correlation about 0.43-0.72; Table 2 N=39: AUC 0.79 / ACC 0.79 vs Yuan2 0.73 / 0.75; N=17: 0.94 / 0.94. Accuracy threshold chosen as the best on the same cases (Sec 4.7), and the reported Table 2 configuration was chosen per subset (footnote 14), so both are in-sample.",
+    "verdict": "partial",
+    "directness": "direct",
+    "notes": "Agree with the candidate: partial, not counted. Ground truth is court outcomes, which the authors say depend on lyrics, access, arrangement and protectability, so the study measures agreement of a similarity score with rulings rather than flagging of near-literal overlap against a reference set. It corroborates the reason's error-rate clause (moderate AUC on the full set, optimistic in-sample subsets) and fits as a qualifier beside the existing Yuan et al. contrary entry (Yuan2 0.75 on 40 cases = the reason's 30/40). Independent of the counted links (KAIST group)."
+   },
+   "counted": false
+  },
+  {
+   "claim": "C19",
    "reason": "C19-R3",
    "work_key": "doi:10.1038/s42256-024-00878-8",
    "locator": "Sec 2 (Data Provenance Explorer/Card), Sec 3.1, Table 2 (preprint)",
@@ -17409,7 +17682,7 @@
    "counted": true
   }
  ],
- "verifiedLinks": 366,
+ "verifiedLinks": 369,
  "target": {
   "claims": 20,
   "reasonsPerClaim": [
