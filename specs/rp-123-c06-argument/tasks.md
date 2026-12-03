@@ -53,3 +53,11 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 ## Phase 6: Convergence
 
 - [ ] T013 Trim `docs/lab/paper/argument-nodes/C06.md` from 268 words toward about 250 at the lead's re-review (now under the 275 hard limit), and update the Qualifiers line once the pending music links (Ding 2026, Dai et al. 2026, MusiChat) are counted or rejected, per FR-006, FR-009 (partial)
+
+## Phase 7: Convergence (round-3 review, `lit/review-round3-C06.json`)
+
+- [X] T014 Replace the last sentence of C06 `revised_claim` in `docs/lab/paper/lit/C06.json` with the reviewer's "Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026 ...) are descriptive." and log it in `wording_log` per review claim_wording (contradicts)
+- [X] T015 Warrant in `docs/lab/paper/argument-nodes/C06.md`: change "and only that" to "nothing beyond that is shown"; add Ding to R1 and R4 (narrow clause), "when the location is right" to R2 per review node_review (contradicts)
+- [X] T016 Qualifiers: music evidence is Ding 2026 (single-author preprint, Strudel programs) counted for R1 and R4; Dai et al. 2026 and MusiChat partial; name Dai's descriptive 5-rater expert comparison of a symbolic repair step; "MINT, Snell et al." without pending text, per review node_review (partial)
+- [X] T017 Counterargument: cite Saunders et al. Fig 7b and Valmeekam et al. (binary 74% vs detailed 86%) instead of Huang for "resampling keeps most gains"; Response: add Ding's +10.83 and +14.83 points for localized over generic feedback at equal budget, per review node_review (partial)
+- [X] T018 Trim the node to about 250 words (shorten Experiments and Edges) and rerun the quickstart checks per FR-006, review node_review (partial)

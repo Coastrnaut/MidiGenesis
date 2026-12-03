@@ -68,3 +68,12 @@ a guess.
 
 - [ ] T016 Lead re-review: confirm or reject the non-scout Ding 2026 link (doi:10.31224/7995, `found_by` the RP-058 search) under C06-R2, and check the relabelled directness (minimal edits, PDB: scout direct, verified indirect) and the removed RARR "10-20% of text" clause; status "implemented, awaiting re-review" per FR-001, FR-010 (unrequested)
 - [ ] T017 Note for the record that the `sk-c06/backup-rp059/` copy was taken after the merge; the pre-merge state is `sk-c06/backup-rp058/` plus the RP-058 edits, per T001 (partial)
+
+## Phase 8: Convergence (round-3 review, `lit/review-round3-C06.json`)
+
+- [X] T018 Relabel C06-R2 directness with lead_fix "directness per C04-C06 rule (round-3 review)": Huang, Tyen, Snell, minimal edits (Zhu), PDB, RARR to `direct`; Liu ICST (doi:10.1109/icst.2019.00020) to `indirect`; add `music_domain` to every C06-R2 link, per lead directness rule (contradicts)
+- [X] T019 Reinstate the C06-R2 directness trail: no counted music link remains (MusiChat, Cococo, Ding partial); run >= 6 queries over >= 2 sources (read BeatEdit first if open access), log with tag `RP-059 no-direct`, screen hits, and add a one-line `no_direct_search` per review no_direct_search_review C06-R2 (missing)
+- [X] T020 Correct partial records: MusiChat limitations (Fig 6B reports a Wilcoxon test, p = 6.1e-05; feature edits, not error repair; preservation by design); Cococo finding (users "sculpted" full output with the Infill Mask; no claim of changing one part without disturbing the rest); Ding R2 counterevidence (regression totals confounded by trajectory length; feedback content, not edit scope, manipulated) per review links C06-R2 (partial)
+- [X] T021 Correct countable records: restore the RARR Sec 5.3 clause (up to 13% absolute attribution gain while changing only 10-20% of the text); PDB finding scope (>76% unit tests and <45% precision are GPT-5.1-Codex and DeepSeek-V3.2-Thinking; Claude Sonnet 4.5 and Gemini 2.5 Pro exceed 71% precision); Snell finding ("naive approach", train/test distribution shift) per review links C06-R2 (partial)
+- [X] T022 Adopt the reviewer's C06-R2 `revised_text` ("changes or damages ... correctly identified location ...") and log it in `wording_log` per review claim_wording r2_revised_text (partial)
+- [X] T023 Rewrite C06-R2 `argument_note` (<= 4 sentences): add Liu; Snell's distribution shift; PDB "unnecessary edits"; no counted music study supports R2; "when the check localizes the fault" per review argument_notes C06-R2 (partial)
