@@ -1839,7 +1839,7 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1852,7 +1852,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C14.json"
-    ]
+    ],
+    "speckit": "C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
    },
    "spec": "specs/rp-090-c14-r1-evidence"
   },
@@ -1866,7 +1867,7 @@
     "direct": 1
    },
    "acceptance": "Raise C14-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1879,7 +1880,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C14.json"
-    ]
+    ],
+    "speckit": "C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
    },
    "spec": "specs/rp-091-c14-r2-evidence"
   },
@@ -1893,7 +1895,7 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1906,7 +1908,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C14.json"
-    ]
+    ],
+    "speckit": "C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
    },
    "spec": "specs/rp-092-c14-r3-evidence"
   },
@@ -1920,7 +1923,7 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1933,7 +1936,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C14.json"
-    ]
+    ],
+    "speckit": "C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
    },
    "spec": "specs/rp-093-c14-r4-evidence"
   },
@@ -2787,12 +2791,15 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-151 (lit/redteam-C14.json) is answered in the node and in lit/C14.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "pending",
+   "status": "specified",
    "evidence": [],
    "blockers": [
     "RP-151 red team"
    ],
-   "spec": "specs/rp-131-c14-argument"
+   "spec": "specs/rp-131-c14-argument",
+   "progress": {
+    "speckit": "C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
+   }
   },
   {
    "id": "RP-132",
@@ -3159,6 +3166,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-138,RP-139,RP-140,RP-141: in_progress - red team launched (blind phase first)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-090,RP-091,RP-092,RP-093,RP-131: specified - C14 Phase A committed; Phase B started with M1 append-not-replace and M2 numbers-only wording"
   }
  ]
 }
