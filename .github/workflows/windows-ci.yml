@@ -69,6 +69,31 @@ jobs:
             "{0,-40} exit={1}" -f $f, $code
             if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log }
           }
+      # QTest's own log does not reach the ctest output on the hosted runner: rerun each failed Qt test executable
+      # once with its log written to a file and print it (the FAIL! lines name the failing function and check).
+      - name: Rerun failed Qt tests with their QTest log
+        if: failure()
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
+          $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
+          $failedLog = "build/windows-msvc-vs2022/Testing/Temporary/LastTestsFailed.log"
+          if (-not (Test-Path $failedLog)) { "no LastTestsFailed.log"; exit 0 }
+          foreach ($line in Get-Content $failedLog) {
+            $name = ($line -split ':', 2)[1]
+            $exe = Join-Path $PWD "build/windows-msvc-vs2022/Release/$name.exe"
+            if (-not $name -or -not (Test-Path $exe)) { continue }
+            $log = Join-Path $env:RUNNER_TEMP "qtest-$name.txt"
+            Push-Location build/windows-msvc-vs2022/tests
+            & $exe -o "$log,txt" | Out-Null
+            $code = $LASTEXITCODE
+            Pop-Location
+            "===== $name exit=$code"
+            if (Test-Path $log) { Get-Content $log }
+          }
+          exit 0
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
