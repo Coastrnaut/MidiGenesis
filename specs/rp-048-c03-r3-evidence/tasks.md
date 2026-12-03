@@ -123,3 +123,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 17: Convergence
 
 - [X] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead)
+
+## Phase 18: Convergence
+
+- [X] T059 Apply review-round8-C03.json optional refinements to C03-R3: Vasileva limitations (training-route reading), CALIF trade-off in revised_text and argument_note, variety clause separated from "not free", Liu-Tang contrary diagnostic entropy 2.06 -> 1.89, Liu-Tang link limitations "not peer-reviewed", Masada openalex W2883116200 (verified), "tempo" marked as ours in R3 text/revised_text; counts, verdicts and directness unchanged per review-round8-C03.json wording_proposals/fixes_needed (partial)
