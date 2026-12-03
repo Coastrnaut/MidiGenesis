@@ -6,10 +6,14 @@
 // - no primary catalogue item depends on the View menu;
 // - one Review page whose content is the MG-600 Review hub (History section = History workspace and Ctrl+5; every
 //   other section = Analyze, Ctrl+4 from History opens Approvals); the hub follows the MG-602 level;
+// - no stale dock-area tab strip of the main window floats over a page (shown window, every page x level, the Panels
+//   tab and back, fold and unfold): a visible tab strip always names at least one open dock and lies outside the page;
 // - switching pages and sections keeps song, revision, selection, locks and transport (playing);
 // - the page seam for MG-598..602 (addToPage, review sections); the classic shell has no pages.
 #include <QAction>
 #include <QDockWidget>
+#include <QElapsedTimer>
+#include <QThread>
 #include <QLabel>
 #include <QListWidget>
 #include <QPlainTextEdit>
@@ -115,6 +119,7 @@ private slots:
     void transportHasOneReturnToStart();
     void addToPageSeam();
     void classicHasNoPages();
+    void noStaleDockTabStrips();
 };
 
 void TestStudioPages::fourPageTabs() {
@@ -459,6 +464,93 @@ void TestStudioPages::classicHasNoPages() {
     QVERIFY(!w.findChild<QTabBar*>("workspaceTabs"));
     QVERIFY(!w.findChild<QDockWidget*>("dockRegionLocks"));
     QVERIFY(w.findChild<QAction*>("actionReturnToStart"));
+}
+
+// The 2026-12-03 native capture showed dock-area tab strips of the main window ("Cho... | Inspec...", "AI pr... | AI
+// co...") over the Create page while none of their docks was open. They are QMainWindow layout tab bars (direct
+// QTabBar children of the window) that the layout retired while the window was built: Qt deletes them later only, and
+// a caller without a running event loop (the screenshot tool) never gets there. This drives the window as that tool
+// does (events only, never a deferred delete) through every page x level, the Panels tab, folds, an automatic fold
+// and a saved layout: a tab strip inside the window always names an open dock and never lies over the Studio page.
+void TestStudioPages::noStaleDockTabStrips() {
+    auto pump = [](int ms) {  // QTest::qWait would also run the deferred deletes
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < ms) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            QThread::msleep(5);
+        }
+    };
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    w.resize(1400, 900);
+    w.show();
+    pump(200);
+    w.document()->setComposition(song(), "seed");
+    int checkedStates = 0;
+    auto check = [&](const QString& where) {
+        pump(250);  // posted layout requests and the automatic fit (60 ms timer) have run
+        QRect page;
+        if (s->pages()->isVisible()) page = QRect(s->pages()->mapTo(&w, QPoint(0, 0)), s->pages()->size());
+        const auto docks = w.findChildren<QDockWidget*>();
+        for (QTabBar* bar : w.findChildren<QTabBar*>(Qt::FindDirectChildrenOnly)) {
+            const QRect g = bar->geometry();
+            if (!bar->isVisible() || !g.intersects(w.rect())) continue;  // hidden, or parked outside by the layout
+            QStringList names;
+            bool anyOpen = false;
+            for (int i = 0; i < bar->count(); ++i) {
+                names << bar->tabText(i);
+                for (QDockWidget* dock : docks)
+                    if (dock->windowTitle() == bar->tabText(i) && dock->isVisible() && !dock->isFloating()) anyOpen = true;
+            }
+            const QString what = QString("%1: tab strip [%2] at %3,%4 %5x%6").arg(where, names.join(" | ")).arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height());
+            QVERIFY2(anyOpen, qPrintable(what + " names no open dock"));
+            QVERIFY2(!g.intersects(page), qPrintable(what + " lies over the Studio page"));
+        }
+        ++checkedStates;
+    };
+    for (int round = 0; round < 2; ++round) {
+        for (Level l : {Level::Simple, Level::Professional}) {
+            QVERIFY(s->setLevel(l));
+            for (Workspace ws : shell::kWorkspaces) {
+                QVERIFY(s->switchTo(ws));
+                check(QString("round %1 %2/%3").arg(round).arg(q(shell::workspaceId(ws)), q(shell::levelId(l))));
+                if (QTest::currentTestFailed()) return;
+            }
+        }
+        // The Panels tab and back (the Studio docks step aside and return), then fold and unfold every area.
+        QVERIFY(s->showTopTab(shell::TopTab::Panels));
+        pump(60);
+        QVERIFY(s->showTopTab(shell::TopTab::Studio));
+        check(QStringLiteral("after the Panels tab"));
+        if (QTest::currentTestFailed()) return;
+        for (auto a : shell::kPanelAreas) {
+            s->toggleFold(a);
+            check(QStringLiteral("area folded"));
+            if (QTest::currentTestFailed()) return;
+            s->toggleFold(a);
+            check(QStringLiteral("area unfolded"));
+            if (QTest::currentTestFailed()) return;
+        }
+        w.resize(1000, 600);  // automatic folds
+        check(QStringLiteral("1000x600"));
+        if (QTest::currentTestFailed()) return;
+        w.resize(1400, 900);
+        if (round == 0) {
+            // A saved arrangement: applying it (restoreState) rebuilds every tab group of the window.
+            QVERIFY(s->setLevel(Level::Professional));
+            QVERIFY(s->switchTo(Workspace::Edit));
+            pump(250);
+            s->saveCurrentLayout();
+            QVERIFY(s->switchTo(Workspace::Compose));
+            check(QStringLiteral("before the saved layout"));
+            QVERIFY(s->switchTo(Workspace::Edit));
+            check(QStringLiteral("saved layout applied"));
+            if (QTest::currentTestFailed()) return;
+        }
+    }
+    QVERIFY(checkedStates >= 38);
 }
 
 QTEST_MAIN(TestStudioPages)
