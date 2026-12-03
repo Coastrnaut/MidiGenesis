@@ -87,3 +87,11 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 - [X] T031 Correct `docs/lab/paper/lit/C06.json` to match the code, neutrally and without product promises: `gaps` (code-alignment sentence); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T032 Correct `docs/lab/paper/argument-nodes/C06.md`: Experiments: shipped loop is test-tool only and reseeds against a self-median check (<= 275 words, whole file); shorten fields, never drop them
 - [X] T033 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C06.json` parses
+
+## Phase 11: Convergence (round-5 review, `lit/review-round5-C06.json` claim level)
+
+- [X] T034 Apply the review's counterargument_fix to C06 `counterargument` ('binary feedback matched or beat detailed feedback, and resampling beat both, in three of four domains') and correct the claim-level round-4 response (wording_log), per review claim_wording and W5 (contradicts)
+- [X] T035 Extend the C06 `gaps` code-alignment sentence: revision_specialist.cpp:192-214; locks, locality and guarded-metric regression check (:120-157, 175-189, 252-269); default studio session runs one critique-revision pass staged for approval (coordinator.cpp:39, 122-127, 641-657); only the multi-round loop is test-only; verified at origin/main a3408665 (wording_log), per review W8, fixes_needed 4 (partial)
+- [X] T036 Replace `docs/lab/paper/argument-nodes/C06.md` with the review's proposed_node (one of four domains; ImpossibleBench 'near zero' without pending tag; reviser keeps other notes and guarded metrics; studios one pass, multi-round test-only) and confirm <= 275 words by the six-bullet whitespace count, per review W9 and node_review, FR-006 (contradicts)
+- [X] T037 Add CL-01.. ids and `answer_type` to every claim-level `redteam_response` item and add round-5 items, per review W11, fixes_needed 5 (missing)
+- [X] T038 Run `python -I scripts/quality_gate.py scan`, check `lit/C06.json` parses, every link keeps source_url/access full_text where it had them, and simulate integrate.py counts (R1 3/3, R2 6/5, R3 7/6, R4 5/4), per review fixes_needed 7 and SC checks (missing)

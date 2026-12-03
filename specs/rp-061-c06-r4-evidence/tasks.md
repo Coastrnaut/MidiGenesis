@@ -88,3 +88,9 @@ MVP = US1; then note; then trail.
 - [X] T029 Replace "regressions" with "structural defects" in the Patchwork (arxiv:2607.08981) C06-R4 bearing and add the denominators (65 of 67 findings invisible to the baselines; 42 of 336 generations), per review contrary_reviews C06-R4 Patchwork (partial)
 - [X] T030 Rewrite C06-R4 `argument_note` and `note` (Valmeekam counted once with Stechly and qualified; ImpossibleBench Sec 5.2 supports the inaccessibility condition; Pan same-model judge; no pending tags on reviewed items) and add round-4 `redteam_response` entries, including the weak premise of the "stronger model" removal, per review argument_notes C06-R4 and redteam_response_review C06-R4 (partial)
 - [X] T031 Log the round-4 decision and the ImpossibleBench source URL check in `search-log-C06.jsonl` and `screening-C06.csv` (ImpossibleBench Sec 5.2 as an R4 link), per FR-005 (missing)
+
+## Phase 11: Convergence (round-5 review, `lit/review-round5-C06.json` C06-R4)
+
+- [X] T032 Drop '(pending re-review)' after ImpossibleBench in C06-R4 `argument_note`, set `note` to '(re-reviewed in round 5, counted)' and the ImpossibleBench (arxiv:2510.20270) link `review_status` to 're-reviewed (round 5)', keeping source_url, access, cache_sha256 and verdict, per review W7, fixes_needed 3 (contradicts)
+- [X] T033 Reword the X6 statement in the C06-R4 must_answer `redteam_response` (5 of 6 pitch metrics fell under shuffle; interval entropy rose; accent alignment not velocity-invariant, 11 of 24 within 0.05; interval.gap_fill not measurable) per experiments.md X6 and review W10 (contradicts)
+- [X] T034 Add `id` (RT4-NN) and `answer_type` to every C06-R4 `redteam_response` item and add round-5 items for ImpossibleBench and X6, per review W11, fixes_needed 5 (missing)
