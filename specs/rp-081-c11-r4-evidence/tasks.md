@@ -1,0 +1,43 @@
+# Tasks: Evidence C11-R4 (RP-081)
+
+**Input**: specs/rp-081-c11-r4-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/reason-check.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" and after RP-078..RP-080's writes to lit/C11.json.
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+
+## Phase 1: Setup
+- [X] T001 Ensure the scratch dir sk-c11/ exists (files prefixed rp-081-)
+
+## Phase 2: Foundational
+- [X] T002 Re-read lit/C11.json and save C11-R4's links (with `directness`), contrary keys and argument_note as sk-c11/rp-081-before.json
+
+## Phase 3: User Story 1 - Directness labels match the review (P1)
+Goal: StableToolBench and Tam et al. "indirect", Chen et al. "direct". Independent test: quickstart.md steps 1-2.
+- [X] T003 [US1] Read the C11-R4 rows of claim-evidence-matrix.csv (label and reviewer column) and record the expected labels in sk-c11/rp-081-labels.md
+- [X] T004 [US1] In lit/C11.json C11-R4.links, for each link whose `directness` differs from the matrix label: move the old value to `directness_worker`, write the matrix label to `directness`, and add `change`: "directness set to review label (standing lead decision, RP-081)"; leave Chen et al. unchanged
+- [X] T005 [P] [US1] Recompute sha256 of docs/pdf/acl-2024.findings-acl.664.pdf, docs/pdf/arxiv-2307.09009.pdf, docs/pdf/arxiv-2408.02442.pdf and compare with `cache_sha256` (b74e974d..., 7b77f272..., 172930a8...); if Tam et al.'s matches, add `cache_file`: "arxiv-2408.02442.pdf"; a mismatch is logged and escalated, not fixed
+- [X] T006 [US1] Append a screening note row to lit/screening-C11.csv for StableToolBench: reason "RP-081: review label indirect kept; may qualify as direct under the C10-C12 definition, for lead re-review", claim_reason=C11-R4
+
+## Phase 4: User Story 2 - Argument note follows and concedes its limits (P1)
+Goal: note <= 4 sentences, concedes Atil et al. and Cemri et al., Tam et al. used only for its locator finding. Independent test: quickstart.md step 4.
+- [X] T007 [US2] Read Tam et al. Sec 5.3 / Table 3 in the extracted text of docs/pdf/arxiv-2408.02442.pdf and check the note's Tam clause ("separate parsing errors from accuracy effects") matches; confirm no Tam effect size is cited
+- [X] T008 [US2] If T007 or the concession check fails, rewrite C11-R4.argument_note in lit/C11.json (<= 4 sentences; StableToolBench, Chen et al., Tam et al. entail the reason; concede Atil et al. and Cemri et al.) and set "argument_note_revision": 4; otherwise leave it unchanged and log "verified"
+
+## Phase 5: User Story 3 - Empty candidate set logged (P2)
+Independent test: quickstart.md step 5.
+- [X] T009 [P] [US3] List every lit/candidates/scout-*/ folder and confirm no file targets C11-R4; append to lit/search-log-C11.jsonl `{"date","source":"local","query":"list candidates/scout-*/ for C11-R4","filters":"","returned":0,"examined":8,"notes":"...","rp":"RP-081"}` and one line for the label reconciliation
+
+## Phase 6: Polish
+- [X] T010 Run quickstart.md steps 1-5 and fix any failure in the three lit files only
+- [X] T011 Validate lit/C11.json parses; C11-R4 has 3 counted links and 1 direct; status for the lead: "implemented, awaiting re-review"
+
+## Dependencies
+RP-080 done → T001 → T002 → T003 → T004 → T006; T005 [P] after T002; T007 → T008; T009 [P] after T002; T010 → T011 last.
+
+## Parallel opportunities
+- T005 (hashes) and T009 (folder listing) are independent reads.
+
+## Implementation strategy
+MVP = US1 (labels). Then US2 note check, US3 log, polish. Writes limited to lit/C11.json, lit/search-log-C11.jsonl,
+lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.

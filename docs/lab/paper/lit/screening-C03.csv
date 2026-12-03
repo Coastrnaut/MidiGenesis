@@ -22,3 +22,19 @@ doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,excl
 doi:10.3389/frai.2020.00014,Computational Creativity and Music Generation Systems: An Introduction to the State of the Art,2020,full_text,include,"family-specific trade-offs, rule vs GA comparison cited",C03-R3
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,seed variance in generative-model evaluation; sampling-seed share small (counterevidence),C03-R4
 arxiv:2109.08203,Torch.manual_seed(3407) is all you need,2021,title,exclude,not read; training-seed variance already covered,C03-R4
+doi:10.1080/09298215.2021.1873392,Automatic melody harmonization with triad chords: A comparative study,2021,full_text,include,"contrary (scout-contra, merged rev 3): identity, sha256 and locator Sec 5.1.2/5.2 verified",C03-R1
+doi:10.5281/zenodo.851176,"Form-Aware, Real-Time Adaptive Music Generation For Interactive Experiences",2016,full_text,include,direct but weak: training-free grammar honours form-ending controls in 3 case studies; PDF read Sec 3-5,C03-R2
+doi:10.24963/ijcai.2025/1116,Algorithmic Composition Using Narrative Structure and Tension,2025,full_text,include,"indirect: listener-rated narrative-arc alignment, no baseline; Sec 5 read",C03-R2
+doi:10.1145/3677996.3678291,A Progressive-Adaptive Music Generator (PAMG): An Approach to Interactive Procedural Music for Videogames,2024,abstract,exclude,abstract reports only a preliminary evaluation; no adherence measurement,C03-R2
+doi:10.5281/zenodo.1492518,StructureNet: Inducing Structure in Generated Melodies,2018,title,exclude,trained network; not training-free,C03-R2
+arxiv:2402.14285,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,title,exclude,trained diffusion model,C03-R2
+doi:10.1109/ihmsc.2019.00035,Jazz Music Generation Based on Grammar and LSTM,2019,title,exclude,grammar combined with a trained LSTM,C03-R2
+doi:10.1609/aiide.v14i1.13012,Expanding Expressive Range: Evaluation Methodologies for Procedural Content Generation,2018,title,exclude,"game level PCG, not music",C03-R2
+doi:10.1017/s1355771804000275,An aesthetic comparison of rule-based and genetic algorithms for generating melodies,2004,full_text,include,"direct primary comparison (scout-music, merged rev 3); identity, sha256, Sec 6-7 verified",C03-R3
+doi:10.1017/s0890060414000687,Developing and evaluating computational models of musical style,2015,full_text,include,"indirect: corpus-based families, curated EMI excerpts (scout-music, merged rev 3); Table 3 verified",C03-R3
+arxiv:2309.08027,Comparative Assessment of Markov Models and Recurrent Neural Networks for Jazz Music Generation,2023,full_text,include,"indirect fallback, different method (objective metrics) (scout-music, merged rev 3); Results p.3-4 verified",C03-R3
+doi:10.1109/icassp48485.2024.10446663,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"indirect, sample-count clause (scout-music, merged rev 3); Sec 3.3/Fig. 1 verified",C03-R4
+arxiv:2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,full_text,include,"indirect, sample-count clause (scout-music, merged rev 3); Figs. 2-3 and estimator results verified",C03-R4
+doi:10.60588/d7ck-vb39,Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation,2026,abstract,exclude,architecture comparison by loss/perplexity; no seed-variance analysis in abstract,C03-R4
+arxiv:2603.09187,The Costs of Reproducibility in Music Separation Research: a Replication of Band-Split RNN,2026,title,exclude,"music source separation, not generation",C03-R4
+arxiv:2611.21809,Evaluating the Evaluation of Music Generation Models with Generative Psychometrics,2026,abstract,exclude,"subjective-evaluation item stability, not seeds",C03-R4

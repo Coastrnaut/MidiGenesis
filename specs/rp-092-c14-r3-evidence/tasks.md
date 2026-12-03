@@ -1,0 +1,57 @@
+# Tasks: Evidence C14-R3 (RP-092)
+
+**Input**: Design documents from `specs/rp-092-c14-r3-evidence/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
+**Tests**: none requested (research data); validation by quickstart.md checks.
+**Order**: runs after RP-091 T011; all C14 evidence features edit `docs/lab/paper/lit/C14.json` sequentially.
+Phase B (implement) starts only after the lead's "proceed".
+
+## Phase 1: Setup
+
+- [X] T001 Re-read `docs/lab/paper/lit/C14.json`, snapshot it to the scratchpad `sk-c14/C14.before-rp092.json`, confirm it parses, and re-derive the C14-R3 baseline (Mouret and Clune, Pugh et al., QDAIF counted, all indirect; Jonsson et al. partial)
+- [X] T002 [P] Recompute sha256 of `docs/pdf/arxiv-1207.6083.pdf` and `docs/pdf/arxiv-1811.06804.pdf` and compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-eval/C14-R3.json`
+
+## Phase 2: Foundational
+
+- [X] T003 [P] Resolve identities: Crossref 10.1561/2200000044 and OpenAlex W2138779671 (Kulesza and Taskar; cross-check the DOI against the arXiv 1207.6083 author version); Crossref 10.1145/3321707.3321796 and OpenAlex W2901187833 (Neumann et al.); compare author lists with Mouret, Clune, Pugh, Soros, Stanley; log each query in `docs/lab/paper/lit/search-log-C14.jsonl` with notes starting "RP-092 C14-R3"
+
+## Phase 3: User Story 1 - Independent diversity support (P1)
+
+**Goal**: two candidates verified and merged or dropped. **Independent test**: quickstart steps 1-2.
+
+- [X] T004 [US1] Read the Kulesza and Taskar locator (Sec 1 and Fig. 2, PDF pp. 2-3; Sec 4 summarization, Table 4, PDF pp. 55-56) and the Neumann et al. locator (Abstract; Sec 2, pp. 3-7; Sec 3 Tables 2-3, pp. 9-12) with `pdftotext`; confirm the findings and the limits (small gains over MMR; no quality-only baseline; hand-chosen feature spaces)
+- [X] T005 [US1] For each passing candidate: append to C14-R3 `links` in `docs/lab/paper/lit/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-eval"`, `"music_domain"` false unless the read text shows music; append to the end of Kulesza and Taskar's `entailment` that its support is limited to redundancy suppression (keep the scout text; analyze M1); skip duplicates
+- [X] T006 [US1] Write one row per candidate to `docs/lab/paper/lit/screening-C14.csv` (stage full_text, decision include|exclude, reason, claim_reason C14-R3)
+
+## Phase 4: User Story 2 - Missing direct evidence closed honestly (P1)
+
+**Goal**: direct link or no-direct closure. **Independent test**: quickstart steps 1 and 3.
+
+- [X] T007 [US2] Run >= 6 direct queries across >= 2 sources (OpenAlex with bearer header and `select=`, per-page <= 10; Crossref second): MAP-Elites music; quality diversity symbolic music generation; novelty search melody; diversity selection MIDI generation; determinantal point process music generation; illumination algorithm composition; log each with returned/examined counts tagged RP-092 in `docs/lab/paper/lit/search-log-C14.jsonl`
+- [X] T008 [US2] Screen examined hits in `docs/lab/paper/lit/screening-C14.csv` (title or abstract stage; near-misses such as sound synthesis marked indirect); merge a hit only if it is open access, full text read and verified as in T002-T004; an abstract-only direct hit is recorded `access: "abstract_only"`, provisional and not counted
+- [X] T009 [US2] If no direct link results, add a one-line `no_direct_search` to C14-R3 in `docs/lab/paper/lit/C14.json` naming the query families, sources and query count
+
+## Phase 5: User Story 3 - Argument note concedes measure validity and X7's scope (P2)
+
+**Goal**: honest note. **Independent test**: quickstart step 4.
+
+- [X] T010 [US3] Rewrite C14-R3 `argument_note` in `docs/lab/paper/lit/C14.json`: at most 4 sentences; Mouret and Clune, Pugh et al. and QDAIF (overlapping authors, at most two independent sources) plus Kulesza and Taskar and Neumann et al. (unreviewed, independent groups) support per-region or redundancy-aware selection outside music; concede that diversity depends on a valid behaviour or similarity measure (Pugh et al.), that QDAIF's human QD score only tied a baseline, that no music study exists, and that X7 did not test this filter; Jonsson et al. not used as support; quotes under 15 words
+
+## Phase 6: Polish
+
+- [X] T011 Run quickstart.md steps 1-4 and the checks in `specs/rp-092-c14-r3-evidence/contracts/reason-evidence.md`; confirm C14-R1, R2, R4 and claim-level fields are byte-identical to the T001 snapshot
+- [X] T012 Record the outcome (merged or dropped; counted 3; direct 0 or found; query count) for the Phase B report; status "implemented, awaiting re-review"
+
+## Dependencies
+
+RP-091 T011 → T001 → T002, T003 (parallel) → US1 (T004-T006) → US2 (T007-T009) → US3 (T010) → T011-T012. RP-093
+starts after T011.
+
+## Parallel example
+
+T002 and T003 are independent; T004 (reading PDFs) and T007 (registry queries) may overlap; writes to `lit/C14.json`
+are sequential.
+
+## Implementation strategy
+
+MVP = US1 (independent support). US2 closes the direct-evidence gap honestly; US3 writes the note.

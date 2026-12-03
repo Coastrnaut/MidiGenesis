@@ -1,0 +1,83 @@
+---
+
+description: "Task list for RP-055 Evidence C05-R2"
+---
+
+# Tasks: Evidence C05-R2 (bounded edit actions)
+
+**Input**: Design documents from `specs/rp-055-c05-r2-evidence/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/c05-r2-merge.md, quickstart.md
+
+**Tests**: No automated tests requested; validation is the quickstart checks (T013).
+
+**Organization**: by user story. `SCRATCH` =
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
+Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-055-c05-r2-evidence` and `SPECIFY_FEATURE_NO_PERSIST=1`.
+Writes only to `docs/lab/paper/lit/C05.json`, `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`; no git writes.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm the lead's "proceed" and that RP-054's edits to docs/lab/paper/lit/C05.json are finished (merges into C05.json run sequentially across RP-054..RP-057)
+- [X] T002 [P] Extract docs/pdf/arxiv-2510.12487.pdf and docs/pdf/arxiv-2604.27296.pdf with `pdftotext -layout` into SCRATCH/txt/
+
+## Phase 2: Foundational
+
+- [X] T003 Recompute sha256 of docs/pdf/arxiv-2510.12487.pdf and compare with the Diff-XYZ `cache_sha256` in lit/candidates/scout-llm/C05-R2.json; record in SCRATCH/verify-r2.md
+- [X] T004 Resolve Diff-XYZ identity (OpenAlex W4415270561 or arXiv 2510.12487 via OpenAlex) and confirm arXiv 2604.27296 is the preprint of doi:10.18653/v1/2026.findings-acl.1483 (same title and authors via OpenAlex/Crossref); log each lookup in docs/lab/paper/lit/search-log-C05.jsonl
+
+## Phase 3: User Story 1 - Reason reaches 3 verified links (P1)
+
+**Goal**: Diff-XYZ merged (indirect); Cheng preprint skipped as duplicate.
+**Independent Test**: quickstart steps 2, 3, 5.
+
+- [X] T005 [US1] Read Diff-XYZ locators (Sec 4 Tables 1-2; Sec 5 Table 5) in SCRATCH/txt/arxiv-2510.12487.txt; confirm that anchored search-replace formats are applied and generated best by large models and that small models gain little; decide the "why" test for the clause "can be applied and checked mechanically" only
+- [X] T006 [US1] If T003-T005 pass: append Diff-XYZ to reasons[1].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-llm"`, `directness: "indirect"`, and an `entailment` limited to applicability and format dependence ("must not be cited for task resolution"); else record the drop and add the shortfall to reasons[1].note
+- [X] T007 [US1] Add `"arxiv": "2604.27296"` to the existing contrary entry doi:10.18653/v1/2026.findings-acl.1483 in reasons[1].contrary of docs/lab/paper/lit/C05.json (no other field change)
+- [X] T008 [US1] Append screening rows to docs/lab/paper/lit/screening-C05.csv: Diff-XYZ (include or exclude with reason) and arxiv:2604.27296 (exclude, "duplicate of doi:10.18653/v1/2026.findings-acl.1483"), claim_reason C05-R2
+
+## Phase 4: User Story 2 - Argument note reflects the anchoring concession (P1)
+
+**Independent Test**: quickstart step 6.
+
+- [X] T009 [US2] Rewrite reasons[1].argument_note in docs/lab/paper/lit/C05.json: at most 4 sentences; SWE-agent and SWE-bench for resolution, Diff-XYZ (pending re-review) for applicability and format dependence; concede Cheng et al. (line-number diffs far below full code) and Andrejev 2026; no general win over regeneration
+
+## Phase 5: User Story 3 - Directness recorded honestly (P2)
+
+**Independent Test**: quickstart step 4.
+
+- [X] T010 [US3] Run >= 6 no-direct queries over OpenAlex and Crossref ("LLM symbolic music editing", "music infilling bar range language model", "ABC notation edit large language model", "MIDI editing instruction language model", "symbolic music inpainting edit operation", "music score diff patch"); examine top 10 each; log every query in docs/lab/paper/lit/search-log-C05.jsonl — done as a music-domain gap trail (6 queries, OpenAlex + Crossref)
+- [X] T011 [US3] Add reasons[1].no_direct_search to docs/lab/paper/lit/C05.json as a list of `{date, source, query, returned, examined, direct_found}` mirroring T010; add any plausible direct hit to docs/lab/paper/lit/screening-C05.csv as "exclude: lead candidate, not merged in RP-055" — adapted per lead decision 2026-12-03: no `no_direct_search` field (SWE-agent is direct under the C04-C06 label); trail kept in search-log tagged RP-055; lead candidates arXiv 2609.34994 and 2611.29225 screened
+
+## Phase 6: Polish
+
+- [X] T012 [P] Count OpenAlex calls used across RP-054..RP-057 so far in SCRATCH/verify-r2.md (cap 60) — 19 of 60
+- [X] T013 Run quickstart.md checks 1-7; record results in SCRATCH/verify-r2.md — PASS; step 4 superseded by lead decision (trail in search-log); evidence.md 16 open by lead design
+- [X] T014 Report to the lead: Diff-XYZ merged or dropped, Cheng duplicate skip, no-direct trail, SWE-agent label discrepancy; status "implemented, awaiting re-review"
+
+## Dependencies & Execution Order
+
+- T001 blocks all. T002-T004 after T001. US1 T005 → T006; T007, T008 after T004.
+- US2 T009 after T006 and T007. US3 T010 → T011, independent of US1.
+- Polish last.
+
+## Parallel Example
+
+```text
+T005 Diff-XYZ locator  ||  T010 no-direct queries
+```
+
+## Implementation Strategy
+
+MVP = US1 (third link). Then US2 note, US3 trail.
+
+## Phase 7: Convergence
+
+- [X] T015 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-055); if a field is still wanted, add a one-line `no_direct_search` to reasons[1] of docs/lab/paper/lit/C05.json per FR-007 (contradicts) — closed by T018 (review-round3-C05: no field needed, trail adequate)
+
+## Phase 8: Convergence
+
+- [X] T016 Rewrite reasons[1].argument_note in docs/lab/paper/lit/C05.json without "MidiGenesis edits are bounded by bar ranges": state that the commit path tested in X4 replaces the whole score (experiments.md deviation 7), so the analogy to range-bounded edits must name a bounded path or not be claimed; Diff-XYZ cited only for "can be applied mechanically" per FR-006 (contradicts)
+- [X] T017 Update the Diff-XYZ entry in reasons[1].links of docs/lab/paper/lit/C05.json: venue "NeurIPS 2025 Workshop: Deep Learning for Code in the Agentic Era"; finding cites Diff Generation EM for search-replace (Claude 4 Sonnet 0.94, GPT-4.1 0.95, GPT-4o 0.73, Qwen2.5-Coder-7B 0.28, raw Table 5 read by the worker); entailment limited to "can be applied mechanically" and to search-replace vs udiff (not a general line-number rule) per FR-011 (partial)
+- [X] T018 Close T015: review-round3-C05 rules that C05-R2 needs no `no_direct_search` field (SWE-agent direct) and that the RP-055 music-gap trail is adequate per FR-007 (partial)
+- [X] T019 Re-run verify.py C05-R2 and record in SCRATCH/verify-r2.md per SC-004 (partial)

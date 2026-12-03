@@ -1,0 +1,48 @@
+# Tasks: Argument node C08 (RP-125)
+
+**Input**: Design documents from `specs/rp-125-c08-argument/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/node.md, quickstart.md; RP-066..RP-069 implemented
+**Tests**: none requested; validation by quickstart.md.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm RP-066..RP-069 polish tasks (RP-066 T009, RP-067 T009, RP-068 T009, RP-069 T011) are done and `docs/lab/paper/lit/C08.json` parses
+- [X] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
+
+## Phase 2: Foundational
+
+- [X] T003 Collect inputs into scratchpad notes `sk-c08/node-inputs.md`: final links and argument notes of C08-R1..R4 (marking revision 3 ones unreviewed), the revised claim in `docs/lab/paper/lit/C08.json`, the C08 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X5 of `docs/lab/paper/experiments.md`, and pillar P4, dependency bullets and the C01, C05, C13 rows of `docs/lab/paper/argument-map.md`
+
+## Phase 3: User Story 1 - Six-field node (P1)
+
+**Goal**: complete node file. **Independent test**: quickstart steps 1-3.
+
+- [X] T004 [US1] Write `docs/lab/paper/argument-nodes/C08.md` heading `## C08` with **Final wording** (one sentence: standard formats support cross-tool inspection and measured roundtrip comparison on the shared subset; no lossless or deterministic roundtrip claimed as a format property)
+- [X] T005 [US1] Add **Warrant** (R1 + R3 make outputs readable by other tools; R2 makes event-level comparison well defined; R4 makes losses countable after canonicalisation; cite only C08 links) and **Qualifiers** (meta-events unreliable; metrical level conventional; MusicXML faithfulness depends on exporter; loss counts agree poorly with human severity; no generator-roundtrip study in the literature)
+- [X] T006 [US1] Add **Counterargument** (`counterarguments.md` C08: roundtrip is a property of the exporter/importer pair, plus "Encoding Matters" if merged) with **Response** labelled concession (tool-pair dependence) and rebuttal (scope: the paper names its pair and measures losses in X5)
+- [X] T007 [US1] Add **Experiments**: X5 (21/44 identical; MGL 19/20; `generate` 2/24; 2,521 lost same-pitch overlaps dropped by the decompiler, none added; MIDI re-import and tempo/metre comparisons not run; MGL compile/decompile, not a format roundtrip) and X1 (72/72 and 60/60 byte-identical; one machine, fixed build and seed), each with direction for | against | limit
+
+## Phase 4: User Story 2 - Edges (P2)
+
+- [X] T008 [US2] Add **Edges** in `docs/lab/paper/argument-nodes/C08.md`: C07, C09, C20 (pillar P4), C01 (depends-on: compiled output is what is exported), C05 (supports, if the C05 row confirms tools read exported symbolic data), C13 (qualified-by: loss counts are diagnostics); each with relation and a short justification; note any correction to argument-map.md's provisional dependencies — C05 edge omitted: the C05 node rests on text and code tools only, not reading exported symbolic data; no correction to argument-map.md needed (P4 grouping confirmed)
+
+## Phase 5: Polish
+
+- [X] T009 Run quickstart.md steps 1-4 (word count <= 275, six fields, citations traceable, X figures match, no edits to argument-map.md, counterarguments.md, manuscript.md)
+- [X] T010 Record outcome for the Phase B report; node status "drafted", awaiting the lead's adversarial check
+
+## Dependencies
+
+RP-066..RP-069 → T001-T003 → T004-T007 → T008 → T009-T010.
+
+## Implementation strategy
+
+Single pass after the evidence features; MVP = US1 (six fields), US2 adds the edges.
+
+## Phase 6: Convergence
+
+- [ ] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial)
+
+## Phase 7: Convergence
+
+- [X] T012 Rewrite `docs/lab/paper/argument-nodes/C08.md` per review node_review and lead message: reviewer's counterargument response (concession: losses on every tested path; X5 MGL-only; MIDI/MusicXML pair untested); qualifier with reviewed Napoles et al., "encoder and software", "none was found"; R4 warrant adds Encoding Matters; R3 warrant notes playback (MusPy, qualitative) if words allow; restated C05 omission; align Final wording with the new revised_claim; <= 275 words per FR-003/FR-004/FR-006 (contradicts)

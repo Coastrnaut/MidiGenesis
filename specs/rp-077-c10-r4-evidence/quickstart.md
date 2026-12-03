@@ -1,0 +1,34 @@
+# Quickstart: validate RP-077 (C10-R4)
+
+From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
+
+1. `python -I -c "import json;d=json.load(open('lit/C10.json',encoding='utf-8'));r=d['reasons'][3];print(r['id'],len(r['links']),len(r['contrary']),[(e['work_key'],e.get('merged_from')) for e in r['links']+r['contrary']])"`
+   should print C10-R4 with merged entries marked `scout-sys`; each `entailment` starts with its clause tag.
+2. For each merged entry, compare `cache_sha256` with `sha256sum ../../pdf/<cache_file>`; they must be equal.
+3. Count the sentences in `argument_note`: 4 or fewer; `argument_note_revision` is 4.
+4. Every merged entry has `music_domain` and `revision: 3`.
+5. `grep C10-R4 lit/screening-C10.csv` shows one row per candidate; `grep RP-077 lit/search-log-C10.jsonl` shows the
+   lookups.
+6. Reasons C10-R1, R2 and R3 are unchanged by RP-077 (diff their JSON dumps against the pre-edit snapshot in the scratch
+   directory).
+7. Optional, lead only: `python -I tools/integrate.py` after the re-review.
+
+## Results
+
+Run 2026-12-03 (RP-077 implement):
+
+- Candidates: 3 of 3 screened (SC-001); 0 dropped; 0 moved to contrary; 0 duplicates (Carlini et al., removed in
+  revision 2, not re-added).
+- Counted (unchanged): 3 links (1 direct, Tran et al.); 1 contrary.
+- Newly merged links, awaiting re-review: 3, each entailment tagged with its clause: ACL 2025 agent-memory extraction
+  doi:10.18653/v1/2025.acl-long.1227 ("store exposed", direct), CHI 2026 platform walkthrough doi:10.1145/3772318.3791054
+  ("default retention", direct), Wang et al. arXiv 2610.41045 ("content", indirect; identity, cache and sha256 identical
+  to its C10-R2 entry).
+- SC-002 met: the ACL 2025 study bears on what happens to a retained LLM-interaction store (extraction), with the
+  transfer limit (query access to an agent reusing its memory) stated.
+- Steps 1-6 pass: sha256 equal; `music_domain` false and revision 3 on every merged entry; note 4 sentences, revision 4,
+  concessions stated (no evaluated opt-in local store; memory-attack transfer limit; retention does not limit what users
+  send); 3 screening rows and 3 log lines tagged RP-077; CSV 7 columns; claim-level fields and every `revised_text`
+  unchanged.
+- Corrections: locator pages for both published works; the CHI walkthrough's sixth platform is Pi.
+- Status: implemented, awaiting re-review.

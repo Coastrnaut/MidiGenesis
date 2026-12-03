@@ -29,15 +29,16 @@ namespace {
 
 // SHA-256 of the full planner system prompt (catalogue text + MGL model reference [+ guide]) per plan prompt version.
 // v1 and v2: values from main 450e5a69 before MG-628 (red phase). v3: pinned after the text was written (MG-628).
+// Re-pinned after merging MG-617/MG-620/MG-621: they extend the live MGL model reference every version embeds.
 struct ComposedPin {
     const char* id;
     int version;
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "8913feade4c9f515524624bc4f03eb893484454852b4cb2bd378db624d52cf44"},
-    {"composed.plan.system", 2, "62eb61837e2cb8cb3fb48a5821f77393d9c82c65405730329622edf9f91086d5"},
-    {"composed.plan.system", 3, "05248d71745409d7ea74a0affbfb645ff5fe4f88a1a14b63dfca984d9435272b"},
+    {"composed.plan.system", 1, "3f74e62871e0a967db2dc51db5391f445a163c011820510a4e2b598537129070"},
+    {"composed.plan.system", 2, "40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820"},
+    {"composed.plan.system", 3, "80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0"},
 };
 
 // The commentary system prompt as every specialist built it inline before MG-628 (MG-206 text).
@@ -157,7 +158,9 @@ MG_TEST_MAIN(songwriter_guide_check) {
     // ---- NFR-002 / NFR-003: size budgets ----
     {
         const std::string v3 = composedPlanSystemPrompt(3);
-        SG_CHECK(v3.size() <= 12000);  // about 3,000 tokens: system + 4,096 output + brief fit an 8,192-token local context
+        // 12,000 at MG-628; 12,800 after the Round 5 model-reference additions (theme overrides, FOLLOW HARMONY): about
+        // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context.
+        SG_CHECK(v3.size() <= 12800);
         for (const auto& role : songwriterGuideRoles()) {
             const PromptEntry* e = songwriterRoleExcerpt(role);
             SG_CHECK(e != nullptr && e->text.size() <= 700 && e->labSource == "docs/lab/songwriter-guide.md");

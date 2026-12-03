@@ -1,0 +1,360 @@
+{
+ "reviewer": "independent-review-round3-C04",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C04 (RP-050..RP-053, RP-121): every scout-merged link (14 entries, 13 works; HMAS under R2 and R4) and merged contrary entry (Scaling Agent Systems, Single-or-Multi, Personas, CodeCRDT), the removed links Cassandra and TeamWATCH, the revision-3 change to C04-R2 revised_text, all four argument_notes, the no_direct_search trails (RP-051, RP-053) and argument-nodes/C04.md. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (12 DOIs) and OpenAlex with the bearer header (8 arXiv IDs via 10.48550 DOIs). All 19 cached PDFs in docs/pdf were re-hashed (sha256) and matched the records. Text extracted with pdftotext -layout (and -raw for MapCoder Table 6 and HMAS Table I); the reviewer read every locator. Directness for C04 = mechanism tested in LLM agents or applications (round-2 convention); music_domain judged per work. Two no-direct queries re-run as spot checks.",
+ "links": [
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.1145/3491102.3517582",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: CHI 2022 pp.1-22, Wu, Terry, Cai; OpenAlex W3203321135; read copy arXiv 2110.01691)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2110.01691.pdf sha256 f3d6154c... matches; Sec 5.2 (raters 85% and 80%, Wilcoxon on match-goal) and Sec 5.3.6 read",
+   "notes": "Sec 5.2: two independent raters preferred Chaining results 85% and 80% of the time; participants rated Chaining higher on matching the task goal. Indirect: decomposition into scoped prompt steps (not role prompts), human-steered and human-edited outputs, more model calls than the Sandbox baseline. Sec 5.3.6 also reports that chained steps made the larger picture harder to recall, which bears on multitrack coordination; the counterevidence field records it. music_domain false is correct."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2010.05388",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4287643030: 2020, Huang, Koops, Newton-Rex, Dinculescu, Cai; arXiv; ISMIR 2020 paper, proceedings DOI not resolved)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2010.05388.pdf sha256 1940e58d... matches; Sec 4 intro, Sec 4.1-4.2, Table 1, Sec 5.2, Sec 6.1 read",
+   "notes": "Sec 4: most of the 13 teams broke songwriting into smaller modules, and the few that tried end-to-end models (T6, T13) could not control them and switched. Qualitative, self-reported, trained models (not LLM roles), no outcome measure: countable only as qualitative practitioner evidence that one undifferentiated generator handled a song less workably. Entailment must also carry Sec 5.2/6.1: the smaller independent models lacked global song context and teams integrated by hand, so partitioning created a coordination cost. That is direct music evidence for the claim's open question (multitrack coordination), against an unqualified benefit. music_domain true is correct."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.1145/3313831.3376739",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: CHI 2020 pp.1-13, Louie, Coenen, Huang, Terry, Cai; OpenAlex W3031000691)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: louie2020-chi-cococo-authorcopy.pdf sha256 2e1a76ee... matches; quantitative findings (creative goals p = 0.0006, completeness p = 0.0116) and 'Building Up, Bit-by-Bit' read",
+   "notes": "Numbers and the voice-by-voice usage pattern are accurate. Fix the entailment: the quantitative gains belong to the Cococo tool bundle (voice lanes, sliders, multiple candidates) versus a conventional infill interface, so they do not isolate per-voice partitioning; per-voice partitioning is supported qualitatively (participants built one voice at a time and reported lower workload). Trained Coconet model, novices, perceived completeness. music_domain true (symbolic four-voice music) is correct."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2308.10848",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4386081870: AgentVerse, ICLR 2024, Chen et al.)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: Table 1 does not show that both Solo and Group beat CoT on all four tasks; with GPT-3.5 Solo scored below CoT on FED (81.1 vs 81.6) and with GPT-4 Group tied CoT on MGSM (95.2)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2308.10848.pdf sha256 813320d5... matches; Sec 3 setups, Sec 3.1 and Table 1 read",
+   "notes": "Not countable. The authors' text says agents 'consistently outperform' CoT, but Table 1 has exceptions, and the Group-vs-Solo differences are about 1-2.5 points with no variance or test, in both directions (GPT-3.5 Group below Solo on two of three tasks). Solo differs from CoT by expert recruitment plus execution and evaluation loops, so role text is confounded with iterative feedback, and nothing is budget-matched. Directness by the C04 convention is direct (LLM agents), but the evidence does not answer 'why' for role partitioning; keep as context showing model-dependent, small effects."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.18653/v1/2024.acl-long.269",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: ACL 2024 long pp.4912-4944, Islam, Ali, Parvez; OpenAlex W4402671883)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the ablation numbers are right, but Table 8's average (16.7 calls, 21.25k tokens vs 1 call, 0.64k tokens) is over ChatGPT and GPT-4 across five benchmarks (10 rows), not 'with GPT-4'",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2024.acl-long.269.pdf sha256 71535d9f... matches; Sec 6.1 text, Table 6 (values only; the agent checkmarks do not extract), Table 8 rows recomputed (167/10 calls, 212.5/10 k tokens)",
+   "notes": "Countable after one word fix ('with ChatGPT and GPT-4'); the error does not change the bearing, so the verdict stands. Sec 6.1: every ablation lowers Pass@1; the planning agent's 16.7% is an average relative drop over the ablation combinations that exclude it (ChatGPT, HumanEval, full pipeline 80.0%); planning removed alone is about 12.5-15% by the table values. The debugging agent consumes the plan, so the plan effect partly works through debugging. Does the cost undercut R2? Not as R2 is worded (the plan improves downstream completion), but it rules out any efficiency or matched-budget reading: the ablation also removes the planner's calls, so the plan's marginal benefit per token is unknown. R2's revised_text should say 'at extra inference cost'."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.1145/3672456",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: TOSEM 2024 pp.1-30, Jiang et al.; OpenAlex W4399601909; read copy arXiv 2303.06689)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2303.06689.pdf sha256 75c03e2a... matches; Sec 4.1 and Table 1 (48.1 / 60.3 / 74.4 on HumanEval, code-davinci-002) read",
+   "notes": "Accurate. Two caveats for the entailment: the plan author is the same model (no role handoff), and the 'ground-truth plans' are generated backwards from the reference code (Sec 4 setup), so the 74.4% upper bound partly leaks the solution; 'a better plan helps more' should be stated with that caveat."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.1145/3643757",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: Proc. ACM Softw. Eng. 1(FSE) pp.675-698, 2024, Bairi et al.; OpenAlex W4400582844; read copy arXiv 2309.12499)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2309.12499.pdf sha256 1c66e593... matches; abstract, Sec 5.1 RQ1 and Table 3 read",
+   "notes": "Abstract and RQ1: 5/6 repositories pass validity checks with CodePlan, none with Build-Repair baselines given the same kind of context. Planner is static dependency and change-impact analysis, not an LLM role; validity checking is inside CodePlan's loop, so plan and checking are bundled; six repositories. Indirect, as recorded."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.1109/icra57147.2024.10610676",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: ICRA 2024 pp.4311-4317, Chen, Arkin, Zhang, Roy, Fan; OpenAlex W4401415431; read copy arXiv 2309.15943)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (with an omission)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2309.15943.pdf sha256 16ceccc4... matches; Sec III, Sec IV-C, Table I (raw values re-extracted), Fig. 6-7 read",
+   "notes": "Table I: HMAS-1 (central plan primes dialogue) beat DMAS in all four tasks (25.0 to 52.5%, 0 to 7.5%, 0 to 5.0%, 52.5 to 67.5% success). Omission to add: HMAS-1 stayed below the single central planner CMAS (one LLM, fewest tokens) in all four tasks (75.0, 27.5, 15.0, 90.0%), so a shared plan helps concurrent agents relative to unplanned dialogue, not relative to one planner. 'Significantly' is the authors' word; no test is reported (40 runs per task over 4 agent counts). Direct by the C04 convention (LLM agents)."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2407.00215",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4400267192: 2024, McAleese et al., OpenAI; arXiv only)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2407.00215.pdf sha256 dc44559c... matches; abstract, Sec 1 and Fig. 1, Sec 3.3-3.4, App. table (CriticGPT vs ChatGPT 62.7%) read",
+   "notes": "Accurate. Caveat for the entailment: Fig. 1b shows prompted ChatGPT also caught substantially more inserted bugs than contractors, so much of the effect comes from having any LLM critic read the code. Critique training adds on top (CriticGPT more comprehensive and fewer hallucinations than ChatGPT). Bugs were inserted by humans, and the critiques assist human reviewers rather than driving revision. Supports the first clause only; it does not show that same-model critics fail."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2206.05802",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4282968607: 2022, Saunders et al., OpenAI; arXiv only)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2206.05802.pdf sha256 8c63b209... matches; Sec 1 contributions, Sec 3.4 (intended critiques found 45 +- 5% vs 27 +- 5%), Sec 5 GDC gaps read",
+   "notes": "Accurate (about 50% more flaws; time not appreciably affected). Note against R3's second clause: the paper also reports a positive generator-critique (GC) gap, i.e. same-family self-critique helped refinement, so 'same-model critics often do not help' should cite Huang et al. and Stechly et al., not this work."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "doi:10.1145/3654777.3676450",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: UIST 2024 pp.1-14, Shankar, Zamfirescu-Pereira, Hartmann, Parameswaran, Arawjo; read copy arXiv 2404.12272)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: 'evaluators inherit the problems of the LLMs they judge' is the paper's motivating premise in the abstract, not a measured result; the measured results are Sec 5.2.2 (EvalGen equal or better alignment than SPADE with fewer assertions; product coverage 49% to 73%) and criteria drift in the user study",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2404.12272.pdf sha256 87814939... matches; abstract, Sec 1, Sec 5.2.1-5.2.2, Sec 7 read",
+   "notes": "Not countable. It studies how users define and align evaluation criteria (mostly code assertions plus a few LLM graders) with their grades; it does not test whether a critic with independent information exposes errors a same-model critic misses. Metadata gap in C04.json: the entry lacks authors, year, venue, doi, openalex and url, so integrate.py would build an empty bibliography record; fill them if kept."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1145/3842650.3843171",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: EXPRESS '26 workshop, pp.1-6, 2026-10-04, Xia, Wu, Park; OpenAlex W7214086012; read copy arXiv 2609.25396)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the Django tier does not have two LLM agents working in parallel; the breaking patch is scripted and one GPT-5.5 agent writes the consumer blind (Sec 4 'Scope'); the mined tier used mini-swe-agent with a GPT-5-class model",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2609.25396.pdf sha256 e0d15f43... matches; abstract, Sec 1-2 (blind vs informed, comm condition), Sec 3 mined tier (1 of 834), Sec 4 and Table 2 (105/108, 89/108) read",
+   "notes": "Not countable as written. Numbers are right, but the 97% interference is by construction (consumer tasks are built around a helper the scripted patch breaks), and the mined real PR pairs showed interference in 1 of 834 runs, so the work demonstrates that such conflicts pass textual merge and solo tests, not that they are frequent. Does the oracle message entail R4? No: the informed condition is a complete description of a finished change, effectively serial ordering, not a schedule of concurrent scopes; it bears only on the contrast half (unseen until combined tests). Countable for the contrast half after the finding says 'a scripted change and one LLM agent' and adds the 1/834 mined result."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/icra57147.2024.10610855",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: ICRA 2024, Mandi, Jain, Song; OpenAlex W4401416363; read copy arXiv 2307.04738)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes for the numbers: Dialog beat 'Dialog w/o Feedback' in 5 of 6 tasks and tied in Sweep Floor (0.95 vs 0.95); Pack Grocery (0.44 +- 0.06 vs 0.35 +- 0.10) and Arrange Cabinet (0.75 vs 0.70 +- 0.10) are within one standard error",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2307.04738.pdf sha256 0f453bf7... matches; Sec 3.2 validation steps, Sec 5.1 setup and Table 2 read",
+   "notes": "'5 of 6' is right on point estimates; the scout's 'four of six' and 'matched or beat on Move Rope' were wrong (Move Rope 0.45 vs 0.65), and the merged text fixed them. Not countable for R4: in the ablation the plan is still validated and failed plans are discarded; only the detailed failure reasons are withheld, and that arm gets twice the episode budget (Sec 5.1). So it tests whether feeding back the verifier's reasons helps, not whether an explicit schedule exposes conflicts. The oracle single central planner beat Dialog on 4 of 6 tasks. Better placed under C04-R3 (a tool verifier with information the agents lack, fed back), where it would be an indirect, robotics analogue."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/icra57147.2024.10610676",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (as for C04-R2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: same PDF and hash; Sec IV-C text and Fig. 7 read",
+   "notes": "Not countable for R4. Error correction by local agents (collisions) is shown by one example dialogue (Fig. 7); the success advantage of HMAS-2 over CMAS bundles extra LLM calls with local checking; and what is checked is a joint action plan, not a schedule of scopes, dependencies or merge order. Keep as an analogue in the argument note (as it is now), counted once under C04-R2."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2512.08296",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W7114795442: 2025, Kim et al., Google Research/DeepMind/MIT; arXiv v3 Apr 2026)",
+   "locator_checked": "yes (arxiv-2512.08296.pdf sha256 028f3290... matches; abstract, Sec 4.1 setup, Sec 4.2 results, Sec 4.4 overhead, App. budget notes read)",
+   "accurate": "yes for the numbers (PlanCraft centralized 0.282 vs SAS 0.568, -50.3%; independent -70.0%; Workbench -1.2% to +5.6%; Finance +80.8%); bearing needs two fixes",
+   "directness": "direct",
+   "music_domain": false,
+   "notes": "Strongest budget-matched contrary for C04 and stronger than the note concedes. (1) Aggregated over all six benchmarks and architectures the mean multi-agent change is -0.3% (95% CI -58.7% to +77.2%, Sec 4.2), so at matched budgets multi-agent systems give no average benefit, not just losses on sequential planning. (2) It varies communication topology; agents differ only in role prompts that follow the topology (orchestrator, workers), and the paper names agent specialization as a separate dimension it does not vary (Sec 3; Sec 5 limitations), so 'role partitioning helps only when the task decomposes' should read 'multi-agent coordination (not role specialization per se) helps only on decomposable tasks'. Budget matching is in total iterations and reasoning tokens (mean 4,800 per trial); Sec 4.4 also reports 1.6-6.2x token overhead for MAS, so 'matched' means matched reasoning budget, not total tokens. Preprint, text agents. It makes the claim's 'the one study found that matched budgets' sentence stale."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2505.18286",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4414581125: 2025, Gao et al.; arXiv v1)",
+   "locator_checked": "yes (arxiv-2505.18286.pdf sha256 fed3e435... matches; Sec 3.2, Table 2, Table 3, Sec 3.3 Observations 1-3 read)",
+   "accurate": "yes (text: gains fall from about 10% to 3%; Table 2 per framework 10.7/16.0/9 to 3.0/1.2/0.8; MAS 4-220x prefill tokens; about 80% of items are ties)",
+   "directness": "direct",
+   "music_domain": false,
+   "notes": "Not budget-matched, and the shrinkage compares originally reported ChatGPT numbers with the authors' Gemini-2.0-Flash re-runs, so model strength is confounded with re-implementation. The note words it correctly (not as matched). Bearing acceptable; add 'compared with published ChatGPT numbers'."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-emnlp.888",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: Findings of EMNLP 2024 pp.15126-15154, Zheng, Pei, Logeswaran, Lee, Jurgens)",
+   "locator_checked": "yes (acl-2024.findings-emnlp.888.pdf sha256 ede79cf0... matches; abstract, Sec 3-4, Fig. 4, Sec 7.2 read)",
+   "accurate": "yes (162 personas, 2,410 MMLU questions, FLAN-T5, Llama-3, Mistral, Qwen2.5 families; persona search no better than random)",
+   "directness": "direct",
+   "music_domain": false,
+   "notes": "Fair bearing: role text alone does not raise factual accuracy. It does not test task partitioning or generation, which the bearing already says."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2510.18893",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (OpenAlex W4416245600: 2025, Pugachev; single-author arXiv preprint)",
+   "locator_checked": "yes (arxiv-2510.18893.pdf sha256 5c5771fc... matches; abstract, Sec 4-5, Tables 3-5 read)",
+   "accurate": "yes (zero character-level merge failures; 60 of 600 runs manually inspected; 5-10% semantic conflicts; faster per character on 5/6 tasks; quality -7.7% by LLM judge)",
+   "directness": "direct",
+   "music_domain": false,
+   "notes": "Add one limitation: the same paragraph gives 5-10% overall but 20% (simple) and 80% (complex) by task, which is internally inconsistent, so the rate is unreliable. The qualitative bearing (shared claims remove textual but not semantic conflicts) stands."
+  }
+ ],
+ "removed_links_review": [
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/icse.2013.6606619",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: ICSE 2013, Kasi and Sarma)",
+   "verdict": "removal correct",
+   "notes": "kasi2013-cassandra-icse.pdf sha256 0f2f6a50... matches; Sec VIII confirms that the tasks were assumed independent and reorderable, which they were not, so the avoided conflicts are predictions from conflicts already found by integration. It does not show a schedule exposing conflicts. Keeping it in contrary is fine."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1371/journal.pone.0193562",
+   "reviewer": "independent-review-round3-C04",
+   "identity": "ok (Crossref: PLOS ONE 2018, Ye, Ye, Liu)",
+   "verdict": "removal defensible; consistency issue",
+   "notes": "teamwatch2018-plosone.pdf sha256 3f0f94e2... matches. Awareness visualisation is not scheduling, so removal from the scheduling clause is right. But TeamWATCH, like STALE, bears on the visibility/contrast half (seeing concurrent edits exposed conflicts before check-in, controlled experiment). If STALE is reworded and counted for the contrast half, treat TeamWATCH the same way (both partial or both contrast-half), and say so in the note."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "countable_links": 7,
+   "direct_links": 1,
+   "music_domain_links": 3,
+   "comment": "Prior counted: ComposerX, ChatDev, Self-collaboration, SPP (SPP the only direct link in the matrix). Added: AI Chains, AI Song Contest, Cococo (all indirect; the last two music, human-steered trained models, not LLM roles). AgentVerse partial. Music-domain countable: ComposerX, AI Song Contest, Cococo; only ComposerX uses LLM agents and none is budget-matched. Kim et al. 2512.08296 (budget-matched, mean -0.3%) is the strongest contrary and outweighs the comparative clause 'handles less completely' for separate agents."
+  },
+  {
+   "id": "C04-R2",
+   "countable_links": 7,
+   "direct_links": 2,
+   "music_domain_links": 1,
+   "comment": "Prior counted: MetaGPT, Self-collaboration, Whole-Song (music, by analogy). Added: MapCoder (direct; fix 'with GPT-4'), Self-Planning, CodePlan, HMAS (direct). None budget-matched; HMAS's plan-primed agents stayed below a single central planner."
+  },
+  {
+   "id": "C04-R3",
+   "countable_links": 5,
+   "direct_links": 1,
+   "music_domain_links": 0,
+   "comment": "Prior counted: Olausson (direct), Du, Stechly. Added: CriticGPT, Self-critiquing (indirect; critics assist humans). EvalGen partial. No music critic study."
+  },
+  {
+   "id": "C04-R4",
+   "countable_links": 2,
+   "direct_links": 1,
+   "music_domain_links": 0,
+   "comment": "Unchanged: NP-Bench (direct, single-author preprint) and Brun et al. (indirect, contrast half). STALE, RoCo and HMAS are partial for R4 (see notes). R4 still rests on one preprint for the scheduling mechanism."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C04-R1",
+   "verdict": "mostly follows; understates Kim et al. and overstates AgentVerse",
+   "comment": "Drop or demote AgentVerse ('small, model-dependent gains' is fair only as context; the table has exceptions to the gains over CoT). For Kim et al. add the overall mean (-0.3%, CI -58.7 to +77.2 across 260 matched configurations) and say it varies coordination topology, not role specialization. Replace 'people ... do better when the task is split' by: AI Chains raters preferred chained results; AI Song Contest teams found modular models more controllable but had to stitch the parts by hand; Cococo's bundle of steering tools (voice lanes among them) raised perceived goal expression and completeness. The last sentence ('supports role prompts that partition a task, not separate agents at a matched budget') is right and should stay."
+  },
+  {
+   "reason": "C04-R2",
+   "verdict": "follows; two corrections",
+   "comment": "MapCoder: 16.7% is the average relative drop over ablation combinations on ChatGPT/HumanEval (planning alone about 12.5-15%); the 16.7 calls and 21k tokens average ChatGPT and GPT-4. HMAS: add that plan-primed dialogue (HMAS-1) stayed below a single central planner on all four tasks, which fits the claim-level concession. The cost sentence is honest; MapCoder's cost does not refute R2 as worded but blocks any efficiency reading, so R2's revised_text should say 'at extra inference cost'. Self-Planning's ground-truth plans are derived from reference code."
+  },
+  {
+   "reason": "C04-R3",
+   "verdict": "follows; EvalGen overstated",
+   "comment": "CriticGPT and Self-critiquing are countable for the first clause. EvalGen's 'evaluators must be aligned with human grades before they can be trusted' rests on the paper's premise, not a result; say instead that users' criteria drifted while grading and human-selected assertions aligned better than a fully automatic set, or drop it. Add that prompted ChatGPT also out-caught contractors (CriticGPT Fig. 1b) and that Saunders et al. found same-family self-critique helped refinement, so the 'same-model critics often do not' half rests on Huang, Stechly, Smit and Wang, not on these merges."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "follows in structure; STALE and RoCo misdescribed",
+   "comment": "STALE: 'patches that each passed alone' come from one scripted change plus one GPT-5.5 agent, the 97% is constructed, and real mined pairs interfered in 1 of 834 runs; the informed message describes a finished change (serial order), so it does not test a schedule; this weakens the contrast half ('conflicts persist unseen') as a frequency claim. RoCo: the ablation keeps validation and withholds only failure reasons, with twice the episode budget; '5 of 6' is right on point estimates, two of them within one SE. HMAS: one qualitative example. Calling RoCo and HMAS analogues is right; the note should not imply they show that checking exposes conflicts. TeamWATCH removal: keep consistent with STALE's treatment."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C04-R2",
+   "verdict": "adequate",
+   "comment": "6 queries logged (lines 27-28 earlier, 33-36 by RP-051) plus a 5-ID abstract screen (line 37). Spot-check: re-ran 'multi-agent music composition plan language model' (OpenAlex, per-page 10, no date filter): top hits ComposerX and non-music planning papers, consistent with 'none ablate a plan'. Protocol deviation: RP-051 searches used per-page=25, above the brief's per-page<=10."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "adequate",
+   "comment": "6 queries logged by RP-053 (lines 40-45) plus a 3-ID abstract screen (line 46). Spot-check: re-ran 'collaborative music editing conflict concurrent' (OpenAlex): count 15,521 matches the log; top 10 are VR/web collaborative music-making, video editing and CRDT text editing, none a scheduling-vs-conflict test. Same per-page=25 deviation."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C04.md",
+  "follows_from_counted_links": "yes for the warrant; claim and counterargument need updating",
+  "issues": [
+   "Claim: 'whether specialized agents improve multitrack coordination at matched budgets is an untested hypothesis' is true only for music. Outside music, two budget-matched studies exist (Tran and Kiela 2026; Kim et al. 2025, mean -0.3% over 260 configurations) and found no average benefit. Say: 'untested in music; outside music, budget-matched studies found no average benefit, with gains only on decomposable tasks'.",
+   "Counterargument should add Kim et al. (matched reasoning budget; PlanCraft -39% to -70%; overall mean -0.3%), noting that it varies topology, not role specialization.",
+   "Qualifiers: 'ComposerX and Whole-Song are the only counted music studies' becomes stale if this review is applied. AI Song Contest and Cococo become countable music studies for R1, both human-steered trained models with no LLM roles, and AI Song Contest reports a coordination cost (parts stitched by hand). Keep 'neither/none budget-matched'.",
+   "Qualifiers: replace 'Revision-3 merges await re-review and are not cited' with the outcome: R1 +3, R2 +4, R3 +2, R4 +0 (STALE, RoCo, HMAS partial for R4).",
+   "Warrant R2 can add 'with other plan authors (MapCoder, Self-Planning, CodePlan) and one parallel-agent test (HMAS, below a single planner)'; R3 can add CriticGPT and Self-critiquing; R4 unchanged.",
+   "Honesty checks requested by the lead: the node does say that no counted link compares at matched budget and that no music study is budget-matched ('neither budget-matched'), and it states that no X1-X7 run includes a language model (experiments.md header confirms). Add to the X4 sentence that the stale edits were whole older scores, trivially refusable, so X4 says nothing about concurrent semantic conflicts."
+  ],
+  "experiments_use": "Correct: X1-X7 include no LLM; RQ04 blocked; X4 80/80 stale and 80/80 locked refusals from one command-line principal with fixed class order. System evidence only.",
+  "verdict": "acceptable after the claim sentence and counterargument are updated for Kim et al. and the qualifiers are refreshed"
+ },
+ "claim_wording": {
+  "claim": "C04",
+  "revised_claim_current_issue": "'in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them' is stale: Kim et al. (2512.08296, preprint) also matched budgets and found a mean change of -0.3% with large task dependence.",
+  "proposed_revised_claim_sentence": "In the two studies found that matched budgets (preprints, text and tool-use agents), single agents matched multi-agent systems on average, and multi-agent coordination helped only on decomposable tasks while losing 39-70% on sequential planning.",
+  "r1_revised_text": "Because role prompts partition a task into subproblems that a single undifferentiated prompt handles less completely (text, code and symbolic-music evidence, some human-steered, none budget-matched; at matched budgets separate agents showed no average gain).",
+  "r2_revised_text_review": "The revision-3 change (adding 'one robotics study shows a shared plan helping concurrent agents') is accurate only relative to unplanned dialogue. Proposed: '...improves downstream task completion at extra inference cost; whether this coordinates parallel music tracks is untested (in one robotics study a central plan helped concurrent LLM agents over unplanned dialogue, but a single central planner did better still).'",
+  "r3_revised_text": "same is fine.",
+  "r4_revised_text": "Acceptable. Optionally add 'in constructed tasks' to the contrast half, since STALE's real mined pairs rarely interfered."
+ },
+ "claims": [
+  {
+   "id": "C04",
+   "comment": "Round 3: R1 +3 indirect links (2 music, HCI), R2 +4 (2 direct), R3 +2, R4 +0. Kim et al. is a second budget-matched study (mean -0.3%) and must be reflected in revised_claim and the node's claim and counterargument. Music evidence remains unmatched in budget and has no LLM role study beyond ComposerX."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 14,
+  "supports": 9,
+  "partial": 5,
+  "contrary_entries_reviewed": 4,
+  "removed_links_reviewed": 2,
+  "directness_changed": [
+   "C04-R4 HMAS indirect (worker) confirmed; C04-R2 HMAS direct confirmed",
+   "C04-R1 AgentVerse direct (merge) kept direct but partial",
+   "contrary Kim et al. and Gao et al. direct (merge) confirmed over scout 'indirect'"
+  ],
+  "music_domain_flags": "AI Song Contest true, Cococo true, all others false: confirmed"
+ }
+}

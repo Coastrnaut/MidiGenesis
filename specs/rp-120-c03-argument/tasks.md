@@ -1,0 +1,53 @@
+# Tasks: Argument node C03 (RP-120)
+
+**Input**: Design documents from `specs/rp-120-c03-argument/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/node.md, quickstart.md; RP-046..RP-049 implemented
+**Tests**: none requested; validation by quickstart.md.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm RP-046..RP-049 tasks T010/T011/T011/T015 are done and `docs/lab/paper/lit/C03.json` parses
+- [X] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
+
+## Phase 2: Foundational
+
+- [X] T003 Collect inputs into scratchpad notes `sk-c03/node-inputs.md`: final links and argument notes of C03-R1..R4 (marking revision 3 ones unreviewed), the C03 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X3 of `docs/lab/paper/experiments.md`, pillar P1 and dependency bullets of `docs/lab/paper/argument-map.md`
+
+## Phase 3: User Story 1 - Six-field node (P1)
+
+**Goal**: complete node file. **Independent test**: quickstart steps 1-3.
+
+- [X] T004 [US1] Write `docs/lab/paper/argument-nodes/C03.md` heading `## C03` with **Final wording** (narrowed: no better-music or measured-complementarity claim)
+- [X] T005 [US1] Add **Warrant** (how R1-R4 jointly entail the claim, citing only C03 links) and **Qualifiers** (affect/tension-only parameter evidence, review-level and small comparisons for R3, non-music seed evidence for R4, quality below professional composers)
+- [X] T006 [US1] Add **Counterargument** (counterarguments.md C03 plus Yeh et al. if merged) with **Response** labelled concession (quality) and rebuttal (scope: control and checkability)
+- [X] T007 [US1] Add **Experiments**: X1 (72/72 and 60/60 byte-identical; one machine, fixed build) and X3 (density rho 0.88-0.89 in 6 of 6; energy weak and thresholded), each with direction for | against | limit
+
+## Phase 4: User Story 2 - Edges (P2)
+
+- [X] T008 [US2] Add **Edges** in `docs/lab/paper/argument-nodes/C03.md`: C01, C02, C17 (pillar P1), C15/C16/C18 (P1 -> P2), C20 (depends-on for reproducibility), C13 (qualifies); each with relation and a short justification; note any correction to argument-map.md's provisional dependencies
+
+## Phase 5: Polish
+
+- [X] T009 Run quickstart.md steps 1-4 (word count <= 275, six fields, citations traceable, no edits to argument-map.md, counterarguments.md, manuscript.md)
+- [X] T010 Record outcome for the Phase B report; node status "drafted", awaiting the lead's adversarial check
+
+## Dependencies
+
+RP-046..RP-049 → T001-T003 → T004-T007 → T008 → T009-T010.
+
+## Implementation strategy
+
+Single pass after the evidence features; MVP = US1 (six fields), US2 adds the edges.
+
+## Phase 6: Convergence
+
+- [ ] T011 Lead adversarial check of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
+- [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
+- [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
+- [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
+
+## Phase 7: Convergence
+
+- [X] T015 Replace the Yeh-based Counterargument in `docs/lab/paper/argument-nodes/C03.md` with Fernandez and Vico 2013, DeepBach on Ebcioglu, and unmeasured complementarity with LLMs per review-round3-C03.json node_review (contradicts)
+- [X] T016 Soften the R4 Warrant (recorded seed necessary, not sufficient; repeatability from X1) and add to Experiments: 3 distinct outputs per brief for seeds 1-3, density truncation caveat (integer 1-4, post hoc rho 0.97-0.98), energy does not control velocity per review-round3-C03.json node_review (partial)
+- [X] T017 Replace "unreviewed" markers with review outcomes (Collins and Hsu-Greer not cited, Braga as baseline-free closest work with author-chosen pieces) and mark "realises an LLM's plan" as argued, not tested, in Final wording; keep <= 275 words per review-round3-C03.json node_review (partial)

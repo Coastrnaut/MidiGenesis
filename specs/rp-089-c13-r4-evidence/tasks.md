@@ -1,0 +1,51 @@
+# Tasks: Evidence C13-R4 (RP-089)
+
+**Input**: specs/rp-089-c13-r4-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C13.json).
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
+
+## Phase 1: Setup
+- [X] T001 Create the scratch subdir sk-c13/r4/ for extracted PDF text and registry responses (never inside the repo)
+
+## Phase 2: Foundational
+- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R4 (links: Agarwal et al., Sterne et al., Urbano et al. 2011; contrary: empty; argument_note) to sk-c13/r4/pre.json
+
+## Phase 3: User Story 1 - Evidence complete and verified (P1)
+Goal: 3 scout works verified and merged, or dropped with a logged reason; bounded missingness search done.
+Independent test: quickstart.md steps 1-3.
+- [X] T003 [P] [US1] Identity via Crossref (plain User-Agent) for doi:10.1007/s10844-013-0249-4 (Urbano, Schedl and Serra 2013) and doi:10.1007/s10994-023-06309-w (Yin et al. 2023); log each call in lit/search-log-C13.jsonl with notes starting "RP-089"
+- [X] T004 [P] [US1] Identity via OpenAlex (bearer header from C:/GIT/MidiGenesis/openalex_key, never printed) for arXiv 2406.10229 / W4399759481 (Madaan et al. 2024); record any published version; log the call
+- [X] T005 [P] [US1] Recompute sha256 and compare: docs/pdf/urbano2013-jiis.pdf = 02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2; docs/pdf/doi-10.1007_s10994-023-06309-w.pdf = 65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1; docs/pdf/arxiv-2406.10229.pdf = c27743bbd107d848e5588ba59c09085aee2ce437783de9135dd6095681ddf13c
+- [X] T006 [US1] Extract text with pdftotext into sk-c13/r4/ and read each R4 locator: Urbano 2013 Sec. 4.1 Conclusion Validity (manuscript p. 9); Yin et al. Bayesian testing rationale (pp. 1793-1794) and results with Bayes factors (pp. 1807-1808); Madaan et al. Sec. 3 and Table 1 (pp. 3-4). Correct findings if needed (<= 2 sentences, quotes < 15 words)
+- [X] T007 [US1] Duplicate check of each work_key against C13-R4 links and contrary only (the same works may also appear under C13-R1 with other locators)
+- [X] T008 [US1] Merge verified works into C13-R4.links: keep every candidate field, set "revision": 3, "merged_from": "scout-eval", add "verified" {identity, hash_match, locator_read, date}; Urbano 2013 "directness": "direct", "music_domain": true (limitations: retrieval evaluation, not generation; no missingness); Yin et al. "directness": "direct", "music_domain": true (limitations: uncertainty of listener ratings, not of symbolic metric values); Madaan et al. "directness": "indirect", "music_domain": false
+- [X] T009 [US1] Run the bounded missingness search: at least 6 queries over OpenAlex (`select=`, `per-page<=10`) and Crossref, e.g. "missing values evaluation metrics music generation", "undefined metric symbolic music evaluation", "missing data music information retrieval evaluation", "incomplete annotations MIR evaluation bias", "complete case analysis benchmark evaluation", "metric not applicable missing music features"; log each query with notes starting "RP-089 missingness"; screen titles and abstracts
+- [X] T010 [US1] For a plausible open-access hit: cache the PDF in docs/pdf/ (arXiv via https://arxiv.org/pdf/<id>, >= 3 s apart, 60 s wait on 429), record sha256 and source URL, read the locator, and merge it into C13-R4.links with "merged_from": "search-RP-089" and all umbrella link fields; if none is verifiable, add a one-line C13-R4.missingness_gap string naming the query count and sources
+- [X] T011 [US1] For any candidate or hit failing verification, do not merge; record the reason for T014
+
+## Phase 4: User Story 2 - Argument note follows from counted evidence (P1)
+Goal: C13-R4.argument_note, at most 4 sentences, sign-stability conceded, missingness gap stated.
+Independent test: quickstart.md step 4.
+- [X] T012 [US2] Rewrite C13-R4.argument_note in lit/C13.json per research.md D5: counted Agarwal et al., Urbano 2011, Sterne et al.; merged Urbano 2013, Yin et al., Madaan et al. (awaiting re-review); concede Urbano 2011's sign stability for properly tested differences; state the missingness gap or the new hit; Yin et al. described as rating uncertainty
+- [X] T013 [US2] Check the note names only C13-R4 items and has <= 4 sentences
+
+## Phase 5: Logging (P1, part of FR-005)
+- [X] T014 [US1] Append screening rows to lit/screening-C13.csv: 3 scout works plus every search hit screened at abstract or full_text stage; decision include|exclude, reason, claim_reason=C13-R4
+- [X] T015 [US1] Confirm every registry call of T003, T004 and T009 has a line in lit/search-log-C13.jsonl tagged RP-089 (at least 6 missingness lines over 2 sources)
+
+## Phase 6: Polish
+- [X] T016 Run quickstart.md steps 1-6 and fix any failure in the three lit files only; note that checklists/evidence.md stays open for the independent reviewer
+- [X] T017 Validate lit/C13.json parses, C13-R4 still has its 3 counted links and 1 counted direct; status for the lead: "implemented, awaiting re-review"
+
+## Dependencies
+T001 → T002 → T003, T004, T005 (parallel) → T006 → T007 → T008 → T009 → T010/T011 → T012 → T013 → T014 → T015 →
+T016 → T017. US2 depends on US1's merge and search outcome. Sibling features RP-086..RP-088 edit other reasons of
+lit/C13.json: run write steps sequentially, re-reading the file before each write.
+
+## Parallel example
+T003, T004 and T005 touch different sources and can run together; T009 can start once T002 is done.
+
+## Implementation strategy
+MVP = US1 (verified merges plus the search outcome); then the note (US2); logging and polish close the feature.

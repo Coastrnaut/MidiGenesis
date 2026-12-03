@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.24963/ijcai.2026/614",
+  "title": "Music Atelier: Exploring the Knowing-Doing Gap in LLM Creativity via Symbolic Music Composition",
+  "authors": "Zhejing Hu; Yan Liu; Zhi Zhang; Sean Fontaine; Gong Chen",
+  "year": 2026,
+  "venue": "Proceedings of the 35th International Joint Conference on Artificial Intelligence (IJCAI-26)",
+  "doi": "10.24963/ijcai.2026/614",
+  "arxiv": "",
+  "openalex": "W7213429028",
+  "url": "https://www.ijcai.org/proceedings/2026/614",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 4.3 \"Stability of Realization under Fixed Reasoning\" (Insight 5), PDF p.7; Table 4 and Fig. 3, PDF p.6",
+  "finding": "Regenerating a symbolic (ABC) composition 11 times from an identical intent and identical reasoning trace gave substantially different artifacts: structural ideas such as a three-voice texture were realized consistently, while two stylistic ideas appeared in only 9% and 18% of runs. Across 15 LLMs only about 17-50% of the ideas a model articulated in its own reasoning were realized in the music (Table 4).",
+  "entailment": "Shows directly, in LLM symbolic music generation, that repeated runs from the same input yield different musical outputs, so repeatability of a realised plan cannot come from the LLM itself; this is the premise that the seeded compiler design addresses.",
+  "context": "GPT-4o and 14 other LLMs writing ABC notation for melody-to-accompaniment, melody continuation and text-to-music tasks (POP909 phrases, MidiCaps prompts, 150 samples per task); 10 expert raters per sample.",
+  "limitations": "The repeated-run analysis is one worked example (11 runs) and the passage does not state sampling settings; it measures idea realization, not note-level identity; no deterministic compiler is tested.",
+  "directness": "direct",
+  "counterevidence": "Structurally grounded ideas were stable across runs, so variability concentrates in expressive/stylistic content.",
+  "cache_sha256": "d103542fda99d2e06c67423161dff61822b86bbd34529a9b24eae5763f28e00f",
+  "cache_file": "ijcai2026-music-atelier.pdf",
+  "source_url": "https://www.ijcai.org/proceedings/2026/0614.pdf",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

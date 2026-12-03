@@ -1,0 +1,42 @@
+{"ts": "2026-12-03T15:00:02Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "two-stage text-to-music generation attribute control accuracy", "hits": 57455, "screened": 15}
+{"ts": "2026-12-03T15:00:05Z", "rp": "RP-138", "reason": "R1", "source": "crossref", "query": "two-stage text-to-music generation attribute control accuracy", "hits": 6839262, "screened": 15}
+{"ts": "2026-12-03T15:00:06Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "end-to-end text-to-symbolic music generation outperforms", "hits": 5828, "screened": 15}
+{"ts": "2026-12-03T15:00:06Z", "rp": "RP-138", "reason": "R1", "source": "crossref", "query": "end-to-end text-to-symbolic music generation outperforms", "hits": 1998618, "screened": 15}
+{"ts": "2026-12-03T15:00:07Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "large language model symbolic music generation evaluation failure", "hits": 49018, "screened": 15}
+{"ts": "2026-12-03T15:00:08Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "MuseCoco attribute-conditioned symbolic music generation", "hits": 81, "screened": 15}
+{"ts": "2026-12-03T15:00:09Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "plan-and-execute LLM agent planning failure error propagation", "hits": 7768, "screened": 15}
+{"ts": "2026-12-03T15:00:10Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "controllable music generation survey limitations", "hits": 175741, "screened": 15}
+{"ts": "2026-12-03T15:00:10Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "LLM ABC notation music generation constraint following", "hits": 138, "screened": 15}
+{"ts": "2026-12-03T15:00:11Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "text-controlled symbolic music generation benchmark", "hits": 12631, "screened": 15}
+{"ts": "2026-12-03T15:00:12Z", "rp": "RP-138", "reason": "R1", "source": "openalex", "query": "intermediate representation does not improve large language model performance", "hits": 361745, "screened": 15}
+{"ts": "2026-12-03T15:00:14Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "format restrictions degrade large language model performance", "hits": 70341, "screened": 15}
+{"ts": "2026-12-03T15:00:15Z", "rp": "RP-138", "reason": "R2", "source": "crossref", "query": "format restrictions degrade large language model performance", "hits": 7712795, "screened": 15}
+{"ts": "2026-12-03T15:00:16Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "grammar-constrained decoding large language models", "hits": 24330, "screened": 15}
+{"ts": "2026-12-03T15:00:16Z", "rp": "RP-138", "reason": "R2", "source": "crossref", "query": "grammar-constrained decoding large language models", "hits": 3483150, "screened": 15}
+{"ts": "2026-12-03T15:00:17Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "structured output JSON large language model reasoning quality", "hits": 46957, "screened": 15}
+{"ts": "2026-12-03T15:00:18Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "constrained decoding distorts distribution language model", "hits": 15386, "screened": 15}
+{"ts": "2026-12-03T15:00:19Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "large language model ABC notation syntactic validity", "hits": 2156, "screened": 15}
+{"ts": "2026-12-03T15:00:20Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "LLM generated code syntax errors versus semantic errors", "hits": 23975, "screened": 15}
+{"ts": "2026-12-03T15:00:21Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "symbolic music generation language model invalid tokens", "hits": 1664, "screened": 15}
+{"ts": "2026-12-03T15:00:22Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "domain-specific language LLM code generation validity", "hits": 89605, "screened": 15}
+{"ts": "2026-12-03T15:00:23Z", "rp": "RP-138", "reason": "R2", "source": "openalex", "query": "type-constrained code generation language models", "hits": 357216, "screened": 15}
+{"ts": "2026-12-03T15:00:24Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "nondeterminism large language models temperature zero", "hits": 1658, "screened": 15}
+{"ts": "2026-12-03T15:00:24Z", "rp": "RP-138", "reason": "R3", "source": "crossref", "query": "nondeterminism large language models temperature zero", "hits": 4465980, "screened": 15}
+{"ts": "2026-12-03T15:00:26Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "reproducibility of large language model outputs", "hits": 623745, "screened": 15}
+{"ts": "2026-12-03T15:00:27Z", "rp": "RP-138", "reason": "R3", "source": "crossref", "query": "reproducibility of large language model outputs", "hits": 5332587, "screened": 15}
+{"ts": "2026-12-03T15:00:28Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "LLM output variance repeated runs evaluation", "hits": 18236, "screened": 15}
+{"ts": "2026-12-03T15:00:29Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "non-determinism ChatGPT code generation", "hits": 4388, "screened": 15}
+{"ts": "2026-12-03T15:00:30Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "reproducibility crisis machine learning music generation", "hits": 19210, "screened": 15}
+{"ts": "2026-12-03T15:00:30Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "deterministic seed random generation diversity trade-off", "hits": 20821, "screened": 15}
+{"ts": "2026-12-03T15:00:32Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "random seed variance deep learning results", "hits": 165952, "screened": 15}
+{"ts": "2026-12-03T15:00:32Z", "rp": "RP-138", "reason": "R3", "source": "openalex", "query": "reproducible music generation evaluation", "hits": 120162, "screened": 15}
+{"ts": "2026-12-03T15:00:33Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "music infilling model evaluation", "hits": 2937, "screened": 15}
+{"ts": "2026-12-03T15:00:34Z", "rp": "RP-138", "reason": "R4", "source": "crossref", "query": "music infilling model evaluation", "hits": 5733288, "screened": 15}
+{"ts": "2026-12-03T15:00:35Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "symbolic music inpainting", "hits": 575, "screened": 15}
+{"ts": "2026-12-03T15:00:35Z", "rp": "RP-138", "reason": "R4", "source": "crossref", "query": "symbolic music inpainting", "hits": 549820, "screened": 15}
+{"ts": "2026-12-03T15:00:36Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "LLM over-editing code editing unintended changes", "hits": 11179, "screened": 15}
+{"ts": "2026-12-03T15:00:38Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "music infilling coherence boundary", "hits": 475, "screened": 15}
+{"ts": "2026-12-03T15:00:39Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "local editing language model preserves context", "hits": 363595, "screened": 15}
+{"ts": "2026-12-03T15:00:40Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "interactive music generation editing user control", "hits": 63589, "screened": 15}
+{"ts": "2026-12-03T15:00:40Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "text infilling language models limitations", "hits": 9040, "screened": 15}
+{"ts": "2026-12-03T15:00:41Z", "rp": "RP-138", "reason": "R4", "source": "openalex", "query": "controllable music variation generation preserving structure", "hits": 97043, "screened": 15}

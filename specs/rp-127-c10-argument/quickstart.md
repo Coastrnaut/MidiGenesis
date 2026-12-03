@@ -1,0 +1,32 @@
+# Quickstart: validate RP-127 (C10 node)
+
+From `C:/GIT/MidiGenesis/docs/lab/paper`:
+
+1. `python -I -c "import re;s=open('argument-nodes/C10.md',encoding='utf-8').read();b=s.split('**Sources')[0];print([f in b for f in ['**Final wording','**Warrant','**Qualifiers','**Counterargument','**Experiments','**Edges']],len(re.findall(r'\S+',b.split('## C10',1)[1])))"`
+   should print six True values and a word count of 275 or fewer.
+2. Compare each cited work in the node with `claim-evidence-matrix.csv`. Each must be counted, or marked provisional.
+3. Each X statement must match `experiments.md` (Setup: no network and no provider; logged command count) and
+   `preregistration.json` (RQ10 arm deferred).
+4. `git status --short docs/lab/paper/argument-map.md` should show no change from this feature.
+
+## Results
+
+Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
+
+- Fields: 6 of 6 present and non-empty (SC-001); six-field word count 275 (SC-003).
+- Format: heading and field labels follow the sibling nodes (C06, C11, C12: `### C10 (RP-127) - ...`, "Claim (final)",
+  "Strongest counterargument") so the lead can merge them uniformly; step 1's label list was checked with those labels.
+  The `## C10` substring check passes.
+- Trace: 0 untraced statements (SC-002); every cited work is counted in `claim-evidence-matrix.csv`; 0 provisional
+  links in the six fields (the loopback and relay qualifiers from links merged in RP-074 and RP-076 are listed under
+  Open items for use after re-review).
+- Strongest counterargument: the register's accepted-provider objection (touches R1-R3), partly conceded, partly
+  rebutted.
+- Experiments: states that no X measures disclosure (SC-004), names the deferred RQ10 arm, cites X1-X7 offline
+  completion as feasibility only.
+- Edges (SC-005): qualifies C04-C06 (confirmed by the map); depends on C11 (flagged; C11's node states C11 depends on
+  C10, so the lead should decide whether the pair is mutual or one direction); qualifies C12 (flagged; "related to" not
+  needed, since consistent with C12's node, which states C12 depends on C10); qualifies C09 (flagged). No circular
+  justification: each edge carries its own reason.
+- argument-map.md unchanged by this feature (step 4).
+- Status: implemented, awaiting the lead's adversarial check.

@@ -1,0 +1,69 @@
+# Tasks: Argument node C19 (RP-136)
+
+**Input**: specs/rp-136-c19-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c19-node.md,
+quickstart.md)
+
+**Paths**: relative to `docs/lab/paper/` unless they start with `specs/`. Scratch work goes in
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c19/`.
+
+**Tests**: none requested (research feature). Validation follows quickstart.md.
+
+**Gate**: starts only after the lead's "proceed" and after RP-110..RP-113 are implemented (FR-008). Writes only
+argument-nodes/C19.md, specs/rp-136-c19-argument/trace.md and this feature's quickstart Results; no argument-map.md,
+manuscript or ledger edits; no git writes (FR-001, FR-009, FR-014).
+
+Format: `- [ ] T### [P] [US#] description path`.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm RP-110..RP-113 tasks are complete (their quickstart Results exist) in specs/rp-110-c19-r1-evidence/quickstart.md .. specs/rp-113-c19-r4-evidence/quickstart.md
+- [ ] T002 [P] Re-read the final lit/C19.json: revised claim, each reason's revised_text, argument_note, links (counted vs merged with "revision": 3, awaiting re-review), contrary entries and any no_direct_search (C19-R1); list them in sk-c19/node-inputs.txt
+- [ ] T003 [P] Read the C19 rows of claim-evidence-matrix.csv as it stands now (counted links, directness), the C19 entry of counterarguments.md, the X1 and X4 results of experiments.md and the RQ19 arm status and excluded endpoints in preregistration.json; add them to sk-c19/node-inputs.txt
+
+## Phase 2: Foundational (blocking)
+
+- [ ] T004 Create the trace table (statement → source: matrix row with counted True, counterarguments.md entry, experiments.md result, preregistration record, or merged link marked "provisional") with an empty statement column in specs/rp-136-c19-argument/trace.md
+- [ ] T005 Record the strongest counterargument by the rule "defeats the most reasons if true" (default: the register's false-assurance entry, spanning R2 and R4; alternatives touch only R1 or R3) in specs/rp-136-c19-argument/trace.md
+
+## Phase 3: User Story 1 - what C19 allows and forbids concluding (P1)
+
+Goal: docs/lab/paper/argument-nodes/C19.md holds the six fields, traced, at most 275 words.
+
+Independent test: quickstart.md steps 1-4.
+
+- [ ] T006 [US1] Draft **Claim (final)** from the revised claim in lit/C19.json (overlap-risk assessment, not proof of originality; about 40 words or fewer) in sk-c19/c19-draft.md
+- [ ] T007 [US1] Draft **Warrant** as "C19, because R1-R4": R1 and R3 make the record auditable, R2 supplies the risk signal, R2's missing ground truth with R4 blocks reading a clean screen as originality or merit (research.md R2); R4 says "not a monotonic proxy" only if the RP-113 inverted-U links are counted, otherwise it rests on Ritchie, Peeperkorn et al. and Madison and Schiolde, in sk-c19/c19-draft.md
+- [ ] T008 [US1] Draft **Qualifiers**: counted provenance evidence is non-music (scientific workflows) and the music-score diff is not provenance; licensing evidence is dataset-level and present-and-verified only; screening error rates are untested here; no legal judgement, originality proof or aesthetic judgement is claimed (FR-012), in sk-c19/c19-draft.md
+- [ ] T009 [US1] Draft **Strongest counterargument** with Response: concede (the claim disclaims proof; a clean screen is relative to reference set and detector) and rebut the residual (a screen reported with reference set, detector and error is still an auditable risk signal; R1 and R3 records do not depend on similarity); Flexer and Daikoku et al. named only as "provisional (awaiting re-review)" if merged by RP-111, in sk-c19/c19-draft.md
+- [ ] T010 [US1] Draft **Experiments**: no X experiment measures screening error, the RQ19 arm is deferred and the preregistration excludes legal-originality and aesthetic endpoints (SC-004); X1 (72/72 and 60/60 byte-identical regenerations) and X4 (stale, locked and invalid edits refused 80/80 per class) cited only as substrate facts for R1's premise; X5-X7 not cited, in sk-c19/c19-draft.md
+- [ ] T011 [US1] Fill the trace table for every sentence of T006-T010; replace or mark "provisional" any sentence whose only support is a merged link awaiting re-review (FR-010); if an evidence feature dropped all its candidates, rest the sentence on counted links only, in specs/rp-136-c19-argument/trace.md
+
+## Phase 4: User Story 2 - edges consistent with the thesis (P2)
+
+Goal: Edges name relation, justification and status.
+
+Independent test: SC-005; contract item on edges.
+
+- [ ] T012 [US2] Draft **Edges**: depends on C09 (versioned state holds edit-time provenance; flagged for the lead); related to C20 (traceable evidence and pinned artifacts; flagged for the lead); related to C13 (both set what may not be concluded; confirmed by argument-map.md); related to C18 (C18-R4 duplication screen; flagged for the lead); one-clause justification each, none circular (FR-013), in sk-c19/c19-draft.md and specs/rp-136-c19-argument/trace.md
+
+## Phase 5: Polish
+
+- [ ] T013 Write the node with a `### C19 (RP-136) - <short title>` heading, the six bold-labelled fields in parent order (Claim (final), Warrant, Qualifiers, Strongest counterargument with Response, Experiments, Edges) and a final "**Check:** pending adversarial check (lead)" line (FR-011), to argument-nodes/C19.md
+- [ ] T014 Run quickstart.md steps 1-2 (six fields present, at most 275 words excluding heading and Check line); trim if over, in argument-nodes/C19.md
+- [ ] T015 Run quickstart.md steps 3-5 against specs/rp-136-c19-argument/trace.md; fix any untraced statement (SC-002); confirm argument-map.md is unchanged, in argument-nodes/C19.md
+- [ ] T016 Append Results (word count, fields present, untraced statements 0, provisional links used, edges confirmed vs flagged, strongest counterargument chosen, "counted N + merged pending M" per reason) under a "Results" heading in specs/rp-136-c19-argument/quickstart.md
+
+## Dependencies
+
+- RP-110..RP-113 → Phase 1 → Phase 2 → US1 → US2 → Polish. US2 needs only Phase 2 and could be drafted alongside US1,
+  but T013 needs both.
+- Within US1: T006-T010 are sequential edits of one draft; T011 needs T006-T010.
+
+## Parallel example
+
+- T002 and T003 read different files and run together.
+
+## Implementation strategy
+
+MVP: US1 (five traced fields). Then US2 (edges) and the node file. Stop at "implemented, awaiting the lead's
+adversarial check"; the lead merges the node into argument-map.md.

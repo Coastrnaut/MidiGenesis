@@ -1,0 +1,61 @@
+# Tasks: Evidence C17-R2 (RP-103)
+
+**Input**: Design documents from `specs/rp-103-c17-r2-evidence/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: none beyond the quickstart checks (research feature).
+
+**Gate**: Phase B only. Start after the lead's "proceed" and after RP-102 has written `docs/lab/paper/lit/C17.json`
+(single writer, order RP-102 → RP-105).
+
+All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-103-c17-r2-evidence`
+and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c17/`.
+
+## Phase 1: Setup
+
+- [ ] T001 Back up `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp103/` and record their sha256
+- [ ] T002 Re-read the current C17-R2 object in `docs/lab/paper/lit/C17.json` and list `links`, `contrary` and `dropped_links` work keys and titles in `sk-c17/rp103-existing.txt`
+
+## Phase 2: Foundational
+
+- [ ] T003 Load the 5 entries of `docs/lab/paper/lit/candidates/scout-music/C17-R2.json` and `lit/candidates/scout-theory/C17-R2.json`; mark both Hooked 2013 entries (doi:10.5281/zenodo.1417599, openalex:W1500657326) as duplicates of dropped `ismir:2013-000101` and any other duplicate by title; write `exclude` rows ("previously dropped, revision 2 review; no new grounds") to `docs/lab/paper/lit/screening-C17.csv`
+- [ ] T004 Create `specs/rp-103-c17-r2-evidence/trace.md` with header `| target (work_key / field) | old | new | source |`
+
+## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
+
+**Goal**: Van Balen 2013, Agres 2016 and Kaneshiro 2017 in `links` (indirect, music domain, pending re-review) or dropped with a logged reason.
+**Independent test**: quickstart steps 1-4, 6.
+
+- [ ] T005 [P] [US1] Verify identity of doi:10.5281/zenodo.1415623 (DataCite, OpenAlex W1500744329): title, 4 authors, 2013, ISMIR 2013; record in `sk-c17/rp103-verify.json`
+- [ ] T006 [P] [US1] Verify identity of hal:hal-01798672 (HAL record page, OpenAlex W2589014638): title, 4 authors, 2016, ICMPC14; record in `sk-c17/rp103-verify.json`
+- [ ] T007 [P] [US1] Verify identity of doi:10.3389/fpsyg.2017.00416 (Crossref; OpenAlex DOI lookup to obtain the OpenAlex ID): title, 4 authors, 2017, Frontiers in Psychology 8:416; record in `sk-c17/rp103-verify.json`
+- [ ] T008 [US1] Hash `docs/pdf/ismir2013-vanbalen-chorus-features.pdf`, `docs/pdf/agres2016-trance-repetition.pdf`, `docs/pdf/kaneshiro2017-fpsyg-shazam.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; note the duplicate copy `vanbalen2013-ismir-chorus.pdf`; re-fetch once on mismatch; record in `sk-c17/rp103-verify.json`
+- [ ] T009 [US1] Read each locator (Van Balen: Abstract, Sec 2.1-2.3, Sec 3 Table 1, Sec 4-5; Agres: Sec II.B-F, Fig. 2; Kaneshiro: Sec 2, Sec 3.3, Fig. 4); confirm or correct findings (<= 2 sentences, quotes < 15 words) in `sk-c17/rp103-verify.json`
+- [ ] T010 [US1] Merge each verified item into C17-R2 `links` in `docs/lab/paper/lit/C17.json`: all scout fields, `"directness": "indirect"`, `"revision": 3`, `"merged_from": "scout-music"` or `"scout-theory"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"`; add the resolved `openalex` ID to Kaneshiro et al.
+- [ ] T011 [US1] Append `include`/`exclude` rows for the 3 verified-or-dropped candidates to `docs/lab/paper/lit/screening-C17.csv` (`claim_reason` C17-R2) and trace rows for each merge in `specs/rp-103-c17-r2-evidence/trace.md`
+
+## Phase 4: User Story 2 - Argument note (P1)
+
+**Goal**: note keeps the Huron corrections, states Van Balen non-independence, concedes the non-monotonic preference.
+**Independent test**: quickstart step 5.
+
+- [ ] T012 [US2] Rewrite C17-R2 `argument_note` in `docs/lab/paper/lit/C17.json` in at most 4 sentences per research D6 (merged items marked "(pending re-review)"); append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
+
+## Phase 5: Polish
+
+- [ ] T013 Log the identity lookups of T005-T007 in `docs/lab/paper/lit/search-log-C17.jsonl` with notes tag `RP-103 identity`
+- [ ] T014 Validate `docs/lab/paper/lit/C17.json` parses and run all quickstart checks in `specs/rp-103-c17-r2-evidence/quickstart.md`
+- [ ] T015 Record status "implemented, awaiting re-review", "counted 2 + merged pending M", any shortfall below 3, and flags for the lead (reviewer checklist `checklists/evidence.md` left open) in the converge section of `specs/rp-103-c17-r2-evidence/tasks.md`
+
+## Dependencies
+
+- Phase 1 → Phase 2 → US1 → US2 (note cites merged items) → Polish. RP-102 must finish its C17.json writes first.
+- T005, T006, T007 in parallel; T008-T011 sequential.
+
+## Parallel example
+
+- T005, T006 and T007 (identity lookups) together.
+
+## Implementation strategy
+
+MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop and report on any identity or locator failure instead of guessing.
