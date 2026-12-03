@@ -1,6 +1,7 @@
 // MG-174: strict client tool use through the Claude Messages adapter and the OpenAI-compatible adapter against
 // 127.0.0.1 mock servers that answer a queue of hand-written documented responses. Fake key; no real network
 // call; a real Claude call is MG-181.
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -151,5 +152,5 @@ void TestToolUseClaude::openAiCompatibleToolTurns() {
     QCOMPARE(messages[3].toObject()["content"].toString(), QString("Cm7"));
 }
 
-QTEST_GUILESS_MAIN(TestToolUseClaude)
+MG_QTEST_GUILESS_MAIN(test_tool_use_claude, TestToolUseClaude)
 #include "test_tool_use_claude.moc"

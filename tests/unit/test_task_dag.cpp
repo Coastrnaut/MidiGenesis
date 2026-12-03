@@ -1,6 +1,7 @@
 // MG-358 task DAG (Qt-free contract in mg_core): kinds and roles, regions, the default song plan, cycle refusal with
 // the cycle path, deterministic topological order, readiness from MG-357 states, and independence checked against a
 // brute-force reachability oracle.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -283,5 +284,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestTaskDag)
+MG_QTEST_APPLESS_MAIN(test_task_dag, TestTaskDag)
 #include "test_task_dag.moc"

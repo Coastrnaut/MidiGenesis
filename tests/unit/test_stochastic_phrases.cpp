@@ -4,6 +4,7 @@
 // weights, the walk's persistence rate) and each strategy's notes must satisfy an exact structural property over seeds
 // and metres that fails for the other strategies and for existing stochastic and walk strategies. Written before the
 // implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -378,5 +379,5 @@ void TestStochasticPhrases::contextChordsAreOnlyRead() {
 
 void TestStochasticPhrases::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestStochasticPhrases)
+MG_QTEST_GUILESS_MAIN(test_stochastic_phrases, TestStochasticPhrases)
 #include "test_stochastic_phrases.moc"

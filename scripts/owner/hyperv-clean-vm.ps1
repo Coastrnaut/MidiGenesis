@@ -14,7 +14,7 @@
      file, and a Generation 2 VM with Secure Boot and NO network adapter is created. Nothing in the VM can reach any
      network; files go in and out through PowerShell Direct.
   3. Copies in the release ZIP (and -InstallerPath when a release has an installer; this project currently ships a
-     ZIP only), plus midigenesis_ws.exe and the workspace_powerloss_child.exe test helper for step 5.
+     ZIP only), plus midigenesis_ws.exe and the mg_qt_tests.exe runner (workspace_powerloss_child helper) for step 5.
   4. MG-123 / MG-299 checks in the clean VM: no Qt, Visual Studio, Python or VC++ redistributable present; ZIP
      SHA-256 equal inside the VM; extract; with PATH reduced to System32: `midigenesis.exe --version`, `catalog`;
      the studio (default shell and --shell=classic) started with --smoke-test in the signed-in desktop session.
@@ -92,14 +92,20 @@ if (-not $ZipPath) {
     if ($z) { $ZipPath = $z.FullName }
 }
 $wsExe = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'midigenesis_ws'
-$childExe = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'workspace_powerloss_child'
+# The power-loss helper is a program of the mg_qt_tests runner (run as `mg_qt_tests.exe workspace_powerloss_child ...`);
+# the runner also needs Qt6Test.dll, which the release package does not ship.
+$child = Find-OwnerTestProgram -BuildDir $BuildDir -Name 'workspace_powerloss_child'
+$childExe = if ($child) { $child.Exe } else { '' }
+$qtBinDir = Get-OwnerQtBin -BuildDir $BuildDir
+$qtTestDll = if ($qtBinDir) { Join-Path $qtBinDir 'Qt6Test.dll' } else { '' }
 $pre = @(
     @('running as administrator', $facts.admin),
     @('Hyper-V PowerShell module available', $facts.hyperv),
     @('-AcceptEvaluationLicense given', [bool]$AcceptEvaluationLicense),
     @("release ZIP found ($ZipPath)", [bool]($ZipPath -and (Test-Path -LiteralPath $ZipPath))),
     @("midigenesis_ws.exe built ($wsExe)", [bool]$wsExe),
-    @("workspace_powerloss_child.exe built ($childExe)", [bool]$childExe),
+    @("mg_qt_tests.exe with workspace_powerloss_child built ($childExe)", [bool]$childExe),
+    @("Qt6Test.dll found ($qtTestDll)", [bool]($qtTestDll -and (Test-Path -LiteralPath $qtTestDll))),
     @("Windows image: $(if ($IsoPath) { "-IsoPath $IsoPath" } elseif ($AcceptDownload) { "download from $IsoUrl" } else { 'none (give -IsoPath or -AcceptDownload)' })", [bool]($IsoPath -or $AcceptDownload)),
     @("installer: $(if ($InstallerPath) { $InstallerPath } else { 'none (this project ships a ZIP only)' })", $true)
 )
@@ -279,12 +285,13 @@ $session = Step "start the VM and wait (up to $BootTimeoutMinutes min) for Power
 
 # ------------------------------------------------------------------------------------------------ 3. copy in
 $zipSha = if ($ZipPath -and (Test-Path -LiteralPath $ZipPath)) { Get-OwnerSha256 $ZipPath } else { '' }
-Step "copy the release ZIP (SHA-256 $zipSha)$(if ($InstallerPath) { ', the installer' }), midigenesis_ws.exe and workspace_powerloss_child.exe into C:\mg\in" {
+Step "copy the release ZIP (SHA-256 $zipSha)$(if ($InstallerPath) { ', the installer' }), midigenesis_ws.exe, mg_qt_tests.exe and Qt6Test.dll into C:\mg\in" {
     Invoke-Command -Session $session -ScriptBlock { New-Item -ItemType Directory -Force -Path C:\mg\in, C:\mg\out | Out-Null }
     Copy-Item -ToSession $session -LiteralPath $ZipPath -Destination 'C:\mg\in\package.zip'
     if ($InstallerPath) { Copy-Item -ToSession $session -LiteralPath $InstallerPath -Destination ('C:\mg\in\' + (Split-Path $InstallerPath -Leaf)) }
     Copy-Item -ToSession $session -LiteralPath $wsExe -Destination 'C:\mg\in\midigenesis_ws.exe'
-    Copy-Item -ToSession $session -LiteralPath $childExe -Destination 'C:\mg\in\workspace_powerloss_child.exe'
+    Copy-Item -ToSession $session -LiteralPath $childExe -Destination 'C:\mg\in\mg_qt_tests.exe'
+    Copy-Item -ToSession $session -LiteralPath $qtTestDll -Destination 'C:\mg\in\Qt6Test.dll'
 } | Out-Null
 
 # ------------------------------------------------------------------------------------------------ 4. clean install
@@ -346,12 +353,12 @@ if ($install) {
 }
 
 # ------------------------------------------------------------------------------------------------ 5. power cut
-Step "MG-351: prepare C:\mg\pl\bin (copy of the extracted package bin + midigenesis_ws.exe + workspace_powerloss_child.exe)" {
+Step "MG-351: prepare C:\mg\pl\bin (copy of the extracted package bin + midigenesis_ws.exe + mg_qt_tests.exe + Qt6Test.dll)" {
     Invoke-Command -Session $session -ScriptBlock {
         $bin = Get-ChildItem C:\mg\zip -Recurse -Filter midigenesis.exe | Select-Object -First 1 | ForEach-Object DirectoryName
         New-Item -ItemType Directory -Force -Path C:\mg\pl | Out-Null
         Copy-Item -Path $bin -Destination C:\mg\pl\bin -Recurse -Force
-        Copy-Item C:\mg\in\midigenesis_ws.exe, C:\mg\in\workspace_powerloss_child.exe -Destination C:\mg\pl\bin
+        Copy-Item C:\mg\in\midigenesis_ws.exe, C:\mg\in\mg_qt_tests.exe, C:\mg\in\Qt6Test.dll -Destination C:\mg\pl\bin
     }
 } | Out-Null
 
@@ -363,7 +370,7 @@ for ($cycle = 1; $cycle -le $PowerCycles; $cycle++) {
         Invoke-Command -Session $session -ScriptBlock { param($d) New-Item -ItemType Directory -Force -Path $d | Out-Null } -ArgumentList $wsDir
         $job = Invoke-Command -Session $session -AsJob -ScriptBlock {
             param($d, $n)
-            & C:\mg\pl\bin\workspace_powerloss_child.exe "$d\workspace.sqlite" $n 2>&1 | ForEach-Object { [string]$_ }
+            & C:\mg\pl\bin\mg_qt_tests.exe workspace_powerloss_child "$d\workspace.sqlite" $n 2>&1 | ForEach-Object { [string]$_ }
         } -ArgumentList $wsDir, $SavesPerCycle
         $acks = New-Object System.Collections.Generic.List[string]
         $done = $false
@@ -384,13 +391,13 @@ for ($cycle = 1; $cycle -le $PowerCycles; $cycle++) {
         $verify = Invoke-Command -Session $script:session -ScriptBlock {
             param($d)
             $o = [ordered]@{}
-            $ready = & C:\mg\pl\bin\workspace_powerloss_child.exe "$d\workspace.sqlite" 0 2>&1
+            $ready = & C:\mg\pl\bin\mg_qt_tests.exe workspace_powerloss_child "$d\workspace.sqlite" 0 2>&1
             $o.reopen_exit = $LASTEXITCODE; $o.reopen = ($ready -join ' ')
             $v = & C:\mg\pl\bin\midigenesis_ws.exe validate $d --json 2>&1
             $o.validate_exit = $LASTEXITCODE; $o.validate = ($v -join "`n")
             $h = & C:\mg\pl\bin\midigenesis_ws.exe history $d --limit 1000 --json 2>&1
             $o.history_exit = $LASTEXITCODE; $o.history = ($h -join "`n")
-            $n = & C:\mg\pl\bin\workspace_powerloss_child.exe "$d\workspace.sqlite" 1 2>&1
+            $n = & C:\mg\pl\bin\mg_qt_tests.exe workspace_powerloss_child "$d\workspace.sqlite" 1 2>&1
             $o.new_save_exit = $LASTEXITCODE; $o.new_save = ($n -join ' ')
             [pscustomobject]$o
         } -ArgumentList $wsDir

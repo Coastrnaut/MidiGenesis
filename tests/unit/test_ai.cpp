@@ -1,5 +1,6 @@
 // MG-061, MG-064..MG-067, MG-069, MG-076 (core AI contracts). All providers here are mocks: they test
 // protocol handling only, never musical quality or real inference.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/ai.h"
@@ -189,5 +190,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestAi)
+MG_QTEST_GUILESS_MAIN(test_ai, TestAi)
 #include "test_ai.moc"

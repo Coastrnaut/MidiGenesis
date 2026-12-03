@@ -4,6 +4,7 @@
 // never moves; a keyboard-only script (no pointer events) creates, selects, moves, resizes, changes velocity, deletes
 // and switches track through the real edit path (StudioDocument via LayeredRollEditor), and the item names follow the
 // song. Expected names are written out literally (independent of the wording code). No screen reader is involved.
+#include "mg_test_main.h"
 #include <QAccessible>
 #include <QSignalSpy>
 #include <QtGui/private/qguiapplication_p.h>
@@ -340,5 +341,5 @@ void TestLayeredRollAccessibility::keyboardOnlyEditing() {
     QCOMPARE(pointer.count, 0);  // keyboard only
 }
 
-QTEST_MAIN(TestLayeredRollAccessibility)
+MG_QTEST_MAIN(test_layered_roll_accessibility, TestLayeredRollAccessibility)
 #include "test_layered_roll_accessibility.moc"

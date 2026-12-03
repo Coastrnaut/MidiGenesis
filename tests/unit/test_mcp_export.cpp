@@ -3,6 +3,7 @@
 // content (base64 or text) that equals the library's export of the same score, and the workspace folder is byte-identical before
 // and after (no destination argument exists, and no file-writing API is used anywhere in src/mcp). The MusicXML returned here is
 // also validated against the MusicXML 4.0 XSD by the CTest mcp.export_musicxml_xsd.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -392,5 +393,5 @@ void TestMcpExport::base64Encoding() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestMcpExport)
+MG_QTEST_GUILESS_MAIN(test_mcp_export, TestMcpExport)
 #include "test_mcp_export.moc"

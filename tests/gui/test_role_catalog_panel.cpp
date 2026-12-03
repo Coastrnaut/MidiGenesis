@@ -3,6 +3,7 @@
 // skipped, completed and contract only by symbol, word and token colour with exact counts; the source can be switched
 // (newest session by default, an older one, none); keyboard moves the role and the detail follows; every control is
 // named; no percentages; reading writes nothing.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -137,5 +138,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRoleCatalogPanel)
+MG_QTEST_MAIN(test_role_catalog_panel, TestRoleCatalogPanel)
 #include "test_role_catalog_panel.moc"

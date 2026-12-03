@@ -3,6 +3,7 @@
 // reported), a track only in the candidate keeps its own settings and is reported, the same preview mix (trim, preview
 // mute) reaches both copies, the inputs are never modified, content keys name side, material and mix; a switch keeps
 // the same tick through each side's own tempo map, clamps to the other side's end and resumes only when playing.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -45,7 +46,7 @@ Composition original() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(ab_audition_check) {
     const Composition a0 = original();
     Composition cand = a0;
     cand.tracks[0].program = 34;                                                      // instrument change in the candidate

@@ -9,6 +9,7 @@
 //   before note-ons at equal ticks, and the production export accepts the song;
 // - articulation edits: only articulation changes; the production export's keyswitch and controller articulation
 //   counts equal an independent count of articulation changes.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -397,7 +398,7 @@ int articulation() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_expression_check) {
     if (policy() != 0) return 1;
     if (drawing() != 0) return 1;
     if (validation() != 0) return 1;

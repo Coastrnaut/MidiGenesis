@@ -2,6 +2,7 @@
 // map. Keys are shown in native, translated names: with the German Qt translation, Ctrl reads "Strg". The access path
 // and the fixed widget keys are listed too; the piano-roll rows equal the keyboard.md table. Search filters by words.
 // Remapping and clearing update the open reference and the command tooltips at once.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QFile>
@@ -215,5 +216,5 @@ void TestShortcutHelp::focusReturnsOnClose() {
     QCOMPARE(w.focusWidget(), static_cast<QWidget*>(list));
 }
 
-QTEST_MAIN(TestShortcutHelp)
+MG_QTEST_MAIN(test_shortcut_help, TestShortcutHelp)
 #include "test_shortcut_help.moc"

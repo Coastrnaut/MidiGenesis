@@ -7,6 +7,7 @@
 //   the save state and a running job; 10 open/edit/close cycles; the presentation-model views are detached on close;
 // - a third window of a kind is refused with a message; windows close with the main window;
 // - a read-only workspace refuses edits from an auxiliary editor exactly as from the main roll.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -245,5 +246,5 @@ void TestAuxWindows::readOnlyWorkspaceRefusesEdits() {
     QCOMPARE(second.document()->displayToken(), rev);
 }
 
-QTEST_MAIN(TestAuxWindows)
+MG_QTEST_MAIN(test_aux_windows, TestAuxWindows)
 #include "test_aux_windows.moc"

@@ -1,5 +1,6 @@
 // Arrangement timeline view (MG-433..MG-436), offscreen. The widget paints exactly the Qt-free draw list for its
 // inputs; clicks and keys map to the Qt-free hit tests; it rebuilds from the document on change and never edits it.
+#include "mg_test_main.h"
 #include <QAccessible>
 #include <QImage>
 #include <QPainter>
@@ -410,5 +411,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTimelineView)
+MG_QTEST_MAIN(test_timeline_view, TestTimelineView)
 #include "test_timeline_view.moc"

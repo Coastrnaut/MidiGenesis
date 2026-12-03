@@ -2,6 +2,7 @@
 // song workspace one card per stored task, generated from the records (a provider reassignment and a cancellation show
 // on their cards), the role filter shows one role's cards, sessions can be switched, keyboard moves the card and Enter
 // reports the task id, every control is named, nothing has a percent sign and reading writes nothing.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -122,5 +123,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRoleTaskCardsPanel)
+MG_QTEST_MAIN(test_role_task_cards_panel, TestRoleTaskCardsPanel)
 #include "test_role_task_cards_panel.moc"

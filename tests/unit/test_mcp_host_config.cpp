@@ -3,6 +3,7 @@
 // official examples (code.claude.com/docs/en/mcp, modelcontextprotocol.io connect-local-servers, accessed 2026-11-30): command and
 // JSON documents carry exactly the requested executable, roots and grants; quoting follows Windows command-line rules; refusals are
 // typed; host tool names use underscores; the allow-list equals the tools runnable under the default grants.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -204,5 +205,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMcpHostConfig)
+MG_QTEST_GUILESS_MAIN(test_mcp_host_config, TestMcpHostConfig)
 #include "test_mcp_host_config.moc"

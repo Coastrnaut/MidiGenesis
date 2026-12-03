@@ -2,6 +2,7 @@
 // it waits for); Move earlier with Ctrl+Up reorders durably (a new panel over the same store shows the order); Skip of a
 // hard prerequisite is refused with the dependents named in the preview; Skip of the review with Alt+K is stored;
 // retrying an uncertain task needs the acknowledgement check box; a stale panel is refused and re-reads.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QLineEdit>
@@ -99,5 +100,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestQueueControlsPanel)
+MG_QTEST_MAIN(test_queue_controls_panel, TestQueueControlsPanel)
 #include "test_queue_controls_panel.moc"

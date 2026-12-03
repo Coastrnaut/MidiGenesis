@@ -2,6 +2,7 @@
 // (stage limit or cancellation) and resumed produces exactly the deterministic uninterrupted baseline: same
 // lineage chain, same stage artifacts, same best MIDI hashes and the same finalist manifest. Also per-job budgets,
 // lineage tamper detection, artifact verification and finalist export.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <filesystem>
@@ -196,5 +197,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestStagedCampaign)
+MG_QTEST_GUILESS_MAIN(test_staged_campaign, TestStagedCampaign)
 #include "test_staged_campaign.moc"

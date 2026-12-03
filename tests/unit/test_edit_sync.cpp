@@ -2,6 +2,7 @@
 // candidates are re-evaluated; results prepared on older versions can never overwrite later manual changes (stale
 // approval refused, agents never commit to main); disjoint candidates are rebased and approvable with the manual edit
 // preserved; colliding ones are staged for review; passes are idempotent and store nothing when read-only.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -218,5 +219,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(EditSyncTest)
+MG_QTEST_GUILESS_MAIN(test_edit_sync, EditSyncTest)
 #include "test_edit_sync.moc"

@@ -2,6 +2,7 @@
 // Held models stay byte-identical after later commits; stale renders are detected; publication is forward-only and
 // happens only after successful commits through the writer queue; subscribers are isolated; concurrent loading during
 // publication always yields complete, verifiable models.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdio>
 #include <exception>
@@ -202,7 +203,7 @@ int runAll() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_read_model_core_check) {
     try {
         if (runAll()) return 1;
     } catch (const std::exception& e) {

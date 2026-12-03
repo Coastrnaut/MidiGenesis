@@ -58,13 +58,13 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $exe = "build/windows-msvc-vs2022/Release/test_studio.exe"
+          $exe = "build/windows-msvc-vs2022/Release/mg_studio_tests.exe"
           $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
-          $fns = & $exe -functions | Where-Object { $_ -match '\(\)$' } | ForEach-Object { $_.Trim().TrimEnd('(',')') }
+          $fns = & $exe test_studio -functions | Where-Object { $_ -match '\(\)$' } | ForEach-Object { $_.Trim().TrimEnd('(',')') }
           foreach ($f in $fns) {
             $log = Join-Path $env:RUNNER_TEMP "studio-$f.txt"
-            & $exe $f -o "$log,txt" | Out-Null
+            & $exe test_studio $f -o "$log,txt" | Out-Null
             $code = $LASTEXITCODE
             "{0,-40} exit={1}" -f $f, $code
             if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log }
@@ -81,13 +81,19 @@ jobs:
           $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
           $failedLog = "build/windows-msvc-vs2022/Testing/Temporary/LastTestsFailed.log"
           if (-not (Test-Path $failedLog)) { "no LastTestsFailed.log"; exit 0 }
+          # Tests run inside the consolidated runners (mg_core_tests / mg_qt_tests / mg_studio_tests <program> ...):
+          # take each failed test's exact command and working directory from ctest and rerun it with a QTest log file.
+          $info = ctest --preset windows-msvc-vs2022-release --show-only=json-v1 | ConvertFrom-Json
           foreach ($line in Get-Content $failedLog) {
             $name = ($line -split ':', 2)[1]
-            $exe = Join-Path $PWD "build/windows-msvc-vs2022/Release/$name.exe"
-            if (-not $name -or -not (Test-Path $exe)) { continue }
+            $t = $info.tests | Where-Object { $_.name -eq $name } | Select-Object -First 1
+            if (-not $t -or -not $t.command) { continue }
+            $dir = ($t.properties | Where-Object { $_.name -eq 'WORKING_DIRECTORY' }).value
+            if (-not $dir) { $dir = "build/windows-msvc-vs2022/tests" }
             $log = Join-Path $env:RUNNER_TEMP "qtest-$name.txt"
-            Push-Location build/windows-msvc-vs2022/tests
-            & $exe -o "$log,txt" | Out-Null
+            Push-Location $dir
+            $cmd = @($t.command)
+            & $cmd[0] @($cmd[1..($cmd.Count - 1)] + @('-o', "$log,txt")) | Out-Null
             $code = $LASTEXITCODE
             Pop-Location
             "===== $name exit=$code"

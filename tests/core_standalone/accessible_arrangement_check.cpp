@@ -4,6 +4,7 @@
 // section and its bars, and exactly the stored items of the overlay cell (or says none / no workspace); stale items are
 // marked; the listing contains every track, section and unscoped item; the parity table is complete; the keyboard bar
 // cursor starts and clamps as specified. Nothing is written by reading.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -53,7 +54,7 @@ bool has(const std::string& s, const std::string& part) { return s.find(part) !=
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(accessible_arrangement_check) {
     // ---- parity table ----
     {
         const auto& t = timelineKeyEquivalents();

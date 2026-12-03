@@ -3,6 +3,7 @@
 // project-mutation tool's handler must never execute; the session must be unchanged); grants open exactly their class; per-session
 // restrictions narrow and never widen; the registry and the policy refuse any shell, network, file or credential capability; the
 // audit records every call without argument values.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -351,5 +352,5 @@ void TestMcpPermissions::statusTool() {
     QVERIFY(direct.isError && direct.text.find("mcp.permission.unavailable") != std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestMcpPermissions)
+MG_QTEST_GUILESS_MAIN(test_mcp_permissions, TestMcpPermissions)
 #include "test_mcp_permissions.moc"

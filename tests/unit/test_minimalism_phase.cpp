@@ -4,6 +4,7 @@
 // successor permutations computed with the standard library, nested removal sets, layer counts), over seeds and
 // metres; each rule fails for the other strategies and for existing process and rhythm strategies. Generic process
 // techniques only; cells are seeded and original. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -390,5 +391,5 @@ void TestMinimalismPhase::contextChordsAreOnlyRead() {
 
 void TestMinimalismPhase::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestMinimalismPhase)
+MG_QTEST_GUILESS_MAIN(test_minimalism_phase, TestMinimalismPhase)
 #include "test_minimalism_phase.moc"

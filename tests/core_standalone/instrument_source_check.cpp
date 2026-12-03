@@ -1,11 +1,12 @@
 // Qt-free instrument source check (MG-514): links only mg_core and runs in every preset.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/export/instrument_source.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(instrument_source_core_check) {
     using namespace mg::exporter;
     FluidAvailability broken{true, false, "soundfont.unapproved", "SoundFont is not approved"};
     auto a = decideInstrumentSource(InstrumentSource::FluidSynth, broken);

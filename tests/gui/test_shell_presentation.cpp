@@ -2,6 +2,7 @@
 // and song (non-owning) after every edit, undo and redo, in legacy mode and attached to a real song workspace; five
 // workspace views read the same revision and the document's own song object; Undo/Redo run through the command
 // dispatcher from the menu action and from a button-style dispatch with identical results; refusals call nothing.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -166,5 +167,5 @@ void TestShellPresentation::undoRedoThroughDispatcher() {
     QCOMPARE(w.findChild<QAction*>("actionRedo")->shortcut(), QKeySequence(QKeySequence::Redo));
 }
 
-QTEST_MAIN(TestShellPresentation)
+MG_QTEST_MAIN(test_shell_presentation, TestShellPresentation)
 #include "test_shell_presentation.moc"

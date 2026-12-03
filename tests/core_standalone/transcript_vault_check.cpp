@@ -4,6 +4,7 @@
 // before anything is stored and a failing cipher stores nothing (no plaintext path), integrity and format checks,
 // expiry and purge, delete that leaves audit rows intact, and a listing that never calls the cipher. Real protection
 // (Windows DPAPI) is tested in tests/qt/test_transcript_dpapi.cpp.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 
@@ -180,7 +181,7 @@ int runPorts() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(transcript_vault_core_check) {
     try {
         if (run()) return 1;
         if (runPorts()) return 1;

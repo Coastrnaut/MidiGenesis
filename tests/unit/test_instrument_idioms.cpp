@@ -3,6 +3,7 @@
 // 5 seeds x 5 contexts; each property fails for the other four and six named existing strategies. Ranges, tuning and
 // the fingering check are verified by hand; typed errors, read-only locked chords and the frozen baseline are checked.
 // Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -369,5 +370,5 @@ void TestInstrumentIdioms::contextChordsAreOnlyRead() {
 
 void TestInstrumentIdioms::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestInstrumentIdioms)
+MG_QTEST_GUILESS_MAIN(test_instrument_idioms, TestInstrumentIdioms)
 #include "test_instrument_idioms.moc"

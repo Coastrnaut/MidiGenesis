@@ -2,6 +2,7 @@
 // destination, retention) with keyboard-reachable, named controls; sharing toggles re-render the payload live; the
 // provider studio's opt-in "Show the payload before sending" routes its check through the inspector: cancel sends
 // nothing, send transmits exactly the shown bytes. Only a 127.0.0.1 mock is contacted; fake keys only.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QDir>
@@ -166,5 +167,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPayloadInspectorDialog)
+MG_QTEST_MAIN(test_payload_inspector_dialog, TestPayloadInspectorDialog)
 #include "test_payload_inspector_dialog.moc"

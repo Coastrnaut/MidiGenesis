@@ -3,6 +3,7 @@
 // folder warnings, occupied targets); provider options over the profile registry with offline first and default; a
 // missing profile is reported, never substituted; the step machine; the new song's brief and provider choice are
 // stored in ONE checkpoint, and a failing store leaves nothing to generate from.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -43,7 +44,7 @@ QuickStartDraft sample() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_quickstart_check) {
     // ---- draft text form ----
     {
         QuickStartDraft d = sample();

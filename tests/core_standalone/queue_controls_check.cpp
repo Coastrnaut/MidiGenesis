@@ -5,6 +5,7 @@
 // reloading, keep readiness in the new order and leave one task.queue_move event each; retry covers failed,
 // interrupted and uncertain (acknowledgement required); agents, the system, stale versions, closed sessions and a
 // read-only store are refused with nothing stored; no attempt or song version is created; a 512-task view is timed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -65,7 +66,7 @@ std::string oracleMove(const SessionView& v, const std::string& key, QueueMove d
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(queue_controls_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "queue", ids).take();

@@ -2,6 +2,7 @@
 // workspace with a stored agent candidate the grid has one row per track plus harmony and one column per section plus
 // "outside", the touched cell names the candidate with exact counts and no percentage, selecting it returns the stored
 // revision id and branch, and reading changes nothing.
+#include "mg_test_main.h"
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -84,5 +85,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAgentOverlayPanel)
+MG_QTEST_MAIN(test_agent_overlay_panel, TestAgentOverlayPanel)
 #include "test_agent_overlay_panel.moc"

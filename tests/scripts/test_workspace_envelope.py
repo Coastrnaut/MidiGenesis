@@ -2,7 +2,7 @@
 
 Runs workspace_envelope_core_check with a dump directory, then recomputes every component name with Python's hashlib
 (an implementation independent of the core SHA-256) over "mgblob1 <kind> <size>\\0" + bytes, and checks that the
-envelope object names exactly the dumped components. Usage: test_workspace_envelope.py <path-to-check-exe> <work-dir>
+envelope object names exactly the dumped components. Usage: test_workspace_envelope.py <path-to-check-exe> <work-dir> [--program NAME]
 """
 import hashlib
 import json
@@ -12,10 +12,21 @@ import sys
 from pathlib import Path
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main(argv):
+    program = take_program(argv)
     exe, work = Path(argv[1]), Path(argv[2])
     shutil.rmtree(work, ignore_errors=True)
-    r = subprocess.run([str(exe), str(work)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([str(exe), *program, str(work)], capture_output=True, text=True, timeout=120)
     if r.returncode != 0 or "workspace_envelope_check: OK" not in r.stdout:
         print(r.stdout + r.stderr)
         print("workspace_envelope_oracle: FAIL (check executable failed)")

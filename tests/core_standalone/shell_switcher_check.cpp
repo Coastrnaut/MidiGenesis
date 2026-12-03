@@ -7,6 +7,7 @@
 //   workspace (25 pairs x 5 sources), with one view-state notification when it changed and none when it did not;
 // - shared state: switching never changes the published revision, song reference, serial or read-only flag, and the
 //   five workspace views stay current.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -24,7 +25,7 @@ static_assert(kDefaultLevel == Level::Simple);
 static_assert(kWorkspaceSettingKey == "shell/workspace");
 static_assert(kLevelSettingKey == "shell/level");
 
-int main() {
+MG_TEST_MAIN(shell_switcher_check) {
     for (Workspace w : kWorkspaces) {
         const auto r = restoreWorkspace(workspaceId(w));
         CHECK(r.workspace == w && !r.invalid);

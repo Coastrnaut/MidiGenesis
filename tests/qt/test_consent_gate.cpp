@@ -3,6 +3,7 @@
 // persisted policy ("exempt" by default, "require" on request) applied identically by the factory, the adapters, the
 // capability flags and model listing. Every destination is a 127.0.0.1 mock server that counts connections; keys are
 // fake. Protocol evidence only, never a real model.
+#include "mg_test_main.h"
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -326,5 +327,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ConsentGateTest)
+MG_QTEST_GUILESS_MAIN(test_consent_gate, ConsentGateTest)
 #include "test_consent_gate.moc"

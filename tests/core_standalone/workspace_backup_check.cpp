@@ -7,6 +7,7 @@
 // snapshot / open / integrity / identity steps leaving neither a published nor a staging folder, label and root
 // validation, the memory store's not-supported snapshot, listing (an unreadable manifest is reported, not skipped),
 // verifyBackupFolder (hash mismatch, manifest mismatch, extra file), and no absolute path in any error message.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -294,7 +295,7 @@ int checkFailuresPublishNothing() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_backup_core_check) {
     if (checkManifestCodec()) return 1;
     if (checkSummary()) return 1;
     if (checkCreateAndList()) return 1;

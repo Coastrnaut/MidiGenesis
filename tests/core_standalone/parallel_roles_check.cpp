@@ -4,6 +4,7 @@
 // edit before the merge (no merged draft for an old base); main never written; one shared call/token/time budget across
 // workers (not multiplied); cancellation; the durable MG-485 limit under concurrent workers; every tool-loop turn charged.
 // Mock providers only; nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -519,7 +520,7 @@ int checkToolLoopTurns() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(parallel_roles_core_check) {
     try {
         if (checkMergeAndDeterminism() || checkConflictMatrixAndRefusals() || checkSharedBudget() || checkToolLoopTurns()) return 1;
     } catch (const std::exception& e) {

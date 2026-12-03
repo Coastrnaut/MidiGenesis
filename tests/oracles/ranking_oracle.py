@@ -5,7 +5,7 @@ Runs `metric_tool rank-synthetic`, then for each unknown policy recomputes Paret
 printed common-scale objective values (null = unknown) and the non-dominated fronts by definition:
 front 0 = candidates no candidate dominates; front k+1 = candidates dominated only by candidates in fronts <= k.
 Also checks dominated-by counts. Prints "<n> candidates x <p> policies, 0 mismatches" on success.
-Usage: python -I ranking_oracle.py <metric_tool>
+Usage: python -I ranking_oracle.py <metric_tool> [--program NAME]
 """
 import json
 import subprocess
@@ -37,8 +37,19 @@ def fronts_by_definition(vals, policy):
     return fronts
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main():
-    out = subprocess.run([sys.argv[1], "rank-synthetic"], capture_output=True, text=True, check=True).stdout
+    program = take_program(sys.argv)
+    out = subprocess.run([sys.argv[1], *program, "rank-synthetic"], capture_output=True, text=True, check=True).stdout
     rep = json.loads(out)
     bad = []
     n = 0

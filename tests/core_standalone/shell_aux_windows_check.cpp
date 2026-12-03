@@ -4,6 +4,7 @@
 // - placement table (10 monitor layouts): kept on screen, kept on a second monitor, moved off a removed monitor onto
 //   the primary, onto the most-overlapped monitor, shrunk to fit a smaller screen, clamped never below the minimum,
 //   title strip under the screen edge moved back, empty screen list.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -21,7 +22,7 @@ namespace {
 bool inside(const AuxRect& r, const AuxRect& s) { return r.x >= s.x && r.y >= s.y && r.x + r.w <= s.x + s.w && r.y + r.h <= s.y + s.h; }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_aux_windows_check) {
     // ---- registry ----
     AuxRegistry reg;
     for (AuxKind k : kAuxKinds) {

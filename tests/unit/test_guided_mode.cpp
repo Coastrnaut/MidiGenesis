@@ -2,6 +2,7 @@
 // with a stored candidate waits for the person's patch decision; only an approval changes the target branch (the
 // person's compare-and-commit against the candidate's base); agents and the system never decide; every decision is
 // stored atomically and listed in order. Scripted fixtures only; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -304,5 +305,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestGuidedMode)
+MG_QTEST_GUILESS_MAIN(test_guided_mode, TestGuidedMode)
 #include "test_guided_mode.moc"

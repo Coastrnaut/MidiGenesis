@@ -3,6 +3,7 @@
 // well-formed result conforming to its output contract or a typed error (mcp.<area>.<reason>: ...), within its budget and the
 // result bound, without crashing. The adversarial fixture replays hostile JSON lines with their expected outcome and checks the
 // server keeps serving; the timeout fixture shows the typed timeout error.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <chrono>
@@ -158,5 +159,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMcpFuzz)
+MG_QTEST_GUILESS_MAIN(test_mcp_fuzz, TestMcpFuzz)
 #include "test_mcp_fuzz.moc"

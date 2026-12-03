@@ -7,6 +7,7 @@
 // revocation and budget exhaustion; every durable record identical after reopen. Every provider is a scripted mock
 // installed through the factory's adapter seam (protocol evidence only, never model evidence); the process-wide
 // transport counters prove that no network attempt was made. The optional real smoke is owner-pending (not run).
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -783,5 +784,5 @@ private:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProviderIntegrationGate)
+MG_QTEST_GUILESS_MAIN(test_provider_integration_gate, TestProviderIntegrationGate)
 #include "test_provider_integration_gate.moc"

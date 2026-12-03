@@ -5,6 +5,7 @@
 // strategies; (2) an order-aware descriptor (signed interval classes, direction-run lengths, inter-onset steps,
 // notes per onset) separates every new strategy from every arp_* strategy and from each other on the catalog fixture.
 // Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -417,5 +418,5 @@ void TestArpeggioExtensions::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestArpeggioExtensions)
+MG_QTEST_GUILESS_MAIN(test_arpeggio_extensions, TestArpeggioExtensions)
 #include "test_arpeggio_extensions.moc"

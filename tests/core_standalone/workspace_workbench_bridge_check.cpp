@@ -3,6 +3,7 @@
 // accepted head's envelope hash equals the preview hash for every offline proposal of a fixture; stale previews,
 // tampered stored candidates and read-only workspaces are refused with nothing written; an agent can never commit a
 // candidate to main.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -189,7 +190,7 @@ int checkEmptyDraftLeftByCrashIsReused() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_workbench_bridge_core_check) {
     int fails = 0;
     fails += checkEveryProposalAcceptsExactlyThePreview();
     fails += checkRefusals();

@@ -2,6 +2,7 @@
 // byte-identical to what is sent; local-only mode refuses remote providers with zero connections; local transcript
 // retention is off by default, purges and deletes; and no component other than the guarded transport contains
 // network client code (no telemetry). Fake keys and synthetic strings only.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -268,5 +269,5 @@ void TestPrivacyPayload::noTelemetrySurface() {
     QVERIFY2(offenders.isEmpty(), qPrintable(offenders.join("; ")));
 }
 
-QTEST_GUILESS_MAIN(TestPrivacyPayload)
+MG_QTEST_GUILESS_MAIN(test_privacy_payload, TestPrivacyPayload)
 #include "test_privacy_payload.moc"

@@ -7,6 +7,7 @@
 // approval changes main by one version -> reopening derives the step from the saved work without any provider call.
 // Fallback: with no connection the reason is announced in the step tab and Continue offline appears; the offline
 // planner runs only after that choice.
+#include "mg_test_main.h"
 #include <QDockWidget>
 #include <QLabel>
 #include <QPushButton>
@@ -273,5 +274,5 @@ void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {
     QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));  // the offline plan sends nothing
 }
 
-QTEST_MAIN(TestAiSongFlow)
+MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)
 #include "test_ai_song_flow.moc"

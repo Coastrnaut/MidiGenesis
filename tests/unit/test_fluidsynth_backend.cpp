@@ -2,6 +2,7 @@
 // symbol binding, SoundFont inspection and approval, rendering (program/bank per channel, mute/solo, balanced
 // note on/off, duration, errors), instrument identity (preview == full render for every track, both backends)
 // and the deterministic preview builder. Oracles: hand-written expectations and the MG-097 schedule().
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -320,5 +321,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestFluidSynthBackend)
+MG_QTEST_GUILESS_MAIN(test_fluidsynth_backend, TestFluidSynthBackend)
 #include "test_fluidsynth_backend.moc"

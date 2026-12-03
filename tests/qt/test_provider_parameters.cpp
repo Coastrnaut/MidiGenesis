@@ -2,6 +2,7 @@
 // one-step connect (MG-587, scripted MOCK transport) storing derived values with no manual entry, overrides validated
 // and re-validated for a new model, local models (MG-589 interface), and no secret persisted. No real provider call;
 // every key-shaped text contains "fake".
+#include "mg_test_main.h"
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -290,5 +291,5 @@ void TestProviderParameters::nothingSecretPersisted() {
     QVERIFY(all.contains("providers"));
 }
 
-QTEST_GUILESS_MAIN(TestProviderParameters)
+MG_QTEST_GUILESS_MAIN(test_provider_parameters, TestProviderParameters)
 #include "test_provider_parameters.moc"

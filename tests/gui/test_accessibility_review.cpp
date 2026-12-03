@@ -4,6 +4,7 @@
 // accessible interface is queried and its role (QAccessible::Role key) and accessible name are compared with the row.
 // The keyboard reference is opened first because its controls exist only on demand. This is automated evidence about
 // the software's accessibility tree, not a Narrator observation; the owner walkthrough stays pending.
+#include "mg_test_main.h"
 #include <QAccessible>
 #include <QAction>
 #include <QFile>
@@ -145,5 +146,5 @@ void TestAccessibilityReview::announcementsMatchClassic() {
     qInfo("classic: %d window-level expected announcements match", checked);
 }
 
-QTEST_MAIN(TestAccessibilityReview)
+MG_QTEST_MAIN(test_accessibility_review, TestAccessibilityReview)
 #include "test_accessibility_review.moc"

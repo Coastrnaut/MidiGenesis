@@ -10,6 +10,7 @@
 //   a person's switch needs the new provider's consent;
 // - resend: only NotSent; - choice text round trip and damaged values;
 // - 2,000 random operation sequences against a reference state machine (invariants of data-model.md).
+#include "mg_test_main.h"
 #include <cstdint>
 #include <cstdio>
 #include <optional>
@@ -323,7 +324,7 @@ int randomSequences() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(online_offer_check) {
     struct Part { const char* name; int (*fn)(); };
     const Part parts[] = {{"defaults", defaults}, {"accept", acceptAndContact}, {"table", decisionTable}, {"fallback", fallbackAnnounced},
                           {"switches", switches}, {"resend", resend},          {"choice", choiceText},   {"random", randomSequences}};

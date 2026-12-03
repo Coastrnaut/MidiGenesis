@@ -2,6 +2,7 @@
 // checked by an independent rule checker (playable range, independence, cadence frame, per-style rhythm and
 // dissonance rules); the rendered notes must be exactly the two voices; each style rule must fail for the other
 // strategies. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -360,5 +361,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestCounterpointExpansion)
+MG_QTEST_GUILESS_MAIN(test_counterpoint_expansion, TestCounterpointExpansion)
 #include "test_counterpoint_expansion.moc"

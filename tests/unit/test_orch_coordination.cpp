@@ -3,6 +3,7 @@
 // plan revisions), re-staging of stale proposals after an approval, budgets, cancellation, bounded redacted run log,
 // bounded parallel analysis equal to the sequential run. Fixtures are original inline MGL plans (PPQ 96, 4/4 = 384
 // ticks per bar). The footprint oracle in this file applies the transaction independently and recounts changed notes.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -637,5 +638,5 @@ void TestOrchCoordination::emptyScore() {
     for (const auto& p : c.proposals()) QVERIFY(p.status != orch::ProposalStatus::Staged);
 }
 
-QTEST_GUILESS_MAIN(TestOrchCoordination)
+MG_QTEST_GUILESS_MAIN(test_orch_coordination, TestOrchCoordination)
 #include "test_orch_coordination.moc"

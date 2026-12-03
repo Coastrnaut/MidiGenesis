@@ -3,47 +3,47 @@
 
 # MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,
 # save before dispatch, failing saves give no ticket, reopen restores, malformed stored draft reported).
-add_executable(composer_brief_check core_standalone/composer_brief_check.cpp)
+mg_test_program(mg_core_tests composer_brief_check core_standalone/composer_brief_check.cpp)
 target_link_libraries(composer_brief_check PRIVATE mg_core)
 mg_apply_flags(composer_brief_check)
-add_test(NAME core.composer_brief COMMAND composer_brief_check)
+add_test(NAME core.composer_brief COMMAND mg_core_tests composer_brief_check)
 set_tests_properties(core.composer_brief PROPERTIES PASS_REGULAR_EXPRESSION "composer_brief_check: OK" TIMEOUT 300)
 
 # MG-448: quick-start flow (draft round trip, folder-name and location tables, provider options with offline first,
 # missing profile reported, step machine, brief and provider choice stored in one checkpoint before generation).
-add_executable(composer_quickstart_check core_standalone/composer_quickstart_check.cpp)
+mg_test_program(mg_core_tests composer_quickstart_check core_standalone/composer_quickstart_check.cpp)
 target_link_libraries(composer_quickstart_check PRIVATE mg_core)
 mg_apply_flags(composer_quickstart_check)
-add_test(NAME core.composer_quickstart COMMAND composer_quickstart_check)
+add_test(NAME core.composer_quickstart COMMAND mg_core_tests composer_quickstart_check)
 set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
 
 # MG-449: prompt templates (schema refusals, hidden-character / override / artist tables, every built-in template
 # renders a valid brief equal to its preview, typed-value refusals, catalogue properties).
-add_executable(composer_templates_check core_standalone/composer_templates_check.cpp)
+mg_test_program(mg_core_tests composer_templates_check core_standalone/composer_templates_check.cpp)
 target_link_libraries(composer_templates_check PRIVATE mg_core)
 mg_apply_flags(composer_templates_check)
-add_test(NAME core.composer_templates COMMAND composer_templates_check)
+add_test(NAME core.composer_templates COMMAND mg_core_tests composer_templates_check)
 set_tests_properties(core.composer_templates PROPERTIES PASS_REGULAR_EXPRESSION "composer_templates_check: OK" TIMEOUT 300)
 
 # MG-450: prompt history (record with the branch head, reopen, search oracle, reuse, erase without touching the song,
 # refusals, saved and recorded before dispatch).
-add_executable(composer_history_check core_standalone/composer_history_check.cpp)
+mg_test_program(mg_core_tests composer_history_check core_standalone/composer_history_check.cpp)
 target_link_libraries(composer_history_check PRIVATE mg_core)
 mg_apply_flags(composer_history_check)
-add_test(NAME core.composer_history COMMAND composer_history_check)
+add_test(NAME core.composer_history COMMAND mg_core_tests composer_history_check)
 set_tests_properties(core.composer_history PROPERTIES PASS_REGULAR_EXPRESSION "composer_history_check: OK" TIMEOUT 300)
 
 # MG-451: plan card (fixture against oracles for sections, chords, themes, tracks and duration; advanced MGL text
 # re-parses to an equal plan for the fixture, model examples and lead composer plans; nothing is written).
-add_executable(composer_plan_card_check core_standalone/composer_plan_card_check.cpp)
+mg_test_program(mg_core_tests composer_plan_card_check core_standalone/composer_plan_card_check.cpp)
 target_link_libraries(composer_plan_card_check PRIVATE mg_core)
 mg_apply_flags(composer_plan_card_check)
-add_test(NAME core.composer_plan_card COMMAND composer_plan_card_check)
+add_test(NAME core.composer_plan_card COMMAND mg_core_tests composer_plan_card_check)
 set_tests_properties(core.composer_plan_card PROPERTIES PASS_REGULAR_EXPRESSION "composer_plan_card_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT)
     # MG-450: prompt history on a real SQLite file (reopen, erased words absent from the file, schema 8, upgrade from 7).
-    mg_add_qtest(test_prompt_history_sqlite workspace_qt/test_prompt_history_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_prompt_history_sqlite workspace_qt/test_prompt_history_sqlite.cpp)
     target_link_libraries(test_prompt_history_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
     foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel test_prompt_history_panel test_plan_card_panel)

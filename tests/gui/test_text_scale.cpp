@@ -3,6 +3,7 @@
 // at 100 %, 150 % and 200 % (also 225 %) the prompt, the save status and a notice stay legible: no clipped text in the
 // status bar, the save status or the composition wizard, the prompt shows at least 3 lines, and notices longer than
 // the status bar are available in full as its tooltip and accessible description. Fonts are checked, not screens.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QLabel>
@@ -145,5 +146,5 @@ void TestTextScale::detectsClippedText() {
     QVERIFY(bad.front().startsWith(QStringLiteral("planted:")));
 }
 
-QTEST_MAIN(TestTextScale)
+MG_QTEST_MAIN(test_text_scale, TestTextScale)
 #include "test_text_scale.moc"

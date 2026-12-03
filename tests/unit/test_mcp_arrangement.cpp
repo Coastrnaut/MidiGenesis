@@ -2,6 +2,7 @@
 // pad, strings, arpeggio) is opened in a workspace; every reported figure (roles, registers against the orchestration lanes,
 // out-of-lane counts, per-section density, orchestration preview) is recomputed here from the stored compiled score, and
 // arrangement.apply is checked to change exactly the declared parts (the other parts, sections, chords and meters identical).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -354,5 +355,5 @@ void TestMcpArrangement::applyRefusals() {
     QCOMPARE(s->candidates.size(), std::size_t{0});
 }
 
-QTEST_MAIN(TestMcpArrangement)
+MG_QTEST_MAIN(test_mcp_arrangement, TestMcpArrangement)
 #include "test_mcp_arrangement.moc"

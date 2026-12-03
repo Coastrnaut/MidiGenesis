@@ -3,6 +3,7 @@
 // interval, real elapsed time) and restored on reopen; nothing is written while nothing changed; composer persist
 // points are stage checkpoints; closing the window writes the close checkpoint; checkpoints never add versions; reserved
 // AI-outcome keys are refused. Oracle: the workspace opened independently (read-only) after each step.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -145,5 +146,5 @@ void TestStudioCheckpoint::journalMaintenanceRunsOffTheStudioThread() {
     QVERIFY(!second.requestJournalMaintenance());
 }
 
-QTEST_MAIN(TestStudioCheckpoint)
+MG_QTEST_MAIN(test_studio_checkpoint, TestStudioCheckpoint)
 #include "test_studio_checkpoint.moc"

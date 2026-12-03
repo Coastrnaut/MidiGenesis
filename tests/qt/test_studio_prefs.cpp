@@ -1,6 +1,7 @@
 // MG-292 provider studio service layer: studio preferences (prices, budget, transcript retention, sharing; settings
 // group studio/, no secrets) and the process-wide transport counters that prove "no background network". No
 // network is used: the only transport call below is refused by the offline policy before any network object.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -145,5 +146,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestStudioPrefs)
+MG_QTEST_MAIN(test_studio_prefs, TestStudioPrefs)
 #include "test_studio_prefs.moc"

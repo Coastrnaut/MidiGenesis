@@ -4,6 +4,7 @@
 //   parsing, Auto vs On for software renderers, texts;
 // - isSoftwareRenderer: known software renderer identifications and hardware examples;
 // - summarize: median / nearest-rank p95 / max / mean against a sorted-vector oracle.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -131,7 +132,7 @@ int stats() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_backend_check) {
     if (decisions() != 0) return 1;
     if (softwareRenderers() != 0) return 1;
     if (stats() != 0) return 1;

@@ -2,6 +2,7 @@
 // through mock adapters installed with the factory's test seam (or the real adapters in offline mode, which never
 // contact anything). Protocol evidence only, never a real model run. Fake keys contain FAKE; account labels are not
 // e-mail addresses.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 #include <algorithm>
@@ -675,5 +676,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ProviderFactoryTest)
+MG_QTEST_GUILESS_MAIN(test_provider_factory, ProviderFactoryTest)
 #include "test_provider_factory.moc"

@@ -1,5 +1,6 @@
 // Qt-free MIDI recording check (MG-522): take capture, placement on the tempo map, quantize preview oracle and the
 // additive, lock-checked applyTake. Links only mg_core and runs in every preset.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -35,7 +36,7 @@ Composition song() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(midi_recording_core_check) {
     // Capture: origin 10'000 ms; a stray note-off from before the take is ignored; a held note closes at stop.
     recording::TakeCapture cap;
     cap.start(10'000);

@@ -4,6 +4,7 @@
 // the MG-313 fields and Retry save, which resolves after a successful retry; every finished job yields exactly one
 // notice with its actual state and the job summary equals the job manager's states; history and details have spoken
 // names and are reachable by keyboard; the classic window is unchanged (no banner, no dock).
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDockWidget>
 #include <QLabel>
@@ -199,5 +200,5 @@ void TestNotifications::classicUnchanged() {
     QVERIFY(!w.findChild<QDockWidget*>(QStringLiteral("dockNotifications")));
 }
 
-QTEST_MAIN(TestNotifications)
+MG_QTEST_MAIN(test_notifications, TestNotifications)
 #include "test_notifications.moc"

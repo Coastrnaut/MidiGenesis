@@ -1,6 +1,7 @@
 // MG-260 harmonic descriptors: synthetic harmony comparisons (arithmetic shown), intentional-dissonance
 // settings (declared tensions), non-redundancy against the baseline harmony metrics and unknown handling.
 // Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -164,5 +165,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricHarmonic)
+MG_QTEST_GUILESS_MAIN(test_metric_harmonic, TestMetricHarmonic)
 #include "test_metric_harmonic.moc"

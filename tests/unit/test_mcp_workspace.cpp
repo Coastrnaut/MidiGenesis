@@ -3,6 +3,7 @@
 // by any tool argument); open projects carry the MGL revision; candidates are temporary in-memory results of MGL
 // transactions (locks and base revisions enforced) and never touch the project file; one session can neither read nor
 // change another session's projects or candidates.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -351,5 +352,5 @@ void TestMcpWorkspace::edgeCasesAndListingCap() {
     QVERIFY(!none["truncated"].asBool(true));
 }
 
-QTEST_APPLESS_MAIN(TestMcpWorkspace)
+MG_QTEST_APPLESS_MAIN(test_mcp_workspace, TestMcpWorkspace)
 #include "test_mcp_workspace.moc"

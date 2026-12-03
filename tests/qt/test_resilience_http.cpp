@@ -1,6 +1,7 @@
 // MG-177: typed failures for both adapters, bounded backoff end to end and no silent remote fallback. All traffic
 // goes to 127.0.0.1 mock servers with fake keys; message texts below are synthetic fixtures, not copied provider
 // output. Protocol evidence only, never a real model run (MG-181).
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -215,5 +216,5 @@ void TestResilienceHttp::remoteCompatibleFallbackIsRefusedBeforeAnyConnection() 
     QVERIFY(!notice.usedFallback);
 }
 
-QTEST_GUILESS_MAIN(TestResilienceHttp)
+MG_QTEST_GUILESS_MAIN(test_resilience_http, TestResilienceHttp)
 #include "test_resilience_http.moc"

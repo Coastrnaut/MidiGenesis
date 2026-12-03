@@ -1,11 +1,12 @@
 // Qt-free MIDI short-message codec check (MG-521): links only mg_core and runs in every preset.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/midi/live.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(midi_live_core_check) {
     using namespace mg::midi::live;
     // Note on: status 0x93 (channel 4), pitch 60, velocity 100; packed status | d1 << 8 | d2 << 16 (S601).
     auto on = decodeShort(0x00643C93u, 1234);

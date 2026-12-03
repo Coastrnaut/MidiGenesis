@@ -4,6 +4,7 @@
 // references, locks, proposals through the MG-202 state and provider commentary. Fixtures are original inline MGL
 // plans and catalog compose requests (PPQ 96, 4/4). The oracle in this file recounts targets from the score and the
 // catalog profile and checks unchanged notes.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -497,5 +498,5 @@ void TestOrchGenre::providerCommentary() {
     QCOMPARE(orch::genreReviewToJson(offline).dump(), orch::genreReviewToJson(orch::analyseGenre(*st->current(), o)).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchGenre)
+MG_QTEST_GUILESS_MAIN(test_orch_genre, TestOrchGenre)
 #include "test_orch_genre.moc"

@@ -1,6 +1,7 @@
 // MG-152 MGL harmony language: roman numerals and absolute chords, voicings, cadence goals, modulations and locked
 // segments. Acceptance: transposed and mixed-meter fixtures preserve intent and lock boundaries. Oracles are
 // hand-computed (tests/fixtures/mgl/harmony/oracle.json). Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -441,5 +442,5 @@ void TestMglHarmony::largePlanPerformance() {
     qInfo("1024-bar realization: %lld ms", static_cast<long long>(ms));
 }
 
-QTEST_GUILESS_MAIN(TestMglHarmony)
+MG_QTEST_GUILESS_MAIN(test_mgl_harmony, TestMglHarmony)
 #include "test_mgl_harmony.moc"

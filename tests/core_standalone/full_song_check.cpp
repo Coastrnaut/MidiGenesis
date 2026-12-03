@@ -4,6 +4,7 @@
 // providers (repair turns, calls, tool calls, tokens, illustrative cost, identical metrics), their comparison, a
 // too-small shared budget, and the real-run gate label. No real provider is constructed. The reports and the
 // comparison are printed as JSON (kept as evidence).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -247,7 +248,7 @@ int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWind
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(full_song_core_check) {
     try {
         auto ref = offlineReference();
         if (!ref.ok()) {

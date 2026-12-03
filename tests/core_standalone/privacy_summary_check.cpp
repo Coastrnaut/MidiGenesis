@@ -1,6 +1,7 @@
 // Qt-free MG-591 privacy summary check (mg_core only; every preset including core-only): "what is sent and to whom" is
 // generated from the policy, and every statement is checked against the actual request builder output
 // (minimalScoreContext / sanitizeRequest / PrivacyFilteredProvider), so the summary cannot drift from what is sent.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -36,7 +37,7 @@ Composition song() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(privacy_summary_check) {
     // Offline: nothing is sent, nobody receives anything.
     {
         PrivacySummaryInput in;

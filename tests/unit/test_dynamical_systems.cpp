@@ -3,6 +3,7 @@
 // formulation, analytic special cases and exact identities). Each strategy's mapping is then re-derived from the
 // exposed system, must hold over seeds and metres, and must fail for the other strategies and for the existing chaos
 // and stochastic strategies it could be confused with. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -475,5 +476,5 @@ void TestDynamicalSystems::contextChordsAreOnlyRead() {
 
 void TestDynamicalSystems::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestDynamicalSystems)
+MG_QTEST_GUILESS_MAIN(test_dynamical_systems, TestDynamicalSystems)
 #include "test_dynamical_systems.moc"

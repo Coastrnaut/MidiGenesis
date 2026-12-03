@@ -2,6 +2,7 @@
 // section and branch, searching writes nothing (same version count and head), results after closing and reopening the
 // workspace are identical (same order), invalid filters are reported without results, and the window's Search history
 // command (Ctrl+Alt+H) is reachable from the Edit menu with accessible names on every control. No provider exists here.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QLineEdit>
@@ -149,5 +150,5 @@ void TestStudioHistorySearch::windowCommand() {
     QCOMPARE(search->shortcut(), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H));
 }
 
-QTEST_MAIN(TestStudioHistorySearch)
+MG_QTEST_MAIN(test_studio_history_search, TestStudioHistorySearch)
 #include "test_studio_history_search.moc"

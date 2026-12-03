@@ -3,6 +3,7 @@
 //   bench_tool worker <mock_worker> <n>  round-trip latency of the worker protocol against the MOCK worker
 //   bench_tool pipeline <runs> <dir>     per-stage time of compose, analysis, WAV render, bundle export, MIDI re-read
 //                                        plus process working set (MG-124)
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QJsonArray>
@@ -43,7 +44,7 @@ static QJsonObject memory() {
             {"privateMiB", double(pmc.PagefileUsage) / 1048576.0}};
 }
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(bench_tool, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     QStringList a = app.arguments();
     QJsonObject out;

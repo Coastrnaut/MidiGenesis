@@ -242,7 +242,7 @@ Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 
 ## Reproduce
 
 ```powershell
-cmake --build --preset windows-msvc-release --target ux_baseline -j 16
-python -I scripts/ux_baseline.py write --tool <build>/tests/Release/ux_baseline.exe --plan tests/fixtures/mgl/workbench/plan.mgl --runs 10
+cmake --build --preset windows-msvc-release --target mg_studio_tests -j 16
+python -I scripts/ux_baseline.py write --tool <build>/Release/mg_studio_tests.exe --program ux_baseline --plan tests/fixtures/mgl/workbench/plan.mgl --runs 10
 ctest --preset windows-msvc-release -R "^ux\.usability_baseline"
 ```

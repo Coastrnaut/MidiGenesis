@@ -1,5 +1,6 @@
 // MG-161 MGL CLI: exit-code classification shared by `midigenesis mgl ...` (the commands themselves are exercised headlessly
 // by the cli.mgl_* CTest entries). Expected classes are written by hand from the contract. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <string>
@@ -74,5 +75,5 @@ void TestMglCli::realPipelinesClassify() {
     QVERIFY2(mgl::cliExitCode(g.diagnostics) == mgl::CliExit::Generation, g.diagnostics.empty() ? "" : g.diagnostics.back().code.c_str());
 }
 
-QTEST_GUILESS_MAIN(TestMglCli)
+MG_QTEST_GUILESS_MAIN(test_mgl_cli, TestMglCli)
 #include "test_mgl_cli.moc"

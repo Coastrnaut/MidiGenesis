@@ -4,6 +4,7 @@
 // kinds is exactly one stored version (independent read-only open) with the expected change; locked notes, locked
 // tracks and region locks are refused with a reason naming the lock and store nothing; undo reverts an inspector edit;
 // a second window (read-only) disables every edit; controls have spoken names; the classic window has no inspector.
+#include "mg_test_main.h"
 #include <QDockWidget>
 #include <QLabel>
 #include <QLineEdit>
@@ -227,5 +228,5 @@ void TestContextInspector::readOnlyAndClassic() {
     QVERIFY(!classic.findChild<QDockWidget*>(QStringLiteral("dockInspector")));
 }
 
-QTEST_MAIN(TestContextInspector)
+MG_QTEST_MAIN(test_context_inspector, TestContextInspector)
 #include "test_context_inspector.moc"

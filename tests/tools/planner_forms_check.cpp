@@ -2,6 +2,7 @@
 // "label:bars,..." list) and the round-1 algorithmic planner produces a plan for every preset. Named historical
 // templates must resolve exactly as before; malformed inline lists and unknown names keep their typed errors.
 // Prints "planner_forms_check: OK <n> presets" on success; exit 1 with one FAIL line per violation otherwise.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -26,7 +27,7 @@ bool sameSections(const std::vector<mg::gen::FormSection>& a, const std::vector<
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(planner_forms_check) {
     using namespace mg;
     // 1. Historical named templates (MG-060 specs, unchanged).
     const std::vector<std::pair<std::string, std::string>> named = {

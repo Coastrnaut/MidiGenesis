@@ -5,6 +5,7 @@
 // within the stated bound of the target; target shapes (rise to a late peak, several rising peaks, monotone release,
 // rising stages) are checked; each rule fails for the other strategies and for existing contour and transition
 // strategies. No harmonic tension between chord and melody is used. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -370,5 +371,5 @@ void TestNarrativeEnergy::contextChordsAreOnlyRead() {
 
 void TestNarrativeEnergy::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestNarrativeEnergy)
+MG_QTEST_GUILESS_MAIN(test_narrative_energy, TestNarrativeEnergy)
 #include "test_narrative_energy.moc"

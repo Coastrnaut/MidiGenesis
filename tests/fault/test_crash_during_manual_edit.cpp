@@ -11,6 +11,7 @@
 // Every reopen goes through the studio's own startup (StudioDocument::attachWorkspace) and checks the head content,
 // version count (nothing duplicated), locks and locked material. Sensitivity: a lost acknowledged edit, a duplicated
 // version and a changed lock are reported. Process-kill simulation only; no power cut (MG-351 owner step). No provider.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -58,7 +59,7 @@ class TestCrashDuringManualEdit : public QObject {
     ChildRun run(const QTemporaryDir& dir, const QStringList& args, std::string& folder) {
         folder = u8(dir.filePath(QStringLiteral("song")));
         QDir().mkpath(QString::fromStdString(folder));
-        return runToReady(QStringLiteral(MG_FAULT_EDIT_CHILD), QStringList{QString::fromStdString(folder)} + args);
+        return runToReady(QStringLiteral(MG_FAULT_EDIT_CHILD), QStringList{QStringLiteral(MG_FAULT_EDIT_CHILD_PROGRAM), QString::fromStdString(folder)} + args);
     }
 
     // Kill at `args`, reopen raw and in the studio; the head must be `which` ("A" or "C").
@@ -130,7 +131,7 @@ private slots:
         QTemporaryDir dir;
         std::string folder = u8(dir.filePath(QStringLiteral("count")));
         QDir().mkpath(QString::fromStdString(folder));
-        const ChildRun counted = runToExit(QStringLiteral(MG_FAULT_EDIT_CHILD), {QString::fromStdString(folder), QStringLiteral("count")});
+        const ChildRun counted = runToExit(QStringLiteral(MG_FAULT_EDIT_CHILD), {QStringLiteral(MG_FAULT_EDIT_CHILD_PROGRAM), QString::fromStdString(folder), QStringLiteral("count")});
         QVERIFY2(counted.ok, qPrintable(counted.why));
         std::vector<std::string> verbs;
         for (const QByteArray& raw : counted.output.split('\n')) {
@@ -178,5 +179,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCrashDuringManualEdit)
+MG_QTEST_MAIN(test_crash_during_manual_edit, TestCrashDuringManualEdit)
 #include "test_crash_during_manual_edit.moc"

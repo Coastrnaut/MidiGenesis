@@ -5,6 +5,7 @@
 // - the workspace service stores view preferences per branch scope: set/get, overwrite, other scope independent,
 //   limits refused (scope, key, value), read-only refused; across 50 save cycles the branch heads, the revision count
 //   (max sequence), the event count and the score are unchanged.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <random>
 #include <string>
@@ -21,7 +22,7 @@ using namespace mg::shell;
 static_assert(kViewSessionVersion == 1);
 static_assert(kViewSessionMaxBytes == 4096);
 
-int main() {
+MG_TEST_MAIN(shell_view_session_check) {
     // ---- text ----
     ViewSession ex;
     ex.workspace = Workspace::Edit;

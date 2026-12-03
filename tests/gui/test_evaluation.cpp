@@ -1,4 +1,5 @@
 // MG-276 evaluation visualization: Qt model, rendered plot and export tests (offscreen; written before implementation).
+#include "mg_test_main.h"
 #include <algorithm>
 
 #include <QAbstractButton>
@@ -244,5 +245,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestEvaluation)
+MG_QTEST_MAIN(test_evaluation, TestEvaluation)
 #include "test_evaluation.moc"

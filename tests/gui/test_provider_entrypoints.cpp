@@ -2,6 +2,7 @@
 // ProviderFactory. A mock adapter builder replaces both real adapters, so nothing is contacted (not even loopback);
 // the factory observer records the entry point and the layer list of every chain. Keys are fake (FAKE). Protocol
 // evidence only, never a real model run.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
@@ -320,5 +321,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestProviderEntrypoints)
+MG_QTEST_MAIN(test_provider_entrypoints, TestProviderEntrypoints)
 #include "test_provider_entrypoints.moc"

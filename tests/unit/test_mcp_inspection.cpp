@@ -3,6 +3,7 @@
 // (mgl::parseAny + mgl::compile with the workspace's default seed) and the registries themselves. Acceptance: schema validation
 // (>= 12 refusals), paging (pages concatenate to the full list), bounded context (every result <= 256 KiB), read-only (revisions,
 // candidates and open projects unchanged).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -512,5 +513,5 @@ void TestMcpInspection::metricCatalogMatchesRegistry() {
     QCOMPARE(conf.structured["total"].asInt(), nc);
 }
 
-QTEST_MAIN(TestMcpInspection)
+MG_QTEST_MAIN(test_mcp_inspection, TestMcpInspection)
 #include "test_mcp_inspection.moc"

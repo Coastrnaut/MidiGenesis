@@ -2,6 +2,7 @@
 // Concurrent clients commit through one writer thread (retrying when stale) while readers read snapshots on their own
 // threads; the resulting history is a gap-free ordered chain. Also: FIFO order on the writer thread, non-blocking
 // submission while a slow job runs, a UI heartbeat, the bound, stop/drain, exceptions and factory failure.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -234,7 +235,7 @@ int runAll() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_writer_core_check) {
     try {
         if (runAll()) return 1;
     } catch (const std::exception& e) {

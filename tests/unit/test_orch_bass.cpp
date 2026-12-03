@@ -2,6 +2,7 @@
 // and tracks; candidate bass lines inside the register without collisions; locked patterns survive; proposals through
 // the MG-202 state; provider commentary. Fixtures are original inline MGL plans (PPQ 96, 4/4 = 384 ticks per bar).
 // Oracles recount alignment, register and collisions directly from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -447,5 +448,5 @@ void TestOrchBass::providerCommentary() {
     QCOMPARE(orch::bassReviewToJson(offline).dump(), orch::bassReviewToJson(orch::analyseBass(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchBass)
+MG_QTEST_GUILESS_MAIN(test_orch_bass, TestOrchBass)
 #include "test_orch_bass.moc"

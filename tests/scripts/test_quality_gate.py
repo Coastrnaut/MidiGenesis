@@ -1,6 +1,6 @@
 """MG-291: the quality-gate check rejects every tampered report, and the wording/secret scans find what they must.
 
-Environment (set by CTest): MG_BUILD_DIR, MG_CONFIG, MG_PROBE. The forbidden terms are assembled from fragments here
+Environment (set by CTest): MG_BUILD_DIR, MG_CONFIG, MG_PROBE (+ optional MG_PROBE_PROGRAM, the runner program name). The forbidden terms are assembled from fragments here
 too, so this file never contains them.
 """
 import copy
@@ -28,6 +28,8 @@ def gate_args():
         args += ["--config", os.environ["MG_CONFIG"]]
     if os.environ.get("MG_PROBE"):
         args += ["--probe", os.environ["MG_PROBE"]]
+        if os.environ.get("MG_PROBE_PROGRAM"):
+            args += ["--probe-program", os.environ["MG_PROBE_PROGRAM"]]
     return args
 
 

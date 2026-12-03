@@ -1,5 +1,6 @@
 // MG-483 provider profile IDs (Qt-free contract in mg_core): canonical origins, opaque deterministic IDs, refusal of
 // secrets/e-mails/paths, JSON round trip, references and actionable missing-profile resolution. Fake keys contain FAKE.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <string>
 
@@ -158,5 +159,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ProviderProfileTest)
+MG_QTEST_GUILESS_MAIN(test_provider_profile, ProviderProfileTest)
 #include "test_provider_profile.moc"

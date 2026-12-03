@@ -11,6 +11,7 @@
 // --diagnose DIR additionally compares the first frame per draw-list variant (no text, no lines, ...) and writes the
 // raster, GL and difference-mask PNGs to DIR.
 // Usage: roll_render_bench [--frames N] [--sizes 10000,50000,100000] [--diagnose DIR]
+#include "mg_test_main.h"
 #include <QGuiApplication>
 #include <QImage>
 #include <QPainter>
@@ -179,7 +180,7 @@ void print(const char* what, std::size_t notes, const FrameStats& f) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(roll_render_bench, int argc, char** argv) {
     QGuiApplication app(argc, argv);
     int frames = 60;
     std::vector<std::size_t> sizes{10000, 50000, 100000};

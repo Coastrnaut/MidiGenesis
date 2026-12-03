@@ -1,5 +1,6 @@
 // MG-051..MG-058: registry and mathematical engines (written before the implementation).
 // Reference values for attractors, maps and automata come from tests/oracles/math_oracle.py.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -228,5 +229,5 @@ private:
     static std::string patternFromCantor() { std::string s; for (bool b : cantorRhythm(2)) s += b ? 'x' : '.'; return s; }
 };
 
-QTEST_GUILESS_MAIN(TestMath)
+MG_QTEST_GUILESS_MAIN(test_math, TestMath)
 #include "test_math.moc"

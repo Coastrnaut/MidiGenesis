@@ -1,5 +1,6 @@
 // MG-294 Qt-free check (core-only preset): the sampled backend renders through a mock entry-point table, the
 // preview builder keeps the instrument identity, and SoundFont approval binds to the fingerprint. No FluidSynth.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 
@@ -13,7 +14,7 @@
 using namespace mg;
 using namespace mg::exporter;
 
-int main() {
+MG_TEST_MAIN(fluidsynth_core_check) {
     gen::ComposeRequest r;
     r.preset = "synthwave";
     r.form = "intro:2";

@@ -1,6 +1,7 @@
 // MG-173: structured plan requests through the Claude Messages adapter against a 127.0.0.1 mock server. The mock's
 // bodies are hand-written in the documented response shape; the fake key never leaves the loopback mock. No real
 // network call; a real Claude call is MG-181.
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -85,5 +86,5 @@ void TestStructuredClaude::semanticallyInvalidPlanFailsOverTheWire() {
     QVERIFY(messages.last().toObject()["content"].toArray().at(0).toObject()["text"].toString().contains("plan.tempo"));
 }
 
-QTEST_GUILESS_MAIN(TestStructuredClaude)
+MG_QTEST_GUILESS_MAIN(test_structured_claude, TestStructuredClaude)
 #include "test_structured_claude.moc"

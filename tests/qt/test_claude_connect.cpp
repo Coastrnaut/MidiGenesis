@@ -2,6 +2,7 @@
 // case, a 127.0.0.1 mock server through the real guarded transport); bodies are hand-written in the shapes documented by
 // the official List Models and errors references (read 2026-12-01, register S1030/S1031). No real network call, no real
 // key: every key-shaped text below contains "fake". A real connect is MG-606 and is not claimed here.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -424,5 +425,5 @@ void TestClaudeConnect::keyNeverLeaksAnywhere() {
     QCOMPARE(fx.store->read(kClaudeCredentialTarget).value_or(""), kFakeKey);
 }
 
-QTEST_GUILESS_MAIN(TestClaudeConnect)
+MG_QTEST_GUILESS_MAIN(test_claude_connect, TestClaudeConnect)
 #include "test_claude_connect.moc"

@@ -16,6 +16,7 @@
 //   receipt-returned               recordReceipt returned; nothing has shown the result yet (MG-560)
 // At the point it prints "READY <point> <json>" (the acknowledged crash fingerprint plus ids) and blocks until the test
 // kills it with TerminateProcess. Offline; test-time only.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <algorithm>
@@ -49,7 +50,7 @@ std::string verbOf(const std::string& sql) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fault_dispatch_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 3) {
         std::fprintf(stderr, "usage: fault_dispatch_child <song-folder> <point>\n");

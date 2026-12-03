@@ -2,13 +2,14 @@
 // scenario (tests/core_standalone/session_gate_scenario.h) for the guided, collaborative and autonomous modes on the
 // memory store; a restart drops every service and builds new ones on the same store (no shutdown step). No provider
 // object is constructed; nothing is sent.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
 
 #include "session_gate_scenario.h"
 
-int main() {
+MG_TEST_MAIN(session_gate_core_check) {
     try {
         for (auto mode : {mg::ws::SessionMode::Guided, mg::ws::SessionMode::Collaborative, mg::ws::SessionMode::Autonomous}) {
             mg::ws::MemoryWorkspaceStore store;

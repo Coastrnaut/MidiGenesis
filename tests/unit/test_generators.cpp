@@ -1,4 +1,5 @@
 // MG-031..MG-050 generator acceptance tests (written before the implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -454,5 +455,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestGenerators)
+MG_QTEST_GUILESS_MAIN(test_generators, TestGenerators)
 #include "test_generators.moc"

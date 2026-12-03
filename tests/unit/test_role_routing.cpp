@@ -1,6 +1,7 @@
 // MG-484 role routing (Qt-free contract in mg_core): per-role provider choice with per-task overrides, precedence,
 // offline-only roles, JSON, and a dispatcher that sends only to the chosen profile's provider (mock providers, never a
 // real model) with the profile's model, records what was used, and fails safely without substitution.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <map>
 #include <memory>
@@ -243,5 +244,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(RoleRoutingTest)
+MG_QTEST_GUILESS_MAIN(test_role_routing, RoleRoutingTest)
 #include "test_role_routing.moc"

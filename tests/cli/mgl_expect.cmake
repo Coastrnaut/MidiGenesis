@@ -1,7 +1,7 @@
 # MG-161: runs one command and checks its exact exit code and (optionally) an output pattern and absent files.
 # cmake -DEXE=<exe> -DARGS=<arg|arg|...> -DEXPECT=<code> [-DREGEX=<regex>] [-DABSENT=<file|file>] -P mgl_expect.cmake
 string(REPLACE "|" ";" _args "${ARGS}")
-execute_process(COMMAND "${EXE}" ${_args} RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+execute_process(COMMAND "${EXE}" ${PROGRAM} ${_args} RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
 if(NOT "${_rc}" STREQUAL "${EXPECT}")
     message(FATAL_ERROR "exit code ${_rc}, expected ${EXPECT}\nargs: ${_args}\nstdout:\n${_out}\nstderr:\n${_err}")
 endif()

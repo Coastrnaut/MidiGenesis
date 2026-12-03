@@ -5,6 +5,7 @@
 // style; differences only when both values are known; localized findings equal localizeMetric's flagged slices;
 // provenance names every input; the fingerprint is identical twice and after reopen and changes with the inputs; no
 // aggregate score and no forbidden phrases; refusals; nothing is written; read-only workspaces compare.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cctype>
 #include <cmath>
@@ -48,7 +49,7 @@ std::string lower(std::string s) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(compare_metrics_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "compare", ids).take();

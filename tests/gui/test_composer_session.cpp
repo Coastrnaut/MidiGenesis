@@ -2,6 +2,7 @@
 // the MGL plan and from a brief (plan approval, then proposals), approve/reject through the MG-202 state with one undo
 // step per approval, cancellation, run log and budgets, accessible names on every control, and a mock remote workflow
 // where consent is denied (offline, nothing sent) or granted (bounded requests to the mock provider, labelled mock).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
@@ -303,5 +304,5 @@ void TestComposerSession::dockInStudio() {
     QVERIFY(!w.composerSession()->providerCheck()->isChecked());
 }
 
-QTEST_MAIN(TestComposerSession)
+MG_QTEST_MAIN(test_composer_session, TestComposerSession)
 #include "test_composer_session.moc"

@@ -1,6 +1,7 @@
 // MG-156 MGL canonical formatter and version migration. Acceptance: parse-format-parse equals AST; old versions
 // migrate or refuse. Golden texts and migration oracles are hand-written fixtures (tests/fixtures/mgl/format/).
 // Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QDir>
@@ -474,5 +475,5 @@ void TestMglFormat::commentsAndTitlePolicy() {
     QVERIFY(formatOk(d).find("\\u{7}") != std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestMglFormat)
+MG_QTEST_GUILESS_MAIN(test_mgl_format, TestMglFormat)
 #include "test_mgl_format.moc"

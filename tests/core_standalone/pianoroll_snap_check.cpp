@@ -10,6 +10,7 @@
 //   moves by one grid position;
 // - quantize preview: starts/ends/strength, unchanged count, read-only; its Timing edit applies exactly, refuses stale
 //   or locked targets, and undoes through the core UndoHistory.
+#include "mg_test_main.h"
 #include <cstdint>
 #include <cstdio>
 #include <set>
@@ -352,7 +353,7 @@ int quantize() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_snap_check) {
     if (specifics() != 0) return 1;
     if (positions() != 0) return 1;
     if (noDrift() != 0) return 1;

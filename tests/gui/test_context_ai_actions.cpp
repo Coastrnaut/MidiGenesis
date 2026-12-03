@@ -5,6 +5,7 @@
 // anything is stored, Create stores candidates that wait in the approval inbox while main stays unchanged, and the
 // provider route without a provider is unavailable with the offline engine offered. A scripted mock seam (labelled mock)
 // is the only provider used. Automated offscreen checks only.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QContextMenuEvent>
 #include <QMenu>
@@ -235,5 +236,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestContextAiActions)
+MG_QTEST_MAIN(test_context_ai_actions, TestContextAiActions)
 #include "test_context_ai_actions.moc"

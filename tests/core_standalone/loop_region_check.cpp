@@ -4,6 +4,7 @@
 // 120 BPM = 0.5 s per quarter (480 ticks); 90 BPM is stored as a MIDI tempo of 666667 microseconds per quarter (60e6/90
 // rounded to whole microseconds, as in a Standard MIDI File), so a 90 BPM quarter lasts exactly 0.666667 s. Also clamping at the song's start and end, input
 // refusals, and that planning reads the song only (its bytes are unchanged).
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -52,7 +53,7 @@ bool near(double a, double b) { return std::abs(a - b) < 1e-6; }
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(loop_region_check) {
     const Composition c = song();
     const std::string bytes = toJson(c).dump();
     CHECK(c.totalBars() == 14);

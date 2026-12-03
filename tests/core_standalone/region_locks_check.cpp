@@ -5,6 +5,7 @@
 // patches touching protected material are refused and those one tick outside are accepted, agents cannot change the
 // lock list, the person's lock changes are lock_change versions, workbench candidates are refused, locks survive a
 // reopen of the store and restore with versions; .mgproj round-trip; MG-442 adaptation reports region violations.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -88,7 +89,7 @@ bool violates(const Composition& a, const Composition& b) { return !orch::lockVi
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(region_locks_check) {
     // ---------------- model ----------------
     {
         Composition c = song();

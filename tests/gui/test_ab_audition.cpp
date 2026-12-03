@@ -6,6 +6,7 @@
 // Switching keeps the musical position and the play state, happens at a transport boundary (stop -> load -> seek ->
 // play), reuses rendered audio of exactly the same material, never leaves the old side sounding (external: safe reset
 // before the other side's first note), refuses stale material after invalidate, and the panel drives it by keyboard.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -211,5 +212,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAbAudition)
+MG_QTEST_MAIN(test_ab_audition, TestAbAudition)
 #include "test_ab_audition.moc"

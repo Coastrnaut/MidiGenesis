@@ -1,6 +1,7 @@
 // MG-264 cross-track groove descriptors: synthetic multitrack fixtures (worked values in comments),
 // genre-conditioned interpretation and unknown handling. Written before the implementation.
 // 4/4, PPQ 480 (one sixteenth = 120 ticks), tolerance = ppq / 8 = 60 ticks.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -190,5 +191,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricGroove)
+MG_QTEST_GUILESS_MAIN(test_metric_groove, TestMetricGroove)
 #include "test_metric_groove.moc"

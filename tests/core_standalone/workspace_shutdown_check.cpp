@@ -6,6 +6,7 @@
 // one task.transition per moved task, session interrupted, a stand-in sender never called); injected storage failures at
 // the edit and at the close checkpoint give "not clean", no close checkpoint and no deleted records; a refused (locked)
 // edit is reported but the close stays clean; a second close is idempotent for tasks; read-only writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -226,7 +227,7 @@ int checkReadOnlyAndInputs() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_shutdown_core_check) {
     if (checkCloseKeepsWork()) return 1;
     if (checkCloseDuringGeneration()) return 1;
     if (checkFailures()) return 1;

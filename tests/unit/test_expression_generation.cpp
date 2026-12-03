@@ -3,6 +3,7 @@
 // positive non-overlapping notes) and global duration (span start, bar lines kept, span end) are checked, and every
 // rule is recomputed independently over 5 seeds x 5 contexts. Each property fails for the other five and six named
 // existing strategies (base reproduced from the comparator's own substream). Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -377,5 +378,5 @@ void TestExpressionGeneration::contextChordsAreOnlyRead() {
 
 void TestExpressionGeneration::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestExpressionGeneration)
+MG_QTEST_GUILESS_MAIN(test_expression_generation, TestExpressionGeneration)
 #include "test_expression_generation.moc"

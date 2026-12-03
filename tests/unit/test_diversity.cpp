@@ -1,6 +1,7 @@
 // MG-270 originality and diversity: original synthetic overlap fixtures (melodies written for this test, interval
 // vocabularies chosen so the expected overlaps can be counted by hand), batch statistics, provenance and unknowns.
 // Written before the implementation. 4/4, PPQ 480, quarter notes unless stated.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -265,5 +266,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestDiversity)
+MG_QTEST_GUILESS_MAIN(test_diversity, TestDiversity)
 #include "test_diversity.moc"

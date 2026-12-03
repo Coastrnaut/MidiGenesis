@@ -2,6 +2,7 @@
 // and text; generated editors per parameter kind; the preview equals renderTemplate; Use template fills the brief panel
 // exactly (description and structured fields) and only marks the attached workspace draft dirty, with no transport
 // activity; a non-empty brief needs confirmation, and declining keeps it.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -123,5 +124,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTemplatePanel)
+MG_QTEST_MAIN(test_template_panel, TestTemplatePanel)
 #include "test_template_panel.moc"

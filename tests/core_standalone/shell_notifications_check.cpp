@@ -4,6 +4,7 @@
 // - bound of 200: routine and resolved notices dropped oldest first, unresolved sticky errors never dropped;
 // - job counting against an oracle over 500 random state sequences; summary text;
 // - MG-313 fields of the save-failed notice; job notice severities; listener calls.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -137,7 +138,7 @@ int texts() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_notifications_check) {
     if (coalescingAndBanner() || bound() || jobs() || texts()) return 1;
     std::printf("shell_notifications_check: OK\n");
     return 0;

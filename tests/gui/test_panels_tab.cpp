@@ -6,6 +6,7 @@
 // - switching tabs never changes the song, revision, selection, locks or transport (playing);
 // - Studio docks are hidden while Panels is shown and come back exactly; F6 still works; Reset layout returns panels;
 // - the anchor() seam; the classic shell has no top-level tabs.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QLabel>
@@ -399,5 +400,5 @@ void TestPanelsTab::classicHasNoTopTabs() {
     QVERIFY(!w.findChild<QAction*>(q(std::string(shell::kTopTabActionId))));
 }
 
-QTEST_MAIN(TestPanelsTab)
+MG_QTEST_MAIN(test_panels_tab, TestPanelsTab)
 #include "test_panels_tab.moc"

@@ -5,6 +5,7 @@
 // injection, cancellation, bounded rate-limit retries, budget accounting, audit and redaction, the local provider, and
 // the mock evidence of this suite being classified as mock (never real). Every key is a fake fixture containing FAKE;
 // account labels are built at run time. No request leaves this computer; remote endpoints are only ever refused.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -581,5 +582,5 @@ void TestCloudRegression::suiteEvidenceIsClassifiedMock() {
     QVERIFY(!QString::fromStdString(ev.dump()).contains("FAKE"));
 }
 
-QTEST_MAIN(TestCloudRegression)
+MG_QTEST_MAIN(test_cloud_regression, TestCloudRegression)
 #include "test_cloud_regression.moc"

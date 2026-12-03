@@ -1,4 +1,5 @@
 // MG-107..MG-119, MG-122 studio tests (offscreen). Note: these GUI tests were written after the widget code.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSlider>
@@ -783,5 +784,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestStudio)
+MG_QTEST_MAIN(test_studio, TestStudio)
 #include "test_studio.moc"

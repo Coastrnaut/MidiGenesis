@@ -14,6 +14,7 @@
 //   level Ctrl+5 reveals History, the level presenter keeps it shown, and a restart reopens Review > History.
 // - Invariants: revision unchanged across every section switch; no network object; accessible names and descriptions.
 // - Level seam (MG-602): Simple hides non-Simple sections and actions only; an explicit request reveals a section.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
@@ -457,5 +458,5 @@ void TestReviewHub::simpleLevelHistoryByCtrl5() {
     QCOMPARE(storedSection(d), QStringLiteral("history"));
 }
 
-QTEST_MAIN(TestReviewHub)
+MG_QTEST_MAIN(test_review_hub, TestReviewHub)
 #include "test_review_hub.moc"

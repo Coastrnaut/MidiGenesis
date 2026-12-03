@@ -2,6 +2,7 @@
 // plan, start, next task by the DAG, review, resume after reopening in a new store instance), a person's step is
 // labelled "Your step" in text, waiting tasks name the tasks they wait for and their states, counts are actual ("N of M
 // tasks done") and no text shows a percentage or a time estimate; reading writes nothing. Automated offscreen checks.
+#include "mg_test_main.h"
 #include <QLabel>
 #include <QListWidget>
 #include <QTemporaryDir>
@@ -103,5 +104,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestNextActionCard)
+MG_QTEST_MAIN(test_next_action_card, TestNextActionCard)
 #include "test_next_action_card.moc"

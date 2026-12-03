@@ -4,6 +4,7 @@
 // further; cancellation stops the loop; a propose call becomes a staged session proposal (nothing applied); locked
 // material is refused; analysis roles cannot propose. Scripted mock providers only - no real or paid provider request.
 // `role_tool_use_check --json` prints the table JSON for scripts/role_toolsets_doc.py. Links mg_mcp (registry resolver).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -116,7 +117,7 @@ private:
 };
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "--json") == 0) {
         std::printf("%s\n", roleToolSetsToJson().dump().c_str());
         return 0;

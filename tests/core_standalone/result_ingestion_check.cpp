@@ -1,6 +1,7 @@
 // Qt-free MG-362 result ingestion check (mg_core only; runs in every preset including core-only): a valid role result
 // becomes a candidate with the expected footprint and hash, invalid ones (range, lock, scope) are quarantined with
 // their codes and no candidate, the outcome is deterministic and the base score is untouched.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -68,7 +69,7 @@ bool has(const IngestResult& r, const char* code) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(result_ingestion_check) {
     const Composition base = song();
     const std::string before = toJson(base).dump();
     const IngestScope scope = IngestScope::bars("bass_specialist", 3, 6, {"Bass"});

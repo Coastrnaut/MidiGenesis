@@ -1,5 +1,6 @@
 // MG-483/MG-484/MG-486/MG-488/MG-489 Qt-free check: provider profiles and role routing link and run against mg_core alone (built and run
 // in every preset, including the core-only one). Mock providers only; never a real model.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -20,7 +21,7 @@ void check(bool ok, const char* what) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(provider_routing_check) {
     using namespace mg;
     using namespace mg::ai;
     using namespace mg::orch;

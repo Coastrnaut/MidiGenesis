@@ -1,5 +1,6 @@
 // Qt-free MCP tool-service check (MG-182+): links only mg_mcp (and through it mg_core) and runs in every preset including the
 // core-only one, proving the toolservice layer keeps the no-Qt, no-network boundary. Each MCP feature appends a step.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -476,7 +477,7 @@ int stepMg201() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(mcp_core_check) {
     if (int rc = stepMg182()) return rc;
     if (int rc = stepMg183()) return rc;
     if (int rc = stepMg184()) return rc;

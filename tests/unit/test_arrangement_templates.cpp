@@ -1,6 +1,7 @@
 // MG-251 arrangement template catalog: counts and fields, metre/duration coverage, compile of every template,
 // duration windows with an independent time-map cross-check, unique names and aliases, structural distance
 // (independent oracle), deterministic composition respecting per-section roles, typed errors, frozen history.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -361,5 +362,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestArrangementTemplates)
+MG_QTEST_GUILESS_MAIN(test_arrangement_templates, TestArrangementTemplates)
 #include "test_arrangement_templates.moc"

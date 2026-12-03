@@ -3,41 +3,41 @@
 
 # MG-327: document bridge - one version per gesture, shared stale and lock checks for manual edits and approvals,
 # undo/redo as appended versions, refresh, read-only and failure handling, plan detachment without recompilation.
-add_executable(workspace_document_bridge_core_check core_standalone/workspace_document_bridge_check.cpp)
+mg_test_program(mg_core_tests workspace_document_bridge_core_check core_standalone/workspace_document_bridge_check.cpp)
 target_link_libraries(workspace_document_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_document_bridge_core_check)
-add_test(NAME core.workspace_document_bridge_standalone COMMAND workspace_document_bridge_core_check)
+add_test(NAME core.workspace_document_bridge_standalone COMMAND mg_core_tests workspace_document_bridge_core_check)
 set_tests_properties(core.workspace_document_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_document_bridge_check: OK")
 
 # MG-328: MGL bridge - manual edits detach the plan and remove its mirror (no destructive recompile), lock-only changes
 # keep it attached, explicit compiles with stale/invalid refusals and undo, bounded draft bundles.
-add_executable(workspace_plan_bridge_core_check core_standalone/workspace_plan_bridge_check.cpp)
+mg_test_program(mg_core_tests workspace_plan_bridge_core_check core_standalone/workspace_plan_bridge_check.cpp)
 target_link_libraries(workspace_plan_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_plan_bridge_core_check)
-add_test(NAME core.workspace_plan_bridge_standalone COMMAND workspace_plan_bridge_core_check)
+add_test(NAME core.workspace_plan_bridge_standalone COMMAND mg_core_tests workspace_plan_bridge_core_check)
 set_tests_properties(core.workspace_plan_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_bridge_check: OK")
 
 # MG-329: workbench bridge - every preview saved as an agent candidate on its own draft branch, the accepted head equals
 # the preview hash for every offline proposal, stale/tampered/unsaved/read-only refusals, no agent commit to main.
-add_executable(workspace_workbench_bridge_core_check core_standalone/workspace_workbench_bridge_check.cpp)
+mg_test_program(mg_core_tests workspace_workbench_bridge_core_check core_standalone/workspace_workbench_bridge_check.cpp)
 target_link_libraries(workspace_workbench_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_workbench_bridge_core_check)
-add_test(NAME core.workspace_workbench_bridge_standalone COMMAND workspace_workbench_bridge_core_check)
+add_test(NAME core.workspace_workbench_bridge_standalone COMMAND mg_core_tests workspace_workbench_bridge_core_check)
 set_tests_properties(core.workspace_workbench_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_workbench_bridge_check: OK")
 
 # MG-330: composer session record (mg.composer.session/1 round trip, bounds, refusals, interruption) and the read-only
 # CompositionState::pendingResult used to save staged candidates.
-add_executable(workspace_session_record_core_check core_standalone/workspace_session_record_check.cpp)
+mg_test_program(mg_core_tests workspace_session_record_core_check core_standalone/workspace_session_record_check.cpp)
 target_link_libraries(workspace_session_record_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_session_record_core_check)
-add_test(NAME core.workspace_session_record_standalone COMMAND workspace_session_record_core_check)
+add_test(NAME core.workspace_session_record_standalone COMMAND mg_core_tests workspace_session_record_core_check)
 set_tests_properties(core.workspace_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_session_record_check: OK")
 
 # MG-331: MCP song-workspace bridge - the real McpServer with song.* tools bound to an in-memory workspace: reads with
 # default grants, proposals only with candidate.write, identity/path/SQL arguments, stale, locked, invalid and
 # read-only refusals with nothing written, person approval with hash equality, built-in registry unchanged.
-add_executable(mcp_song_workspace_core_check core_standalone/mcp_song_workspace_check.cpp)
+mg_test_program(mg_core_tests mcp_song_workspace_core_check core_standalone/mcp_song_workspace_check.cpp)
 target_link_libraries(mcp_song_workspace_core_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_song_workspace_core_check)
-add_test(NAME core.mcp_song_workspace_standalone COMMAND mcp_song_workspace_core_check)
+add_test(NAME core.mcp_song_workspace_standalone COMMAND mg_core_tests mcp_song_workspace_core_check)
 set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")

@@ -7,6 +7,7 @@
 // - keyboard guide: describe, create, save, help steps with the given keys; an unbound key gives the menu path text;
 //   the guide text names every bound key and never an empty key;
 // - first run: an empty stored workspace choice only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -104,7 +105,7 @@ int firstRun() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_first_run_check) {
     if (int r = alternatives()) return r;
     if (int r = playback()) return r;
     if (int r = guide()) return r;

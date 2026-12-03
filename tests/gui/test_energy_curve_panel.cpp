@@ -1,6 +1,7 @@
 // MG-441 energy curve panel (offscreen): spoken names; a keyboard target edit is one undo step that changes only the
 // section target and emits no generation request; the explicit request emits exactly one request and leaves the song
 // unchanged; locked sections are refused; the curve is rebuilt after a document change.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QPushButton>
@@ -113,5 +114,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestEnergyCurvePanel)
+MG_QTEST_MAIN(test_energy_curve_panel, TestEnergyCurvePanel)
 #include "test_energy_curve_panel.moc"

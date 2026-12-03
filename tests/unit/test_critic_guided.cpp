@@ -3,6 +3,7 @@
 // so by construction only edits in bars 4-5 of the lead can raise it. A critique pointing at those bars must let
 // the guided arm improve more than uniform random mutation on the same proposal budget. Every arm keeps locked
 // material unchanged; reports are deterministic; real-provider results stay in their own section.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -267,5 +268,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCriticGuided)
+MG_QTEST_GUILESS_MAIN(test_critic_guided, TestCriticGuided)
 #include "test_critic_guided.moc"

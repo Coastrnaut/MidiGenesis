@@ -2,6 +2,7 @@
 // bodies are hand-written in the shapes documented by the official API reference (verified 2026-11-30, see
 // specs/168-mg-168-claude-messages-api/research.md). No real network call, no real key: the key below is a
 // fake. A real Claude call is MG-181 and is not claimed here.
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -362,5 +363,5 @@ void TestClaudeMessages::keyNeverInFailureText() {
     for (const auto& t : g_failureTexts) QVERIFY2(t.find(kFakeKey) == std::string::npos, t.c_str());
 }
 
-QTEST_GUILESS_MAIN(TestClaudeMessages)
+MG_QTEST_GUILESS_MAIN(test_claude_messages, TestClaudeMessages)
 #include "test_claude_messages.moc"

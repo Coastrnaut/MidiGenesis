@@ -1,6 +1,7 @@
 // MG-476 stage history panel (offscreen): spoken names; seven stage rows with status words (completed, current, not
 // reached) and recorded UTC times; timeline rows equal the recorded entries; reopening shows the same text; viewing
 // stores nothing; an unknown session is reported.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QTableWidget>
 #include <QtTest>
@@ -65,5 +66,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestStageHistoryPanel)
+MG_QTEST_MAIN(test_stage_history_panel, TestStageHistoryPanel)
 #include "test_stage_history_panel.moc"

@@ -3,6 +3,7 @@
 // whose stored tasks give the four statuses (available, assigned, skipped, completed) plus contract only, each with a
 // unique word and symbol and exact counts; the composer-session word mapping; a source that cannot be read gives
 // "unknown" everywhere; unknown roles are counted apart; reading writes nothing; no percentages or estimates.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <set>
@@ -55,7 +56,7 @@ const RoleCatalogEntry& entry(const RoleCatalog& c, const char* role) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agentviz_role_catalog_check) {
     // ---- US1: contracts and capabilities, no session ----
     const auto& profiles = builtinRoleProfiles();
     check(profiles.size() == 20, "20 built-in profiles");

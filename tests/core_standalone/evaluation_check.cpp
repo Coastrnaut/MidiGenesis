@@ -1,6 +1,7 @@
 // Qt-free evaluation check (MG-285+): links only mg_core and runs in every preset including the core-only one.
 // Each evaluation feature (MG-285 human study analysis, MG-286 comparative benchmark, MG-287 metric validity)
 // appends a step. All data are constructed or synthetic test values; nothing here is human evidence.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -12,7 +13,7 @@
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(evaluation_core_check) {
     // MG-285: exact signed-rank, Holm, rank-biserial, bootstrap
     auto s = mg::stats::wilcoxonSignedRank({1, -2, 3, 4, 5, 6});
     CHECK(s.exact && s.wPlus == 19.0 && s.wMinus == 2.0);

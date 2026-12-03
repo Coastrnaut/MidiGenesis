@@ -2,6 +2,7 @@
 // (brief draft, MG-593 plan attempts, adoption); deriving it writes nothing. The reviewed plan is written back into the
 // proposed MGL for the roles and must validate; an edit the roles cannot run is refused with a reason. Scripted mock
 // providers only (labelled mock); no network.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -36,7 +37,7 @@ ai::StructuredResponse reply(std::string text) {
 std::size_t eventCount(ws::WorkspaceStore& s) { return std::move(s.read()).take()->events(100000).value().size(); }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(ai_song_flow_check) {
     static_assert(kAiFlowStepCount == 5);
     AF_CHECK(aiFlowStepName(AiFlowStep::Review) == "review" && aiFlowStepNumber(AiFlowStep::Approve) == 5);
     AF_CHECK(aiFlowStepLabel(AiFlowStep::Plan) == "AI plan");

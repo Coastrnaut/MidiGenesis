@@ -2,6 +2,7 @@
 // are staged on the session's draft as the role's agent version; unsafe ones are held for the person; milestone
 // decisions need finished tasks; main never changes until the person's explicit merge after every milestone is
 // approved. Scripted fixtures only; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -278,5 +279,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCollaborativeMode)
+MG_QTEST_GUILESS_MAIN(test_collaborative_mode, TestCollaborativeMode)
 #include "test_collaborative_mode.moc"

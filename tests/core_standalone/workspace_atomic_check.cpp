@@ -5,6 +5,7 @@
 // non-approval kind, missing or non-pending proposal, agent approval, oversized rationale, stale token, lock violation)
 // stores nothing; an injected commit failure leaves no decision and the proposal pending; commits without a decision
 // are unchanged.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -205,7 +206,7 @@ int checkRefusalsStoreNothing() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_atomic_core_check) {
     try {
         if (checkRecordsRoundTrip()) return 1;
         if (checkApprovalIsOneUnit()) return 1;

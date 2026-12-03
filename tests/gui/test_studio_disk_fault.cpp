@@ -4,6 +4,7 @@
 // save fails loads back as the music shown and lands outside the song folder; after the lock is released, Retry save
 // stores the change once and the badge says saved. Note: the studio's store uses a 5 s busy timeout, so the failing save
 // takes about 5 s.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDir>
 #include <QLabel>
@@ -95,5 +96,5 @@ void TestStudioDiskFault::lockedSaveShowsReasonAndRecoveryCopy() {
     QVERIFY(!w.saveBadgeLabel()->toolTip().contains("Retry save"));
 }
 
-QTEST_MAIN(TestStudioDiskFault)
+MG_QTEST_MAIN(test_studio_disk_fault, TestStudioDiskFault)
 #include "test_studio_disk_fault.moc"

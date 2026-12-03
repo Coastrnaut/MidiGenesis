@@ -3,6 +3,7 @@
 // catalog counterpoint and canon strategies, locks, proposals through the MG-202 state and provider commentary.
 // Fixtures are original inline MGL plans and hand-built notes (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this
 // file re-splits voices and recounts crossings, parallel perfects and dissonance share from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -655,5 +656,5 @@ void TestOrchCounterpoint::providerCommentary() {
     QCOMPARE(orch::counterpointReviewToJson(offline).dump(), orch::counterpointReviewToJson(orch::analyseCounterpoint(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchCounterpoint)
+MG_QTEST_GUILESS_MAIN(test_orch_counterpoint, TestOrchCounterpoint)
 #include "test_orch_counterpoint.moc"

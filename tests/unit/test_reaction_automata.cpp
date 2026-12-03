@@ -4,6 +4,7 @@
 // and against an independent re-implementation written here. Each strategy's notes must expose the model state
 // exactly, over seeds and metres, and the property must fail for the other strategies and for existing automata and
 // layered-rhythm strategies. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -545,5 +546,5 @@ void TestReactionAutomata::contextChordsAreOnlyRead() {
 
 void TestReactionAutomata::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestReactionAutomata)
+MG_QTEST_GUILESS_MAIN(test_reaction_automata, TestReactionAutomata)
 #include "test_reaction_automata.moc"

@@ -5,6 +5,7 @@
 // - the three choices in order, AI first and recommended, distinct mnemonics, non-empty descriptions;
 // - connection state words per online-offer mode (no percentage; "Connected" only when connected; mocks said in words);
 // - action journey counting for the "composing state in at most 3 actions" acceptance.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -123,7 +124,7 @@ int journey() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_start_screen_check) {
     struct Part { const char* name; int (*fn)(); };
     const Part parts[] = {{"show", showTable}, {"recent", recent}, {"items", items}, {"state", stateWords}, {"journey", journey}};
     int failed = 0;

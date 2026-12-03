@@ -6,6 +6,7 @@
 // its write transaction, COMMIT included). --kill makes the test statement hook terminate this process immediately
 // (TerminateProcess on itself, exit code 9) in save <save> at statement <statement>, before or after it ran: no
 // destructors, no store close, no flush. Exit codes: 0 done ("DONE"), 9 killed, 2 usage, 3 open/commit error.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -50,7 +51,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_powerloss_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 3) return usage();
     const std::string db = argv[1];

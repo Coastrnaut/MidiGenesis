@@ -2,6 +2,7 @@
 // FluidSynth is needed: every fallback cause (FR-004, SC-002) yields the oscillator with its own code, an approved
 // SoundFont selects the sampled backend, settings persist, the user-local approval manifest is written only by an
 // explicit call, the library is released when no longer referenced, and playback accepts the backend.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -322,5 +323,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestFluidSynthLoader)
+MG_QTEST_GUILESS_MAIN(test_fluidsynth_loader, TestFluidSynthLoader)
 #include "test_fluidsynth_loader.moc"

@@ -4,6 +4,7 @@
 // revisions with exact note directives; locks, proposals through the MG-202 state and provider commentary. Fixtures are
 // original inline MGL plans and hand-built notes (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this file recomputes
 // the jitter measure and the bounds from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -603,5 +604,5 @@ void TestOrchExpression::providerCommentary() {
     QCOMPARE(orch::expressionReviewToJson(offline).dump(), orch::expressionReviewToJson(orch::analyseExpression(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchExpression)
+MG_QTEST_GUILESS_MAIN(test_orch_expression, TestOrchExpression)
 #include "test_orch_expression.moc"

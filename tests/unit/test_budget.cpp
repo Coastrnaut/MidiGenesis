@@ -1,6 +1,7 @@
 // MG-176 cost and rate budget (core, Qt-free library code; QtTest only as the harness). Providers are scripted
 // mocks and the clock is fake: these tests prove budget accounting and enforcement only, never a real model run
 // or real spend (MG-181). Prices below are arbitrary test numbers entered as a user would, not provider prices.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -437,5 +438,5 @@ void TestBudget::ledgerHoldsNoPromptText() {
     QVERIFY(b.isMock());  // a scripted inner provider stays a mock
 }
 
-QTEST_GUILESS_MAIN(TestBudget)
+MG_QTEST_GUILESS_MAIN(test_budget, TestBudget)
 #include "test_budget.moc"

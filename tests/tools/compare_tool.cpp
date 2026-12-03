@@ -11,6 +11,7 @@
 //   compare_tool final-evaluation PROMPTS.json --confirm-sealed-run [--repo DIR] [--out FILE]
 //       OWNER-RUN ONLY: the sealed holdout evaluation. Refuses unless the file's hash equals the holdout commitment
 //       of the frozen preregistration. Never run by tests or in development.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -59,7 +60,7 @@ void printSummary(const mg::bench::BenchReport& r) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
     if (argc < 2) return usage();
     const std::string cmd = argv[1];
     if (cmd == "run" || cmd == "final-evaluation") {

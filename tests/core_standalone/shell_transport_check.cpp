@@ -6,6 +6,7 @@
 //   changes; key names; loop text; other owners show the song start; stale flag;
 // - loop range: selection, whole song rounded up to a bar, empty song refused;
 // - the readout depends only on (song, snapshot): view state cannot change it (no input exists for it).
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -63,7 +64,7 @@ transport::TransportSnapshot songAt(double seconds) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_transport_check) {
     // fixed example
     Composition c;
     c.timeMap = TimeMap(480);

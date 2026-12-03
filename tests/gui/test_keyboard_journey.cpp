@@ -12,6 +12,7 @@
 //   shell: an unregistered failure fails the test, and so does an open row whose step now passes (stale register).
 // - With MG_KEYBOARD_JOURNEY_REPORT set, the step report is written there as JSON (contract in the MG-568 spec).
 // Automated evidence about the software on the offscreen platform only: not a Narrator, owner or human observation.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDialog>
@@ -567,5 +568,5 @@ void TestKeyboardJourney::cleanupTestCase() {
     f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
 }
 
-QTEST_MAIN(TestKeyboardJourney)
+MG_QTEST_MAIN(test_keyboard_journey, TestKeyboardJourney)
 #include "test_keyboard_journey.moc"

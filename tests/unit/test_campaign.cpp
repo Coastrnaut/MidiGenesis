@@ -1,4 +1,5 @@
 // MG-129 overnight composition campaign: checkpointed, resumable, measured (written before implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <filesystem>
@@ -229,5 +230,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCampaign)
+MG_QTEST_GUILESS_MAIN(test_campaign, TestCampaign)
 #include "test_campaign.moc"

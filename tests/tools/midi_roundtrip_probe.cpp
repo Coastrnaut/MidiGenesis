@@ -13,6 +13,7 @@
 // Exit codes: 0 ok, 1 round trip incomplete / device lost, 2 usage, 3 device could not be opened.
 // This tool never records into a song and sends nothing unless an output is named. It does not decide whether a
 // device is physical or virtual: the caller labels the run.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -151,7 +152,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(midi_roundtrip_probe, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     Args a;
     for (int i = 1; i < argc; ++i) {

@@ -11,6 +11,7 @@
 //   import_archive      ws::importArchiveAsNewWorkspace of a portable archive into a new folder (MG-354)
 //                                                                         effect: the import report names a revision
 // Usage: startup_resume_bench --out FILE [--cases a,b] [--runs N]   exit 0 ok, 1 a check failed, 2 usage, 3 FILE exists
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QDir>
@@ -134,7 +135,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(startup_resume_bench, int argc, char** argv) {
     QApplication app(argc, argv);
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QString out;

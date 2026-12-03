@@ -1,5 +1,6 @@
 // MG-465 composer accessibility catalogue (Qt-free): tabs unique and ordered, every control's tab exists, (tab, object)
 // pairs unique, all four kinds present for keyboard users, hosted tabs that need a session also need a workspace.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -10,7 +11,7 @@ using namespace mg::shell;
 
 #define CA_CHECK(x) do { if (!(x)) { std::printf("composer_access_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(composer_access_check) {
     const auto& tabs = composerTabs();
     const auto& controls = composerControls();
     CA_CHECK(tabs.size() >= 10);

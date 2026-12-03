@@ -3,6 +3,7 @@
 // unchanged on refusal; removal needs a confirmation bound to the track and the current song; locks; channel choice;
 // the optional group survives JSON round trips and songs without groups serialize byte-identically to before; colours
 // are layer-model preferences with a contrast check.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -261,7 +262,7 @@ int checkColor() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(track_ops_check) {
     CHECK(checkOrganise() == 0);
     CHECK(checkRemoval() == 0);
     CHECK(checkAddAndInstrument() == 0);

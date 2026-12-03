@@ -10,6 +10,7 @@
 //   tab and back, fold and unfold): a visible tab strip always names at least one open dock and lies outside the page;
 // - switching pages and sections keeps song, revision, selection, locks and transport (playing);
 // - the page seam for MG-598..602 (addToPage, review sections); the classic shell has no pages.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QElapsedTimer>
@@ -553,5 +554,5 @@ void TestStudioPages::noStaleDockTabStrips() {
     QVERIFY(checkedStates >= 38);
 }
 
-QTEST_MAIN(TestStudioPages)
+MG_QTEST_MAIN(test_studio_pages, TestStudioPages)
 #include "test_studio_pages.moc"

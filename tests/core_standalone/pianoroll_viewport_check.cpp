@@ -3,6 +3,7 @@
 // many zooms, scrolls and long-song positions near 2^40, vertical rows, anchored zoom (incl. exact restoration),
 // variable-meter grid lines, thinning/omission bounds, bar-index overflow guard, validation errors, saturation and
 // scene domain rejection.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <climits>
 #include <cstdint>
@@ -309,7 +310,7 @@ int checkBounds() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_viewport_check) {
     if (checkRoundTrips() || checkZoom() || checkGrid() || checkBounds()) return 1;
     std::puts("pianoroll_viewport_check: OK");
     return 0;

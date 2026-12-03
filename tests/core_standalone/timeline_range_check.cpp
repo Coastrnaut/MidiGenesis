@@ -3,6 +3,7 @@
 // counts, section keys) on a variable-meter fixture and randomized songs with random track subsets; refusals;
 // stale detection and remap; deterministic scope document; shared-selection range notifications; the visible scope
 // band in the draw list; the song is never changed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -268,7 +269,7 @@ int sharedAndDraw() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_range_check) {
     if (fixed()) return 1;
     if (randomized()) return 1;
     if (sharedAndDraw()) return 1;

@@ -8,6 +8,7 @@
 // previewed branches, versions and content and frees exactly the previewed bytes, every other branch, name and version
 // is unchanged and still verifies, and the cleanup is recorded; empty, ineligible, stale-code, read-only and assistant
 // requests remove nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -335,7 +336,7 @@ int run() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;

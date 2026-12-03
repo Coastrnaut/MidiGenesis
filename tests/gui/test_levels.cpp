@@ -7,6 +7,7 @@
 //   tab widgets (same objects, same count), the settings other than the level and the dock widgets' contents; docks
 //   closed at Simple come back at Professional.
 // - Switch any time: works from every workspace and back.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -182,5 +183,5 @@ void TestLevels::viewOnlyAndSwitchAnytime() {
             QVERIFY2(k.startsWith("shell/") || k.startsWith("ui/") || k.startsWith("view"), qPrintable(k));
 }
 
-QTEST_MAIN(TestLevels)
+MG_QTEST_MAIN(test_levels, TestLevels)
 #include "test_levels.moc"

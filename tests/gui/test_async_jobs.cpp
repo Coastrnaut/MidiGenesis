@@ -4,6 +4,7 @@
 // (turnaround measured and printed), the guarded transport refuses on the registered UI thread before any network
 // object exists, song generation records UI-thread entries, and the compose job plus an off-UI-thread durable edit
 // leave zero violations. Measurements are printed as evidence (this host, load not controlled here).
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QTemporaryDir>
@@ -216,5 +217,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAsyncJobs)
+MG_QTEST_MAIN(test_async_jobs, TestAsyncJobs)
 #include "test_async_jobs.moc"

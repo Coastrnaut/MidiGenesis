@@ -7,13 +7,14 @@
 //   provider_smoke --key-file PATH --out-root DIR [--revision SHA] [--skip-claude] [--skip-local]
 //                  [--local-endpoint http://127.0.0.1:1234/v1]
 // Exit codes: 0 completed, 2 usage, 3 a section blocked (see the evidence), 4 tool error.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QStringList>
 #include <cstdio>
 
 #include "provider_smoke_lib.h"
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(provider_smoke, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
     mgsmoke::SmokeConfig cfg;

@@ -5,6 +5,7 @@
 // brute-force oracle written here (linear scans, its own field comparison); results are deterministic; versions are
 // resolved by revision id, branch and named version, unknown names are refused and nothing is written; a 100,000-note
 // comparison is timed (bound asserted only in optimized builds).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -349,7 +350,7 @@ int checkLarge() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_version_diff_core_check) {
     if (checkFixtures()) return 1;
     if (checkOracle()) return 1;
     if (checkService()) return 1;

@@ -2,6 +2,7 @@
 // removes its words from the database file itself (scanned after the write-ahead log is folded) while every version
 // stays; the schema is version 8; a schema-7 file (the prompt table removed and the migration record rolled back)
 // upgrades in place with its versions unchanged.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -128,5 +129,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPromptHistorySqlite)
+MG_QTEST_MAIN(test_prompt_history_sqlite, TestPromptHistorySqlite)
 #include "test_prompt_history_sqlite.moc"

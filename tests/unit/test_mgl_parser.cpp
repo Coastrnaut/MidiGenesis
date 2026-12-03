@@ -1,5 +1,6 @@
 // MG-149 MGL parser: text -> canonical AST roundtrip against independently produced JSON twins, located
 // diagnostics with recovery, bounded nesting and hostile-input refusal. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QDir>
@@ -254,5 +255,5 @@ void TestMglParser::seededMutations() {
     QVERIFY(accepted > 0);  // some mutations (e.g. inside strings or comments) stay valid
 }
 
-QTEST_GUILESS_MAIN(TestMglParser)
+MG_QTEST_GUILESS_MAIN(test_mgl_parser, TestMglParser)
 #include "test_mgl_parser.moc"

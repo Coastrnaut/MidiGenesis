@@ -1,6 +1,7 @@
 // MG-453 region instruction panel (offscreen): every control has a spoken name; typing stores nothing; Show scope lists
 // bars, tracks, included and left-out notes and the song version, or the problems by field; Save stores one record that
 // is listed; nothing creates a song version.
+#include "mg_test_main.h"
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -90,5 +91,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRegionInstructionPanel)
+MG_QTEST_MAIN(test_region_instruction_panel, TestRegionInstructionPanel)
 #include "test_region_instruction_panel.moc"

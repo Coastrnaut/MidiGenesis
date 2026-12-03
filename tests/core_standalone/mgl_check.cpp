@@ -1,5 +1,6 @@
 // Qt-free MGL check (MG-147+): links only mg_core and runs in the core-only preset, proving the MGL module
 // keeps the MG-009 boundary. Each MGL feature appends a smoke step here.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -38,7 +39,7 @@ const char* kReference = R"({"mgl_version":1,"title":"Original Study","tempos":[
            {"name":"LEAD","engine":"contour_arch","theme":"MAIN","variation":0.35}]})";
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(mgl_core_check) {
     // MG-147: strict versioned JSON AST, canonical dump, refusal of unknown fields.
     auto r = mg::mgl::loadJson(kReference);
     CHECK(r.ok());

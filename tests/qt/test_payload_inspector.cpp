@@ -2,6 +2,7 @@
 // after redaction (masked credentials, digest), and an approval binds the SHA-256 of the exact body bytes plus the
 // destination URL: what is sent equals what was previewed, a changed, unapproved or reused approval sends nothing.
 // All traffic goes to 127.0.0.1 mock servers with fake keys; never a real model.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QtTest>
 #include <memory>
@@ -250,5 +251,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(PayloadInspectorTest)
+MG_QTEST_GUILESS_MAIN(test_payload_inspector, PayloadInspectorTest)
 #include "test_payload_inspector.moc"

@@ -1,6 +1,7 @@
 // Qt-free MG-366 manual edit synchronization check (mg_core only; every preset including core-only): a manual edit
 // through the synchronized document runs a pass that stages a colliding candidate for review, and approving the stale
 // candidate is refused while the manual edit stays.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -8,7 +9,7 @@
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(edit_sync_check) {
     using namespace mg;
     using namespace mg::orch;
     Composition c;

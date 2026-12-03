@@ -1,6 +1,7 @@
 // MG-502 compare metrics panel (offscreen): spoken names; Compare (keyboard) fills one row per symbolic metric with a
 // base column and two candidate columns; unknown cells read "unknown"; the changed-only filter and the metric filter
 // reduce the rows; findings are listed; the provenance names the fingerprint and the disclaimer; nothing is written.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QPushButton>
 #include <QtTest>
@@ -82,5 +83,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCompareMetricsPanel)
+MG_QTEST_MAIN(test_compare_metrics_panel, TestCompareMetricsPanel)
 #include "test_compare_metrics_panel.moc"

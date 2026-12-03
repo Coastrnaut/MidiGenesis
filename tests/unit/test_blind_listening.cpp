@@ -3,6 +3,7 @@
 // labelled "synthetic-test", which the export marks as not human evidence. Oracles: the preregistered scales are
 // read from docs/protocol/preregistration-v1.json; loudness is checked against the RMS definition; schedules are
 // checked for completeness and for no consecutive shared prompts.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -226,5 +227,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestBlindListening)
+MG_QTEST_GUILESS_MAIN(test_blind_listening, TestBlindListening)
 #include "test_blind_listening.moc"

@@ -1,5 +1,6 @@
 // MG-515 instrument browser core: the GM1 program list (16 families of 8), search by name, family and number, the
 // one-note pitch audition that always ends in silence, and the set-track-instrument edit (locks, drum channel).
+#include "mg_test_main.h"
 #include <QtTest>
 #include <cmath>
 
@@ -107,5 +108,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestInstrumentBrowser)
+MG_QTEST_APPLESS_MAIN(test_instrument_browser, TestInstrumentBrowser)
 #include "test_instrument_browser.moc"

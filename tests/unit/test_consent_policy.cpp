@@ -2,6 +2,7 @@
 // always does, an OpenAI-compatible endpoint on another computer always does, a loopback endpoint does only under the
 // explicit "require" loopback policy (MG-171's exemption is the default), and no action (status check, model list) is
 // ever exempt.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/consent_policy.h"
@@ -68,5 +69,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ConsentPolicyTest)
+MG_QTEST_GUILESS_MAIN(test_consent_policy, ConsentPolicyTest)
 #include "test_consent_policy.moc"

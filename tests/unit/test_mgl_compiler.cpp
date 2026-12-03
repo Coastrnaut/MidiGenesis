@@ -2,6 +2,7 @@
 // Acceptance: no duplicate score data model; same seed => identical canonical MIDI. The generator-free fixture
 // tests/fixtures/mgl/compile/exact.mgl is checked against a hand-computed oracle; the reference plan against structural
 // rules and a recorded MIDI digest (regression lock). Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -556,5 +557,5 @@ void TestMglCompiler::randomPlansProperty() {
     QVERIFY2(ms < 1000, "reference compile must stay under 1 s (plan performance goal)");
 }
 
-QTEST_GUILESS_MAIN(TestMglCompiler)
+MG_QTEST_GUILESS_MAIN(test_mgl_compiler, TestMglCompiler)
 #include "test_mgl_compiler.moc"

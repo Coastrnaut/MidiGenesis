@@ -9,6 +9,7 @@
 // - audition: note-on at the previewed velocity on press and on each change (note-off first), note-off at the end,
 //   never two notes, over random event sequences;
 // - keyboard steps and ramp.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -461,7 +462,7 @@ int keyboard() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_velocity_check) {
     if (editPath() != 0) return 1;
     if (mapping() != 0) return 1;
     if (bars() != 0) return 1;

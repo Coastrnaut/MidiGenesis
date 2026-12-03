@@ -3,6 +3,7 @@
 // reuse returns the stored brief; erasing removes the text and fields while every song record (revisions, branches,
 // checkpoints, sessions, tasks, proposals, decisions, audit, transcripts) stays identical; refusals (unknown, already
 // erased, agent, read-only, full, bad query); the brief is saved and recorded before a dispatcher may run.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -63,7 +64,7 @@ std::string songFingerprint(ws::WorkspaceStore& store) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_history_check) {
     ws::MemoryWorkspaceStore store;
     auto created = ws::WorkspaceService::create(store, "History check");
     CHECK(created.ok());

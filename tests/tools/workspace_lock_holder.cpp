@@ -2,6 +2,7 @@
 // Opens the workspace directory as writer (creating the workspace when new), prints "holding <pid>" and waits for a
 // line on stdin: "release" releases the lock cleanly, prints "released" and exits 0. The test may instead kill the
 // process to simulate a crash. Exit 3 when it could not become the writer, 1 on errors, 2 on usage errors.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -11,7 +12,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_lock_holder, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 2) {
         std::fprintf(stderr, "usage: workspace_lock_holder <workspace-dir>\n");

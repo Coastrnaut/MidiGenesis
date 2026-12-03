@@ -3,6 +3,7 @@
 // Database, Head, RecoveryScan or at the start of Recovery returns doc.open.cancelled, leaves the database file bytes unchanged, releases the
 // project lock (a following open is writable) and leaves the document unattached; a cancel request at SessionStart is
 // ignored; a failed open reports no Done.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QFile>
 #include <QTemporaryDir>
@@ -136,5 +137,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestOpenProgress)
+MG_QTEST_MAIN(test_open_progress, TestOpenProgress)
 #include "test_open_progress.moc"

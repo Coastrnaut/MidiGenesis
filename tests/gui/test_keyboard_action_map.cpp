@@ -1,6 +1,7 @@
 // MG-527 keyboard action map: conflict analysis, keyboard reachability of every critical command, panel reopening,
 // editable bindings with refusals and persistence (offscreen; studio window, so the test is RUN_SERIAL).
 // Automation only: this shows the key paths exist and work in Qt, not that any person finds them usable.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -375,5 +376,5 @@ private:
     }
 };
 
-QTEST_MAIN(TestKeyboardActionMap)
+MG_QTEST_MAIN(test_keyboard_action_map, TestKeyboardActionMap)
 #include "test_keyboard_action_map.moc"

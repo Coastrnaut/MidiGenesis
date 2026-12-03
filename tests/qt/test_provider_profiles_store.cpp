@@ -1,5 +1,6 @@
 // MG-483/MG-484 settings adapter: provider profiles derived from the provider settings, the profile registry and the
 // role routing table persisted per user (INI in a temporary directory), never with secrets. Nothing is contacted.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -113,5 +114,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ProviderProfilesStoreTest)
+MG_QTEST_GUILESS_MAIN(test_provider_profiles_store, ProviderProfilesStoreTest)
 #include "test_provider_profiles_store.moc"

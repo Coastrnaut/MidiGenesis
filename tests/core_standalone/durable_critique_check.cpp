@@ -5,6 +5,7 @@
 // candidate stored before a crash is found again, never duplicated; stale and foreign bases are refused; cancellation
 // and "no findings" stop cleanly; citations are verified against recomputation (fabricated values refused); the three
 // evaluation tools run in an MG-174 tool loop under an MG-373 shared budget (every turn charged). No provider is real.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdio>
 #include <exception>
@@ -285,7 +286,7 @@ int checkTools(const CritiqueLoopState& reference) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(durable_critique_core_check) {
     try {
         CritiqueLoopState reference;
         if (checkRecordsAndResume(reference) || checkInterruptedEqualsUninterrupted(reference) || checkNoDuplicateAfterCrash(reference) ||

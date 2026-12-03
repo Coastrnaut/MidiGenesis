@@ -4,6 +4,7 @@
 // titles outside a deny list of well-known works, no free text but titles, theme material unique within the corpus and
 // distinct from every other fixture). Guards are not proof of non-infringement; the plans are original material written for
 // MidiGenesis (provenance in the manifest). Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QtTest>
@@ -212,5 +213,5 @@ void TestMglCorpus::originalityGuards() {
     QVERIFY(compared >= 5);
 }
 
-QTEST_APPLESS_MAIN(TestMglCorpus)
+MG_QTEST_APPLESS_MAIN(test_mgl_corpus, TestMglCorpus)
 #include "test_mgl_corpus.moc"

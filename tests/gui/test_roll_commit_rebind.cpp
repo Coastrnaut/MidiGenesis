@@ -3,6 +3,7 @@
 // changed() signal. The layered roll kept pointers into the pending song (time map for the grid, the song for copy and
 // paste) and painted from freed memory after the store (the Edit workspace crashed in TimeMap::ticksPerBar). The editor
 // must rebind the view whenever the shown song object changes, also on a save-state change.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -41,5 +42,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRollCommitRebind)
+MG_QTEST_MAIN(test_roll_commit_rebind, TestRollCommitRebind)
 #include "test_roll_commit_rebind.moc"

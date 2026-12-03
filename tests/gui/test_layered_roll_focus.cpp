@@ -2,6 +2,7 @@
 // A drag with 50 pointer moves changes the document once (one undo step, exact undo); Escape and focus loss cancel
 // with no change; a click or drag on a context note changes nothing and explains how to edit it; Delete removes the
 // selection in one step; inactive tracks never change; a lock applied during a drag refuses the edit (stale scope).
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -161,5 +162,5 @@ void TestLayeredRollFocus::modeTextNamesActiveTrack() {
     QVERIFY(r.view.modeText().contains(QStringLiteral("no_active")));
 }
 
-QTEST_MAIN(TestLayeredRollFocus)
+MG_QTEST_MAIN(test_layered_roll_focus, TestLayeredRollFocus)
 #include "test_layered_roll_focus.moc"

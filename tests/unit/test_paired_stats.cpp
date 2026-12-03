@@ -1,6 +1,7 @@
 // MG-285 paired statistics (written before the implementation). Expected values are computed by hand from the
 // definitions: exact signed-rank tail probabilities by counting sign assignments, Holm by the step-down rule,
 // rank-biserial by the simple difference formula. All data are constructed test values, not ratings.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -126,5 +127,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPairedStats)
+MG_QTEST_GUILESS_MAIN(test_paired_stats, TestPairedStats)
 #include "test_paired_stats.moc"

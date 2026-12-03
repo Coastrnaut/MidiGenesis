@@ -3,6 +3,7 @@
 // the list is operated with the keyboard only (Down/Up/Tab/Shift+Tab with wrap, Home/End, Enter, Escape); the
 // highlighted candidate is outlined in the roll; a repeated click cycles; picking changes nothing in the song; after
 // picking, a drag moves only the picked note; a song change closes the list.
+#include "mg_test_main.h"
 #include <QListWidget>
 #include <QSignalSpy>
 #include <QtTest>
@@ -156,5 +157,5 @@ void TestLayeredRollOverlap::songChangeClosesList() {
     QVERIFY(r.view.gesture().selection().empty());
 }
 
-QTEST_MAIN(TestLayeredRollOverlap)
+MG_QTEST_MAIN(test_layered_roll_overlap, TestLayeredRollOverlap)
 #include "test_layered_roll_overlap.moc"

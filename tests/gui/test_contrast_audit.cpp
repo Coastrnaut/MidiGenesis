@@ -2,6 +2,7 @@
 // MainWindow::applyTheme: every text pair reaches 4.5:1 and every focus/selection/boundary pair 3:1 (design targets,
 // unrounded); disabled text is listed as exempt. docs/round3/ux/contrast-audit.md must equal the live table, list the
 // exceptions and make no conformance claim. A planted failing palette is reported (negative control).
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -229,5 +230,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestContrastAudit)
+MG_QTEST_MAIN(test_contrast_audit, TestContrastAudit)
 #include "test_contrast_audit.moc"

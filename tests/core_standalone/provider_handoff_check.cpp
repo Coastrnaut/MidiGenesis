@@ -5,6 +5,7 @@
 // budget (no budget, exhausted request limit, unknown costs named); applying is person-only, rechecks consent and
 // budget at that moment, reassigns only switchable tasks through MG-494 (done tasks never move, so they are never sent
 // again), and sends nothing (request journal unchanged; no provider exists in this test).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -215,7 +216,7 @@ std::string costLimitAndReadOnly() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(provider_handoff_check) {
     struct Case {
         const char* name;
         std::string (*run)();

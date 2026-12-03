@@ -2,6 +2,7 @@
 // independent call of the analysis library on the stored compiled score; unknown metrics carry no value; every measuring result
 // carries assessment.aesthetic_judgement = false and no tool description or result uses quality wording; a structurally invalid
 // score (pitch outside MIDI range injected into the session) is refused by every measuring tool while the gate reports it.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -375,5 +376,5 @@ void TestMcpEvaluation::noAestheticClaim() {
     QCOMPARE(gc.structured["lock_reference"].asString(), std::string("project"));
 }
 
-QTEST_MAIN(TestMcpEvaluation)
+MG_QTEST_MAIN(test_mcp_evaluation, TestMcpEvaluation)
 #include "test_mcp_evaluation.moc"

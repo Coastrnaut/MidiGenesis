@@ -6,6 +6,7 @@
 // task are reported; recover marks the dispatched attempt uncertain and the running tasks interrupted/uncertain while
 // keeping score, drafts and proposals, lists the pending decision and sends nothing; read-only: scan works, recover
 // refused.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -342,7 +343,7 @@ int checkSharedHead() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_recovery_core_check) {
     if (checkCleanAndInterrupted()) return 1;
     if (checkCrashAndRecover()) return 1;
     if (checkInFlightWithoutCheckpoint()) return 1;

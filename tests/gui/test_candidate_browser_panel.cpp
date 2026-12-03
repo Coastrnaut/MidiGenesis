@@ -1,6 +1,7 @@
 // MG-497 candidate browser panel (offscreen): spoken names on every control; an empty song says so; stored candidates
 // of two tasks appear with their status in words; the section and status filters narrow the rows exactly like the
 // Qt-free filter; Enter on a row emits the record hash; browsing stores nothing. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QSignalSpy>
 #include <QTableWidget>
@@ -72,5 +73,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCandidateBrowserPanel)
+MG_QTEST_MAIN(test_candidate_browser_panel, TestCandidateBrowserPanel)
 #include "test_candidate_browser_panel.moc"

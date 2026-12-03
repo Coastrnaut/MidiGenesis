@@ -3,6 +3,7 @@
 // reopening the workspace shows identical text; an attempt at another provider profile after reopening adds to the same
 // period (no reset); refresh writes nothing; controls have accessible names and a keyboard order. Scripted ledger rows
 // only: no provider is called. Automated offscreen checks only, not a screen-reader walkthrough or user research.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QPushButton>
 #include <QTableWidget>
@@ -148,5 +149,5 @@ void TestCostTokenPanel::emptyAndNoWorkspace() {
     QVERIFY(!empty.tableText().contains("0.00"));  // no budget is never shown as zero spending
 }
 
-QTEST_MAIN(TestCostTokenPanel)
+MG_QTEST_MAIN(test_cost_token_panel, TestCostTokenPanel)
 #include "test_cost_token_panel.moc"

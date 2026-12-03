@@ -1,6 +1,7 @@
 // MG-504 preference feedback panel (offscreen): spoken names; choosing by keyboard records a local choice with its
 // reason; the same candidate twice is refused; the summary says it is a stated preference, not quality; a declined reset
 // changes nothing; a confirmed reset retires the choices while every candidate stays; no provider attempt.
+#include "mg_test_main.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QtTest>
@@ -69,5 +70,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPreferenceFeedbackPanel)
+MG_QTEST_MAIN(test_preference_feedback_panel, TestPreferenceFeedbackPanel)
 #include "test_preference_feedback_panel.moc"

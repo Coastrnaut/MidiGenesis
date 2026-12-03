@@ -1,6 +1,7 @@
 // MG-175: streamed Claude Messages responses through the single guarded transport against a 127.0.0.1 mock server
 // that writes hand-written documented SSE events in fragments, with delays, stalls and early closes. Fake key; no
 // real network call; a real Claude call is MG-181.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -270,5 +271,5 @@ void TestStreamingClaude::streamedStopReasonsAreNormalized() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestStreamingClaude)
+MG_QTEST_GUILESS_MAIN(test_streaming_claude, TestStreamingClaude)
 #include "test_streaming_claude.moc"

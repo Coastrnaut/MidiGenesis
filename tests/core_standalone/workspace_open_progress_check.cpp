@@ -1,5 +1,6 @@
 // MG-550 Qt-free check of the open-phase model: order, names, person-facing texts, non-decreasing fractions from 0 to 1,
 // and which phases can be cancelled (everything before SessionStart; Recovery only at its start, before it writes).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -12,7 +13,7 @@ using namespace mg::ws;
 static_assert(kOpenPhaseCount == 8);
 static_assert(static_cast<int>(OpenPhase::Lock) == 0 && static_cast<int>(OpenPhase::Done) == 7);
 
-int main() {
+MG_TEST_MAIN(workspace_open_progress_check) {
     const OpenPhase all[] = {OpenPhase::Lock, OpenPhase::Database, OpenPhase::Head, OpenPhase::RecoveryScan,
                              OpenPhase::Recovery, OpenPhase::SessionStart, OpenPhase::Services, OpenPhase::Done};
     const char* names[] = {"lock", "database", "head", "recovery_scan", "recovery", "session_start", "services", "done"};

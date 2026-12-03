@@ -2,6 +2,7 @@
 // are bounded by count, elapsed time and counted cost (journal rows; refusal recorded once and persisted); safe results
 // are staged on the draft with a checkpoint each, locked material is held, hold_all holds everything; main changes only
 // by the person's promotion. Scripted fixtures only; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <memory>
@@ -253,5 +254,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestAutonomousMode)
+MG_QTEST_GUILESS_MAIN(test_autonomous_mode, TestAutonomousMode)
 #include "test_autonomous_mode.moc"

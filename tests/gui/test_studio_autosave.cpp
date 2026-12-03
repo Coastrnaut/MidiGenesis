@@ -5,6 +5,7 @@
 // "saved" only with the stored head's version (read back by reopening the workspace), the studio window shows the badge
 // with an accessible name and a Retry save action that is disabled unless a store failed, and legacy mode never names
 // a version. Process-level only: no power-cut claim.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QLabel>
 #include <QSignalSpy>
@@ -368,5 +369,5 @@ void TestStudioAutosave::separateUndoStepsWithDefaultPause() {
     QCOMPARE(canon(again.comp()), composedCanon);
 }
 
-QTEST_MAIN(TestStudioAutosave)
+MG_QTEST_MAIN(test_studio_autosave, TestStudioAutosave)
 #include "test_studio_autosave.moc"

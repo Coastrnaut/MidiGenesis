@@ -4,6 +4,7 @@
 // normal and a 1.5x application font; clicks on the legacy piano roll, the piano key strip and the arrangement
 // timeline select the item drawn under the pointer, and the rendered pixel at that point (times the device pixel
 // ratio) shows the item. Toolkit scaling on the offscreen platform; real monitors are owner-pending.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDockWidget>
 #include <QImage>
@@ -257,7 +258,7 @@ private slots:
 
 // Text cues and text sizes need real glyphs: the offscreen platform ships no fonts, so the Windows font folder is
 // used when present (otherwise text draws nothing and every text badge would look identical).
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(test_dpi_scaling, int argc, char** argv) {
     if (qEnvironmentVariableIsEmpty("QT_QPA_FONTDIR")) {
         const QString fonts = qEnvironmentVariable("SystemRoot") + QStringLiteral("/Fonts");
         if (QDir(fonts).exists()) qputenv("QT_QPA_FONTDIR", fonts.toUtf8());

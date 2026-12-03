@@ -3,6 +3,7 @@
 // after 100 show/scroll/zoom/clear cycles; overlay rectangles are never hit targets (clicking an added note's place
 // selects nothing new and edits nothing); a song change drops the preview with a notice, an identical rebuild keeps
 // it; a diff made for another song version is refused; the accessible description carries the summary and lines.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <set>
 #include <QtTest>
@@ -177,5 +178,5 @@ void TestLayeredRollProposal::refusesDiffForAnotherVersion() {
     QVERIFY(r.view.proposalNotice().contains(QStringLiteral("different version of the song")));
 }
 
-QTEST_MAIN(TestLayeredRollProposal)
+MG_QTEST_MAIN(test_layered_roll_proposal, TestLayeredRollProposal)
 #include "test_layered_roll_proposal.moc"

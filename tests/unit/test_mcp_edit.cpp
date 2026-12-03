@@ -3,6 +3,7 @@
 // operation, locked track, stale base revision, full candidate storage, malformed patch) is checked to leave the session
 // byte-identical (candidate ids, revisions, open project revision). edit.preview is compared with the library on a copy and with
 // the later apply; edit.undo walks a candidate chain back to the project; edit.compare equals mgl::diffProjects.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -298,5 +299,5 @@ void TestMcpEdit::schemaBounds() {
     QVERIFY(f.call("edit.undo", args({{"session_id", Json(o.session)}, {"candidate_id", Json("../../etc")}, {"expected_revision", Json(o.revision)}})).isError);
 }
 
-QTEST_GUILESS_MAIN(TestMcpEdit)
+MG_QTEST_GUILESS_MAIN(test_mcp_edit, TestMcpEdit)
 #include "test_mcp_edit.moc"

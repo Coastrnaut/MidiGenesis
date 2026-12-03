@@ -2,6 +2,7 @@
 // token, and the remote-backend policy. Everything runs against 127.0.0.1 mock servers, an in-memory credential
 // store and injected resolvers: no LM Studio installation, no model, no remote connection. Model ids below are
 // synthetic test strings; a mock reply is never a real model result (the real run is MG-181).
+#include "mg_test_main.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -415,5 +416,5 @@ void TestLocalCompatible::remotePolicyRefusalsMakeNoConnection() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestLocalCompatible)
+MG_QTEST_GUILESS_MAIN(test_local_compatible, TestLocalCompatible)
 #include "test_local_compatible.moc"

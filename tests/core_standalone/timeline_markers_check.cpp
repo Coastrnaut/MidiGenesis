@@ -3,6 +3,7 @@
 // ticks equal MG-432 bar boundaries; tempo/meter changes inside a section; description text; refusals; every-pixel
 // click oracle at several zoom/scroll states (overlaps, sub-pixel markers, gaps); keyboard order; draw list geometry
 // equals the hit geometry; the song is byte-identical.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -320,7 +321,7 @@ int drawList() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_markers_check) {
     if (kinds()) return 1;
     if (fixedMarkers()) return 1;
     if (clicks()) return 1;
