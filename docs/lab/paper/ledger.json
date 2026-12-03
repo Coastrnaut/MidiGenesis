@@ -1183,7 +1183,7 @@
     "direct": 3
    },
    "acceptance": "Raise C08-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1197,7 +1197,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "round-4 fixes applied; Beyer-Dai correction and changed contraries awaiting re-review"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
    "spec": "specs/rp-066-c08-r1-evidence"
   },
@@ -1211,7 +1211,7 @@
     "direct": 1
    },
    "acceptance": "Raise C08-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1225,7 +1225,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "round-4 fixes applied; Beyer-Dai correction and changed contraries awaiting re-review"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
    "spec": "specs/rp-067-c08-r2-evidence"
   },
@@ -1239,7 +1239,7 @@
     "direct": 2
    },
    "acceptance": "Raise C08-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1253,7 +1253,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "round-4 fixes applied; Beyer-Dai correction and changed contraries awaiting re-review"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
    "spec": "specs/rp-068-c08-r3-evidence"
   },
@@ -1267,7 +1267,7 @@
     "direct": 3
    },
    "acceptance": "Raise C08-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1281,7 +1281,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "round-4 fixes applied; Beyer-Dai correction and changed contraries awaiting re-review"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
    "spec": "specs/rp-069-c08-r4-evidence"
   },
@@ -2747,14 +2747,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-145 (lit/redteam-C08.json) is answered in the node and in lit/C08.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [
     "RP-145 red team"
    ],
    "spec": "specs/rp-125-c08-argument",
    "progress": {
-    "speckit": "round-4 fixes applied; Beyer-Dai correction and changed contraries awaiting re-review"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    }
   },
   {
@@ -3053,12 +3053,12 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C08 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C08.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C08's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C08.json, lit/search-log-redteam-C08.jsonl, lit/screening-redteam-C08.csv. Every finding must be answered in RP-125 (rebut with evidence, narrow, concede or drop) before RP-125 closes.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-145-c08-redteam",
    "progress": {
-    "speckit": "red team done; findings to C08 (T015-T016 OpenAlex rerun open)"
+    "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    }
   },
   {
@@ -3892,6 +3892,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-094,RP-095,RP-096,RP-097,RP-132,RP-152: done - closed by review-round6-C15 (required fixes applied 2026-12-03); counts R1 5/5 R2 3/3 R3 4/3 R4 3/2"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-066,RP-067,RP-068,RP-069,RP-125,RP-145: done - closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
   }
  ]
 }
