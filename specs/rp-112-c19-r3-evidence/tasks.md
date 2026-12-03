@@ -84,3 +84,8 @@ runs tools/integrate.py.
 
 - [X] T026 Restate reasons[C19-R3].revised_text with the review wording ("reliably only when an audit checks it"; "licence texts attached to material (archive assets, approved SoundFonts)") and fix argument_note and the must_answer response: the SoundFont rule (package.cpp:49) applies only to approved entries; "the only stored licence texts" becomes "the only licence texts attached to material", noting extension and worker manifests (src/qt/extensions.cpp:30-39, src/qt/worker.cpp:92) carry code and model licences, also unverified, per review-round4-C19 argument_notes[C19-R3] and claim_wording (contradicts)
 - [X] T027 Version the Bandy and Vincent source_url to https://arxiv.org/pdf/2105.05241v1 (sha256 verified), add cache_file ax-2310.16787.pdf to the Longpre contrary duplicate, note the Agnew OJS PDF was fetched by browser, and add R3 review_response items, in lit/C19.json per review-round4-C19 provenance_review and contrary_reviews (partial)
+
+## Phase 9: Convergence (review-round5-C19)
+
+- [X] T028 Reword cache_source_note on the Agnew et al. link and contrary duplicate (scripted download succeeded with equal sha256 in review-round5-C19), with wording_log entries, per review-round5-C19 issue 2 (contradicts)
+- [X] T029 Correct src/qt/worker.cpp:92 to :90 in reasons[C19-R3].argument_note and the round-4 review_response item (verified on origin/main a3408665), and add review-round5 items with answer_type to reasons[C19-R3].review_response, per review-round5-C19 issue 4 (contradicts)

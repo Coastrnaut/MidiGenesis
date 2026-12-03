@@ -96,3 +96,9 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T026 Verify the code facts of paper-code-mismatches item(s) 8 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: include/midigenesis/workspace/store.h:35-41 (app version per workspace), src/export/package.cpp:409 (engineVersion per export), src/analysis/analysis.cpp:615-619, :622-640, include/midigenesis/analysis/analysis.h:84-86
 - [X] T027 Correct `docs/lab/paper/lit/C19.json` to match the code, neutrally and without product promises: `revised_claim`, C19-R1 `revised_text` and `argument_note`, C19-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T028 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C19.json` parses
+
+## Phase 11: Convergence (review-round5-C19)
+
+- [X] T029 Correct lit/C19.json gaps (screenOriginality analysis.cpp:622-642; append the reference-normalised 0.35 default threshold; restate the T019 sentence) and, optional issue 5, revised_claim "export bundle's reproducibility manifest and AI session audit", with wording_log entries, per review-round5-C19 issues 3-5 (partial)
+- [X] T030 Apply the optional node qualifier (flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies) word-neutrally (offsets: "in-sample", "the screen"), keep the node at <= 275 words by the quickstart Step 2 command, and append a review-round5 section to trace.md, per review-round5-C19 node_review issue 6 (partial)
+- [X] T031 Add claim-level review_response items with answer_type for review-round5-C19 (issues 4, 6, claims summary) and run python -I scripts/quality_gate.py scan (T10 clean) and the integrate.py count check (R1 3/0, R2 2/2, R3 4/1, R4 7/4), per review-round5-C19 claims (missing)
