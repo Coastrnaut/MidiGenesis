@@ -55,6 +55,13 @@ struct ChatTurn {
     std::vector<ToolCall> toolCalls;      // MG-174: assistant turns only
     std::vector<ToolResult> toolResults;  // MG-174: user turns only; answers every call of the previous assistant turn
 };
+// MG-611/MG-179 privacy fix: one track of the song a request is about, in track order. Read only by the privacy layer
+// (PrivacyFilteredProvider): with track names withheld it replaces `name` by `alias` ("<role> <n>", as in the score
+// context) in everything sent, tool results and tool inputs included, and restores `name` in the reply. Never sent.
+struct TrackAlias {
+    std::string name;
+    std::string alias;
+};
 struct StructuredRequest {
     std::string model;
     std::string system;
@@ -66,6 +73,8 @@ struct StructuredRequest {
     // thinking switched off (chat_template_kwargs.enable_thinking=false), "low" | "medium" | "high" = reasoning_effort.
     // The Claude adapter ignores it (its effort is the MG-588 connection setting). Hashed only when set.
     std::string reasoning;
+    // MG-611/MG-179: the song's tracks for the privacy layer (SongScopedProvider sets them); never serialised or hashed.
+    std::vector<TrackAlias> songTracks;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
