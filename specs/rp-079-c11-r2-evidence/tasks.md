@@ -73,3 +73,6 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T033 Cai et al.: set target_reason C11-R2 (drop stale also_bears_on) and locator "Sec 4.1, Table 2; Sec 4.1.5, Fig. 3", per review-round5 contrary_reviews (partial)
 - [X] T034 Zhang et al.: add CCS pages 4432-4446 and the authors' "consistent with" hedge; JSONSchemaBench: "primarily" due to timeouts, gap shown for open engines, closed engines offer fewer features with high compliance, per review-round5 links and contrary_reviews (partial)
 - [X] T035 Add answer_type codes (a-d) to every C11-R2 redteam_response item, per reconcile-brief answer-code legend (missing)
+
+## Phase 10: Convergence
+- [X] T036 R2 revised_text: replace "which only validating each output can catch" with "which validating each output (or flagging finish_reason length with empty content) catches", per review-round6 claim_wording r2_revised_text (contradicts)

@@ -63,3 +63,7 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 - [X] T026 Node: counterargument in the reviewer's wording (Gao; Cai; Reddy preprint; Rajesh runtime and weight format); qualifier cites Rajesh and Gu; drop the unreciprocated C04 and C13 edges; Open items updated; six fields <= 275 words, per review-round5 node_review (contradicts)
 - [X] T027 Renumber claim-level redteam_response items CL-01.. with answer_type codes, per reconcile-brief answer-code legend (missing)
 - [X] T028 Run the counting check (every link has non-empty source_url, access "full_text", cache_sha256) and report any failure, per reconcile-brief "Never break counting" (missing)
+
+## Phase 10: Convergence
+- [X] T029 revised_claim, counterargument field and node: "the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured (Reddy, preprint)"; revised_claim tail "local runtime and weight format"; node word-neutral, <= 275 words, per review-round6 claim_wording and node_review (contradicts)
+- [X] T030 Record the T028 counting-check result (11-12 pre-revision-3 links lack source_url and count under integrate.py's revision < 3 rule; all revision-3 links pass) in the search log, per review-round6 matrix_check (missing)

@@ -58,3 +58,6 @@ lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
 - [X] T020 Align Tam et al. with the round-5 partial verdict (review_verdict partial; R4 3 countable, 3 direct) and the R4 note, per review-round5 links C11-R4 (partial)
 - [X] T021 Fraile Navarro et al.: bearing = sign of a format's effect on accuracy depends on the model (not adherence), directness indirect; Who&When: openalex W6948524426, remove "not in OpenAlex", directness indirect, per review-round5 contrary_reviews (partial)
 - [X] T022 Add answer_type codes (a-d) to every C11-R4 redteam_response item, per reconcile-brief answer-code legend (missing)
+
+## Phase 10: Convergence
+- [X] T023 Recode the Tam et al. redteam_response item answer_type from d to c (Tam stays as a partial link), per review-round6 redteam_answer_types (contradicts)

@@ -58,3 +58,6 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T021 Rewrite the Rajesh et al. bearing and the R3 note concession: runtimes also differ in weight format and PyTorch MPS ran at its 4 GB tensor cap, so speed differs up to about 30x across runtime and weight-format configurations (throughput only); drop "depends mainly on the runtime", per review-round5 contrary_reviews C11-R3 and argument_notes (contradicts)
 - [X] T022 Add the Li et al. qualifier (4-bit loss negligible for basic tasks; emergent abilities need >= 13B at 4 bits, 8 bits below; trustworthiness >= 7B; dialogue 8 bits) and note wording "close to full precision at 4 bits for larger models but drops below 4 bits and for small models", per review-round5 (partial)
 - [X] T023 Add answer_type codes (a-d) to every C11-R3 redteam_response item, per reconcile-brief answer-code legend (missing)
+
+## Phase 10: Convergence
+- [X] T024 Rajesh et al.: "the paper does not hold the weight format fixed across runtimes, which support different formats"; extend locator and verified.locator_read to setup (p. 2) and Table 1, per review-round6 contrary_reviews (partial)
