@@ -42,6 +42,6 @@
 
 | Work | Role | Identity | sha256 match | Locator read | Directness | Decision | Reason |
 |---|---|---|---|---|---|---|---|
-| doi:10.1038/s42005-022-00995-z Nelias 2022 | link | pending | pending | pending | direct (proposed) | pending | |
-| doi:10.1038/s41598-019-55981-3 Datseris 2019 | contrary | pending | pending | pending | n/a | pending | |
-| doi:10.3389/fpsyg.2016.01487 Senn 2016 | contrary | pending | pending | pending | n/a | pending | |
+| doi:10.1038/s42005-022-00995-z Nelias 2022 | link | Crossref + OpenAlex W4302362833; match | yes (248a479c...) | Abstract, pp. 3-5, Methods | direct (MIDI recordings manipulated; symbolic transcriptions) | merged (revision 3, scout-theory), pending re-review | Finding corrected: 37 expert raters analysed, OR 7.48; groove effects smaller; both-delayed version no different |
+| doi:10.1038/s41598-019-55981-3 Datseris 2019 | contrary | Crossref + OpenAlex W2997488645; match | yes (21648f17...) | Abstract; Results pp. 4-5 | direct (MIDI piano files) | merged as contrary (revision 3, scout-theory), pending re-review | Empty entailment/limitations filled from text |
+| doi:10.3389/fpsyg.2016.01487 Senn 2016 | contrary | Crossref + OpenAlex W2528520169; match | yes (905733c1..., both identical copies) | Abstract; Sec 3, Fig. 3; Sec 4 | indirect (audio bass/drum recordings; scout-theory said direct) | merged once as contrary (revision 3, scout-contra; merge_note names scout-theory and both cache files), pending re-review | 'equally high', not 'better': wording kept exact |

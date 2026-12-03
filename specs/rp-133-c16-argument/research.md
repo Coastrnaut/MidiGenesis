@@ -41,4 +41,18 @@
 
 | Node statement | Source (matrix row / register / X result) | Counted? |
 |---|---|---|
-| pending | | |
+| Meter-aware representations make timing controllable/measurable (learned) | C16-R1 matrix rows: Huang2020pop, Makris2019conditional, Rtte2023figaro | yes (3) |
+| Velocity/timing parameters encoded and evaluated | C16-R3 rows: Gillick2019learning, CancinoChacn2018computational, Oore2020this | yes (3) |
+| Conditioning gives measurable cross-part relations; rhythmic alignment only audio | C16-R2 rows: Ren2020popmag (chord agreement, symbolic), Wu2022jukedrummer (beat F1, audio) | yes (2) |
+| Targets style-relative; reference distributions | C16-R4 rows: Gouyon2004dance, Dixon2004towards (one corpus), Yang2020on | yes (3) |
+| No rule-based role-rhythm study; one reference drum track | lit/C16.json revised_claim; register C16 reviewer line and JukeDrummer Sec 7 contrary | register |
+| Counterargument (trivial adherence, over-regularisation, MuseGAN overshoot) | counterarguments.md C16 entry and C16-R1/R2 contrary lines (Pop Music Transformer, Theme Transformer, MuseGAN) | register |
+| MidiGenesis adherence partly by construction | experiments.md X1 (72/72, 60/60 byte-identical) | X result |
+| FIGARO ablation 0.996 to 0.795 | C16-R1 matrix row Rtte2023figaro (Table 3c) | yes |
+| density ρ 0.88-0.89; post hoc 0.97-0.98 | experiments.md X3 density | X result |
+| energy weak, thresholded, velocity ρ ≥ 0.8 in 0 of 6 | experiments.md X3 energy | X result |
+| X2/X4-X7 not bearing (claims tested) | experiments.md section headings; C01 node | X result |
+| Edge C01 (plan carries parameters) | argument-map.md P1 → P2 line; argument-nodes/C01.md edges | map/node |
+| Edge C03 (measurability) | lit/C03.json revised_claim ("measures confirm are followed") | claim text |
+| Edge C13 (diagnostics) | lit/C13.json revised_claim | claim text |
+| Open items: pending merges | RP-098..RP-101 merges in lit/C16.json (revision 3) | no (Open items only) |
