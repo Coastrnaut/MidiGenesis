@@ -392,6 +392,12 @@ int importSection() {
     }
     auto ownerSheet = pref::parseListeningSheet(pkg, text).take();
     CHECK(ownerSheet.rated() == 4 && ownerSheet.provenance == pref::kProvenanceOwnerRun);
+    // Ranking an owner-run sheet is the only case that reports owner listening (code path; nothing is listened to here).
+    auto ownerRank = pref::rankListeningSheet(pkg, ownerSheet).take();
+    CHECK(ownerRank.ownerListening && !ownerRank.synthetic && ownerRank.fit.dataLabel == "local user comparisons" && ownerRank.fit.userComparisons == 4);
+    CHECK(pref::loopResultText(ownerRank).find("owner_listening=yes") != std::string::npos);
+    CHECK(pref::loopResultText(ownerRank).find(pref::kLoopSyntheticNote) == std::string::npos);
+    CHECK(ownerRank.ranking[0].id == c3.recordHash);
     // Agent actor refused; an empty owner-run sheet refused; both write nothing.
     CHECK(orch::importListeningSheet(song, ids, pkg, ownerSheet, orch::TaskActor::agent("producer"), ws::UtcTime{1700000600000}).error().code ==
           "orch.listening.actor");

@@ -73,3 +73,7 @@ Setup (T001-T003) → T004-T005 red phase → US1 (T006-T009) → US2 (T010-T012
 ## Implementation Strategy
 
 MVP = US1 + US2 (the EP-11 acceptance); US3 connects to the song workspace.
+
+## Phase 7: Convergence
+
+- [X] T018 Assert in tests/core_standalone/preference_loop_check.cpp that ranking the in-memory owner-run code-path sheet reports ownerListening true, synthetic false, the "local user comparisons" data label and the owner note (never written to disk) per FR-008 (partial)
