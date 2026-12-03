@@ -81,7 +81,15 @@ study is found.
 
 ## Phase 7: Convergence
 
-- [ ] T019 Lead: review the two merges found by the no-direct trail rather than by a scout (StruSpec in links, direct; DJustify in contrary), which take C02-R4 beyond the "up to 3 merged links" of SC-001, and confirm or drop them at re-review in lit/C02.json per SC-001 (unrequested)
-- [ ] T020 Lead: decide whether StruSpec (both arms verifier-gated; no self-critique arm) counts as direct for the "feedback improves" half only, and whether the no_direct_search line should then be retired, in lit/C02.json per SC-002 (partial)
+- [X] T019 Lead: review the two merges found by the no-direct trail rather than by a scout (StruSpec in links, direct; DJustify in contrary), which take C02-R4 beyond the "up to 3 merged links" of SC-001, and confirm or drop them at re-review in lit/C02.json per SC-001 (unrequested)
+- [X] T020 Lead: decide whether StruSpec (both arms verifier-gated; no self-critique arm) counts as direct for the "feedback improves" half only, and whether the no_direct_search line should then be retired, in lit/C02.json per SC-002 (partial)
 
 Status: implemented, awaiting re-review.
+
+## Phase 8: Convergence
+
+- [X] T021 Rewrite reasons[C02-R4].argument_note with the reviewer's three fixes: four of the six non-music links come from one group (Kambhampati, ASU) and Kamoi partly restates Huang; Gundawar compares GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection, and its critics are the benchmark's own checks; StruSpec is counted and direct (drop "provisional") but tests localized vs generic verifier feedback with no self-check arm; add the DJustify ceiling (98% already renderable), in lit/C02.json per review-round3-C02 argument_notes[C02-R4] (contradicts)
+- [X] T022 Add limitations: Gundawar (mismatched models; critics are the benchmark evaluator), Guan (no self-critique arm; VAL checks against an expert-corrected model), Valmeekam-Marquez (not independent of Valmeekam 2023), in lit/C02.json per review-round3-C02 links (partial)
+- [X] T023 Extend the DJustify bearing with the ceiling point (98% renderable without the checker; gains shrink when base error is rare) in lit/C02.json per review-round3-C02 contrary_reviews[DJustify] (partial)
+- [X] T024 Replace the no_direct_search line with the reviewer's text (one counted direct music link, StruSpec without a self-check arm; Dai 2026 partial; DJustify contrary; no music study compares an external validator with self-critique) in lit/C02.json per review-round3-C02 no_direct_search_review[C02-R4] (contradicts)
+- [X] T025 Log the round-3 fixes (notes "RP-045 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results (missing)

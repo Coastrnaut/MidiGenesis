@@ -73,3 +73,12 @@ MVP is US1 plus the US2 attribution fix. End state: "implemented, awaiting re-re
 - The 85% figure of Sears 2014 is confirmed on pp.407-408 (not the partial eta squared .85 on p.405).
 - Note attributes the explicit-timeline clause to Naruse et al. alone (review C4).
 - Reviewer checklist checklists/evidence.md left open (lead decision).
+
+## Phase 7: Convergence
+
+- [X] T018 Relabel Naruse 2022 and Dai, Yu and Dannenberg 2022 "directness": "direct" with "lead_fix": "directness per music-claim rule (lead, round 3)" in lit/C02.json per the lead's music-claim rule (contradicts)
+- [X] T019 Mark Sears et al. 2017 partial (context, not support) and rewrite its counterevidence: cello terminal events in cadential contexts were less predictable than non-cadential ones, and half-cadence terminal events were no more predictable than any root-position dominant; narrow the finding to some voices and categories, in lit/C02.json per review-round3-C02 links[Sears 2017] (contradicts)
+- [X] T020 Correct van Kranenburg 2020: the quoted rules are the MTC (Dutch folk) set; long notes only (not cadential harmony); rests explain about 30% of boundaries in MTC and ESSEN; rhythm beats pitch in all three corpora, in lit/C02.json per review-round3-C02 links[van Kranenburg] (partial)
+- [X] T021 Add to Sears 2014 that musicians and nonmusicians differed for half and evaded cadences (40 listeners, 50 Mozart excerpts) in lit/C02.json per review-round3-C02 links[Sears 2014] (partial)
+- [X] T022 Reword reasons[C02-R3].argument_note with the reviewer's text (replace "three merged studies ... beyond pop"; Sears 2017 as context; clause (b) rests on Dai 2022 alone and clause (c) on Naruse alone) in lit/C02.json per review-round3-C02 argument_notes[C02-R3] (contradicts)
+- [X] T023 Log the round-3 fixes (notes "RP-044 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR-008 (missing)

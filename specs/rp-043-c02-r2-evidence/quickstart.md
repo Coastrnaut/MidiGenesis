@@ -14,3 +14,8 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 - C02-R2: counted 3 (Theme Transformer, MorpheuS, Yin-Yang; 2 direct per matrix), merged links 1 (arXiv 2611.01047, direct, provisional), merged contrary 1 (Collins et al. 2016), dropped 0; MeloForm stays partial.
 - Note: 3 sentences, names three contrary findings. JSON parses; CSV 7 columns.
 - Status: implemented, awaiting re-review.
+
+## Results after round-3 fixes (2026-12-03)
+
+- Theme Transformer relabelled direct (lead_fix, music-claim rule). The similarity-label preprint is context only (partial, not counted; the note says so). The Collins bearing is marked tangential to R2.
+- C02-R2: 3 counted links (Theme Transformer, MorpheuS, Yin-Yang), all direct; MeloForm and the similarity preprint partial. Status: implemented, re-reviewed, fixes applied.

@@ -17,3 +17,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - no_direct_search: present (10 queries, OpenAlex and Crossref). CAST was read in full after converge (T018) and merged.
 - JSON parses; screening CSV keeps 7 columns; other reasons unchanged by RP-042.
 - Status: implemented, awaiting re-review.
+
+## Results after round-3 fixes (2026-12-03)
+
+- Per review-round3-C02 and the lead's music-claim rule: Wang 2024 and MELONS relabelled direct (lead_fix); Compose & Embellish counted direct with caveats (one flat baseline, shared 8-bar prompt, SI rewards repetition, listener ratings carry the result); CAST direct by domain but partial, so not counted; its protocol problems are recorded as limitations.
+- C02-R1: 3 counted links, all direct under the rule; CAST partial. The note follows only from the three counted links; CAST appears as a concession only.
+- no_direct_search rewritten with the reviewer's text. T019 resolved by the review.

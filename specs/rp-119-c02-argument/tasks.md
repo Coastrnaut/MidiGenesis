@@ -88,8 +88,16 @@ argument-map.md.
 
 ## Phase 6: Convergence
 
-- [ ] T017 Lead: settle the C02 -> C01 edge. The C02 node says "depends on C01" but the C01 node says "C02 sibling, no edge"; align one of the two nodes when merging into argument-map.md, per contract item 6 (partial)
+- [X] T017 Lead: settle the C02 -> C01 edge. The C02 node says "depends on C01" but the C01 node says "C02 sibling, no edge"; align one of the two nodes when merging into argument-map.md, per contract item 6 (partial)
 - [ ] T018 Lead: accept the peer-node heading `### C02 (RP-119) - ...` (used by C01, C04-C06) or switch to the contract's `## C02` when merging, in argument-nodes/C02.md per contract item 1 (contradicts)
 - [ ] T019 Lead: run the adversarial check on argument-nodes/C02.md and, after the RP-042..045 re-review, move any confirmed merged link from "Open items" into the Qualifiers or Experiments text if it changes them, per FR on provisional links (partial)
 
 Status: implemented, awaiting the lead's re-review and adversarial check.
+
+## Phase 7: Convergence
+
+- [X] T020 Replace the revised claim's tail "evidence for automatic plan checking comes from non-music planning" with the reviewer's wording ("mostly from non-music planning; one music preprint (StruSpec) shows verifier feedback improves repair of LLM-written music programs, without a self-critique comparison") in lit/C02.json revised_claim per review-round3-C02 claim_wording (contradicts)
+- [X] T021 Replace the two false qualifiers in argument-nodes/C02.md ("R1 has no counted direct study" -> "R1's one direct study uses a lead sheet, not a form plan"; "R4's counted evidence is outside music" -> "R4's one music study has no self-critique arm"), keeping the six fields at 275 words or fewer, per review-round3-C02 node_review (contradicts)
+- [X] T022 Mark X2 as post hoc in the Experiments field of argument-nodes/C02.md per node_review experiments_use (partial)
+- [X] T023 Use "relates to" for both the C01 and the C03 edges in argument-nodes/C02.md per node_review edge_C01_C02 and the C03 asymmetry (contradicts)
+- [X] T024 Refresh the Open items in argument-nodes/C02.md to the round-3 outcome (C&E counted direct; CAST, similarity preprint and Sears 2017 partial; van Kranenburg, Sears 2014, the three Kambhampati-group studies and StruSpec counted; Collins and DJustify accepted as contrary; directness relabelled under the music-claim rule) per node_review (partial)
