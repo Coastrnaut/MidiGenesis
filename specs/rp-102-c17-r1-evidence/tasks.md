@@ -13,48 +13,48 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 1: Setup
 
-- [ ] T001 Back up `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp102/` and record their sha256
-- [ ] T002 Re-read the current C17-R1 object in `docs/lab/paper/lit/C17.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s and directness values in `sk-c17/rp102-existing.txt`
+- [X] T001 Back up `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp102/` and record their sha256
+- [X] T002 Re-read the current C17-R1 object in `docs/lab/paper/lit/C17.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s and directness values in `sk-c17/rp102-existing.txt`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Load both candidates: `docs/lab/paper/lit/candidates/scout-music/C17-R1.json` (doi:10.5281/zenodo.1492519) and `lit/candidates/scout-contra/C17.json` item with `target_reason` C17-R1 (doi:10.24963/ijcai.2025/1134); skip any whose `work_key` or arXiv/published twin is in `sk-c17/rp102-existing.txt` and log the skip in `lit/screening-C17.csv`
-- [ ] T004 Create `specs/rp-102-c17-r1-evidence/trace.md` with header `| target (work_key / field) | old | new | source |`
+- [X] T003 Load both candidates: `docs/lab/paper/lit/candidates/scout-music/C17-R1.json` (doi:10.5281/zenodo.1492519) and `lit/candidates/scout-contra/C17.json` item with `target_reason` C17-R1 (doi:10.24963/ijcai.2025/1134); skip any whose `work_key` or arXiv/published twin is in `sk-c17/rp102-existing.txt` and log the skip in `lit/screening-C17.csv`
+- [X] T004 Create `specs/rp-102-c17-r1-evidence/trace.md` with header `| target (work_key / field) | old | new | source |`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
 **Goal**: StructureNet in `links` (direct, pending re-review), NotaGen in `contrary`, each with `revision: 3`, `merged_from`, `music_domain`; or dropped with a logged reason.
 **Independent test**: quickstart steps 1-3, 7.
 
-- [ ] T005 [P] [US1] Verify identity of doi:10.5281/zenodo.1492519 via DataCite and OpenAlex W2902052009 (bearer header from `openalex_key`, never printed): title, 8 authors, 2018, ISMIR 2018; record in `sk-c17/rp102-verify.json`
-- [ ] T006 [P] [US1] Verify identity of doi:10.24963/ijcai.2025/1134 via Crossref and arXiv 2502.18008 via OpenAlex (title, authors, 2025, IJCAI 2025); record in `sk-c17/rp102-verify.json`
-- [ ] T007 [US1] Hash `docs/pdf/ismir2018-medeot-structurenet.pdf` and `docs/pdf/arxiv-2502.18008.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` into `docs/pdf/` (arXiv >= 3 s spacing, 60 s on 429); record in `sk-c17/rp102-verify.json`
-- [ ] T008 [US1] Extract text and read each locator (StructureNet: Sec 5.3-5.4, Table 1, Figs 2 and 4; NotaGen: Sec 4.1, Sec 4.3, Fig. 4); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c17/rp102-verify.json`
-- [ ] T009 [US1] Merge StructureNet into C17-R1 `links` in `docs/lab/paper/lit/C17.json`: all scout fields, `"directness": "direct"`, `limitations` stating the 16-bar phrase-level span, `"revision": 3`, `"merged_from": "scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T005, T007, T008 passed)
-- [ ] T010 [US1] Merge NotaGen into C17-R1 `contrary` in `docs/lab/paper/lit/C17.json` with all scout fields (keep `bearing`, `rebuttal_hint`), `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T006-T008 passed)
-- [ ] T011 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C17.csv` (`work_key,title,year,full_text,include|exclude,reason,C17-R1`) and add trace rows for both merges in `specs/rp-102-c17-r1-evidence/trace.md`
+- [X] T005 [P] [US1] Verify identity of doi:10.5281/zenodo.1492519 via DataCite and OpenAlex W2902052009 (bearer header from `openalex_key`, never printed): title, 8 authors, 2018, ISMIR 2018; record in `sk-c17/rp102-verify.json`
+- [X] T006 [P] [US1] Verify identity of doi:10.24963/ijcai.2025/1134 via Crossref and arXiv 2502.18008 via OpenAlex (title, authors, 2025, IJCAI 2025); record in `sk-c17/rp102-verify.json`
+- [X] T007 [US1] Hash `docs/pdf/ismir2018-medeot-structurenet.pdf` and `docs/pdf/arxiv-2502.18008.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` into `docs/pdf/` (arXiv >= 3 s spacing, 60 s on 429); record in `sk-c17/rp102-verify.json`
+- [X] T008 [US1] Extract text and read each locator (StructureNet: Sec 5.3-5.4, Table 1, Figs 2 and 4; NotaGen: Sec 4.1, Sec 4.3, Fig. 4); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c17/rp102-verify.json`
+- [X] T009 [US1] Merge StructureNet into C17-R1 `links` in `docs/lab/paper/lit/C17.json`: all scout fields, `"directness": "direct"`, `limitations` stating the 16-bar phrase-level span, `"revision": 3`, `"merged_from": "scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T005, T007, T008 passed)
+- [X] T010 [US1] Merge NotaGen into C17-R1 `contrary` in `docs/lab/paper/lit/C17.json` with all scout fields (keep `bearing`, `rebuttal_hint`), `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T006-T008 passed)
+- [X] T011 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C17.csv` (`work_key,title,year,full_text,include|exclude,reason,C17-R1`) and add trace rows for both merges in `specs/rp-102-c17-r1-evidence/trace.md`
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted or merged links, credits de Berardinis et al. with multi-level structure only, concedes Museformer and NotaGen.
 **Independent test**: quickstart step 5.
 
-- [ ] T012 [US2] Rewrite C17-R1 `argument_note` in `docs/lab/paper/lit/C17.json` in at most 4 sentences per research D5; mark StructureNet and NotaGen "(pending re-review)"; append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
+- [X] T012 [US2] Rewrite C17-R1 `argument_note` in `docs/lab/paper/lit/C17.json` in at most 4 sentences per research D5; mark StructureNet and NotaGen "(pending re-review)"; append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
 
 ## Phase 5: User Story 3 - Directness recorded honestly (P2)
 
 **Goal**: existing directness equals the matrix; one-line `no_direct_search` with a logged trail.
 **Independent test**: quickstart steps 4, 6.
 
-- [ ] T013 [US3] Set `directness` to `indirect` for doi:10.5281/zenodo.4245389, doi:10.1109/tmm.2022.3161851 and doi:10.1109/taslp.2022.3178203 in C17-R1 of `docs/lab/paper/lit/C17.json`; one trace row each (source: `claim-evidence-matrix.csv` / `review-round2-C01-C02-C03-C17.json`)
-- [ ] T014 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one OpenAlex `cites:` step from arxiv:2209.00182, 2023-2026) per research D6; append each to `docs/lab/paper/lit/search-log-C17.jsonl` with notes tag `RP-102 no-direct`
-- [ ] T015 [US3] Screen any LLM or symbolic full-song structure hit at title/abstract level into `docs/lab/paper/lit/screening-C17.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
-- [ ] T016 [US3] Add `no_direct_search` (one-line string per research D6) to C17-R1 in `docs/lab/paper/lit/C17.json`
+- [X] T013 [US3] Set `directness` to `indirect` for doi:10.5281/zenodo.4245389, doi:10.1109/tmm.2022.3161851 and doi:10.1109/taslp.2022.3178203 in C17-R1 of `docs/lab/paper/lit/C17.json`; one trace row each (source: `claim-evidence-matrix.csv` / `review-round2-C01-C02-C03-C17.json`)
+- [X] T014 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one OpenAlex `cites:` step from arxiv:2209.00182, 2023-2026) per research D6; append each to `docs/lab/paper/lit/search-log-C17.jsonl` with notes tag `RP-102 no-direct`
+- [X] T015 [US3] Screen any LLM or symbolic full-song structure hit at title/abstract level into `docs/lab/paper/lit/screening-C17.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
+- [X] T016 [US3] Add `no_direct_search` (one-line string per research D6) to C17-R1 in `docs/lab/paper/lit/C17.json`
 
 ## Phase 6: Polish
 
-- [ ] T017 Validate `docs/lab/paper/lit/C17.json` parses and run all quickstart checks in `specs/rp-102-c17-r1-evidence/quickstart.md`
-- [ ] T018 Record status "implemented, awaiting re-review", "counted 3 + merged pending M", and flags for the lead (reviewer checklist `checklists/evidence.md` left open) in the converge section of `specs/rp-102-c17-r1-evidence/tasks.md`
+- [X] T017 Validate `docs/lab/paper/lit/C17.json` parses and run all quickstart checks in `specs/rp-102-c17-r1-evidence/quickstart.md`
+- [X] T018 Record status "implemented, awaiting re-review", "counted 3 + merged pending M", and flags for the lead (reviewer checklist `checklists/evidence.md` left open) in the converge section of `specs/rp-102-c17-r1-evidence/tasks.md`
 
 ## Dependencies
 
@@ -68,3 +68,18 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 ## Implementation strategy
 
 MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then polish. Stop and report on any identity or locator failure instead of guessing.
+
+## Phase 7: Convergence
+
+- [X] T019 Record the closing status in this file: "implemented, awaiting re-review", "counted 3 + merged pending 2" (StructureNet in `links`, NotaGen in `contrary`), deferred LLM full-song candidates (TOMI arXiv 2506.23094, M6(GPT)3) and the cross-claim candidate Compose & Embellish reported to the lead, reviewer checklist `checklists/evidence.md` left open per FR-011 and SC-002 (missing)
+
+## Status (2026-12-03)
+
+- Implemented, awaiting re-review. C17-R1: counted 3 + merged pending 2 (StructureNet, direct, in `links`; NotaGen in
+  `contrary`). Counted direct links stay 0, so `no_direct_search` is set (9 queries, 6 OpenAlex + 3 Crossref).
+- Directness aligned to the review labels: Jazz Transformer, Theme Transformer, de Berardinis et al. now `indirect`
+  (`trace.md`).
+- Flags for the lead: TOMI (arXiv 2506.23094; instruction-tuned LLM organising clips into full-song sections) and
+  M6(GPT)3 (LLM-authored JSON structure plan realised by a GA) are possible direct links for C17 found at
+  title/abstract level and deferred, not merged; Compose & Embellish (in C02) is a cross-claim candidate.
+- Reviewer checklist `checklists/evidence.md` left open. No ledger, git or argument-map writes.
