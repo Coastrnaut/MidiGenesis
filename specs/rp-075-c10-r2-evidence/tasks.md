@@ -68,3 +68,12 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified supporting merges). Then US2 (contrary merge and note). Stop at "implemented, awaiting
 re-review"; the lead re-reviews, counts and runs tools/integrate.py.
+
+## Phase 6: Convergence
+
+- [X] T019 Correct the LLM-Redactor C10-R2 contrary finding per lit/review-round3-C10.json: on implicit-identity prompts redaction alone left a 95.0% and redaction plus rephrasing a 94.1% combined leak (Table 5), and the 43.6% figure includes routing 54% of requests locally; keep identity, cache and sha256 identical to the C10-R1 entry; set review_status and lead_fix, in lit/C10.json per FR-003 (contradicts)
+- [X] T020 Restate the IMC GPT Actions entailment: 46.5% is the share of GPTs whose Actions collect the search query (collection prevalence), not over-collection; rest over-collection on the paper's examples (whole-query collection, recipe case), the 9.1% of GPTs collecting prohibited credentials and the one-fifth of Actions collecting 10 or more items; set review_status, in lit/C10.json per FR-003 (contradicts)
+- [X] T021 Mark Rescriber partial and context only (not counted): its prevalence premise is background cited from Zhang et al. (shared senior author), its scenarios were prepared by the researchers, there is no no-tool control, and the local model removed about half as much as GPT-4o (4.1 vs 8.0 items); correct the finding and set review_status, in lit/C10.json per FR-008 (contradicts)
+- [X] T022 Relabel Zhang et al. (doi:10.1145/3613904.3642385) direct in C10-R2 under the C10 rule (real LLM payloads studied as Ngong's are) with lead_fix "directness per C10 rule (lead, round 3)"; set review_status on Wang et al. (supports, indirect), in lit/C10.json per FR-008 (partial)
+- [X] T023 Rewrite the C10-R2 argument_note: no excess claim from 46.5%; excess rests on Ngong plus the IMC examples and 9.1%; Rescriber as context (feasibility of on-device minimisation), not agreement; the LLM-Redactor concession at 94-95%; keep 4 sentences, in lit/C10.json per FR-009 (contradicts)
+- [X] T024 Log the round-3 fix pass (tag RP-075) in lit/search-log-C10.jsonl and update the quickstart Results, in specs/rp-075-c10-r2-evidence/quickstart.md per FR-012 (partial)

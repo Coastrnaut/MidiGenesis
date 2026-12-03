@@ -30,3 +30,16 @@ Run 2026-12-03 (RP-074 implement):
 - Corrections: LLM-Redactor and POMACS locator pages; LLM-Redactor's by-construction zero no longer worded as a
   finding; POMACS "without authentication by default" dropped (not in the abstract).
 - Status: implemented, awaiting re-review.
+
+## Results (round-3 review fixes, 2026-12-03)
+
+- Applied lit/review-round3-C10.json to C10-R1. LLM-Redactor finding corrected: 15.3% is the combined leak of NER
+  redaction alone (7.0% exact); on implicit-identity prompts redaction left 95.0% and redaction plus rephrasing 94.1%,
+  and local routing of 54% of requests brought it to 43.6%; 94% is a routing rate; the 95% judge figure is not for
+  A+B+C; the Sec 8.1 "0.5%" conflicts with Table 5, which is cited.
+- PAPILLON 88.2 to 77.2 reattributed to redaction of the remote query (counted link counterevidence, contrary entry,
+  argument note); local-model limits now cited from LLM-Redactor (38% of code requests routed locally).
+- Contrary and metadata fixes: Ollama in the Wild cache_file `docs/pdf/arxiv-2609.07115.pdf` and cloud-network
+  bearing; POMACS four versus five authors; 2606.10173 Google LLC authors; PoPETs p. 273.
+- Status per the review: 6 countable links, 3 direct (PAPILLON, PoPETs, LLM-Redactor); all five merged entries carry
+  `reviewed: ...` review_status; note 4 sentences, `argument_note_revision` 5; 1 log line tagged RP-074 (round 3).

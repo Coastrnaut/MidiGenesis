@@ -70,3 +70,10 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified supporting merges). Then US2 (contrary merges and note). Stop at "implemented, awaiting
 re-review"; the lead re-reviews, counts and runs tools/integrate.py.
+
+## Phase 6: Convergence
+
+- [X] T021 Correct the LLM-Redactor C10-R1 finding per lit/review-round3-C10.json: NER redaction alone left a 15.3% combined (7.0% exact) PII leak (Tables 4-5); on implicit-identity prompts redaction left 95.0% and redaction plus rephrasing 94.1% combined leak, and routing 54% of those requests to a local 3B model brought it to 43.6% (Tables 5-6); 94% is a routing rate (Table 6), not answering ability; the 95% judge figure (Table 11) belongs to baseline and B, not A+B+C; note that Sec 8.1's "0.5% on implicit identity" conflicts with Table 5; set review_status and lead_fix, in lit/C10.json per FR-003 (contradicts)
+- [X] T022 Rewrite the C10-R1 argument_note: LLM-Redactor numbers as in T021; PAPILLON 88.2 to 77.2 is the cost of redacting the query sent to the remote model (minimisation), not local-model weakness; local-model limits cited from LLM-Redactor (38% of code requests routed locally); keep 4 sentences, in lit/C10.json per FR-009 (contradicts)
+- [X] T023 Apply the review's contrary and metadata fixes: Ollama in the Wild cache_file gets the docs/pdf/ prefix and its bearing notes that cloud and hosting networks dominate; POMACS records the four-versus-five author difference between versions; arXiv 2606.10173 limitations name the Google authors; PoPETs locator notes the published pagination (p. 273); set review_status on all five entries, in lit/C10.json per FR-004 (partial)
+- [X] T024 Log the round-3 fix pass (tag RP-074) in lit/search-log-C10.jsonl and update the quickstart Results with counted versus pending status per the review, in specs/rp-074-c10-r1-evidence/quickstart.md per FR-012 (partial)

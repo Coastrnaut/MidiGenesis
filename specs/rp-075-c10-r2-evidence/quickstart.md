@@ -32,3 +32,18 @@ Run 2026-12-03 (RP-075 implement):
 - Corrections: IMC locator pages (7-8) and the 46.5% figure narrowed to the search-query data type; Rescriber's earlier
   title-stage "same lab" exclusion superseded (distinct study).
 - Status: implemented, awaiting re-review.
+
+## Results (round-3 review fixes, 2026-12-03)
+
+- Applied lit/review-round3-C10.json to C10-R2. LLM-Redactor contrary corrected: redaction alone left 95.0% and
+  redaction plus rephrasing 94.1% combined leak on implicit-identity prompts; 43.6% includes local routing. Identity,
+  cache and sha256 fields stay identical to the C10-R1 entry.
+- IMC GPT Actions: 46.5% recorded as collection prevalence; over-collection rests on the whole-query examples, 9.1%
+  of GPTs collecting prohibited credentials and one-fifth of Actions collecting 10 or more items.
+- Rescriber: finding corrected (4.1 vs 8.0 items; 84% satisfactory; own examples 1.0 replacement, 0.3 abstraction),
+  verdict partial, context only, `counted` false (premise from Zhang et al., shared senior author; prepared scenarios;
+  no control).
+- Zhang et al. relabelled direct with lead_fix "directness per C10 rule (lead, round 3)"; Wang et al. reviewed,
+  supports, indirect.
+- Status per the review: 6 countable links, 3 direct (Ngong, IMC, Zhang after the relabel); note 4 sentences,
+  `argument_note_revision` 5; 1 log line tagged RP-075 (round 3).

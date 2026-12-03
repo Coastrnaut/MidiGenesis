@@ -65,3 +65,12 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified merges with clause tags). Then US2 (note). If no candidate supports the store-exposed clause after
 verification, SC-002 is reported as unmet, not padded. Stop at "implemented, awaiting re-review".
+
+## Phase 6: Convergence
+
+- [X] T017 Add the store-exposure clause to C10-R4 revised_text per lit/review-round3-C10.json claim_wording.r4_revised_text and log the change in wording_log (lead-approved exception to FR-014), in lit/C10.json per FR-014 (contradicts)
+- [X] T018 Mark Wang et al. (arXiv 2610.41045) in C10-R4 partial, illustrative, not counted (topic-selected synthetic sample cannot show prevalence), and the CHI 2026 walkthrough partial, context only (status quo, no measured exposure); keep their identity fields; set review_status, in lit/C10.json per FR-013 (contradicts)
+- [X] T019 Update the ACL 2025 agent-memory entry: extraction "generally grew" with memory size (Table 2 not monotonic) and the stored queries are benchmark task queries, not real users' data; set review_status, in lit/C10.json per FR-003 (partial)
+- [X] T020 Relabel Mireshghallah et al. (arxiv:2407.11438) and Zhang et al. (doi:10.1145/3613904.3642385) direct in C10-R4 under the C10 rule with lead_fix "directness per C10 rule (lead, round 3)", in lit/C10.json per FR-008 (partial)
+- [X] T021 Rewrite the C10-R4 argument_note: prevalence from Mireshghallah, Zhang and Tran only; store exposure from the ACL study ("generally grew"); CHI walkthrough as context outside the "it follows" sentence; Wang not cited for prevalence; keep the concessions and 4 sentences, in lit/C10.json per FR-009 (contradicts)
+- [X] T022 Log the round-3 fix pass (tag RP-077) in lit/search-log-C10.jsonl and update the quickstart Results, in specs/rp-077-c10-r4-evidence/quickstart.md per FR-012 (partial)
