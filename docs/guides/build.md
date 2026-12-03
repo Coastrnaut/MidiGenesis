@@ -90,7 +90,7 @@ composition core never links Qt (MG-009).
 
 Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the Qt
 runtime (via windeployqt, one deployment step for the studio and one for the workspace CLI), the app-local VC++
-runtime (owner decision OD-2), the model and SoundFont manifests (JSON only, no weights or SoundFonts), the sample
+runtime (owner decision OD-2), the sample
 extension and the notices under one prefix. The last install step generates
 `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
 2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
@@ -103,7 +103,7 @@ cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # 
 C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
 ```
 
-Layout: `bin\` (executables, DLLs, `qt.conf`, `models\`, `extensions\sample_extension\`), `plugins\` (Qt
+Layout: `bin\` (executables, DLLs, `qt.conf`, `extensions\sample_extension\`), `plugins\` (Qt
 plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES, `licenses\`).
 
 ZIP package (no installer and no code signing):
