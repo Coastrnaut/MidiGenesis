@@ -1519,7 +1519,7 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1533,7 +1533,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 round-5 review applied; counts R1 4/2 R2 4/4 R3 4/3 R4 3/3; awaits re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
    "spec": "specs/rp-078-c11-r1-evidence"
   },
@@ -1547,7 +1547,7 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1561,7 +1561,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 round-5 review applied; counts R1 4/2 R2 4/4 R3 4/3 R4 3/3; awaits re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
    "spec": "specs/rp-079-c11-r2-evidence"
   },
@@ -1575,7 +1575,7 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1589,7 +1589,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 round-5 review applied; counts R1 4/2 R2 4/4 R3 4/3 R4 3/3; awaits re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
    "spec": "specs/rp-080-c11-r3-evidence"
   },
@@ -1603,7 +1603,7 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1617,7 +1617,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 round-5 review applied; counts R1 4/2 R2 4/4 R3 4/3 R4 3/3; awaits re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
    "spec": "specs/rp-081-c11-r4-evidence"
   },
@@ -2795,14 +2795,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-148 (lit/redteam-C11.json) is answered in the node and in lit/C11.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [
     "RP-148 red team"
    ],
    "spec": "specs/rp-128-c11-argument",
    "progress": {
-    "speckit": "C11 round-5 review applied; counts R1 4/2 R2 4/4 R3 4/3 R4 3/3; awaits re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    }
   },
   {
@@ -3095,12 +3095,12 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C11 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C11.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C11's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C11.json, lit/search-log-redteam-C11.jsonl, lit/screening-redteam-C11.csv. Every finding must be answered in RP-128 (rebut with evidence, narrow, concede or drop) before RP-128 closes.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-148-c11-redteam",
    "progress": {
-    "speckit": "red team done; findings to C11 after round-4 re-review"
+    "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    }
   },
   {
@@ -3936,6 +3936,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-062,RP-063,RP-064,RP-065,RP-124,RP-144: done - closed by review-round5-C07 (W1-W11 applied 2026-12-03); counts R1 4/1 R2 5/1 R3 3/0 R4 4/2"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-078,RP-079,RP-080,RP-081,RP-128,RP-148: done - closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
   }
  ]
 }
