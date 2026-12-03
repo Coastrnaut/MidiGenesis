@@ -1,0 +1,722 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+doi:10.1109/works.2018.00009,A Practical Roadmap for Provenance Capture and Data Analysis in Spark-Based Scientific Workflows,2018,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.7287/peerj-cs.606v0.1/reviews/2,"Peer Review #2 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/nysds.2016.7747806,"Enabling re-executable workflows with near-realtime visualization, provenance capture and advanced querying for mass spectrometry data",2016,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.21105/joss.11131,Consist: Provenance-Aware Caching and Queryable Provenance for Scientific Workflows,2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.7287/peerj-cs.606v0.2/reviews/1,"Peer Review #1 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.2)""",2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7287/peerj-cs.606v0.1/reviews/3,"Peer Review #3 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7287/peerj-cs.606v0.1/reviews/1,"Peer Review #1 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/services-1.2008.87,Lifecycle of Scientific Workflows and their Provenance: A Usage Perspective,2008,R1,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.7717/peerj-cs.2985/fig-5,Figure 5: Provenance data representation for DL workflows.,,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1109/iceit.2010.5607496,ProTracker: A provenance tracking system for scientific workflows,2010,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-642-20045-8_11,Provenance Support for Data-Intensive Scientific Workflows,2011,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1109/bibm.2013.6732621,Automatic capture of provenance data in genome project workflows,2013,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-540-89965-5_17,A Provenance-Based Fault Tolerance Mechanism for Scientific Workflows,2008,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1109/bigdata66926.2025.11401458,HyProv: Hybrid Provenance Management for Scientific Workflows,2025,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1109/works56498.2022.00008,A Domain-Specific Composition Environment for Provenance Query of Scientific Workflows,2022,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.7717/peerj-cs.2985/table-2,Table 2: Examples of typical provenance queries in DL workflows.,,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1109/gpc.2009.16,Data Provenance and Reproducibility in Grid Based Scientific Workflows,2009,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1162/dint_a_00141,Realising Data-Centric Scientific Workflows with Provenance-Capturing on Data Lakes,2022,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-319-16462-5_17,Provenance-Based Searching and Ranking for Scientific Workflows,2015,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.7763/ijet.2016.v8.930,What-If Analysis and Debugging Using Provenance Models of Scientific Workflows,2016,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.31219/osf.io/jux76,Survey on the Analysis of User Interactions and Visualization Provenance,2020,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21511/ppm.14(1).2016.08,How South African open distance learning students use social media: a survey,2016,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6739744,"A survey of edge-spectral-Tur\'an type problems in spectral graph theory: Results, conjectures and open problems",2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.175373281.17678886/v1,"A Unified Survey of Grand Challenges and Open Problems at the Intersection of Physics, Mathematics and Computation",2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-91680-4_4,Bounded Subsets of Tychonoff Spaces: A Survey of Results and Problems,2018,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4597487,A Survey on Physics Informed Reinforcement Learning: Review and Open Problems,2023,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7363801,"Risk Evaluation for Agentic AI: A Survey of Benchmarks, Methods, and Open Problems",2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5368196,"A Unified Survey of Grand Challenges and Open Problems at the Intersection of Physics, Mathematics, and Computation",2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31590/ejosat.1023420,Enriching the Open Provenance Model for a Privacy-Aware Provenance Management,2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3390/axioms8010003,Separability of Topological Groups: A Survey with Open Problems,2018,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3390/axioms4030294,Pro-Lie Groups: A Survey with Open Problems,2015,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4208/jcm.1605-m2015-0407,A Survey of Open Cavity Scattering Problems,2018,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/32v9h-pbr08,"Provenance, identity, and Google App Engine",2008,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/rtqxn-4jp19,"Provenance, identity, and Google App Engine",2008,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1090/fic/010/10,A survey of open problems in symplectic integration,1996,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-94-009-0501-6_6,A Survey on the Theory of Orthogonal System and Some Open Problems,1990,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3724/sp.j.1016.2010.00373,A Survey on Management of Data Provenance,2010,R1,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.5220/0014732400004015,"A Survey of Machine Learning Lifecycle Provenance: Models, Approaches, and Tools",2026,R1,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1007/bfb0023325,Inductive inference of optimal programs a survey and open problems,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.12990,"Multimodal Graph Learning: A Survey of Models, Benchmarks, and Frontiers",2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2606.19795,Agentic Electronic Design Automation: A Handoff Perspective,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.04314,Adversarial Attacks for Good: A Survey of Proactive Protection across the Visual Content Lifecycle,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.01851,Weights or Skills? A Survey of Robot-Learning Techniques: from Action-Predicting Weights to Robots that Write their Own Skills,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2607.21962,"Ground Truth First: A Longitudinal Evaluation Instrument for Agent Memory, and the Tenure Crossover in Memory-Architecture Rankings",2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2607.10113,Dynamic Agent Skills: A Lifecycle Survey and Taxonomy of Evolving Skill Libraries,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2603.01564,"From Secure Agentic AI to Secure Agentic Web: Challenges, Threats, and Future Directions",2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1807.01016,"Industrial Big Data Analytics: Challenges, Methodologies, and Applications",2018,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.54337/aau851651221,Influence-Driven Data and Input Attribution for Explainability in Machine Learning and Large Language Models,,R1,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.5188865,Large Language Models Are Unreliable Judges,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.emnlp-main.782,Enhancing Training Data Attribution for Large Language Models with Fitting Error Consideration,2024,R1,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.5863202,SPC-Based Structural Attribution and Zero-Turn Response Architecture in Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0013066600003838,Enhancing Answer Attribution for Faithful Text Generation with Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7100398,Empirical Evidence of Membership Inference and Training Data Extraction in Open-source Large Language Models,2026,R1,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.6944338,Empirical Evidence of Membership Inference and Training Data Extraction in Open-source Large Language Models,2026,R1,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.5220/0013318300003890,Agent-Centric Projection of Prompting Techniques and Implications for Synthetic Training Data for Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6329564,Asymmetric Self-Attribution in Large Language Models: A Replicated Three-Question Protocol Without Priming,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s41060-026-01332-1,Gender attribution under workplace role-and-register prompts in contemporary large language models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.36227/techrxiv.173317811.11946821/v1,Uniform Discretized Integrated Gradients: An effective attribution based method for explaining large language models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.36227/techrxiv.176240380.07002909/v1,Democratizing Pronunciation Training through Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31219/osf.io/wkb32,Improving Generalization Beyond Training Data with Compositional Generalization in Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5211933,The KL3M Data Project: Copyright-Clean Training Resources for Large Language Models,2025,R1,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.18653/v1/2024.emnlp-main.191,Neuron-Level Knowledge Attribution in Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781003669623-14,Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1021/acs.jctc.5c01610.s001,Automated Machine Learning Pipeline: Large Language Models-Assisted Automated Data set Generation for Training Machine-Learned Interatomic Potentials,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1075/dt.24006.lom,The rise of large language models informed by not so large corpora of training data,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3709018.3736331,Understanding Privacy Risks of Large Language Models in Japanese Based on Training Data Extraction Attacks,2025,R1,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.22541/au.172832800.00216917/v1,Optimizing Dataset Creation: A General Purpose Data Filtering System for Training Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2607.23804,How Context Attribution Handles What the Model Already Knows,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2605.09421,MACAA: Belief-Revision Multi-Agent Reasoning for Code Authorship Verification,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2509.26404,SeedPrints: Fingerprints Can Even Tell Which Seed Your Large Language Model Was Trained From,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2403.18381,Improving Attributed Text Generation of Large Language Models via Preference Learning,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6544462,Do Large Language Models Fail Where Humans Fail? A Behavioral Comparison on Human-Calibrated Reasoning Tasks,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6349038,AI Reliability Gap: Why Large Language Models Fail in Safety-critical Systems,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.64898/2026.06.15.732300,Large datasets and machine learning models fail to capture extremophile enzyme melting and optimum temperatures,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2025.findings-emnlp.775,Do Influence Functions Work on Large Language Models?,2025,R1,opposes,include,
+doi:10.1101/2024.11.11.24317123,Large Language Models Fail to Reproduce Level I Recommendations for Breast Radiotherapy,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.64898/2026.05.04.26352355,Solving Emergency Department Triage with Small Language Models: Why Large Commercial Models Fail and How Specialized Training Achieves Clinical Accuracy,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.52202/085713-4195,LayerIF: Estimating Layer Quality for Large Language Models using Influence Functions,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-8710557/v1,Why Grounded Large Language Models Fail Without Domain-Specialized Retrieval: An Experimental Scientometric Study in Solar Physics,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32388/fsicmq,"Review of: ""Influence Functions for Scalable Data Attribution in Diffusion Models""",2024,R1,mixed,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.32388/roa5oa,"Review of: ""Influence Functions for Scalable Data Attribution in Diffusion Models""",2026,R1,mixed,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.32388/x8n2uy,"Review of: ""Influence Functions for Scalable Data Attribution in Diffusion Models""",2024,R1,mixed,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1023/a:1009814124314,The Molecular Energetics of the Failing Heart from Animal Models—Large Animal Models,1999,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/8rqve_v1,Contextual Assembly of Lexical Functions in Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.33140/oajast.03.01.11,Semantic Wave Functions: Exploring Meaning in Large Language Models through Quantum Formalism,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7759/cureus.117189,Multimodal Large Language Models Rate Wetlab Suturing Repeatably but Fail to Detect Training-Related Improvement: A Pilot Study With Expert Assessment,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7278640,Bureaucracy Without Friction: Why Europe Must Delegate All Administrative Functions to Sovereign Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.findings-acl.1456,ReasonIF: Large Reasoning Models Fail to Follow Instructions During Reasoning,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.findings-emnlp.604,In2Core: Leveraging Influence Functions for Coreset Selection in Instruction Finetuning of Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31274/td-20250502-199,Estimating the influence of inspection violations on large-truck crashes using count regression models,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.cmcl-1.8,Large language models fail to derive atypicality inferences in a human-like manner,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2604.22893,Utility-Aware Data Pricing: Token-Level Quality and Empirical Training Gain for LLMs,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2605.29184,Influence-Guided Symbolic Regression: Scientific Discovery via LLM-Driven Equation Search with Granular Feedback,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2511.11648,Lightweight Time Series Data Valuation on Time Series Foundation Models via In-Context Finetuning,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2505.05017,Scalable Multi-Stage Influence Function for Large Language Models via Eigenvalue-Corrected Kronecker-Factored Parameterization,2025,R1,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.48550/arxiv.2411.13731,Delta-Influence: Unlearning Poisons via Influence Functions,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2004.12063,"Hardness of Random Optimization Problems for Boolean Circuits, Low-Degree Polynomials, and Langevin Dynamics",2020,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2006.14026,Subpopulation Data Poisoning Attacks,2020,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/20539517261509268,Artificial intelligence training labour and the training economy: How generative models reconfigure value extraction in the digital economy,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/isbi61048.2026.11515576,A Calibrated Memorization Index (MI) for Detecting Training Data Leakage in Generative MRI Models,2026,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.2139/ssrn.5199919,Generative AI-generated Synthetic Medical Data for Training AI Models,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7214478,When is Training-Data Causation Identifiable in Generative Models? From Training Documents to Protected Works,2026,R1,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.56553/popets-2026-0139,LLMs Leak Training Data Beyond Verbatim Memorization: Extraction via Membership Decoding,2026,R1,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.18653/v1/2024.inlg-main.14,Quantifying Memorization and Detecting Training Data of Pre-trained Language Models using Japanese Newspaper,2024,R1,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/979-8-8688-2332-9_3,Data Collection and Preparation,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icassp55912.2026.11463809,Mitigating Data Replication in Text-to-Audio Generative Diffusion Models Through Anti-Memorization Guidance,2026,R1,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.32614/cran.package.gangenerativedata,ganGenerativeData: Generate Generative Data for a Data Source,2021,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18127/j19998554-202305-02,Applying Generative Image Models to Augment Face Detector Training Data,2023,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-031-80965-1_6,Vision-Language Pre-training from Synthetic Data,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-1020-6_6,Generative Models,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-2332-9_11,Evaluation and Benchmarking of Generative Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3251/fig-9,Figure 9: Generative algorithms and models currently applied in the shape extraction phase.,,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.32657/10356/210465,Efficient training and sampling of diffusion-based generative models,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.findings-acl.179,Memory Dial: A Training Framework for Controllable Memorization in Language Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.acl-short.56,Exploring Cross-Client Memorization of Training Data in Large Language Models for Federated Learning,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-2332-9,Building and Training Generative AI Models,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.33210,Background Gradients Shape Memorization in Flow Matching,2026,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2609.26623,A Data-Interventional Framework for Auditing Privacy and Fairness in Generative Medical Imaging,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2505.12546,Extracting memorized pieces of (copyrighted) books from open-weight language models,2025,R1,mixed,include,
+doi:10.48550/arxiv.2606.24000,Cyclic Denoising Reveals Ultrastable Memories in Diffusion Models,2026,R1,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2602.13529,SecureGate: Learning When to Reveal PII Safely via Token-Gated Dual-Adapters for Federated LLMs,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2602.22689,"No Caption, No Problem: Caption-Free Membership Inference via Model-Fitted Embeddings",2026,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2512.11194,Beyond Memorization: Selective Learning for Copyright-Safe Diffusion Model Training,2025,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2512.09403,Black-Box Behavioral Distillation Breaks Safety Alignment in Medical LLMs,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2509.03857,Continuous Monitoring of Large-Scale Generative AI via Deterministic Knowledge Graph Structures,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2509.00488,Localizing and Mitigating Memorization in Image Autoregressive Models,2025,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2509.00083,Data Cartography for Detecting Memorization Hotspots and Guiding Data Interventions in Generative Models,2025,R1,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2410.02467,SIDE: Surrogate Conditional Data Extraction from Diffusion Models,2024,R1,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2408.06621,Towards Robust and Parameter-Efficient Knowledge Unlearning for LLMs,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2406.12752,Extracting Training Data from Unconditional Diffusion Models,2024,R1,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.48550/arxiv.2206.04591,Privacy Leakage in Text Classification: A Data Extraction Approach,2022,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1504/ijipsi.2013.058226,ProvIntSec: a provenance cognition blueprint ensuring integrity and security for real life open source cloud,2013,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/3-540-28428-1_12,Embedded Security: Physical Protection against Tampering Attacks,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3819836.3819850,Homomorphic Encryption-based Data Integrity Verification and Anti-tampering Mechanism in Cloud Storage Environment,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3390/math13040573,An Encrypted Speech Integrity Authentication Method: Focus on Fine-Grained Tampering Detection and Tampering Recovery Under High Tamper Ratios,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158-94r15,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/9781420013795-15,Vulnerability Case Study: Cookie Tampering,2007,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158-94r01,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158-94,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158-94r08,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1520/f1158-94r23,Guide for Inspection and Evaluation of Tampering of Security Seals,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.20944/preprints202512.0870.v1,Homomorphic Encryption-Based Data Integrity Verification and Anti-Tampering Mechanism in Cloud Storage Environment,2025,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.62973/24-033,"Testbed-20: Integrity, Provenance, and Trust (IPT) Report",2025,R1,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.62311/nesx/rb-61sep-978-81-17475-39-3,Climate Data Provenance and Integrity Network,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1163/2210-7975_hrd-9979-0037,issue-22-justice-minister-warns-of-tampering-with-security-2010,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.jisa.2024.103840,ZIRCON: Zero-watermarking-based approach for data integrity and secure provenance in IoT networks,2024,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1145/3774905.3794702,Decentralized Video Provenance at the Edge: Blockchain-Assisted Integrity for Security Camera Streams,2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1145/2818000.2818011,Provenance-based Integrity Protection for Windows,2015,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/9781420013795.ch12,Vulnerability Case Study,2007,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/ngmast.2016.15,Integrity Assurance in the Cloud by Combined PBA and Provenance,2016,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2005.11778,Rethinking Blockchains in the Internet of Things Era from a Wireless Communication Perspective,2020,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_8,Engineering Machine Learning Pipelines using DaskML,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-030-80960-7_17,"Machine Learning Pipelines: Provenance, Reproducibility and FAIR Data Principles",2021,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1145/3807899.3808688,End-to-End Auditing of ML Pipelines through Data Provenance and Model Explainability,2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/979-8-8688-0602-5_10,Engineering Machine Learning and Data REST APIs using FastAPI,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.12681/eadd/53168,A holistic approach to learning analytics and educational data mining in distance learning through data and machine learning pipelines,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_17,Engineering Data Pipelines Using Microsoft Azure,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_13,Orchestrating Data Engineering Pipelines using Prefect,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_15,Engineering Data Pipelines Using Amazon Web Services,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_16,Engineering Data Pipelines Using Google Cloud Platform,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_12,Orchestrating Data Engineering Pipelines using Apache Airflow,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_9,Engineering Real-time Data Pipelines using Apache Kafka,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icesc65114.2025.11212321,A Survey on Blockchain for Data Provenance and Security in Machine Learning Systems,2025,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.21275/sr241012105719,Intelligent Data Processing and Automation in End-to-End Machine Learning Pipelines,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5,Data Engineering for Machine Learning Pipelines,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7323260,Consent-Aware Data Pipelines: Tracking Training Data Provenance for Generative AI Compliance,2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1145/3543873.3587557,Provenance Tracking for End-to-End Machine Learning Pipelines,2023,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.2139/ssrn.5682822,"A Survey of Machine Learning Lifecycle Provenance: Models, Approaches and Tools",2025,R1,mixed,exclude,duplicate version of 10.5220/0014732400004015; on-topic; no open-access full text retrieved/read
+doi:10.1007/979-8-8688-0602-5_2,Data Wrangling using Pandas,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0602-5_1,Core Technologies in Data Engineering,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6264599,Balancing Acts: Unveiling the Dynamics of Post Removal on Social Media User-Generated Content,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7642294,"A Hybrid Framework for AI-Generated Media Authentication: Content Provenance, Invisible Watermarking and Deep Learning Forensics",2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1109/icdmw69685.2025.00293,Multi-Agent Framework for Controllable and Protected Generative Content Creation: Addressing Copyright and Provenance in AI-Generated Media,2025,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-658-06984-1_2,User-Generated Content,2014,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48175/ijarsct-41229,Blockchain-Assisted Provenance and Verification Framework for AI-Generated Content in Enterprise Media Workflows,2026,R1,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-658-06984-1_3,Metadata in User-Generated Content,2014,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780203136010-15,Authoring User-generated Content,2013,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/axmedis.2005.50,Watermark: From Paper Texture to Digital Media,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/0163443711427199,The institutionalization of YouTube: From user-generated content to professionally generated content,2012,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1049/cp:20070066,Watermark evaluation bench for content adaptation modes,2007,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781452244723.n555,User-Generated Content,2014,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4239868,Content Quality Assurance on Media Platforms with User-generated Content,2022,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4297658,Content Quality Assurance on Media Platforms with User-Generated Content,2022,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.52202/085713-4154,The Future Unmarked: Watermark Removal in AI-Generated Images via Next-Frame Prediction,2025,R1,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1215/9780822393658-012,Worker Blowback,2011,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/b978-0-444-63685-0.00012-7,User-Generated Content and Social Media,2015,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781071959701,User-Generated Content,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781529799880.n10,The Economics of User-Generated Content: YouTube and Instagram,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1117/12.3119117.be045ca3-0848-f111-a9b3-005056914f1c,,,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1287/isre.2023.0750,Balancing Acts: Unveiling the Dynamics of Post Removal on Social Media User-Generated Content,2026,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/3680543,Stella: Persistent Score Representation and Score Editing in Common Music,1993,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/oso/9780198165446.005.0003,III Sample Score-Layouts,1995,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/3680664,Sonic Foundry Sound Forge Version 3.0 Sample Editing Software for Windows,1995,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/gmo/9781561592630.article.08550,Editing,2001,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.4324/9781003001171-3,Tracking Progressions of Heroic Chord Progressions in Recent Popular Screen Media,2024,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3204493.3207415,Seeing into the music score,2018,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerjcs.921/fig-3,Figure 3: ProvTrack: tracking provenance of scientific experiments.,,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1093/gmo/9781561592630.article.47919,Open score,2001,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1093/gmo/9781561592630.article.o005746,Editing (opera),2002,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1093/gmo/9781561592630.article.j764500,Score (ii),2003,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7763/ijcee.2010.v2.168,"Angular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithmsAngular Accuracy of ML, MUSIC, ROOT-MUSIC and spatially smoothed version of MUSIC algorithms",2010,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780203582787-5,Editing Songs and Source Music,2014,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315094687-5,From Pastoral to Prayer: Editing Italian Music for Lutheran Germany,2017,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.158014063.32681377,"Review: ""Provenance tracking in the LHCb software""",2020,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1515/9783110939958.224,Dub Version: Editing Performance Poetry,1999,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/gmo/9781561592630.article.20445,Organ score,2001,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.5040/9781350923539,The Film Score: Music for 'The Delinquents',1990,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj.19164/table-3,Table 3: Score comparison between high-score and low-score groups of the Chinese version of RLI.,,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1093/gmo/9781561592630.article.25241,Score (i),2001,R1,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7228/manchester/9780719095863.003.0003,"Hitchcock, music and the mathematics of editing",2017,R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2478/v10143-010-0055-1,Research into Plagiarism Cases and Plagiarism Detection Methods,2010,R2,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1007/978-3-658-06394-8_6,Quantitative and Qualitative Evaluation,2014,R2,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.5121/csit.2013.3312,Evaluation of the SHAPD2 Algorithm Efficiency in Plagiarism Detection Task Using PAN Plagiarism Corpus,2013,R2,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1109/apsipaasc65261.2025.11249201,Real-World Music Plagiarism Detection with Music Segment Transcription System,2025,R2,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1007/978-3-658-06394-8_2,Plagiarism Detection,2014,R2,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1007/978-3-658-06394-8_4,Citation-based Plagiarism Detection,2014,R2,mixed,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1177/102986490901300111,Court decisions on music plagiarism and the predictive value of similarity algorithms,2009,R2,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1109/indicon.2015.7443304,Comparison of time series similarity measures for plagiarism detection in music,2015,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.69554/chsd5714,Probability is not proof: Why AI detection differs from plagiarism detection in academic misconduct cases,2026,R2,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.7717/peerj-cs.3128/fig-2,Figure 2: Plagiarism detection workflow.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.21437/interspeech.2012-476,Plagiarism detection in polyphonic music using monaural signal separation,2012,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.24086/cocos2022/paper.732,Performance Evaluation of Source Code Plagiarism Detection System,2022,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/b978-1-84334-282-3.50008-2,Plagiarism-detection software services and other uses of technology to combat student plagiarism,2008,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/rpc/1995rpc657,ABKCO MUSIC &amp; RECORDS INC. v. MUSIC COLLECTION INTERNATIONAL LIMITED AND ANOTHER,1995,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1109/fuzz-ieee.2017.8015655,Fuzzy vectorial-based similarity detection of music plagiarism,2017,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.4324/9781315166148-5,Why does plagiarism detection software not find all plagiarism?,2018,R2,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1093/omo/9781561592630.013.90000382390,Japan: Court music,2001,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/stcr51658.2021.9587927,Music Plagiarism Detection using Audio Fingerprinting and Segment Matching,2021,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1093/rpc/1979rpc385,REDWOOD MUSIC LTD. v. B. FELDMAN &amp; CO. LTD. AND OTHERS,1979,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.15407/pp2026.03.111,Music plagiarism detection using neural network models,2026,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/3-540-34416-0_31,Generalized N-gram Measures for Melodic Similarity,,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.5220/0014422200004728,Surface vs. Structural Similarity: Aligning Computational Similarity Metrics with Human Judgments,2026,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/a0020658,Shifting perceptions: Developmental changes in judgments of melodic similarity.,2010,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32920/25413337,An Empirically Derived Measure of Melodic Similarity,2024,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/e665402011-484,Melodic tone duration and perceptual judgments,1991,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32920/25413337.v1,An Empirically Derived Measure of Melodic Similarity,2024,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.31234/osf.io/8cn9f_v2,Human similarity judgments reveal fine-grained representations of dynamic social scenes,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781452283012.n348,"Similarity, Melodic",2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3758/bf03213071,Expectancies generated by melodic intervals: Perceptual judgments of melodic continuity,1995,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/8cn9f_v1,Human similarity judgments reveal fine-grained representations of relationships and actions in dynamic social scenes,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.384/table-6,Table 6: Pearson correlation coefficient between similarity scores from human judgments and those from classic word embeddings on four measurement datasets.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.18653/v1/w17-2313,Improving Correlation with Human Judgments by Integrating Semantic             Similarity with Second–Order Vectors,2017,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/102986490701100107,Transportation distances and human perception of melodic similarity,2007,R2,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1037/e520592012-683,Co-occurrence measures predict human concreteness judgments,2010,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1162/comj.2006.30.3.67,Algorithms for Computing Geometric Measures of Melodic Similarity,2006,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1109/access.2020.3046456,Similarity and Agreement Measures and Their Application in Medical Diagnostic Prediction System,2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/40285795,Testing Models of Melodic Contour Similarity,1999,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.31234/osf.io/7wrgh,Revealing the multidimensional mental representations of natural objects underlying human similarity judgments,2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/pan/mpr023,Choice or Circumstance? Adjusting Measures of Foreign Policy Similarity for Chance Agreement,2011,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1525/mp.2010.28.2.169,Melodic Contour Similarity Using Folk Melodies,2010,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.306982,Music Copyright Infringement Online Archive,2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4018/978-1-4666-5804-2.ch005,Software Copyright Infringement Forensics and Authorship Analysis,2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/cbo9780511761577.009,‘Substantial similarity of expression’ in copyright infringement actions: a linguistic perspective,2010,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.2139/ssrn.4689391,AI-Induced Copyright Infringement: Application of Legal Neutrality Based on the Qualitative Similarity Criterion,2024,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.56042/jipr.v31i4.12465,Stream-Ripping and Copyright Infringement in Music: An In-Depth Analysis,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780429028380-3,Copyright infringement,2019,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.2394339,I Hear America Suing: Music Copyright Infringement in the Era of Electronic Sound,2014,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.4337/9781839101274.00025,What is copyright infringement?,2021,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781839101274.00031,Starting a copyright infringement claim,2021,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/s1521-6136(2013)0000018015,Empirical insights into recorded music consumer behavior and copyright infringement,2013,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.24926/265535.2403,Copyright Infringement of Computer Programs: A Modification of the Substantial Similarity Test,1984,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781526483621,A History of the “Blurred Lines” Case: Copyright Infringement in the Music Industry,2019,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.2139/ssrn.5347873,Copyright Infringement Cases in Digital Music Platforms: A Comparative Analysis of Indian and Foreign Artists in the Light of Entertainment Law and Intellectual Property Rights,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781839101274.00024,Infringement,2021,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.930270,Mp3 Blogs: A Silver Bullet for the Music Industry or a Smoking Gun for Copyright Infringement?,2006,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4018/978-1-4666-5804-2.ch002,Software Copyright Infringement and Litigation,2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781839101274.00027,Inspiration or infringement,2021,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781035330379.00030,What is copyright infringement?,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-2645420/v1,Evolutionary Game Analysis of UGC Copyright Infringement Governance,2023,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781035330379.00038,Starting a copyright infringement claim,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.inlg-main.14,Quantifying Memorization and Detecting Training Data of Pre-trained Language Models using Japanese Newspaper,2024,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/bigdata62323.2024.10825900,Integrating Machine Learning and Rule-Based Approaches in Symbolic Music Generation,2024,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/gmo/9781561592630.article.46526,"Instruments, conservation, restoration, copying of",2001,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b11041-20,Symbolic Data Mining in Musicology,2011,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/oso/9780192844491.003.0018,Symbolic Communication Training through Music (SYCOM)®,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3805760.3814902,When AI Coding Assistants Leak Training Data: A Study of LLM Memorization in Code Generation,2026,R2,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.21203/rs.3.rs-6992096/v1,RePCS: Diagnosing Data Memorization in LLM-Powered Retrieval-Augmented Generation,2025,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/978-3-032-02042-0_11,Pitch Class and Octave-Based Pitch Embedding Training Strategies for Symbolic Music Generation,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icme57554.2024.10688332,PianoBART: Symbolic Piano Music Generation and Understanding with Large-Scale Pre-Training,2024,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.33915/etd.8297,"The Memorization, Preparation, and Performance of Piano Music: Cognitive Foundations and Current Neuro-Music Research",,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0001992701440150,"SYMBOLIC EXECUTION FOR DYNAMIC, EVOLUTIONARY TEST DATA GENERATION",2009,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22215/etd/2019-13754,Question Generation with Adaptive Copying Neural Networks,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.36948/ijfmr.2026.v08i05.89740,Audio Analysis and Symbolic Music Note Generation,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/symb.150,Talking About My Generation: A Sociology of Baby Boomer Music Fans,2015,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/iri69576.2026.00069,Detecting Memorization in LLM Generated Music,2026,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.2139/ssrn.6211879,Computational Creativity in Algorithmic Music Composition: Symbolic Deep Learning Generation Inspired by Beethoven,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1107/s1600576722008056/yr5088sup6.zip,,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5097516,Vector-Symbolic Knowledge Graphs for Enhanced Memorization and Reasoning in Digital Manufacturing,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerjcs.1747/fig-11,Figure 11: False negatives in detection.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.2139/ssrn.5263111,Machine Learning-Based Intrusion Detection System : Reducing False Positives and False Negatives in IoT Security,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.4083/fig-8,"Figure 8: Evaluation of detection results: visual comparison of true positives (TP), false positives (FP), and false negatives (FN).",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.2172/946674,Accounting for false negatives in hotspot detection,2007,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/springerreference_35140,False Positives/False Negatives,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.5040/9798400628719.ch-002,Paraphrasing and Micro-Paraphrasing,2019,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1117/12.2648769.6323156780112,,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781071893142,Paraphrasing: An Important Writing Skill,2022,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerjcs.2592/fig-4,"Figure 4: Confusion matrix showing true positives, false positives, false negatives, and true negatives for binary classification.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.4135/9781071893159,Tips for Effective Paraphrasing,2022,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.2822/table-3,"Table 3: 2 × 2 table depicting true positives, false negatives, true negatives, and false positive for perioperative risk factors.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1007/978-3-642-39961-9_4,Plagiarism Detection,2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1162/coli_a_00153,Plagiarism Meets Paraphrasing: Insights for the Next Generation in Automatic Plagiarism Detection,2013,R2,opposes,include,
+doi:10.7717/peerj-cs.2822/table-4,"Table 4: 2 × 2 table depicting true positives, false negatives, true negatives, and false positive for preoperative risk factors.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7717/peerj-cs.3796/fig-8,Figure 8: Error distribution (false positives &amp; false negatives).,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1002/9780471462422.eoct021,"True Positives, True Negatives, False Positives, False Negatives",2007,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/9781118445112.stat06783,"True Positives, True Negatives, False Positives, False Negatives",2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.239/table-3,"Table 3: Counts of late responses, true positives, false positives, true negatives, false negatives, and “I don’t know” based on the education level.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7717/peerj-cs.239/table-2,"Table 2: Counts of late responses, true positives, false positives, true negatives, false negatives, and “I don’t know” based on the interest toward the environment.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.4135/9781452218519.n59,False Negatives and False Positives,2012,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tsa.2005.852985,A generative model for music transcription,2006,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1186/s13636-025-00427-0,An audio generation model based on empirical mode decomposition and generative adversarial networks for enhancing voice quality and diversity,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tasl.2011.2172423,A Generative Context Model for Semantic Music Annotation and Retrieval,2012,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30101599,Consumer audio/video equipment. Digital interface,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/02755535u,Consumer audio/video equipment. Digital interface,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30267594,Consumer audio/video equipment. Digital interface,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/aspaa.2003.1285861,Generative model based polyphonic music transcription,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/02755535,Consumer audio/video equipment. Digital interface,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/bigmm50055.2020.00031,"Unsupervised Generative Adversarial Alignment Representation for Sheet music, Audio and Lyrics",2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/9781118142882.ch26,Statistical Model Training,2011,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1186/s13636-024-00378-y,Multi-channel neural audio decorrelation using generative adversarial networks,2024,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1186/s13636-023-00297-4,Training audio transformers for cover song identification,2023,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.17743/jaes.2022.0113,Distributing Generative Music With Alternator,2023,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/9781118142882.ch28,Acoustic Model Training: Further Topics,2011,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/9781315370996-6,Music and Audio,2016,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tasl.2007.911503,An Efficient Hybrid Music Recommender System Using an Incrementally Trainable Probabilistic Generative Model,2008,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icassp55912.2026.11463809,Mitigating Data Replication in Text-to-Audio Generative Diffusion Models Through Anti-Memorization Guidance,2026,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.32614/cran.package.gangenerativedata,ganGenerativeData: Generate Generative Data for a Data Source,2021,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/cvpr52734.2025.02218,Training Data Provenance Verification: Did Your Model Use Synthetic Data from My Generative Model for Training?,2025,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1186/s13636-024-00336-8,Singer identification model using data augmentation and enhanced feature conversion with hybrid feature vector and machine learning,2024,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.39552,Ghost in the Encoder: Decodable Artist Identity Representations in Lyrics-to-Song Generation,2026,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.48550/arxiv.2407.14364,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,R2,mixed,include,
+doi:10.7717/peerj-cs.3295/table-6,Algorithm 2: Semantic similarity evaluation using Google Word2Vec.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.18178/ijsps.4.4.269-275,Subjective Evaluation of Correlation of Melody Length and Melodic Similarity Based on a Music Theory,2016,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1109/icassp.2015.7178055,An evaluation of methodologies for melodic similarity in audio recordings of Indian art music,2015,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/978-981-10-7245-1_37,Unified Algorithm for Melodic Music Similarity and Retrieval in Query by Humming,2018,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/sai.2017.8252114,Graph similarity algorithm evaluation,2017,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/e537272012-619,Perceiving Melodic Contour: Similarity as a Function of Time-Series Information,1994,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.1024/fig-6,Figure 6: Comparison of different similarity measures for top five news articles obtained by the KP-Miner algorithm.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1109/iscas45731.2020.9180504/video,Video for A Three-Level Scoring System for Fast Similarity Evaluation Based on Smith-Waterman Algorithm,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/745962,"Highpoints: A Study of Melodic Peaks Zohar Eitan Melodic Similarity: Concepts, Procedures, and Applications Walter B. Hewlett Eleanor Selfridge-Field",2000,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-23126-1_21,Melodic Similarity through Shape Similarity,2011,R2,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1525/mp.2001.18.3.347,"Melodic Cue Abstraction, Similarity, and Category Formation: A Formal Model",2001,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1525/mts.2000.22.2.02a00060,": Highpoints: A Study of Melodic Peaks . Zohar Eitan. ; Melodic Similarity: Concepts, Procedures, and Applications . Walter B. Hewlett, Eleanor Selfridge-Field.",2000,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3309/table-19,Algorithm 1 : Description of Euclidean similarity clustering (ESC) algorithm. t: similarity threshold.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1177/1029864912448329,Melodic similarity among folk songs: An annotation study on similarity-based categorization in music,2012,R2,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1007/springerreference_72916,Video Near-duplicate Detection,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7717/peerj-cs.3528/fig-11,Figure 11: The confusion matrix shows that ANN detection has a lot of true positives (TP) and few false positives (FP).,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.5220/0005359705650571,Identification of MIR-Flickr Near-duplicate Images - A Benchmark Collection for Near-duplicate Detection,2015,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781529689174,Understanding False Positives,2019,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.14264/uql.2020.1008,"On the robustness of object and face detection: false positives, attacks and adaptability",,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70675/af0e8562z3bb0z4f00z9da6zbb79885a5237,"Advancing Network Intrusion Detection : Datasets, Testbeds, Alert Explanations, and False Positives Reduction",,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.1147/table-4,"Table 4: Evaluation metrics. TP, true positives; FP, false positives; FN, false negatives; TN, true negative.",,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.14293/pr2199.002482.v1,PREVENTION OF FALSE POSITIVES IN INFECTION OUTBREAK DETECTION: AN ADVANCED SURVEILLANCE SYSTEM,2025,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1021/acsanm.4c02932.s001,Minimizing False Positives in Gold NanoparticleAptamer Biosensors for Enhanced Serotonin Detection,,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1117/1.nph.3.3.030401,"False positives and false negatives in functional near-infrared spectroscopy: issues, challenges, and the way forward",2016,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1117/1.nph.3.3.031405,"False positives and false negatives in functional near-infrared spectroscopy: issues, challenges, and the way forward",2016,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7186601,The Unseen Exclusion: How False Positives in AI Fraud Detection Disproportionately Deplatform the Financially Fragile,2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1097/poc.0b013e3181635af2,How Clinical Laboratories Can Evaluate False Positives and False Negatives,2008,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2021.gem-1.7,GOT: Testing for Originality in Natural Language Generation,2021,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.4324/9780203875056-35,ORIGINALITY,2009,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/em/xxi.3.510-a,Mozart's originality,1993,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3284/table-101,Algorithm 1 : Query algorithm for image originality detection.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.2218/music.2020.5698,Originality or Familiarity?,2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315681047-4,Screen Music and the Question of Originality,2017,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.66669/cineforum.v66is6.1498,"A Study of Punjabi-Language Music Publications: Originality, Relevance and Prospects.",2026,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781452283012.n280,"Originality, Measures of",2014,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3284/fig-7,Figure 7: Comparison of time consumption for originality detection queries.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.7717/peerj-cs.3284/fig-8,Figure 8: Originality detection query time under the same k value.,,R2,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.5149/northcarolina/9781469667249.003.0001,Introduction,2022,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9798881839277.part-002,"Originality, Ideology, and Taste",2012,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9781501330483.ch-014,"Authenticity, Creativity, Originality",2020,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s42979-022-01220-y,"Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing",2022,R2,supports,include,
+doi:10.5040/9798216535539.ch12,Music Paradise,2017,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/0305735692202005,Measuring Musical Originality Using Information Theory,1992,R2,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.4324/9780203088111-22,"Creativity, originality, and value in music performance",2006,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9798216517245.ch3,Originality,2015,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17091/kswm.2007..17.63,Kim Soon-Ae's Kagok: Searching for ‘Originality',2007,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315082288-15,James Joyce and Hermann Broch: From Influence to Originality,2017,R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6045594,Licensing AI Training Data: Legal Considerations and Key Contractual Clauses,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7323260,Consent-Aware Data Pipelines: Tracking Training Data Provenance for Generative AI Compliance,2026,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.21203/rs.3.rs-11311689/v1,Where the Evidence Sits: An Evidence Map of Dataset Licensing and Data Provenance Gaps Across 29 Research Corpora and 17 Standards,2026,R3,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.6373739,IRR -004: The Missing Senses A Proposal for Sensory Provenance Metadata in AI Training Data,2026,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.6051014,Assessing the feasibility of collective licensing of in-copyright works as training data for generative AI systems,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4986097,The Unseen Layers of AI: An Exploration of Poor Data Provenance in Model Training,2024,R3,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.2139/ssrn.6613078,Training Data Disclosure in AI Copyright Litigation: The Post-Report Provenance,2026,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.6570339,Training Data Disclosure in AI Copyright Litigation: The Post-Report Provenance Procedure,2026,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.5771/9783748971290-463,Licensing Datasets for Generative AI Training,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.38007/ijbmet.2025.060113,AI-Driven Privacy Audit Automation and Data Provenance Tracking in Large-Scale Systems,2025,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.2139/ssrn.7124338,From Compliance to Intelligence: How AI Agent Audit Logs become the World's Best Training Data,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7753/ijcatr1207.1016,Collective Licensing for AI Training Data: A Regulatory Design Proposal for Copyright Law,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.64643/ijirt.208612-459,Blockchain-Based Data Provenance and Integrity Verification for Secure AI Training,2026,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.2139/ssrn.5354897,The Case for Contextual Copyleft: Licensing Open Source Training Data and Generative AI,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.36676/irt.v11.i4.1715,Enabled Data Provenance Framework for Transparent AI Model Training Pipelines,2025,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1629/uksg.776,The Third Option: integrating AI training‑data licensing into scholarly publishing workflows,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5553858,When Fair Use Fails: Contingent Licensing for AI Training,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3390/data11040066,"A Dataset Capturing Decision Processes, Tool Interactions and Provenance Links in Autonomous AI Agents",2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/0knmz-rq836,The provenance of scientific data – establishing an audit trail.,2017,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.59350/h1yvk-1h650,The provenance of scientific data – establishing an audit trail.,2017,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.21203/rs.3.rs-4011683/v1,Benchmarking machine learning methods for the identification of mislabeled data,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.14293/s2199-ssp-am25-01004,Machine-learning powered email automation to improve author compliance,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0009179502260232,Sharing Bioinformatic Data for Machine Learning: Maximizing Interoperability through License Selection,2020,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1088/2632-2153/abf5b9,Phases of learning dynamics in artificial neural networks in the absence or presence of mislabeled data,2021,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70828/yydg4040,Open Source License Compliance: Challenges Ahead,2023,R3,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.21203/rs.3.rs-10856041/v1,FL-Compliance-Guard: Machine-Checkable Compliance Evidence for Federated Learning Pipelines,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0013524700004619,Research on License Plate Recognition Method Based on Artificial Intelligence Deep Learning,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.23977/autml.2025.060105,Machine Learning-Based Cloud Computing Compliance Process Automation,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31235/osf.io/mxb5q_v1,"LEGAL PATHWAYS TO COMPLIANCE WITH FEDERAL PUBLIC ACCESS POLICIES: Prior License, Copyrightability, Implied License, and Fair Use",2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-032-22118-6_43,AI-Compliance: A Framework for Navigating License Conflicts in Machine Learning Pipelines,2026,R3,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1007/s10462-025-11293-9,Benchmarking machine learning methods for the identification of mislabeled data,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.3454289,Enforcing Compliance: The Case of Automatic License Suspensions,2019,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5194/egusphere-egu23-3493,OGC Testbed-18 Machine Learning Training Datasets Task: Application of standards to Machine Learning training datasets,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.69554/igva5915,Machine learning and compliance: A consumer-led approach,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/ijcnn.2019.8851920,Identifying Mislabeled Instances in Classification Datasets,2019,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22215/etd/2024-16393,Learning with Limited Datasets: From Deep-Learning to Traditional Machine-Learning,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1163/9789004450165_011,The Social License to Operate: Beyond Compliance and Risk Management,2021,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/prml52754.2021.9520386,Chinese License Plate Recognition Using Machine and Deep Learning Models,2021,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5228493,MACHINE LEARNING FOR AUTOMATED SAP DATA GOVERNANCE AND COMPLIANCE,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70828/ltew7465,WebAssembly (Wasm) for Legal Professionals: Exploring Current Parameters in License Compliance,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/jd-05-2026-0270,“What data might be out of date? All of it!”: web archivist perspectives on datasheets for datasets,2026,R3,mixed,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1145/3599733.3600249,Datasheets for Energy Datasets: An Ethically-Minded Approach to Documentation,2023,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.31219/osf.io/hwa3p,Datasheets for Earth Science Datasets,2024,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1002/clc.4960200317,"Patient datasheets and generic evaluation sheets: Tools for improving patient care, patient satisfaction, and chart documentation while decreasing physician frustrations",1997,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1088/2631-8695/ae7c5b/data3,Slope Rock Quality Datasheets,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1175/bams-d-24-0203.1,Datasheets for Earth Science Datasets,2025,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.69997/sct.166617,Semantic PEA Datasheets for digitalised modular plant documentation,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30499097,Guidelines for representing switching losses of SIC MOSFETs in datasheets,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1533/9781855737587.appendix_a,Lyocell end-use development datasheets,2001,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/9781003278290-23,Excerpt from Datasheets for Datasets *,2022,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1117/3.2230581.ch19,Glass Datasheets,2016,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/b978-075065914-7/50017-3,Integrated circuit datasheets,2003,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1111/epp.12731,Revision of the EPPO datasheets: From static documents to dynamic datasheets,2020,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7826/isr-um.06.psid.05.01.1985x,A Panel Study of Income Dynamics: 1985-2021 Childbirth and Adoption History File Documentation,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/jd-06-2013-0080,An evaluation of the practice based approach to understanding the adoption and use of information systems,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1075/z.158.04fur,Language documentation,2010,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.64153/xgho1823,Technology adoption dashboard,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3593013.3594049,Augmented Datasheets for Speech Datasets and Ethical Decision-Making,2023,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.5334/johd.124,Datasheets for Digital Cultural Heritage Datasets,2023,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.3403/30499097u,Guidelines for representing switching losses of SIC MOSFETs in datasheets,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3531146.3533108,Interactive Model Cards: A Human-Centered Approach to Model Documentation,2022,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.52403/ijshr.20220104,The Influence of Checklist Model Documentation on the Completeness of Nursing Care Documentation at Arosuka Hospitals 2017,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5422/fordham/9781531505196.003.0004,The Cards,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21236/ada284567,"Portable, Reusable, Integrated Software Modules (PRISM) Documentation Library Model Document Release 1.0. Central Archive for Reusable Defense Software (CARDS)",1993,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17504/protocols.io.dm6gp7k81gzp/v1,Effect of Electronic Nursing Documentation Systems on Documentation Completeness and Patient Safety Outcomes: A Systematic Review and Meta-Analysis v1,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70102/afts.2026.1835.437,A STUDY ON THE COMPLETENESS OF PATIENT MEDICAL DOCUMENTATION BY PHYSICIANS IN MULTISPECIALTY HOSPITALS,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/eb026104,THE LIBRARY OF CONGRESS PRINTED CARDS: SOME SUGGESTED IMPROVEMENTS,1947,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/eb026602,PUNCHED FEATURE CARDS,1975,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/eb026241,PRINTED CATALOGUE CARDS,1957,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1038/176724b0,Documentation of Spectra by Punched Cards,1955,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1515/9783112611227-013,10. Completeness and Model Completeness,1973,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/jj.9345406.6,The Cards,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.26226/morressier.5a7070e4d462b80290b567f7,Audit on Completeness of Documentation by Medical Officers at a Mental Health Inpatient Unit in Sri Lanka,2018,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32668/jkep.v8i2.1351,The Effect of Application of Discharge Planning Seci Model on The Completeness of Discharge Planning Documentation for Tuberculosis,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/eb026131,PRINTED INDEX CARDS AND GUIDES,1948,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/bjs/znaf128.310,1108 An Audit of the Completeness of Laparoscopic Cholecystectomy Documentation and the Development of a Consistent Electronic Documentation Template,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1136/bmjoq-2025-ihi.75,75 Improving the accuracy and completeness of nursing documentation – a quality improvement initiative of adult emergency Al wakra hospital,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3233/978-1-60750-893-9-248,Electronic Prescription and Medication Documentation,1997,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/asi.5090140305,A quantitative study of characters on biomedical catalogue cards—a preliminary investigation,1963,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/dap.2024.55,AI product cards: a framework for code-bound formal documentation cards in the public administration,2025,R3,supports,exclude,on-topic; system/tool or framework description without an evaluation bearing on the reason
+doi:10.1007/978-3-319-17653-6_2,Music Licensing Process,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/obo/9780199757824-0219,Copyright and Licensing in Music,2017,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_3,Copyright Law and Natural Monopolies,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5771/9781538104859-113,MUSIC LICENSING,2021,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6,Direct Licensing and the Music Industry,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_1,Introduction,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_11,Conclusion,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781843765417.00017,Music licensing in the digital age,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_6,Conclusion,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3386/w34336,Fractional Ownership and Copyright Licensing: Evidence from the Music Industry,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_7,Introduction,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.2441561,Copyright Office Music Licensing Study: Comments of Professor Peter S. Menell,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_9,Possible New Entrant,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9798216424697.ch-008,Music Licensing,2021,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315648347-3,"Music Copyright, Publishing and Licensing",2017,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-17653-6_4,Traditional Blanket License,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781840646610.00017,Music licensing in the digital age,2002,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9781788975957.00015,Music licensing,2019,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5016224,Fractional Ownership and Copyright Licensing: Evidence from the Music Industry,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5568727,Fractional Ownership and Copyright Licensing: Evidence from the Music Industry,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-57735-7_8,How are Developers Treating License Inconsistency Issues? A Case Study on License Inconsistency Evolution in FOSS Projects,2017,R3,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1109/issre62328.2024.00013,LiScopeLens: An Open-Source License Incompatibility Analysis Tool Based on Scope Representation of License Terms,2024,R3,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1145/3597926.3598085,LiResolver: License Incompatibility Resolution for Open Source Software,2023,R3,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.32657/10356/181586,Mitigation of vulnerabilities and incompatibility in open-source ecosystem,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.63485/s6cgj-ndt43,Open-source tool for automated metadata extraction,2007,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.63485/vsanz-t5s50,Open-source tool for automated metadata extraction,2007,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj.5727/supp-1,"Supplemental Information 1: Raw data, scripts, and open-source license info",,R3,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1016/b978-159749021-4/50017-4,GNU General Public License,2005,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s10664-016-9487-8,Analysis of license inconsistency in large collections of open source projects,2016,R3,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.64000/3k2vb-r9474,License metadata FTW,2019,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.64000/7x8h0-yj312,License metadata FTW,2019,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.58505/cwbo6951,Review 2: Crossref as a source of open bibliographic metadata,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/oso/9780195341874.003.0005,From “Free” to “Open Source”,2009,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.58505/xagf4544,Review 1: Crossref as a source of open bibliographic metadata,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5771/9783845291055-63,3. Kapitel Überblick über die rechtlichen Besonderheiten des Open Source Modells anhand der General Public License (GPL),2019,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5033/ifosslr.v7i1.73,License Profile: The Eclipse Public License,2015,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-21560-0_14,Free and Open Source Software (FOSS) and Other Alternative License Models in Japan,2016,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icosst60641.2023.10414244,LCV-CM: a FASTEN Open Source License Compliance Verifier with Compatibility Matrix.,2023,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.31222/osf.io/smxe5,Crossref as a source of open bibliographic metadata,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj.21505/supp-16,Supplemental Information 16: Data Provenance and Processing Documentation,,R3,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.4135/9781529795646.n2,Martin Hilbert Reviews and Organizes Web-Scraped Data in Preparation for Analysis With Gephi,2018,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4031466,Content removal bias in web scraped data: A solution applied to real estate ads,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6667603,Enhancing Firm-Level Innovation Policy Analysis through the Integration of Web-Scraped Data,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-18,Provenance Data Representation for Inference Control,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-21,Inference and Provenance,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17771/pucrio.acad.75837,PRICE COMPETITION AND STRATEGIC DECISIONS IN DIGITAL FOOD DELIVERY PLATFORMS: EVIDENCE FROM WEB SCRAPED DATA FROM IFOOD,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-7,Security and Provenance,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/iwbf49977.2020.9107950,A Method for Curation of Web-Scraped Face Image Datasets,2020,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1201/b17258-15,Transforming Provenance Using Redaction,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3390/data11030052,Tracking K-12 and Higher Education Job Postings Through Web-Scraped Longitudinal Data,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4759493,Assessing Food Affordability in Italy: A Spatial-Temporal Analysis Using Web-Scraped Data,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3233/sji-220115,Web scraped data in consumer price indices,2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-13,Scalable and Efficient RBAC for Provenance,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-14,A Language for Provenance Access Control,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5347177,Inference Is Not Consent: Privacy Risks from Training LLMs on Social Media and Web-Scraped Data,2025,R3,opposes,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.4896428,Analysing the VAT cut pass-through in Spain using web-scraped supermarket data and machine learning,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/b17258-5,Security and Provenance,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1609/aaai.v40i45.41225,How Do Data Owners Say No? A Case Study of Data Consent Mechanisms in Web-Scraped Vision-Language AI Training Datasets,2026,R3,opposes,include,
+doi:10.1201/b17258-8,Access Control and Semantic Web,2014,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3486/fig-3,Figure 3: Sample of Hugging Face Arabic GEC dataset.,,R3,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.5220/0013571800003967,Model Card Metadata Collection from Hugging Face to Foster Multidisciplinary AI Research: A Dataset,2025,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1145/3776739,"An Empirical Analysis of Machine Learning Model and Dataset Documentation, Supply Chain, and Licensing Challenges on Hugging Face",2026,R3,opposes,include,
+doi:10.2139/ssrn.7194449,The Content and Evolution of Machine Learning Model Repositories: An Empirical Study on Hugging Face and GitHub,2026,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.59350/7p1n4-wdv84,Hugging Face Autotrain,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627634.49343603/v1,Hugging Face Diffusers - Chapter 07,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627632.24833431/v2,Hugging Face Diffusers - Chapter 02,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627635.58987041/v1,Hugging Face Diffusers  - Chapter 10,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4842-8844-3_4,Hugging Face,2022,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/agg88-ysp50,Hugging Face Autotrain,2024,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627634.41673828/v1,Hugging Face Diffusers  - Chapter 05,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627636.61870951/v1,Hugging Face Diffusers - Chapter 11,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627635.55731072/v1,Hugging Face Diffusers  - Chapter 09,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627631.17676163/v1,Hugging Face Diffusers  - Chapter 01,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627633.36875095/v1,Hugging Face Diffusers  - Chapter 04,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627632.24833431/v1,Hugging Face Diffusers - Chapter 02,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627636.64771402/v1,Hugging Face Diffusers - Chapter 12,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627635.52849877/v1,Hugging Face Diffusers  - Chapter 08,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627634.41673828/v2,Hugging Face Diffusers  - Chapter 05,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22541/au.173627633.31089126/v1,Hugging Face Diffusers  - Chapter 03,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj-cs.3880/fig-4,Figure 4: Results on the Lakh MIDI dataset.,,R3,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1016/b978-0-240-80798-0.50001-9,Copyright,2007,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/b978-0-12-803386-9.12001-5,Copyright,2017,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-032-08511-5_34,Enhancing LSTM-Based Piano Music Generation with Self-attention on the Lakh MIDI Dataset,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/b978-1-84334-712-5.50018-1,Copyright,2012,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.26524/cm24,The Numbers of Lakh Place of Mersenne Primes,2018,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1163/9789004192621.hpi-132,Mi kamokha:mi kamokha ṿe-en kamokha mi domeh lakh ṿe-en domeh lakh.,,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.61608/9783775761222-025,Copyright,2025,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/oed/1269654411,"lakh, n.",2023,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.53106/199115992023043402005,Research on Copyright Protection Technology based on MIDI Music Structural Features,2023,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.3406/galip.1994.2129,I. Nouvelle méthode d'analyse et provenance de l'ensemble des obsidiennes néolithiques du Midi de la France,1994,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.26524/cm25,The Numbers of Lakh Place of Mersenne Primes,2018,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.55277/researchhub.ebb5gk23,new link 35 lakh viral video &amp; kaur preet viral video,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7216180,AVET: A Provenance-aware Venue Emulator Trace Dataset for Event Markets&amp;nbsp;,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7373038,From Dataset to Forecasting Task: Auditing Information-Set Provenance in Time-Series Benchmarks,2026,R3,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.7578399,Provenance-Aware Evaluation of Grantha Manuscripts: Dataset Forensics and Controlled Line Segmentation,2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7325798,"Aligning Output, Obscuring Input: A Structural Critique of Constitutional AI and Dataset Provenance",2026,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3406/anami.1910.7737,Un texte de Muratori concernant les sectes cathares. sa provenance réelle et sa valeur,1910,R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/21650349.2014.943295,"Data-intensive evaluation of design creativity using novelty, value, and surprise",2014,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.tsc.2011.01.005,When antecedents diverge: Exploring novelty and value as dimensions of creativity,2011,R4,supports,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1080/10400419.2015.1030320,On the Usefulness of “Value” in the Definition of Creativity,2015,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/978-3-319-43610-4_9,Expectation-Based Models of Novelty for Evaluating Computational Creativity,2019,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1080/10400419.2018.1411432,On the Usefulness of “Value” in the Definition of Creativity: A Commentary,2018,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.4135/9781412971959.n92,"Creativity, Definition",2009,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/10400419.2023.2187544,Testing Computational Assessment of Idea Novelty in Crowdsourcing,2023,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/b978-0-12-375038-9.00161-8,Novelty,2011,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/10400410409534554,"On austin's chase, chance, and creativity: The lucky art of novelty",2004,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3389/fnins.2021.612379,Creativity Is Optimal Novelty and Maximal Positive Affect: A New Definition Based on the Spreading Activation Model,2021,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1007/978-3-030-77198-0_6,Computational Assessment of Semantic Novelty in Texts,2021,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/10400419.2019.1641787,A Dynamic Definition of Creativity,2019,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/b978-0-12-809324-5.21909-3,Novelty,2020,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-15347-6_301483,Standard Definition of Creativity,2020,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1017/cbo9780511763205.019,Functional Creativity,2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780203022917-38,Creativity: the ‘past as novelty’ seeker,2006,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/upo9781844654864.004,The origin of novelty,2011,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/a0035811,Creativity is more than novelty: Reconsidering replication as a creativity act.,2014,R4,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1080/10400419109534415,A simple‐minded definition of creativity,1991,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22381/c2220195,"Creativity, environment and value: spiritual aesthetics in Sri Aurobindo’s Savitri",2019,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2411.16919,The Dynamic Creativity of Proto-artifacts in Generative Computational Co-creation,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31274/itaa_proceedings-180814-354,THE EFFECTS OF TYPICALITY AND NOVELTY ON AESTHETIC PREFERENCE: AN INVESTIGATION OF THE MAYA PRINCIPLE,2017,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1007/978-3-540-68706-1_4425,Novelty Preference Test,2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1299/jsmedsd.2021.31.2302,Evaluation index of novelty of curved surface shapes using KL divergence and its influence on aesthetic preference,2021,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.1007/978-94-010-1666-7_4,Language and the Aesthetic Structure of Novelty,1975,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3389/fpsyg.2021.694927,Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artwork and the Beholder,2021,R4,mixed,include,
+doi:10.7554/elife.97259.2.sa2,Reviewer #2 (Public Review): A ventral hippocampal-lateral septum pathway regulates social novelty preference,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7554/elife.97259.1.sa1,Reviewer #1 (Public Review): A ventral hippocampal-lateral septum pathway regulates social novelty preference,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7554/elife.97259.2.sa1,Reviewer #1 (Public Review): A ventral hippocampal-lateral septum pathway regulates social novelty preference,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1348/000712603762842147,"‘Most advanced, yet acceptable’: Typicality and novelty as joint predictors of aesthetic preference in industrial design",2003,R4,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.7554/elife.97259.2.sa0,eLife assessment: A ventral hippocampal-lateral septum pathway regulates social novelty preference,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7554/elife.97259.1.sa0,Reviewer #2 (Public Review): A ventral hippocampal-lateral septum pathway regulates social novelty preference,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7554/elife.97259.1.sa2,eLife Assessment: A ventral hippocampal-lateral septum pathway regulates social novelty preference,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/073724779602200101,"Novelty, Age, and IQ: a Theoretical Look At Human Preference for Novelty",1996,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1386/dbs_00034_1,The role of typicality and novelty in the aesthetic preference of industrial products: Product value transformation,2022,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.4324/9781410607010-10,Recognition Memory and Novelty Preference: What Model?,2014,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/jfmm-09-2018-0116,The MAYA principle as applied to apparel products,2019,R4,opposes,exclude,on-topic but outside the music/LLM scope of the reason; weaker than included work
+doi:10.2307/3331823,A Discourse on Novelty and Creation,1977,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21437/interspeech.2011-289,Modelling novelty preference in word learning,2011,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/s1090-820x(03)00209-7,Aesthetic and predictable correction of the inverted nipple,2003,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2307/3332439,A Discourse on Novelty and Creation,1986,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.47252/teniat.v15i2.2472,"Typicality, Novelty, and Liking in Product Shape and Sound: A Study of Two Domestic Appliances on Cognitive Aesthetics",2026,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.ausmj.2019.06.003,"Interest, But Not Liking, Drives Consumer Preference toward Novelty",2019,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.2190/mcaj-0gqt-djtl-lnqd,"Relationship of Preference Judgments to Typicality, Novelty, and Mere Exposure",1988,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.foodqual.2006.03.017,Creating memorable products: Actual liking and remembered liking,2006,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/0305735612440611,Enhancing genre-based measures of music preference by user-defined liking and social tags,2012,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.foodqual.2016.10.004,Ethnic congruence of music and food affects food selection but not liking,2017,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.foodqual.2025.105576,When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.2606687,Liking Goes with Liking: An Intuitive Congruence between Preference and Prominence,2015,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/gmo/9781561592630.article.l2232636,Mills Novelty Company,2013,R4,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1093/gmo/9781561592630.article.49104,Novelty piano,2001,R4,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1016/0950-3293(95)98552-t,The contribution of sensory liking to overall liking: An analysis of six food categories,1995,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.foodqual.2025.105645,Corrigendum to “When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking” [Food Qual. Prefer. 131 (2025) 105576,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.foodqual.2025.105684,Corrigendum to “When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking” [Food Qual. Prefer. 131 (2025) 105576],2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1177/02762374251371282,Categorization and Aesthetic Preference: Examining Typicality and Novelty Across Rich and Poor Categories,2025,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1177/02762374221094137,Probing the Extremes of Aesthetics: The Role of Typicality and Novelty in the Aesthetic Preference of Industrial Boilers,2022,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.foodqual.2010.03.002,"Paired preference tests: ‘Liking’, ‘Buying’ and ‘Take Away’ preferences",2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/bul0000085.supp,"Supplemental Material for A Re-Examination of the Mere Exposure Effect: The Influence of Repeated Exposure on Recognition, Familiarity, and Liking",2017,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781410609274-17,Familiarity Breeds Liking: The Positive Effects of Mere Exposure,2014,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1521/soco.2009.27.2.161,Liking What's Familiar: The Importance of Unconscious Familiarity in the Mere-Exposure Effect,2009,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/6spf7_v1,"Conscious judgement of sleep music based on musical characteristics, liking and familiarity",2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/6spf7,"Conscious judgement of sleep music based on musical characteristics, liking and familiarity",2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/6spf7_v2,"Conscious judgement of sleep music based on musical characteristics, liking and familiarity",2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj.11772/fig-3,Figure 3: Liking ratings and familiarity selections of Experiment 1.,,R4,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.1037/bul0000085,"A re-examination of the mere exposure effect: The influence of repeated exposure on recognition, familiarity, and liking.",2017,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.lindif.2014.11.026,Familiarity and liking for music: The moderating effect of creative potential and what predict the market value,2016,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/h0094090,"Subjective complexity, familiarity, and liking for popular music.",1995,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1023/a:1007958302123,"Explaining the Familiarity-Liking Relationship: Mere Exposure, Information Availability, or Social Desirability?",1998,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/bf03399535,The Influence of Familiarity on Evaluations of Liking and Goodness of Several Types of Music,1990,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.newideapsych.2019.02.002,"Tracking familiarity, recognition, and liking increases with repeated exposures to Nontonal Music: Revisiting MEE-Revisited",2019,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.4324/9781315101347-14,Familiarity Breeds Liking,2017,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/e633982013-443,"Liking of social groups: The role of prototypes, predictability, and familiarity",2007,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/ejsp.2420040407,The effect of familiarity and incentive on liking and exploration,1974,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/e566222007-001,Effect of Frequency of Exposure to Smiling and Frowning Faces on Stimulus Person Liking,2006,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1108/bfj-05-2014-0168,Differences in liking of traditional salami,2015,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.55814/bc850bde,"The Relationship Between Music Familiarity, Music Preference, and Concert Attendance in Music Majors and Non-Music Majors",2023,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.appet.2015.07.001,Effect of sensory exposure on liking for fat- or sugar-reduced biscuits,2015,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/wtd8n,The Construct Validity Of Creativity : Empirical Arguments in Favor of Novelty as the Basis for Creativity,2020,R4,supports,include,
+doi:10.68159/j756092814,Algorithmic Novelty vs Chemical Novelty: Rethinking Innovation Metrics,2023,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.ins.2010.02.020,Evaluation of novelty metrics for sentence-level novelty mining,2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/10400419.2021.1997176,The Construct Validity of Creativity: Empirical Arguments in Favor of Novelty as the Basis for Creativity,2021,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/21650349.2020.1811775,Subjectivity of novelty metrics based on idea decomposition,2020,R4,opposes,exclude,on-topic; no open-access full text retrieved/read
+doi:10.1037/aca0000573.supp,Supplemental Material for A MAD Method to Assess Idea Novelty: Improving Validity of Automatic Scoring Using Maximum Associative Distance (MAD),2023,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.62486/978-9915-9966-3-9.ch06,A systematic review of metrics and human evaluation practices for video generation models,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/cig.2018.8490429,Towards Game-based Metrics for Computational Co-Creativity,2018,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-27478-2_33,From Computational Creativity Metrics to the Principal Components of Human Creativity,2016,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.2139/ssrn.5682046,Meaning Under Shift: Benchmarking Novelty Metrics for Generalization-per-Joule,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.2243335,The Creativity &amp; Novelty Sciences School and Research Center,2013,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-43610-4_10,Evaluating Evaluation: Assessing Progress and Practices in Computational Creativity Research,2019,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.18653/v1/2021.gem-1.7,GOT: Testing for Originality in Natural Language Generation,2021,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.70675/d040b5b4zd926z4f6ez9870z7af586f801ab,"Deep generative neural networks for novelty generation : a foundational framework, metrics and experiments",,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.3585096,"Beyond Originality in Scientific Research: Considering Relations among Originality, Novelty, and Ecological Thinking",2020,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5194/tc-2017-28-ac1,Concerning the comment of reviewer #2: Lack of novelty/originality,2017,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1386/9781789385717_4,"Novelty, Uniqueness, Originality",2021,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.tsc.2020.100723,"Beyond originality in scientific research: Considering relations among originality, novelty, and ecological thinking",2020,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/cbo9780511541391.009,Originality and novelty,2000,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-0-230-80223-0_5,"Renewing the Novel: Novelty, Originality and New Directions",2006,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7372013,Artificial or Human Intelligence: Influence of Content Originality and Novelty on Purchasing Behavior,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.gem-main,"Proceedings of the Fifth Workshop on Generation, Evaluation and Metrics (GEM)",2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-13287-2_5,Evaluation Metrics,2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5213450,"Charting the Parrot's Song: A Maximum Mean Discrepancy Approach to Measuring AI Novelty, Originality, and Distinctiveness",2025,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.4324/9780203875056-35,ORIGINALITY,2009,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1086/390791,Johnson on Novelty and Originality,1978,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2022.gem-1,"Proceedings of the Second Workshop on Natural Language Generation, Evaluation, and Metrics (GEM)",2022,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.gem-main.79,Position: What Are We Measuring? Rethinking Evaluation in Natural Language Generation,2026,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.18653/v1/2021.gem-1,"Proceedings of the 1st Workshop on Natural Language Generation, Evaluation, and Metrics (GEM 2021)",2021,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/s0140525x2300331x,"Novelty seeking might underlie curiosity and the novelty dimension of creativity, but not the usefulness dimension",2024,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.1080/10400419.2022.2125721,Evaluating Creativity: How Idea Context and Rater Personality Affect Considerations of Novelty and Usefulness,2022,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/aca0000456,"Creative minecrafters: Cognitive and personality determinants of creativity, novelty, and usefulness in minecraft.",2023,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.5465/amr.2020.0110,Toward a Meta-Theory of Creativity Forms: How Novelty and Usefulness Shape Creativity,2023,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.1007/978-3-031-61782-9_3,Novelty and Usefulness Are Not Enough: What Matters More Is Creative Quality,2024,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.35199/icdc.2020.03,CREATIVITY ASSESSMENT VIA NOVELTY AND USEFULNESS (CANU) – APPROACH TO AN EASY TO USE OBJECTIVE TEST TOOL,2020,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/aca0000846,Divergent versus convergent creativity in children: Neural dissociation of novelty and usefulness via fNIRS.,2026,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.5465/ambpp.2022.17024abstract,Different Forms of Creativity? Regulatory Focus &amp; Cognitive Processes on Novelty and Usefulness,2022,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5465/ambpp.2013.15900abstract,Novelty*Usefulness: Cultural Influences on Creativity in Organizations,2013,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2753/joa0091-3367400301,The Differential Effect of Ad Novelty and Message Usefulness on Brand Judgments,2011,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/jocb.572,"Daoism, Novelty, and Usefulness: A Philosophical Exploration of Creativity",2022,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1037/aca0000795,The effect of constraints and cognitive load on the novelty and usefulness of ideas.,2026,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.5465/ambpp.2017.14441abstract,Usefulness Trumps Novelty When You Don’t Expect It: Effect of Culture on Creativity Evaluation,2017,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5465/ambpp.2013.10727abstract,The Trade-off between Novelty and Usefulness: Cultural Cognitive Differences and Creativity,2013,R4,supports,exclude,on-topic; weaker or less representative than an included work
+doi:10.1108/lfet-09-2025-0106,Enhancing novelty and usefulness: evaluating the effects of the GenAIR PBL module on creativity in preschoolers,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1017/pds.2024.92,Creativity of products as meant by ordinary people: to what extent do novelty and usefulness matter?,2024,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/aca0000236,Navigating creative paradoxes: Exploration and exploitation effort drive novelty and usefulness.,2021,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1037/t70585-000,Novelty and Usefulness Rating Rubric,2018,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.30047,Can LLM Agents Discover? Evaluating Creativity on ML Engineering Tasks,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/gmo/9781561592630.article.o006147,"Agreeable Surprise, The",2002,R4,irrelevant,exclude,non-article record (figure/table/review report/encyclopedia/legal report)
+doi:10.2139/ssrn.1108621,The Information Content of the Surprise in Duration between Trades,2008,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.ipm.2012.06.004,Semantic audio content-based music recommendation and visualization based on user preference examples,2013,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5194/egusphere-egu23-14704,"Manufacturing surprise: How information content, modeling capabilities and decision making purpose influence optimal streamflow monitoring",2023,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icme.2015.7177504,Content-based music recommendation using underlying music preference structure,2015,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/iisa52424.2021.9555546,Five-Factor Musical Preference Prediction for Solving New User Cold-Start Problem in Content-Based Music Recommender System,2021,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.crbeha.2022.100080,Behavioral evidence of a harmonic surprise effect on preference in popular music,2022,R4,opposes,exclude,on-topic; same construct and corpus type as included Miles 2017; weaker
+doi:10.2139/ssrn.3293134,The Information Content of CEOs' Personal Social Media: Evidence from Stock Returns and Earnings Surprise,2018,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-29075-6_10,"Novelty, Information and Surprise of Repertoires",2012,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-981-92-0263-8_28,A Content-Based Music Recommender System by Integrating Music Repeating Patterns and User Preference Ratings,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-29075-6_12,"Information, Novelty, and Surprise in Brain Theory",2012,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3389/fnhum.2017.00263,A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Popular Music,2017,R4,mixed,include,
+doi:10.3389/fnhum.2021.578644,What to Expect When the Unexpected Becomes Expected: Harmonic Surprise and Preference Over Time in Popular Music,2021,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.7551/mitpress/6575.003.0004,Surprise,2006,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.foodqual.2009.09.005,Expectations and surprise in a molecular gastronomic meal,2010,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.25144/18358,PERCEPTION OF MUSIC - THE ELEMENT OF SURPRISE,2023,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1101/2024.08.23.609310,The preference for surprise in reinforcement learning underlies the differences in developmental changes in risk preference between autistic and neurotypical youth,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-662-65875-8_11,"Novelty, Information and Surprise of Repertoires",2022,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.25144/18343,PERCEPTION OF MUSIC - THE ELEMENT OF SURPRISE,2023,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7551/mitpress/6575.003.0016,Creating Surprise,2006,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18260/1-2--59541,Evaluating Creativity and Novelty in Large Language Model–Generated Design Assignments for Digital Systems Education,,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315159027-3,Novelty Twitter Accounts,2019,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0014649700004058,Large Language Models for Quality Control of Large Language Models,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3846/cs.2026.27323,The novelty myth as a normative model of creativity: a critical study of design practice,2026,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.21203/rs.3.rs-7992691/v1,"From Black Box to Disposition: SurveyingDivergence, Novelty, and Ethics in Large Language Models",2025,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1016/j.tsc.2025.101755,A framework for collaborating a Large Language Model tool in brainstorming for triggering creative thoughts,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5334/bde.f,Large language models and creativity,2025,R4,mixed,exclude,on-topic; weaker or less representative than an included work
+doi:10.1101/2025.06.12.25329503,Completeness and Quality of Neurology Referral Letters Generated by a Large Language Model for Standardized Scenarios,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5558054,Enhancing Domain-Specific Summarization Quality for Telecommunications via Large Language Model Adaptation,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5388358,Measuring New Quality Productivity with Large Language Model-based Agents: Evidence on Government Subsidies from China,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1101/2024.12.20.24319373,Evaluating the Quality of Mental Health Information Generated by Large Language Model Chatbots,2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.55277/researchhub.83pentno.1,Generative Semantic Exploration: A Mathematical Framework forControlled Creativity in Large Language Models,2025,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/wkbms_v1,Human direction drives creativity with large language models,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780429328503-2,"Language, Discourse and Creativity",2024,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6864773,Quality Assurance of Large Language Model-based Software: A Systematic Literature Review,2026,R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2006.14651,Influence Functions in Deep Learning Are Fragile,2021,R1,opposes,include,
+doi:10.5334/tismir.151,Perceptual and automated estimates of infringement in 40 music copyright cases,2023,R2,mixed,include,
+doi:10.1038/s42256-024-00878-8,A large-scale audit of dataset licensing and attribution in AI,2024,R3,opposes,include,
+doi:10.1038/s42256-024-00857-z,"Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI",2024,R3,mixed,include,
