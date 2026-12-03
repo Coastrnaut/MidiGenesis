@@ -75,6 +75,58 @@ $env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"   # adjust to your Qt kit
 
 The CLI does not use Qt and runs from the build tree as is.
 
+### Build speed options (MG-639)
+
+All three are on by default, change no compiled output and can be turned off at configure time.
+
+- **Parallel compile within a project** (`MIDIGENESIS_VS_PARALLEL_COMPILE`, default `ON`, Visual Studio generators
+  only). With the Visual Studio generators, `cmake --build -j N` builds N projects at once, but each project compiles
+  its files one after another. `mg_core` alone has about 400 sources and every target depends on it. The option turns
+  on MSBuild's Multi-ToolTask (`UseMultiToolTask`), which compiles the files of one project in parallel.
+  `EnforceProcessCountAcrossBuilds` keeps one limit on compiler processes across all projects and MSBuild instances on
+  the machine. The limit is the number of logical processors, or `-DMIDIGENESIS_VS_COMPILE_PROCESSES=<n>` (agents on
+  the shared host use 8, matching `-j 8`).
+
+  This is used instead of `/MP` because each source file still gets its own compiler process with the same options,
+  so the result is the same with or without a compiler cache. With a shared `/Zi` PDB (Debug), MSBuild adds `/FS`
+  itself; that serializes PDB writes and does not change the generated code. `/MP` combined with `/m` would also
+  oversubscribe the CPU. Ninja already compiles per file in parallel, so the option does nothing there.
+  `build.parallel_compile` checks the generated `mg_core` project.
+- **Compiler cache** (`MIDIGENESIS_COMPILER_CACHE`, default `ON`). If `sccache` is already installed (found on
+  `PATH`, or at a path you give with `-DMG_SCCACHE_PROGRAM=<path>`), configure uses it as the compiler launcher. The
+  build never downloads, installs or runs it at configure time. CMake supports compiler launchers only with the Ninja
+  and Makefile generators. With the Visual Studio presets and on CI, configure therefore reports the cache without
+  using it. Configure prints `MidiGenesis: compiler cache <status>`, and `MG_COMPILER_CACHE_STATUS` in
+  `CMakeCache.txt` holds one of these statuses:
+
+  - `disabled`: the option is off.
+  - `user-launcher`: you set `CMAKE_CXX_COMPILER_LAUNCHER` yourself; it is kept.
+  - `absent`: no `sccache` was found.
+  - `unsupported-generator`: `sccache` was found, but the generator cannot use a launcher.
+  - `active`: `sccache` is the C and C++ compiler launcher.
+
+  When the cache is active with MSVC, Debug and RelWithDebInfo use embedded `/Z7` debug information, unless you set
+  `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT`. A shared `/Zi` PDB cannot be cached. Release has no debug information and is
+  unaffected. To use the cache, configure from a Developer PowerShell with `-G Ninja`. `build.compiler_cache` tests
+  each decision, using a labelled stub program in place of a real `sccache`.
+- **Qt code generation only where needed**. `qt_standard_project_setup()` turns AUTOMOC and AUTOUIC on everywhere.
+  With the Visual Studio generators, every target that has them also gets two helper projects
+  (`<target>_autogen`, `<target>_autogen_timestamp_deps`). The following never get code generation:
+
+  - targets that link no Qt (`cmake/MidiGenesisAutogen.cmake`);
+  - test programs, unless they ask for it with `set_target_properties(<name> PROPERTIES AUTOMOC ON)` after
+    `mg_test_program` (`mg_add_qtest` already does);
+  - the three test runners.
+
+  Configure stops, naming the program and the fix, if a Qt test program without AUTOMOC has a meta-object macro or
+  includes a generated `.moc` or `ui_` file (`build.autogen_guard`).
+
+To compare build times, use `scripts/build_timing.ps1 -Preset <windows-msvc|windows-msvc-core> -BinaryDir <new dir>
+-Label <name> -OutDir <dir>`. It times configure, a clean build, a no-op build, three incremental builds (after
+touching a test source, a core source and `include/midigenesis/mgl/ast.h`), the test listing and the test run in a
+fresh directory. For every step it records the CPU load and the number of concurrent compiler processes. It runs
+everything at below-normal priority with `-j 8` by default.
+
 ## 4. Qt-free core proof (optional)
 
 ```powershell

@@ -3,6 +3,8 @@
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# MG-639: compiler cache and Qt code-generation guard checks (script mode).
+include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
 
 mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
 target_link_libraries(core_standalone_check PRIVATE mg_core)

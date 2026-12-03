@@ -31,7 +31,7 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 
 **Independent Test**: project count and `ctest -N` / runner `--list` equality before vs after; suites pass.
 
-- [ ] T005 [P] [US1] Scanner fixtures in tests/fixtures/build/autogen/ (plain.cpp none; qobject.cpp Q_OBJECT; gadget_header.cpp + gadget_header.h with Q_GADGET in the same-name header; moc_include.cpp including "moc_include.moc"; ui_include.cpp including "ui_form.h"; comment_only.cpp mentioning QObject without macros)
+- [ ] T005 [P] [US1] Scanner fixtures in tests/fixtures/autogen_guard/ (plain.cpp none; qobject.cpp Q_OBJECT; gadget_header.cpp + gadget_header.h with Q_GADGET in the same-name header; moc_include.cpp including "moc_include.moc"; ui_include.cpp including "ui_form.h"; comment_only.cpp mentioning QObject without macros)
 - [ ] T006 [US1] Guard test tests/cmake/autogen_guard_test.cmake (cmake -P: expected need/no-need per fixture) registered as `build.autogen_guard` in tests/build.cmake; run red (helper missing) and log to .autonomy/evidence/MG-639/red-phase.log
 - [ ] T007 [US1] Implement `mg_sources_need_autogen(<out> <base-dir> <sources>...)` in tests/cmake/MidiGenesisTestRunners.cmake (FR-006)
 - [ ] T008 [US1] `mg_test_program` sets AUTOMOC/AUTOUIC/AUTORCC OFF on each program right after add_library; runners get the same OFF; signature unchanged (FR-005, FR-007)
@@ -63,6 +63,15 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 - [ ] T017 [P] Document the cache option, statuses, generator limit, /Z7 vs /Zi, code-generation default and the guard, and the measuring script in docs/guides/build.md (FR-011)
 - [ ] T018 Full Release ctest and core Release ctest on the slot trees; logs to .autonomy/evidence/MG-639/ (SC-003)
 - [ ] T019 Remove the measurement build dirs build/mg639-* (feature-owned, gitignored); leave the slot clean and committed
+
+## Phase 7: Lead scope addition (parallel compile within projects) and policy change
+
+- [ ] T020 Multi-ToolTask settings in mg_apply_flags with option MIDIGENESIS_VS_PARALLEL_COMPILE and cache MIDIGENESIS_VS_COMPILE_PROCESSES in cmake/MidiGenesisCompilerFlags.cmake (FR-014)
+- [ ] T021 Test build.parallel_compile (tests/cmake/parallel_compile_test.cmake, registered in tests/build.cmake for Visual Studio generators) checking the generated mg_core project, incl. negative runs (FR-014)
+- [ ] T022 Qt code generation off for every target that links no Qt in cmake/MidiGenesisAutogen.cmake, called at the end of CMakeLists.txt (FR-016)
+- [ ] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core, Debug mg_core subset) (FR-015)
+- [ ] T024 After measurements with the same steps (full, core, Debug mg_core subset), plus one Debug mg_core run with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate the Multi-ToolTask effect (FR-015)
+- [ ] T025 Test scripts print OK only when no check failed (SEND_ERROR does not stop -P scripts; PASS_REGULAR_EXPRESSION would otherwise hide failures) in tests/cmake/*_test.cmake
 
 ## Optional real validation (not performed here)
 
