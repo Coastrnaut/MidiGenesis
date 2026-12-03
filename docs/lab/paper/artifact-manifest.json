@@ -23,7 +23,8 @@
   "docs/lab/paper/exp\\x12_analyze.py": "e163b2e1189e6281460e1cbecec5071076f54fda732074bb2483c3866f0a06e5",
   "docs/lab/paper/exp\\x12_run.py": "4a0bdc8907cc537a0f2296e4422d17609243701884bad33aed9f60c0bc1d6bef",
   "docs/lab/paper/exp\\x3_run.py": "2e9109f8368a61b4b8ac59f3e612dcd3f3d18480e80b170da8e6bd9adb048c6e",
-  "docs/lab/paper/exp\\x567_run.py": "4d8286a48a3ec129ef0507275dc66448add50b5e83da9140c4832dfea2587028"
+  "docs/lab/paper/exp\\x567_run.py": "4d8286a48a3ec129ef0507275dc66448add50b5e83da9140c4832dfea2587028",
+  "docs/lab/paper/exp\\x4_run.py": "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0"
  },
  "fixtures": {
   "01_ignition.mgl": "de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786",
@@ -55,7 +56,10 @@
   "attempts_x3.jsonl": "0fa4bacde089015b3ae1915af1aae24765a72abd9ed64982d31c14bfd7ad35b1",
   "attempts_x567.jsonl": "467b3e9959708846aebcf4efe0b78ccb47f668e6f1e7d1c06f2a69db138a0069",
   "x1_pairs.jsonl": "210327256f9b38c7d7ef15c7045be9adee0776f07ef128f3a99aa89acbd7a9ec",
-  "x2_runs.jsonl": "f0ff34cc0e51993aa76e488c6f2bbb2964d376efce2f411124afc2b38c838472"
+  "x2_runs.jsonl": "f0ff34cc0e51993aa76e488c6f2bbb2964d376efce2f411124afc2b38c838472",
+  "out/paper-exp/run1/x4_results.json": "30bc39eed9cb93372791ffe8d3bf8af359ae54aaba44763298fde973031a27cb",
+  "out/paper-exp/run1/attempts_x4.jsonl": "f92e4a081dac35fd2cb8eb529ecc6c4f83ae5fb518f6f62f37301f84a06aa91d",
+  "out/paper-exp/run1/x4_cases.jsonl": "3e2406e5e01a65ddf6271c2167ee6d8bff75b498fdc43f96bd9ed05160f27fdc"
  },
  "commands": [
   "python -I docs/lab/paper/exp/briefs.py out/paper-exp/presets.tsv docs/lab/paper/exp/briefs.json",

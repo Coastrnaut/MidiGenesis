@@ -8,7 +8,7 @@ under the frozen [preregistration.json](preregistration.json). Deviations are in
 
 | Class | Items | Status in the paper |
 |---|---|---|
-| **Confirmatory (this paper, preregistered, offline)** | X1, X2, X3, X5, X6, X7 run; X4 running | Reported as results, with their limits |
+| **Confirmatory (this paper, preregistered, offline)** | X1-X7 all run | Reported as results, with their limits |
 | **Prior-protocol computational** | MG-286 offline benchmark (A1 vs A0 opposite to the preregistered H2); MG-287 validity study (11 failures) | Reported as prior negative results, with source paths (baseline.md §4.2) |
 | **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a (Qwen Q1-Q4, Claude C1-C2) | Exploratory system observations (feasibility, failure modes, cost); never confirmatory |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
@@ -118,7 +118,24 @@ Readings:
   - Having most candidates non-dominated also limits how useful Pareto filtering is on such small pools.
 
 ### X4 Transactional edit safety (RQ07)
-Running (scripted through the shipped `midigenesis_ws command`); results will be added here.
+Scripted through the shipped `midigenesis_ws command` (`exp/x4_run.py`) on 8 workspaces (B01-B08 prose, seed 1),
+10 cases per class per workspace. Every edit in every class is the same velocity change to one note, so the classes
+differ only in the fault.
+
+| Class | n | Refused, state unchanged | Wilson 95% | Refusal |
+|---|---|---|---|---|
+| Stale base revision | 80 | 80 | 0.95-1.00 | exit 7 `ws.service.stale` (80) |
+| Locked track | 80 | 80 | 0.95-1.00 | exit 7 `ws.service.locked` (80) |
+| Invalid content | 80 | 80 | 0.95-1.00 | exit 4 `ws.command.param` (56), exit 5 `ws.envelope.ids` (24) |
+| Control (valid edit) | 80 | 80 accepted, state changed | 0.95-1.00 | - |
+
+- All 41 lock-setup steps succeeded, and `validate` returned 0 for every workspace at the end.
+- Deviation 5: dangling track or note references cannot be written, because an edit replaces the whole score. The
+  invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids (10 types, fixed from
+  the validator code before the run). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
+  80. The 56 exit-4 cases return `ok: false` with an explicit code, which meets the preregistered rule.
+- **Scope:** single-process, sequential commands on one machine. Concurrent writers, crash recovery and the GUI and
+  MCP paths were not tested here.
 
 ## 4. Exploratory provider observations (not confirmatory; one run per cell)
 P1a on the four "Lantern Hours" briefs ([../p1/RESULTS.md](../p1/RESULTS.md) on main):
