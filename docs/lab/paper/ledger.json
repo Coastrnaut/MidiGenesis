@@ -2541,7 +2541,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
+    "speckit": "C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
    },
    "spec": "specs/rp-114-c20-r1-evidence"
   },
@@ -2569,7 +2569,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
+    "speckit": "C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
    },
    "spec": "specs/rp-115-c20-r2-evidence"
   },
@@ -2597,7 +2597,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
+    "speckit": "C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
    },
    "spec": "specs/rp-116-c20-r3-evidence"
   },
@@ -2625,7 +2625,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
+    "speckit": "C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
    },
    "spec": "specs/rp-117-c20-r4-evidence"
   },
@@ -2946,7 +2946,7 @@
    ],
    "spec": "specs/rp-137-c20-argument",
    "progress": {
-    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
+    "speckit": "C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
    }
   },
   {
@@ -3856,6 +3856,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-110,RP-111,RP-112,RP-113,RP-136: implemented_awaiting_review - C19 round-3 review applied; counts R1 3/0 R2 2/2 R3 4/1 R4 6/4; awaits re-review"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-114,RP-115,RP-116,RP-117,RP-137: implemented_awaiting_review - C20 round-3 review applied; counts R1 4/3 R2 4/4 R3 4/4 R4 6/2; awaits re-review"
   }
  ]
 }
