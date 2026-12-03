@@ -69,3 +69,10 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T022 Correct `docs/lab/paper/argument-nodes/C08.md`: Qualifiers: silent MusicXML drops (<= 276 words whole file, the pre-existing count); shorten fields, never drop them
 - [X] T023 Correct the shared paper text that states the same thing: manuscript.md §3.8 MusicXML sentence
 - [X] T024 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C08.json` parses
+
+## Phase 11: Convergence (review round 5)
+
+- [X] T025 Correct the claim-level `counterargument` ("six of seven pairs"; "in the quartet texture, 1 vs 43 points") and redteam_response CL-02 (same two facts) per review-round5-C08.json claim_wording / redteam_coverage (contradicts)
+- [X] T026 Verify at origin/main (a3408665) and apply the code-alignment precision fixes: `revised_claim` "tempo changes after the first tick" (src/export/package.cpp:249-250 uses bpmAt(0) only) and `gaps` "src/midi/smf.cpp:231-251, applied at :317"; report the manuscript Sec 3.8 replacement to the lead instead of editing manuscript.md per review-round5-C08.json code_alignment_review (contradicts)
+- [X] T027 Correct `docs/lab/paper/argument-nodes/C08.md` Qualifiers: "six of seven pairs between diff tools"; "doubled pitches, unequal chord durations" (chord durations are unified, not dropped; package.cpp:223); keep the whole file at most 275 words per review-round5-C08.json node_review (contradicts)
+- [X] T028 Add claim-level `review_response` items with `answer_type` for every round-5 finding and `wording_log` entries with the previous wording; run `python -I scripts/quality_gate.py scan` and check C08.json parses per FR-007 / FR-008 (partial)

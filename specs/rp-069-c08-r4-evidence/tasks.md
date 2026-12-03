@@ -82,3 +82,9 @@ MVP = US1 (the direct measurement study merged). US2 and US3 complete the reason
 - [X] T029 Relabel Torras et al. 2024 indirect (position statement) and write "Torras et al. argue" in finding and argument_note per review-round4 contrary_reviews C08-R4 Torras (contradicts)
 - [X] T030 Adopt the reviewer's because-version in `revised_text` (canonical music-aware forms give a comparison tool fixed units to match), drop "reproducibly", use one severity term ("only moderately", matching Hajic jr. et al.) in revised_text and argument_note, and re-run `why_because_test` against the current revised_claim per review-round4 why_because_review / argument_notes C08-R4 (partial)
 - [X] T031 Add `answer_type` codes to all C08-R4 `redteam_response` items, correct the TSM and SMB responses, add a `wording_log` entry and validate C08.json per review-round4 redteam_coverage (3) / FR-007 / FR-008 (partial)
+
+## Phase 11: Convergence (review round 5)
+
+- [X] T032 Correct the TSM diff count "five of six listed pairs" to "six of seven pairs" (seven Table 1 pairs with results from both tools; six differ 2.1-4.4x, DCML1 min agrees) in the contrary finding and bearing, R4 revised_text, R4 argument_note and R4 redteam_response[0] per review-round5-C08.json contrary_reviews C08-R4 TSM / redteam_coverage (contradicts)
+- [X] T033 Qualify the Sheet Music Benchmark kern-ekern gap (1 vs 43 points) as the quartet texture in the contrary bearing, R4 revised_text and R4 argument_note after re-checking Table 2 per review-round5-C08.json contrary_reviews C08-R4 SMB (partial)
+- [X] T034 Record a C08-R4 `review_response` with `answer_type` for both findings, add `wording_log` entries with the previous wording, add `round5_fix` notes on both contrary entries and validate C08.json (links keep source_url, access, sha256) per FR-007 / FR-008 (partial)
