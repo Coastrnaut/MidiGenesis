@@ -77,3 +77,8 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 - [X] T026 Extend Atil et al.: locator beyond the abstract (Fig. 1, Sec 5.1, Sec 8.1) and counterevidence (Sec 8.1: local unoptimised Llama3-8b deterministic); align its work_key with C01 (arxiv:2408.04667) per review-round4-C03.json contrary_reviews and consistency_notes (partial)
 - [X] T027 Align the FID Lottery SAME-SEED contrary bearing with the argument_note (aggregate metrics only; does not temper the LLM-stage limit) per review-round4-C03.json argument_notes[R4] (contradicts)
 - [X] T028 Add music_domain fields to every C03-R4 link and contrary entry (false for the ML seed studies) per review-round4-C03.json consistency_notes (missing)
+
+## Phase 12: Convergence
+
+- [X] T029 Add source_url and cache_sha256 (with cache_file) to the C03-R4 FID Lottery contrary entry (arxiv:2606.20536), copied from the same work's R4 link and re-hashed from docs/pdf per review-round5-C03.json contrary_reviews[R4 arxiv:2606.20536] (partial)
+- [X] T030 Add source_url (arXiv 2506.09501 v2 PDF) and cache_sha256 to the Yuan et al. contrary entry (doi:10.52202/085713-5653) and trim its 'task-dependent' FID-Lottery nuance to match the argument_note per review-round5-C03.json contrary_reviews[R4 doi:10.52202/085713-5653] (partial)
