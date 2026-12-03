@@ -125,10 +125,10 @@ IteraSong); no `no_direct_search` is needed.
 - **FR-005**: Writes MUST be limited to `lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` and this
   feature directory; no git writes, no `.specify/feature.json` edits.
 - **FR-006**: Directness MUST follow the round-2 review files over worker fields.
-- **FR-008**: No link MUST be removed from C09-R2; no new search is run; the stale ledger baseline is reported to the
-  lead, not edited.
 - **FR-007**: The feature ends "implemented, awaiting re-review" if the note was edited, otherwise "implemented, no
   change".
+- **FR-008**: Links MUST NOT be removed from C09-R2; no new search is run; the stale ledger baseline is reported to the
+  lead, not edited.
 
 ### Key Entities
 

@@ -115,7 +115,8 @@ at least 2 sources tagged RP-073.
 ### Edge Cases
 
 - The scout labels a candidate "direct" but the work describes infrastructure without testing transfer or reuse: the
-  verified directness is recorded and the scout label kept in `scout_directness`.
+  verified directness is recorded and the scout label kept in `scout_directness`. Exception (Clarifications, lead
+  decision 2026-12-03): Hentschel et al. stays provisionally direct on the MOODS precedent, pending re-review.
 - A repository copy (Polfreman, Boutard) differs from the version of record: identity checked against Crossref; page
   locators verified against the copy read; difference noted in `limitations`.
 - The cached PDF is missing or its hash differs: re-fetch lawfully once from the recorded open source; else drop.
@@ -160,8 +161,8 @@ at least 2 sources tagged RP-073.
 ### Measurable Outcomes
 
 - **SC-001**: 3 of 3 scout candidates decided (merged or dropped with a logged reason).
-- **SC-002**: C09-R4 has at least 3 verified full-text links after implementation (baseline 2 counted), pending
-  re-review of merged items.
+- **SC-002**: Reported as "counted N + merged pending M": closure towards the target of 3 counts only reviewed links
+  (lead decision 2026-12-03); merged links awaiting re-review are reported separately (baseline counted 2).
 - **SC-003**: Note at most 4 sentences, names at least 1 contrary work, 0 supporting citations of ReproZip.
 - **SC-004**: 0 merged items lack identity check, cache hash or own-read locator.
 - **SC-005**: Either at least 1 direct link or at least 6 logged no-direct queries over at least 2 sources.

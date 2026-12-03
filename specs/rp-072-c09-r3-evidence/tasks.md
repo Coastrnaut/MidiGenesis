@@ -12,37 +12,37 @@ Python `-I`; scratch `sk-c09/` under the session scratchpad.
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the current C09-R3 `links` work keys, `contrary` work keys and `argument_note` from `docs/lab/paper/lit/C09.json` into `sk-c09/rp-072-before.json`
+- [X] T001 Record the current C09-R3 `links` work keys, `contrary` work keys and `argument_note` from `docs/lab/paper/lit/C09.json` into `sk-c09/rp-072-before.json`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Derive counted and direct C09-R3 links from `docs/lab/paper/claim-evidence-matrix.csv` and `lit/review-round2-C07-C08-C09-C20.json` (review directness wins) into `sk-c09/rp-072-counts.json`; expected 4 counted (Decibel, OrpheusDB, MOODS, SHARP), 2 direct
+- [X] T002 Derive counted and direct C09-R3 links from `docs/lab/paper/claim-evidence-matrix.csv` and `lit/review-round2-C07-C08-C09-C20.json` (review directness wins) into `sk-c09/rp-072-counts.json`; expected 4 counted (Decibel, OrpheusDB, MOODS, SHARP), 2 direct
 
 ## Phase 3: User Story 1 - Absence of candidates confirmed (P1)
 
 **Goal**: recorded negative sweep. **Independent test**: quickstart step 1.
 
-- [ ] T003 [P] [US1] List all files in the eight `docs/lab/paper/lit/candidates/scout-*/` directories and record per directory the files and the count of items with `target_reason`/`claim_reason` C09-R3 or file name `C09-R3*` in `sk-c09/rp-072-sweep.json`
-- [ ] T004 [US1] If any C09-R3 item is found, stop and report it to the lead (do not merge under this feature); otherwise note "0 candidates" for the converge section
+- [X] T003 [P] [US1] List all files in the eight `docs/lab/paper/lit/candidates/scout-*/` directories and record per directory the files and the count of items with `target_reason`/`claim_reason` C09-R3 or file name `C09-R3*` in `sk-c09/rp-072-sweep.json`
+- [X] T004 [US1] If any C09-R3 item is found, stop and report it to the lead (do not merge under this feature); otherwise note "0 candidates" for the converge section
 
 ## Phase 4: User Story 2 - Argument note matches the round-2 review (P1)
 
 **Goal**: note meets contract items 2-5. **Independent test**: quickstart step 2.
 
-- [ ] T005 [US2] Split the live C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` into sentences and check (a) <= 4 sentences, (b) supporting works only from Decibel, OrpheusDB, MOODS, SHARP, (c) MOODS supports R2 and R3 from one Sec 5 design, (d) local-first merge-difficulty concession, (e) per-pattern / per-operator isolation scope; record pass/fail per point in `sk-c09/rp-072-notecheck.json`
-- [ ] T006 [US2] If any point fails, make the minimal edit to C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` (<= 4 sentences, counted links only) and append a search-log line with notes `RP-072 note-edit` to `docs/lab/paper/lit/search-log-C09.jsonl`; if all pass, make no edit
+- [X] T005 [US2] Split the live C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` into sentences and check (a) <= 4 sentences, (b) supporting works only from Decibel, OrpheusDB, MOODS, SHARP, (c) MOODS supports R2 and R3 from one Sec 5 design, (d) local-first merge-difficulty concession, (e) per-pattern / per-operator isolation scope; record pass/fail per point in `sk-c09/rp-072-notecheck.json`
+- [X] T006 [US2] If any point fails, make the minimal edit to C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` (<= 4 sentences, counted links only) and append a search-log line with notes `RP-072 note-edit` to `docs/lab/paper/lit/search-log-C09.jsonl`; if all pass, make no edit
 
-- [ ] T007 [US2] Decide on the SHARP dual-use remark per research D3: add it to the C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` only if the note stays <= 4 sentences with (c)-(e) intact; otherwise record it for the lead in the converge section of `specs/rp-072-c09-r3-evidence/tasks.md`
+- [X] T007 [US2] Decide on the SHARP dual-use remark per research D3: add it to the C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` only if the note stays <= 4 sentences with points (c)-(e) of T005 (MOODS non-independence, local-first concession, per-pattern / per-operator scope) intact; otherwise record it for the lead in the converge section of `specs/rp-072-c09-r3-evidence/tasks.md`
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Independent test**: >= 1 direct counted link.
 
-- [ ] T008 [US3] Confirm from `sk-c09/rp-072-counts.json` that at least 1 counted C09-R3 link has review directness "direct"; no `no_direct_search` is added to `docs/lab/paper/lit/C09.json`
+- [X] T008 [US3] Confirm from `sk-c09/rp-072-counts.json` that at least 1 counted C09-R3 link has review directness "direct"; no `no_direct_search` is added to `docs/lab/paper/lit/C09.json`
 
 ## Phase 6: Polish
 
-- [ ] T009 Run the quickstart checks in `specs/rp-072-c09-r3-evidence/quickstart.md` and compare C09-R3 `links` against `sk-c09/rp-072-before.json` (no link removed)
-- [ ] T010 Record in the converge section of `specs/rp-072-c09-r3-evidence/tasks.md`: sweep result, note result, status ("implemented, no change" or "implemented, awaiting re-review"), the SHARP decision, and the stale ledger baseline flag for the lead
+- [X] T009 Run the quickstart checks in `specs/rp-072-c09-r3-evidence/quickstart.md` and compare C09-R3 `links` against `sk-c09/rp-072-before.json` (no link removed)
+- [X] T010 Record in the converge section of `specs/rp-072-c09-r3-evidence/tasks.md`: sweep result, note result, status ("implemented, no change" or "implemented, awaiting re-review"), the SHARP decision, and the stale ledger baseline flag for the lead
 
 ## Dependencies
 
@@ -55,3 +55,15 @@ T003 (sweep) can run alongside T005 (note check): different files, both read-onl
 ## Implementation strategy
 
 MVP = US1 + US2 check without edits. Edit only on a failed point; stop and report on any unexpected candidate.
+
+## Phase 7: Convergence
+
+Status: implemented, awaiting re-review (2026-12-03). Sweep: 8 of 8 `lit/candidates/scout-*` directories checked; 0
+items target C09-R3. Note check: all T005 points passed (4 sentences; counted links only; MOODS non-independence;
+local-first concession; per-pattern / per-operator scope). SHARP decision (T007): the dual-use disclosure fitted, so
+sentence 3 now adds that SHARP also supports both R2 and R3, from different sections (Sec 4.3.1, 4.4.2, 6.2.3-6.2.4
+for R3; Sec 4.1-4.3, 6.2.1-6.2.2 for R2); the note stays at 4 sentences; one search-log line tagged
+`RP-072 note-edit`. Links unchanged: 4 counted, 2 direct (MOODS, SHARP). Lead flag: the ledger baseline for RP-072
+(2 verified / 0 direct) is stale; reported, not edited.
+
+- [ ] T011 Independent re-review (lead) of the edited C09-R3 `argument_note` (SHARP dual-use sentence) in `docs/lab/paper/lit/C09.json` per FR-007 (partial)

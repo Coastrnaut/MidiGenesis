@@ -117,8 +117,8 @@ The lead needs to know that C09-R1 has no music-domain crash-recovery study, bac
 - The cached PDF is missing in `docs/pdf/` or its sha256 differs: check `out/paper-cache` (legacy), re-fetch lawfully
   once; if it still fails, drop and log.
 - The locator does not contain the paraphrased finding: correct it from own reading (logged) or drop.
-- The preprint (Mohan et al.) has a published OSDI version: one study, both IDs recorded, published preferred if
-  lawfully readable.
+- The preprint (Mohan et al.) has a published OSDI version: one study, both IDs recorded; the locator is read in the
+  cached arXiv copy (per Clarifications), and the OSDI PDF is fetched only if the arXiv copy fails the hash check.
 - A candidate supports a different C09 reason better: not moved; noted for the lead.
 - Another agent is editing `lit/C09.json`: implementation waits for the lead's "proceed".
 

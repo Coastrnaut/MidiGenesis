@@ -111,6 +111,8 @@ non-independence point is present; the local-first concession and the per-patter
 - **FR-006**: Directness MUST follow the round-2 review files over worker fields.
 - **FR-007**: The feature ends "implemented, awaiting re-review" if the note was edited, otherwise "implemented, no
   change".
+- **FR-008**: SHARP's dual use (R2 and R3) MUST be added to the note only if the note stays at most 4 sentences with
+  all required points; otherwise it MUST be recorded in the converge note for the lead.
 
 ### Key Entities
 
