@@ -55,7 +55,8 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Which edges does the node propose? → A: Supports C06 (a damaging revision round can be rolled back, map P3 → P4);
   depends on C07 (atomic, revision-checked commits produce the versions C09 stores; the Gray / Haerder-Reuter / Pillai
   sources are shared, so not independent corroboration); supports C20 (recorded, reconstructable state for a research
-  instrument); supports C19 (change history is part of the provenance record). Each marked "proposed, for the lead's
+  instrument); supports C19 (change history is part of the provenance record; argument-map.md has no C09 → C19 edge yet, so this
+  one is new and kept as proposed per lead decision 2026-12-03). Each marked "proposed, for the lead's
   thesis step".
 - Q: How is the word limit counted? → A: All node text including field labels; target about 250, hard limit 275.
 
@@ -111,11 +112,11 @@ justification; no circular support; the shared C07/C09 transaction sources are d
 - **FR-007**: The node is written only to `docs/lab/paper/argument-nodes/C09.md`; `argument-map.md` is not edited; no
   git writes; no `.specify/feature.json` edits.
 - **FR-008**: The node MUST NOT be written before RP-070..RP-073 are implemented.
+- **FR-009**: Statements resting on merged links that await re-review MUST be marked "(pending re-review)" and MUST NOT
+  rest on such a link alone.
 - **FR-010**: The provenance half MUST be scoped to change history made through the workspace and MUST NOT rest on the
   non-counted provenance survey.
 - **FR-011**: Edges MUST disclose that C07 and C09 share transaction sources (Gray, Haerder-Reuter, Pillai).
-- **FR-009**: Statements resting on merged links that await re-review MUST be marked "(pending re-review)" and MUST NOT
-  rest on such a link alone.
 
 ### Key Entities
 
