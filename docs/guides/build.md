@@ -90,7 +90,7 @@ composition core never links Qt (MG-009).
 
 Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the Qt
 runtime (via windeployqt, one deployment step for the studio and one for the workspace CLI), the app-local VC++
-runtime (owner decision OD-2), the model and SoundFont manifests (JSON only, no weights or SoundFonts), the sample
+runtime (owner decision OD-2), the sample
 extension and the notices under one prefix. The last install step generates
 `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
 2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
@@ -103,7 +103,7 @@ cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # 
 C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
 ```
 
-Layout: `bin\` (executables, DLLs, `qt.conf`, `models\`, `extensions\sample_extension\`), `plugins\` (Qt
+Layout: `bin\` (executables, DLLs, `qt.conf`, `extensions\sample_extension\`), `plugins\` (Qt
 plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES, `licenses\`).
 
 ZIP package (no installer and no code signing):
@@ -138,3 +138,22 @@ No release has been published (owner decision OD-4: hold).
 python scripts/ledger.py validate          # ledger invariants
 python scripts/feature_evidence.py --check # docs/guides/feature-evidence.md is up to date
 ```
+
+## 7. Research binary drop
+
+The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions
+use one known, hashed build instead of probing worktrees:
+
+```powershell
+python -I scripts/lab_bin_drop.py            # add --dry-run to see the plan without writing anything
+```
+
+It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `mg_qt_tests` from
+`build\windows-msvc\Release` to `out\lab-bin\<short-sha>\` (out\ is gitignored), with the Qt runtime from
+`windeployqt --no-translations --no-compiler-runtime` (or `env.cmd`/`env.ps1` that put the Qt bin directory on
+PATH when windeployqt is unavailable), the non-Qt DLLs the executables import from the build directory, and
+`manifest.json` (commit, dirty flag ignoring `docs/lab/`, preset, UTC time, sha256 of every exe and DLL, and the
+output of `midigenesis catalog`, `midigenesis strategies` and `midigenesis_mcp --print-catalog`, or
+`"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The script refuses (exit 2)
+when an executable is missing or older than HEAD's commit time (`--allow-stale` overrides) and keeps the newest
+10 drops (`--keep N`). Other options: `--build-dir`, `--out`, `--qt-bin`, `--no-windeployqt`.

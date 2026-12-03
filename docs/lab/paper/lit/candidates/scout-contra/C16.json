@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.3389/fpsyg.2016.01487",
+  "title": "The Effect of Expert Performance Microtiming on Listeners' Experience of Groove in Swing or Funk Music",
+  "authors": "Olivier Senn; Lorenz Kilchenmann; Richard von Georgi; Claudia Bullerjahn",
+  "year": 2016,
+  "venue": "Frontiers in Psychology 7:1487",
+  "doi": "10.3389/fpsyg.2016.01487",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://doi.org/10.3389/fpsyg.2016.01487",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Abstract; Sec 3 (Results), Figure 3",
+  "finding": "Groove ratings were equally high for fully quantized playback and for the original expert microtiming, and fell only when microtiming was exaggerated beyond the performed magnitude; 160 listeners, swing and funk.",
+  "entailment": "contrary: Encoding performance timing variation did not raise the groove experience over a strict grid, so timing deviation is not a reliable quality lever; at large magnitudes it harms.",
+  "bearing": "Encoding performance timing variation did not raise the groove experience over a strict grid, so timing deviation is not a reliable quality lever; at large magnitudes it harms.",
+  "context": "Two recorded bass/drums performances (swing, funk) with microtiming scaled from quantized to exaggerated; 79 expert and 81 non-expert listeners.",
+  "limitations": "Two styles, two short bass/drum excerpts; groove experience, not overall musical quality; MIDI humanization is random, not expert microtiming, which is if anything less favourable.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "905733c1cb5a9683711943cbf2b3aa311d47d13061b9b1b9f0f21345327760a4",
+  "cache_file": "fpsyg-2016.01487.pdf",
+  "source_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2016.01487/pdf",
+  "target_reason": "C16-R3",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Concede: present timing/velocity parameters as controllable and measurable, not as quality improvements; default humanization should stay small and style-relative, and claims about groove need listening tests.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

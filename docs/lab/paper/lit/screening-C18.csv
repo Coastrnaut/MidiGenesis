@@ -1,0 +1,41 @@
+work_key,title,year,stage,decision,reason,claim_reason
+ismir:2013-210,Empirical Analysis of Track Selection and Ordering in Electronic Dance Music,2013,full_text,include,albums have smallest timbral transitions; key not significant,C18-R1;C18-R3 (contrary)
+ismir:2007-341,A Closer Look on Artist Filters for Musical Genre Classification,2007,full_text,include,same-artist nearest neighbours 48.84%,C18-R1
+ismir:2005-053,Improvements of Audio-Based Music Similarity and Genre Classification,2005,full_text,exclude,album/artist effect only speculated,C18-R1
+doi:10.1007/978-3-031-34732-0_24,Understanding and Compressing Music with Maximal Transformable Patterns,2023,full_text,include,transformation-aware patterns link tune-family members,C18-R2
+doi:10.5334/tismir.116,Towards Leitmotif Activity Detection in Opera Recordings,2021,full_text,include,cross-work motif recurrence; detector fragility,C18-R2
+doi:10.1080/09298215.2017.1316292,Finding Occurrences of Melodic Segments in Folk Songs Employing Symbolic Similarity Measures,2017,abstract,exclude,OA PDF not retrievable by script; not read,C18-R2
+doi:10.1080/09298215.2024.2423610,The algorithmic nature of song-sequencing,2023,full_text,include,order regularities vs shuffles,C18-R3
+ismir:2017-bittner,Automatic Playlist Sequencing and Transitions,2017,full_text,include,sequence objective; fewer abrupt pairs,C18-R3
+doi:10.1371/journal.pone.0316963,An album is a story: Feature arcs in sequences of tracks,2025,full_text,include,position arcs; pairwise contrast random,C18-R3
+arxiv:2411.07772,Automatic Album Sequencing,2024,full_text,exclude,late-breaking demo without quantitative results,C18-R3
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,intra-set distance as diversity,C18-R4
+doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,corpus self-originality baseline,C18-R4
+arxiv:2509.13658,SSIMuse,2025,full_text,include,bar-level replication detection,C18-R4
+ismir:2015-janssen,A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments,2015,full_text,include,annotated cross-melody segment occurrences detected with measured error,C18-R2
+doi:10.1080/09298215.2016.1208666,Evaluating the Role of Repeated Patterns in Folk Song Classification and Compression,2016,title,exclude,publisher PDF blocked; not read,C18-R2
+doi:10.1177/1029864912448329,Melodic similarity among folk songs: An annotation study,2012,title,exclude,repository PDF behind bot challenge; not read,C18-R2
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,exclude,revision 2 (for R4 only): diversity not duplication,C18-R4
+ismir:2005-mandel,Song-Level Features and Support Vector Machines for Music Classification,2005,full_text,include,revision 3: same-album vs separate-album artist ID (album effect),C18-R1
+doi:10.1109/ijcnn.2019.8851988,Music Artist Classification with Convolutional Recurrent Neural Networks,2019,full_text,include,revision 3: song vs album split replicates album effect,C18-R1
+zenodo:1415721,Towards Quantifying the Album Effect in Artist Identification,2006,full_text,exclude,revision 3: 2-page poster with one qualitative example; used as contrary (production imprint),C18-R1
+arxiv:2407.14364,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,full_text,include,revision 3: forced-replication detection experiment,C18-R4
+doi:10.5281/zenodo.849592,Album and Artist Effects for Audio Similarity at the Scale of the Web,2009,full_text,include,"revision 3 (RP-106): scout-music candidate verified (identity, hash, locator); direct, audio; finding corrected (no rhythm album effect; production attribution)",C18-R1
+doi:10.5281/zenodo.1417134,Automatic Tune Family Identification by Musical Sequence Alignment,2015,full_text,include,"revision 3 (RP-107): scout-theory candidate verified; direct, symbolic; accuracy in-sample",C18-R2
+doi:10.3389/fpsyg.2017.00662,Perception of Leitmotives in Richard Wagner's Der Ring des Nibelungen,2017,full_text,include,"revision 3 (RP-107): scout-theory candidate verified; indirect (within one opera, audio; scout said direct)",C18-R2
+doi:10.1140/epjds/s13688-025-00531-3,The impact of playlist characteristics on coherence in user-curated music playlists,2025,full_text,include,"revision 3 (RP-108): scout-theory candidate verified; indirect link (user playlists, audio features)",C18-R3
+doi:10.1007/s13735-019-00169-8,"Order, context and popularity bias in next-song recommendations",2019,full_text,include,"revision 3 (RP-108): include as contrary; offered by scout-theory and scout-contra, merged once (scout-contra entry kept); indirect",C18-R3
+arxiv:2509.16662,On the De-duplication of the Lakh MIDI Dataset,2025,full_text,include,"revision 3 (RP-109): scout-music candidate verified; direct, symbolic; ISMIR 2025 version verified via Zenodo; finding corrected (union precision 0.88)",C18-R4
+doi:10.5920/jcms.950,The Ai Music Generation Challenge 2020: Double Jigs in the Style of O'Neill's 1001,2021,full_text,include,revision 3 (RP-109): scout-music candidate verified; indirect (human expert screening),C18-R4
+doi:10.1145/3462203.3475893,Automatic and User-Tailored Playlist Sequencing,2021,title,exclude,audio playlist sequencing system; not symbolic or generation; not direct for C18-R3,C18-R3
+doi:10.3389/fpsyg.2017.00639,Modeling Timbre Similarity of Short Music Clips,2017,full_text,include,red team RP-155: timbre models explain little of listener similarity; contrary,C18-R1 (contrary)
+doi:10.5281/zenodo.1417105,In Search of the Consensus Among Musical Pattern Discovery Algorithms,2017,full_text,include,red team RP-155: pattern discovery disagreement; contrary,C18-R2 (contrary)
+doi:10.5334/tismir.250,Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification,2025,full_text,include,red team RP-155: motif discovery F1 far from annotations; contrary (mixed),C18-R2 (contrary)
+doi:10.48550/arxiv.1810.01520,An Analysis of Approaches Taken in the ACM RecSys Challenge 2018 for Automatic Music Playlist Continuation,2019,full_text,include,red team RP-155: order-agnostic methods win; contrary,C18-R3 (contrary)
+doi:10.1007/s11257-019-09237-4,Effects of recommendations on the playlist creation behavior of users,2019,full_text,include,red team RP-155: users rank order low; contrary (mixed),C18-R3 (contrary)
+doi:10.5281/zenodo.1416970,On Inter-Rater Agreement in Audio Music Similarity,2014,full_text,include,red team RP-155: low human similarity agreement; contrary,C18-R4 (contrary)
+doi:10.5281/zenodo.3527852,Can We Increase Inter- and Intra-Rater Agreement in Modeling General Music Similarity?,2019,full_text,include,red team RP-155: agreement only with curated material; contrary (mixed),C18-R4 (contrary)
+doi:10.31234/osf.io/76fmq,Agreement among human and automated estimates of similarity in a global music sample,2020,full_text,include,red team RP-155: human vs automated similarity weak; contrary,C18-R4 (contrary)
+doi:10.18653/v1/2021.eacl-main.25,Evaluating the Evaluation of Diversity in Natural Language Generation,2021,full_text,include,red team RP-155: surface diversity metrics track form (text); contrary (indirect),C18-R4 (contrary)
+doi:10.23919/eusipco63237.2025.11226725,Contrastive Audio-Midi Learning for Symbolic-Domain Musical Instrument Classification,2025,title,exclude,"instrument classification, not within-album/artist instrumentation consistency (RP-106 round4 symbolic-counterpart search)",C18-R1
+doi:10.7717/peerjcs.1410,[PeerJ CS rock-artist MIDI study; table 5 only seen],,title,exclude,"not read; table-level record only, no evidence of a within-album instrumentation measure (RP-106 round4 symbolic-counterpart search)",C18-R1

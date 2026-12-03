@@ -1,0 +1,44 @@
+{"ts": "2026-12-03T15:06:37+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "tool hallucination large language model agents benchmark", "hits": 36546, "screened": 15}
+{"ts": "2026-12-03T15:06:38+00:00", "rp": "RP-142", "reason": "R1", "source": "crossref", "query": "tool hallucination large language model agents benchmark", "hits": 6086144, "screened": 15}
+{"ts": "2026-12-03T15:06:39+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "retrieval augmented generation hallucination faithfulness to context", "hits": 11791, "screened": 15}
+{"ts": "2026-12-03T15:06:39+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "knowledge conflict LLM ignores retrieved context", "hits": 12200, "screened": 15}
+{"ts": "2026-12-03T15:06:40+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "ReAct reasoning acting language models hallucination", "hits": 10509, "screened": 15}
+{"ts": "2026-12-03T15:06:40+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "large language models symbolic music understanding benchmark", "hits": 17442, "screened": 15}
+{"ts": "2026-12-03T15:06:41+00:00", "rp": "RP-142", "reason": "R1", "source": "crossref", "query": "large language models symbolic music understanding benchmark", "hits": 4390421, "screened": 15}
+{"ts": "2026-12-03T15:06:41+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "LLM music theory reasoning ABC notation evaluation", "hits": 105, "screened": 15}
+{"ts": "2026-12-03T15:06:42+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "tool-augmented language models limitations survey", "hits": 321937, "screened": 15}
+{"ts": "2026-12-03T15:06:42+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "irrelevant context distracts large language models", "hits": 52326, "screened": 15}
+{"ts": "2026-12-03T15:06:43+00:00", "rp": "RP-142", "reason": "R1", "source": "openalex", "query": "replication tool use LLM evaluation null result", "hits": 11204, "screened": 15}
+{"ts": "2026-12-03T15:06:44+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "code editing format diff versus whole file large language model", "hits": 5253, "screened": 15}
+{"ts": "2026-12-03T15:06:44+00:00", "rp": "RP-142", "reason": "R2", "source": "crossref", "query": "code editing format diff versus whole file large language model", "hits": 171391, "screened": 15}
+{"ts": "2026-12-03T15:06:45+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "LLM generated patches malformed apply failure", "hits": 1880, "screened": 15}
+{"ts": "2026-12-03T15:06:45+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "agent-computer interface software engineering language model agents", "hits": 179244, "screened": 15}
+{"ts": "2026-12-03T15:06:46+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "search replace edit format large language model code repair", "hits": 24345, "screened": 15}
+{"ts": "2026-12-03T15:06:46+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "automated program repair plausible patches overfitting", "hits": 1168, "screened": 15}
+{"ts": "2026-12-03T15:06:47+00:00", "rp": "RP-142", "reason": "R2", "source": "crossref", "query": "automated program repair plausible patches overfitting", "hits": 3065607, "screened": 15}
+{"ts": "2026-12-03T15:06:48+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "structured output format restrictions degrade LLM performance", "hits": 11376, "screened": 15}
+{"ts": "2026-12-03T15:06:48+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "function calling errors large language models benchmark", "hits": 62110, "screened": 15}
+{"ts": "2026-12-03T15:06:48+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "symbolic music editing infilling language model", "hits": 429, "screened": 15}
+{"ts": "2026-12-03T15:06:49+00:00", "rp": "RP-142", "reason": "R2", "source": "openalex", "query": "code editing benchmark LLM instruction-following edits", "hits": 45963, "screened": 15}
+{"ts": "2026-12-03T15:06:49+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "is self-repair a silver bullet code generation", "hits": 4241, "screened": 15}
+{"ts": "2026-12-03T15:06:50+00:00", "rp": "RP-142", "reason": "R3", "source": "crossref", "query": "is self-repair a silver bullet code generation", "hits": 2766864, "screened": 15}
+{"ts": "2026-12-03T15:06:50+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "test suite overfitting patch correctness assessment", "hits": 4520, "screened": 15}
+{"ts": "2026-12-03T15:06:51+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "compiler feedback LLM code repair improvement", "hits": 6276, "screened": 15}
+{"ts": "2026-12-03T15:06:51+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "constrained decoding grammar quality degradation language model", "hits": 7031, "screened": 15}
+{"ts": "2026-12-03T15:06:52+00:00", "rp": "RP-142", "reason": "R3", "source": "crossref", "query": "constrained decoding grammar quality degradation language model", "hits": 6599454, "screened": 15}
+{"ts": "2026-12-03T15:06:52+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "JSON schema validation LLM structured output reliability", "hits": 13578, "screened": 15}
+{"ts": "2026-12-03T15:06:53+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "verification feedback loop LLM agents failure", "hits": 34391, "screened": 15}
+{"ts": "2026-12-03T15:06:53+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "music rule-based constraint checking generation evaluation", "hits": 57022, "screened": 15}
+{"ts": "2026-12-03T15:06:54+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "weak test oracle false positives code generation evaluation", "hits": 13172, "screened": 15}
+{"ts": "2026-12-03T15:06:54+00:00", "rp": "RP-142", "reason": "R3", "source": "openalex", "query": "survey self-correction large language models external feedback", "hits": 106953, "screened": 15}
+{"ts": "2026-12-03T15:06:55+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "failure attribution multi-agent LLM which agent when", "hits": 19740, "screened": 15}
+{"ts": "2026-12-03T15:06:55+00:00", "rp": "RP-142", "reason": "R4", "source": "crossref", "query": "failure attribution multi-agent LLM which agent when", "hits": 2793450, "screened": 15}
+{"ts": "2026-12-03T15:06:56+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "chain-of-thought unfaithful explanations language models", "hits": 7413, "screened": 15}
+{"ts": "2026-12-03T15:06:56+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "agent trajectory failure taxonomy inter-annotator agreement", "hits": 3406, "screened": 15}
+{"ts": "2026-12-03T15:06:56+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "LLM agent observability debugging traces", "hits": 4542, "screened": 15}
+{"ts": "2026-12-03T15:06:57+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "root cause analysis LLM agent errors benchmark", "hits": 16486, "screened": 15}
+{"ts": "2026-12-03T15:06:57+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "process reward model step-level error detection", "hits": 124325, "screened": 15}
+{"ts": "2026-12-03T15:06:58+00:00", "rp": "RP-142", "reason": "R4", "source": "crossref", "query": "process reward model step-level error detection", "hits": 7232309, "screened": 15}
+{"ts": "2026-12-03T15:06:58+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "faithfulness of reasoning traces measuring", "hits": 55466, "screened": 15}
+{"ts": "2026-12-03T15:06:59+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "fault localization large language model empirical study", "hits": 36960, "screened": 15}
+{"ts": "2026-12-03T15:06:59+00:00", "rp": "RP-142", "reason": "R4", "source": "openalex", "query": "error analysis music generation system diagnosis", "hits": 32599, "screened": 15}

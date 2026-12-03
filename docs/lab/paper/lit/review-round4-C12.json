@@ -1,0 +1,233 @@
+{
+ "reviewer": "independent-review-round4-C12",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C12 (RP-082..RP-085, RP-129) after commit a9847296, which answered red team RP-149 (lit/redteam-C12.json). Covers the 10 entries merged from redteam-RP-149 (1 link: arxiv:2507.02076; 9 contrary: R1 2611.26172, 2604.07931, 2607.05316; R2 2604.05164; R3 doi:10.1145/3676151.3719372, 2512.16959; R4 2608.23623, doi:10.18653/v1/2024.trustnlp-1.13, 2502.11028), the new directness_note, redteam_note and adversarial_maximum fields, every redteam_response against the red-team file, the four argument_notes (revision 6), revised_claim, counterargument, gaps, the code facts cited in the responses, and argument-nodes/C12.md. The commit merged 10 red-team entries, not 12. Sorts after review-round3-C12.json, so its link verdict for C12-R1 arxiv:2507.02076 is the one integrate.py reads; all other round-3 link verdicts stand unchanged.",
+ "method": "Identity: OpenAlex refused (HTTP 429, daily budget exhausted; bearer header only, no keyless retry), so identity rests on DataCite for all ten arXiv DOIs (10.48550/arxiv.2507.02076, 2611.26172, 2604.07931, 2607.05316, 2604.05164, 2512.16959, 2608.23623, 2502.11028, 2405.02917, 2501.12469; titles, years and author counts match the records; DataCite links 2512.16959 IsVersionOf 10.1109/icicyta68677.2025.11362635 and 2501.12469 IsVersionOf 10.1145/3676151.3719372) and Crossref for 10.1145/3676151.3719372 (ICPE 2025 pp. 69-80, Chu, Talluri, Lu, Iosup), 10.18653/v1/2024.trustnlp-1.13 (TrustNLP 2024 pp. 145-171, Groot, Valdenegro-Toro) and 10.1109/icicyta68677.2025.11362635 (ICICyTA 2025 pp. 630-636, Mohammad). The OpenAlex W-ids recorded by the worker were not re-verified. sha256 of all ten C:/GIT/MidiGenesis/docs/pdf copies recomputed: all equal the records (also arxiv-2501.12469.pdf equals 2501.12469.pdf; arxiv-2603.00356.pdf 4e335f79... equals the record). Text extracted with pdftotext -layout; every locator read by the reviewer. Code facts read in the worktree: src/ai/model_parameters.cpp, include/midigenesis/ai/model_parameters.h, src/orchestration/role.cpp, coordinator.cpp, parallel_roles.cpp, ai_activity.cpp, llm_song_plan.cpp, src/gui/queue_controls_panel.cpp, src/ai/resilience.cpp, budget.cpp, ai.cpp, structured.cpp, provider.cpp, src/qt/provider_factory.cpp, src/workspace/retry_policy.cpp, src/gui/mainwindow.cpp. Counts simulated with the integrate.py rules on the current files (read-only script in the scratch directory).",
+ "links": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2507.02076",
+   "reviewer": "independent-review-round4-C12",
+   "identity": "ok (DataCite 10.48550/arxiv.2507.02076: 17 creators, 2025, title matches; PDF header arXiv 2507.02076v1, 2 Jul 2025; OpenAlex unavailable, 429)",
+   "locator_checked": "yes (Sec 3.1 'Controllability Analysis for Existing Models', p. 4; Fig. 2, p. 4)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2507.02076.pdf sha256 031a7af9... matches",
+   "notes": "Sec 3.1: thinking length grows with the requested budget, but a long tail of AIME and MATH500 problems significantly exceeds it (Fig. 2, budgets 1024-8192, observed up to about 16k). Direct for 'not reliably bounded by the model itself' (a provider-side thinking budget on a commercial model). Limits: a survey's own small benchmark, figure-level only, no n or rate; Claude 3.7 only; the thinking budget is a soft parameter while the API's max_tokens is a hard ceiling the caller sets, so it supports 'not left to the model', not 'not left to the provider' (which the note now says correctly). The red team's extra clause (per-step constraints degrade smaller models) is not in the merged finding and was not used; fine."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2611.26172",
+   "identity": "ok (DataCite: 5 creators, 2026; PDF header matches)",
+   "sha256": "match (01804e20...)",
+   "locator_checked": "yes (Sec 2.3 text before Table 2, p. 4; Table 2; App. D Table 8)",
+   "accurate": "yes, with an omission",
+   "directness": "direct (agree)",
+   "notes": "Table 2 truncation (AIME 100/100/95/66.67/33.33/6.67%) and Table 8 base accuracy (0.00-78.33%) verified. Locator: Table 2 sits in Sec 2.3 ('Transfer to Other Tasks and Budget Forcing'), not 'Sec 3'. Omission that matters for the entailment: the same section applies budget forcing (insert end-of-thinking and an answer cue at the cap) and reports large gains at a 4K allowance (AIME +8.9 pp, GPQA +56.2 pp, LCB-v6 +14.5 pp; Fig. 4). So 'truncated, still-billed calls without an answer' holds for a plain cap; a caller that forces an answer at the cap recovers much of the loss. Truncated generations get zero accuracy credit by protocol (App., evaluation settings). Local 4B models; 'billed' is an inference (no billing in the paper). Add the forcing result to finding/bearing and to the R1 note and revised_text."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2604.07931",
+   "identity": "ok (DataCite: 6 creators, 2026)",
+   "sha256": "match (71860b71...)",
+   "locator_checked": "yes (Sec 2.1 'Key Observations', paragraph 'Prompt-conditioned length is heavy-tailed', p. 3; Figs. 1b-1c; App. A.4)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "The worker is right: the paragraph is in Sec 2.1; Sec 2.2 is 'Formulation'. Ratios 2.91/2.42/1.98x (Qwen) and 2.99/3.27/4.03x (Llama) and the 11.5-18.2% median noise ratio verified. Context fix: the 16 generations per prompt are for the noise-ratio summary; the heavy-tail diagnostics freeze 10 representative prompts per setting and draw 100 generations each, at temperature 0.8 (App. A.4). The six plotted prompts come from Math, Coding and LongSequence, not Chat. The design answer (worst-case preflight) is true in code: BudgetedProvider::preflight reserves the input upper estimate plus req.maxTokens (src/ai/budget.cpp:234-255)."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2607.05316",
+   "identity": "ok (DataCite: 5 creators, 2026; v2 header names NeurIPS 2026)",
+   "sha256": "match (2ebf04e0...)",
+   "locator_checked": "partly: abstract correct; the 0.57-0.88 result is in Sec 3 'Remaining length is linearly decodable' (p. 4), Fig. 2 and App. B.1, not Sec 4 (Sec 4 is cross-dataset transfer)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "notes": "Fix the locator to Sec 3, Fig. 2, App. B.1. The bearing's answer (hosted APIs expose no hidden states) is incomplete: the paper's own abstract says earlier scheduling work predicted length statistically with nonlinear methods, i.e. black-box prompt-only predictors exist; the stronger answer is Robust Length Prediction's per-prompt spread, which no prompt-only predictor can remove (this paper's own resampling check makes the same point, Sec 3: spread 34.8 tokens on Llama/GSM8K)."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2604.05164",
+   "identity": "ok (DataCite: Jali, Nayak, Joshi, 2026; PDF v4 15 Nov 2026)",
+   "sha256": "match (44811d7c...)",
+   "locator_checked": "yes (abstract p. 1; Sec 1 contributions; Sec 5 baselines; Sec 5 results incl. BFCL/Tau-Bench numbers)",
+   "accurate": "partly",
+   "directness": "direct (agree; per-turn, not per-role)",
+   "notes": "The 35%/30% and 20%/15% figures are 'up to' savings over static AND off-the-shelf LLM-judge budget baselines together, not over static per-turn budgets alone, so 'over static per-turn budgets' in the finding and 'static per-turn budgets lost up to 35% tokens' in the R2 note overstate. Best-static comparisons that are reported: BFCL TAB 28.8% at 3.4k tokens vs best Static 27.4% at 4.3k; Tau-Bench 29.2% at 11.3k vs 28.0%. TAB itself allocates under a global per-problem token budget, so it argues against fixed per-step splits, not against caps; and its own appendix shows a static 512-token turn budget exceeded (653 actual), i.e. those budgets are soft. The policy is learned (GRPO-trained budgeter)."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/3676151.3719372",
+   "identity": "ok (Crossref: ICPE 2025, pp. 69-80; DataCite links arXiv 2501.12469 as version)",
+   "sha256": "match (7237322c...; arxiv-2501.12469.pdf identical)",
+   "locator_checked": "yes (Sec 4, Observations #5-#7, Fig. 5a-5b; Table 6)",
+   "accurate": "partly (one wrong claim added by the lead)",
+   "directness": "indirect (agree)",
+   "notes": "Medians verified: MTTR OpenAI API 1.23 h, Anthropic API 0.77 h, ChatGPT 1.32 h, Claude 0.93 h; MTBF 1.99, 2.09, 2.04 and 1.74 days; most failures resolved in 0.5-3 h. The finding's parenthesis is wrong: the summary range 'MTBF of LLM services (4-40 days)' is not inconsistent with the medians; it matches the per-service MEAN MTBF in Table 6 (4.01-39.93 days; Anthropic API mean 5.22 days, MTTR mean 2.81 h). Replace 'inconsistent with the per-service medians' by 'the 4-40 day range is the per-service means (Table 6); medians are 1.7-16.8 days'. The entailment's 'a delayed resend would usually succeed' is our inference (the paper measures status-page incidents, not request outcomes); label it so. Data window ends 2024-08."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2512.16959",
+   "identity": "ok (DataCite IsVersionOf 10.1109/icicyta68677.2025.11362635; Crossref ICICyTA 2025 pp. 630-636, single author)",
+   "sha256": "match (3416fc14...)",
+   "locator_checked": "partly: 412 records and 26 studies (abstract, Sec II) and T4 (Sec IV) correct; the 'High duplication risk' line is in Sec V 'Constraint-Aware Pattern Selection (Condensed)', not in the failure-type table (Table I)",
+   "accurate": "partly",
+   "directness": "indirect (agree)",
+   "notes": "The text says 'Prefer idempotency keys, outbox, DLQ; avoid non-idempotent retries'. 'Rather than suppressing retries' is red-team gloss, not the paper. 'Avoid non-idempotent retries' agrees with refusing to resend an unkeyed, billable LLM call, so for R3 this entry is mixed, not plainly contrary. The more pertinent line for LLM providers is in the same list: 'Unreliable external provider: Prefer jittered retries, caching, DLQ' (bounded retry of a provider). Fix locator, finding and bearing; T4 says exactly-once delivery is unrealistic and outbox plus deduplication is the practical solution."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2608.23623",
+   "identity": "ok (DataCite: single creator Jason Liu, 2026)",
+   "sha256": "match (6428bb3c...)",
+   "locator_checked": "yes (abstract; Introduction para 2; 'Static Results and Ablations' and its table, p. 6-7; 576-trajectory results)",
+   "accurate": "yes",
+   "directness": "direct (agree; agent DONE signals, not API stop_reason)",
+   "notes": "Verified 0/288 vs 252/288 and 0/66 vs 40/66; supported completion 97/132 vs 92/132. Caveat to carry: 252/288 is a rate over a designed grid of injected termination faults; the completion signal, the self-check and the heuristic also scored 252/288, and the full-trace LLM critic 56/288. It shows that normal stop signals cannot see these faults, not how common such runs are; the R4 note lists it under 'the commonest incompleteness ends normally', which only Cemri, AgentBench and False Success speak to."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.18653/v1/2024.trustnlp-1.13",
+   "identity": "ok (Crossref: TrustNLP 2024, pp. 145-171; DataCite arXiv 2405.02917)",
+   "sha256": "match (d76c4bfd...)",
+   "locator_checked": "yes (abstract; Sec 4.1.1 and Table 1; Sec 4.1.2 and Fig. 5; App. NCE definition)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "notes": "Decision on the dispute: the worker is right and the red team's locator is inverted. The paper defines positive NCE as accuracy above confidence (underconfidence, appendix); Sec 4.1.1 says NCE is positive for all models on sentiment, confirming underconfidence. Overconfidence is the math result: all models except GPT-4 excessively overconfident (Sec 4.1.2, Fig. 5). The abstract's 'overconfident most of the time' is the paper's own summary. Note the paper's text itself mislabels GPT-3.5's math NCE of -74.8% as underconfidence; the entry correctly relies on Fig. 5. Answer correctness, not completeness: indirect."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2502.11028",
+   "identity": "ok (DataCite: single creator, 2025; PDF header 'Published in TMLR (12/2025)')",
+   "sha256": "match (d71ac457...)",
+   "locator_checked": "partly: the SimpleQA result is Sec 4.1 'Quantifying Baseline Calibration of LLMs' with Table 2; Sec 5 is the Conclusion (the red team's 'Sec 5' was copied)",
+   "accurate": "yes, with an omission",
+   "directness": "indirect (agree)",
+   "notes": "GPT-4o 35% accuracy, ECE 0.45 on SimpleQA and ECE reductions up to 90% verified. Omitted counter in the same paragraph: on TriviaQA GPT-4o reaches 90% with ECE about 0.07, so overconfidence is concentrated on hard questions. Fix locator to Sec 4.1, Table 2."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C12-R1",
+   "countable_links": 10,
+   "direct_links": 5,
+   "comment": "Round 3 counted 9 (4 direct); Reasoning on a Budget adds 1 direct. Direct: L1, Persistent Billable State, OverThink, HPCA, Reasoning on a Budget. Two of the five direct links (Persistent Billable State, OverThink) are adversarial maxima, now flagged (adversarial_maximum true) and labelled in the note. HPCA keeps 'direct' for the heterogeneity clause; its new directness_note (indirect for provider spend) is correct and should be carried into the matrix. BATS stays partial. Directly measured spend not bounded by the model, in typical use: L1 and Reasoning on a Budget (2)."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 6,
+   "direct_links": 4,
+   "comment": "Unchanged. The four direct links are direct for the mechanism only: every one measures serving latency or throughput between tenants (directness_note added in a9847296). For R2's outcome (spend between roles of one application) direct links = 0; the revised_text now says so, which is honest."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Unchanged. Exactly-Once and Verified Tool Calls are direct for duplicated agent tool writes, indirect for LLM API billing (directness_note added); for duplicate billing, direct links = 0, which the revised_text concedes ('true by construction ... unmeasured'). Exactly-Once and Li 2026 share one sole author (5 independent groups among the 6)."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Unchanged. Direct: AnytimeReasoner, AgentBench, False Success, Truncated Reasoning, Budget Boundary Effects. After the concession R4 asserts only that stop reasons expose mechanical terminations; Zilberstein and Cemri (indirect) plus the four LLM studies on budgeted reasoning and finish reasons support that; False Success now also stands as contrary to the original wording, which is correct."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is stale for C12: it predates review-round3-C12 (R1 4/1, R2 2/0, R3 4/0, R4 4/2 counted/direct, and FairServe still not counted). Simulating integrate.py on the current files without this review gives R1 9/4, R2 6/4, R3 6/2, R4 7/5; with this review R1 becomes 10/5. Every revision-3 link in C12 has source_url and cache_sha256, so none is dropped by the provenance rule. Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C12-R1",
+   "verdict": "follows from counted links; concessions broad but two are incomplete",
+   "comment": "The support sentence now follows from counted links and labels the adversarial maxima, and 'not left to the model' replaces 'or the provider'. Fixes: (1) the Budget Internalization concession must add the same paper's budget-forcing result (forcing an answer at the cap recovered +8.9 pp AIME and +56.2 pp GPQA at 4K), otherwise 'truncated yet billed' overstates the cost of a cap for a caller that forces an answer; (2) 'still billed' rests on no counted link (local open models; billing of a truncated prefix is provider documentation, excluded), so say 'charged up to the cap' as a design fact or cite Budget Boundary Effects for the charged prefix, which the note already does for the strict-cap case; (3) the white-box concession should add that prompt-only black-box length predictors exist (cited in How Much is Left?), with per-prompt spread as the limit. The strongest counterevidence (cap moves variance to the outcome) is answered by concession and by the stated cap-setting gap."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "follows; one overstatement",
+   "comment": "Support and the direct-mechanism/indirect-outcome caveat are correct; the 47% spot rejection is verified (arxiv-2603.00356, Sec 5.2 beside Fig. 6). Overstatement: 'static per-turn budgets lost up to 35% tokens against adaptive allocation' should read 'a learned per-turn allocator used up to 35% fewer tokens than static and LLM-judge per-turn budgets at matched accuracy (best static on BFCL: 4.3k vs 3.4k tokens)'. Add that TAB allocates within a global cap, so it questions fixed splits, not caps. The code statements are verified: role.cpp:325 refuses with 'call budget exhausted' before dispatch; coordinator.cpp:89-94 remainder() passes only the remaining calls (provider removed at zero); coordinator.cpp:736-740 skips roles past maxSteps and finish() returns BudgetExhausted (:799); parallel_roles.cpp:31-50 reserves worst-case tokens against one shared budget."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "follows; one code statement too broad, one finding error inherited",
+   "comment": "The note now separates tool side effects from billing and labels duplicate-billing prevention as design rationale. Chu et al. medians are right but the entry's 'inconsistent' remark is wrong (see contrary_reviews). Code check: 'never resent automatically' and the acknowledgement are true for orchestration tasks (ai_activity.cpp:49; queue_controls_panel.cpp:49, 182, 210; retry_policy.cpp:95 AskPerson for ambiguous failures). 'Automatic retry is limited to rate-limit refusals (at most 5)' is true for the default BudgetedProvider (budget.cpp:98 bound 0..5, default 2; :330 rateLimitOnlyPolicy) and for the Claude studio plan path (structured.cpp:365-369 never repairs provider failures), but not for every path: the local 'Plan with local LLM and compose' action calls planWithFallback(..., 2, ...) (mainwindow.cpp:1412), whose requestPlan loop (ai.cpp:266) sends again after any provider error, timeouts included. That path is loopback LM Studio (no spend), so the spend claim survives, but the sentence must be scoped: 'for billed (remote) calls'. The durable policy that would auto-retry 500/502/503 (retry_policy.cpp:61-64, 93-94) has no caller in src. The quoted UI text 'uncertain (a request may have been sent)' is in queue_controls_panel.cpp:26 and agent_filters.cpp:72, not ai_activity.cpp (which says 'may have been sent; never resent automatically'); fix the citation. Resilient Microservices should be described as mixed (it also says avoid non-idempotent retries)."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "follows; one misplaced citation",
+   "comment": "The rationale clause follows from counted links (anytime work, AnytimeReasoner, Truncated Reasoning, Budget Boundary Effects), and the concession is honest. Fix: ECT's 252/288 is a designed injected-fault grid, not a frequency; move it from 'the commonest incompleteness ends normally' to 'normal stop signals cannot see such faults'. Groot: describe as 'overconfident on math word problems for all models but GPT-4, underconfident on sentiment' rather than 'miscalibrated' alone (acceptable as is). Code check verified: llm_song_plan.cpp:519-523 marks MaxTokens, PauseTurn and ContextWindowExceeded as incomplete; :407-408 requires at least one SECTION; :381-385 lint; structured.cpp:373-374 refuses truncated or pause_turn replies; nothing compares a normally ended reply with the requested sections or length."
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "reason": "C12-R1",
+   "verdict": "all findings answered; two answers need correction",
+   "comment": "Missed contraries merged and verified; cherry-picking answered (flags and label; the 'no retrieval, shell, network or file tools' statement matches the project rule for role tools); the provider-overstatement fixed; FrugalGPT conceded; CoIn and HPCA directness accepted; base rate accepted; wording adopted; must_answer conceded with true code facts (model_parameters.h:71, 76-77: Claude 8192, local 8192, local reasoning 16384; model_parameters.cpp:192-213 cites the MG-375 cut-offs at 4096 and gives reasoning models half instead of a quarter of the context). Corrections: Budget Internalization answer omits budget forcing; How Much is Left locator."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "answered; TAB overstated",
+   "comment": "Every finding answered and every code statement true. The TAB response repeats the red team's 'over static' reading of a figure that is against static and LLM-judge baselines."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "answered; one code claim too broad; one entry finding wrong",
+   "comment": "Chu reconsideration is fair and well argued (exclusion held for the premise only). Errors: the 4-40 day 'inconsistency' (it is the mean), the Resilient Microservices locator and 'rather than suppressing retries' gloss, and the unscoped 'automatic retry limited to rate-limit refusals' (local compose path resends after any error)."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "answered",
+   "comment": "Concession placed in the claim, reason and gaps; Groot locator dispute correctly decided by the worker; Zilberstein and Dean and Boddy measurable-quality caveat recorded. Not answered: the red team's remark that whether people notice or act on a reported stop reason is untested (out of scope, no human study); add one clause to gaps. Chhikara locator copied wrong (Sec 5 is the conclusion)."
+  },
+  {
+   "reason": "claim",
+   "verdict": "answered by adopting the red team's wording",
+   "comment": "revised_claim and counterargument adopt the red team's text and the conceding answer. Acceptable; see claim_wording."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C12-R1..R4",
+   "verdict": "none present; no change in a9847296",
+   "comment": "C12.json has no no_direct_search field on any reason; the absence of direct studies is carried in note, gaps and revised_text ('no study ... measures'). The 12 new search-log lines are identity lookups and full-text reads, not new searches; two misstate what was read (2607.05316 'Sec 4', 2502.11028 'Sec 5') and should be corrected with the locators."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C12.md",
+  "word_count": 271,
+  "follows_from_counted_links": "yes for warrant (Chen/FrugalGPT, Aggarwal and Welleck, Waldspurger and Weihl, Sheng, Birrell and Nelson, Zilberstein, Liu/AgentBench, FairServe and Advani are counted links); the counterargument cites two contrary entries, acceptable",
+  "issues": [
+   "Claim line drops 'unresolved dispatch' and 'throughput' from revised_claim; align (it is the claim's own list).",
+   "Counterargument: '95-100% of a reasoner's calls at 2k-8k tokens' should be 'of a 4B reasoner's AIME calls', and add 'unless an answer is forced at the cap' (same paper).",
+   "'LLM API incidents recur about every two days' is a median per service (Chu); say 'median'.",
+   "Replace both '(pending re-review)' tags and the Check line after this review.",
+   "Qualifiers are honest (2026 preprints; R2 latency not spend; R3 tool side effects not billing; caps are defaults, cap-hit rate unmeasured).",
+   "Experiments line matches experiments.md (X4 80/80 per class, concurrency untested; Sec 4 exploratory: 1.21 USD for two Claude songs; Qwen reasoning 94% of output). Edges unchanged and justified."
+  ],
+  "proposed_counterargument_line": "- **Strongest counterargument:** spend predictability is bought with completion predictability: hard caps truncated 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens unless an answer was forced (Budget Internalization), fixed limits cut multi-call interactions (FairServe), LLM API incidents recur every two days at the median (Chu et al. 2025), and false completions end normally (Advani 2026). **Response:** conceded; spend is bounded by construction, the completion cost is unmeasured."
+ },
+ "claim_wording": {
+  "claim": "C12",
+  "revised_claim_verdict": "acceptable",
+  "issues": [
+   "'bound LLM spend by construction' is a design property; it holds for billed calls (worst-case preflight, budget.cpp) and does not need literature, which the claim does not pretend to have.",
+   "'(cap, timeout, cancellation, error, unresolved dispatch) visible' matches the code (incomplete stop reasons, uncertain task state)."
+  ],
+  "r1_revised_text_proposal": "Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length leaves calls truncated though charged up to the cap unless an answer is forced, so the cap must be set per model and task and the truncation rate reported."
+ },
+ "integrate_py_note": "integrate.py reads only links for counts; contrary entries, directness_note, adversarial_maximum and contrary_reviews are informational. The matrix 'directness' column will therefore show 'direct' for the R2 serving links and the R3 agent links; if the paper reports direct counts, it must add the mechanism/outcome split from the directness_note fields by hand.",
+ "claims": [
+  {
+   "id": "C12",
+   "comment": "Round 4: 10 red-team entries verified (DataCite/Crossref; OpenAlex budget exhausted; sha256 equal; locators read). Reasoning on a Budget counts (R1 10/5). Accurate: Budget Internalization (omits budget forcing), Robust Length Prediction (Sec 2.1 confirmed), How Much is Left (locator Sec 3 not 4), ECT, Groot (worker right, red team inverted), Chhikara (locator Sec 4.1 not 5). Partly: TAB (35% is against static plus LLM-judge baselines), Chu (the 4-40 day range is the mean, not an inconsistency), Resilient Microservices (locator; 'avoid non-idempotent retries' partly supports R3). Code facts true except the unscoped 'automatic retry limited to rate-limit refusals' (local compose path resends after any provider error)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "contrary_entries_reviewed": 9,
+  "contrary_accurate": 6,
+  "contrary_partly": 3,
+  "directness_changed": []
+ }
+}

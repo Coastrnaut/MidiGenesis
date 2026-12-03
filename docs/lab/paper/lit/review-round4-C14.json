@@ -1,0 +1,265 @@
+{
+ "reviewer": "independent-review-round4-C14",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C14 (RP-090..RP-093, RP-131) as changed in commit a694d832, which answered red team RP-151 (lit/redteam-C14.json): the eight revision-3 merges (links Hu et al. 2023 for R2 and Nordmoen et al. 2021 for R3; contrary entries Yang et al. 2025 and Astolfi et al. 2024 for R1, Astolfi et al. again for R3, Kurin et al. 2022, Jakob and Blume 2014 and Royer et al. 2023 for R2, Stavseth et al. 2019 for R4), every red-team response (RT1-01..RT4-08, RTC-01..04), the dual directness fields (directness = widened C14 rule; directness_music_rule = round-2 music convention), the reason statuses, all four argument_note fields, both no_direct_search strings, revised_claim, counterargument and argument-nodes/C14.md. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (7 DOIs: 10.52202/085713-3757, 10.52202/075280-2106, 10.52202/068431-0884, 10.3390/a7010166, 10.52202/075280-0740, 10.3389/frobt.2021.639173, 10.1177/2050312118822912), DataCite (10.48550/arXiv.2406.10429), OpenAlex with the bearer header (all 8 resolved by DOI: W4407422994, W7133252856, W7133242594, W2156900292, W7133241239, W3111726204, W2909282283, W4399794198; a later title search returned no results object and was not retried) and the arXiv API (2406.10429, 2012.04375, 2203.02697). sha256 of all 8 cached files in C:/GIT/MidiGenesis/docs/pdf recomputed: all match the recorded cache_sha256. Text extracted with pdftotext -layout (Europe PMC JATS XML stripped of tags) and every locator read by the reviewer, plus the surrounding sections where a finding depended on them (Hu Sec 4.2 and App. D.3; Kurin Sec 4.1.3; Royer Sec 5 Tables 1-2 and Sec 6; Nordmoen Sec III-B and Sec IV; Stavseth Results and Tables 1-3; Shadbahr Methods for missingness rates). Counts recomputed with the integrate.py countable() and provenance rule against all lit/review-*.json (scratch script; integrate.py not run, no shared artifact written).",
+ "links": [
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/075280-2106",
+   "reviewer": "independent-review-round4-C14",
+   "identity": "ok (Crossref: NeurIPS 36, pp. 48510-48533, 2023, Hu, Xian, Wu, Fan, Yin, Zhao; OpenAlex W7133252856; arXiv 2308.13985 v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2308.13985.pdf sha256 4f90b7ba... matches; Abstract (p. 1), Sec 4.1-4.2 (pp. 7-8), Sec 5 and Fig. 3 (p. 9), Sec 6 limitations and App. D.3 (p. 23) read",
+   "notes": "Accurate: 100,000 random convex weightings on SARCOS (3 tasks) concentrated near vertices and edges and missed the balanced interior, which MGDA and MGDA-UB reached. Countable for the second conjunct, indirect (training of linear multi-task models, not selection). Three corrections. (1) counterevidence 'none found' is wrong: the same paper (Sec 4.2, App. D.3) shows that randomizing between two scalarized models convexifies the region, lets scalarization trace the whole front, and leaves the MGDA solutions dominated; its Discussion also says no single algorithm is universally effective. Record this; it supports the Chebyshev/randomized-scalarization concession. (2) Hu attribute the missed points to the non-convex, multi-surface feasible region (A2: mild non-convexity suffices), so 'non-convex or balanced interior points' presents one mechanism as two; write 'unsupported points of a non-convex front, including balanced interior ones'. (3) The entailment phrase 'even where the front is reachable' has no basis in the text; delete it. A sweep of all weights still misses those points, so Hu also qualifies the claim's 'a weight sweep recovers many of them' (many, not all)."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.3389/frobt.2021.639173",
+   "reviewer": "independent-review-round4-C14",
+   "identity": "ok (Crossref: Frontiers in Robotics and AI 8:639173, 2021, Nordmoen, Veenstra, Ellefsen, Glette; OpenAlex W3111726204; cached copy is arXiv 2012.04375 v1, Dec 2020, the preprint, not the published version the record names)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the transfer clause is a misread (inherited from the red team). In Sec III-B (p. 9) and Sec IV (pp. 15-16) MAP-Elites (QDSA) obtained the best fitness in both new environments and regained performance significantly better than the other two; the 'no significant differences between the three search algorithms' sentence refers only to the condition in which all three algorithms continued from the QDSA population (Fig. 11 right), which the authors read as evidence for the value of diversity. The abstract also says MAP-Elites was better at regaining performance after the transition.",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2012.04375.pdf sha256 b0c6843f... matches; Abstract, Sec III-A (p. 8), Sec III-B (p. 9), Figs 4-8 and 11, Sec IV (pp. 15-16) read",
+   "notes": "Support part accurate: significant Mann-Whitney differences with Holm correction for best fitness and for coverage and QD-score; only QDSA consistently filled every niche. Not countable until the finding is corrected, because finding_accurate is not 'yes'. Replacement finding: 'MAP-Elites found the best single solution and significantly higher coverage and QD-score than objective-based and diversity-objective search, and only it consistently filled every morphological niche; after transfer to two harder environments it regained the best fitness, and all three algorithms did equally well when seeded with its population.' Also fix: locator section numbers for the cached arXiv copy are Sec III-A/III-B (Results) and Sec IV (Discussion), not Sec IV-A/IV-B; version should say the arXiv v1 preprint was read, or the Frontiers OA text must be cached and its locators used; the argument_note's 'advantage did not survive transfer' and the red-team answer RT3-04 'null transfer result conceded' must be removed. QDSA includes a curiosity score (Sec IV), so the comparison is of that variant. Independence: Oslo group (Glette also co-authors the Jonsson et al. contrary entry), independent of Mouret, Clune and Stanley; with it R3 has two independent groups, not three as RT3-04 says. After the finding fix and a confirming check, R3 becomes 4 countable."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C14-R1",
+   "work_key": "doi:10.52202/085713-3757",
+   "identity": "ok (Crossref: NeurIPS 38, pp. 124703-124732, 2025; first eight Crossref authors Yang, Jin, Tang, Shen, Zhu, Chen, Zhao, Wang; OpenAlex W4407422994)",
+   "locator_checked": "yes (Sec 5.2 p. 7, Fig. 3 p. 8; sha256 d1fe9dc5... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "directness_check": "inconsistent: labelled indirect under the C14 rule, but it measures relations between objectives on outputs of LLMs trained under different objectives, the same kind of evidence as Astolfi et al. and Cideron et al., which are labelled direct under that rule. Under the stated C14 rule it is direct (and mixed, between configurations, not among candidates).",
+   "notes": "Pair-specific relations confirmed: helpful training raised all three dimensions; honest and harmless training weakened each other. The paper's premise is that 3H conflict exists and must be mitigated, so 'mixed' is the right bearing; it supports 'some pairs conflict' as much as it limits 'objectives conflict'. Relations are training effects between configurations, not correlations among ranked candidates."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2406.10429",
+   "identity": "ok (DataCite 10.48550/arXiv.2406.10429, eight authors; OpenAlex W4399794198; arXiv API shows no journal_ref, so preprint)",
+   "locator_checked": "yes, but the locator is wrong: the consistency-realism paragraph is in Sec 3.1 (p. 7), not Sec 4; the paper's Sec 4 does not contain it (sha256 a44e46a4... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Realism and consistency 'show relatively strong positive correlation' (Sec 3.1); both trade off against diversity. Set-level metrics over knob settings and models, as recorded. Fix locator to 'Abstract (p. 1); Sec 3.1 \"Consistency-realism\" paragraph and Fig. 1 (pp. 6-7)'. The limitation 'authors evaluate partly their own lab's models' is weak: the LDM family is external; only PerCo (I-T2I) is from the authors' group."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2406.10429",
+   "identity": "ok (as above)",
+   "locator_checked": "yes (same locator error: Sec 3.1, not Sec 4)",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "directness_check": "wrong for R3: R3's mechanism is diversity-aware selection among candidates; Astolfi tests no selection rule, only trade-offs across knob settings, so it is indirect for R3 under the C14 rule (the 'direct' label was copied from R1).",
+   "notes": "'Diversity can cost peak quality' transfers poorly: the diversity here is set-level representation diversity bought by changing guidance or model, not keeping one elite per niche from a pool. Keeping a diverse subset costs peak quality only if it drops the top-scoring candidate, and Nordmoen et al. (a merged R3 link) found MAP-Elites also produced the best single solution. Reword the bearing: 'in conditional image generators, settings that raised set diversity lowered realism and consistency; whether diversity-aware selection costs peak quality depends on whether it removes the top candidate, which no merged work tests for music'."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/068431-0884",
+   "identity": "ok (Crossref: NeurIPS 35, pp. 12169-12183, 2022, Kurin, De Palma, Kostrikov, Whiteson, Mudigonda; OpenAlex W7133242594; arXiv v4 read)",
+   "locator_checked": "yes (Sec 1 bullet p. 2; Sec 4.1.1-4.1.3 pp. 5-6; Sec 4.2 p. 7; sha256 c8b614ab... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "Accurate, including about 15 hours for a unitary run versus more than a week for PCGrad, MGDA and GradDrop on MT50. Missing nuance: both arms return one trained model (MGDA seeks one Pareto-stationary point), and Multi-MNIST and CelebA are judged by average task accuracy, itself an equal-weight scalar. So it shows that a plain sum trains as well as Pareto-seeking optimizers, not that a single score replaces retaining a set of candidates. 'Independent replication of Xin et al.' should read 'concurrent independent study' (both NeurIPS 2022)."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.3390/a7010166",
+   "identity": "ok (Crossref: Algorithms 7(1):166-185, 2014, Jakob and Blume; OpenAlex W2156900292; arXiv 2203.02697 journal_ref matches; the cached arXiv file is the publisher-formatted article)",
+   "locator_checked": "yes (Sec 4.1 pp. 179-180, Fig. 9; Sec 4.3.3 pp. 181-182; Sec 5 pp. 182-183; sha256 9d9e5cab... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "625 (5 per axis) and 2401 (7 per axis) support points for 5 objectives confirmed, stated for conflicting objectives when all front areas are to be examined. Method field overstates: the paper is conceptual with application examples and runs no computational comparison; write 'conceptual comparison with a support-point count'. Bearing caveats: the cascaded weighted sum is a weighted sum combined with epsilon-type constraints, not a plain fixed weighted sum, and its advantage is lower optimization cost, which does not apply to ranking a fixed pool of ten. The recommendation is for repeated tasks with a known area of interest; that MidiGenesis briefs have one is not shown. The authors developed the CWS."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/075280-0740",
+   "identity": "ok (Crossref: NeurIPS 36, pp. 16917-16941, 2023, Royer, Blankevoort, Ehteshami Bejnordi; OpenAlex W7133241239; arXiv v1 'under review' copy read)",
+   "locator_checked": "yes (Abstract; Sec 1 C1-C4 p. 2; sha256 525256ab... matches)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "'Uniform scalarization on par' is correctly attributed to prior work. The record misses Royer's own comparison: Sec 5 Tables 1-2 (pp. 8-9), where PBT-tuned weights beat all MTO methods on DomainNet and roughly tied CAGrad on CelebA, judged by average accuracy; add that locator. Sec 6 concedes that scalarization finds only convex parts of the front, though not seen in practice. C2 (tuning crucial under imbalance) supports the 'one fixed weighting' caveat; 'mixed' is right."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1177/2050312118822912",
+   "identity": "ok (Crossref: SAGE Open Medicine 7, 2019, Stavseth, Clausen, Roislien; OpenAlex W2909282283; Europe PMC PMC6329020)",
+   "locator_checked": "yes (Abstract Results and Conclusion; Results text and Tables 1-3; XML sha256 a0e7f3f4... matches)",
+   "finding_accurate": "partly: it repeats the abstract, which the body qualifies. At 5% missing all methods, including complete-case analysis, showed little or no bias at both n = 200 and n = 1000. At 20% and 40% missing, bias rose substantially in both samples, more at n = 200. Some methods had poor coverage at n = 1000 too (e.g. hot deck 79% for one covariate at 5% missing, Table 3).",
+   "bearing_ok": "partly",
+   "notes": "Missingness level, more than sample size, drives the result, so 'bias only at n = 200 with >= 20% missing' (argument_note, screening row) is wrong. Replacement finding: 'With 5% missing all methods, including complete-case analysis, gave little or no bias at n = 200 and n = 1000; at 20-40% missing bias rose substantially, more at n = 200, and complete-case analysis, hot deck and random forests had too-low coverage; the authors conclude the handling choice can change clinical conclusions.' Survey regression with n of respondents; it says nothing about pools of ten candidates, so the argument_note's 'pools of ten are the small-sample case where handling mattered' is an unsupported analogy and should go."
+  }
+ ],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "direct_links": 1,
+   "direct_links_music_rule_as_recorded": 0,
+   "direct_links_music_domain_restriction": 1,
+   "comment": "Unchanged by a694d832 (only contrary entries added): Freitas and Guimaraes (indirect) and Jaques et al. (direct under the C14 rule). Yang and Astolfi are contrary and correctly not linked. Countable 2, direct 1."
+  },
+  {
+   "id": "C14-R2",
+   "countable_links": 5,
+   "direct_links": 2,
+   "direct_links_music_rule_as_recorded": 0,
+   "direct_links_music_domain_restriction": 1,
+   "comment": "Hu et al. becomes countable (indirect) after this review, adding to Akhter et al., Emmerich and Deutz, Freitas and Guimaraes (direct, first conjunct) and Kapoor et al. (direct under the C14 rule, first conjunct). The second conjunct now rests on two tutorials plus Hu, all theory about weighted sums, none on candidate selection. Countable 5, direct 2."
+  },
+  {
+   "id": "C14-R3",
+   "countable_links": 3,
+   "direct_links": 1,
+   "countable_after_fix": 4,
+   "direct_links_music_rule_as_recorded": 0,
+   "direct_links_music_domain_restriction": 0,
+   "comment": "Mouret and Clune, Pugh et al. (indirect) and QDAIF (direct under the C14 rule). Nordmoen et al. is not countable now (finding partly inaccurate: transfer result misread); it becomes the fourth countable link, indirect, once the finding is replaced with the text in links[] and rechecked. Countable 3 (4 after the fix), direct 1."
+  },
+  {
+   "id": "C14-R4",
+   "countable_links": 4,
+   "direct_links": 0,
+   "direct_links_music_rule_as_recorded": 0,
+   "direct_links_music_domain_restriction": 0,
+   "comment": "Unchanged: Le Digabel and Wild, Sterne et al., Gelbart et al., Bussemaker et al., all indirect. Shadbahr partial. Stavseth contrary only. Countable 4, direct 0."
+  }
+ ],
+ "directness_rule_review": {
+  "verdict": "widened rule justified on substance but adopted post hoc; the music-rule field is not a consistent second rule; integrate.py should count the C14-rule label (the review 'directness' field, which it already uses) and the paper must report the music-domain count beside it",
+  "reasoning": "MidiGenesis ranks candidates produced by LLM agents (Claude, Qwen), so a study testing a reason's mechanism on outputs or configurations of an LLM or other learned generative model is closer to the paper's setting than a non-generative study. The rule was stated in review-round3-C14.json after evidence was collected (RT1-09 is right on that), so the paper should name it as a post hoc C14-specific rule. integrate.py reads only links[].directness from the reviewer (falling back to the worker label); directness_music_rule is never read, so the matrix and validation report count the C14 rule. Keep that, and add the music count to the node or the methods text.",
+  "inconsistencies": [
+   "directness_music_rule is the stale round-2 worker label, not a re-application of a music-only rule. Jaques et al. (R1, melody RNN) and Freitas and Guimaraes (R2, harmonizer returning a nondominated set) are music studies labelled direct under the wider rule but indirect under the 'music rule'. A music-only rule is a restriction of the C14 rule, so anything direct under it and in music must be direct under the music rule. RT1-09 justifies Jaques's 'indirect' by a selection-among-candidates criterion, which is a mechanism test the C14 rule does not use. Either define directness_music_rule = direct iff music_domain and directness == direct (R1 1, R2 1, R3 0, R4 0) or state the extra mechanism criterion and apply it to both fields.",
+   "Yang et al. (R1 contrary) is labelled indirect under the C14 rule though it measures objective relations on LLM outputs across training configurations, like Astolfi et al. and Cideron et al., which are labelled direct. Under the stated rule it is direct.",
+   "Astolfi et al. as an R3 contrary is labelled direct; R3's mechanism (diversity-aware selection) is not tested there, so it is indirect for R3.",
+   "Most older links lack music_domain and directness_music_rule fields; the two-rule count in RT2-10 and RT3-08 therefore cannot be recomputed from C14.json."
+  ]
+ },
+ "status_review": [
+  {
+   "reason": "C14-R2",
+   "status": "conceded (narrowed to a fixed weighted sum and large pools)",
+   "comment": "Not in the schema vocabulary (supported|narrowed|replaced|blocked). Set status 'narrowed' and keep the concession in note and redteam_response (verdict concede)."
+  },
+  {
+   "reason": "C14-R3",
+   "status": "narrowed",
+   "comment": "Consistent. R3 has been 'narrowed' since round 2, and a694d832 added more qualifiers to revised_text (valid region measure, cost of diversity, no music test). The red-team verdict 'stands' means no further narrowing was required. Add one line to note: 'red-team RP-151 verdict stands; status narrowed since round 2'. RT3-04's 'three independent groups' should read two (the Mouret/Clune/Stanley cluster with QDAIF; the Oslo group)."
+  }
+ ],
+ "redteam_answers_review": {
+  "verdict": "all findings have an answer, but four answers rest on a misread or overstatement",
+  "issues": [
+   "RT3-04 and the R3 argument_note concede a 'null transfer result' that Nordmoen et al. do not report (see links[]). This makes the support look weaker than it is. It is still a misreading and must be corrected.",
+   "RT3-04 says R3 rests on 'three independent groups' but names two.",
+   "RT4-03 and the screening row say Stavseth 'handling mattered only at n = 200 with >= 20% missing'. The body shows missingness level drives bias at both sample sizes.",
+   "RT2-03, revised_claim and the node present Kurin et al. (and Xin et al.) as showing that a single score matches Pareto retention. Both compare one trained model against one Pareto-stationary model, judged by averaged metrics. The concession is conservative, but say 'in training' (the node draft below does).",
+   "RT2-06 records Hu et al. with counterevidence 'none found' though the same paper shows randomized scalarization recovers the full front (Sec 4.2, App. D.3)."
+  ],
+  "verified_ok": "RT1-01..RT1-10 (Wu wording fixed, no 'coherence-only' left; Language GANs counterevidence recorded; four set-level links partial), RT2-01, RT2-02, RT2-04, RT2-05, RT2-07..RT2-11, RT3-01..RT3-03, RT3-05..RT3-10, RT4-01, RT4-02, RT4-04..RT4-08, RTC-01..RTC-04."
+ },
+ "provenance_check": {
+  "verdict": "ok",
+  "comment": "All revision>=3 links in C14.json (R1: Cideron, MetaCompose, Wu, Caccia; R2: Chen and Li, Emmerich and Deutz, Hu; R3: QDAIF, Kulesza and Taskar, Neumann, Nordmoen; R4: Gelbart, Bussemaker, Shadbahr) have source_url and cache_sha256, so integrate.py does not drop any on provenance. Revision-2 and unrevisioned links (Freitas and Guimaraes, Jaques, Akhter, Kapoor, Mouret and Clune, Pugh, Le Digabel and Wild, Sterne) have no source_url but pass the revision<3 rule. Contrary entries are not provenance-checked by integrate.py; all eight new ones carry source_url and sha256 anyway. Cache paths are now docs/pdf/..., not out/paper-cache as WORKER-BRIEF.md says; harmless."
+ },
+ "matrix_check": "claim-evidence-matrix.csv is stale. It predates both the round-3 merges and a694d832: no rows for the 11 round-3 links, Hu or Nordmoen, and it still lists arxiv:2606.09780 as an R3 link, though the link was moved to removed_links. Recomputed with integrate.py's rule against all reviews including this one: R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen finding fix), R4 4/0 (countable/direct, C14 rule). Run tools/integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C14-R1",
+   "verdict": "follows from counted links; answers the strongest counterevidence",
+   "comment": "Freitas and Jaques carry it; the four partial links are labelled; Yang and Astolfi are conceded as pair-specific relations; X7 is counterevidence with the right numbers; and 'nothing in MidiGenesis's current objective set justifies a Pareto layer' answers the RT1 must-answer. One precision: say Yang's and Astolfi's relations are between training or sampling configurations, not among ranked candidates. That is the same limitation that makes Cideron partial, so they bound the reason only by analogy."
+  },
+  {
+   "reason": "C14-R2",
+   "verdict": "follows after two fixes",
+   "comment": "(1) Hu: replace '(merged from the red team, awaiting re-review) show it also misses balanced interior points' with '(theory and a 3-task experiment) show a full weight sweep still misses balanced interior points of a non-convex front, though randomizing between scalarized models recovers them'. (2) Replace 'matched Pareto-seeking optimizers in two independent multi-task studies (Xin et al.; Kurin et al.; Royer et al. on tuning)' with 'matched Pareto-seeking optimizers in training, each returning one model judged by averaged metrics (Xin et al.; Kurin et al.; Royer et al. with tuned weights)'. The concession 'with pools of ten and five objectives nothing is shown to be retained that a few weightings or a Chebyshev score would not' is correct and answers RT2-02."
+  },
+  {
+   "reason": "C14-R3",
+   "verdict": "does not follow as written: Nordmoen misread and cited before it counts",
+   "comment": "Remove 'and Nordmoen et al.'s advantage did not survive transfer to new environments'. Until the Nordmoen finding is fixed, either drop Nordmoen from the 'jointly entail' sentence or mark it uncounted. After the fix: '...and Nordmoen et al. (independent group; evolutionary robotics) found MAP-Elites gave significantly higher coverage and QD-score and the best single solution, and regained the best fitness after transfer to harder environments.' Replace the Astolfi concession 'and can cost peak quality (Astolfi et al.)' with 'and settings that raise set diversity can lower quality (Astolfi et al., image generators; no selection test)'."
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "follows from counted links; contrary results misstated",
+   "comment": "Replace 'all methods performed relatively well at n = 1000, bias only at n = 200 with >= 20% missing' with 'at 5% missing all methods, including complete-case analysis, showed little bias at both sample sizes; at 20-40% missing bias rose substantially, more at n = 200'. Replace 'Shadbahr et al. (partial) found the imputation method had minimal effect on classifier performance, harming mainly interpretation' with 'Shadbahr et al. (partial) found the imputation method had minimal effect on classifier performance even at 25-50% missing, harming mainly interpretation'. Shadbahr's rates contradict a pure frequency condition: for aggregate predictive performance the method mattered little even when values were often missing. The condition R4 can support is 'for estimates, inference and optimizer behaviour when values are often missing', not 'for any result'. Delete 'though pools of ten are the small-sample case where handling mattered': Stavseth's n counts survey respondents, and at 5% missing n = 200 showed little bias."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C14-R3",
+   "verdict": "adequate; unchanged in a694d832",
+   "comment": "Nordmoen et al. is not music and does not change the closure. Round-3 assessment stands."
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "stale",
+   "comment": "Still says 'the only contrary result found is in a merged link (Shadbahr et al.)'. The red team added Stavseth et al. 2019 (mixed). Replace that clause with '; contrary or mixed results: Shadbahr et al. (merged link: imputation method had minimal effect on classifier performance) and, from red team RP-151, Stavseth et al. 2019 (bias grew with missingness level)'."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C14.md",
+  "word_count": "274 (wc -w), within 275",
+  "follows_from_counted_links": "no, in three places",
+  "issues": [
+   "Warrant cites Hu et al. and Nordmoen et al. '(pending re-review)'. Hu is now countable: drop the marker. Nordmoen is not countable until its finding is corrected: drop it from the Warrant for now, or keep it only after the fix and a recheck.",
+   "Warrant R2 'keeps non-convex and balanced points' presents Hu's balanced interior points as a second mechanism. They are unsupported points of a non-convex front: 'keeps unsupported, including balanced, points'.",
+   "Qualifiers 'handling mattered little at low missingness (Stavseth et al.; Shadbahr et al.)' misattributes Shadbahr, whose minimal effect on classifier performance was at 25% and 50% missing, not low missingness.",
+   "Counterargument: the RP-151 concession for R2 (pools of ten show nothing a few weightings or a Chebyshev score would miss) is in the R2 argument_note but appears in the node only as 'Conceded for this regime'; state it. Xin and Kurin should be qualified 'in training'. Citing contrary entries here is legitimate; they are not used as warrant.",
+   "Experiments: X7 numbers match experiments.md (median 8 of 10, range 5-10 omitted; mean 0.68 vs random 0.70, permutation P = 0.15; median |rho| <= 0.22; chord-tone vs groove median rho -0.22; weights never varied).",
+   "Edges: unchanged from the round-3 fix; justified."
+  ],
+  "proposed_node_275_words": "## C14\n\n**Final wording.** When few objectives genuinely conflict and the pool is large enough to populate the front, nondominated selection with diversity maintenance can retain trade-offs one fixed weighted sum discards; better music is not shown, and X7 did not meet the condition.\n\n**Warrant.** Some musical objective pairs conflict (R1: Freitas and Guimaraes; Jaques et al.); a nondominated set keeps unsupported, including balanced, points one fixed weighted sum misses (R2: Akhter et al.; Emmerich and Deutz; Hu et al.; Freitas and Guimaraes; Kapoor et al.); diversity-aware selection keeps them distinct (R3: Mouret and Clune; Pugh et al.; QDAIF); frequent unknowns need explicit handling (R4: Le Digabel and Wild; Sterne et al.; Gelbart et al.; Bussemaker et al.).\n\n**Qualifiers.** Conflict is pair-specific (Yang et al.; Astolfi et al.); weighted-sum, R3, R4 evidence is non-music; similarity measure unvalidated; handling mattered little at 5% missing (Stavseth et al.), or for classifier accuracy at 25-50% (Shadbahr et al.); no music study compares both rankings.\n\n**Counterargument.** Strongest (RP-151): with five nearly unrelated objectives and pools of ten, Pareto retention cannot beat a score; a five-objective front needs 625 points (Jakob and Blume), and single scalarizations matched Pareto-seeking optimizers in training (Xin et al.; Kurin et al.). Conceded: such pools show nothing a few weightings or a Chebyshev score would miss.\n\n**Experiments.** X7: median 8 of 10 nondominated; nearly unrelated objectives (median |rho| <= 0.22; chord-tone vs groove rho -0.22); 0.68 of nondominated candidates outside the composite's top 3 (random: 0.70, P = 0.15); weights never varied. No gain shown; R3, R4 untested.\n\n**Edges.** Depends on C13 (objectives are diagnostics); qualifies C06's candidate selection; in P5 with C10-C13 and C19.\n",
+  "proposed_node_note": "275 words by wc -w. The Experiments line drops 'median' before 'rho -0.22' to fit; restore it if another cut is found. Add Nordmoen et al. to R3 only after its finding is corrected and rechecked.",
+  "verdict": "acceptable after the Warrant (pending markers, Nordmoen), Qualifiers (Shadbahr) and Counterargument (explicit R2 concession) fixes"
+ },
+ "claim_wording": {
+  "claim": "C14",
+  "r2_concession_reflected": "partly. revised_claim says 'a weight sweep or Chebyshev score recovers many of them', which is weaker than the concession in the R2 argument_note and RT2-02 ('nothing is shown to be retained that a few weightings or a Chebyshev score would not'). Its final clause 'X7 shows neither a loss from the composite nor a gain from Pareto retention' covers only X7, not the literature-side concession.",
+  "proposed_revised_claim_middle_sentence": "...that one fixed weighted sum discards; a Chebyshev or randomized scalarization can reach every Pareto point and a weight sweep reaches the supported ones (Hu et al. 2023: not the balanced interior of a non-convex front), and in training a single scalarization matched Pareto-seeking optimizers in two independent multi-task studies (Xin et al. 2022; Kurin et al. 2022), so with pools of ten nothing has been shown to be retained that a few weightings or a Chebyshev score would not.",
+  "r4_revised_text_proposed": "Because how unknown values are handled can change estimates and what an optimizer finds when values are often missing (Gelbart et al.; Bussemaker et al.; Stavseth et al. 2019: bias grew at 20-40% missing, more at n = 200), and silent deletion is biased unless values are missing completely at random (Sterne et al.); with 5% missing the choice mattered little (Stavseth et al.), and for aggregate classifier performance the imputation method mattered little even at 25-50% missing (Shadbahr et al.).",
+  "r3_revised_text": "acceptable as merged; Nordmoen's role is supporting, which the misread transfer result does not change.",
+  "worker_field_fixes": [
+   "Hu et al. (R2 link): counterevidence -> 'Sec 4.2 and App. D.3: randomizing between two scalarized models convexifies the region so scalarization traces the whole front, and the MGDA solutions become dominated'; delete 'even where the front is reachable' from entailment; review_status -> reviewed round 4, supports, indirect.",
+   "Nordmoen et al. (R3 link): finding -> replacement text in links[]; locator -> 'Abstract; Sec III-A, Figs 4-8 (p. 8); Sec III-B, Fig. 11 (p. 9); Sec IV (pp. 15-16) of arXiv 2012.04375 v1'; version note: the preprint was read; entailment: drop 'its null transfer result limits the downstream benefit'.",
+   "Astolfi et al. (R1 and R3 contrary): locator Sec 4 -> Sec 3.1 (p. 7); R3 entry directness -> indirect; R3 bearing reworded (see contrary_reviews).",
+   "Yang et al. (R1 contrary): directness -> direct under the C14 rule (consistency with Astolfi and Cideron).",
+   "Kurin et al. (R2 contrary): bearing 'independent replication of Xin et al.' -> 'concurrent independent study'; add 'both arms return one trained model, judged by averaged metrics'.",
+   "Jakob and Blume (R2 contrary): method 'Conceptual and computational comparison' -> 'Conceptual comparison with a support-point count'; bearing add 'CWS is a weighted sum with epsilon-type constraints; its advantage is optimization cost'.",
+   "Royer et al. (R2 contrary): locator add 'Sec 5, Tables 1-2 (pp. 8-9)'; finding add 'PBT-tuned weights beat all MTO methods on DomainNet and tied the best on CelebA by average accuracy'.",
+   "Stavseth et al. (R4 contrary) and screening-C14.csv row: finding and bearing -> replacement in contrary_reviews; drop 'handling mattered only at n = 200 with >= 20% missing'.",
+   "C14-R2 status -> 'narrowed' (schema vocabulary).",
+   "directness_music_rule: recompute as 'direct iff music_domain and directness == direct', or document the extra selection criterion and apply it to both fields; add music_domain to the older links."
+  ]
+ },
+ "claims": [
+  {
+   "id": "C14",
+   "comment": "Round 4 (commit a694d832, red team RP-151): all 8 merged items verified (OpenAlex, Crossref or DataCite; sha256 match; locators read). Hu et al. becomes countable for R2 (indirect). Nordmoen et al. stays uncounted: its transfer result is misread (it favours MAP-Elites), inherited from the red team. Stavseth's finding repeats the abstract and misstates the condition: missingness level, not sample size, drives bias. The node and R4 note misattribute Shadbahr to low missingness (it used 25-50%). Astolfi's locator is Sec 3.1, not Sec 4. Directness: integrate.py counts the C14-rule review label; directness_music_rule is not a consistent second rule (Jaques and Freitas-R2 music studies labelled indirect) and should be recomputed as a music_domain restriction. The R2 concession should appear in revised_claim and the node explicitly. Counts R1 2/1, R2 5/2, R3 3/1 (4/1 after the Nordmoen fix), R4 4/0."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 2,
+  "countable_now": 1,
+  "rejected": 0,
+  "contrary_entries_reviewed": 7,
+  "contrary_bearing_partly": 4,
+  "missed_contrary": 0,
+  "newly_countable": [
+   "C14-R2 Hu et al. 2023"
+  ],
+  "pending_fix": [
+   "C14-R3 Nordmoen et al. 2021 (finding: transfer result misread)"
+  ],
+  "sha256_checked": 8,
+  "sha256_mismatch": 0
+ }
+}

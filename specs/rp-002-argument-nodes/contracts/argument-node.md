@@ -1,0 +1,13 @@
+# Contract: argument node block
+
+```markdown
+### C## (RP-1xx) - <short title>
+- **Claim (final):** ...
+- **Warrant:** <claim>, because R1 ...; R2 ...; R3 ...; R4 ... Together these entail ... since ...
+- **Qualifiers:** scope (symbolic MIDI, no LLM in X tests, one machine, ...)
+- **Strongest counterargument:** <register entry>. **Response:** rebuttal | concession ...
+- **Experiments:** X# <result> (for | against | limit) ...
+- **Edges:** supports C## (why); depends on C## (why); qualified by C## (why)
+- **Check:** <verdict>, see adversarial-review.md round 2
+```
+Rules: <= ~250 words; every sentence traceable (matrix row, counterargument entry, X result); no music-quality claim.

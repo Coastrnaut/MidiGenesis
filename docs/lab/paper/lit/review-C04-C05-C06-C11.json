@@ -1,0 +1,625 @@
+{
+ "reviewer": "independent-review-1",
+ "date": "2026-12-03",
+ "scope": "C04, C05, C06, C11; all 48 links. Every cached PDF's sha256 was recomputed and matches. Identities were checked via Crossref (7 DOIs) and the arXiv API (29 IDs) plus an ISMIR proceedings search. Locators were checked in the cached full text.",
+ "links": [
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2404.18081",
+   "identity": "mismatch: published in Proc. 25th ISMIR 2024 (San Francisco), p. 670 (Zenodo record 14877425); recorded as an arXiv preprint with 'ISMIR publication not verified'. Title/authors/year match arXiv v2.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3.3 gives preference scores 0.77/0.68/0.60/0.57 vs four single-agent baselines; Table 6 length 1005.9 vs 337-367. Caveats: preference and length are not 'subproblem completeness'; multi-agent uses far more calls. Countable once the venue is corrected to the ISMIR version."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.18653/v1/2024.acl-long.810",
+   "identity": "ok (Crossref: title, 14 authors, ACL 2024 Long, pp. 15174-15186; cache is arXiv 2307.07924 v5, 'Accepted to ACL 2024')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 4 'Roles' row quality 0.2212 vs 0.3953 and Sec 4.2 dialogue analysis confirmed. Roles ablation removes role text while keeping the phase chain, so it isolates role prompting, not partitioning per se."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.1145/3672459",
+   "identity": "ok (Crossref: TOSEM 33(7), 1-38, 2024; add vol/issue); full text read is arXiv v3",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 4 rows are scrambled in text extraction but the 40.8% relative gain confirms 45.1 (coder) -> 63.5 (analyst+coder+tester); role instruction 64.4 vs 58.1 few-shot / 60.0 zero-shot without role-play."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2308.00352",
+   "identity": "ok (arXiv v7 header 'Published as a conference paper at ICLR 2024')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 3: revisions 10 -> 2.5, executability 1.0 -> 4.0, expense $0.915 -> $1.385; two tasks only. Adding roles confounds shared-plan documents with more agents and calls; the message pool is not ablated (worker states this)."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.1145/3672459",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Coder 45.1 -> +Analyst 54.9 (21.8%) confirmed. Same study as the C04-R1 link, which is allowed because it sits under a different reason."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2402.17785",
+   "identity": "ok (arXiv preprint, 6 authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. The Table 2 numbers are correct (TSER 68.8% -> 1.8%, AAA 56.3% -> 81.3%), but no ablation isolates the attribute plan. TunesFormer alone already has TSER 11.3%, and Table 5 shows the largest jump comes from adding TunesFormer-Plus, so the because test fails for 'plan improves downstream completion'."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2306.09896",
+   "identity": "ok (arXiv v5 header ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 1 bullet: a boosted feedback model beats both i.i.d. and self-repair at all budgets; human feedback 33.3% -> 52.6% confirmed. Directness is fair for 'critic with more capability'."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2305.14325",
+   "identity": "ok (ICML 2024, PMLR 235; arXiv v1 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 1: 67.0 / 72.1 / 81.8 confirmed (3 agents, 2 rounds). The gain is confounded with extra samples (Huang et al. 2024 Table 7); the worker records this. It counts only for the revised 'other agents' answers' clause."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "doi:10.18653/v1/2024.acl-long.810",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. The paper says a 'careful reviewer for bug detection' role 'enhances the chances' of finding vulnerabilities, from qualitative dialogue analysis with no counts. 'Surfaced more vulnerabilities' overstates a single anecdotal remark, and a role-prompted reviewer of the same model is not an independent critic under the revised reason (which requires extra information or capability)."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2503.13657",
+   "identity": "ok (arXiv v3; NeurIPS 2025 D&B per PDF footer, not independently confirmed)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. kappa 0.88 was reached on the subset annotated during taxonomy development, not across all 1642 traces (most were annotated by the LLM judge, kappa 0.77). MAST classifies any MAS trace. It does not compare staged with unstaged workflows, so it does not show that explicit staging makes failures attributable."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.18653/v1/2024.acl-long.810",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 4.2 statement confirmed. The evidence is an experimenter's phase-halting ablation, which works for any modular pipeline; it is not runtime observability or attribution of failures."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2505.00212",
+   "identity": "ok (arXiv v3 'camera-ready', ICML 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "reject",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. 53.5% agent-level and 14.2% step-level accuracy confirmed. The headline finding undermines the reason (logs of explicit turns do not make failures attributable), and the worker also lists the same study as contrary under this reason. It cannot be both."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2210.03629",
+   "identity": "ok (v3, ICLR 2023 camera-ready)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 2: hallucination 0% vs 56%; false positive 6% vs 14%; reasoning error 47% vs 16%; search error 23%. All confirmed. Based on 200 manually labelled HotpotQA trajectories, PaLM-540B."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2305.11738",
+   "identity": "ok (v4, ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Table 1 text-davinci-003 AmbigNQ EM 50.0 vs 42.0 w/o Tool, and the Sec 4.3 statement that correction is 'limited and unstable' without the interpreter, both confirmed."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2302.04761",
+   "identity": "ok (NeurIPS 2023; arXiv v1 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 4: 40.4/29.4/44.0 vs disabled 14.8/6.3/15.0. This measures arithmetic accuracy, not hallucinated claims, so it supports only the 'computed facts' clause."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2405.15793",
+   "identity": "ok (v3; NeurIPS 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Table 3 and Sec 5.1 confirmed. The edit command without linting gives 15.0 vs 10.3 for No edit; the cited 18.0 includes the linter, which is also the C05-R3 evidence. Cite 10.3 -> 15.0 here to avoid double-using the guardrail effect."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2402.01030",
+   "identity": "ok (ICML 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 2.3 says JSON is consistently weaker for open-source models but 'achieves decent performance with closed-source LLMs'. 'Up to 20%' is the M3ToolEval maximum, not a gain across the 17 LLMs. Free-form code beating more-constrained JSON also cuts against the 'constrained' framing of the revised reason."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2501.10868",
+   "identity": "ok (arXiv v3 preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 5.2 reports high but not guaranteed compliance; Outlines has 'comparatively lower' compliance. The study measures schema validity, not whether edits apply or can be checked, so it is topical rather than a reason."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2405.15793",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Guardrail: an edit applies only if lint passes; 15.0 -> 18.0. Confirmed."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2304.05128",
+   "identity": "ok (ICLR 2024; arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Table 3(b) MBPP Codex Simple 57.6 vs baseline 61.4 without execution; with UT feedback 68.2-70.8. Note that without execution, GPT-4 still gained +3.6 on MBPP and Codex up to +5% elsewhere."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "identity": "ok (Crossref TACL 12:1417-1440; arXiv 2406.01297 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Abstract findings and Sec 5.1 confirmed. A survey, so a secondary source."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2210.03629",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. The failure-mode classification is confirmed. The 'editing two thoughts' result is a single ALFWorld case study (App. A.3, Fig. 5), so treat it as an illustration. 'direct' overstates it: indirect."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2503.13657",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. kappa 0.88 (human IAA, development subset) and 0.77 (LLM judge vs humans) confirmed."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2505.00212",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Supports only the narrowed reason (agent-level partly, step-level poorly)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2303.17651",
+   "identity": "ok (NeurIPS 2023; arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3.3 attribution to missed concepts and Sec 4 29.0 -> 49.7 confirmed. The generic/no-feedback ablation (Table 2) covered Code Opt., Sentiment and Acronym, not Constrained Generation, so do not merge the two sentences. Huang et al. Table 8 shows the omission gain partly comes from an underspecified prompt (the worker notes this)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2305.11738",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 4.4 rejection-sampling comparison (+4.5/+3.3 EM) confirmed. The 'pinpoint errors' wording is the authors' interpretation."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2304.05128",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Richer feedback (UT+Expl/Trace) helps (Sec 5.1, Table 2). The feedback is about defects rather than omissions."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2310.01798",
+   "identity": "ok (v2, ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3.3 and Fig. 1 confirmed (GPT-3.5 GSM8K, CSQA; Llama-2). It supports only the first clause (unrestricted revision damages correct content), not the locality remedy."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.826",
+   "identity": "ok (Crossref Findings ACL 2024, 13894-13908; author 'Carbune' without diacritic in Crossref; arXiv v3 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 6: gains on incorrect traces (+18 to +44) exceed losses (0 to -11); random-location gains smaller. Uses oracle mistake locations, and compares true location with random location, not local with global revision."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2405.15793",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. The paper says whole-file and sed edits are 'error-prone' with consequences 'challenging to detect'; it never measures preserved or collateral content. 'Reduced collateral damage' is inferred, and the effect bundles editing with file-viewer feedback."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2306.09896",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. The finding is accurate (np vs nfr trade-off, Sec 4.1). But nfr is the number of repair samples per program within a single repair round (breadth), not the number of rounds. It does not bear on 'benefit arrives in the first 1-3 rounds'. Better placed as contrary or caveat (revision vs resampling at equal budget)."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2305.11738",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 4.4: 'typically, 2-3 rounds of corrections yield most of the benefits' confirmed."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2303.17651",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Fig. 4 increments +11.3/+6.4/+3.0 confirmed, plus the text on diminishing returns."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2310.01798",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3.1-3.2: oracle gains vanish without oracle labels; accuracies drop on all benchmarks (Tables 3-4). Oracle labels are an idealized check."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2304.05128",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Cherry-picked: Codex MBPP Simple is the only one of six Table 3 cells that falls below baseline. Without execution, GPT-4 MBPP gained +3.6 and Codex TransCoder +3.0, and the authors conclude LLMs 'can still improve' with self-generated feedback. The paper does not test detecting regressions introduced by revision."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Survey (secondary). The same finding is used under C05-R3; that is fine across reasons."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2211.09110",
+   "identity": "ok (TMLR 08/2023 per v2 header and arXiv journal_ref)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. 17.9% -> 96.0% and finding 22 (prompt sensitivity) confirmed."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2405.14782",
+   "identity": "ok (arXiv v3 31 May 2026; preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3, Table 1: >20-point prompt-style swings (e.g. Mixtral ARC 56.7 vs 81.3) confirmed. 'Independent implementations reorder models' is a secondary report of Fourrier et al. (not peer-reviewed); attribute it as such or drop it."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok with caveat: full text read is arXiv v1 (2024) while the venue cited is TMLR 2025 (OpenAlex, not confirmed by me); locators may differ in the TMLR version",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 6 root causes 1-2 confirmed, with the concrete HumanEval subset example (Reflexion/LATS removed problems, LDB added tests). The paper says non-standard scripts 'leave open the possibility' of incomparable results, so phrase it as a risk, not a measured effect."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2501.10868",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 5.2: closed-source engines have the lowest coverage and high compliance, interpreted as a conservative strategy. Confirmed."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2604.02460",
+   "identity": "ok (arXiv v2 'Preprint. Under review.'; Dat Tran, Douwe Kiela)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. 'Guide rather than a hard cap' is quoted from Gemini documentation, not measured. The 4.7x figure compares API-reported thought tokens with visible thought text, which Gemini returns as summaries, so it is not evidence that budgets were unenforced. One provider, one 2026 preprint."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.1162/99608f92.5317da47",
+   "identity": "ok (Crossref HDSR 6(2), 2024-03-12; arXiv v3 read; add vol/issue)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 3.5 and Fig. 9: 52.0% -> 10.0% directly executable, due to markdown fences. Confirmed. This is behaviour drift rather than feature support, so it supports only the pinned-version clause."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2305.05176",
+   "identity": "ok with caveat: arXiv v1 (May 2023) read; TMLR venue per OpenAlex not confirmed and the TMLR version may renumber tables",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Abstract (two orders of magnitude), Table 3 (50-98% savings) and the cost-ranking remark (Sec 4) confirmed."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok (same caveat, v1 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 2.3: 'almost two orders of magnitude', cost not reported by the papers. Confirmed."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2404.14618",
+   "identity": "ok (ICLR 2024 per arXiv comment; v1 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Table 1 and Sec 4: 40% cost advantage with 10.3% drop for the large gap confirmed. 'Cost' here is the share of queries sent to the large model, not recorded monetary cost or latency, so it is indirect, not direct."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.664",
+   "identity": "ok (Crossref Findings ACL 2024, 11143-11156)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "cached PDF sha256 recomputed and matches. Fig. 3: 44.4% of API calls succeed; Fig. 4: SoPR drops when APIs are made to fail. Confirmed. These are third-party tool APIs, not LLM provider transport, so indirect."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.1162/99608f92.5317da47",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "wrong",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. The numbers are misattributed. Table 4 shows GPT-4 June 10% -> 70% after stripping non-code text; 52% is the March figure (unchanged by stripping). The conclusion stands once corrected (June looks like a regression raw, 10% vs 52%, but is better after separating format failures, 70% vs 52%). It counts after the fix."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+   "identity": "minor mismatch: the published title is 'Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.' (Crossref); the recorded title is the arXiv title. The full text read is arXiv 2408.02442 v3, so check that the locators match the EMNLP Industry version",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "cached PDF sha256 recomputed and matches. Sec 5.3 and Table 3: near-zero parse errors for Gemini/GPT-3.5, LLaMA-3 Last Letter JSON 0.148% vs a 38.15-point gap, and the reformat fix (Fig. 5). Confirmed. Non-peer-reviewed rebuttals argue the format effects come from prompt design; see missed_contrary."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "countable_links": 2,
+   "comment": "2 countable (ChatDev, Self-collaboration); ComposerX becomes countable once its venue is corrected to ISMIR 2024. All evidence is not budget-matched (worker says so). Unique works: 3."
+  },
+  {
+   "id": "C04-R2",
+   "countable_links": 2,
+   "comment": "2 countable (MetaGPT, Self-collaboration analyst row). ByteComposer is confounded by the trained generator. No evidence for coordinating parallel tracks, as the worker notes."
+  },
+  {
+   "id": "C04-R3",
+   "countable_links": 2,
+   "comment": "2 countable (Olausson, Du). The ChatDev reviewer link is anecdotal and not an independent critic."
+  },
+  {
+   "id": "C04-R4",
+   "countable_links": 0,
+   "comment": "0 countable. Every link either fails the why test (taxonomy or ablation of any pipeline) or contradicts the reason (Who&When). Mark the reason blocked or drop it."
+  },
+  {
+   "id": "C05-R1",
+   "countable_links": 3,
+   "comment": "3 countable (ReAct, CRITIC, Toolformer). Only ReAct measures hallucination directly."
+  },
+  {
+   "id": "C05-R2",
+   "countable_links": 1,
+   "comment": "1 countable (SWE-agent, preferably cited as 10.3 -> 15.0). CodeAct and JSONSchemaBench are overstated and only topical. Needs more support or further narrowing to 'range-bounded edit commands with feedback'."
+  },
+  {
+   "id": "C05-R3",
+   "countable_links": 3,
+   "comment": "3 countable (SWE-agent guardrail, Self-Debug, Kamoi survey). The survey is secondary."
+  },
+  {
+   "id": "C05-R4",
+   "countable_links": 3,
+   "comment": "3 countable (ReAct, MAST, Who&When) for the narrowed reason only."
+  },
+  {
+   "id": "C06-R1",
+   "countable_links": 3,
+   "comment": "3 countable (Self-Refine, CRITIC, Self-Debug). Add Stechly et al. as contrary on whether critique content matters."
+  },
+  {
+   "id": "C06-R2",
+   "countable_links": 2,
+   "comment": "2 countable (Huang, Tyen), each supporting one half of the reason. SWE-agent does not measure preservation."
+  },
+  {
+   "id": "C06-R3",
+   "countable_links": 2,
+   "comment": "2 countable (CRITIC, Self-Refine). Olausson measures repair breadth in one round, not rounds."
+  },
+  {
+   "id": "C06-R4",
+   "countable_links": 2,
+   "comment": "2 countable (Huang oracle analysis, Kamoi survey). The Self-Debug link is selective."
+  },
+  {
+   "id": "C11-R1",
+   "countable_links": 3,
+   "comment": "3 countable (HELM, Biderman et al., Kapoor et al.). Biderman's reordering claim is secondary (Fourrier et al.)."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 2,
+   "comment": "2 countable (JSONSchemaBench, Chen et al. HDSR). Tran & Kiela App. G is overstated."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 3,
+   "comment": "3 countable (FrugalGPT, Kapoor, Hybrid LLM). Hybrid LLM is indirect. Two of three were read as arXiv v1 while TMLR venues are cited."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 1,
+   "comment": "1 countable (StableToolBench). Tam et al. supports and becomes countable once the published EMNLP title is recorded. Chen et al. becomes countable after its numbers are fixed. Potential total: 3."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C04",
+   "comment": "The revised claim is defensible as a hedged hypothesis. Strongest objection: the 'under matched budgets single strong agents often match them' half rests on one 2026 preprint (Tran & Kiela) plus debate-vs-self-consistency results (Huang et al., Smit et al., Wang et al.), not on role specialization. Say 'in the studies that matched budgets', not 'often'. In music, the only single-vs-multi comparison (CoComposer Table 2, verified: single agent 6.72/7.77/3.92/7.88 vs ComposerX 6.52/7.61/3.72/7.76) uses an audio aesthetics predictor. Drop C04-R4 or mark it blocked."
+  },
+  {
+   "id": "C05",
+   "comment": "Defensible as revised. Strongest objection: 'fewer hallucinated diagnoses' is directly measured only in ReAct (200 manually labelled samples, PaLM-540B), and C05-R2 has one countable link. Narrow R2 to range-bounded edit commands with immediate feedback, or find more evidence. Gains attributed to tools may reflect information that could be given up front (Kamoi Sec 5.1)."
+  },
+  {
+   "id": "C06",
+   "comment": "The revised claim is defensible, but it silently drops the original 'without necessarily improving aesthetics' clause, for which no literature link exists. Either state that this half is untested or remove it from the paper claim. Strongest objection: Stechly et al. (2024) find that re-prompting with a sound verifier keeps most of the benefit regardless of critique content. That reframes R1 (critique reveals omissions) as 'external verification plus resampling'. Olausson shows resampling can match repair at equal budget."
+  },
+  {
+   "id": "C11",
+   "comment": "Defensible as revised. Strongest objection: no cited study evaluates a provider-neutral layer itself; every link motivates its parts (shared prompts, capability variance, cost logging, failure separation). Present it as a design rationale, not an empirical finding. Fix the Chen et al. numbers in R4 and soften the Tran & Kiela use in R2. Also note that cross-provider token counts are not comparable because of tokenizer differences (Petrov et al.)."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim_reason": "C06-R1 / C04-R3",
+   "work_key": "arxiv:2402.08115",
+   "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks (Stechly, Valmeekam, Kambhampati)",
+   "bearing": "Abstract (read): self-critique collapses performance; sound external verification helps; 'merely re-prompting with a sound verifier maintains most of the benefits'. This challenges the claim that critique content reveals omissions and supports only the verifier part. Related earlier preprint: arXiv:2310.12397. Abstract-level only; check the venue and full text before use."
+  },
+  {
+   "claim_reason": "C06-R3",
+   "work_key": "arxiv:2303.11366",
+   "title": "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)",
+   "bearing": "From memory, to be checked in the full text: ALFWorld success kept rising over many (about 10+) trials with environment feedback, which goes against a universal 1-3-round limit. The worker's Du et al. contrary says the optimum is task-dependent; this adds an agentic case."
+  },
+  {
+   "claim_reason": "C11-R1",
+   "work_key": "arxiv:2401.00595",
+   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL)",
+   "bearing": "Abstract (read): single-instruction-template evaluation across 20 LLMs and 39 tasks is brittle; the authors recommend multi-prompt evaluation. A single common task contract is itself a confound; this complements Sclar et al."
+  },
+  {
+   "claim_reason": "C11-R3",
+   "work_key": "arxiv:2305.15425",
+   "title": "Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 2023)",
+   "bearing": "Abstract (read): the same text can differ up to 15x in token length across tokenizers. Per-token cost and usage records are therefore not directly comparable across providers or local models; normalise by task, not by tokens."
+  },
+  {
+   "claim_reason": "C11-R4 / C05-R2",
+   "work_key": "non-scholarly",
+   "title": "Industry rebuttals of Tam et al. (format restriction degrades reasoning)",
+   "bearing": "Not peer-reviewed, so not countable. They argue the degradations come from prompt and parsing choices. Treat the Tam et al. effect sizes as contested."
+  },
+  {
+   "claim_reason": "C04-R1",
+   "work_key": "arxiv:2509.00132",
+   "title": "CoComposer",
+   "bearing": "Already listed by the worker. Verified in Table 2: the single GPT-4o agent beats ComposerX on all four AudioBox-Aesthetics axes and roughly ties CoComposer, except on PC (3.92 vs 4.13). It is the strongest in-domain contrary result and should be cited in the paper's text, not only in the JSON."
+  }
+ ]
+}

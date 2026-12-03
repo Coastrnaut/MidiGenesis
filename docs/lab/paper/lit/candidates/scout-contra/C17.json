@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.24963/ijcai.2025/1134",
+  "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
+  "authors": "Yashan Wang; Shangda Wu; Jianhuai Hu; Xingjian Du; Yueqi Peng; Yongxin Huang; Shuai Fan; Xiaobing Li; Feng Yu; Maosong Sun",
+  "year": 2025,
+  "venue": "IJCAI 2025 (arXiv 2502.18008)",
+  "doi": "10.24963/ijcai.2025/1134",
+  "arxiv": "2502.18008",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2502.18008",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 4.3, Figure 4; Sec 4.1 (evaluation criteria include structural coherence)",
+  "finding": "A flat end-to-end ABC model without section plans was judged against human scores at 41.7% vs 50.0% (8.3% no preference) by 92 music-college listeners whose criteria included structural coherence; it beat two other flat baselines.",
+  "entailment": "contrary: Recent end-to-end symbolic models, trained at scale and refined with preference optimization, approach human-rated coherence without an explicit section plan, weakening the premise that end-to-end generators show weak long-range structure.",
+  "bearing": "Recent end-to-end symbolic models, trained at scale and refined with preference optimization, approach human-rated coherence without an explicit section plan, weakening the premise that end-to-end generators show weak long-range structure.",
+  "context": "End-to-end ABC-notation LM, pre-trained on 1.6M pieces, fine-tuned on ~9K classical scores with period-composer-instrumentation prompts, then CLaMP-DPO; A/B tests with 92 music-college participants.",
+  "limitations": "Classical pieces of moderate length; structural coherence not reported separately; orchestral music lagged; no full-song popular-music form.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431",
+  "cache_file": "arxiv-2502.18008.pdf",
+  "source_url": "https://arxiv.org/pdf/2502.18008",
+  "target_reason": "C17-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Qualify the premise to general-purpose LLMs and popular full-song forms; note NotaGen gives no separate structure score and still lags in large ensembles; keep section plans as a route to checkable structure rather than the only route to coherence.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

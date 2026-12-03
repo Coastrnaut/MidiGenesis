@@ -1,0 +1,945 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+doi:10.1109/msr.2019.00077,A Large-Scale Study About Quality and Reproducibility of Jupyter Notebooks,2019,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/ojcoms.2026.3743854/mm2,Advances in Wavelet Denoising for Communication Signals: From Parameter Selection Toward Data-Driven Optimization_supp1-3743854.pdf,,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.25369/ll.v2i2.52,Blended Learning mit Jupyter Notebooks,2022,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.46430/phpt0043,Introdução ao Jupyter Notebook,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ldav53230.2021.00020,"Writing, Running, and Analyzing Large-scale Scientific Simulations with Jupyter Notebooks",2021,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3736731.3746159,Similarity-Based Assessment of Computational Reproducibility in Jupyter Notebooks,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.46430/phen0087,Introduction to Jupyter Notebooks,2019,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.46430/phfr0014,Introduction aux carnets Jupyter,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0006352204640469,Electronic Notes Via Jupyter Notebooks,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7554/elife.45079.030,Supplementary file 3. Jupyter notebooks documenting computational analyses.,,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.22541/au.151460905.57485984,Reproducible research with jupyter notebooks,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3377812.3390803,Restoring reproducibility of Jupyter notebooks,2020,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3524842.3528447,A large-scale comparison of Python code in Jupyter notebooks and scripts,2022,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7287/peerj.preprints.2577v1,Jupyter notebooks in science gateways,2016,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.2026/supp-3,Supplemental Information 3: Python Jupyter notebooks for data preparation and transformation,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1107/s1600576725008180/te5154sup1.zip,,,R1,irrelevant,exclude,no title metadata
+doi:10.1145/3324884.3416585,Assessing and restoring reproducibility of Jupyter notebooks,2020,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1107/s1600576719008471/gj5229sup1.zip,,,R1,irrelevant,exclude,no title metadata
+doi:10.1007/978-3-662-69567-8_1,Erste Schritte mit Python und Jupyter-Notebooks,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.55248/gengpi.6.0325.12216,Code Optimization Techniques for Improving Execution Time in Python,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.500/supp-1,Supplemental Information 1: YouRe Execution Methods Code written in Python using Jupyter.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.4060/supp-4,Supplemental Information 4: Complete Python source code and execution scripts for the Interaction-Aware Diffusion Model (IADM).,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1016/b978-0-08-049944-4.50041-0,Isolating Dependencies on Failure by Analyzing Execution Traces,1992,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/icse.2019.00047,DockerizeMe: Automatic Inference of Environment Dependencies for Python Code Snippets,2019,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj-cs.2052/supp-1,Supplemental Information 1: Python code notebook - source code for research implementation,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/ms.2022.3212033,"Creating a Low-Code Business Process Execution Platform With Python, BPMN, and DMN",2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3694/supp-1,Supplemental Information 1: The Python code used in this research.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.4171/supp-2,Supplemental Information 2: Python Dependencies for Reproducing the Machine Learning Experiments.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.35784/jcsi.3109,Comparative analysis of code execution time by C and Python based on selected algorithms,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7554/elife.33843.038,Source code 1. Custom python code.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1107/s0108767309009908/zm5057sup1.txt,,,R1,irrelevant,exclude,no title metadata
+doi:10.1107/s1600576715018932/ks5485sup2.txt,,,R1,irrelevant,exclude,no title metadata
+doi:10.1107/s1600576724005454/vb5074sup2.exe,,,R1,irrelevant,exclude,no title metadata
+doi:10.2139/ssrn.5251519,Code Execution Using Remote Resources Domain: Remote Code Execution (RCE),2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1107/s1600576724005454/vb5074sup2.zip,,,R1,irrelevant,exclude,no title metadata
+doi:10.7717/peerj.4568/supp-1,Supplemental Information 1: Code and dependencies,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.35112.025,Source code 1. Python script source code.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.25301.011,Source code 1. Custom Python source code.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.5204/qutop/kzly3827,Quantification of Dependencies in Open-source Python Packages,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32614/cran.package.dockerfiler,dockerfiler: Easy Dockerfile Creation from R,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-4842-3784-7_4,Understanding the Dockerfile,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-4842-7815-4_4,Understanding the Dockerfile,2021,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1587/transinf.2025mpp0005,Automatic Repair Method for Dockerfile Build Errors: Extracting Dependencies between Build Error-Inducing Instructions Based on Frequent Subtree Mining,2026,R1,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.32614/cran.package.tugboat,tugboat: Build a Docker Image from a Directory or Project,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/compsac69091.2026.00058,A Comprehensive Study of Build Failures in Real-World RISC-V Software Packages on Build Platforms,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.bcp.2017.04.008,Enhancing reproducibility: Failures from Reproducibility Initiatives underline core challenges,2017,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.59350/qj4jf-9xz03,A Blend of Package Build Failures,2022,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/dn1aw-dzp70,A Blend of Package Build Failures,2022,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3820002.3828593,Understanding Build Reproducibility in the F-Droid Ecosystem,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/s10664-026-10896-2,Correction to: Is this build failure related to my patch? An empirical study of unrelated build failures in continuous integration,2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1038/s44319-026-00909-y,How to build reproducibility into scientific publishing,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s10664-026-10874-8,Is this build failure related to my patch? An empirical study of unrelated build failures in continuous integration,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1057/jba.2011.5,"Causes of structural failures of a building: Case study of a building at Oba-Ile, Akure",2011,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.64628/aaj.kee4mtxfm,Chaos in South Africa points to failures in the project to build a democracy,2021,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ase.2019.00150,Tackling Build Failures in Continuous Integration,2019,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3622748.3622753,What Factors Affect the Build Failures Correction Time? A Multi-Project Study,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.64628/aa.tq9ndyusy,How to build a cinematic universe: the secret to Marvel’s enormous success among a history of failures,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-4842-3012-1_5,The Dockerfile,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s10664-024-10471-7,Fixing Dockerfile smells: an empirical study,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.36227/techrxiv.175459769.96908041/v1,Evaluating Container Security and Reproducibility in Research Software Engineering,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/ase63991.2025.00348,Vessel: A Taxonomy of Reproducibility Issues for Container Images,2025,R1,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5220/0010324606350642,Evaluation of Vulnerability Reproducibility in Container-based Cyber Range,2021,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-020-00104-6,Software searches out reproducibility issues in scientific papers,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3786172.3788369,Managing Reproducibility Debt in Scientific Software: A Practical Framework,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31274/td-20261111-122,Reproducibility and statistical software development,,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7490/f1000research.1114801.1,"open science, software, reproducibility, Galaxy",2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21105/joss.01418,"Container Tree: Software to Model Container Filesystems, Packages, and Inheritance",2019,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1785/0220120091,Open and Free: Software and Scientific Reproducibility,2012,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781118865064.ch16,Neural Reuse and In-Principle Limitations on Reproducibility in Cognitive Neuroscience,2016,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0013456000003929,Reviewing Reproducibility in Software Engineering Research,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.36074/logos-05.09.2025.027,PROBABILISTIC-TEMPORAL CHARACTERISTICS AND PERFORMANCE LIMITATIONS OF SOFTWARE-DEFINED NETWORK CONTROLLERS,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.2440/table-3,Table 3: Computing infrastructure and software environment for study reproducibility.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.3389/fphy.2025.1711356,"Scientific software development in the AI era: reproducibility, MLOps, and applications in soft matter physics",2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.29322/ijsrp.13.08.2023.p14018,A Study on the Benefits and Limitations of Software Testing Principles and Techniques: Software Quality Engineering,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/eit48999.2020.9208338,Improving Numerical Reproducibility of Scientific Software in Parallel Systems,2020,R1,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3758316.3765482,Reproducibility Debt in Scientific Software,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/j.jss.2024.112327,Characterising reproducibility debt in scientific software: A systematic literature review,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/j.envsoft.2026.107098,HydroBlox: AI-assisted visual programming framework for enhanced scientific reproducibility in hydrology,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/9781315314488-13,12 Container Software Development,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2506.06450,Performance Impact of Containerized METADOCK 2 on Heterogeneous Platforms,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0012139900003555,Multi-Environment Training Against Reward Poisoning Attacks on Deep Reinforcement Learning,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.61686/akpjr96436,,2020,R1,irrelevant,exclude,no title metadata
+doi:10.1109/ssci47803.2020.9308525,Optimizing Agent Training with Deep Q-Learning on a Self-Driving Reinforcement Learning Environment,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.3565984,dtoolAI: Reproducibility for Deep Learning,2020,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1117/12.2581996.6229684922001,,,R1,irrelevant,exclude,no title metadata
+doi:10.1007/978-1-4842-2766-4_14,Training Deep Learning Models,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6616238,"Same Problem, Different Paradigms: Why AI Training Needs the Learning Sciences",2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.patter.2020.100073,dtoolAI: Reproducibility for Deep Learning,2020,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj-cs.4064/table-8,Table 8: Training configuration for deep learning models.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3269/supp-3,Supplemental Information 3: Deep learning model training algorithms.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.1622/fig-3,Figure 3: Training loss for deep learning models.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1016/b978-0-12-817218-6.00005-x,GWAS in the learning environment,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3163/table-5,Table 5: Hyperparameters used for training deep learning models.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1007/979-8-8688-1035-0_4,Training Deep Networks,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.52202/079017-3030,Optimistic Verifiable Training by Controlling Hardware Nondeterminism,2024,R1,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerjcs.1961/fig-15,Figure 15: Training-prediction time for deep learning algorithms.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/icca62237.2024.10928089,Neurophisology Biosignals of Cognitive Training Classification in Virtual Reality Environment Using Deep Learning Model,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-11098237/v1,Identical runs disagree more than different models: reproducibility limits in deep learning for brain-tumour MRI classification,2026,R1,opposes,include,
+doi:10.47344/xp0v6x77,TRAINING A SINGLE MACHINE LEARNING AGENT USING REINFORCEMENT LEARNING AND IMITATION LEARNING METHODS IN UNITY ENVIRONMENT,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-031-29642-0_4,Deep Learning: Principles and Training Algorithms,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/9781003565543-8,Bitwise Manipulations,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/t8q0w-8ce03,Why bitwise reproducibility matters,2015,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.59350/b84tz-f2z60,Why bitwise reproducibility matters,2015,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/1179622.1179682,Extended-precision floating-point numbers for GPU computation,2006,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.18522/2311-3103-2023-4-26-34,BITWISE HOMOMORPHIC OPERATIONS ON FLOATING POINT NUMBERS,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31223/x5ff5t,Bitwise Reproducibility as an Incomplete Correctness Signal: A Structural Audit for Parallel Spectral GCMs,2026,R1,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/ase.2019.00118,FPChecker: Detecting Floating-Point Exceptions in GPU Applications,2019,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2316/p.2012.757-041,Implementation of Multiple-Precision Floating-Point Arithmetic Library for GPU Computing,2012,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2316/p.2011.757-041,Implementation of Multiple-Precision Floating-Point Arithmetic Library for GPU Computing,2011,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.20944/preprints202505.1859.v1,An Investigation into Reproducibility and Performance in Bioinformatics Software: A Case Study of BLAST+ and Floating-Point Arithmetic,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/hipc50609.2020.00043,GPU-FPtuner: Mixed-precision Auto-tuning for Floating-point Applications on GPU,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ent-mipt.2018.00042,Multiple-Precision Summation on Hybrid CPU-GPU Platforms Using RNS-based Floating-Point Representation,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3736731.3746162,Teaching Reproducibility and Embracing Variability: From Floating-Point Experiments to Replicating Research,2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.6471138,Coupling multi-point floating debris with a depth-averaged SPH flow model on GPU,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/arith.2018.8464792,Faster Modular Exponentiation Using Double Precision Floating Point Arithmetic on the GPU,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1049/ell2.12885,An energy‐efficient floating‐point compute SRAM with pipelined in‐memory bit‐parallel exponent and bitwise mantissa processing,2023,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3687998.3717057,Reproducibility Report for ACM SIGMOD 2024 Paper: 'ALP: Adaptive Lossless Floating-Point Compression',2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/782856.782857,A new speculation technique to optimize floating-point performance while preserving bit-by-bit reproducibility,2003,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/asap.2016.7760783,Parallel floating-point expansions for extended-precision GPU computations,2016,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/1964179.1964189,Floating-point data compression at 75 Gb/s on a GPU,2011,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2609.17380,OPEN-1B: A Fully Auditable Training Run,2026,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.65590/conferences.v1i1.3,ReVal: A Hardware-Aware LLM Agent for Artifact Reproducibility and Evaluation in HPC Systems,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/cascon66301.2025.00131,Artifact Badges: CASCON 2025,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3456287.3465479,Artifact Description/Artifact Evaluation,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/spw72489.2026.00041,From “Available” to “Reusable”: Measuring Transparency and Reproducibility of Industrial Control System Datasets Under Security Artifact Evaluation Policies,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.7441243,"&lt;p&gt;&lt;span&gt;A Perspective on Badges, Including Open Science and Reproducibility Badges, in Academic Publishing&lt;/span&gt;&lt;/p&gt; &lt;p&gt;&lt;span&gt;&amp;nbsp;&lt;/span&gt;&lt;/p&gt;",2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7353985,Reliable Benchmarking of Artifact Detection in Computational Pathology: A Reproducibility and Uncertainty Analysis,2026,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3249/table-3,Table 3: Results of artifact reduction effectiveness metrics.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.18260/1-2--27557,An Evaluation of STEM Integration Effectiveness by Artifact Analysis,,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4018/978-1-930708-36-5.ch009,The Impact of Enterprise Resource Planning Systems on Organizational Effectiveness,2002,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4018/978-1-931777-06-3.ch005,The Impact of Enterprise Resource Planning Systems on Organizational Effectiveness,2002,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3249/fig-6,Figure 6: Artifact reduction effectiveness metrics in the semi-simulated data.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1145/3276933,Evaluation Artifact,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1080/19439342.2024.2388102,Research transparency and reproducibility policies and programmes at the international initiative for impact evaluation,2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2345/9781570204791.ch1,Non-invasive blood pressure motion artifact - Testing and evaluation of NIBP device performance in the presence of motion artifact,2012,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3820002.3828598,Measuring Ease of Reuse for Security Research Artifacts with Results-Reproduced Badges,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3097766.3097770,Taming the Complexity of Artifact Reproducibility,2017,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3276935,Artifact,2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.softx.2026.102970,DistTrace-DN: A reproducibility-oriented artifact traceability framework for distribution-network research workflows,2026,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4274/bmb.galenos.2021.04.043,The Effectiveness of CT Metal Artifact Reduction Technique and Its Contribution to Radiological Evaluation in Lumbar Stabilization,2021,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3373116,Artifact for Article,2019,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-2657846/v1,"Repetitive Research: A Conceptual Space and Terminology of Replication, Reproduction, Re-Implementation, Re-Analysis, and Re-Use in Computational Literary Studies",2023,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.59350/tn6w1-c5598,"Replication, reproduction, confirmation. What is the optimal mix?",2009,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.59350/fttz0-jvd24,"Replication, reproduction, confirmation. What is the optimal mix?",2009,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-642-45327-4_12,"Terminology and Referential versus Connotated Neologisation, I: A Prolegomenon",2014,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1351/goldbook.r05300,replication,2014,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-642-45327-4_13,"Terminology and Referential versus Connotated Neologisation, II: Illustration from a Few Domains",2014,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s42803-023-00073-y,"Repetitive research: a conceptual space and terminology of replication, reproduction, revision, reanalysis, reinvestigation and reuse in digital humanities",2023,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1351/goldbook.o04330,origin of replication,2014,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1351/goldbook.09701,deoxyribonucleic acid replication,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/csci.2017.260,The Corpus Replication Task,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/humrep/den1102,"Epidemiology, demography, terminology",2008,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/humrep/dep797,"Epidemiology, demography, terminology",2009,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-031-97557-8_27,Near-Optimal Mixed Partial Replications Versus Uniform Replication,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31219/osf.io/hfqde_v1,"A Replication &amp;amp; Reproduction of ""Time-dependent Evaluation of Recommender Systems""",2025,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1093/oxfordjournals.humrep.a002217,Infertility terminology (O-204),2003,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/humrep/dep744,"Session 45: Epidemiology, demography, terminology",2009,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1215/9781478060581-020,Reproduction — Replication,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/0378-4320(85)90059-4,Photoperiodic regulation of reproduction in mammals breeding during long days versus mammals breeding during short days,1985,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1351/goldbook.11217,sexual reproduction,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.jocs.2020.101196,A stable storage in MANET: Replication or distributed storage,2020,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1167/17.10.1280,"Drift, not decay, in neural population activity causes working memory to deteriorate over time",2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-9379899/v1,The Hidden Cost of Reproducibility: Commercial Software Dependency in Published Research and the Version Accessibility Gap,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1787/888933660336,"Figure 1.4. Old-age dependency ratio over time, OECD average",,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.21102/table-5,Table 5: Repeatability and reproducibility of AOAC moisture method over 4 time points of oven drying.,,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.4103/rpe.rpe_9_24,"Environmental dosimetry in northwest Patagonia using LiF:Mg,Cu,P: Analysis of reproducibility, sensitivity, and fading changes over time",2024,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/s1047-2797(97)00082-3,Reproducibility of the HERITAGE Family Study intervention protocol: Drift over time,1997,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2470/rf.v1991.n3.4433,Corporate Bond Rating Drift: An Examination of Credit Quality Rating Changes Over Time,1991,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1101/2022.10.13.512078,Representations in human primary visual cortex drift over time,2022,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4079/poe.10.2017.00,Digital Decay: Tracing Change Over Time Among English-Language Islamic State Sympathizers on Twitter,2017,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s41781-026-00180-9,The Hidden Cost of Reproducibility: Commercial Software Dependency in Published Research and the Version Accessibility Gap,2026,R1,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1039/d6an00053c/v2/review2,"Review for ""Development of a surface enhanced Raman scattering lateral flow immunoassay with prolonged reproducibility and stability over time""",2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1039/d6an00053c/v2/review1,"Review for ""Development of a surface enhanced Raman scattering lateral flow immunoassay with prolonged reproducibility and stability over time""",2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1039/d6an00053c/v1/review3,"Review for ""Development of a surface enhanced Raman scattering lateral flow immunoassay with prolonged reproducibility and stability over time""",2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1039/d6an00053c/v1/review1,"Review for ""Development of a surface enhanced Raman scattering lateral flow immunoassay with prolonged reproducibility and stability over time""",2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1039/d6an00053c/v1/review2,"Review for ""Development of a surface enhanced Raman scattering lateral flow immunoassay with prolonged reproducibility and stability over time""",2026,R1,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1016/s1364-8152(01)00022-6,The environment and the quality of life in the United States over time,2001,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.rse.2025.114880,Introducing the Drift Amplitude Metric (DAM) to assess drift influence on surface temperature time series,2025,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3460319.3464797,Fixing dependency errors for Python build reproducibility,2021,R1,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1575/1912/bco-dmo.732464.1,Carbonate chemistry over a time course with Ulva in pH drift experiments (Seaweed OA Resilience project),2018,R1,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/s41597-022-01143-6,A large-scale study on research code quality and execution,2022,R1,mixed,include,
+doi:10.1145/3324884.3416545,Problems and opportunities in training deep learning software systems: an analysis of variance,2020,R1,opposes,exclude,no OA full text retrieved
+doi:10.1145/3377811.3380406,"Learning from, understanding, and supporting DevOps artifacts for Docker",2020,R1,mixed,exclude,does not report a corpus rebuild-failure rate (read)
+doi:10.1145/2812803,Repeatability in computer systems research,2016,R1,opposes,exclude,CACM version not retrieved; 2013 TR copy has no DOI identity
+doi:10.48550/arxiv.2204.07610,Sources of irreproducibility in machine learning: a review,2022,R1,opposes,include,
+doi:10.48550/arxiv.2103.03098,Accounting for variance in machine learning benchmarks,2021,R1,opposes,include,
+doi:10.5334/tismir.4,A Case for Reproducibility in MIR: Replication of 'A Highly Robust Audio Fingerprinting System',2018,R1,supports,include,
+doi:10.7551/mitpress/12440.003.0011,Technical Debt in Machine Learning Systems,2021,R2,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.17771/pucrio.acad.67941,ISSUES THAT LEAD TO CODE TECHNICAL DEBT IN MACHINE LEARNING SYSTEMS,,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.33612/diss.972242960,Management of Self-Admitted Technical Debt using Machine Learning,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.12681/eadd/51033,A study on machine learning techniques for technical debt estimation and forecasting,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21275/sr24212235641,Navigating Technical Debt in the Evolving Landscape of Machine Learning and Artificial Intelligence,2021,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.3390/make8050118,Supervised Machine Learning for Technical Debt in Python: Analysis and Prediction,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7175381,Characterising Algorithm Debt in Machine Learning and Deep Learning Systems,2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/mtd.2014.7,"Technical Debt: The Ultimate Antipattern - The Biggest Costs May Be hidden, Widespread, and Long Term",2014,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5121/csit.2025.151609,LEVERAGING AI TO REDUCE TECHNICAL DEBT,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3642970.3655840,Navigating Challenges and Technical Debt in Large Language Models Deployment,2024,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/sera65747.2025.11154577,Exploring the Advances in Using Machine Learning to Identify Technical Debt and Self-Admitted Technical Debt,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-030-35333-9_14,Empirical Analysis of Hidden Technical Debt Patterns in Machine Learning Software,2019,R2,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-032-30360-8_6,Technical Debt in the Systems Engineering Lifecycle,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-7880484/v1,Can Entanglement Measures Predict LOCC Majorization Ordering? A Machine Learning Study of Two-Qubit Systems,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_9,Measuring Technical Debt,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_8,Identifying Technical Debt,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_7,Managing Technical Debt,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_11,Monitoring Technical Debt,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_3,Key Concepts for Managing Technical Debt in Systems Engineering,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-30360-8_4,Causes of Technical Debt,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119873747.fmatter,Front Matter,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119873747.ch1,Deep Reinforcement Learning and Its Applications,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119873747.ch3,Deep Reinforcement Learning Models and Techniques,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3903/table-4,Table 4: Comparison of the proposed EACQL algorithm with recent deep reinforcement learning algorithms.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1002/9781119873747.ch2,Markov Decision Process and Reinforcement Learning,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.20868/upm.thesis.85749,Deep Reinforcement Learning Implementation for Video Transmission Optimization in New Generation Networks,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/tvt.2023.3283617/mm4,A Deep Reinforcement Learning Based Hierarchical Eco-Driving Strategy for Connected and Automated HEVs_supp1-3283617.docx,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-981-13-8285-7_7,Implementation Resources,2019,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1017/9781108955652.016,Reinforcement Learning and Deep Reinforcement Learning,2021,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3422942,Session details: Session 3B: Efficient and Secure Deep Learning and Reinforcement Learning in Embedded Systems,2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-031-04420-5_11,Deep Reinforcement Learning,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-981-15-4095-0_18,Tricks of Implementation,2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7551/mitpress/14207.003.0012,Deep Reinforcement Learning,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119873747.ch4,A Case Study and Detailed Implementation,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-981-19-0638-1_3,Deep Value-Based Reinforcement Learning,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1515/9783111633909-016,381Chapter 16 Reinforcement Learning for Dynamic Resource Allocation in Smart Hospitals Using a Deep Q-Learning-Based Implementation,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.13164/mendel.2021.1.001,Comparison of Multiple Reinforcement Learning and Deep Reinforcement Learning Methods for the Task Aimed at Achieving the Goal,2021,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119873747.index,Index,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.52843/cassyni.kfnzpy,Overview of Deep Reinforcement Learning Methods,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.14293/s2199-1006.1.sor-uncat.clzwyuz.v1,"Computer Vision, Deep Learning, Deep Reinforcement Learning",2019,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26434/chemrxiv.15011907/v1,"An Interpretable Chemoinformatics Benchmark for Evaluating Machine Learning Frameworks, Decoy Sensitivity, and Green Catalyst Prioritization",2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32614/cran.package.mlbench,mlbench: Machine Learning Benchmark Problems,1999,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.20944/preprints202611.1171.v2,Machine Learning for Spoofing and Layering Detection: An Evaluation Protocol and a Semi-Synthetic Order-Book Benchmark,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-10476655/v1,"From Benchmark Reuse to Benchmark Audit: A Version-Aware Re-Evaluation of a Public MODIS Wildfire Benchmark with Uncertainty, Sensitivity, and Calibration Analysis",2026,R2,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/j.mlwa.2022.100427,"Automatic social distance estimation for photographic studies: Performance evaluation, test benchmark, and algorithm",2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7551/mitpress/14934.003.0011,Partial Identification and Sensitivity Analysis,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.63090/eijdsml/3139.7344.0016,"Time-Series Anomaly Detection: Benchmark Flaws, Evaluation Metrics and Strong Baselines",2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5121/csit.2025.152001,ENTERPRISE LARGE LANGUAGE MODEL EVALUATION BENCHMARK,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.20944/preprints202611.2852.v1,"Measuring What Matters: Capture-Aware Evaluation Validity in Machine-Learning Intrusion and Breach Detection, Necessary Conditions Derived from Seven Benchmark Audits",2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5040/9780755622566.ch-016,Lottery at Lords and ‘Pie in the Sky’,2003,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1302/3114-220777,Use of Artificial Intelligence-Machine Learning to Improve Team Efficiency in the Arthroplasty Operating Room: A Benchmark-Based Model,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.22541/essoar.15010630/v1,A Simple Climatology Benchmark Outperforms Machine-Learning Lightning Parameterizations,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7442697,From Benchmark Preparation to Learning Readiness: An Evidence-Driven Framework for Machine Learning,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7180738,AMLNet: A Knowledge-Guided Synthetic Benchmark for Machine Learning Evaluation in Anti-Money Laundering,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/icmla.2007.23,Performance evaluation of EANT in the robocup keepaway benchmark,2007,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.51483/ijaiml.6.2.2026.243-255,Outlier Detection For Robust Medical Diagnosis: A Benchmark Evaluation Across Classifiers,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s10994-026-07094-y,On the Evaluation of Machine Unlearning Methods: A Multi-domain Classification Benchmark,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.70675/48cae056z7978z4435z9c3az81c8f5f5b007,Sensitivity analysis &amp; Machine Learning and their applications toaccelerate the evaluation of analog semiconductor circuits’ performances againstmultiple sources of parametric variations,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.52549/ijeei.v11i1.4381,SentiMLBench: Benchmark Evaluation of Machine Learning Algorithms for Sentiment Analysis,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1117/12.3089260.da6e679a-ce87-f011-a9ab-00505691c5e1,,,R2,irrelevant,exclude,no title metadata
+doi:10.4324/9781315050782-5,The Politics of Evaluation in (Re)unified Germany,2018,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47869/tcsj.71.7.11,A unified framework for automated person re-identification,2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.urology.2018.01.051,Re: Najari et al: Improvements in Patient-reported Sexual Function After Microsurgical Varicocelectomy (Urology 2017;110:104-109),2018,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7129253,A Unified Algebraic Framework for Classification Performance Evaluation,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0014823100004021,KTBench: A Unified Evaluation Framework for Deep Knowledge Tracing,2026,R2,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7554/elife.72299.sa0,Editor's evaluation: A unified framework for measuring selection on cellular lineages and traits,2021,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0014697900004039,ModuCloudEval: A Unified Modular Framework for Automated Evaluation of Cloud Systems and Services,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-6973596/v1,Block Probabilistic Distance Clustering : A Unified Framework and Evaluation,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/9781351051507-16,Model Selection and Evaluation,2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.36227/techrxiv.176799772.28164151/v1,A Unified Evaluation and Governance Framework for Trustworthy LLM Agents,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6865858,From Susceptibility to Trust Dynamics: A Unified Framework for Trustless DRAM Security Evaluation,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48009/2_iis_2006_14-17,TOWARD A UNIFIED ENTERPRISE ARCHITECTURE FRAMEWORK: AN ANALYTICAL EVALUATION,2006,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0014322600004718,A Comparative Study of Multi-Model Lane Detection Methods Based on a Unified Evaluation Framework,2025,R2,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.5969014,Systemic Vitality and Digital Hermeneutics: A Computational Re-evaluation of the Phaistos Disc via Unified Neural-Cultural Architecture (NNA),2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.17559/tv-20250621002765,Domain-Robust Deep Hashing: A Unified Framework for Fast Person Re-Identification,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/oso/9780195139853.003.0025,Unified Framework III: Human Interactions with Biodiversity,2005,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.18653/v1/2021.emnlp-main.639,Time-dependent Entity Embedding is not All You Need: A Re-evaluation of Temporal Knowledge Graph Completion Models under a Unified Framework,2021,R2,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1093/oso/9780195139853.003.0026,Toward a Unified Framework in Biodiversity Studies,2005,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6830898,Beyond Retrieval vs Context: A Unified Evaluation Framework for External Information Management in LLM Agents,2026,R2,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1186/s12891-022-05208-w,Reproducibility of improvements in patient-reported functional ability following functional capacity evaluation,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3674/fig-12,Figure 12: Component ablation study showing synergistic rather than additive effects.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.2760/table-5,Table 5: Ablation study of TASCI components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1201/9781032640068-15,Influence of Components Interaction in Additive Manufacturing of Restructured Foods,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3478/table-13,Table 13: Ablation study (effect of removing components).,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3664/table-8,Table 8: Ablation study on key model components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3478/fig-10,Figure 10: Ablation study (effect of removing components).,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3574/fig-9,Figure 9: Ablation study on GRU and DT components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.14843/fig-4,Fig. 4: The ROC curves of our approach to ablation study in methodology on breast cancer data and gene interactions. (A) ROC curves for ablation study in methodology with interaction source of STRING. (B) AUC values for ablation study in methodology with interaction source of STRING. (C) ROC curves for ablation study in methodology with interaction source of iRefIndex. (D) AUC values for ablation study in methodology with interaction source of iRefIndex.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.11606/t.11.2018.tde-22082018-095818,Unraveling the impact of genotype by environment interaction complexity and a new proposal to understand the contribution of additive and non-additive effects on genomic prediction in tropical maize single-crosses,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.4137/table-5,Table 5: Ablation study: cryptographic contribution of individual algorithmic components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3208/table-3,Table 3: Results from ablation study of individual model components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2139/ssrn.2114910,Additive Decompositions with Interaction Effects,2012,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj.18624/fig-5,Figure 5: Additive main effects and multiplicative interaction (AMMI).,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.4144/table-2,Table 2: Ablation study on the components of our model.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32614/cran.package.gnonadd,gnonadd: Various Non-Additive Models for Genetic Associations,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3339/table-3,Table 3: Ablation study on key components of the proposed model.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3920/table-11,Table 11: Ablation study results for standard MHSA-RPEI model components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3803/table-6,Table 6: Ablation study of incremental ICTDS components with mean ± standard deviation.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3788/table-10,Table 10: Ablation study results showing performance of individual components of SwinCapT.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.3920/table-12,Table 12: Ablation study results for pre-trained MHSA-RPEI model components.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.20944/preprints202606.2203.v1,"Harness Engineering for LLM Agents: A Survey of Harness Component Taxonomy, Evaluation, and Model–Harness Coevolution",2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.63317/5kocg97rooga,Estonian Native Large Language Model Benchmark,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7204118,Xyraiq: A Multi-Tier Behavioral Stress Benchmark for Large Language Model Evaluation with Hashable Audit Provenance,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerjcs.1755/table-4,Table 4: Experimental results of benchmark model image classification.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.20944/preprints202510.0344.v1,SOMA-Bench: An Open Synthetic Benchmark and Evaluation Harness for Risk-Aware Recovery &amp; Machine Identities in Post-Quantum IAM,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3987/table-2,Table 2: Baseline model benchmark re-evaluation.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.11262/fig-5,Figure 5: Model evaluation on benchmark datasets PDB14189.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1007/978-3-319-63962-8_134-1,Benchmark Harness,2018,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-319-77525-8_134,Benchmark Harness,2019,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.1732/fig-16,Figure 16: Evaluation indexes change curves of the classification results of ELM-KL-LSTM model and the benchmark methods in different updated windows from win 1 to win 5.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.1732/fig-10,Figure 10: Evaluation indexes change curves of the classification results of ELM-KL-LSTM model and the benchmark methods in different updated windows from win 1 to win 5.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.1732/fig-13,Figure 13: Evaluation indexes change curves of the classification results of ELM-KL-LSTM model and the benchmark methods in different updated windows from win 1 to win 5.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.18653/2026.nllp-1.17,A Strong Harness Narrows the Model Gap: A Comparative Evaluation for Legislative Document-to-XML Conversion,2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2172/2430110,The Structural Evaluation Test Unit (SETU) Benchmark Test Results,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ciees55704.2022.9990850,Application of a Gravitational-Benchmark Model for Road-Transport Energy Evaluation: Simulation Results,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2196/preprints.101269,Beyond Model Choice: A Harness-Centered Framework for Designing Clinical Large Language Model Agents (Preprint),2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.63317/3cpdgfmzeav7,LegalRikai: Open Benchmark – a Benchmark for Complex Japanese Corporate Legal Tasks,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ciees58940.2023.10378747,Application of Gravitational-Benchmark Model for Road-Transport Energy Evaluation: Experimental Results and Discussions,2023,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.63317/3zsmcs7pxtgi,NeCCo: Nepali Cultural Commonsense Benchmark for Large Language Model Evaluation,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2610.03153,EvoRiskBench: An Evolving Benchmark for Runtime Security Risks in Workspace Agents,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.57,Investigating the Perceptual Validity of Evaluation Metrics for Automatic Piano Music Transcription,2020,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-030-22948-1_23,Reproducibility and Validity in CLEF,2019,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1250/ast.29.247,The music information retrieval evaluation exchange (2005-2007): A window into music information retrieval research,2008,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-642-11674-2_5,The Music Information Retrieval Evaluation eXchange: Some Observations and Insights,2010,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/1076034.1076188,Music-to-knowledge (M2K),2005,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/b11499-36,Music Information Retrieval,2011,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1080/09298210600834946,Statistical evaluation of music information retrieval experiments,2006,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1162/014892604323112211,The Scientific Evaluation of Music Information Retrieval Systems: Foundations and Future,2004,R2,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1045/december2006-downie,The Music Information Retrieval Evaluation eXchange (MIREX),2006,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/0020-0271(67)90019-8,Synoptic critique,1967,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/345508.345551,Evaluation of a simple and effective music information retrieval method,2000,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781119890980.ch6,Evaluation,2022,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.25148/etd.fi11041508,User-centric Music Information Retrieval,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-0-585-32090-8_10,Information System Evaluation,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_1,Introduction to Music Similarity and Retrieval,2016,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_6,"Contextual Music Similarity, Indexing, and Retrieval",2016,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.29085/9781856049733.006,Music information retrieval research,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.55,Music Information Retrieval and Contemporary Classical Music: A Successful Failure,2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/mipr.2018.00075,Subjective Evaluation of Vector Representation of Emotion Flow for Music Retrieval,2018,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.12681/eadd/56523,Computational models of multimodal interaction for music generation and music information retrieval,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.3803/fig-4,Figure 4: ICTDS unified pipeline: full component integration-real-time pipeline flow.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2139/ssrn.3082634,Component Structure of Credit Default Swap Spreads and Their Determinants,2017,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.54499/2020.05352.bd,,2021,R2,irrelevant,exclude,no title metadata
+doi:10.3403/bsen62339,Modular component interfaces for surface-mount fluid distribution components,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.1766/table-8,Table 8: Gas fees single token swap Layer 1 (L1)/Layer 2 (L2) comparison.,,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2139/ssrn.6992727,A Reconfigurable Impedance Network for Hot-Swap-Capable and Fault-Tolerant Modular Power Systems in High-Capacity Data Centers,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31274/rtd-180813-17348,A modular data analysis pipeline for the discovery of novel RNA motifs,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.22215/etd/2023-15449,Modular Verification of Hierarchical Component-Based Software Systems,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1021/acsabm.0c00385.s001,Facile and Modular Pipeline for Protein-Specific Antibody Customization,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.55274/r0012185,PR-000-21COMP-R06 Pipeline and Pipe Component Erosion Compendium,2021,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31979/etd.55t9-3u89,A Modular Enhancement Pipeline to Improve Code Generation in Small Language Models,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3403/30115334,Modular component interfaces for surface-mount fluid distribution components,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3403/30115334u,Modular component interfaces for surface-mount fluid distribution components,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-030-24240-4_4,"Component GIS, ArcObjects and ArcGIS Server",2020,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1117/12.2554456.6151683492001,,,R2,irrelevant,exclude,no title metadata
+doi:10.58837/chula.the.2011.636,Comparison of important factors which explain credit default swap premium variations : a forward-looking perspective,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1097/00003643-201006121-00157,Surgical Pleth Index to assess the anti-nociceptive component of general anaesthesia: Comparison with haemodynamic parameters and identification of confounding factors,2010,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1515/joc.2007.28.2.103,SWAP: A Slotted Wavelength Assignment Pipeline Scheduler for Next-generation Optical Burst Switches,2007,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-642-94985-2_5,Comparison of the Modular and Non-modular Cases,1967,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-4302-0259-2_5,Pipeline Component Best Practices and Examples,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1063/1.1570351,Numerical Prediction of Signal for Magnetic Flux Leakage Benchmark Task,2003,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-009,mucAI at Ahasis Shared Task: Sentiment Analysis with Adaptive Few Shot Prompting,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-008,MAPROC at AHaSIS Shared Task: Few-Shot and Sentence Transformer for Sentiment Analysis of Arabic Hotel Reviews,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.17760/d20560798,Algorithms and frameworks for preventing privacy leakage and overfitting in machine learning,,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-005,Ahasis Shared Task: Hybrid Lexicon-Augmented AraBERT Model for Sentiment Detection in Arabic Dialects,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-012,A Gemini-Based Model for Arabic Sentiment Analysis of Multi-Dialect Hotel Reviews: Ahasis Shared Task Submission,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-001,AHaSIS: Shared Task on Sentiment Analysis for Arabic Dialects,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7438702,Covariate-menu overfitting in policy learning: evidence from a published heterogeneity benchmark,2026,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.7570408,Labelling Artifacts in IoT and IoMT Intrusion-Detection Benchmarks: A Seven-Benchmark Leakage Audit and a Leakage-Safe Re-Benchmark,2026,R2,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.18653/v1/2025.arabicnlp-sharedtasks.112,MarsadLab at PalmX Shared Task: An LLM Benchmark for Arabic Culture and Islamic Civilization,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-006,Lab17 @ Ahasis Shared Task 2025: Fine-Tuning and Prompting techniques for Sentiment Analysis of Saudi and Darija Dialects,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-013,Sentiment Analysis on Arabic Dialects: A Multi-Dialect Benchmark,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26615/978-954-452-109-7-011,Arabic-Centric Large Language Models for Dialectal Arabic Sentiment Analysis Task,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1177/25152459261504332/v1/review1,"Review for ""Transparency Is Necessary but Not Sufficient for Trust: Information Leakage and Procedural Overfitting in Supervised Machine Learning for Psychology""",2026,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.26615/978-954-452-109-7-007,Dialect-Aware Sentiment Analysis for Ahasis Challenge,2025,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.18653/v1/w19-5019,BioRelEx 1.0: Biological Relation Extraction Benchmark,2019,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1177/25152459261504332/v2/decision1,"Decision letter for ""Transparency Is Necessary but Not Sufficient for Trust: Information Leakage and Procedural Overfitting in Supervised Machine Learning for Psychology""",2026,R2,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.31234/osf.io/cw348_v1,Transparency Is Necessary but Not Sufficient for Trust: Information Leakage and Procedural Overfitting in Supervised Machine Learning for Psychology,2026,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.53555/ajbr.v27i2s.1878,"""Task-Specific Overfitting in Artificial Intelligence: Encounters and Resolutions""",2024,R2,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1021/acs.jcim.6c00819.s001,"An End-User Audit of Reproducibility, Data Leakage and Overfitting of the Top-Ranked ADMET Prediction Models in TDC Leaderboards",,R2,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2005.12729,Implementation matters in deep policy gradients: a case study on PPO and TRPO,2020,R2,mixed,include,
+doi:10.48550/arxiv.1709.06560,Deep reinforcement learning that matters,2018,R2,mixed,include,
+doi:10.48550/arxiv.2107.07002,The benchmark lottery,2021,R2,opposes,include,
+doi:10.1007/978-3-030-58595-2_41,A metric learning reality check,2020,R2,supports,include,
+doi:10.48550/arxiv.2103.03098,Accounting for variance in machine learning benchmarks,2021,R2,opposes,include,
+doi:10.1109/tmm.2014.2330697,A simple method to determine if a music information retrieval system is a horse,2014,R2,opposes,exclude,no OA full text retrieved (IEEE)
+doi:10.48550/arxiv.2405.14782,Lessons from the trenches on reproducible evaluation of language models,2024,R2,mixed,include,
+doi:10.31234/osf.io/sq7m3,"Ready to ROC? A Tutorial on Simulation-Based Power Analyses for Null Hypothesis Significance, Minimum-Effect, and Equivalence Testing for ROC Curve Analyses",2024,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7287/peerj.preprints.1050v1,Null Hypothesis Significance Testing: a short tutorial,2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7287/peerj.preprints.1050v2,Null Hypothesis Significance Testing: a short tutorial,2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31234/osf.io/v3zkt,Equivalence Testing for Psychological Research: A Tutorial,2017,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.3758/s13428-025-02646-x,"Ready to ROC? A tutorial on simulation-based power analyses for null hypothesis significance, minimum-effect, and equivalence testing for ROC curve analyses",2025,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.12688/f1000research.6963.3,Null hypothesis significance testing: a short tutorial,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.12688/f1000research.6963.2,Null hypothesis significance testing: a short tutorial,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.12688/f1000research.6963.1,Null hypothesis significance testing: a short tutorial,2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5256/f1000research.7499.r10159,Peer Review Report For: Null hypothesis significance testing: a short tutorial [version 1; peer review: 2 not approved],2015,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1007/978-3-319-27104-0_14,Equivalence Testing Instead of Null-Hypothesis Testing,2016,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5256/f1000research.7499.r11036,Peer Review Report For: Null hypothesis significance testing: a short tutorial [version 1; peer review: 2 not approved],2015,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1201/9781420035964.axa,Basic theoretical results,2002,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5256/f1000research.9903.r16257,"Peer Review Report For: Null hypothesis significance testing: a short tutorial [version 2; peer review: 1 approved with reservations, 2 not approved]",2016,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1016/0197-2456(95)00040-2,Conventional null hypothesis testing in active control equivalence studies,1995,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5256/f1000research.10487.r17400,"Peer Review Report For: Null hypothesis significance testing: a short tutorial [version 3; peer review: 1 approved, 1 approved with reservations, 2 not approved]",2016,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.5256/f1000research.10487.r19282,"Peer Review Report For: Null hypothesis significance testing: a short tutorial [version 3; peer review: 1 approved, 1 approved with reservations, 2 not approved]",2017,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.3758/s13428-010-0049-5,A tutorial on a practical Bayesian alternative to null-hypothesis significance testing,2011,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31234/osf.io/6zsx3_v2,Meaningful results for meaningful hypotheses: A tutorial on hypothesis testing with Bayes factors using ROPEs,2025,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.32614/cran.package.eqtesting,eqtesting: Equivalence Testing Functions,2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31234/osf.io/6zsx3_v1,Meaningful results for meaningful hypotheses: A tutorial on hypothesis testing with Bayes factors using ROPEs,2025,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-88-470-1133-5_4,"Null Hypothesis, Statistical Significance and Power",2009,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7554/elife.31045.003,Table 1. Statistical powers derived from posthoc power calculations for all major findings.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1101/2023.11.06.565864,"Heritability within groups is uninformative about differences among groups: cases from behavioral, evolutionary, and statistical genetics",2023,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1101/448191,On the prevalence of uninformative parameters in statistical models applying model selection in applied ecology,2018,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/oejo4473,A Statistical Analysis Of The Predictive Power Of Japanese Candlesticks,2018,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32388/vlnl1f,"Review of: ""Heritability within groups is uninformative about differences among groups: Cases from behavioral, evolutionary, and statistical genetics""",2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.58809/fyhy9152,Assessing the Availability and Utilization of Research Findings in Nigeria for Sustainable Development,2011,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.ejim.2026.107047,Why rare uninformative findings appear highly specific,2026,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4271/j3311_202603,Vehicle Platform Power Management,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1006/anbe.1993.1283,Statistical power and accepting the null hypothesis,1993,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31234/osf.io/g2x9p,"A systematic review of Null Hypothesis Significance Testing, sample sizes, and statistical power in research using the Implicit Relational Assessment Procedure",2023,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1101/342964,An Implementation of Empirical Bayesian Inference and Non-Null Bootstrapping for Threshold Selection and Power Estimation in Multiple and Single Statistical Testing,2018,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/qxpv4064,A Look at the Effectiveness of Outreach Programs for Victims of Domestic Violence: Outline of Preliminary Findings of a Small Scale Study,2013,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.960/fig-13,,,R3,irrelevant,exclude,no title metadata
+doi:10.58809/ffpr8504,A Paradigm of Power and Possibility,2010,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/hqzz5241,The Power of Now in Leadership,2006,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/nekn2527,A Content Analysis of the Mission Statements of Iranian Joint Stock Firms in Four Industries: A further research to explore the implications of Peyrefitte &amp; David (2006) findings,2011,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/oed/3652503338,"uninformative, adj.",2023,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4271/as35061c,"CONNECTOR, RECEPTACLE EXTERNAL ELECTRIC POWER, AIRCRAFT, 28 VOLT DC OPERATING POWER",,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/phpq3588,The Shape of the Blade with the highest power generation efficiency,2020,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3410/f.718549288.793501998,Faculty Opinions recommendation of Social science. Publication bias in the social sciences: unlocking the file drawer.,2014,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.3410/f.718549288.793501451,Faculty Opinions recommendation of Social science. Publication bias in the social sciences: unlocking the file drawer.,2014,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1002/0470870168.ch7,Failsafe <i>N</i> or File‐Drawer Number,2005,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31234/osf.io/phk3a_v1,Actor-Driven Risk Factors of Publication Bias: Opening the File Drawer of Two Probabilistic Panel Surveys,2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1126/science.1255484,Publication bias in the social sciences: Unlocking the file drawer,2014,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7557/5.8315,"Solving the “file drawer problem”: How researchers, institutions, publishers and funders can reduce publication bias",2025,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1080/13645579.2021.1922805,"The influence of unpublished studies on results of recent meta-analyses: publication bias, the file drawer problem, and implications for the replication crisis",2021,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.34193/ei-a-6015,Publication bias against negative results leads to author's distress: A case study,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1177/00332941251389578,"Evidence of the File Drawer/Publication Bias Problem in Organization Research: An Affirmative Replication of Dalton, Aguinis, Dalton, Bosco, and Pierce (2012)",2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5072087,The File Drawer Bias in Social Science Survey Experiments,2025,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31219/osf.io/6mcu3,fiddle: A tool to combat publication bias by getting research out of the file drawer and into the scientific community,2019,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.14304/surya.jpr.v1n4.8,Publication Bias: Should Scientists Work Harder to Share Negative Results?,2013,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1136/bmj.315.7109.0c,Delayed publication of negative results may bias reviews,1997,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1111/jne.12384,Is there a Publication Bias in Behavioural Intranasal Oxytocin Research on Humans? Opening the File Drawer of One Laboratory,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s11229-026-05727-2,"Publication bias in experimental philosophy: a survey on the file drawer problem, research attrition, and open science practices",2026,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.6737/fig-6,Figure 6: Publication bias results.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.4103/ija.ija_142_19,Publication bias - Importance of studies with negative results!,2019,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4103/sja.sja_124_19,"Is positive publication bias really a bias, or an intentionally created discrimination toward negative results?",2019,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/jnci/92.9.682,Eliminating Publication Bias: The Effect of Negative Trial Results,2000,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1042/cs20201125,<i>fiddle</i>: a tool to combat publication bias by getting research out of the file drawer and into the scientific community,2020,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-0-387-30164-8_582,Negative Predictive Value,2011,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1023/a:1022692615781,Negative Results for Equivalence Queries,1990,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-4899-7687-1_582,Negative Predictive Value,2017,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s03.241,Cardiac Disease Analysis Using Machine Learning,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s09.120,Diagnosis Of Carcinogenic Tumour Discovery Using Machine Learning Strategies,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2023.14.s02.295,Machine learning for decision making in medicine and healthcare,2023,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.04.047,Machine Learning based Sentiment Analysis Using Django,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s06.369,Role of artificial intelligence and Machine learning in musculoskeletal physiotherapy,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s03.053,Fraud Claims Detection in Insurance Using Machine Learning,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.55277/researchhub.fmxfzi1v,What is the value of Negative Results in Science? Should I Publish Negative Results?,2026,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.47750/pnr.2022.13.s03.112,Deep Learning Driven Drug Discovery and Use of Machine Learning Strategies: A Review,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s09.619,Secure Data In Cloud Using Machine Learning Based On Intrusion Detection System,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.03.053,Application of Machine Learning for COVID-19 Data Analysis,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s09.46,Machine Learning Based Industrial Engineering With 6G Technology,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s08.196,Machine Learning based Detection of Alzheimer’s disease in MRI images,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.11988/fig-4,"Figure 4: Comparison of sensitivity, specificity, positive predictive value, and negative predictive value of machine learning and Modified Early Warning Score (MEWS) in each time frame.",,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.47750/pnr.2022.13.s08.195,Hybrid Biometric Based Person Identification Using Machine Learning,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2023.14.s01.108,Performance Study Of Machine Learning Algorithms Used For Alzheimer’s Disease Detection,2023,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s09.604,Combining Machine Learning Mechanism With Statistical Models For Predicting The Survival Of Lung Cancer,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/bf00116034,Negative results for equivalence queries,1990,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2502.09226,Generating Causally Compliant Counterfactual Explanations using ASP,2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2407.08916,"Transforming Movie Recommendations with Advanced Machine Learning: A Study of NMF, SVD,and K-Means Clustering",2024,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2505.12220,Machine Learning Applications Related to Suicide in Military and Veterans: A Scoping Literature Review,2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2205.02447,A Deep Learning Approach to Dst Index Prediction,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.1911.09339,Emotion Recognition for Vietnamese Social Media Text,2019,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2209.05017,An Investigation of Smart Contract for Collaborative Machine Learning Model Training,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.1906.03586,Dynamic Network Embedding via Incremental Skip-gram with Negative Sampling,2019,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2206.08938,Baseline validation of a bias-mitigated loan screening model based on the European Banking Authority's trust elements of Big Data &amp; Advanced Analytics applications using Artificial Intelligence,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2607.19453,"Predictive Extrema, Unprofitable Policies: An AI-Assisted Audit of Candle-Based Binance Spot Timing Models",2026,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4103/0975-7406.84470,Nonsignificant P values cannot prove null hypothesis: Absence of evidence is not evidence of absence,2011,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1200/jco.1992.10.8.1370,Interpretation of nonsignificant results.,1992,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1001/jama.2010.651,Reporting and Interpretation of Randomized Controlled Trials With Statistically Nonsignificant Results for Primary Outcomes,2010,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7554/elife.92311.2.sa1,Reviewer #1 (Public Review): Replication of “null results” – Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.3.sa2,Reviewer #2 (Public review): Replication of null results: Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.2.sa2,eLife Assessment: Replication of “null results” – Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.1.sa2,Reviewer #1 (Public Review): Replication of “null results” – Absence of evidence or evidence of absence?,2023,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.2.sa0,Reviewer #2 (Public Review): Replication of “null results” – Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.1.sa3,eLife Assessment: Replication of “null results” – Absence of evidence or evidence of absence?,2023,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.1.sa1,Reviewer #2 (Public Review): Replication of “null results” – Absence of evidence or evidence of absence?,2023,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.3.sa0,eLife assessment: Replication of null results: Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.3.sa1,Reviewer #1 (Public review): Replication of null results: Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7554/elife.92311.1.sa0,Reviewer #3 (Public Review): Replication of “null results” – Absence of evidence or evidence of absence?,2023,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.3410/f.4348956.4172054,Faculty Opinions recommendation of Reporting and interpretation of randomized controlled trials with statistically nonsignificant results for primary outcomes.,2010,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1101/2023.07.11.23292513,Interpretation of wide confidence intervals in meta-analytic estimates: Is the ‘Absence of Evidence’ ‘Evidence of Absence’?,2023,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1001/jama.2023.8549,Evidence of Lack of Treatment Efficacy Derived From Statistically Nonsignificant Results of Randomized Clinical Trials,2023,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1207/s15328023top2404_15,Publication Bias: A Computer-Assisted Demonstration of excluding Nonsignificant Results from Research Interpretation,1997,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1037/0022-0167.32.3.391,Applied statistical power analysis and the interpretation of nonsignificant results by research consumers.,1985,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1037//0022-0167.32.3.391,Applied statistical power analysis and the interpretation of nonsignificant results by research consumers.,1985,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7554/elife.92311.2.sa3,Author Response: Replication of “null results” – Absence of evidence or evidence of absence?,2024,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1145/3297280.3297411,How do implementation bugs affect the results of machine learning algorithms?,2019,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1377/forefront.20240122.715672,Embracing Failure In Health Care Delivery And Learning From Null Results,2024,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.14264/04c9239,Overcoming model optimization bugs in machine learning frameworks,,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.58809/hcwh1818,"Catalog of the Coreidae, or Leaf-Footed Bugs, of the New World",2010,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58809/efat5959,Implementation of a Heart Failure Template into the Workflow of a Rural Cardiology Clinic,2020,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.22215/etd/2021-14643,Using Machine Learning to Detect Architectural Integrity Violations Associated with Bugs,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/compsac51774.2021.00205/video,Video for Predicting Number of Bugs before Launch: An Investigation based on Machine Learning,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-020-00530-6,In praise of replication studies and null results,2020,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/j.future.2022.03.004,A large experimentation to analyze the effects of implementation bugs in machine learning algorithms,2022,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.2166447,On Gender and Philosophical Intuition: Failure of Replication and Other Negative Results,2012,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4103/0976-9234.82980,Animal research: reporting in vivo experiments: New guideline for reporting animal research,2011,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-024-01389-7,Illuminating ‘the ugly side of science’: fresh incentives for reporting negative results,2024,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4103/0976-9234.90220,Reporting of sample size and power in negative clinical trials published in Indian medical journals,2011,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.47750/pnr.2022.13.s06.345,ASSESSMENT OF MICRO ESTHETICS IN PATIENTS REPORTING FOR ORTHODONTIC TREATMENT,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4103/0976-9234.82981,Quality of reporting of descriptive and inferential statistics in negative studies published in Indian medical journals,2011,R3,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.24966/arvs-3751/100009,Learning from Negative Results-Critical Incident Reporting System in Laboratory Animal Science (CIRS-LAS.de),2018,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1242/dmm.050937,Negative equity – the value of reporting negative results,2024,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31223/osf.io/jhrfb,Reporting negative results to stimulate experimental hydrology,2018,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.47750/pnr.2022.13.s06.356,Relationship between deep bite and periodontal problems in the anterior teeth in patients reporting for Orthodontic treatment,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/3-540-09118-1_6,Negative results on counting,1979,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerjcs.1940/table-3,Table 3: Selection of studies reporting negative or insignificant results for the prevention or treatment of MD <i>via</i> nutritional supplementation.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1001/jama.1927.02680280049027,THE NEED FOR REPORTING NEGATIVE RESULTS,1927,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.47750/pnr.2022.13.s06.351,"COMPARISON OF MAXILLARY AND MANDIBULAR ARCH FORM IN CLASS I, CLASS II AND CLASS III PATIENTS REPORTING FOR TREATMENT",2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.47750/pnr.2022.13.s06.346,CORRELATION BETWEEN UPPER LIP MORPHOLOGY AND PROCLINATION OF ANTERIOR TEETH IN PATIENTS REPORTING FOR ORTHODONTIC TREATMENT,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1192/bjp.161.4.576c,Reporting predictable negative results,1992,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.47750/pnr.2022.13.s07.453,GENERAL LEDGER AND REPORTING SYSTEM CYCLE : TRADITIONAL VS DIGITAL ACCOUNTING INFORMATION SYSTEM ERA (IMPLEMENTING IN PHARMACEUTICAL SECTOR AND LOCAL BANK),2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.46298/dmtcs.3441,Negative results on acyclic improper colorings,2005,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3109/00206099109072883,Reporting Negative Results,1991,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/3-540-10856-4_112,Negative results on the size of deterministic right parsers,1981,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.2089846,The Role of Falsification in Hypothesis Testing,2012,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj.2710/table-3,Table 3: Evidence from Bayesian hypothesis testing.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1093/acprof:oso/9780199269181.003.0008,Hypothesis Testing,2004,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.37473/dac/10.1038/s41593-020-0660-4,Using Bayes factor hypothesis testing in neuroscience to establish evidence of absence,,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1002/wat2.1278,On hypothesis testing in hydrology: Why falsification of models is still a really good idea,2018,R3,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1002/9781119189008.ch17,Neyman–Pearson Hypothesis Testing,2017,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/bf02589068,Falsification or choice among alternatives: The unsolved dilemma of hypothesis testing,1993,R3,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.20955/wp.2003.033,Testing the Expectations Hypothesis: Some New Evidence for Japan,2003,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1037/a0039742,"Testing the Limits of the Dodo Bird Hypothesis: Hundreds of Theories, All Implicitly Receiving PrizesTesting the Limits of the Dodo Bird Hypothesis: Hundreds of Theories, All Implicitly Receiving Prizes",2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5409502,Cognitive Immunology: The Adaptive Falsification Hypothesis and the Evolutionary Origins of Scientific Skepticism,2025,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9780470172407.ch9,Sequential Criteria of Hypothesis Testing and Confidence Limits for Reliability Indices,1999,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3138/9781442632394-007,5. Hypothesis testing,1974,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.2691667,Hypothesis Falsification in the 2-4-6 Number Sequence Test: Introducing Imaginary Counterparts,2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1054/ebog.1999.0052,Hypothesis testing,1999,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/bf02803137,Species-pool hypothesis: Limits to its testing,2001,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/9781444390155.ch8,"Hypothesis Testing II: Confidence Limits, the t‐Distribution, and One‐Tailed Tests",2010,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3886/icpsr01306.v1,Testing the Expectations Hypothesis: Some New Evidence for Japan,2005,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.20955/r.86.21-40,Testing the Expectations Hypothesis: Some New Evidence for Japan,2004,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.676141,Testing the Winner's Curse Hypothesis: Evidence from Ipos in China,2005,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3886/icpsr01306,Testing the Expectations Hypothesis: Some New Evidence for Japan,2005,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.12681/eadd/56523,Computational models of multimodal interaction for music generation and music information retrieval,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s10791-015-9257-z,Negative query generation: bridging the gap between query likelihood retrieval models and relevance,2015,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.17770/supp-1,Supplemental Information 1: Retrieval strategies and retrieval results.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1201/b11499-36,Music Information Retrieval,2011,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/q2pq3-0fv85,Efficient Information Retrieval and Response Generation with Retrieval-Augmented Generation (RAG),2024,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/r9dj1-zkx52,Efficient Information Retrieval and Response Generation with Retrieval-Augmented Generation (RAG),2024,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/11780991_15,A Data Model for Music Information Retrieval,2006,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.97,Steerable Music Generation which Satisfies Long-Range Dependency Constraints,2022,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.25148/etd.fi11041508,User-centric Music Information Retrieval,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_6,"Contextual Music Similarity, Indexing, and Retrieval",2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_1,Introduction to Music Similarity and Retrieval,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.29085/9781856049733.006,Music information retrieval research,,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.55,Music Information Retrieval and Contemporary Classical Music: A Successful Failure,2020,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.20568/supp-3,Supplemental Information 3: The retrieval strategies and retrieval results of each database.,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.21123/supp-2,Supplemental Information 2: The retrieval strategies and retrieval results of each database,,R3,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1007/978-3-540-74048-3_5,Music Synchronization,2007,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/aiccsa.2016.7945621,Abstracts generation as information retrieval results,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-540-74048-3_12,Index-Based Motion Retrieval,2007,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_4,Semantic Labeling of Music,2016,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4018/978-1-59904-663-1.ch009,Music Information Retrieval in P2P Networks,2008,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2103.06125,Learning to Generate Music With Sentiment,2021,R3,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1177/1948550617697177,"Equivalence tests: a practical primer for t tests, correlations, and meta-analyses",2017,R3,mixed,exclude,no OA PDF retrieved (publisher)
+doi:10.48550/arxiv.2305.04587,Replication of null results: absence of evidence or evidence of absence?,2023,R3,opposes,include,
+doi:10.1177/2515245918773742,Quantifying support for the null hypothesis in psychology: an empirical investigation,2018,R3,opposes,exclude,OSF download returned non-PDF; not verified
+doi:10.1145/3317287.3328534,Troubling trends in machine learning scholarship,2019,R3,mixed,exclude,not about negative results specifically
+doi:10.48550/arxiv.1709.06560,Deep reinforcement learning that matters,2018,R3,opposes,include,
+doi:10.48550/arxiv.2103.03098,Accounting for variance in machine learning benchmarks,2021,R3,opposes,include,
+doi:10.1098/rsos.260949/v1/review1,"Review for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rsos.260949/v1/review2,"Review for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.31222/osf.io/5cakq_v2,An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology,2026,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31222/osf.io/5cakq_v1,An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology,2026,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1098/rsos.260949/v2/decision1,"Decision letter for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rsos.260949/v1/decision1,"Decision letter for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.31234/osf.io/bf28t,Improving the Computational Reproducibility of Clinical Science: Tools for Open Data and Code,2022,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1098/rsos.260949/v2/response1,"Author response for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.61686/wqekr44289,,,R4,irrelevant,exclude,no title metadata
+doi:10.1098/rspb.2025.1394/v2/review2,"Review for ""From policy to practice: progress towards data- and code-sharing in ecology and evolution""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rspb.2025.1394/v1/review1,"Review for ""From policy to practice: progress towards data- and code-sharing in ecology and evolution""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rspb.2025.1394/v1/review2,"Review for ""From policy to practice: progress towards data- and code-sharing in ecology and evolution""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rspb.2025.1394/v2/review1,"Review for ""From policy to practice: progress towards data- and code-sharing in ecology and evolution""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.31219/osf.io/f73a6,A survey of code sharing practice and policy in computational biology,2021,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/jcdl.2019.00114,Preparing Code and Data for Computational Reproducibility,2019,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31222/osf.io/rv6xd,Unintended Code Errors and Computational Reproducibility,2024,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1098/rsos.251997/v1/review2,"Review for ""Code sharing and reproducibility in survey-based social research: evidence from a large-scale audit""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1002/9781119795520.ch7,Reproducibility and Replicability,2022,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1098/rsos.251997/v1/review1,"Review for ""Code sharing and reproducibility in survey-based social research: evidence from a large-scale audit""",2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2139/ssrn.7114158,Mandated Transparency and the Production of Research: Evidence from a Data-and Code-Sharing Policy,2026,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj-cs.2066/supp-3,Supplemental Information 3: Overlap of Code and Data Availability Statements in Primary Data Analysis Manuscripts Overlap of Code and Data Availability Statements in Primary Data Analysis Manuscripts.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1093/9780191872303.005.0001,Companion audio/ tutorial/ data/ code availability statements,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.37473/dac/10.21831/informasi.v50i1.29106,A comparative study of BRTV and NTA Maiduguri regarding their compliance with Nigeria Broadcasting Code on religious programming,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1111/j.1748-121x.1989.tb00393.x,The draft code and reliance upon official statements,1989,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/tci.2025.3566241/mm2,DYRECT Computed Tomography: DYnamic Reconstruction of Events on a Continuous Timescale_supp2-3566241.pdf,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/tci.2025.3566241/mm1,DYRECT Computed Tomography: DYnamic Reconstruction of Events on a Continuous Timescale_supp1-3566241.pdf,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.58647/rexpo26000213.v1,"What Happens After ""Data Available Upon Request""?",2026,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1111/j.1467-8683.2005.00416.x,Compliance with the German Corporate Governance Code: an empirical analysis of the compliance statements by German listed companies,2005,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31234/osf.io/jbu9r_v2,Data is not available upon request,2025,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31234/osf.io/jbu9r_v3,Data is not available upon request,2025,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31234/osf.io/jbu9r,Data is not available upon request,2023,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.34193/ei-a-5785,Nature's new policy mandates data-availability statements,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1108/s1475-1488(2013)0000016007,The Relative Effects of Identifying Versus Investigating Fraud Risks on Evaluators’ Assessments of Auditor LiabilityData Availability: Data and experimental materials used in this study are available upon request.,2013,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.64000/szq0g-yqg82,Request for Community Comment: registering content before online availability,2016,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.37473/dac/10.1101/2020.06.22.20137844,Statements issued by academic medical institutions after George Floyd,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1163/2210-7975_hrd-0299-20180004,Right to an independent medical examination upon request,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.2178/supp-4,"Supplemental Information 4: Code availability, data availability, supporting table and figures.",,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2172/1997507,Code Compliance of APS-TD Lifting Devices,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.64000/nhdp8-bmf34,Request for Community Comment: registering content before online availability,2016,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.56478/taruj20233236-41,Compliance with the Code of Ethics in the Presentation of Transactional Analysis Concepts Through Statements and Manifestation in Social Networks,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21275/sr24401011739,Rigorous Peer Code Review for Ensuring High - Quality Artifacts in Production,2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-018-06602-y,Peer reviewers unmasked: largest global survey reveals trends,2018,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1038/d41586-019-02492-w,Peer reviewers need a code of conduct too,2019,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.24318/cope.2019.1.11,Ethical Guidelines for Peer Reviewers (Chinese),2017,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-019-03105-2,Thousands of grant peer reviewers share concerns in global survey,2019,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7287/peerj.13933v0.1/reviews/2,"Peer Review #2 of ""A survey of researchers’ code sharing and code reuse practices, and assessment of interactive notebook prototypes (v0.1)""",2022,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7287/peerj.13933v0.1/reviews/1,"Peer Review #1 of ""A survey of researchers’ code sharing and code reuse practices, and assessment of interactive notebook prototypes (v0.1)""",2022,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7287/peerj.13933v0.1/reviews/3,"Peer Review #3 of ""A survey of researchers’ code sharing and code reuse practices, and assessment of interactive notebook prototypes (v0.1)""",2022,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1111/j.1865-1682.2010.01179.x,Peer Reviewers,2010,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1111/j.1439-0264.2011.01117.x,Peer Reviewers,2011,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.24318/cope.2019.1.10,Ethical Guidelines for Peer Reviewers (Latin American Spanish),2013,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1111/j.1865-1682.2011.01267.x,Peer Reviewers,2011,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/tse.2023.3341624/mm1,INSPECT: Intrinsic and Systematic Probing Evaluation for Code Transformers_supp1-3341624.pdf,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.54103/2035-7680/30230,Peer reviewers 2025,2025,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.54103/2035-7680/27493,Peer reviewers 2024,2024,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.19153/cleiej.16.1.9,Conducting Empirical Studies to Evaluate a Technique to Inspect Software Testing Artifacts,2013,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/mud.2014.11,Mining Peer Code Review System for Computing Effort and Contribution Metrics for Patch Reviewers,2014,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/icsme.2016.65,Search-Based Peer Reviewers Recommendation in Modern Code Review,2016,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1111/j.1365-2850.2010.01656.x,Peer Reviewers,2010,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1093/jama/9780195176339.022.178,Requirements for Peer Reviewers,2009,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26226/morressier.5a7070e4d462b80290b567f7,Audit on Completeness of Documentation by Medical Officers at a Mental Health Inpatient Unit in Sri Lanka,2018,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.52338/wnsr.2024.4156,Audit Report: Evaluation of Diagnostic Accuracy and Completeness of Documentation in Frozen Sections of CNS Lesions: A Tertiary Care Center Audit,2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1093/bjs/znaf128.310,1108 An Audit of the Completeness of Laparoscopic Cholecystectomy Documentation and the Development of a Consistent Electronic Documentation Template,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7759/cureus.115180,Completeness and Interpretability of Inpatient Pharmacist Documentation for Patients With Physician-Documented Asthma: A Retrospective Audit,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.37184/jlnh.2959-1805.4.3,Assessing Completeness of Emergency Notes Documentation: An Audit and Re-audit to enhance Quality of Patient Care,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.15406/jaccoa.2018.10.00390,"Audit on documentation completeness after regional nerve blocks at University of Gondar referral hospital, 2018",2018,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-540-70887-2_25,Documentation in Internal Audit,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3531146.3533108,Interactive Model Cards: A Human-Centered Approach to Model Documentation,2022,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.11648/j.ajcem.20261404.13,Clinical Audit on Documentation Completeness After Regional Nerve Block at Hawassa University Comprehensive Specialized Hospital,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.52403/ijshr.20220104,The Influence of Checklist Model Documentation on the Completeness of Nursing Care Documentation at Arosuka Hospitals 2017,2022,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4081/sigaf.2025.12,An audit evaluating quality and completeness of the Recommended Summary Plan for Emergency Care and Treatment (ReSPECT) form documentation at Bradford Royal Infirmary,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.24083/apjhm.v21i2.5669,Audit on Completeness of Operative Notes Documentation at a Teaching Hospital in Lahore Pakistan,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5422/fordham/9781531505196.003.0004,The Cards,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21236/ada284567,"Portable, Reusable, Integrated Software Modules (PRISM) Documentation Library Model Document Release 1.0. Central Archive for Reusable Defense Software (CARDS)",1993,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/b978-0-443-10038-3.50012-1,RECORD AUDIT – COMPLETENESS,2006,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.34755/irok.2020.81.90.072,Аудиторские процедуры и их документирование,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.36227/techrxiv.177129951.11824582/v1,Strategic Audit Cards: Incentive-Compatible Disclosure for AI Evaluation Reports,2026,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4324/9780080546711-6,The marketing audit,2007,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1192/bjo.2026.11565,Evaluating the Completeness and Quality of Discharge Summaries: A Clinical Audit on Documentation Deficiencies and Pathways for Improvement,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.17504/protocols.io.dm6gp7k81gzp/v1,Effect of Electronic Nursing Documentation Systems on Documentation Completeness and Patient Safety Outcomes: A Systematic Review and Meta-Analysis v1,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/iceit.2010.5607496,ProTracker: A provenance tracking system for scientific workflows,2010,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerjcs.921/fig-3,Figure 3: ProvTrack: tracking provenance of scientific experiments.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7287/peerj-cs.606v0.1/reviews/2,"Peer Review #2 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.21105/joss.11131,Consist: Provenance-Aware Caching and Queryable Provenance for Scientific Workflows,2026,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7287/peerj-cs.606v0.2/reviews/1,"Peer Review #1 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.2)""",2021,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7287/peerj-cs.606v0.1/reviews/3,"Peer Review #3 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7287/peerj-cs.606v0.1/reviews/1,"Peer Review #1 of ""Provenance-and machine learning-based recommendation of parameter values in scientific workflows (v0.1)""",2021,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/jcdl67857.2025.00038,OntExtract: PROV-O Provenance Tracking for Document Analysis Workflows,2025,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/services-1.2008.87,Lifecycle of Scientific Workflows and their Provenance: A Usage Perspective,2008,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj-cs.2985/fig-5,Figure 5: Provenance data representation for DL workflows.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1007/978-3-642-20045-8_11,Provenance Support for Data-Intensive Scientific Workflows,2011,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-540-89965-5_17,A Provenance-Based Fault Tolerance Mechanism for Scientific Workflows,2008,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/bigdata66926.2025.11401458,HyProv: Hybrid Provenance Management for Scientific Workflows,2025,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/works56498.2022.00008,A Domain-Specific Composition Environment for Provenance Query of Scientific Workflows,2022,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj-cs.2985/table-2,Table 2: Examples of typical provenance queries in DL workflows.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/gpc.2009.16,Data Provenance and Reproducibility in Grid Based Scientific Workflows,2009,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1162/dint_a_00141,Realising Data-Centric Scientific Workflows with Provenance-Capturing on Data Lakes,2022,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/eurospw61312.2024.00092,A Low Overhead Approach for Automatically Tracking Provenance in Machine Learning Workflows,2024,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-319-16462-5_17,Provenance-Based Searching and Ranking for Scientific Workflows,2015,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7763/ijet.2016.v8.930,What-If Analysis and Debugging Using Provenance Models of Scientific Workflows,2016,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3805689.3806495,"Governance Through Uncertainty: What Chinese Algorithmic Systems Reveal About the Limits of Fairness, Accountability, and Transparency",2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3715275.3732213,Epistemic Injustice in Algorithmic Systems and the Limits of Civil Rights Law,2025,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.4160223,Algorithmic Transparency as a Foundation of Accountability,2022,R4,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3531146.3533123,Normative Logics of Algorithmic Accountability,2022,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3442188.3445942,The Algorithmic Leviathan,2021,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3351095.3375686,"Centering disability perspectives in algorithmic fairness, accountability, &amp; transparency",2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/icicis46948.2019.9014754,"The cross-roads of algorithmic fairness, accountability and transparency in predictive analytics",2019,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3593013.3594009,Algorithmic Transparency and Accountability through Crowdsourcing: A Study of the NYC School Admission Lottery,2023,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.83842/cryptograpsysalg,Cryptographic Systems: Algorithmic Accountability,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.83842/databasesysalg,Database Systems: Algorithmic Accountability,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.83842/blockchainsysalg,Blockchain Systems: Algorithmic Accountability,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59646/704/22,"Algorithmic Decision-Making in Pretrial Detention: Transparency, Accountability, and Due Process",2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5237714,"Existing challenges in ethical AI: Addressing algorithmic bias, transparency, accountability and regulatory compliance",2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3593013.3594031,Care and Coordination in Algorithmic Systems: An Economies of Worth Approach,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5776442,Transparency of algorithmic decision-making: Limits posed by IPRs and trade secrets,2025,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3805689.3806532,Beyond Explanation: Evidentiary Rights for Algorithmic Accountability,2026,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.83842/databasesysalg670,Database Systems and Algorithmic Accountability,,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.3997871,How to Stop Minority Report from Becoming a Reality: Transparency and Accountability of Algorithmic Regulation,2021,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3351095.3373153,Algorithmic accountability in public administration,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-032-01396-5_8,Algorithmic Transparency and Algorithmic Accountability in Organizations,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2305.08157,Algorithmic Pluralism: A Structural Approach To Equal Opportunity,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3630106.3659005,Rethinking open source generative AI: open washing and the EU AI Act,2024,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.55982/openpraxis.15.3.579,"Generative AI, Synthetic Contents, Open Educational Resources (OER), and Open Educational Practices (OEP): A New Front in the Openness Landscape",2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59668/2340.26874,"The Power of Educational Research, Generative AI, and Openness",2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5465/amproc.2025.17774abstract,Beyond “Open Washing” – Redefining Openness for Open Source LLMs,2025,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1201/9781003596479-1,Generative and Open AI,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6138609,Beyond the Binary: Regulating the Gradient of Openness in Generative AI Supply Chains,2026,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.3386/w32474,"Old Moats for New Models: Openness, Control, and Competition in Generative AI",2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/9781003596479-9,Generative AI for FinTech,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.4833954,"Old Moats for New Models: Openness, Control, and Competition in Generative AI",2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/9781003596479-4,Generative AI for Industry 5.0,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3030/101197895,,,R4,irrelevant,exclude,no title metadata
+doi:10.31219/osf.io/6z9c3_v3,Open with Care! A Framework for Responsible Qualitative Openness in the Era of AI,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-024-02122-0,AI &amp; robotics briefing: Tech giants are ‘open-washing’ their AI models,2024,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.5355736,Open Shouldn't Mean Exempt: Open Source Exceptionalism in Generative AI,2025,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1038/d41586-024-02103-3,Daily briefing: ‘Open-washing’ plagues big AI,2024,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.24251/hicss.2025.227,Openness And Transparency by Design: Crafting an Open Generative AI Platform for the Public Sector,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7682238,Open to Interpretation: How Frontier AI Developers Practice Openness Through Licensing,2026,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31235/osf.io/m5hsa,Open to Interpretation: How Frontier AI Developers Practice Openness through Licensing,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31235/osf.io/m5hsa_v1,Open to Interpretation: How Frontier AI Developers Practice Openness through Licensing,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.4847595,Bias in Text Generative Open AI,2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/b978-012372491-5.50008-2,Algorithmic Feasibility and Limitations,2007,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3465416.3483294,Algorithmic Auditing and Social Justice: Lessons from the History of Audit Studies,2021,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1787/888933550136,Table A.167 Statutory limitations and electronic audit methods,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.18235/0004154,Algorithmic Audit for Decision-Making or Decision Support Systems,2022,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5040/9781350281608.0008,The Audit Gaze,2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.4437110,The Limitations of and Flaws in Algorithmic/AI-Based Technologies,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3030/101267575,,2026,R4,irrelevant,exclude,no title metadata
+doi:10.2139/ssrn.6996099,Algorithmic Audit Trails for Cloud Banking Compliance: A Zero-Knowledge Proof Approach,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7697478,Who Controls Disclosure? Audit Governance and Informational Control in Algorithmic Civil Rights,2026,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.5363996,"The Disappearing Audit: Bias, Algorithmic Governance, And The Political Economy Of Tax Enforcement",2025,R4,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.63485/y6gmc-r8005,Addressing the limitations on online data access,2008,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.63485/6g47p-1cw49,Addressing the limitations on online data access,2008,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7033659,Algorithmic Demand Induction in Platform Interfaces: A Computational Audit Framework for Preference-Shaping Recommender Systems,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1099/acmi.fis2019.po0134,A large-scale pragmatic automated audit of the appropriateness of antibiotics initiated for presumed community-acquired pneumonia using a novel algorithmic approach,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5401247,"Clean Slate, Dirty Data: An Audit of Algorithmic Automated Criminal Expungement Laws&amp;nbsp;",2025,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6493743,Algorithmic Screening and Access in the Gig Economy,2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1017/cbo9780511526718.014,"Computer systems: practice, limitations and pitfalls",1993,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21236/ada409842,Algorithmic Issues in Network Design and in Information Access,2002,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3461702.3462569,Algorithmic Audit of Italian Car Insurance: Evidence of Unfairness in Access and Pricing,2021,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6040654,"(Artificial Intelligence) Artificial Justice or True Intelligence? Prospects, Limitations and Recommendations for our Algorithmic Legal Future",2026,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2502.00428,Access Denied: Meaningful Data Access for Quantitative Algorithm Audits,2025,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2408.02558,Peer-induced Fairness: A Causal Approach for Algorithmic Fairness Auditing,2024,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.20753/supp-3,Supplemental Information 3: README: Documentation for Agrophysiological Traits in Soybean Genotypes.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.20753/supp-7,Supplemental Information 7: README: Documentation for Path and Dendrogram Analysis of Soybean Genotypes.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj.20753/supp-6,Supplemental Information 6: README: Documentation for Intensity and Frequency of Fall Armyworm Attacks in Soybean Genotypes.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/qsic.2014.22,The Value of Software Documentation Quality,2014,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1201/9781420025897.ch5,The Software Quality Assurance Program,2002,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5220/0006369403080313,Evaluating the Quality of the Documentation of Open Source Software,2017,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2190/posc11,Process Implementation—The Key to Quality Documentation,1991,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4324/9781315223919-14,Process Implementation—The Key to Quality Documentation,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4135/9781446288719.n6,"Quality Standards, Research Report, and Documentation",2014,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.4595283,Exploring Readme File Features in Github Software Project Repository and Document Repository,2023,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4324/9781315223919-1,Introduction: Research Sources in Software Documentation,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7554/elife.31867.022,Source code 3. Python implementation of the physiological stochastic tuning model used in Figure 9.,,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/msr59073.2023.00023,Evaluating Software Documentation Quality,2023,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/s11219-014-9252-4,The COCA quality model for user documentation,2014,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/ase.2011.6100151,Automatic assessment of software documentation quality,2011,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1201/9781003076070-13,Documentation,2020,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.infsof.2022.106924,How ReadMe files are structured in open source Java projects,2022,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3368089.3417045,Beyond accuracy: assessing software documentation quality,2020,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7554/elife.31867.021,"Source code 2. Octave implementation of the simple stochastic tuning model used in Figures 1, 2 and 5.",,R4,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.2172/2854,Software quality assurance documentation for the release of NUFT 2.0s for SUN platforms,1998,R4,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2312.03250,Adapting Installation Instructions in Rapidly Evolving Software Ecosystems,2023,R4,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1073/pnas.1708290115,An empirical analysis of journal policy effectiveness for computational reproducibility,2018,R4,opposes,exclude,OA copy blocked (publisher and Europe PMC render returned HTML); lead only
+doi:10.1016/j.jclinepi.2022.05.019,Many researchers were not compliant with their published data sharing statement,2022,R4,opposes,exclude,Europe PMC: not OA; lead only
+doi:10.1038/s42256-024-00857-z,"Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI",2024,R4,opposes,include,
+doi:10.1177/1461444816676645,Seeing without knowing: limitations of the transparency ideal and its application to algorithmic accountability,2016,R4,opposes,exclude,no OA full text retrieved
+doi:10.18653/v1/2022.emnlp-main.150,Reproducibility in computational linguistics: is source code enough?,2022,R4,opposes,exclude,not retrieved; lead only
+doi:10.1145/3589806.3600042,"A siren song of open source reproducibility, examples from machine learning",2023,R4,opposes,include,
+doi:10.1016/j.patter.2023.100804,Leakage and the reproducibility crisis in machine-learning-based science,2023,R4,mixed,include,
+doi:10.1609/aaai.v32i1.11503,State of the art: reproducibility in artificial intelligence,2018,R4,mixed,include,
+doi:10.36227/techrxiv.175372906.66923093/v1,"Enhancing Output Uniqueness in Large Language Models via Model Rotation, Temperature Tuning, and Embedding-Based Validation",2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.64898/2026.06.24.734268,Postprocessing of P300 Speller Output with a Large Language Model,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.5398260,Zero-Direction Probing: A Linear-Algebraic Framework for Deep Analysis of Large-Language-Model Drift,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.21203/rs.3.rs-9496731/v1,The Dice Roll Method: A StandardizedProtocol for Measuring Stochastic Bias in Large Language Model Output,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7759/cureus.108768,Prompt-Induced Output Variability and Structured-Output Integrity in Local Open Large Language Models: A Multi-model In Silico Benchmark Using Synthetic Acute-Care Scenarios,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.21203/rs.3.rs-11156504/v1,Sentiment Analysis of Government Mobile App Reviews: Validating Zero-Shot Classification with a Large Language Model,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6507698,From Content to Instruction: Comparing Zero-Shot and Theory-Guided Prompting in Large Language Model-Assisted Curriculum Development,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.36227/techrxiv.176834452.27153586/v1,FedLLM-API: Privacy-Preserving Large Language Model Federation for Zero-Day API Threat Detection Across Organizational Boundaries,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/aiiot68874.2026.11569559,CostRoute: Output-Cost-Dominant Pre-Dispatch Routing for Multi-Provider Large Language Model APIs,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5040/bci-0khe.ch-008,Customizing LLMs and Their Output,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1142/9789812778109_0017,ON THE STATISTICAL PROPERTIES OF THE LARGE TIME ZERO TEMPERATURE DYNAMICS OF THE SK MODEL,2002,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3390/info16110939,ZeroDay-LLM: A Large Language Model Framework for Zero-Day Threat Detection in Cybersecurity,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6319980,From Zero to Predictive Intelligence: Building an AI-based startup with a single engineer And a large language model in 17 days,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1016/j.mex.2026.104069,Consistency evaluation protocol: A reproducible framework for assessing large language model output repeatability,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.55976/jdh.5202616146-12,Prompt style effects on large language model differential diagnosis output in adolescent catatonia and psychosis,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.18653/v1/2025.xllm-1.25,DocIE@XLLM25: ZeroSemble - Robust and Efficient Zero-Shot Document Information Extraction with Heterogeneous Large Language Model Ensembles,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32657/10356/210531,Advancing zero-shot and multilingual generalization in large language models,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-84628-770-1_8,Nondeterminism,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1142/s0218348x03001823,ON THE STATISTICAL PROPERTIES OF THE LARGE TIME ZERO TEMPERATURE DYNAMICS OF THE SK MODEL,2003,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1002/itl2.506,Zero‐sample face retrieval combining large language model and visual base model for <scp>IoT</scp>,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2016.0006,Ruskin’s Change Over Time,2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2017.0011,Design + Heritage: Change Over Time Editor's Note,2017,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1037/e692762011-001,"Mother-Son Ties Change Over Time, Influence Teen Boys' Behavior",2011,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.4324/9781410613516-18,Attitudes Over Time: Attitude Judgment and Change,2006,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.3998/mpub.10155018.cmp.28,Line graph of Scientific change w/in a Kuhnian model - somewhat periodic behavior,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2022.0011,Author Biographies,2022,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2016.0008,Author Biographies,2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2017.0010,Author Biographies,2017,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2022.0003,Author Biographies,2022,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2017.0019,Author Biographies,2017,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2018.0007,Author Biographies,2018,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2021.0003,Author Biographies,2021,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2019.0015,Author Biographies,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2018.0008,Author Biographies,2018,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2019.0000,Author Biographies,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2016.0016,Author Biographies,2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2021.0009,Editorial,2021,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2016.0004,Introduction,2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2021.0010,Preface,2021,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1353/cot.2018.0012,LGBTQ Heritage,2018,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31222/osf.io/yxba5,Machine Learning Can Solve the Reproducibility Crisis by Supplanting Reductionist Statistics,2022,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7717/peerj.11140/supp-7,Table S2: Reproducibility crisis in each field of the survey participants,,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1038/d41586-022-02035-w,Could machine learning fuel a reproducibility crisis in science?,2022,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.34193/ei-a-5230,Is the reproducibility crisis real? An overview of Nature's survey,,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj.11140/supp-6,Table S1: Reproducibility crisis based on the survey participants grouped based on their position,,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/tic68483.2026.11702984,The Reproducibility Crisis in Machine Learning: Evaluation Protocols as Hidden Confounds,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1109/escience.2019.00017,Out-of-the-Box Reproducibility: A Survey of Machine Learning Platforms,2019,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/j.patter.2023.100804,Leakage and the reproducibility crisis in machine-learning-based science,2023,claim,opposes,include,
+doi:10.1145/3641525.3663630,The Idealized Machine Learning Pipeline (IMLP) for Advancing Reproducibility in Machine Learning,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/dsaa.2017.3,On the Jeffreys-Lindley Paradox and the Looming Reproducibility Crisis in Machine Learning,2017,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7717/peerj.11140/supp-1,Figure S1: Do the survey participants think whether there is a reproducibility crisis in their field of research?,,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.5220/0010348306850692,"Reproducibility, Transparency and Evaluation of Machine Learning in Health Applications",2021,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.36227/techrxiv.177155769.94899097/v1,"Improving Reproducibility in Machine Learning: Overview, Barriers, and Drivers",2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-032-08677-8_9,Explainability and Reproducibility in Machine Learning,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.34193/ei-a-5663,The Reproducibility Project's first findings highlight reproducibility crisis,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-1-0716-3195-9_21,Reproducibility in Machine Learning for Medical Imaging,2023,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1093/oso/9780190881481.003.0007,The Reproducibility Crisis,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7677538,Does It Actually Run? An Execution-Based Reproducibility Study of Published Machine-Learning Finance Research,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1016/b978-0-443-13829-4.00004-0,Case studies in machine learning artificial intelligence,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3589806.3600042,"A Siren Song of Open Source Reproducibility, Examples from Machine Learning",2023,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2302.12691,"Reproducibility of Machine Learning: Terminology, Recommendations and Open Issues",2023,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2307.10320,Reproducibility in Machine Learning-Driven Research,2023,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.29085/9781856049733.006,Music information retrieval research,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1201/b11499-36,Music Information Retrieval,2011,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1250/ast.29.247,The music information retrieval evaluation exchange (2005-2007): A window into music information retrieval research,2008,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1076/jnmr.32.2.117.16741,Music Information Retrieval Introduction to the issue,2003,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3726302.3730282,A Reproducibility Study of Graph-Based Legal Case Retrieval,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3805712.3808551,A Reproducibility Study of Metacognitive Retrieval-Augmented Generation,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.25148/etd.fi11041508,User-centric Music Information Retrieval,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/1076034.1076188,Music-to-knowledge (M2K),2005,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1080/09298210802479284,Social Tagging and Music Information Retrieval,2008,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_6,"Contextual Music Similarity, Indexing, and Retrieval",2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-662-49722-7_1,Introduction to Music Similarity and Retrieval,2016,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.55,Music Information Retrieval and Contemporary Classical Music: A Successful Failure,2020,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1080/09298210600834946,Statistical evaluation of music information retrieval experiments,2006,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1076/jnmr.32.2.121.16740,Interdisciplinary Research Issues in Music Information Retrieval: ISMIR 2000?2002,2003,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-031-88720-8_42,Enhancing Reproducibility and Replicability in Information Retrieval: A Path Towards Scientific Integrity and Effective Research,2025,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-030-22948-1_23,Reproducibility and Validity in CLEF,2019,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.12681/eadd/56523,Computational models of multimodal interaction for music generation and music information retrieval,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/978-3-540-74048-3_5,Music Synchronization,2007,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5334/tismir.4,A Case for Reproducibility in MIR: Replication of ‘A Highly Robust Audio Fingerprinting System’,2018,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1108/ftinr-05-2025-0087,Reproducibility in Information Retrieval,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2510.08176,Leveraging Whisper Embeddings for Audio-based Lyrics Matching,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2311.03318,A Foundation Model for Music Informatics,2023,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2006.00751,Evaluation of CNN-based Automatic Music Tagging Models,2020,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2103.09410,Contrastive Learning of Musical Representations,2021,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2303.13881,Symbolic Music Structure Analysis with Graph Representations and Changepoint Detection Methods,2023,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2601.09603,Linear Complexity Self-Supervised Learning for Music Understanding with Random Quantizer,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/fllm67465.2025.11390944,LLM Reproducibility using Three-Way Caching,2025,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.6288939,OptiRepair: Closed-Loop Diagnosis and Repair of Supply Chain Optimization Models with LLM Agents,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31222/osf.io/7vsbw_v1,"Vibe Researching: A PRISMA 2020 Systematic Review of Silent Failure, Reproducibility, and Competence in LLM-Assisted Research",2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31222/osf.io/8cws4,Can an LLM Agree with Itself? Repeatability and Reproducibility in Grant Screening,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31222/osf.io/8cws4_v1,Can an LLM Agree with Itself? Repeatability and Reproducibility in Grant Screening,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3820002.3828584,Measuring Reproducibility in LLM Research: A Rubric and Cross-Topic Corpus Study,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.17226/21835,Reproducibility Issues in Research with Animals and Animal Models,2015,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/34y37-07797,Using Google Colab to run LLM Models,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/ctarh-zbb18,Using Google Colab to run LLM Models,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.6729618,LLM Zero-Shot Replication of SEC Comment Letter Returns: An Out-of-Sample Reproducibility Test,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32388/be0zbc,"Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence",2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32388/be0zbc.2,"Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence",2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.7728878,"LLM-Based Agents in Quantitative Finance: Models, Research Workflows, and Decision Support",2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.32388/p7ix9h,"Review of: ""Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32388/tojxvb,"Review of: ""Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32388/5p0nfz,"Review of: ""Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32388/rt5yld,"Review of: ""Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32388/co4pg1,"Review of: ""Simulating Lay Health-Seeking Behavior with LLM Personas and Illness Vignettes: Reproducibility, Prompt Sensitivity, and Slice Dependence""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.7717/peerj-cs.4015/table-2,Table 2: Selected LLM models’ properties.,,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1109/iiswc71020.2026.00049,LLM-Quant-Lab: Characterizing Cross-Hardware Reproducibility of LLM Post-Training Quantization on AMD ROCm,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2312.08055,Breaking the Silence: the Threats of Using LLMs in Software Engineering,2023,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2606.16003,SciText2Eq: Assessing LLMs for Explainable Equation Generation for Scientific Creativity,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2503.13507,NeurIPS 2023 LLM Efficiency Fine-tuning Competition,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2406.09464,"GPT-ology, Computational Models, Silicon Sampling: How should we think about LLMs in Cognitive Science?",2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2412.12004,The Open Source Advantage in Large Language Models (LLMs),2024,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2412.03359,WiS Platform: Enhancing Evaluation of LLM-Based Multi-Agent Systems Through Game-Based Analysis,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2402.10379,DataDreamer: A Tool for Synthetic Data Generation and Reproducible LLM Workflows,2024,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2501.12557,Understanding the LLM-ification of CHI: Unpacking the Impact of LLMs at CHI through a Systematic Literature Review,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2609.04699,Model Retirement Creates Reproducibility Risk in Biomedical AI Publications,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2312.02724,RankZephyr: Effective and Robust Zero-Shot Listwise Reranking is a Breeze!,2023,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1007/s00146-024-01991-3,The work of art in the age of AI reproducibility,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.61686/aikxa84256,,,claim,irrelevant,exclude,no title metadata
+doi:10.5040/9781350543140.0019,The Work of Art in the Age of Its Algorithmic Reproducibility,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3820002.3828601,Reproducibility and Impact of AI Research,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1007/978-3-032-08228-2_7,Data Reproducibility,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1117/12.2601612.6275737850001,,,claim,irrelevant,exclude,no title metadata
+doi:10.1017/9781009865685.006,Research Integrity and Reproducibility,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/2213836.2213908,Computational reproducibility,2012,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/hrhe0-zwc87,"The reproducibility and interpretability of academic Ai search engines like Primo Research Assistant, Web of Science Research Assistant, Scopus Ai and more",2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.59350/aeat5-mgj88,"The reproducibility and interpretability of academic Ai search engines like Primo Research Assistant, Web of Science Research Assistant, Scopus Ai and more",2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.61955/elpxyt,Ai-infused Art Education for Lifelong Learning: A Culturally Responsive Framework for Nigerian Institutions,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/tai.1990.130397,The state-of-art AI research in Japan,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.33514/1694-7851-2026-1/2-56-63,INTEGRATION OF AI INTELLIGENCE INTO ART AND DESIGN PROFESSIONAL RESEARCH,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.26226/m.6304a252fa816f364423c558,Nasopharyngeal carcinoma: State of the art and future developments,2022,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.5040/9781472547811.ch-011,Benjamin on Art and Reproducibility : The Case of Music,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1109/cain58948.2023.00025,Reproducibility Requires Consolidated Artifacts,2023,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1609/aaai.v32i1.11503,State of the Art: Reproducibility in Artificial Intelligence,2018,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3820002.3828592,"The AI Reproducibility Index: Ranking Venues, Countries and Institutions by Reproducibility",2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.21203/rs.3.rs-3893749/v1,AI Chatbots in Higher Education. A state-of-the-art review of an emerging research area,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.70897/whu.dis.0211,Optimizing production processes via improved resilience and state-of-the-art AI technologies,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2502.00611,Enhancing Code Consistency in AI Research with Large Language Models and Retrieval-Augmented Generation,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2601.10154,"MHub.ai: A Simple, Standardized, and Reproducible Platform for AI Models in Medical Imaging",2026,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2511.09411,GSAP-ERE: Fine-Grained Scholarly Entity and Relation Extraction Focused on Machine Learning,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2605.16616,MLReplicate: Benchmarking Autonomous Research Systems for Machine Learning Reproducibility,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2509.13044,ORCA: A Comprehensive AI-Driven Platform for Digital Pathology Analysis and Biomarker Discovery,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2510.11143,Spec-Driven AI for Science: The ARIA Framework for Automated and Reproducible Data Analysis,2025,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.48550/arxiv.2108.04800,Meta-repository of screening mammography classifiers,2021,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2409.19310,Model X-Ray: Detection of Hidden Malware in AI Model Weights using Few Shot Learning,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2503.02876,SPIDER: A Comprehensive Multi-Organ Supervised Pathology Dataset and Baseline Models,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2508.00414,Cognitive Kernel-Pro: A Framework for Deep Research Agents and Agent Foundation Models Training,2025,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1785/0220120091,Open and Free: Software and Scientific Reproducibility,2012,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.5220/0013456000003929,Reviewing Reproducibility in Software Engineering Research,2025,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1145/3786172.3788369,Managing Reproducibility Debt in Scientific Software: A Practical Framework,2026,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.4135/9781036219994,Rigor and Reproducibility in Research,2024,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1038/d41586-020-00104-6,Software searches out reproducibility issues in scientific papers,2020,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.36227/techrxiv.175459769.96908041/v1,Evaluating Container Security and Reproducibility in Research Software Engineering,2025,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.7287/peerj.preprints.27082/supp-1,,,claim,irrelevant,exclude,no title metadata
+doi:10.7287/peerj.preprints.27082v1/supp-1,,,claim,irrelevant,exclude,no title metadata
+doi:10.63485/wfk65-seg94,"Opening software, like opening research, is necessary for reproducibility",2009,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.63485/vrra5-dgp86,"Opening software, like opening research, is necessary for reproducibility",2009,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.33286/978-5-6041917-2-9.375-379,DEVELOPMENT OF THIN-FILM PYROTECHNIC RESISTORS,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.33286/978-5-6041917-2-9.198-210,ROTARY LOG-PERIODIC VIBRATOR ANTENNA DEVICES OF THE HF RANGE WITH DECREASED DIMENSIONS,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31274/td-20261111-122,Reproducibility and statistical software development,,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.7490/f1000research.1114801.1,"open science, software, reproducibility, Galaxy",2017,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.15593/2411-4375/2023.1.03,Prospects for application of POWER-OVER-FIBER technology,2023,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.33286/2075-8693-2018-38-49-60,MODELLING OF DIGITAL INFORMATION PROCESSING COMPUTER SYSTEM PERFORMANCE,2018,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.33286/2075-8693-2018-36-76-89,TUNABLE HARMONIC FILTER OF POWER SHORT-WAVE TRANSMITTER,2018,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3641525.3663624,Towards Evidence-Based Software Quality Practices for Reproducibility: Practices and Aligned Software Qualities,2024,claim,mixed,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.33286/978-5-6041917-2-9.424-427,PRODUCTION OF MICROWAVE RESONATORS FOR SAW USING THE METHOD OF REVERSE PHOTOLITOGRAPHY,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.70744/metaror.417.1.rv3,Review: Challenges in the computational reproducibility of linear regression analyses: An empirical study (Round 1 - Review 3),2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.70744/metaror.417.1.ea,Editorial Assessment: Challenges in the computational reproducibility of linear regression analyses: An empirical study (Round 1),2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.70744/metaror.417.1.rv1,Review: Challenges in the computational reproducibility of linear regression analyses: An empirical study (Round 1 - Review 1),2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.70744/metaror.417.1.rv2,Review: Challenges in the computational reproducibility of linear regression analyses: An empirical study (Round 1 - Review 2),2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.70744/metaror.417.1.ar,Author Response: Challenges in the computational reproducibility of linear regression analyses: An empirical study (Round 1),2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.64898/2026.04.07.26350286,Challenges in the Computational Reproducibility of Linear Regression Analyses: An Empirical Study,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.1098/rsos.260949/v1/review1,"Review for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rsos.260949/v1/review2,"Review for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.31222/osf.io/5cakq_v2,An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology,2026,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31222/osf.io/5cakq_v1,An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1098/rsos.260949/v2/decision1,"Decision letter for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rsos.260949/v1/decision1,"Decision letter for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.1098/rsos.260949/v2/response1,"Author response for ""An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology""",2026,claim,irrelevant,exclude,"peer-review/decision record, figure, table or supplement - not a study"
+doi:10.32388/838689,Empirical reproducibility,2019,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.1625492,Empirical Study on Impact of Interest Rate on Exchange Rate,2010,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.18653/v1/2022.emnlp-main.150,Reproducibility in Computational Linguistics: Is Source Code Enough?,2022,claim,opposes,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.2139/ssrn.7282481,"Evaluating Cloud Images as a Candidate Cryptographic Entropy Source: An Empirical, Monte Carlo, and Reproducibility Pilot Study",2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.2139/ssrn.2195999,The Reproducibility Project: A Model of Large-Scale Collaboration for Empirical Research on Reproducibility,2013,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.31235/osf.io/q4v73,Computational reproducibility in archaeological research: Basic principles and a case study of their implementation,2017,claim,supports,exclude,"relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked"
+doi:10.31235/osf.io/vknbt,Computational Reproducibility in Archaeological Research: Basic Principles and a Case Study of Their Implementation,2017,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.48550/arxiv.2607.07425,Reliable mechanistic operator recovery with biologically-informed neural networks: principles for architecture and optimisation design,2026,claim,irrelevant,exclude,off-topic for the reason (search-term collision)
+doi:10.1145/3697010,An empirical study of the non-determinism of ChatGPT in code generation,2025,claim,opposes,include,
+doi:10.1162/99608f92.5317da47,How is ChatGPT's behavior changing over time?,2024,claim,opposes,include,
+doi:10.48550/arxiv.2408.04667,"Non-determinism of ""deterministic"" LLM settings",2024,claim,opposes,include,
+doi:10.48550/arxiv.2204.04372,A siren song of open source reproducibility,2022,claim,opposes,exclude,duplicate of the ACM version under R4

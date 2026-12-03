@@ -246,9 +246,13 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 for (const auto& [name, value] : rp->second)
                     for (const auto& p : info.params)
                         if (p.name == name) in.params[name] = std::clamp(value, p.min, p.max);
-            auto notes = reg.run(rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
-            if (!notes) return R::fail(notes.error().code, rs.strategy + " in section " + s.label + ": " + notes.error().message);
-            for (auto n : notes.value()) {
+            // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always reported.
+            auto run = runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
+            if (run.fallback) {
+                rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
+                rep.fallbacks.push_back({t.name, s.label, *run.fallback});
+            }
+            for (auto n : run.notes) {
                 n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (0.75 + 0.35 * s.energy))), 1, 127);
                 t.notes.push_back(n);
             }

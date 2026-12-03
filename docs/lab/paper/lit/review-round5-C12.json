@@ -1,0 +1,313 @@
+{
+ "reviewer": "independent-review-round5-C12",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C12 (RP-082..RP-085, RP-129), commit 3f54d016, which applied review-round4-C12.json: the nine corrected contrary entries (R1 arxiv:2611.26172, 2604.07931, 2607.05316; R2 2604.05164; R3 doi:10.1145/3676151.3719372, 2512.16959; R4 2608.23623, doi:10.18653/v1/2024.trustnlp-1.13 (status only), 2502.11028), the review_status of link arxiv:2507.02076, the four new no_direct_search strings and their trails, the answer_type codes on every redteam_response item, the new claim-level redteam_response (CL-01..03), the four argument_notes (revision 7), revised R1 text, counterargument, gaps, the code facts cited in the R3 answers, the seven new search-log lines and argument-nodes/C12.md. File name sorts after review-round4-C12.json, so any verdict here overrides earlier ones for the same reason+work_key. This file records no link verdict: the commit changed no link's finding, and no link carries a downgrade that exists only in verdict_proposed; all round-3/round-4 link verdicts stand.",
+ "method": "Identity: OpenAlex refused again (HTTP 429, daily budget; bearer header only, no keyless retry), so the recorded W-ids remain unverified by any reviewer; identity rests on round-4 DataCite/Crossref plus a Crossref re-check of 10.1145/3676151.3719372 (ICPE 2025 pp. 69-80, Chu, Talluri, Lu, Iosup) and the arXiv header of every cached PDF (2405.02917v1, 2501.12469v2, 2502.11028v3, 2512.16959v1, 2604.05164v4, 2604.07931v1, 2607.05316v2, 2608.23623v1, 2611.26172v1). sha256 recomputed for all ten C:/GIT/MidiGenesis/docs/pdf copies cited by the changed entries (incl. 2507.02076.pdf): all equal cache_sha256. Text extracted with pdftotext -layout and every new or changed locator read by the reviewer: 2611.26172 Sec 2.3 and Fig. 4; 2604.07931 Sec 2.1 and App. A.4; 2607.05316 Abstract, Sec 1, Sec 3, App. B.1; 2604.05164 Sec 5 baselines and agentic results; 2501.12469 Table 6, Observations; 2512.16959 Sec IV T4 and Sec V list; 2608.23623 'Static Results and Ablations', Table 2; 2502.11028 Sec 4.1. Code read-only in the worktree (identical to main for these files): src/gui/mainwindow.cpp:1387-1425, src/ai/ai.cpp:254-297, src/gui/panels.cpp:820-840, src/gui/queue_controls_panel.cpp:20-52 and :210, src/orchestration/agent_filters.cpp:72, src/orchestration/ai_activity.cpp:49, src/ai/budget.cpp:98 and :330, src/ai/resilience.cpp:32-45, src/ai/structured.cpp:334-396, src/qt/provider_factory.cpp:182-297, src/workspace/retry_policy.cpp:55-100. Counts simulated read-only with tools/integrate.py's own load_reviews/countable functions. Every redteam_response item and every revision>=3 entry checked by script.",
+ "links": [],
+ "contrary_reviews": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2611.26172",
+   "identity": "ok (round-4 DataCite; PDF header 2611.26172v1)",
+   "sha256": "match (01804e20...)",
+   "locator_checked": "yes (Sec 2.3 'Transfer to Other Tasks and Budget Forcing', Table 2, Fig. 4; App. D Table 8)",
+   "accurate": "yes, one overstatement in the entailment",
+   "directness": "direct (agree)",
+   "round4_fix_applied": "yes",
+   "notes": "Sec 2.3 verified: budget forcing +8.9 pp AIME, +56.2 pp GPQA, +14.5 pp LCB-v6 at 4K. The finding and bearing are now correct and 'billed' is labelled as inference. Overstatement: the entailment says forcing 'recovers much of the loss'. For AIME it does not: base accuracy goes from 1.11% to about 10% at 4K against 78.33% at 64K. Say 'recovers part of the loss (AIME 4K +8.9 pp, still far below the 64K accuracy; GPQA 4K +56.2 pp)'. The same section also states that writing the budget into the prompt is no reliable alternative, because untrained models largely ignore it (App. B). This supports R1's 'not bounded by the model'. Optional addition."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2604.07931",
+   "identity": "ok (round-4 DataCite; header 2604.07931v1)",
+   "sha256": "match (71860b71...)",
+   "locator_checked": "yes (Sec 2.1; App. A.4)",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "round4_fix_applied": "yes",
+   "notes": "App. A.4 verified: 16 generations per prompt at temperature 0.8 for the noise-floor (Median-MAE) summaries; a frozen pool of 10 representative prompts per setting with 100 repeated generations for the heavy-tail diagnostics; the ratios 2.91/2.42/1.98x (Qwen) and 2.99/3.27/4.03x (Llama). Small precision point: A.4 states temperature 0.8 for the 16-generation runs. For the 100-repeat runs it says only that the decoding setup is fixed. Sec 3.2 of this paper also evaluates prompt-only output-length predictors, so this paper, not 2607.05316, is the right citation for 'prompt-only predictors exist' (see below)."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2607.05316",
+   "identity": "ok (round-4 DataCite; header 2607.05316v2)",
+   "sha256": "match (2ebf04e0...)",
+   "locator_checked": "yes (Abstract; Sec 3 'Remaining length is linearly decodable', Fig. 2; App. B.1; spread 34.8 tokens Sec 3 and App.)",
+   "accurate": "partly",
+   "directness": "direct (agree)",
+   "round4_fix_applied": "yes (locator), with an over-attribution added",
+   "notes": "Locator fixed. New over-attribution: the entailment says the paper 'cites earlier black-box prompt-only predictors'. The paper says only that earlier scheduling work found length 'statistically predictable, using nonlinear methods' (Abstract; Sec 1, citing Zheng 2023, Qiu 2024, Shahout 2024 and Piotrowski 2025). It does not call them black-box or prompt-only, and Piotrowski et al. use hidden states. Replace with 'and cites earlier scheduling work that predicted length with nonlinear methods'. Cite Robust Length Prediction (2604.07931, Sec 3.2, prompt-only prediction) for black-box prompt-only predictors, with its per-prompt spread as the limit."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2604.05164",
+   "identity": "ok (round-4 DataCite; header 2604.05164v4)",
+   "sha256": "match (44811d7c...)",
+   "locator_checked": "yes (Abstract 'over static and ...'; Sec 5 baselines (Static, LLM-Judge Individual, LLM-Judge Multi-Turn); agentic results paragraph)",
+   "accurate": "yes",
+   "directness": "direct (agree; per-turn, not per-role)",
+   "round4_fix_applied": "yes",
+   "notes": "All new numbers verified verbatim: BFCL 28.8% at 3.4k vs best Static 27.4% at 4.3k; Tau-Bench 29.2% at 11.3k vs 28.0% at 13.8k; Terminal-Bench 38.8% at 9.5k vs 38.9% at 11.7k. 'Learned (GRPO-trained)', 'within a global per-problem budget' and 'against fixed splits, not caps' are correct. Note that on Terminal-Bench TAB is 0.1 pp below the best static split, so 'at maintained accuracy' means 'about equal'."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/3676151.3719372",
+   "identity": "ok (Crossref re-checked: ICPE 2025 pp. 69-80, Chu, Talluri, Lu, Iosup; header 2501.12469v2)",
+   "sha256": "match (7237322c...)",
+   "locator_checked": "yes (Sec 4 Observations; Table 6 caption 'Mean value for model parameters by service')",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "round4_fix_applied": "yes",
+   "notes": "Table 6 verified: per-service mean MTBF 4.01 (DALL-E) to 39.93 days; Anthropic API mean MTTR 2.81 h and mean MTBF 5.22 days. Data window ends 2024-08-31 (Table 4). The 'inconsistent' remark is gone and the delayed-resend inference is labelled. The record still has no openalex id (none recorded by the worker; OpenAlex 429 this round)."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2512.16959",
+   "identity": "ok (round-4 DataCite/Crossref ICICyTA 2025)",
+   "sha256": "match (3416fc14...)",
+   "locator_checked": "yes (Abstract and Sec II: 412 records, 26 studies; Sec IV T4; Sec V 'Constraint-Aware Pattern Selection (Condensed)')",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "round4_fix_applied": "yes",
+   "notes": "Sec V verified: for high duplication risk, prefer idempotency keys, outbox and DLQ and avoid non-idempotent retries. For an unreliable external provider, prefer jittered retries, caching and DLQ. T4 calls exactly-once delivery unrealistic and outbox plus deduplication the practical solution. The red-team gloss is gone. Calling the entry 'mixed' and keeping it under contrary is fair. One answer_type nuance is in redteam_response_review."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2608.23623",
+   "identity": "ok (round-4 DataCite; header 2608.23623v1)",
+   "sha256": "match (6428bb3c...)",
+   "locator_checked": "yes (Static Results and Ablations; Table 2 'Held-out static evaluation')",
+   "accurate": "yes",
+   "directness": "direct (agree; agent DONE signals, not API stop_reason)",
+   "round4_fix_applied": "yes",
+   "notes": "Table 2 verified: Completion, Self-check, Heuristic and Critic core each 252 U/288, full-trace critic 56, ECT 0. Also in the table but unreported: a postcondition oracle let 144/288 through, and the full-trace critic stopped 18 of 36 clean runs as non-complete. Neither changes the bearing. The designed-grid caveat is now in finding, entailment, argument note and counterargument."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.18653/v1/2024.trustnlp-1.13",
+   "identity": "ok (round 4)",
+   "sha256": "match (d76c4bfd...)",
+   "locator_checked": "not re-read (only review_status changed)",
+   "accurate": "yes (round 4)",
+   "directness": "indirect (agree)",
+   "round4_fix_applied": "yes (status; argument_note description 'overconfident on math word problems for all models but GPT-4, underconfident on sentiment')",
+   "notes": "No content change in this commit."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2502.11028",
+   "identity": "ok (round-4 DataCite; header 2502.11028v3)",
+   "sha256": "match (d71ac457...)",
+   "locator_checked": "yes (Sec 4.1 'Quantifying Baseline Calibration of LLMs', Table 2)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "round4_fix_applied": "yes",
+   "notes": "Sec 4.1 verified: GPT-4o on TriviaQA reaches 90% accuracy with ECE about 0.07 and near-zero NOT_ATTEMPTED, against 35% and ECE 0.45 on SimpleQA. 'Overconfidence concentrates on hard questions' is a fair summary of the paper's own contrast."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C12-R1",
+   "countable_links": 10,
+   "direct_links": 5,
+   "comment": "Unchanged. Counted: FrugalGPT, Kapoor, Han (indirect); L1, Persistent Billable State, OverThink, HPCA, Reasoning on a Budget (direct); CoIn, Ahia (indirect). BATS partial. Two of the five direct links are adversarial maxima (flagged), and HPCA is direct only for heterogeneity. Directly measured, typical-case 'not bounded by the model': L1 and Reasoning on a Budget (2)."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 6,
+   "direct_links": 4,
+   "comment": "Unchanged. The four direct links are direct for the mechanism (serving latency/throughput between tenants). For the outcome (spend between roles of one application) direct links = 0, as revised_text and no_direct_search say."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Unchanged. Exactly-Once and Verified Tool Calls are direct for duplicated agent tool writes and indirect for billing. RetryBench and Metastable Failures stay partial. Exactly-Once and Li 2026 share a sole author."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Unchanged. Direct: AnytimeReasoner, AgentBench, False Success (Advani), Truncated Reasoning, Budget Boundary Effects. Indirect: Zilberstein, Cemri. Dean and Boddy and The Illusion of Success stay partial."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is still stale for C12 (R1 4/1, R2 2/0, R3 4/0, R4 4/2 counted/direct). Simulating tools/integrate.py on the current files (this review adds no link verdict) gives R1 10/5, R2 6/4, R3 6/2, R4 7/5, the same as round 4. Every revision-3 link (24 across the four reasons) has source_url, cache_sha256 and access 'full_text', so none is dropped by the provenance rule. The lead must re-run integrate.py. Six contrary entries carry no source_url or cache_sha256: R1 2511.17006, R2 2411.15997, 2611.23558, 2603.00356, 2609.18112 and R3 2611.23307. Each is a cross-listing of a work that is also a link with full provenance. integrate.py ignores contrary entries, so this is informational only.",
+ "verdict_proposed_audit": {
+  "downgrades_only_in_verdict_proposed": "none. No link has a verdict_proposed below its effective review verdict.",
+  "stale_upgrades": "Three links still carry verdict_proposed 'supports' although the effective review verdict (review-round3-C12) is partial and review_status says 'partial, not counted': C12-R3 arxiv:2610.15884 (RetryBench), C12-R3 url:...osdi22/presentation/huang-lexiang (Metastable Failures), C12-R4 doi:10.1007/978-3-032-37682-4_29 (The Illusion of Success). integrate.py ignores verdict_proposed, so the counts are correct. Set these three to 'partial' so the record does not contradict itself. No argument_note cites them as support.",
+  "contrary_labels": "C12-R3 contrary entries arxiv:2609.29095 and arxiv:2608.02645 carry verdict_proposed 'supports' inside the contrary list (cross-listed for the callee-key concession). Informational; relabel them 'contrary (concession)' for clarity."
+ },
+ "argument_notes": [
+  {
+   "reason": "C12-R1",
+   "verdict": "follows from counted links; concessions honest; one over-attribution",
+   "comment": "Support sentence unchanged and correct. The concession now carries the forcing result ('recovered in part'), which is the right strength, and 'charged up to the cap' replaces 'billed'. Fix: 'white-box probes and black-box prompt-only predictors can estimate length but not remove the per-prompt spread' attributes the black-box predictors to How Much is Left?, which does not describe them that way. Write 'white-box probes (How Much is Left?) and prompt-only predictors (Robust Length Prediction, Sec 3.2) can estimate length but not remove the per-prompt spread'. The strongest counterevidence (a cap moves variance to the outcome) is answered by concession and by the stated cap-setting gap."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "follows; round-4 overstatement fixed",
+   "comment": "The TAB sentence now reads 'a learned per-turn allocator under a global cap used up to 35% fewer tokens than static and LLM-judge per-turn budgets at matched accuracy (TAB; best static on BFCL 4.3k vs 3.4k tokens), so fixed splits, though not caps, are questioned'. That matches Sec 5. The direct-mechanism/indirect-outcome caveat stays. No further issue."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "follows; code statements now true; one scope still too broad",
+   "comment": "Verified in code: the 'uncertain (a request may have been sent)' text is at queue_controls_panel.cpp:26 and agent_filters.cpp:72, ai_activity.cpp:49 adds 'never resent automatically', and the acknowledgement checkbox is at queue_controls_panel.cpp:49 and is passed to retry at :210. The rate-limit-only policy has a 0..5 bound (budget.cpp:98, :330; resilience.cpp:32-45). The local path is loopback-only: approvedLlm() requires validateLoopbackUrl (panels.cpp:820-840), and composeWithLocalLlm calls planWithFallback(&provider, p, 2, ...) (mainwindow.cpp:1412). In that path requestPlan (ai.cpp:254-282) sends again after a provider error and also after an unparseable or invalid plan. The note says 'after any provider error'; write 'after any provider error or invalid plan'. Remaining overstatement: 'for billed remote calls automatic retry is limited to rate-limit refusals (at most 5)'. Billed structured calls are re-sent automatically after a received but invalid reply (structured.cpp:334-396: maxAttempts default 2, clamped 1..4; schema, parse, semantic and isolated malformed-JSON failures are repaired). That is a known outcome, not an uncertain one, so R3's at-most-once claim survives, but the sentence as written is false. Proposed: 'for billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals (at most 5); a received but invalid structured reply may be re-asked with a repair hint (bounded, default one repair)'. Chu: 'every couple of days at the median' and the inference label are correct. Resilient Microservices: 'mixed' wording correct."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "follows; round-4 fix applied",
+   "comment": "ECT now sits under 'normal stop signals cannot see such faults (designed fault grid)', separate from the frequency evidence (Cemri, AgentBench, False Success). Groot and Chhikara are described accurately. The rationale clause follows from counted links. No further issue."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C12-R1",
+   "verdict": "adequate; trail file misnamed",
+   "comment": "'9 preregistered R1 queries (194 screened, 0 opposing)' matches redteam-C12.json base_rate (R1: 194 screened, 34 supports, 0 opposes, 17 mixed) and lit/search-log-redteam-C12.jsonl (18 logged calls = 9 queries x Crossref + DataCite). The string points only to search-log-C12.jsonl. Add 'red-team trail: search-log-redteam-C12.jsonl'. Also 'direct links exist ... (L1, Reasoning on a Budget; two adversarial maxima)' omits HPCA (direct for heterogeneity). Acceptable, because the string is about 'not bounded by the model'."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "adequate",
+   "comment": "9 queries, 157 screened (base_rate R2: 7 opposes, 26 supports, 13 mixed); 18 logged calls. TAB as the closest analogue is correct. Add the red-team trail file name."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "adequate",
+   "comment": "9 preregistered plus 2 supplementary queries, 163 screened (base_rate R3; deviations record the two supplements); 22 logged calls. 'Found none' for duplicate billing or post-execution failure rates is consistent with the screen. Add the red-team trail file name."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "incomplete",
+   "comment": "'red team RP-149 preregistered R4 queries found none' gives no count and hides the indirect opposition. The R4 screen had 168 works (20 opposes, 19 supports, 7 mixed). Two of the nine preregistered queries were 'alert fatigue warnings ignored' and 'automation bias reliance incomplete AI output'. screening-redteam-C12.csv lists about ten alert-fatigue and automation-bias works as 'opposes' that were excluded unread (no open full text in that pass). Proposed: 'no study tests whether people notice or act on a reported LLM stop reason: red team RP-149 ran 9 preregistered R4 queries (168 screened, search-log-redteam-C12.jsonl); alert-fatigue and automation-bias works oppose indirectly (warnings and AI output are often ignored or over-trusted) but were screened, not read'. The gaps clause should name that indirect opposition too."
+  }
+ ],
+ "round4_fix_audit": [
+  {
+   "fix": "Budget Internalization: locator Sec 2.3; forcing result in finding/bearing/note/revised_text; 'billed' labelled inference",
+   "applied": "yes (entailment overstates 'much of the loss' for AIME; see contrary_reviews)"
+  },
+  {
+   "fix": "Robust Length Prediction context (10 prompts x 100 draws, temp 0.8; 16 draws for noise ratio; plotted prompts not Chat)",
+   "applied": "yes"
+  },
+  {
+   "fix": "How Much is Left? locator Sec 3/Fig. 2/App. B.1; black-box predictors added",
+   "applied": "yes for the locator; the black-box attribution is over-stated (see contrary_reviews)"
+  },
+  {
+   "fix": "TAB: against static plus LLM-judge; best-static numbers; global cap; learned policy",
+   "applied": "yes"
+  },
+  {
+   "fix": "Chu: remove 'inconsistent'; means vs medians; inference label; data window",
+   "applied": "yes"
+  },
+  {
+   "fix": "Resilient Microservices: locator Sec V; gloss removed; provider line; mixed",
+   "applied": "yes"
+  },
+  {
+   "fix": "ECT: designed fault grid; moved out of 'commonest incompleteness'",
+   "applied": "yes"
+  },
+  {
+   "fix": "Chhikara: locator Sec 4.1; TriviaQA counterpoint",
+   "applied": "yes"
+  },
+  {
+   "fix": "R1 note: forcing, 'charged up to the cap', black-box predictors",
+   "applied": "yes (attribution fix needed)"
+  },
+  {
+   "fix": "R2 note: TAB sentence",
+   "applied": "yes (verbatim reviewer wording)"
+  },
+  {
+   "fix": "R3 note: scope 'for billed (remote) calls'; UI text location; Resilient mixed",
+   "applied": "yes, but the scoped sentence is still too broad (structured repair resends billed calls after invalid replies)"
+  },
+  {
+   "fix": "R4 note: ECT placement; Groot description",
+   "applied": "yes"
+  },
+  {
+   "fix": "R4 gaps: users noticing stop reasons untested",
+   "applied": "yes"
+  },
+  {
+   "fix": "search-log corrections for 2607.05316 Sec 3 and 2502.11028 Sec 4.1",
+   "applied": "yes (correction lines appended; old lines kept as history)"
+  },
+  {
+   "fix": "Node: Claim list, counterargument line, 'median', pending tags, Check line",
+   "applied": "yes"
+  },
+  {
+   "fix": "R1 revised_text per reviewer proposal",
+   "applied": "yes (verbatim; see claim_wording for a clarity fix this review proposes)"
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "reason": "all",
+   "verdict": "answer_type present on every item",
+   "comment": "Checked by script: R1 11/11, R2 8/8, R3 8/8, R4 10/10 reason-level items and CL-01..CL-03 all carry answer_type, and every code is a valid a-d legend value. Nuances, not errors: R1 item 9 (red team's supporting evidence arxiv:2507.02076 merged as a link) is coded 'a' although nothing was rebutted, but the legend has no code for adopted supporting evidence. R3 item 1 (Resilient Microservices) is coded 'c' but partly rebuts the red team's reading ('rather than suppressing retries' was gloss), so 'a' for that part would be defensible. R4 item 7 (verdict concede, proposed wording adopted) is coded 'c', and 'b' would also fit because the reason text narrowed."
+  },
+  {
+   "reason": "all",
+   "verdict": "two red-team evidence items without an explicit response",
+   "comment": "redteam-C12.json R1 evidence doi:10.18653/v1/2025.findings-acl.1274 (Han et al., TALE) and R4 evidence doi:10.52202/085713-4082 (Cemri et al., MAST, 'mixed') have no redteam_response item. Both are already counted links, so nothing is lost, but the red-team answer is not complete item by item. Add one 'c' item each: 'already a counted link; used as the red team reads it'. For MAST, the red team's figures are premature termination 6.2% and missing verification 8.2% of annotated failures. The note's 'frequent' rests on the 12.4% not-recognising-completion share and should cite it."
+  },
+  {
+   "reason": "all",
+   "verdict": "stale status text",
+   "comment": "Five action strings still say 'awaiting re-review' although review_status says reviewed: R1 items 0, 9, 10; R2 item 0; R3 item 0. Append 'reviewed round 4' or similar."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "code facts true; one scope too broad",
+   "comment": "The must_answer response's code citations are all correct: queue_controls_panel.cpp:26, agent_filters.cpp:72, ai_activity.cpp:49, queue_controls_panel.cpp:49, mainwindow.cpp:1412 planWithFallback calling ai.cpp requestPlan, and loopback-only through panels.cpp approvedLlm/validateLoopbackUrl. 'No automatic delayed retry exists for billed calls' is true for uncertain outcomes. Same caveat as the R3 note: a structured repair resend after a received invalid reply exists for billed calls."
+  },
+  {
+   "reason": "claim",
+   "verdict": "answered",
+   "comment": "CL-01..CL-03 answer claim_verdict, strongest_counterargument and proposed_claim_wording; codes b/c/b fit."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C12.md",
+  "word_count": "266 words in the six fields including bold labels (249 without); within 275",
+  "experiments_match": "yes: X4 80/80 per class with concurrency untested (experiments.md X4 scope line); §4 exploratory: 1.21 USD for both Claude songs; Qwen reasoning 94% of output",
+  "follows_from_counted_links": "yes for the Warrant (Chen/FrugalGPT, Aggarwal and Welleck, Waldspurger and Weihl, Sheng, Birrell and Nelson, Zilberstein, Liu/AgentBench are all counted). The counterargument cites contrary entries (Budget Internalization, Chu), FairServe (counted R2 link) and Advani (counted R4 link), which is acceptable.",
+  "issues": [
+   "Counterargument: 'hard caps truncated 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens unless an answer was forced' misreads forcing. Forcing does not prevent truncation. It inserts an answer at the cap, and the run is still cut. Proposed: 'hard caps cut off 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens, and forcing an answer at the cap recovered only part (Budget Internalization)' (+3 words, about 269).",
+   "Check line: replace 'round-4 re-review applied' with 'round-5 re-review applied' after this review.",
+   "Edges: C04 reciprocates ('qualified by C12'). C11 reciprocates ('supports C12 (shared caps)'). C10 says 'qualifies ... C12', a direction mismatch with C12's 'depends on C10' that should be harmonised. C05, C06 and C09 do not mention C12, so 'qualifies C04-C06' and 'depends on C09' are unreciprocated. Mark them '(unreciprocated)' or add them to the other nodes.",
+   "Qualifiers and Claim match revised_claim, including 'unresolved dispatch' and 'throughput'. No pending tags remain."
+  ],
+  "counterargument": "Honest. It states the red team's strongest counterargument and concedes it. The response ('spend is bounded by construction, the completion cost is unmeasured') follows."
+ },
+ "claim_wording": {
+  "claim": "C12",
+  "revised_claim_verdict": "acceptable, unchanged",
+  "r1_revised_text_issue": "'leaves calls truncated though charged up to the cap unless an answer is forced' can be read as saying that forcing avoids truncation or charge. It avoids neither: it yields an answer. This review proposes: 'Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length leaves calls cut off and charged up to the cap, without an answer unless one is forced at the cap, so the cap must be set per model and task and the truncation rate reported.' This corrects round 4's own proposal, which the worker adopted verbatim.",
+  "counterargument_field_fix": "Same forcing fix as the node: '... at 2k-8k tokens, with forcing an answer at the cap recovering only part, Budget Internalization ...'.",
+  "r3_argument_note_fix": "'for billed remote calls automatic retry is limited to rate-limit refusals (at most 5); the local plan-and-compose path resends after any provider error' -> 'for billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals (at most 5), and a received but invalid structured reply may be re-asked with a repair hint (bounded); the local plan-and-compose path resends once after any provider error or invalid plan, but only to a loopback model with no spend'."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C12",
+   "comment": "Round 5: all nine round-4 contrary corrections verified (sha256 equal; Sec 2.3/Fig. 4, App. A.4, Sec 3/App. B.1, Sec 5, Table 6, Sec V, Table 2, Sec 4.1 read). Counts unchanged: R1 10/5, R2 6/4, R3 6/2, R4 7/5 (matrix stale; re-run integrate.py). Every redteam_response item has answer_type. Every revision-3 link has provenance. No downgrade lives only in verdict_proposed, but three partial links still show verdict_proposed 'supports'. Code facts are true, but 'for billed remote calls automatic retry is limited to rate-limit refusals' ignores structured repair resends after received invalid replies (structured.cpp:334-396), and the local path also resends after an invalid plan. Remaining fixes: 'recovers much of the loss' (AIME only +8.9 pp); 'black-box prompt-only predictors' wrongly attributed to How Much is Left? (cite Robust Length Prediction Sec 3.2); forcing wording in R1 revised_text, counterargument and node; R4 no_direct_search hides the indirect alert-fatigue/automation-bias opposition and gives no count; red-team trail file not named; two red-team evidence items (TALE, MAST) not answered item by item; five stale 'awaiting re-review' action strings; unreciprocated edges to C05, C06, C09; C10 direction mismatch. OpenAlex W-ids still unverified (429 in rounds 4 and 5)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 0,
+  "link_status_only": 1,
+  "contrary_entries_reviewed": 9,
+  "contrary_accurate": 7,
+  "contrary_partly": 2,
+  "directness_changed": [],
+  "verdicts_recorded": 0
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "reviewer": "independent-review-round3-C08",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C08 (RP-066..RP-069, RP-125), commit 9bf8c347: every revision-3 link and contrary entry (Polfreman et al. 2006 R1; mirdata 2019 R2; Encoding Matters 2018 R3 contrary and R4 link; MEC 2019 extended abstract R4; Hentschel et al. 2025 R4), the C08-R3 revised_text change (playback clause dropped) and its effect on revised_claim, all four argument_notes, argument-nodes/C08.md including the omitted C05 edge, and the per-reason counts in claim-evidence-matrix.csv. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (Polfreman 10.1017/S1355771806001543; Encoding Matters 10.1145/3273024.3273027; Hentschel 10.1038/s41597-025-04976-z), DataCite and the Zenodo records API (mirdata concept 10.5281/zenodo.3527749 HasVersion 10.5281/zenodo.3527750; the Zenodo file md5 99c06ce9... equals the md5 of the cached PDF) and OpenAlex with bearer header (W2168280064, W2991509031, W2912914588, W4409781970). MEC 2019: fetched the official program page music-encoding.org/conference/2019/program/, which lists the title and authors (Napoles Lopez, Vigliensoni, Fujinaga) and links the abstract PDF; that PDF, downloaded again by the reviewer, has sha256 d265c91b..., identical to the cached copy. Every cached PDF's sha256 recomputed in docs/pdf and matched the record (5/5). Text extracted with pdftotext -layout; every locator read by the reviewer. For the R3 wording question the counted MusPy link (docs/pdf/ismir2020-muspy.pdf, sha256 c9cea32c... = recorded) was re-read at Sec 3.1 and Table 2. X numbers checked against experiments.md X1 and X5. Directness for C08 = measured on symbolic music formats or tools.",
+ "links": [
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.1017/S1355771806001543",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (Crossref: Organised Sound 11(3):229-242, 2006, Polfreman, Sheppard, Dearden; OpenAlex W2168280064)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the p. 231 sentence is paraphrased correctly, but the entailment and the argument_note turn an expectation into an observation",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: repro-timetorewire-os2006.pdf sha256 e6eb5a01... matches; Sec 2 p. 231 (contemporaneous computer needed unless data stored in a generic format such as a MIDI file) and p. 241 (where standard MIDI files were used, the information 'should be usable') read",
+   "notes": "Not countable. Both passages are the authors' recommendation and expectation inside a preservation case study of live-electronics works (patch and sequence data); the paper reports no instance of a MIDI file actually re-loaded across tools or tool generations. The entailment 'standard MIDI files outlive proprietary formats and remain readable across tool generations' and the R1 argument_note 'stay loadable after the proprietary software ... is obsolete' overstate the hedged 'should be usable'. It also does not bear on the reason's toolkit clause (read by common toolkits, written by MusPy). Usable as one-line context for MIDI as a generic archival format, not as support. Directness indirect is right (no measurement)."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.5281/zenodo.3527749",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (DataCite: concept DOI 10.5281/zenodo.3527749, HasVersion 10.5281/zenodo.3527750, IsPartOf zenodo community ismir; Zenodo record 3527750 meeting ISMIR 2019 Delft; OpenAlex W2991509031 resolves to the concept DOI; running heads give pp. 99-106)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: repro-mirdata-ismir2019.pdf sha256 1b5770f5... matches; its md5 equals the file checksum on Zenodo version record 3527750; Sec 4.2 pp. 101-102, Figs. 3-6 read",
+   "notes": "Accurate: 5 loading variants (3 hop sizes x 2 alignments) found on GitHub; paired t-tests significant for all hop pairs and metrics except Voicing Recall for 32 vs 32.017 ms; no public loader used 32 ms with centre alignment, which the authors infer (not prove) is correct. Countable only as an indirect analogy for the reason's last clause (what timing is stored explicitly decides what downstream tools agree on); it is audio-annotation timing, says nothing about MIDI ticks or tempo maps, and does not touch the metrical-level clause. Concept vs version DOI: keep the concept DOI as work_key (stable across versions, same convention as Aspromallis in C03), but the bytes read are version 10.5281/zenodo.3527750; record it as doi_version (or cite it in the bibliography) so the read copy is identifiable. Fix locator to 'Figs. 3-6' (Fig. 6 supports the centre-alignment inference)."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1145/3273024.3273027",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (Crossref: Proc. 5th DLfM, 2018, pp. 69-73, authors Nestor Napoles, Gabriel Vigliensoni, Ichiro Fujinaga; OpenAlex W2912914588 lists the first author as Nestor Napoles Lopez, same person)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: repro-napoles-encodingmatters-dlfm2018.pdf sha256 51515783... matches; Sec 4.1-4.3 and Table 1 (p. 72) read; Table 1 columns are garbled in extraction but rows sum to 100%: path 1 (A1/B1/C1) 95.2/4.8, 95.1/4.9, 94.4/5.6 identical/different, 0.0% non-sync; path 2 (A2/B2/C2) 6.1/48.5 + 45.4, 18.6/5.3 + 76.1, 26.1/2.3 + 71.6",
+   "notes": "Countable for R4 with limits. Note/rest onsets matched per instrument and attributes compared through music21's default object comparison (footnote 10: the authors rely on music21's accuracy). This is normalisation to a music-aware event list, not canonical bar trees or canonised MusicXML, so R4 revised_text should name it ('or matched note events'). Limits for the argument_note: one movement, three human encodings, one-way MusicXML-to-MEI/kern translations (not roundtrips), target formats anonymised so the reader cannot tell which path lost 45-76%, and onset matching lets one upstream error (an overrun measure) desynchronise every later onset, so counts measure propagation as much as distinct losses; this fits the existing concession that counts track severity poorly."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/napoles-lopez-translation",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (no DOI, no OpenAlex record; official MEC 2019 program page lists title and authors and links the abstract PDF; reviewer's fresh download sha256 d265c91b... equals the cached copy). The work_key is a synthetic slug that does not resolve; use the real PDF URL path as work_key or record the program page URL in url and keep the slug only as an internal key.",
+   "locator_checked": "yes",
+   "finding_accurate": "partly",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: repro-napoles-translation-mec2019.pdf (3 pages) read in full",
+   "notes": "Not countable. The authors call it 'an initial analysis'; Sec 5 reports only one worst case (about 30% of notes with changed offset, about 5% losing articulation/ornament properties) and gives no per-path counts, no number of files that failed to translate or parse, and no statement of which path is the worst case. The finding's opening sentence ('usually asymmetric') is a Sec 3 survey assertion, not a result, and should not sit in the finding as if measured. 'Every tested translation path introduced discrepancies' is accurate ('to a greater or lesser extent'). Peer review status of MEC 2019 abstracts unconfirmed. Same group and method as Encoding Matters 2018, so not an independent line. Keep as corroborating context or as contrary to 'lossless within the shared subset' (see claim_wording), not as R4 support."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1038/s41597-025-04976-z",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (Crossref: Scientific Data 12, article 685, 2025, Hentschel, Rammos, Neuwirth, Rohrmeier; OpenAlex W4409781970). Venue should add 'article 685'.",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: Methods p. 3 says 'some errors' are invisible in a rendered score (slur masquerading as a tie); the record calls them 'conversion errors'. The slur-for-tie example is a human-encoder error in Encoding Matters Sec 3.3.1, not a conversion loss.",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: repro-annotated-corpus-scidata2025.pdf sha256 b3125c90... matches; Methods 'Score procurement' p. 3 read",
+   "notes": "Not countable for R4. A parenthetical curator experience statement ('in our experience'), resting on its ref. 30 (the MEC 2019 abstract). It says conversions introduce errors and that some errors are hard to see; it says nothing about canonicalisation or about losses becoming countable, so it fails the why-test for R4. At most a qualifier for R3 (faithfulness of a converted file is not guaranteed) or claim-level context, and not independent of Napoles Lopez et al."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.1145/3273024.3273027",
+   "reviewer": "independent-review-round3-C08",
+   "identity": "ok (as above)",
+   "locator_checked": "yes (Sec 3.2-3.3, Figs. 3-8; Sec 3.2 starts on p. 70, so the locator should read pp. 70-72, not 71-72)",
+   "accurate": "partly (attribution to the exporter overstated)",
+   "notes": "The paper splits its discrepancies into those 'more related to music notation software' (Sec 3.2: unclosed tie interpreted differently by parsers, incomplete measure) and those 'related to decisions made by human encoders' (Sec 3.3: overrun measure from a misplaced dot, slurs for ties, repeated-note abbreviations, trills, grace notes). The three files differ in both encoder and exporter, so exporter effects are confounded with encoder choices. The bearing 'depends on the exporter' is therefore wrong as worded; correct bearing: 'MusicXML can carry notated structure, but whether a given file carries it faithfully depends on the human encoder and the notation software; some errors are visually hard to notice (slur vs tie).' The unclosed tie is a parser-interpretation difference, not an invisible-in-rendering error. As a qualifier it is fair; it does not contradict the reason that the format can capture the structure."
+  }
+ ],
+ "reasons": [
+  {"id": "C08-R1", "countable_links": 3, "direct_links": 3, "comment": "Raffel and Ellis, MusPy, Partitura (prior rounds, unchanged). Polfreman et al. partial (expectation, not observation; no bearing on the toolkit clause)."},
+  {"id": "C08-R2", "countable_links": 4, "direct_links": 1, "comment": "Raffel and Ellis (direct), Huang and Yang, Fradet et al. (prior rounds), plus mirdata (indirect analogy, last clause only)."},
+  {"id": "C08-R3", "countable_links": 3, "direct_links": 2, "comment": "MusPy, Partitura (direct), music21 (indirect); no revision-3 link. Encoding Matters reviewed as a qualifying contrary (bearing to be corrected). Note: the counted MusPy link supports the dropped playback clause; see claim_wording."},
+  {"id": "C08-R4", "countable_links": 4, "direct_links": 4, "comment": "Foscarin, Hajic jr., Mayer (prior rounds) plus Encoding Matters 2018 (direct, one-way translation counts). MEC 2019 abstract and Hentschel 2025 partial. Independent lines: three (Foscarin; Hajic/Mayer group; Napoles group)."}
+ ],
+ "argument_notes": [
+  {"reason": "C08-R1", "verdict": "support half follows; Polfreman sentence overstates", "comment": "Drop the Polfreman clause or reword as context: 'Polfreman et al. (preservation case study, indirect) recommend generic MIDI files because proprietary sequencer files may need a contemporaneous machine; they report this as an expectation, not a test.' The MIDIfesto metadata concession stays and is honest; the note correctly says it is narrowed rather than answered."},
+  {"reason": "C08-R2", "verdict": "follows; remove 'unreviewed'", "comment": "mirdata is now countable (indirect). Say which clause it supports: 'by analogy, for the clause that what timing is stored explicitly decides what tools agree on; it is audio-annotation timing, not MIDI ticks.' Also 'likely intended' should stay hedged: the centre alignment is the authors' inference. Counterevidence handling (metrical level conventional) unchanged and honest."},
+  {"reason": "C08-R3", "verdict": "does not follow on one point; drop rationale is factually wrong", "comment": "The last sentence ('dropped because no counted work supports it') is false: the counted MusPy link (C08-R3, Sec 3.1/Table 2; its own recorded finding) states that MusicXML 'falls short on playback-related data' and that MIDI is the reverse. The support is one qualitative design comparison by toolkit authors, not a measurement. Also correct the Encoding Matters concession: the discrepancies come from both the notation software and the human encoders (confounded across the three files), and the unclosed tie is a parser-interpretation difference rather than an invisible one. Remove 'unreviewed'."},
+  {"reason": "C08-R4", "verdict": "partly follows; MEC 2019 cited as support", "comment": "Encoding Matters 2018 follows (one group, one movement, one-way translations, anonymised target formats). Remove Napoles Lopez et al. 2019 from the supporting sentence (partial: initial analysis, only a worst case) or mark it as corroboration only. Add that onset matching counts propagated desynchronisation (one overrun measure displaces all later onsets), which strengthens the existing severity concession. Remove 'unreviewed'. X5 cross-reference correct."}
+ ],
+ "no_direct_search_review": [
+  {"reason": "all", "verdict": "not applicable", "comment": "No C08 reason has a no_direct_search string, and every reason keeps at least one counted direct link after review (R2 only one: Raffel and Ellis). The 11 revision-3 search-log lines are identity checks for the five merged works plus one OpenAlex search for the MEC abstract (no record) and the MEC program page; consistent with what I found."}
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C08.md",
+  "word_count": "271 (limit 275; any fix must replace words, not add)",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Counterargument response: 'the paper names its pair and counts losses (X5)' does not hold. X5 is MGL compile-decompile-compile inside one engine; no MIDI or MusicXML exporter/importer pair was tested (experiments.md: MIDI export/re-import roundtrip not run). The node's own Experiments line concedes this, so the rebuttal contradicts it. Suggested response: 'Concession: measured translations lost information on every tested path (Napoles et al. 2018), so results hold only for a named tool pair; this paper counts losses only for its own MGL roundtrip (X5), and a MIDI/MusicXML pair remains untested.'",
+   "Qualifiers: '(Napoles et al. 2018, unreviewed)' is stale; it is now countable under R4 and a reviewed qualifier under R3. Replace 'depends on the exporter' with 'depends on encoder and software'. 'no generator roundtrip study exists' should be 'none was found'.",
+   "Warrant R4 lists Foscarin, Hajic jr., Mayer only; add Napoles et al. 2018 (event matching counted translation losses per path), which is the only counted link on format conversion of symbolic scores and is closer to the claim than the OMR works.",
+   "Warrant R3: 'MusicXML adds measures, voices and spelling' is supported. If R3 restores the playback clause (see claim_wording), the warrant can say 'and is weaker on playback data (MusPy, qualitative)', which is what makes the claim's two-way 'each omits' wording true.",
+   "Polfreman and mirdata are not named in the node; correct (Polfreman not countable; mirdata optional).",
+   "Final wording is better than lit/C08.json revised_claim (it does not claim losslessness on a shared subset); align revised_claim to it."
+  ],
+  "experiments_use": "X5 numbers match experiments.md (19/20 MGL, 2/24 generate, 21/44 overall, 2,521 same-pitch overlaps dropped with mgl.decompile.overlap, none added; MIDI re-import and tempo/metre comparison not run). X1 numbers match (72/72, 60/60; one machine, fixed build, input and seed). Labelling X5 'for measurability, against lossless roundtrip' is fair; the error is only in the counterargument response (see above).",
+  "edges": "P4 pillar with C07, C09, C20: fine. 'depends on C01 (compiled output is exported)': a design dependency, acceptable; C01's node does not list the reverse edge, which is fine for a depends-on. 'qualified by C13 (loss counts are diagnostics)': justified by Hajic jr. (poor agreement with severity) and by the propagation effect in Encoding Matters. Omitted C05 edge: the omission is defensible, but the stated reason is inaccurate: C05-R1 does include one score benchmark where music21 operators read parsed scores, so C05 evidence is not only text and code. Better justification: 'No C05 edge: C05 tools read the internal score; no C08 link bears on tool-grounded diagnosis, and its single score benchmark does not depend on interchange formats.' A weak 'C08 enables C05 (parsed standard formats let external tools such as music21 read a score)' would be a design argument with no counted evidence; do not add it.",
+  "verdict": "acceptable after the counterargument-response fix and the stale qualifier fix"
+ },
+ "claim_wording": {
+  "claim": "C08",
+  "r3_question": "Is revised_claim 'each format omits information the other carries' still supported after C08-R3 dropped 'though it is weaker on playback data'? As the reasons now stand, only one direction (MIDI lacks notated structure) is stated in a reason. But the drop itself rested on a false premise: the counted C08-R3 MusPy link (ISMIR 2020, Sec 3.1 and Table 2, re-read) says MusicXML 'falls short on playback-related data' while MIDI lacks notes, measures and symbolic markings. The support is a qualitative author comparison, and Table 2 marks limited ('triangle') rather than absent support, so 'omits' overstates the MusicXML direction. The second half, 'lossless roundtrip holds only for the shared subset', is contradicted by Napoles et al. 2018: translations desynchronised 45-76% of onsets and changed about 5% of attributes on content both formats share (notes, durations, grace notes).",
+  "proposed_r3_revised_text": "Because MusicXML captures notated structure (measures, voices, spelling, notation markings) that MIDI lacks; in one toolkit's qualitative comparison (MusPy) it is weaker on playback data, which MIDI carries.",
+  "proposed_revised_claim": "Editable symbolic outputs in standard formats (MIDI, MusicXML) can support cross-tool inspection and measured roundtrip comparison. MIDI lacks the notated structure MusicXML carries, and MusicXML gives only limited support for playback data, so neither format holds all the information. Losses must be counted after normalisation for a named tool pair: measured translations lost information even on content both formats share, and lossless roundtrip is not a format property.",
+  "if_r3_left_as_is": "Then replace 'each format omits information the other carries, so lossless roundtrip holds only for the shared subset' with 'MIDI lacks the notated structure MusicXML carries, and losses must be counted after normalisation for a named tool pair; lossless roundtrip is not a format property'.",
+  "r4_revised_text": "Add the event-matching method: '... (canonical bar trees, canonized MusicXML, or note events matched by onset) ...'. Optionally add 'and conversion losses differ by path (one study of one movement)'.",
+  "change_log": "The 2026-12-03 change_log line 'reason: no counted source' should be corrected to record that MusPy Sec 3.1 is a counted qualitative source for the playback clause."
+ },
+ "claims": [
+  {"id": "C08", "comment": "Round 3: R1 3/3 direct (Polfreman partial); R2 4 countable/1 direct (mirdata indirect analogy); R3 3/2 unchanged, but the playback clause was dropped on a false premise (MusPy supports it, qualitatively); R4 4/4 direct (Encoding Matters added; MEC 2019 and Hentschel partial). revised_claim's 'lossless only for the shared subset' is contradicted by Encoding Matters. Node counterargument response wrongly cites X5 as a tested format pair."}
+ ],
+ "matrix_check": "claim-evidence-matrix.csv currently has C08 R1 3/3 direct, R2 3/1, R3 3/2, R4 3 counted (Foscarin, Hajic, Mayer) of 5 rows, 3 direct; it has no rows for the five revision-3 works, so it predates the merge. It matches the pre-merge counts. After regenerating with this review: R1 3/3, R2 4/1, R3 3/2, R4 4/4. All revision-3 entries carry source_url and cache_sha256, so integrate.py's provenance gate passes for them.",
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 2,
+  "partial": 3,
+  "contrary_entries_reviewed": 1,
+  "directness_changed": [],
+  "countable_added": ["C08-R2 mirdata (indirect)", "C08-R4 Encoding Matters 2018 (direct)"],
+  "not_countable": ["C08-R1 Polfreman 2006 (partial)", "C08-R4 MEC 2019 abstract (partial)", "C08-R4 Hentschel 2025 (partial)"]
+ }
+}

@@ -2,9 +2,9 @@
 """MG-302 baseline UX inventory: merge the live studio enumeration with a source scan, render and drift-check it.
 
 Usage:
-  python -I scripts/ux_inventory.py generate    --tool PATH/ux_inventory.exe [--program NAME] [--models-dir DIR]
-  python -I scripts/ux_inventory.py check       --tool PATH/ux_inventory.exe [--program NAME] [--models-dir DIR]
-  python -I scripts/ux_inventory.py screenshots --tool PATH/ux_inventory.exe [--program NAME] [--models-dir DIR]
+  python -I scripts/ux_inventory.py generate    --tool PATH/ux_inventory.exe [--program NAME]
+  python -I scripts/ux_inventory.py check       --tool PATH/ux_inventory.exe [--program NAME]
+  python -I scripts/ux_inventory.py screenshots --tool PATH/ux_inventory.exe [--program NAME]
 
 generate writes docs/round3/ux/inventory.json and inventory.md. check regenerates both in memory and exits 1 with
 "DRIFT ..." lines when they differ from the committed files, "UNRESOLVED <id>" for review references
@@ -374,7 +374,7 @@ def render_md(inv):
 
 
 # ---------------------------------------------------------------------------------------------- tool runs
-def run_tool(tool, models_dir, platform, json_out=None, shots=None, triggers=True, program=None):
+def run_tool(tool, platform, json_out=None, shots=None, triggers=True, program=None):
     env = dict(os.environ)
     env["QT_QPA_PLATFORM"] = platform
     env.pop("MIDIGENESIS_DEV_ANTHROPIC_API_KEY", None)
@@ -385,8 +385,6 @@ def run_tool(tool, models_dir, platform, json_out=None, shots=None, triggers=Tru
         cmd += ["--json", str(json_out)]
     if shots:
         cmd += ["--screenshots", str(shots)]
-    if models_dir:
-        cmd += ["--models-dir", str(models_dir)]
     if not triggers:
         cmd.append("--no-triggers")
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=300)
@@ -395,14 +393,14 @@ def run_tool(tool, models_dir, platform, json_out=None, shots=None, triggers=Tru
     return r.stdout.strip()
 
 
-def generate(tool, models_dir, program=None):
+def generate(tool, program=None):
     # Live dialog discovery depends on event-loop timing (a dialog opened by an action is occasionally not caught),
     # so the tool runs three times and the live dialog lists are united; everything else comes from the first run.
     live = None
     with tempfile.TemporaryDirectory(prefix="mg_ux_") as t:
         for i in range(3):
             out = Path(t) / f"live{i}.json"
-            run_tool(tool, models_dir, "offscreen", json_out=out, program=program)
+            run_tool(tool, "offscreen", json_out=out, program=program)
             run = json.loads(out.read_text(encoding="utf-8"))
             if live is None:
                 live = run
@@ -436,7 +434,7 @@ def oracle(inv):
 
 
 def cmd_generate(a):
-    inv = generate(a.tool, a.models_dir, a.program)
+    inv = generate(a.tool, a.program)
     UX_DIR.mkdir(parents=True, exist_ok=True)
     (UX_DIR / "inventory.json").write_text(dumps(inv), encoding="utf-8", newline="\n")
     (UX_DIR / "inventory.md").write_text(render_md(inv), encoding="utf-8", newline="\n")
@@ -463,7 +461,7 @@ def strip_shortcuts(inv):
 
 
 def cmd_check(a):
-    inv = generate(a.tool, a.models_dir, a.program)
+    inv = generate(a.tool, a.program)
     errs = oracle(inv)
     jpath, mpath = UX_DIR / "inventory.json", UX_DIR / "inventory.md"
     try:
@@ -502,7 +500,7 @@ def cmd_screenshots(a):
         for platform in a.platforms.split(","):
             out = Path(stage) / platform
             out.mkdir()
-            run_tool(a.tool, a.models_dir, platform, shots=out, triggers=False, program=a.program)
+            run_tool(a.tool, platform, shots=out, triggers=False, program=a.program)
             for m in json.loads((out / "manifest.json").read_text(encoding="utf-8")):
                 src = out / m["file"]
                 data = src.read_bytes()
@@ -531,7 +529,6 @@ def main(argv=None):
     ap.add_argument("command", choices=("generate", "check", "screenshots"))
     ap.add_argument("--tool", type=Path, required=True)
     ap.add_argument("--program", default=None)
-    ap.add_argument("--models-dir", type=Path, default=ROOT / "models" / "manifests")
     ap.add_argument("--platforms", default="windows",
                     help="screenshots: comma-separated QPA platforms (default windows; offscreen has no system fonts on Windows hosts)")
     a = ap.parse_args(argv)

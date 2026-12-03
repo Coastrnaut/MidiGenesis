@@ -1,0 +1,240 @@
+{
+ "reviewer": "independent-review-round3-C05",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C05 (RP-054..RP-057, RP-122): every revision-3 entry with merged_from in lit/C05.json (links CSyMR, Diff-XYZ, Ferdowsi et al., Cococo, AI Chains; contrary ToolBeHonest, EvalGen, tau-bench, AGDebugger), the arXiv-id addition to the Cheng et al. contrary entry, every argument_note, the wording_log proposals, the RP-054..057 music-gap trails in search-log-C05.jsonl and argument-nodes/C05.md. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via OpenAlex with bearer header (10 work IDs) and Crossref (3 DOIs: CSyMR SIGIR 2026 pp.4244-4249; Cococo CHI 2020; Cheng et al. Findings ACL 2026 pp.29677-29694). Every cached PDF in docs/pdf re-hashed with sha256sum: all 10 recorded hashes match (arxiv-2604.27296.pdf hashes 7c3adbb0..., as expected for the preprint; the record keeps the ACL PDF hash 84828e2b..., which matches). Text extracted with pdftotext (both -layout and raw); every locator read by the reviewer. CSyMR Table 1 checked arithmetically against category sizes (31/26/16/16/23/14) and subset sizes (Exam 41, Reddit 85). Two logged OpenAlex gap queries re-run: counts reproduced exactly (4625, 227). Directness for C05 = mechanism tested in LLM agents or applications (round-2 convention); music_domain judged separately.",
+ "links": [
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.1145/3805712.3809923",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (Crossref: SIGIR 2026 pp.4244-4249, Wang, Vishe, Xu, Novack, Jiang, McAuley, Wu; OpenAlex W7168347507; arXiv 2601.11556 v2 read, the ACM version not read)",
+   "locator_checked": "yes",
+   "finding_accurate": "no: Table 1 misread. The -layout extraction shifts the rows by one; the raw text and arithmetic (84/126 = 66.67) give: music21 ReAct 66.67, vanilla ReAct 61.11, CoT-FS 61.90, GPT-FS 59.52, CoT 57.94, GPT 50.79. In Editing/Rewriting the tool agent was better (73.08 vs 50.00), not worse; it was worse on Genre/Musician (35.71 vs 64.29) and Structural-Textural (52.17 vs 56.52), and below GPT-FS on the Exam subset (53.66 vs 56.10)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2601.11556.pdf sha256 dd8d4115... matches; Abstract, Sec 3-4.3, Table 1, Table 2, Fig. 4 read",
+   "notes": "Not countable. (1) The recorded numbers are wrong (see finding_accurate); with the corrected numbers the tool agent gains about 5 points over the best non-tool method on 126 items (84 vs 78 correct), with no significance test, one model, temperature 0, one run. The paper's own 'significantly outperforms' rests on no test. (2) Hallucination is shown by one case study (Fig. 4: CoT invents pitches); the benchmark measures multiple-choice accuracy, not hallucinated claims, so it does not entail 'reducing hallucinated claims'. (3) Distractors were written by GPT-4o-mini and scores were converted by OMR. (4) On Genre the tool agent got 5 of 14 right against 9 of 14 for vanilla ReAct (35.71 vs 64.29), so tools can hurt where the operators do not cover the question. Usable only as context: one small symbolic-score QA benchmark where music21 operators raised accuracy. Directness: direct (LLM agent with tools); music_domain true."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2510.12487",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4415270561; arXiv 2510.12487 v2; the PDF states NeurIPS 2025 Workshop Deep Learning for Code in the Agentic Era; record venue says only 'arXiv')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one clarification: 'Apply' and 'Anti-Apply' are tasks where the model itself applies the diff; the evidence for mechanically applicable model-written edits is the Diff Generation EM (search-replace 0.94 Claude 4 Sonnet, 0.95 GPT-4.1, 0.73 GPT-4o; 0.28 Qwen2.5-Coder-7B)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2510.12487.pdf sha256 2f3e499c... matches; Abstract, Sec 1-2, Table 5 (raw extraction) and Sec 5 discussion read",
+   "notes": "Countable for the clause 'can be applied and checked mechanically' only (model-written anchored edits reproduce the target exactly at high rates for strong models), as the entailment already restricts it. It compares diff formats with each other: no whole-file baseline, no task resolution. Two corrections for the record: venue is the NeurIPS 2025 DL4Code workshop; and udiff with line numbers beat udiff-h without them in several cells, so 'content-anchored beats line-numbered' holds for search-replace vs udiff, not as a general rule. Small Qwen models do gain in Diff Generation (7B: 0.06 to 0.28), so 'benefit little' is the authors' summary for the 0.5-3B models."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "doi:10.1145/3613904.3642495",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4396832255, CHI 2024, Ferdowsi, Huang, James, Polikarpova, Lerner; arXiv 2306.09541 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes: six unsuccessful validations, all in the no-LP group (three over-reliance in Bigram, three under-reliance = timeout during validation in Pandas), Fisher p = .206; the worker's correction is right (the paper's text says '(3)' where it means outcome (4))",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2306.09541.pdf sha256 29414af2... matches; Sec 4, Sec 5.1 RQ1, Sec 6 read",
+   "notes": "Not countable. The contrast is not 'validation vs acceptance on appearance': the no-LP group could also run code (P15 ran every suggestion), so the manipulated factor is the cost of inspecting runtime values. Validators are humans, not an automated check that rejects proposals; N = 17 and the group difference is not significant. It fails the 'why' test for 'validation rejects invalid proposals' and is at best context that cheaper execution feedback may reduce over-reliance."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.1145/3313831.3376739",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (Crossref: CHI 2020 pp.1-13, Louie, Coenen, Huang, Terry, Cai; OpenAlex W3031000691; author copy read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (P7 and P6 observations, 'Identifying and Debugging Problematic AI Output'; also the formative study's 'hard to identify the specific note that is off')",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: louie2020-chi-cococo-authorcopy.pdf sha256 2e1a76ee... matches; formative study, Building Up Bit-by-Bit, Identifying and Debugging, Discussion read",
+   "notes": "Not countable for 'recorded action-observation traces allow failures to be classified and attributed by inspection'. The mechanism is generation granularity (one voice at a time) and familiarity built while composing, not inspection of a stored record; the model (Coconet) is not an LLM; the evidence is two participant quotes and the authors hedge ('may have enabled'). It entails a different, narrower point: smaller generation steps made the source of a problem easier to tell. Keep it as a labelled music analogy in prose, not as a counted link. Directness indirect; music_domain true."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.1145/3491102.3517582",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W3203321135, CHI 2022, Wu, Terry, Cai; arXiv 2110.01691 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (Sec 5.2: transparency 5.4 vs 3.8, p = .002; raters preferred Chaining 85% and 80%; Sec 5.3.4: isolated steps acted as unit tests that pinpointed a seemingly global error to its local cause)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2110.01691.pdf sha256 f3d6154c... matches; Sec 5.1-5.3.6 read",
+   "notes": "Countable, narrowly, for 'attributed by inspection': exposed intermediate inputs and outputs of each LLM step (a visible step trace) let users localize errors to a step. Weak: the attribution evidence is qualitative (examples, no counts), users also edited and re-ran steps (intervention, not passive inspection), and the condition contrast confounds decomposition with visibility. The transparency and outcome-preference numbers do not measure attribution; drop them from the entailment. Pre-defined chains, two text tasks, 20 participants."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4404782508, EMNLP 2024)",
+   "locator_checked": "yes (acl-2024.emnlp-main.637.pdf sha256 6fff4d5e... matches; Abstract, Sec 3.4-4.3, Table 2 read)",
+   "accurate": "yes for the numbers (45.3, 37.0; open-weight 3.7-14.6, Llama-3-70B 14.6, Llama-3-8B 8.1); bearing partly",
+   "notes": "Scores are diagnostic scores on tasks built to be unsolvable or to miss tools (350 solvable, 350 unsolvable), not hallucination rates, and there is no tool-free baseline, so ToolBH shows that tool use brings its own hallucination types (wrong or non-existent tools, misjudged solvability), not that tools fail to reduce hallucination. 'Smaller local models do so far more often' overstates: the paper says larger size does not guarantee better scores (Llama-2-70B 7.9 below Mistral-7B 10.1); say 'the 2024 open-weight models scored far lower'. Fits the 'tools add failure modes' concession."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (Crossref: Findings ACL 2026 pp.29677-29694; arXiv 2604.27296 = OpenAlex W7159660399, same title and seven authors)",
+   "locator_checked": "yes (ACL PDF sha256 84828e2b... matches the record; arXiv v1 PDF hash 7c3adbb0..., a different file as expected; Sec 3.2-3.3 and Table 1 re-read)",
+   "accurate": "yes",
+   "notes": "The arXiv-id addition is correct and the preprint is rightly not counted twice. Bearing unchanged: number-indexed diffs fall far below full code, content anchors are necessary but not sufficient, for one fine-tuned 7B model."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "doi:10.1145/3654777.3676450",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4403334020, UIST 2024, Shankar, Zamfirescu-Pereira, Hartmann, Parameswaran, Arawjo)",
+   "locator_checked": "yes (arxiv-2404.12272.pdf sha256 87814939... matches; Abstract, Sec 1, Sec 6 study design, Sec 7 findings read)",
+   "accurate": "yes",
+   "notes": "Criteria drift is reported from a qualitative study of 9 practitioners on a tweet NER pipeline (GPT-3.5-Turbo). It bears on validators for subjective or open-ended criteria, not on syntactic or structural validity checks; that supports limiting R3 to explicit, checkable rules, as the note does. Add N = 9 to the record."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2406.12045",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4399836817; OpenAlex year 2025, arXiv June 2024; record says 2024 preprint)",
+   "locator_checked": "yes (arxiv-2406.12045.pdf sha256 0ce66a17... matches; Abstract, Sec 3 domain policy, Sec 5.1, failure breakdown read)",
+   "accurate": "partly: 'under 50%' is the abstract's summary; gpt-4o FC pass^1 is 61% retail and 35% airline, pass^8 about 25% retail",
+   "notes": "Bearing misdescribes the tools as 'validated'. Sec 3 says only some policy restrictions are implemented as API checks and others are not; the failures analysed are wrong arguments, wrong information and wrong decisions under unchecked rules. So tau-bench shows that actions passing the available checks can still be wrong, which is exactly the scope limit R3 should state (validation rejects what it checks; it does not make accepted actions correct), not evidence against validation. Reword the bearing and the note's 'validated tools still left agents below 50%'."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.1145/3706598.3713581",
+   "reviewer": "independent-review-round3-C05",
+   "identity": "ok (OpenAlex W4409736285, CHI 2025, Epperson et al.; arXiv 2503.02068 read)",
+   "locator_checked": "yes (arxiv-2503.02068.pdf sha256 d83518ae... matches; Sec 4.1, Sec 6.2, Sec 6.3, Sec 6.5 limitations read)",
+   "accurate": "partly",
+   "notes": "Two of eight is the Part 2 rate of steering agents to the exact correct answer, not a rate of attributing failures. Part 1 actually supports attribution by inspection: six participants identified the main errors in two failed runs from the logs, with equally good descriptions with and without AGDebugger, but reading took about 10 of the 15 minutes. Correct bearing: log inspection localizes errors but is slow for 50-100+ message logs, and fixing them is harder still. Mixed rather than contrary; 14 participants from one company, no control in Part 2."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C05-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "music_domain_links": 0,
+   "comment": "ReAct, Toolformer (indirect) and CRITIC (direct), unchanged. CSyMR partial: recorded numbers wrong (corrected: 66.67 tool agent vs 61.90 best non-tool, worse in Genre and Structural-Textural), accuracy not hallucination, no test. ToolBeHonest accurate but is about tool-specific hallucinations, not a no-tool comparison."
+  },
+  {
+   "id": "C05-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "music_domain_links": 0,
+   "comment": "SWE-agent (direct), SWE-bench (indirect) and Diff-XYZ (indirect, clause 'applied mechanically' only; venue NeurIPS 2025 workshop). Task-resolution support stays at the two code-repair studies. Cheng arXiv id correct."
+  },
+  {
+   "id": "C05-R3",
+   "countable_links": 3,
+   "direct_links": 2,
+   "music_domain_links": 0,
+   "comment": "SWE-agent, Self-Debug (direct) and Kamoi et al. (indirect), unchanged. Ferdowsi partial (human validators, factor is inspection cost, n.s.). tau-bench bearing must be reworded: its rules were mostly unchecked by the APIs."
+  },
+  {
+   "id": "C05-R4",
+   "countable_links": 4,
+   "direct_links": 3,
+   "music_domain_links": 0,
+   "comment": "ReAct (indirect), MAST, Who&When (direct) plus AI Chains (direct, qualitative, 'by inspection' clause). Cococo partial (non-LLM, generation granularity, two quotes): music analogy only. AGDebugger is mixed, not contrary."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C05-R1",
+   "verdict": "does not follow as written for CSyMR; rest follows",
+   "comment": "The CSyMR sentence uses misread numbers: replace '61.9% against 57.9% ... 59.5%' by '66.7% against 61.1% for ReAct without music tools and 61.9% for few-shot CoT (126 items, one model, no test)', and replace 'one category worse (50.0 vs 73.1)' by 'worse in two of six categories (Genre 35.7 vs 64.3; Structural-Textural 52.2 vs 56.5)'. Present CSyMR as context, not entailment: it measures accuracy, and fabricated pitches appear in one case study. ToolBeHonest: say its scores are diagnostic scores on deliberately unsolvable or tool-missing tasks with no tool-free baseline; drop 'smaller'. The concession 'fewer, not zero' is honest but the R1 links show fewer hallucinated claims only in ReAct's HotpotQA labels."
+  },
+  {
+   "reason": "C05-R2",
+   "verdict": "follows; two fixes",
+   "comment": "Diff-XYZ is correctly limited to the applicability clause; cite Diff Generation EM rather than 'applied', and give the venue as a NeurIPS 2025 workshop. The recommendation that 'MidiGenesis edits are bounded by bar ranges and identifiers resolved by the tool' conflicts with experiments.md X4 deviation 7: a workspace edit replaces the whole score. State which path is bounded (MCP or MGL proposal tools) and that the commit path tested in X4 is whole-score replacement, or the paper's analogy to SWE-agent's range edit is unsupported by its own system."
+  },
+  {
+   "reason": "C05-R3",
+   "verdict": "partly follows; Ferdowsi and tau-bench overstated",
+   "comment": "SWE-agent, Self-Debug and Kamoi entail the reason. Ferdowsi: 'people who saw executed behaviour' is inaccurate, both groups could run code; the factor is continuous display of runtime values, validators are humans, p = .206; move it to context. tau-bench: not 'validated tools'; most policy rules were not API checks, so it shows that actions passing available checks can still be wrong, which supports the scope limit rather than counting against validation; use 61% retail / 35% airline instead of 'below 50%'. EvalGen concession is accurate (N = 9, subjective criteria)."
+  },
+  {
+   "reason": "C05-R4",
+   "verdict": "mostly follows; Cococo and AGDebugger fixes",
+   "comment": "ReAct, MAST, Who&When and AI Chains entail classification and coarse attribution by inspection. Cococo: keep only as a labelled analogy (generation granularity with a non-LLM model), not 'adds'. AGDebugger: 'two of eight participants reached the exact answer' is steering success; the inspection evidence is Part 1 (errors identified from logs, about 10 of 15 minutes spent reading). Conclusion sentence is honest."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C05-R1",
+   "verdict": "no field needed; music gap trail thin",
+   "comment": "CRITIC is direct under the C05 convention, so no no_direct_search is required. The R1 music-domain trail is a worker note only (search-log line 19), with no logged music query; CSyMR came from a scout. Adequate for the field, but the paper must not claim a searched absence of music tool-grounding studies for R1."
+  },
+  {
+   "reason": "C05-R2",
+   "verdict": "adequate",
+   "comment": "6 queries over OpenAlex and Crossref (lines 22-27); re-ran 'MIDI editing instruction language model': count 4625 reproduced, top hits (CALMED, SMEBench, Instruct-MusicGen) match the note. Lead candidates arXiv 2609.34994 and IteraSong 2611.29225 remain unscreened for this reason."
+  },
+  {
+   "reason": "C05-R3",
+   "verdict": "adequate",
+   "comment": "6 queries (lines 29-34); re-ran 'LLM generated ABC notation syntax validity': count 227 reproduced, LilyPond benchmark present. StruSpec, Libretto and MusicConstraintBench logged as lead candidates, not merged; StruSpec is the closest music analogue of validator feedback and should be screened before the paper says no music validation study exists."
+  },
+  {
+   "reason": "C05-R4",
+   "verdict": "thin",
+   "comment": "Only a worker note (line 36), no logged query for music trace-based diagnosis. Not required (MAST, Who&When, AI Chains are direct), but log at least one query before the paper states a music gap for R4."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C05.md",
+  "follows_from_counted_links": "yes",
+  "issues": [
+   "The warrant cites only counted links (ReAct, CRITIC, Toolformer; SWE-agent, SWE-bench; SWE-agent linter, Self-Debug, Kamoi; ReAct, MAST, Who&When). After this review it may add Diff-XYZ (R2, applicability clause only) and AI Chains (R4, attribution by inspection). CSyMR, Ferdowsi and Cococo stay out; 'no counted music link' remains true.",
+   "Counterargument 'tools add failure modes' is handled only with literature. The paper's own exploratory evidence is stronger and is omitted: manuscript.md reports an MCP trial where the diagnosis tool was misleading on 2 of 4 songs; tool use depended on settings (MG-375: Claude at effort low made 0 tool calls; Qwen made 0 role tool calls in P1a and 0 tool calls in MG-607); tool use cost 2.3 times as much in MG-375. Name these in the counterargument; the 'fewer, not zero' response is untested for musical tools and should be stated as such.",
+   "tau-bench is misdescribed as 'validated tools'; most of its rules were not API checks. Rephrase: 'actions that pass the available checks can still be wrong (tau-bench: gpt-4o 61% retail, 35% airline)'. ToolBeHonest's 45.3 is a diagnostic score on built-to-fail tasks, not a hallucination rate.",
+   "R2 warrant 'bounded edits are applied and checked mechanically' is literature about code; X4 shows MidiGenesis workspace edits replace the whole score (experiments.md deviation 7). The node should say which MidiGenesis path is bounded, or not imply that the tested commit path is.",
+   "The 'Open items' block and '(pending re-review)' markers are now stale: CSyMR partial (numbers to be corrected), Diff-XYZ supports, Ferdowsi partial, AI Chains supports, Cococo partial; contraries reviewed with the bearings above."
+  ],
+  "experiments_use": "X4 numbers match experiments.md: stale, locked and invalid classes 80/80 refused with state unchanged; invalid 24/80 if only exit codes 5 and 7 count (the node's 'semantic codes' should say 'exit codes 5 and 7'; the 56 exit-4 cases are range/schema checks). Add: one command-line principal, no AI actor, fixed class order so false refusals under locks are untested, cluster-level Wilson 0.68-1.00 for 8 workspaces, harness committed after the run, and edits are whole-score replacements. P1a numbers match (Claude 31 and 36 role tool calls; Qwen 0, 2 of 4 plans refused after one repair); it counts calls and says nothing about diagnosis quality, and the two arms differ in model, prompt fix and settings. X4 is system evidence for R3, not literature.",
+  "verdict": "acceptable after adding the own-system failure modes to the counterargument, correcting tau-bench and ToolBeHonest wording, and reconciling the R2 warrant with whole-score commits"
+ },
+ "claim_wording": {
+  "claim": "C05",
+  "wording_log_proposal_RP-054": "Reject 'tested once for symbolic-score QA' as a replacement that implies counted support. Proposed C05-R1 revised_text ending: '(shown for search, calculators and interpreters; for scores, only one small multiple-choice QA benchmark, where music21 operators raised accuracy without measuring hallucination)'.",
+  "revised_claim_current_issue": "'This has not been tested for musical tools' is slightly too strong given CSyMR; 'diagnoses and edits with musical tools are untested' is accurate.",
+  "proposed_revised_claim_tail": "... but diagnoses and edits with musical tools are untested (one symbolic-score QA benchmark reports higher accuracy with music21 tools: 126 items, one model, no significance test, worse in two of six categories), the advantage can reverse for non-local edits, and trace-based attribution of remaining errors is still unreliable.",
+  "counterargument_field": "Add ToolBeHonest (tool-specific hallucinations, 2024 open-weight models far lower) and the paper's own observations (diagnosis tool misleading on 2 of 4 songs; tool use absent at some settings and for Qwen). Keep tau-bench as 'actions passing available checks can still be wrong'.",
+  "r3_revised_text": "same is acceptable; optionally 'Because validation rejects proposals that break explicit, checkable rules (it does not make accepted proposals correct)'.",
+  "r4_revised_text": "Acceptable. Optionally 'classified and coarsely attributed by human inspection'."
+ },
+ "claims": [
+  {
+   "id": "C05",
+   "comment": "Round 3: CSyMR numbers misread from a shifted pdftotext layout (corrected values in links); CSyMR, Ferdowsi and Cococo partial; Diff-XYZ and AI Chains countable. All four reasons hold >=3 countable links, none in music. Node must add its own misleading-diagnosis-tool and zero-tool-call observations to the counterargument and reconcile R2 with whole-score commits."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 2,
+  "partial": 3,
+  "contrary_entries_reviewed": 5,
+  "findings_corrected": [
+   "C05-R1 CSyMR Table 1 values and the worse category (Editing was better; Genre and Structural-Textural worse)",
+   "C05-R3 tau-bench success rates and 'validated tools'",
+   "C05-R4 AGDebugger 2/8 is steering, not attribution",
+   "C05-R2 Diff-XYZ venue and Apply semantics"
+  ],
+  "directness_changed": [],
+  "music_domain_confirmed": [
+   "CSyMR true (partial)",
+   "Cococo true (partial)",
+   "Diff-XYZ, Ferdowsi, AI Chains false"
+  ]
+ }
+}

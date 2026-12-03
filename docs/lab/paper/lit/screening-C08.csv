@@ -1,0 +1,48 @@
+work_key,title,year,stage,decision,reason,claim_reason
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R1
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R1
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R1
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,contrary evidence,C08-R1
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,supports reason (indirect),C08-R2
+arxiv:2310.08497,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling,2023,full_text,include,supports reason (indirect),C08-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,contrary evidence,C08-R2
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R3
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R3
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf,music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data,2010,full_text,include,supports reason (indirect),C08-R3
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,contrary evidence,C08-R3
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,supports reason (direct),C08-R4
+url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf,Evaluating Automatic Polyphonic Music Transcription,2018,full_text,include,supports reason (indirect),C08-R4
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (indirect),C08-R4
+arxiv:2008.07142,POP909 (wrong ID fetched),2020,title,exclude,wrong arXiv ID; not MusPy,C08-R1
+doi:10.48550/arxiv.2606.31595,Dilemmadata: On the Interoperability of Heterogeneous Roman Numeral Datasets,2026,title,exclude,"harmonic annotation datasets, not MIDI/MusicXML roundtrip; not read",C08-R1
+doi:10.48550/arxiv.2610.38545,TSM diff: parallel-tree-traversal comparison of music score files,2026,title,exclude,not read in time; candidate for C08-R4 follow-up,C08-R4
+doi:10.5281/zenodo.1418160,Further Steps Towards a Standard Testbed for Optical Music Recognition,2016,full_text,include,revision 2: canonized MusicXML comparison metrics vs human judgements,C08-R4
+doi:10.1007/978-3-031-70552-6_4,Practical End-to-End Optical Music Recognition for Pianoform Music,2024,full_text,include,revision 2: canonicalization + TEDn measures representation loss,C08-R4
+arxiv:2506.10488,Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation,2025,abstract,exclude,"revision 2: OMR-NED via musicdiff; overlaps Hajic/Mayer; not needed, not read in full",C08-R4
+doi:10.1007/s10032-024-00485-8,A unified representation framework for the evaluation of Optical Music Recognition systems,2024,abstract,exclude,revision 2: proposes a new representation; not read in full,C08-R4
+doi:10.1162/comj_a_00691,Using Music Features for Managing Revisions and Variants of Musical Scores,2023,title,exclude,revision 2: PDF not retrievable (HTML returned),C08-R4
+doi:10.5281/zenodo.4245380,MusPy: A Toolkit for Symbolic Music Generation (ISMIR 2020),2020,full_text,include,revision 2: published version of arxiv:2008.01951,C08-R1
+doi:10.5281/zenodo.10265229,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling (ISMIR 2023),2023,full_text,include,revision 2: published version of arxiv:2310.08497,C08-R2
+doi:10.1017/S1355771806001543,Time to re-wire? Problems and strategies for the maintenance of live electronics,2006,full_text,include,revision 3 (scout-repro): identity and locator verified; indirect practitioner evidence that generic MIDI files outlive proprietary formats,C08-R1
+doi:10.5281/zenodo.3527749,mirdata: Software for Reproducible Usage of Datasets,2019,full_text,include,"revision 3 (scout-repro): identity and locator verified; indirect analogy (audio annotation timing, not MIDI)",C08-R2
+doi:10.1145/3273024.3273027,Encoding Matters,2018,full_text,include,revision 3 (scout-repro): identity and locator verified; merged as direct contrary (exporter-dependent MusicXML encodings),C08-R3
+doi:10.1145/3273024.3273027,Encoding Matters,2018,full_text,include,revision 3 (scout-repro): Sec. 4 and Table 1 p. 72 verified; direct measurement of format-translation losses,C08-R4
+url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf,"The effects of translation between symbolic music formats: A case study with Humdrum, Lilypond, MEI, and MusicXML",2019,full_text,include,"revision 3 (scout-repro): identity confirmed against the official MEC 2019 program and its linked PDF hash; extended abstract, same group as 2018",C08-R4
+doi:10.1038/s41597-025-04976-z,A corpus and a modular infrastructure for the empirical study of (an)notated music,2025,full_text,include,"revision 3 (scout-repro): Methods p. 3 verified; indirect experience statement, not a measurement",C08-R4
+doi:10.5334/tismir.333,PianoCoRe: Combined and Refined Piano MIDI Dataset,2026,full_text,contrary,redteam-RP-145 merged: MuseScore-exported score MIDI with malformed events; unmatched note-on/off from transcription,C08-R1
+doi:10.48550/arxiv.2608.21678,MusPyExpress: Extending MusPy with Enhanced Expression Text Support,2026,full_text,contrary,redteam-RP-145 merged: MusPy does not parse most expression text (95.33% of PDMX files carry it),C08-R1
+doi:10.1109/icassp49660.2025.10890217,PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing,2025,full_text,contrary,"redteam-RP-145 merged: MusPy strips dynamics, articulations, lyrics, phrase boundaries",C08-R1
+doi:10.48550/arxiv.2608.04511,A Dual Evaluation for Music Transcription,2026,full_text,contrary,redteam-RP-145 merged: converter choice dominates notation from identical MIDI,C08-R1
+doi:10.48550/arxiv.2410.00210,End-to-End Piano Performance-MIDI to Score Conversion with Transformers,2024,full_text,contrary,redteam-RP-145 merged: MuseScore vs Finale differ on the same performance MIDI (Table 3),C08-R1
+doi:10.48550/arxiv.2410.00210,End-to-End Piano Performance-MIDI to Score Conversion with Transformers,2024,full_text,contrary,"redteam-RP-145 merged: MusicXML->MIDI (MuseScore 4.0)->score 13.63% duration error vs 3.72% for a MusicXML-derived tokenization (Table 5); link for the duration clause, contrary to the original reading",C08-R2
+doi:10.5334/tismir.333,PianoCoRe: Combined and Refined Piano MIDI Dataset,2026,full_text,contrary,"redteam-RP-145 merged: duplicated, zero-duration and unpaired notes in exported/transcribed MIDI",C08-R2
+doi:10.17613/qs67n-sf047,Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Representation Scheme Considerations,2020,full_text,contrary,"redteam-RP-145 merged: Segno, repeat brackets, tremolos lost converting MusicXML to MEI/**kern",C08-R3
+doi:10.1109/icassp49660.2025.10890217,PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing,2025,full_text,contrary,redteam-RP-145 merged: MusPy (an R3 link) drops MusicXML notation objects,C08-R3
+doi:10.48550/arxiv.2608.21678,MusPyExpress: Extending MusPy with Enhanced Expression Text Support,2026,full_text,contrary,redteam-RP-145 merged: MusPy does not parse most MusicXML expression text,C08-R3
+doi:10.48550/arxiv.2410.00210,End-to-End Piano Performance-MIDI to Score Conversion with Transformers,2024,full_text,include,"redteam-RP-145 merged as measured support; round-4 correction: the authors' MusicXML-derived tokenization had fewer duration (3.72 vs 13.63) and staff (0.01 vs 3.41) errors than MuseScore MIDI, and 1.54% stem errors where MIDI has no stems (Table 5); the 0.00 row is the reference",C08-R3
+doi:10.1016/j.softx.2026.103158,SeraEdit: Scoped and validated language-guided MusicXML editing,2026,full_text,contrary,red-team lead verified in this reconcile (author R1 manuscript Sec 3.2): 3/20 valid controls rejected because grace-note dynamics changed in MusicXML export/re-import,C08-R3
+doi:10.48550/arxiv.2610.38545,TSM Diff: A New Parallel-Tree-Traversal Algorithm for the Comparison of Music Score Files,2026,full_text,contrary,redteam-RP-145 merged: TSM-diff vs MusicDiff counts 2-4x apart on identical pairs,C08-R4
+doi:10.48550/arxiv.2506.10488,Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation,2025,full_text,contrary,"redteam-RP-145 merged (previously screened, not used): OMR-NED vs SER magnitudes differ >2x on the same outputs",C08-R4
+doi:10.48550/arxiv.2608.04511,A Dual Evaluation for Music Transcription,2026,full_text,contrary,redteam-RP-145 merged: choice of MUSTER sub-score changes the conclusion,C08-R4
+doi:10.1007/s10032-024-00485-8,A unified representation framework for the evaluation of Optical Music Recognition systems,2024,full_text,contrary,"redteam-RP-145 merged (previously screened, not used): single summary metrics do not support definite conclusions",C08-R4

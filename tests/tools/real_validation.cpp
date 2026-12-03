@@ -2,7 +2,8 @@
 // Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
 // MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
 // effort-medium tool-use run, a hard total of 79.231769 USD; set on 2026-12-02 for MG-607 to a hard total of 71.711733 USD =
-// 61.711733 spent + the owner's 10 USD for the real provider connect check). Developer tool, never run by CTest: it contacts LM Studio on loopback
+// 61.711733 spent + the owner's 10 USD for the real provider connect check); raised on 2026-12-03 by another 20 USD to a
+// hard total of 91.711733 USD (owner approval for MG-642 and the Round 5 prompt A/Bs). Developer tool, never run by CTest: it contacts LM Studio on loopback
 // (qwen/qwen3.8-27b) and, when asked, the Claude API (first key-file account only). Every chain comes from the shared
 // MG-482 provider factory; directly around the adapter sits a wire guard that
 //   - computes each Claude request's worst case before sending (pessimistic input estimate plus 400 tokens, priced at
@@ -19,6 +20,8 @@
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
 //   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
 //            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
+//   production MG-642: one brief through the research song stages S0-S8 on the MG-633 campaign with a Claude lane and a
+//            Qwen lane (preflight with worst cases and the 80% stop line, --dry-run yes, resume, held requests, --resolve).
 //   aisong   MG-607: one AI song end to end (brief, MG-593 plan, approval, MG-218 coordinator with the MG-611 role tool
 //            loop, approval of every staged proposal, final song) against one real provider.
 // --mock yes (tests only): scripted adapter / model list; the result is labelled mock and is never real evidence.
@@ -43,6 +46,7 @@
 #include <atomic>
 #include <chrono>
 #include <set>
+#include <sstream>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -64,6 +68,13 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/batch_campaign.h"
+#include "midigenesis/orchestration/pairwise_judge.h"
+#include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/lint.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/role_tools.h"
@@ -112,8 +123,9 @@ constexpr const char* kApproval =
     "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
     "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
     "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50); 2026-12-02 MG-607: spend cap \"$10\" for the real "
-    "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10)";
-constexpr double kHardCapUsd = 71.711733;
+    "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10); 2026-12-03 MG-642 and the Round 5 prompt A/Bs: "
+    "\"i approve another 20 spend cap\", raise the total cap to 91.71 (hard total cap 91.711733 USD = 71.711733 + 20)";
+using mgrv::kHardCapUsd;  // 91.711733 USD (owner, 2026-12-03), tests/tools/real_validation.h
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
@@ -2331,12 +2343,1442 @@ int cmdAiSong(const Args& a) {
     return done(ok ? 0 : 3);
 }
 
+
+// ---------------- MG-642 real song production check ----------------
+// One brief through the research song stages (docs/lab/production-strategy.md sections 3 and 7) on the MG-633 campaign:
+// a Claude lane and a Qwen lane (each a full MG-482 chain with the wire guard innermost, the persistent budget bound to
+// the campaign budget and the lane's role), offline stages for lint, compile, guards, revision and export. Preflight
+// first (worst case of every Claude request from bounded inputs, hard cap, 80% stop line of the run allowance, album
+// bible decision); --dry-run yes stops there. Resume = the campaign's own write-ahead events in --work; a request
+// dispatched without a stored result stays held (never resent) until the person resolves it with --resolve.
+namespace prod {
+
+constexpr std::size_t kSpecBound = 6000;      // S0 spec text inside the S1 prompt
+constexpr std::size_t kPlanBound = 48000;     // canonical plan text (S1, S2, revised)
+constexpr std::size_t kCritiqueBound = 4000;  // S5a critique text inside the S5b prompt
+constexpr std::size_t kFactBound = 300;       // one guard fact
+constexpr std::size_t kMaxFacts = 12;
+constexpr std::size_t kJudgeFactsBound = 4000;  // one candidate's facts in the judge prompt (< orch::kMaxJudgeFactsBytes)
+constexpr std::size_t kJudgeBriefBound = 280;
+constexpr double kStopShare = 0.8;            // owner stop rule: stop when 80% of the run allowance is reserved
+constexpr double kDefaultBudgetUsd = 3.0;
+constexpr const char* kBriefId = "b1";
+constexpr const char* kPromptVersion = "mg642.stage-prompts/1";
+constexpr const char* kDefaultBrief =
+    "Driving, bright synth-pop instrumental in D major at 116 BPM, the energetic opener of an EP about a lighthouse night. "
+    "Verses on I-V-vi-IV with a four-on-the-floor beat, choruses on I-V-bVI-bVII with a rock beat, a singable saw-lead hook "
+    "that returns in every chorus, square arpeggio on top, warm pad and polysynth ostinato in the choruses, a bridge, about "
+    "three minutes twenty.";
+
+// S0 song spec (after the lab prompt kit K3, docs/lab/prompt-kit/03-s0-song-spec.md, project-authored).
+constexpr const char* kS0System =
+    "You write the song spec for one original instrumental song in MidiGenesis. A spec is words and numbers, not notes or "
+    "MGL. Answer with one JSON object matching the contract and nothing else. Never imitate an artist or an existing song.\n"
+    "Rules: sections play in order from bar 1; every section is at least 8 bars except INTRO and OUTRO (4 allowed); every "
+    "section type uses one 4-bar harmony loop and section lengths are multiples of 4; contrast comes from harmony, register "
+    "and density; registers are planned for the whole mix; the hook is described in words (contour, rhythm feel, peak "
+    "position) and the chorus peak is higher than the verse.\n"
+    "Contract: {\"schema\":\"mg.lab.song_spec/1\",\"title\":string,\"mood\":[string],\"tempo\":int,\"key\":\"TONIC_MODE\","
+    "\"meter\":\"4/4\",\"form\":[{\"name\":string,\"type\":string,\"bars\":int,\"energy\":number,\"texture_change\":string}],"
+    "\"harmony\":[{\"section_type\":string,\"loop\":string,\"bars\":4}],\"hook_words\":string,"
+    "\"parts\":[{\"part\":string,\"role\":string,\"engine\":string,\"register\":string,\"program\":int}]}";
+constexpr const char* kS2System =
+    "You write an alternative hook for one original instrumental song in MidiGenesis. You get an approved MGL 1 plan. Rewrite "
+    "only the THEME statements that carry the hook: keep their names and their length in bars, put strong beats on chord "
+    "tones of the harmony they play over, move mostly by step, and make the chorus peak higher than the verse. Keep every "
+    "other statement exactly as it is. Reply with the complete plan only, as plain text starting with the line `MGL 1`, no "
+    "prose, no code fences. Never imitate an artist or an existing song.";
+constexpr const char* kS5aSystem =
+    "You are the first-pass critic of one original song in MidiGenesis. You get its MGL plan and measured facts (guards, not "
+    "quality judgements); facts marked ! are outside their band. Name at most 3 problems, each citing fact ids, with a "
+    "concrete change to the plan. Never claim to have listened. Reply with one JSON object only: "
+    "{\"findings\":[{\"facts\":[\"F1\"],\"problem\":string,\"change\":string}]}";
+
+enum class Kind { Claude, Qwen };
+
+struct Settings {
+    std::string brief = kDefaultBrief;
+    double durationSeconds = 200.0;
+    std::string claudeModel = "claude-opus-5-5";
+    std::string qwenModel = kQwenModel;
+    int qwenMaxTokens = ai::kLocalMaxRequestOutputTokens;
+    int seeds = 2;
+    QString outDir;
+};
+
+std::vector<orch::CampaignStage> stageTable(bool album, int qwenTokens) {
+    using L = orch::CampaignLane;
+    std::vector<orch::CampaignStage> s = {
+        {"S0", "Brief to song spec", L::Claude, 4096, 1},
+        {"S1", "Plan with hook (MGL)", L::Claude, 16384, 1},
+        {"S1.5", "Offline plan lint", L::Offline, 2048, 0},
+        {"S2", "Alternative hook (Qwen)", L::Qwen, qwenTokens, 0},
+        {"S3", "Compile seeds", L::Offline, 2048, 0},
+        {"S4", "Measure guards", L::Offline, 2048, 0},
+        {"S5a", "First critique (Qwen, tool facts)", L::Qwen, qwenTokens, 0},
+        {"S5b", "Final critique as an MGL diff (Claude)", L::Claude, 8192, 1},
+        {"S6", "Apply the diff, rank the candidates", L::Offline, 2048, 0},
+        {"S7a", "Judge, first candidate shown first (Qwen)", L::Qwen, qwenTokens, 0},
+        {"S7b", "Judge, second candidate shown first (Qwen)", L::Qwen, qwenTokens, 0},
+        {"S8", "Export the selected song", L::Offline, 2048, 0},
+    };
+    if (album) s.push_back({"AB", "Album bible (Claude)", L::Claude, 4096, 0});
+    return s;
+}
+
+std::string bounded(std::string s, std::size_t n) {
+    if (s.size() > n) s.resize(n);
+    return s;
+}
+std::string jsonDump(const Json& j) { return j.dump(); }
+Json parseOr(std::string_view text) {
+    auto p = Json::parse(std::string(text));
+    return p.ok() ? p.value() : Json();
+}
+// The first top-level JSON object in a reply (models sometimes wrap it in prose or a code fence).
+std::optional<Json> extractJsonObject(std::string_view reply) {
+    const auto b = reply.find('{');
+    const auto e = reply.rfind('}');
+    if (b == std::string_view::npos || e == std::string_view::npos || e < b) return std::nullopt;
+    auto p = Json::parse(std::string(reply.substr(b, e - b + 1)));
+    if (!p.ok() || !p.value().isObject()) return std::nullopt;
+    return p.value();
+}
+std::string canonicalMgl(const std::string& text) {
+    auto f = mgl::formatSource(text, mgl::OutputForm::Text);
+    return f.ok() ? *f.text : text;
+}
+
+// The MG-593 plan base the S1/S2 plans are checked against: the brief plus the approved S0 spec.
+orch::PlanDraft planBase(const Settings& st, const std::string& spec) {
+    composer::SongBrief b;
+    b.prompt = st.brief + "\n\nApproved song spec (JSON): " + bounded(spec, kSpecBound);
+    b.durationSeconds = st.durationSeconds;
+    return composer::planDraftFromBrief(b);
+}
+
+// Repair reasons travel through the campaign as bounded strings "code | where | message".
+std::string reasonString(const orch::PlanReason& r) { return bounded(r.code + " | " + r.where + " | " + r.message, 200); }
+std::vector<orch::PlanReason> planReasons(const std::vector<std::string>& in) {
+    std::vector<orch::PlanReason> out;
+    for (const auto& s : in) {
+        orch::PlanReason r;
+        const auto a = s.find(" | ");
+        const auto b = a == std::string::npos ? std::string::npos : s.find(" | ", a + 3);
+        if (a == std::string::npos || b == std::string::npos) {
+            r.code = s;
+        } else {
+            r.code = s.substr(0, a);
+            r.where = s.substr(a + 3, b - a - 3);
+            r.message = s.substr(b + 3);
+        }
+        out.push_back(std::move(r));
+    }
+    return out;
+}
+
+// ---------------- guards (alarms, not quality judgements) ----------------
+std::optional<double> metricValue(const std::vector<analysis::MetricResult>& ms, const std::string& id) {
+    for (const auto& m : ms)
+        if (m.id == id) return m.unknown || !std::isfinite(m.value) ? std::nullopt : std::optional<double>(m.value);
+    return std::nullopt;
+}
+struct GuardSet {
+    Json values = Json::object();
+    std::vector<std::pair<std::string, bool>> facts;  // text, outside its band
+    int flags = 0;
+    double score = 0;
+};
+GuardSet measure(const Composition& c, double targetSeconds) {
+    GuardSet g;
+    const auto gate = analysis::hardGate(c, analysis::GateConfig{});
+    std::int64_t gateErrors = 0;
+    for (const auto& d : gate.diagnostics) gateErrors += d.severity == mg::Severity::Error ? 1 : 0;
+    const auto ms = analysis::computeMetrics(c);
+    const double seconds = c.timeMap.tickToSeconds(c.endTick());
+    g.values["hard_gate_passed"] = gate.passed;
+    g.values["hard_gate_reasons"] = gateErrors;
+    g.values["bars"] = c.totalBars();
+    g.values["seconds"] = seconds;
+    g.values["target_seconds"] = targetSeconds;
+    auto fact = [&](const std::string& text, bool out) {
+        g.facts.emplace_back(bounded(text, kFactBound), out);
+        g.flags += out ? 1 : 0;
+    };
+    fact("hard gate " + std::string(gate.passed ? "passed" : "failed") + " (" + std::to_string(gateErrors) + " reasons); band: pass", !gate.passed);
+    const double dev = targetSeconds > 0 ? std::abs(seconds - targetSeconds) / targetSeconds : 0.0;
+    fact("length " + std::to_string(c.totalBars()) + " bars = " + std::to_string(static_cast<int>(seconds)) + " s against " +
+             std::to_string(static_cast<int>(targetSeconds)) + " s; band: within 10%",
+         dev > 0.10);
+    struct Band {
+        const char* id;
+        const char* name;
+        double lo, hi;
+    };
+    const Band bands[] = {{"arrangement.register_collisions", "register collisions", 0.0, 0.20},
+                          {"melody.stepwise_ratio", "melody stepwise ratio", 0.60, 0.75},
+                          {"melody.interval_entropy", "melody interval entropy", 0.50, 1.0},
+                          {"harmony.chord_tone_ratio", "chord-tone ratio", 0.90, 1.0},
+                          {"longform.theme_recurrence", "theme recurrence", 0.30, 1.0},
+                          {"melody.range_usage", "melody range usage", 0.0, 1.0}};
+    double collisions = 0;
+    for (const auto& b : bands) {
+        const auto v = metricValue(ms, b.id);
+        if (!v) {
+            g.values[b.id] = Json();
+            fact(std::string(b.name) + " unknown (not enough material)", false);
+            continue;
+        }
+        g.values[b.id] = *v;
+        if (std::string(b.id) == "arrangement.register_collisions") collisions = *v;
+        char buf[64];
+        std::snprintf(buf, sizeof buf, "%.3f (band %.2f..%.2f)", *v, b.lo, b.hi);
+        fact(std::string(b.name) + " " + buf, *v < b.lo || *v > b.hi);
+    }
+    g.score = (gate.passed ? 100.0 : 0.0) - 10.0 * g.flags - collisions;
+    g.values["flags"] = g.flags;
+    g.values["score"] = g.score;
+    return g;
+}
+
+// ---------------- critic diff application (whole statements of the canonical plan) ----------------
+std::vector<std::string> statements(const std::string& text) {
+    std::vector<std::string> out;
+    std::string cur;
+    int depth = 0;
+    std::size_t start = 0;
+    while (start <= text.size()) {
+        auto nl = text.find('\n', start);
+        const std::string line = text.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
+        cur += (cur.empty() ? "" : "\n") + line;
+        for (char ch : line) depth += ch == '{' ? 1 : ch == '}' ? -1 : 0;
+        if (depth <= 0) {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+            depth = 0;
+        }
+        if (nl == std::string::npos) break;
+        start = nl + 1;
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+std::string statementKey(const std::string& stmt) {
+    std::istringstream in(stmt);
+    std::string a, b;
+    in >> a >> b;
+    if (!b.empty() && b.back() == '{') b.pop_back();
+    return a + " " + b;
+}
+Result<std::string> applyDiff(const std::string& plan, const std::vector<orch::CriticDiffChange>& changes) {
+    auto st = statements(plan);
+    for (const auto& c : changes) {
+        auto it = std::find_if(st.begin(), st.end(), [&](const std::string& s) { return statementKey(s) == c.statement; });
+        if (c.op == "add") {
+            const std::string kw = c.statement.substr(0, c.statement.find(' '));
+            auto last = st.end();
+            for (auto i = st.begin(); i != st.end(); ++i)
+                if (i->rfind(kw + " ", 0) == 0) last = i;
+            st.insert(last == st.end() ? st.end() : last + 1, c.newText);
+        } else if (it == st.end()) {
+            return Result<std::string>::fail("mg642.diff.statement", "the diff names a statement the plan does not have: " + c.statement);
+        } else if (c.op == "remove") {
+            st.erase(it);
+        } else {
+            *it = c.newText;
+        }
+    }
+    std::string out;
+    for (const auto& s : st) out += s + "\n";
+    return out;
+}
+
+// ---------------- shared run state (the handler, the mock and the wire targets) ----------------
+struct State {
+    Settings st;
+    std::string stage;  // the stage whose request is being built (wire targets, mock routing)
+    std::shared_ptr<WireState> claudeWire, qwenWire;
+    std::string targetPrefix;
+    std::optional<Composition> exported;  // the song S8 wrote in this process
+    std::string exportedFrom;
+};
+
+std::vector<orch::CriticFact> factsFromS4(const Json& s4) {
+    std::vector<orch::CriticFact> f;
+    for (const auto& x : s4["facts"].asArray()) {
+        if (f.size() >= kMaxFacts) break;
+        f.push_back(orch::CriticFact{"F" + std::to_string(f.size() + 1), bounded(x["text"].asString(), kFactBound), x["flagged"].asBool()});
+    }
+    return f;
+}
+std::string factsText(const std::vector<orch::CriticFact>& facts) {
+    std::string t;
+    for (const auto& f : facts) t += f.id + (f.flagged ? " ! " : "   ") + f.text + "\n";
+    return t;
+}
+// The plan of a candidate id ("claude/s1", "qwen/s2", "revised/s1"): its plan text from the stage outputs.
+std::string planOf(const std::map<std::string, std::string>& outputs, const std::string& plan) {
+    auto get = [&](const char* k) {
+        auto it = outputs.find(k);
+        return it == outputs.end() ? std::string() : it->second;
+    };
+    if (plan == "claude") return get("S1");
+    if (plan == "qwen") return parseOr(get("S2"))["mgl"].asString();
+    if (plan == "revised") return parseOr(get("S6"))["revised"]["mgl"].asString();
+    return {};
+}
+std::string basePlanForCritique(const std::map<std::string, std::string>& outputs) {
+    auto it = outputs.find("S4");
+    const std::string best = it == outputs.end() ? std::string("claude") : parseOr(it->second)["best_plan"].asString();
+    std::string p = planOf(outputs, best.empty() ? "claude" : best);
+    if (p.empty()) p = planOf(outputs, "claude");
+    return bounded(p, kPlanBound);
+}
+orch::JudgePair judgePair(const State& s, const std::map<std::string, std::string>& outputs) {
+    auto it = outputs.find("S6");
+    const Json s6 = it == outputs.end() ? Json() : parseOr(it->second);
+    orch::JudgePair p;
+    p.id = "song";
+    p.brief = bounded(s.st.brief, kJudgeBriefBound);
+    const auto& top = s6["top"].asArray();
+    auto cand = [&](std::size_t i) {
+        orch::JudgeCandidate c;
+        c.id = i < top.size() ? top[i]["id"].asString() : "none-" + std::to_string(i);
+        c.facts = i < top.size() ? bounded(top[i]["facts"].asString(), kJudgeFactsBound) : std::string("no compiled candidate");
+        if (c.facts.empty()) c.facts = "no facts";
+        return c;
+    };
+    p.a = cand(0);
+    p.b = cand(1);
+    if (p.a.id == p.b.id) p.b.id += "-2";
+    return p;
+}
+orch::JudgeOrder orderOf(const std::string& stage) { return stage == "S7a" ? orch::JudgeOrder::AFirst : orch::JudgeOrder::BFirst; }
+constexpr std::uint64_t kJudgeLabelSeed = 642;
+
+ai::StructuredRequest simple(const std::string& model, std::string system, std::string user, int maxTokens) {
+    ai::StructuredRequest r;
+    r.model = model;
+    r.system = std::move(system);
+    r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});
+    r.maxTokens = maxTokens;
+    return r;
+}
+
+ai::StructuredRequest buildRequest(State& s, const orch::CampaignStepContext& c) {
+    s.stage = c.stage.key;
+    const bool claude = c.stage.lane == orch::CampaignLane::Claude;
+    const std::string model = claude ? s.st.claudeModel : s.st.qwenModel;
+    if (s.claudeWire) s.claudeWire->target = s.targetPrefix + "/claude/" + c.stage.key;
+    if (s.qwenWire) s.qwenWire->target = s.targetPrefix + "/qwen/" + c.stage.key;
+    auto out = [&](const char* k) {
+        auto it = c.outputs.find(k);
+        return it == c.outputs.end() ? std::string() : it->second;
+    };
+    std::string repair;
+    if (c.turn > 1) {
+        repair = "\n\nYour previous reply was not accepted:\n";
+        for (const auto& r : c.repairReasons) repair += "- " + r + "\n";
+        repair += "Fix exactly these problems and reply in the same format.";
+    }
+    ai::StructuredRequest r;
+    const std::string& k = c.stage.key;
+    if (k == "S0") {
+        r = simple(model, kS0System,
+                   "Brief: " + c.brief.text + "\nTarget length: " + std::to_string(static_cast<int>(s.st.durationSeconds)) +
+                       " seconds.\nReply with the song spec JSON only." + repair,
+                   c.stage.maxOutputTokens);
+    } else if (k == "S1") {
+        orch::PlanPromptOptions po;
+        po.version = orch::kPlanPromptVersionKit;
+        po.reasoning = claude ? std::string() : std::string(orch::kDefaultPlanReasoning);
+        r = orch::llmPlanRequest(planBase(s.st, out("S0")), model, c.stage.maxOutputTokens, planReasons(c.repairReasons), po);
+    } else if (k == "S2") {
+        r = simple(model, kS2System, "Approved plan:\n" + bounded(out("S1"), kPlanBound) + "\nReply with the complete plan only.", c.stage.maxOutputTokens);
+    } else if (k == "S5a") {
+        const auto facts = factsFromS4(parseOr(out("S4")));
+        r = simple(model, kS5aSystem, "Plan:\n" + basePlanForCritique(c.outputs) + "\nFacts:\n" + factsText(facts), c.stage.maxOutputTokens);
+    } else if (k == "S5b") {
+        const auto facts = factsFromS4(parseOr(out("S4")));
+        r = orch::criticDiffRequest(basePlanForCritique(c.outputs), "s4", facts, {}, model, c.stage.maxOutputTokens);
+        const std::string first = bounded(parseOr(out("S5a"))["text"].asString(), kCritiqueBound);
+        if (!r.turns.empty()) {
+            if (!first.empty()) r.turns.front().text += "\n\nFirst critique from the local model (unverified, may be wrong):\n" + first;
+            r.turns.front().text += repair;
+        }
+    } else if (k == "S7a" || k == "S7b") {
+        const auto pair = judgePair(s, c.outputs);
+        const auto order = orderOf(k);
+        r = orch::judgeRequest(pair, order, orch::judgeLabels(pair.id, order, kJudgeLabelSeed), model, c.stage.maxOutputTokens);
+    } else if (k == "AB") {
+        r = orch::albumBibleRequest("An EP of 4 original instrumental tracks; this song is its opener: " + c.brief.text, 4, "", model,
+                                    c.stage.maxOutputTokens);
+    }
+    r.model = model;
+    r.maxTokens = c.stage.maxOutputTokens;
+    if (!claude) r.reasoning = orch::kDefaultPlanReasoning;  // local reasoning budget (pilot P1a F-P1-3)
+    return r;
+}
+
+// ---------------- stage checks ----------------
+orch::StageCheck usable(Json j) {
+    orch::StageCheck sc;
+    sc.ok = true;
+    j["usable"] = true;
+    sc.output = j.dump();
+    return sc;
+}
+orch::StageCheck unusable(const std::vector<std::string>& reasons) {
+    orch::StageCheck sc;
+    sc.ok = true;  // optional stage: stored as unusable, the song continues
+    Json j = Json::object();
+    j["usable"] = false;
+    Json rs = Json::array();
+    for (std::size_t i = 0; i < reasons.size() && i < orch::kMaxCampaignReasons; ++i) rs.push(Json(bounded(reasons[i], 200)));
+    j["reasons"] = rs;
+    sc.output = j.dump();
+    return sc;
+}
+orch::StageCheck refused(const std::vector<std::string>& reasons) {
+    orch::StageCheck sc;
+    sc.ok = false;
+    for (std::size_t i = 0; i < reasons.size() && i < orch::kMaxCampaignReasons; ++i) sc.reasons.push_back(bounded(reasons[i], 200));
+    if (sc.reasons.empty()) sc.reasons.push_back("not accepted");
+    return sc;
+}
+// Plan check of S1 (required) and S2 (optional): the product's MG-593/625 check with lint errors refusing, then the
+// canonical text within its bound.
+std::pair<std::optional<std::string>, std::vector<std::string>> checkPlan(const State& s, const std::string& spec, std::string_view reply) {
+    orch::PlanCheckOptions o;
+    o.lintErrorsRefuse = true;
+    const auto chk = orch::checkLlmPlanReply(reply, planBase(s.st, spec), o);
+    std::vector<std::string> reasons;
+    if (!chk.ok) {
+        for (const auto& r : chk.reasons) reasons.push_back(reasonString(r));
+        return {std::nullopt, reasons};
+    }
+    const std::string canon = canonicalMgl(chk.mgl);
+    if (canon.size() > kPlanBound) return {std::nullopt, {"mg642.plan.too_large |  | the canonical plan is over 48000 bytes"}};
+    return {canon, {}};
+}
+
+void writeStageEvidence(const State& s, const std::string& stage, const std::string& output) {
+    if (s.st.outDir.isEmpty()) return;
+    const QString dir = QDir(s.st.outDir).filePath("stages");
+    QDir().mkpath(dir);
+    writeFile(QDir(dir).filePath(QString::fromStdString(stage) + ".json"), output);
+}
+
+orch::StageCheck checkReply(State& s, const orch::CampaignStepContext& c, std::string_view reply) {
+    const std::string& k = c.stage.key;
+    const bool lastTurn = c.turn > c.stage.repairTurns;
+    auto out = [&](const char* key) {
+        auto it = c.outputs.find(key);
+        return it == c.outputs.end() ? std::string() : it->second;
+    };
+    orch::StageCheck sc;
+    if (k == "S0") {
+        auto j = extractJsonObject(reply);
+        std::vector<std::string> why;
+        if (!j) why.push_back("s0.not_json | | the reply is not one JSON object");
+        else {
+            const auto& o = *j;
+            if (!o["tempo"].isNumber() || o["tempo"].asDouble() < 40 || o["tempo"].asDouble() > 240) why.push_back("s0.tempo | tempo | 40..240 BPM required");
+            if (!o["key"].isString() || o["key"].asString().empty()) why.push_back("s0.key | key | a key such as D_MAJOR is required");
+            if (!o["form"].isArray() || o["form"].asArray().empty()) why.push_back("s0.form | form | a non-empty form is required");
+        }
+        if (why.empty() && j->dump().size() > kSpecBound) why.push_back("s0.too_large | | the spec is over 6000 bytes");
+        sc = why.empty() ? orch::StageCheck{true, j->dump(), {}} : refused(why);
+    } else if (k == "S1") {
+        auto [plan, why] = checkPlan(s, out("S0"), reply);
+        sc = plan ? orch::StageCheck{true, *plan, {}} : refused(why);
+    } else if (k == "S2") {
+        auto [plan, why] = checkPlan(s, out("S0"), reply);
+        if (plan) {
+            Json j = Json::object();
+            j["mgl"] = *plan;
+            sc = usable(j);
+        } else {
+            sc = unusable(why);
+        }
+    } else if (k == "S5a") {
+        const std::string text = bounded(std::string(reply), kCritiqueBound);
+        auto j = extractJsonObject(reply);
+        if (text.empty()) sc = unusable({"s5a.empty | | no critique"});
+        else {
+            Json o = Json::object();
+            o["text"] = text;
+            o["parsed"] = j.has_value() && (*j)["findings"].isArray();
+            sc = usable(o);
+        }
+    } else if (k == "S5b") {
+        const auto facts = factsFromS4(parseOr(out("S4")));
+        auto j = extractJsonObject(reply);
+        std::vector<std::string> why;
+        orch::CriticDiffCheck chk;
+        if (!j) why.push_back("s5b.not_json | | the reply is not the diff JSON object");
+        else {
+            chk = orch::checkCriticDiff(*j, basePlanForCritique(c.outputs), "s4", facts, {});
+            if (!chk.ok) why = chk.reasons;
+        }
+        if (why.empty()) {
+            Json o = Json::object();
+            Json cs = Json::array();
+            for (const auto& ch : chk.changes) {
+                Json x = Json::object();
+                x["op"] = ch.op;
+                x["statement"] = ch.statement;
+                x["new"] = ch.newText;
+                Json ev = Json::array();
+                for (const auto& e : ch.evidence) ev.push(Json(e));
+                x["evidence"] = ev;
+                x["expected"] = ch.expected;
+                cs.push(x);
+            }
+            o["changes"] = cs;
+            sc = usable(o);
+        } else {
+            sc = lastTurn ? unusable(why) : refused(why);
+        }
+    } else if (k == "S7a" || k == "S7b") {
+        const auto pair = judgePair(s, c.outputs);
+        const auto order = orderOf(k);
+        const auto labels = orch::judgeLabels(pair.id, order, kJudgeLabelSeed);
+        const auto v = orch::checkJudgeReply(reply, order, labels);
+        Json o = Json::object();
+        o["order"] = std::string(orch::judgeOrderName(order));
+        o["pick"] = std::string(orch::judgePickName(v.pick));
+        o["picked_first_shown"] = v.pickedFirstShown;
+        o["confidence"] = v.confidence;
+        o["decisive_fact"] = v.decisiveFact;
+        o["invalid_code"] = v.invalidCode;
+        o["reply_hash"] = v.replyHash;
+        o["candidates"] = Json::array();
+        o["candidates"].push(Json(pair.a.id));
+        o["candidates"].push(Json(pair.b.id));
+        sc = usable(o);
+    } else if (k == "AB") {
+        auto j = extractJsonObject(reply);
+        if (j && (*j)["schema"].asString() == orch::kAlbumBibleSchema) {
+            Json o = Json::object();
+            o["bible"] = *j;
+            sc = usable(o);
+            if (sc.output.size() > orch::kMaxCampaignOutputBytes) sc = unusable({"ab.too_large | | the album bible is over 64 KiB"});
+        } else {
+            sc = unusable({"ab.schema | | the reply is not an mg.album.bible/1 object"});
+        }
+    } else {
+        sc = refused({"mg642.stage | | unknown provider stage " + k});
+    }
+    if (sc.ok && sc.output.size() > orch::kMaxCampaignOutputBytes) sc = unusable({"mg642.output.too_large | | the checked output is over 64 KiB"});
+    if (sc.ok) {
+        writeStageEvidence(s, k, sc.output);
+    } else {
+        // Refused turn: the bounded check reasons only (never the reply), so a failed real run can be diagnosed.
+        Json r = Json::object();
+        r["stage"] = k;
+        r["turn"] = static_cast<std::int64_t>(c.turn);
+        r["refused"] = true;
+        Json rs = Json::array();
+        for (const auto& x : sc.reasons) rs.push(Json(x));
+        r["reasons"] = rs;
+        writeStageEvidence(s, k + ".turn" + std::to_string(c.turn) + ".refused", r.dump());
+    }
+    return sc;
+}
+
+// ---------------- offline stages ----------------
+struct Compiled {
+    std::optional<Composition> score;
+    std::vector<std::string> errors;
+};
+Compiled compilePlan(const std::string& text, std::uint64_t seed) {
+    Compiled c;
+    auto parsed = mgl::parseText(text);
+    if (!parsed.ok()) {
+        for (const auto& d : parsed.diagnostics)
+            if (d.severity == mgl::Severity::Error && c.errors.size() < 5) c.errors.push_back(bounded(d.code + ": " + d.message, 200));
+        if (c.errors.empty()) c.errors.push_back("mgl.parse");
+        return c;
+    }
+    mgl::CompileOptions o;
+    o.seed = seed;
+    auto r = mgl::compile(*parsed.document, o);
+    for (const auto& d : r.diagnostics)
+        if (d.severity == mgl::Severity::Error && c.errors.size() < 5) c.errors.push_back(bounded(d.code + ": " + d.message, 200));
+    c.score = std::move(r.composition);
+    return c;
+}
+struct Candidate {
+    std::string id, plan;
+    std::uint64_t seed = 1;
+};
+std::vector<Candidate> candidates(const std::map<std::string, std::string>& outputs, int seeds, bool withRevised) {
+    std::vector<Candidate> v;
+    std::vector<std::string> plans = {"claude"};
+    if (!planOf(outputs, "qwen").empty()) plans.push_back("qwen");
+    for (const auto& p : plans)
+        for (int sd = 1; sd <= seeds; ++sd) v.push_back({p + "/s" + std::to_string(sd), p, static_cast<std::uint64_t>(sd)});
+    if (withRevised && !planOf(outputs, "revised").empty()) v.push_back({"revised/s1", "revised", 1});
+    return v;
+}
+Json factsJson(const GuardSet& g) {
+    Json fs = Json::array();
+    for (const auto& [t, out] : g.facts) {
+        Json f = Json::object();
+        f["text"] = t;
+        f["flagged"] = out;
+        fs.push(f);
+    }
+    return fs;
+}
+// Measures every compiled candidate; ranking by guard score (gate, flags, collisions), ties in candidate order.
+Json rank(const std::map<std::string, std::string>& outputs, const std::vector<Candidate>& cands, double target) {
+    Json vs = Json::array();
+    std::vector<std::pair<double, std::size_t>> order;
+    std::vector<GuardSet> guards;
+    for (std::size_t i = 0; i < cands.size(); ++i) {
+        const auto comp = compilePlan(planOf(outputs, cands[i].plan), cands[i].seed);
+        Json x = Json::object();
+        x["id"] = cands[i].id;
+        x["plan"] = cands[i].plan;
+        x["seed"] = static_cast<std::int64_t>(cands[i].seed);
+        x["compiled"] = comp.score.has_value();
+        guards.emplace_back();
+        if (comp.score) {
+            guards.back() = measure(*comp.score, target);
+            x["guards"] = guards.back().values;
+            x["score_hash"] = ws::contentHash(ws::BlobKind::Draft, toJson(*comp.score).dump());
+            order.emplace_back(-guards.back().score, i);
+        } else {
+            Json es = Json::array();
+            for (const auto& e : comp.errors) es.push(Json(e));
+            x["errors"] = es;
+        }
+        vs.push(x);
+    }
+    std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    Json out = Json::object();
+    out["candidates"] = vs;
+    Json ranking = Json::array();
+    for (const auto& [neg, i] : order) {
+        Json r = Json::object();
+        r["id"] = cands[i].id;
+        r["plan"] = cands[i].plan;
+        r["seed"] = static_cast<std::int64_t>(cands[i].seed);
+        r["score"] = -neg;
+        std::string ft;
+        for (const auto& [t, flagged] : guards[i].facts) ft += std::string(flagged ? "! " : "  ") + t + "\n";
+        r["facts"] = bounded(ft, kJudgeFactsBound);
+        ranking.push(r);
+    }
+    out["ranking"] = ranking;
+    if (!order.empty()) {
+        out["best"] = cands[order.front().second].id;
+        out["best_plan"] = cands[order.front().second].plan;
+        out["facts"] = factsJson(guards[order.front().second]);
+    }
+    return out;
+}
+
+Result<std::string> exportSong(State& s, const std::string& planText, std::uint64_t seed, const std::string& from, Json& files) {
+    auto comp = compilePlan(planText, seed);
+    if (!comp.score) return Result<std::string>::fail("mg642.export.compile", comp.errors.empty() ? "compile failed" : comp.errors.front());
+    const QString dir = QDir(s.st.outDir).filePath("song");
+    QDir().mkpath(dir);
+    auto put = [&](const char* name, const std::string& bytes) {
+        writeFile(QDir(dir).filePath(name), bytes);
+        Json f = Json::object();
+        f["name"] = std::string("song/") + name;
+        f["bytes"] = static_cast<std::int64_t>(bytes.size());
+        f["sha256"] = sha256Hex(bytes);
+        files.push(f);
+    };
+    put("song.mgl", planText);
+    put("song.mgproj", projectText(*comp.score));
+    const auto smf = midi::writeSmf(midi::compositionToSmf(*comp.score));
+    put("song.mid", std::string(smf.begin(), smf.end()));
+    s.exported = *comp.score;
+    s.exportedFrom = from;
+    return std::string("ok");
+}
+
+Result<std::string> offlineStage(State& s, const orch::CampaignStepContext& c) {
+    const std::string& k = c.stage.key;
+    auto out = [&](const char* key) {
+        auto it = c.outputs.find(key);
+        return it == c.outputs.end() ? std::string() : it->second;
+    };
+    s.stage = k;
+    std::string result;
+    if (k == "S1.5") {
+        auto parsed = mgl::parseText(out("S1"));
+        if (!parsed.ok()) return Result<std::string>::fail("mg642.lint.parse", "the accepted plan does not parse");
+        auto rep = mgl::lintPlan(*parsed.document);
+        Json j = mgl::lintReportJson(rep);
+        while (j.dump().size() > orch::kMaxCampaignOutputBytes / 2 && !rep.findings.empty()) {
+            rep.findings.resize(rep.findings.size() / 2);
+            j = mgl::lintReportJson(rep);
+        }
+        result = j.dump();
+    } else if (k == "S3") {
+        Json vs = Json::array();
+        for (const auto& cd : candidates(c.outputs, s.st.seeds, false)) {
+            const auto comp = compilePlan(planOf(c.outputs, cd.plan), cd.seed);
+            Json x = Json::object();
+            x["id"] = cd.id;
+            x["compiled"] = comp.score.has_value();
+            if (comp.score) {
+                Json counts = compositionCounts(*comp.score);
+                x["counts"] = counts;
+            } else {
+                Json es = Json::array();
+                for (const auto& e : comp.errors) es.push(Json(e));
+                x["errors"] = es;
+            }
+            vs.push(x);
+        }
+        Json j = Json::object();
+        j["candidates"] = vs;
+        result = j.dump();
+    } else if (k == "S4") {
+        result = rank(c.outputs, candidates(c.outputs, s.st.seeds, false), s.st.durationSeconds).dump();
+    } else if (k == "S6") {
+        Json rev = Json::object();
+        rev["usable"] = false;
+        const Json s5b = parseOr(out("S5b"));
+        std::map<std::string, std::string> outs = c.outputs;
+        if (!s5b["usable"].asBool()) {
+            rev["reason"] = "the critic diff was not usable";
+        } else if (s5b["changes"].asArray().empty()) {
+            rev["reason"] = "the critic diff has no changes";
+        } else {
+            std::vector<orch::CriticDiffChange> chs;
+            for (const auto& x : s5b["changes"].asArray())
+                chs.push_back(orch::CriticDiffChange{x["op"].asString(), x["statement"].asString(), x["new"].asString(), {}, x["expected"].asString()});
+            auto applied = applyDiff(basePlanForCritique(c.outputs), chs);
+            if (!applied.ok()) {
+                rev["reason"] = applied.error().message;
+            } else {
+                auto [plan, why] = checkPlan(s, out("S0"), applied.value());
+                if (plan) {
+                    rev["usable"] = true;
+                    rev["mgl"] = *plan;
+                    rev["changes"] = static_cast<std::int64_t>(chs.size());
+                } else {
+                    rev["reason"] = why.empty() ? std::string("refused") : why.front();
+                }
+            }
+        }
+        Json tmp = Json::object();
+        tmp["revised"] = rev;
+        outs["S6"] = tmp.dump();
+        Json j = rank(outs, candidates(outs, s.st.seeds, true), s.st.durationSeconds);
+        j["revised"] = rev;
+        Json top = Json::array();
+        for (std::size_t i = 0; i < j["ranking"].asArray().size() && i < 2; ++i) top.push(j["ranking"].asArray()[i]);
+        j["top"] = top;
+        result = j.dump();
+    } else if (k == "S8") {
+        const Json s6 = parseOr(out("S6"));
+        const auto& top = s6["top"].asArray();
+        if (top.empty()) return Result<std::string>::fail("mg642.export.none", "no compiled candidate to export");
+        auto verdict = [&](const char* key) {
+            const Json v = parseOr(out(key));
+            orch::OrderVerdict o;
+            o.order = orderOf(key);
+            o.labels = orch::judgeLabels("song", o.order, kJudgeLabelSeed);
+            const std::string p = v["pick"].asString();
+            o.pick = p == "a" ? orch::JudgePick::A : p == "b" ? orch::JudgePick::B : p == "tie" ? orch::JudgePick::Tie : orch::JudgePick::Invalid;
+            o.pickedFirstShown = v["picked_first_shown"].asBool();
+            o.confidence = v["confidence"].asString();
+            o.decisiveFact = v["decisive_fact"].asString();
+            o.invalidCode = v["invalid_code"].asString();
+            if (o.pick == orch::JudgePick::Invalid && o.invalidCode.empty()) o.invalidCode = "orch.judge.reply.empty";
+            return o;
+        };
+        const auto decision = orch::decidePair("song", verdict("S7a"), verdict("S7b"), orch::JudgePolicy{});
+        std::size_t pick = 0;
+        if (decision.outcome == orch::PairOutcome::WinnerB && top.size() > 1) pick = 1;
+        const Json& sel = top[pick];
+        Json files = Json::array();
+        auto ex = exportSong(s, planOf(c.outputs, sel["plan"].asString()), static_cast<std::uint64_t>(sel["seed"].asInt()), "campaign", files);
+        if (!ex.ok()) return Result<std::string>::fail(ex.error().code, ex.error().message);
+        Json j = Json::object();
+        j["selected"] = sel["id"];
+        j["judge_outcome"] = std::string(orch::pairOutcomeName(decision.outcome));
+        j["judge_consistent"] = decision.consistent;
+        j["judge_flipped"] = decision.flipped;
+        j["selection_rule"] = "both judge orders agree -> that candidate; otherwise the guard ranking's first";
+        j["files"] = files;
+        result = j.dump();
+    } else {
+        return Result<std::string>::fail("mg642.stage", "unknown offline stage " + k);
+    }
+    writeStageEvidence(s, k, result);
+    return result;
+}
+
+// ---------------- preflight ----------------
+double worstUsd(const ai::StructuredRequest& req, const Price& p) {
+    const double inRate = std::max(p.in, p.cacheWrite);
+    const double inTok = static_cast<double>(ai::estimateInputTokensUpperBound(req) + 400);
+    return inTok * inRate / 1e6 + static_cast<double>(req.maxTokens) * p.out / 1e6;
+}
+// Every variable input of every provider stage at its bound (the builders truncate to the same bounds).
+std::map<std::string, std::string> boundedOutputs() {
+    std::map<std::string, std::string> o;
+    o["S0"] = std::string(kSpecBound, 'x');
+    o["S1"] = std::string(kPlanBound, 'x');
+    Json s2 = Json::object();
+    s2["usable"] = true;
+    s2["mgl"] = std::string(kPlanBound, 'x');
+    o["S2"] = s2.dump();
+    Json s4 = Json::object();
+    s4["best_plan"] = "claude";
+    Json fs = Json::array();
+    for (std::size_t i = 0; i < kMaxFacts; ++i) {
+        Json f = Json::object();
+        f["text"] = std::string(kFactBound, 'x');
+        f["flagged"] = true;
+        fs.push(f);
+    }
+    s4["facts"] = fs;
+    o["S4"] = s4.dump();
+    Json s5a = Json::object();
+    s5a["usable"] = true;
+    s5a["text"] = std::string(kCritiqueBound, 'x');
+    o["S5a"] = s5a.dump();
+    Json s6 = Json::object();
+    Json top = Json::array();
+    for (const char* id : {"claude/s1", "qwen/s1"}) {
+        Json t = Json::object();
+        t["id"] = id;
+        t["facts"] = std::string(kJudgeFactsBound, 'x');
+        top.push(t);
+    }
+    s6["top"] = top;
+    o["S6"] = s6.dump();
+    return o;
+}
+
+struct Preflight {
+    Json json = Json::object();
+    bool accepted = false;
+    bool album = false;
+    std::vector<orch::CampaignStage> stages;
+    double stopLine = 0;
+};
+Preflight preflight(State& s, double cap, double committed, double budget, bool albumRequested, std::optional<bool> albumFixed, bool mock) {
+    Preflight pf;
+    const auto price = claudePrice(s.st.claudeModel);
+    const Price pr = price ? *price : Price{};
+    const auto all = stageTable(true, s.st.qwenMaxTokens);
+    const auto outs = boundedOutputs();
+    Json stages = Json::array();
+    double song = 0, album = 0;
+    std::map<std::string, Json> rows;
+    for (const auto& st : all) {
+        Json r = Json::object();
+        r["key"] = st.key;
+        r["title"] = st.title;
+        r["lane"] = std::string(orch::campaignLaneName(st.lane));
+        r["max_output_tokens"] = st.maxOutputTokens;
+        r["repair_turns"] = st.repairTurns;
+        double perTurn = 0;
+        std::int64_t inputBound = 0;
+        if (st.lane != orch::CampaignLane::Offline) {
+            orch::CampaignStepContext c;
+            c.campaign = "preflight";
+            c.brief = orch::CampaignBrief{kBriefId, s.st.brief};
+            c.stage = st;
+            c.outputs = outs;
+            c.turn = 1 + st.repairTurns;
+            for (int i = 0; st.repairTurns > 0 && i < static_cast<int>(orch::kMaxCampaignReasons); ++i) c.repairReasons.push_back(std::string(200, 'x'));
+            const auto req = buildRequest(s, c);
+            inputBound = ai::estimateInputTokensUpperBound(req) + 400;
+            if (st.lane == orch::CampaignLane::Claude) perTurn = worstUsd(req, pr);
+        }
+        r["input_bound_tokens"] = inputBound;
+        r["worst_usd_per_turn"] = perTurn;
+        const double total = perTurn * (1 + st.repairTurns);
+        r["worst_usd"] = total;
+        if (st.key == "AB") album = total;
+        else song += total;
+        rows[st.key] = r;
+    }
+    const double remaining = std::max(0.0, cap - committed);
+    const double allowance = std::min(budget, remaining);
+    pf.stopLine = kStopShare * allowance;
+    Json reasons = Json::array();
+    if (!price) reasons.push(Json("no confirmed official price for " + s.st.claudeModel));
+    if (song > pf.stopLine)
+        reasons.push(Json("the song's worst case " + std::to_string(song) + " USD exceeds the stop line " + std::to_string(pf.stopLine) +
+                          " USD (80% of the run allowance " + std::to_string(allowance) + " USD)"));
+    if (committed + song > cap)
+        reasons.push(Json("committed " + std::to_string(committed) + " USD plus the song's worst case " + std::to_string(song) +
+                          " USD exceeds the hard cap " + std::to_string(cap) + " USD"));
+    pf.accepted = reasons.asArray().empty();
+    Json aj = Json::object();
+    aj["requested"] = albumRequested;
+    aj["worst_usd"] = album;
+    std::string albumReason;
+    if (albumFixed) {
+        pf.album = *albumFixed;
+        albumReason = "decided when the campaign was created (resume)";
+    } else if (!albumRequested) {
+        albumReason = "switched off (--album no)";
+    } else if (song + album > pf.stopLine) {
+        albumReason = "the song and the album bible together would pass the stop line";
+    } else if (committed + song + album > cap) {
+        albumReason = "the song and the album bible together would pass the hard cap";
+    } else {
+        pf.album = true;
+        albumReason = "fits under the stop line and the hard cap";
+    }
+    aj["included"] = pf.album;
+    aj["reason"] = albumReason;
+    pf.stages = stageTable(pf.album, s.st.qwenMaxTokens);
+    for (const auto& st : pf.stages) stages.push(rows[st.key]);
+    Json& j = pf.json;
+    j["schema"] = "mg.real.production.preflight/1";
+    j["mock"] = mock;
+    j["hard_cap_usd"] = kHardCapUsd;
+    j["cap_usd"] = cap;
+    j["committed_usd"] = committed;
+    j["remaining_usd"] = remaining;
+    j["budget_usd"] = budget;
+    j["allowance_usd"] = allowance;
+    j["stop_line_usd"] = pf.stopLine;
+    j["stop_rule"] = "no Claude request is reserved once 80% of the run allowance would be passed; the song is then finished offline";
+    j["claude_model"] = s.st.claudeModel;
+    j["qwen_model"] = s.st.qwenModel;
+    j["price_source"] = kPriceSource;
+    j["claude_song_worst_usd"] = song;
+    j["claude_worst_usd"] = song + (pf.album ? album : 0.0);
+    j["album"] = aj;
+    j["stages"] = stages;
+    j["prompt_version"] = kPromptVersion;
+    j["verdict"] = pf.accepted ? "accepted" : "refused";
+    j["reasons"] = reasons;
+    j["utc"] = nowUtc();
+    return pf;
+}
+
+void printPreflight(const Preflight& pf) {
+    const Json& j = pf.json;
+    std::printf("MG-642 production preflight%s\n", j["mock"].asBool() ? " (mock)" : "");
+    std::printf("  hard cap %.6f USD, cap %.6f, committed %.6f, remaining %.6f\n", j["hard_cap_usd"].asDouble(), j["cap_usd"].asDouble(),
+                j["committed_usd"].asDouble(), j["remaining_usd"].asDouble());
+    std::printf("  run allowance %.6f USD, stop line (80%%) %.6f USD\n", j["allowance_usd"].asDouble(), j["stop_line_usd"].asDouble());
+    std::printf("  %-5s %-7s %7s %6s %12s %12s  %s\n", "stage", "lane", "max_out", "repair", "worst/turn", "worst", "title");
+    for (const auto& r : j["stages"].asArray())
+        std::printf("  %-5s %-7s %7lld %6lld %12.6f %12.6f  %s\n", r["key"].asString().c_str(), r["lane"].asString().c_str(),
+                    static_cast<long long>(r["max_output_tokens"].asInt()), static_cast<long long>(r["repair_turns"].asInt()),
+                    r["worst_usd_per_turn"].asDouble(), r["worst_usd"].asDouble(), r["title"].asString().c_str());
+    std::printf("  Claude worst case: song %.6f USD, album bible %.6f USD (%s: %s)\n", j["claude_song_worst_usd"].asDouble(),
+                j["album"]["worst_usd"].asDouble(), j["album"]["included"].asBool() ? "included" : "left out", j["album"]["reason"].asString().c_str());
+    std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
+    for (const auto& r : j["reasons"].asArray()) std::printf("    - %s\n", r.asString().c_str());
+    std::fflush(stdout);
+}
+
+// ---------------- scripted mocks (`--mock yes`, tests only; never real evidence) ----------------
+const char* kMockPlan = R"MGL(MGL 1
+COMPOSITION "Mock lantern opener"
+KEY D_MAJOR
+TEMPO 116
+METER 4/4
+SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.3; HARMONY verse }
+SECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.5; HARMONY verse }
+SECTION CHORUS 8 BARS { TYPE CHORUS; ENERGY 0.8; HARMONY chorus }
+SECTION VERSE2 8 BARS { TYPE VERSE; ENERGY 0.55; HARMONY verse }
+SECTION CHORUS2 8 BARS { TYPE CHORUS; ENERGY 0.9; HARMONY chorus }
+SECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.3; HARMONY chorus }
+HARMONY verse { D | A | Bm | G }
+HARMONY chorus { G | A | D | D }
+THEME HOOK { MOTIF B4 D5 G4 B4 C#5 E5 A4 C#5 D5 F#5 A5 F#5 D5 R; RHYTHM 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/2 1/2 }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..E3 }
+TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER D3..D5 }
+TRACK LEAD { ROLE LEAD; THEME HOOK; SECTIONS CHORUS, CHORUS2; REGISTER G4..A5 }
+TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS; IN INTRO { MUTE } }
+)MGL";
+std::string mockAltPlan() {
+    std::string p = kMockPlan;
+    const std::string from = "MOTIF B4 D5 G4 B4 C#5 E5 A4 C#5 D5 F#5 A5 F#5 D5 R";
+    const std::string to = "MOTIF D5 B4 G4 B4 E5 C#5 A4 C#5 F#5 A5 F#5 D5 D5 R";
+    p.replace(p.find(from), from.size(), to);
+    return p;
+}
+
+struct MockState {
+    std::atomic<int> calls{0};
+    State* run = nullptr;
+    std::unique_ptr<ai::ModelProvider> judge = orch::makeMockJudge(orch::MockJudgeKind::Consistent);
+};
+
+class MockStageAdapter : public ai::ModelProvider {
+public:
+    MockStageAdapter(ai::ProviderKind kind, std::shared_ptr<MockState> s) : kind_(kind), s_(std::move(s)) {}
+    std::string name() const override { return kind_ == ai::ProviderKind::Claude ? "scripted-claude-mock" : "scripted-local-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        // The real adapters' capabilities (the local adapter has no structured output, as LM Studio's chain).
+        return kind_ == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
+    }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++s_->calls;
+        const std::string stage = s_->run ? s_->run->stage : std::string();
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = kind_;
+        out.isMock = true;
+        out.model = r.model;
+        out.ok = true;
+        out.requestId = "mock-" + std::to_string(s_->calls.load());
+        out.usage.inputTokens = 100;
+        out.usage.outputTokens = 20;
+        out.usage.reported = true;
+        out.stopReason = ai::StopReason::EndTurn;
+        out.stopReasonRaw = "end_turn";
+        const std::string user = r.turns.empty() ? std::string() : r.turns.front().text;
+        if (stage == "S0") {
+            out.text = R"({"schema":"mg.lab.song_spec/1","title":"Mock lantern opener","mood":["bright"],"tempo":116,"key":"D_MAJOR","meter":"4/4",)"
+                       R"("form":[{"name":"INTRO","type":"INTRO","bars":4,"energy":0.3,"texture_change":"pad only"},{"name":"VERSE","type":"VERSE","bars":8,"energy":0.5,"texture_change":"bass enters"},)"
+                       R"({"name":"CHORUS","type":"CHORUS","bars":8,"energy":0.8,"texture_change":"hook enters"}],"harmony":[{"section_type":"VERSE","loop":"I | V | vi | IV","bars":4}],)"
+                       R"J("hook_words":"rising four-bar hook, scripted mock","parts":[]})J";
+        } else if (stage == "S1") {
+            out.text = kMockPlan;
+        } else if (stage == "S2") {
+            out.text = mockAltPlan();
+        } else if (stage == "S5a") {
+            out.text = R"({"findings":[{"facts":["F1"],"problem":"scripted mock finding","change":"scripted mock change"}]})";
+        } else if (stage == "S5b") {
+            // Cite the first flagged fact (a "F<n> !" line) with a PAD register move; no flagged fact: no change.
+            std::string fact;
+            for (std::size_t p = user.find(" ! "); p != std::string::npos && fact.empty(); p = user.find(" ! ", p + 1)) {
+                std::size_t b = user.rfind('\n', p);
+                b = b == std::string::npos ? 0 : b + 1;
+                const std::string id = user.substr(b, p - b);
+                if (!id.empty() && id[0] == 'F' && id.size() <= 3) fact = id;
+            }
+            out.text = fact.empty() ? std::string(R"({"schema":"mg.critic.mgl_diff/1","base_revision":"s4","changes":[]})")
+                                    : R"({"schema":"mg.critic.mgl_diff/1","base_revision":"s4","changes":[{"op":"replace","statement":"TRACK PAD",)"
+                                      R"("new":"TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER A3..A5 }","evidence":[")" +
+                                          fact + R"("],"expected":"scripted mock expectation"}]})";
+        } else if (stage == "S7a" || stage == "S7b") {
+            auto j = s_->judge->send(r);
+            out.text = j.text;
+        } else if (stage == "AB") {
+            out.text = R"({"schema":"mg.album.bible/1","title":"Mock lantern EP","concept":"scripted mock","tempo_band":[96,124],"key_set":["D_MAJOR"],"motifs":[]})";
+        } else {
+            out.text = "scripted mock: no script for this stage";
+        }
+        return out;
+    }
+
+private:
+    ai::ProviderKind kind_;
+    std::shared_ptr<MockState> s_;
+};
+
+std::optional<std::pair<orch::CampaignPoint, std::string>> parseStopAt(const QString& v) {
+    const int colon = v.indexOf(':');
+    if (colon <= 0) return std::nullopt;
+    const QString p = v.left(colon);
+    orch::CampaignPoint pt;
+    if (p == "before_send") pt = orch::CampaignPoint::BeforeSend;
+    else if (p == "after_send") pt = orch::CampaignPoint::AfterSend;
+    else if (p == "after_result") pt = orch::CampaignPoint::AfterResult;
+    else return std::nullopt;
+    return std::make_pair(pt, v.mid(colon + 1).toStdString());
+}
+
+Json readJsonFile(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return Json();
+    return parseOr(f.readAll().toStdString());
+}
+
+}  // namespace prod
+
+constexpr const char* kProductionMockNote =
+    "mock run (scripted Claude and Qwen adapters through the provider factory's test seam): not a real model result, never "
+    "real evidence";
+
+int cmdProduction(const Args& a) {
+    using namespace prod;
+    const QString outDir = a.get("out"), workDir = a.get("work");
+    if (outDir.isEmpty() || workDir.isEmpty()) return 2;
+    const bool mock = a.get("mock") == "yes";
+    const bool dryRun = a.get("dry-run") == "yes";
+    // Test seams exist only in mock mode.
+    for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
+        if (!mock && !a.get(seam).isEmpty()) {
+            std::fprintf(stderr, "usage: --%s needs --mock yes (tests only)\n", seam);
+            return 2;
+        }
+    if (mock && !a.get("mock-script", "ok").isEmpty() && a.get("mock-script", "ok") != "ok") return 2;
+    std::optional<std::pair<orch::CampaignPoint, std::string>> stopAt;
+    if (!a.get("stop-at").isEmpty()) {
+        stopAt = parseStopAt(a.get("stop-at"));
+        if (!stopAt) return 2;
+    }
+    QDir().mkpath(outDir);
+
+    auto state = std::make_shared<State>();
+    Settings& st = state->st;
+    st.brief = a.get("brief", kDefaultBrief).toStdString();
+    st.durationSeconds = a.dbl("duration", 200.0);
+    st.claudeModel = a.get("claude-model", "claude-opus-5-5").toStdString();
+    st.qwenModel = a.get("qwen-model", kQwenModel).toStdString();
+    st.seeds = std::clamp(a.num("seeds", 2), 1, 3);
+    st.outDir = outDir;
+    if (st.brief.empty() || st.brief.size() > orch::kMaxCampaignBriefBytes) return 2;
+    const std::string label = a.get("label", "mg642-song").toStdString();
+    const QString spendFile = a.get("spend-file");
+    const double cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
+    const double budget = std::max(0.0, a.dbl("budget", kDefaultBudgetUsd));
+    const bool albumRequested = a.get("album", "auto") != "no";
+    state->targetPrefix = std::string("MG-642/production") + (mock ? "/mock" : "");
+
+    const QString statePath = QDir(workDir).filePath("production.json");
+    const Json saved = readJsonFile(statePath);
+    std::optional<bool> albumFixed;
+    if (saved.isObject() && saved["album"].isBool()) albumFixed = saved["album"].asBool();
+
+    const double committedBefore = spendTotal(spendFile);
+    Preflight pf = preflight(*state, cap, committedBefore, budget, albumRequested, albumFixed, mock);
+    writeFile(QDir(outDir).filePath("preflight.json"), pf.json.dump());
+    printPreflight(pf);
+    if (dryRun) return pf.accepted ? 0 : 3;
+
+    Json summary = Json::object();
+    summary["schema"] = "mg.real.production.summary/1";
+    summary["command"] = "production";
+    summary["mock"] = mock;
+    summary["note"] = mock ? kProductionMockNote : kRealNote;
+    summary["approval"] = kApproval;
+    summary["claude_model"] = st.claudeModel;
+    summary["qwen_model"] = st.qwenModel;
+    summary["cap_usd"] = cap;
+    summary["committed_before_usd"] = committedBefore;
+    summary["stop_line_usd"] = pf.stopLine;
+    summary["preflight_verdict"] = pf.json["verdict"];
+    summary["prompt_version"] = kPromptVersion;
+    auto mockState = std::make_shared<MockState>();
+    mockState->run = state.get();
+    auto finishSummary = [&](int code) {
+        summary["committed_after_usd"] = spendTotal(spendFile);
+        if (mock) summary["mock_adapter_calls"] = mockState->calls.load();
+        summary["exit"] = code;
+        summary["utc"] = nowUtc();
+        writeFile(QDir(outDir).filePath("summary.json"), summary.dump());
+        std::printf("production: exit %d (see %s)\n", code, qPrintable(QDir(outDir).filePath("summary.json")));
+        return code;
+    };
+    if (!pf.accepted) {
+        summary["error"] = "refused by the preflight; nothing was created or sent";
+        return finishSummary(3);
+    }
+
+    // Lanes: one chain per provider, wire guard innermost, a wire log per lane.
+    Args wa = a;
+    ChainBuilder cbClaude;
+    cbClaude.provider = "claude";
+    cbClaude.model = st.claudeModel;
+    cbClaude.maxTokens = 16384;
+    cbClaude.effort = a.get("effort", "medium");
+    cbClaude.timeoutSeconds = a.num("timeout", 600);
+    cbClaude.wire = makeWire(wa, "claude", st.claudeModel, outDir);
+    cbClaude.wire->wireLog = QDir(outDir).filePath("wire-claude.jsonl");
+    cbClaude.wire->cap = cap;
+    ChainBuilder cbQwen;
+    cbQwen.provider = "local";
+    cbQwen.model = st.qwenModel;
+    cbQwen.maxTokens = st.qwenMaxTokens;
+    cbQwen.timeoutSeconds = a.num("local-timeout", 900);
+    cbQwen.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
+    cbQwen.wire = makeWire(wa, "local", st.qwenModel, outDir);
+    cbQwen.wire->wireLog = QDir(outDir).filePath("wire-qwen.jsonl");
+    state->claudeWire = cbClaude.wire;
+    state->qwenWire = cbQwen.wire;
+    if (mock) {
+        auto builder = [mockState](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockStageAdapter>(s.kind, mockState); };
+        cbClaude.factory.setAdapterBuilder(builder);
+        cbQwen.factory.setAdapterBuilder(builder);
+    }
+    if (!cbClaude.init(a.get("key-file"))) {
+        summary["error"] = "blocked: " + cbClaude.error;
+        return finishSummary(3);
+    }
+    if (!cbQwen.init({})) {
+        summary["error"] = "blocked: " + cbQwen.error;
+        return finishSummary(3);
+    }
+
+    // Durable song workspace (campaign events and the budget ledger) in --work.
+    QDir().mkpath(workDir);
+    const QString dbPath = QDir(workDir).filePath("song.sqlite");
+    const bool fresh = !QFileInfo::exists(dbPath);
+    auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
+    if (!opened.ok()) {
+        summary["error"] = "workspace: " + opened.error().code;
+        return finishSummary(4);
+    }
+    std::unique_ptr<ws::SqliteWorkspaceStore> store = std::move(opened).take();
+    ws::IdGenerator ids;
+    auto songR = fresh ? ws::WorkspaceService::create(*store, "MG-642 real song production", ids) : ws::WorkspaceService::open(*store, ids);
+    if (!songR.ok()) {
+        summary["error"] = "workspace: " + songR.error().code;
+        return finishSummary(4);
+    }
+    ws::WorkspaceService song = std::move(songR).take();
+    const std::string budgetLabel = std::string(orch::kCampaignBudgetPrefix) + label;
+    const double remainingUnderCap = cap - committedBefore;
+    auto claudeChainR = cbClaude.build(remainingUnderCap, store.get(), budgetLabel, "claude");
+    auto qwenChainR = cbQwen.build(0.0, store.get(), budgetLabel, "qwen");
+    if (!claudeChainR.ok() || !qwenChainR.ok()) {
+        summary["error"] = "chain: " + (claudeChainR.ok() ? qwenChainR.error().code : claudeChainR.error().code);
+        return finishSummary(3);
+    }
+    std::unique_ptr<qt::ProviderChain> claudeChain = std::move(claudeChainR).take();
+    std::unique_ptr<qt::ProviderChain> qwenChain = std::move(qwenChainR).take();
+    Json layers = Json::array();
+    for (const auto& l : claudeChain->layers()) layers.push(Json(l));
+    summary["claude_chain_layers"] = layers;
+    auto bind = [](qt::ProviderChain& ch) {
+        orch::CampaignLaneBinding b;
+        b.provider = &ch;
+        b.reservationFor = [&ch](const ai::StructuredRequest& r) { return ch.reservationFor(r); };
+        b.adoptReservation = [&ch](const ws::ProviderAttemptId& id) { return ch.adoptReservation(id); };
+        return b;
+    };
+    orch::CampaignLanes lanes;
+    lanes.claude = bind(*claudeChain);
+    lanes.qwen = bind(*qwenChain);
+    ws::DirectBudgetPort port(*store, ids);
+    orch::BatchCampaign campaign(song, port, ids);
+
+    // Create once (production.json names the campaign), then every process resumes it.
+    std::string campaignId = saved.isObject() ? saved["campaign"].asString() : std::string();
+    Json workState = saved.isObject() ? saved : Json::object();
+    if (campaignId.empty()) {
+        orch::CampaignSpec spec;
+        spec.label = label;
+        spec.briefs = {orch::CampaignBrief{kBriefId, st.brief}};
+        spec.stages = pf.stages;
+        const double limitUsd = mock && !a.get("mock-claude-limit-usd").isEmpty() ? a.dbl("mock-claude-limit-usd", pf.stopLine) : pf.stopLine;
+        spec.limits.maxCostMicros = std::max<std::int64_t>(1, static_cast<std::int64_t>(std::floor(limitUsd * 1e6)));
+        spec.claudeLimits = spec.limits;
+        auto created = campaign.create(spec);
+        if (!created.ok()) {
+            summary["error"] = "campaign: " + created.error().code + " " + created.error().message;
+            return finishSummary(4);
+        }
+        campaignId = created.value();
+        workState = Json::object();
+        workState["campaign"] = campaignId;
+        workState["label"] = label;
+        workState["album"] = pf.album;
+        workState["stop_line_usd"] = pf.stopLine;
+        workState["limit_usd"] = limitUsd;
+        workState["created_utc"] = nowUtc();
+        writeFile(statePath, workState.dump());
+    }
+    summary["campaign_id"] = campaignId;
+    summary["campaign_limit_usd"] = workState["limit_usd"];
+
+    // The person's decision about a held request (never automatic).
+    if (!a.get("resolve").isEmpty()) {
+        const QString choice = a.get("choice");
+        if (choice != "abandon" && choice != "retry") return 2;
+        const auto st2 = campaign.resolve(campaignId, a.get("resolve").toStdString(),
+                                          choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
+                                          a.get("acknowledge-duplicate-charge") == "yes");
+        std::printf("resolve %s: %s\n", qPrintable(choice), st2.ok() ? "recorded" : (st2.error().code + " " + st2.error().message).c_str());
+        return st2.ok() ? 0 : 3;
+    }
+
+    orch::CampaignStageHandler handler;
+    handler.request = [state](const orch::CampaignStepContext& c) { return buildRequest(*state, c); };
+    handler.check = [state](const orch::CampaignStepContext& c, std::string_view reply) { return checkReply(*state, c, reply); };
+    handler.offline = [state](const orch::CampaignStepContext& c) { return offlineStage(*state, c); };
+    orch::CampaignStopHook hook;
+    if (stopAt) hook = [stopAt](orch::CampaignPoint p, std::string_view step) { return p == stopAt->first && step == stopAt->second; };
+    const auto before = qt::transportCounters();
+    const auto t0 = std::chrono::steady_clock::now();
+    auto report = campaign.run(campaignId, lanes, handler, hook);
+    summary["wall_ms"] = static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    summary["transport_attempts_delta"] = static_cast<std::int64_t>(qt::transportCounters().attempts - before.attempts);
+    if (!report.ok()) {
+        summary["error"] = "campaign run: " + report.error().code + " " + report.error().message;
+        return finishSummary(4);
+    }
+    summary["campaign"] = report.value().toJson();
+    const std::string stop = report.value().stop;
+
+    // Campaign view (reservations, per-lane totals), held requests, stage states.
+    auto view = campaign.view(campaignId);
+    std::string briefState;
+    std::map<std::string, std::string> stageState;
+    Json held = Json::array();
+    if (view.ok()) {
+        writeFile(QDir(outDir).filePath("campaign-view.json"), view.value().toJson().dump());
+        for (const auto& b : view.value().briefs) {
+            briefState = b.state;
+            for (const auto& sv : b.steps) stageState[sv.stage] = sv.state;
+        }
+        for (const auto& p : view.value().pending) {
+            Json h = Json::object();
+            h["request"] = p.request;
+            h["step"] = p.step;
+            h["reason"] = p.reason;
+            h["dispatched"] = p.dispatched;
+            h["billable"] = p.billable;
+            h["acknowledgement_required"] = p.acknowledgementRequired;
+            h["explanation"] = p.explanation;
+            h["resolve"] = "real_validation production ... --resolve " + p.request + " --choice abandon|retry" +
+                           (p.acknowledgementRequired ? " (retry needs --acknowledge-duplicate-charge yes)" : "");
+            held.push(h);
+        }
+        Json tot = Json::object();
+        auto usageJ = [](const ws::BudgetUsage& u) {
+            Json x = Json::object();
+            x["requests"] = u.requests;
+            x["input_tokens"] = u.inputTokens;
+            x["output_tokens"] = u.outputTokens;
+            x["known_cost_usd"] = static_cast<double>(u.knownCostMicros) / 1e6;
+            x["open"] = u.openAttempts;
+            x["uncertain"] = u.uncertainAttempts;
+            return x;
+        };
+        tot["claude"] = usageJ(view.value().claude);
+        tot["qwen"] = usageJ(view.value().qwen);
+        tot["session"] = usageJ(view.value().session);
+        summary["campaign_totals"] = tot;
+    }
+    summary["brief_state"] = briefState;
+    summary["held"] = held;
+
+    // Stage records and guards (from the stage evidence the handler wrote when each output was accepted).
+    Json stagesOut = Json::array();
+    for (const auto& s : pf.stages) {
+        Json x = Json::object();
+        x["key"] = s.key;
+        x["title"] = s.title;
+        x["lane"] = std::string(orch::campaignLaneName(s.lane));
+        x["state"] = stageState.count(s.key) ? stageState[s.key] : std::string("pending");
+        const Json ev = readJsonFile(QDir(outDir).filePath("stages/" + QString::fromStdString(s.key) + ".json"));
+        if (ev.isObject() && ev["usable"].isBool()) x["usable"] = ev["usable"];
+        stagesOut.push(x);
+    }
+    Json stj = Json::object();
+    stj["mock"] = mock;
+    stj["stages"] = stagesOut;
+    const Json s6 = readJsonFile(QDir(outDir).filePath("stages/S6.json"));
+    const Json s4 = readJsonFile(QDir(outDir).filePath("stages/S4.json"));
+    // Guards per candidate id (from S6 when it ran, else S4).
+    Json guardsById = Json::object();
+    const Json& cands = s6.isObject() ? s6["candidates"] : s4["candidates"];
+    if (cands.isArray())
+        for (const auto& c : cands.asArray())
+            if (c["id"].isString()) guardsById[c["id"].asString()] = c["guards"];
+    stj["guards"] = guardsById;
+    stj["guards_note"] = "guards are alarms, not quality judgements; only the owner's blind listening judges quality";
+    writeFile(QDir(outDir).filePath("stages.json"), stj.dump());
+
+    // The song: exported by S8, or finished offline from the last accepted plan when the campaign stopped on the budget
+    // or the brief is held, failed or abandoned (announced, never silent). An interruption is resumed instead.
+    Json songJ = Json::object();
+    const bool exportedByCampaign = stageState["S8"] == "decided";
+    if (exportedByCampaign) {
+        songJ["source"] = "campaign";
+        songJ["export"] = readJsonFile(QDir(outDir).filePath("stages/S8.json"));
+    } else if (stop == "budget" || briefState == "held" || briefState == "failed" || briefState == "abandoned") {
+        QFile plan(QDir(outDir).filePath("stages/S1.json"));
+        std::string planText;
+        if (plan.open(QIODevice::ReadOnly)) planText = plan.readAll().toStdString();
+        const std::string why = stop == "budget" ? "the next Claude request would pass the stop line (80% of the run allowance)"
+                                                 : "the brief is " + briefState + " (see held)";
+        if (!planText.empty() && stageState["S1"] == "decided") {
+            Json files = Json::array();
+            auto ex = exportSong(*state, planText, 1, "offline_finish", files);
+            if (ex.ok()) {
+                songJ["source"] = "offline_finish";
+                songJ["files"] = files;
+                songJ["announcement"] = "The campaign stopped because " + why +
+                                        "; the song was finished offline from the accepted plan (S1, seed 1) without critique, revision or selection.";
+            } else {
+                songJ["source"] = "none";
+                songJ["announcement"] = "The campaign stopped because " + why + "; the accepted plan did not compile (" + ex.error().message + ").";
+            }
+        } else {
+            songJ["source"] = "none";
+            songJ["announcement"] = "The campaign stopped because " + why + "; no plan was accepted, so no song was made.";
+        }
+    } else {
+        songJ["source"] = "none";
+        songJ["announcement"] = stop == "interrupted" ? "interrupted; run the same command again to resume" : "no song yet";
+    }
+    // One commit of the song into the durable workspace (main); a resume reuses the recorded revision.
+    if (songJ["source"].asString() != "none") {
+        if (workState["committed_revision"].isString() && workState["committed_source"].asString() == songJ["source"].asString()) {
+            songJ["committed_revision"] = workState["committed_revision"];
+        } else {
+            std::optional<Composition> score = state->exported;
+            if (!score) {
+                auto loaded = loadProject(QDir(outDir).filePath("song/song.mgproj").toStdString());
+                if (loaded.ok()) score = loaded.value();
+            }
+            auto bridge = ws::DocumentBridge::attach(song, "main");
+            if (score && bridge.ok()) {
+                auto committed = bridge.value().edit(*score, "MG-642 production: " + songJ["source"].asString() + (mock ? " (mock)" : ""));
+                if (!committed.ok()) songJ["commit_note"] = committed.error().code;
+            }
+            if (auto head = song.snapshot("main"); head.ok()) {
+                songJ["committed_revision"] = head.value().revision.id.str();
+                songJ["score_hash"] = head.value().revision.scoreHash;
+                workState["committed_revision"] = songJ["committed_revision"];
+                workState["committed_source"] = songJ["source"];
+                writeFile(statePath, workState.dump());
+            }
+        }
+    }
+    summary["song"] = songJ;
+    if (stj["guards"].isObject()) summary["guards"] = stj["guards"];
+    if (stageState["AB"] == "decided") {
+        const Json ab = readJsonFile(QDir(outDir).filePath("stages/AB.json"));
+        if (ab["usable"].asBool()) writeFile(QDir(outDir).filePath("album-bible.json"), ab["bible"].dump());
+        summary["album_bible"] = ab["usable"].asBool() ? "written to album-bible.json" : "not usable (see stages/AB.json)";
+    }
+    Json lanesJ = Json::object();
+    auto laneJ = [](const WireState& w, const QString& log) {
+        Json x = Json::object();
+        x["sends"] = w.sends;
+        x["charged_usd_this_process"] = w.chargedThisRun;
+        x["input_tokens"] = w.input;
+        x["output_tokens"] = w.output;
+        x["reasoning_tokens"] = w.reasoning;
+        x["halted"] = w.halted;
+        x["halt_reason"] = w.haltReason;
+        x["wire_log_totals"] = wireLogTotals(log);
+        return x;
+    };
+    lanesJ["claude"] = laneJ(*cbClaude.wire, cbClaude.wire->wireLog);
+    lanesJ["qwen"] = laneJ(*cbQwen.wire, cbQwen.wire->wireLog);
+    summary["lanes"] = lanesJ;
+    const bool done = exportedByCampaign && held.asArray().empty() && stop == "completed";
+    return finishSummary(done ? 0 : 3);
+}
+
 }  // namespace
 
 namespace mgrv {
 int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production --key value ...\n");
         return 2;
     }
     Args a;
@@ -2351,6 +3793,7 @@ int run(const QStringList& args) {
     if (cmd == "bench") return cmdBench(a);
     if (cmd == "connect") return cmdConnect(a);
     if (cmd == "aisong") return cmdAiSong(a);
+    if (cmd == "production") return cmdProduction(a);
     return 2;
 }
 }  // namespace mgrv

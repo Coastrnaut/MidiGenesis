@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "arxiv:2604.19532",
+  "title": "BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps",
+  "authors": "Lekai Qian; Haoyu Gu; Jingwei Zhao; Ziyu Wang",
+  "year": 2026,
+  "venue": "Proceedings of the 43rd International Conference on Machine Learning (ICML 2026), PMLR 306",
+  "doi": "10.48550/arXiv.2604.19532",
+  "arxiv": "2604.19532",
+  "openalex": "W7155158103",
+  "url": "https://arxiv.org/abs/2604.19532",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 1, PDF p.1; Sec 4.3 and Table 2, PDF p.5 and p.8; Table 4c, PDF p.9; Table 5 (step ablation), PDF p.30",
+  "finding": "Encoding music on a uniform beat grid (one token step per beat) gave groove-consistency distributions far closer to real music than event-based tokenizations with identical 150M-parameter models (JS divergence 0.039 vs 0.55-0.68 for piano continuation), and kept time-shifted patterns precise where REMI degraded on half-bar shifts.",
+  "entailment": "Direct evidence that making the metrical grid explicit in the representation constrains generated timing toward regular, meter-consistent onset patterns.",
+  "context": "Piano and multi-track symbolic continuation; objective metrics plus listening test; same architecture across tokenizations.",
+  "limitations": "Learned model; the beat grid is a representation, not rule-based meter-aware patterns; groove consistency measures bar-to-bar onset similarity only.",
+  "directness": "direct",
+  "counterevidence": "A naive piano-roll with the same grid but dense encoding scored much worse on scale consistency (Table 2).",
+  "cache_sha256": "40f8d4d9eac45a3ea62278f4041b394c77ce23ba3fc1b4e6dde9e0c2c4689b7f",
+  "cache_file": "pmlr2026-beat-tokenization.pdf",
+  "source_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/qian26a/qian26a.pdf",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

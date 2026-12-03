@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.24963/ijcai.2025/1134",
+  "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
+  "authors": "Yashan Wang; Shangda Wu; Jianhuai Hu; Xingjian Du; Yueqi Peng; Yongxin Huang; Shuai Fan; Xiaobing Li; Feng Yu; Maosong Sun",
+  "year": 2025,
+  "venue": "IJCAI 2025 (arXiv 2502.18008)",
+  "doi": "10.24963/ijcai.2025/1134",
+  "arxiv": "2502.18008",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2502.18008",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 4.2, Table 2 and Figure 3",
+  "finding": "Optimizing a learned proxy (CLaMP 2 similarity to reference compositions) with three rounds of DPO raised the proxy monotonically and raised human-preferred musicality in A/B tests for all three models (NotaGen 54.3% vs 43.5% preferred after vs before), while perplexity worsened.",
+  "entailment": "contrary: Under moderate optimization pressure a proxy metric tracked listener preference instead of being exploited, so proxy exploitation is not automatic.",
+  "bearing": "Under moderate optimization pressure a proxy metric tracked listener preference instead of being exploited, so proxy exploitation is not automatic.",
+  "context": "End-to-end ABC-notation LM, pre-trained on 1.6M pieces, fine-tuned on ~9K classical scores with period-composer-instrumentation prompts, then CLaMP-DPO; A/B tests with 92 music-college participants.",
+  "limitations": "Three DPO iterations only (moderate pressure); learned embedding proxy, not hand-crafted symbolic metrics; classical scores; volunteer music students.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431",
+  "cache_file": "arxiv-2502.18008.pdf",
+  "source_url": "https://arxiv.org/pdf/2502.18008",
+  "target_reason": "C13-R3",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Accept as a boundary condition: proxies can track quality at low pressure and the claim says they can be exploited under strong pressure; MidiGenesis should report how far ranking pressure goes (candidates per brief) and guard with held-out metrics and listening, rather than say metrics are unrelated to quality.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

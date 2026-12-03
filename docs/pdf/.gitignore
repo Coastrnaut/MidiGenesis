@@ -1,0 +1,4 @@
+# Local cache of open-access source PDFs for docs/lab/paper (filled by docs/lab/paper/tools/downloads.py).
+# The PDFs are not committed.
+*
+!.gitignore

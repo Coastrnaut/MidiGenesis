@@ -1,0 +1,52 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1145/3769106,Survey on the Evaluation of Generative Models in Music,2025,full_text,include,Metrics are facets; Goodhart; validity,C13-R1
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,Formative metrics; genre differences,C13-R1;C13-R2
+arxiv:2008.01951,MusPy,2020,full_text,include,Dataset distribution differences,C13-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,include,Encoding changes rhythm metrics (indirect),C13-R2
+arxiv:2310.08497,Impact of time and note duration tokenizations on deep learning symbolic music modeling,2023,full_text,exclude,"Shows tokenization affects model performance, not metric distributions; weaker than Pop Music Transformer",C13-R2
+arxiv:2210.10760,Scaling Laws for Reward Model Overoptimization,2023,full_text,include,Proxy overoptimization,C13-R3
+doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,include,Narrow proxies hackable,C13-R3
+arxiv:1611.02796,Sequence Tutor,2017,full_text,include,Rule-only RL departs from data distribution; contrary listener result,C13-R3;C14-R1
+arxiv:2108.13264,Deep RL at the Edge of the Statistical Precipice,2021,full_text,include,Point estimates mislead,C13-R4
+doi:10.1136/bmj.b2393,Multiple imputation for missing data: potential and pitfalls,2009,full_text,include,Complete-case bias; MAR untestable,C13-R4;C14-R4
+title:Sturm-2014-MIR-horse,A simple method to determine if a MIR system is a horse,2014,title,exclude,No lawful full text located in time,C13-R1
+arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,contrary: metrics consistent with listening test,C13-R1 (contrary)
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,exclude,revision 2: encoding effect mediated by trained models; why test fails,C13-R2
+doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,exclude,revision 2: finite policy sets result contrary to transfer; moved to contrary,C13-R3
+doi:10.21437/Interspeech.2019-2219,Frechet Audio Distance,2019,title,exclude,"audio, not read; lead only",C13-R1
+arxiv:1511.01844,A note on the evaluation of generative models,2016,full_text,include,revision 3: common metrics largely independent,C13-R1
+ismir:2004-000240,Automatic Genre Classification Using Large High-Level Musical Feature Sets,2004,full_text,include,revision 3: symbolic features separate MIDI genres,C13-R2
+arxiv:2201.03544,The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models,2022,full_text,include,"revision 3: proxy up, true reward down with capability",C13-R3
+ismir:2011-000023,Audio Music Similarity and Retrieval: Evaluation Power and Stability,2011,full_text,include,revision 3: significance and sample size change MIREX conclusions,C13-R4
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,title,exclude,"revision 3: repository copy behind bot check, CORE 403; not accessed",C13-R4
+ismir:2011-000025,Information Retrieval Meta-Evaluation: Challenges and Opportunities in the Music Domain,2011,title,exclude,revision 3: position paper; Urbano et al. 2011 empirical study preferred (same author),C13-R4
+arxiv:2503.16669,Aligning Text-to-Music Evaluation with Human Preferences,2025,full_text,include,"revision 3 (scout-eval, RP-086): identity, hash and Tables 1-2 verified; partly contrary MAD result kept in counterevidence",C13-R1
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,"revision 3 (scout-eval, RP-086): Sect. 1 p. 1787 and Sect. 3 p. 1792 verified; reasoned position, not a measured correlation",C13-R1
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,full_text,include,"revision 3 (scout-eval, RP-086): accepted manuscript now cached (supersedes the earlier not-accessed exclusion); Sec. 3.3-4.1 verified, locator corrected",C13-R1
+arxiv:2304.08953,From Words to Music: A Study of Subword Tokenization Techniques in Symbolic Music Generation,2023,full_text,include,"revision 3 (scout-eval, RP-087): Tables 2-4 real-data values verified; merged for corpus-specific reference values only; tokenization effect is model-mediated",C13-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,exclude,"revision 3 (scout-eval, RP-087): reviewer removal (revision 2) stands; scout entry repeats the model-mediated finding",C13-R2
+arxiv:2511.17879,Generative Adversarial Post-Training Mitigates Reward Hacking in Live Human-AI Music Interaction,2026,full_text,include,"revision 3 (scout-eval, RP-088): verified; placed in links (direct, music)",C13-R3
+arxiv:2406.03460,The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement,2024,full_text,include,"revision 3 (scout-eval, RP-088): verified; placed in links (indirect, speech)",C13-R3
+arxiv:2401.01879,Theoretical guarantees on the best-of-n alignment policy,2025,full_text,include,"revision 3 (scout-eval, RP-088): verified; placed in links for the finite-pool qualifier only",C13-R3
+arxiv:2503.21878,"Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignment",2025,full_text,include,"revision 3 (scout-eval, RP-088): verified; placed in contrary (large-pool exploitation)",C13-R3
+doi:10.24963/ijcai.2025/1134,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,full_text,include,"revision 3 (scout-contra, RP-088): verified; placed in contrary (strongest contrary, music)",C13-R3
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,full_text,include,"revision 3 (scout-eval, RP-089): Sec. 4.1 p. 9 verified; accepted manuscript now cached",C13-R4
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,"revision 3 (scout-eval, RP-089): Bayes factor sections verified; rating uncertainty, not metric uncertainty",C13-R4
+arxiv:2406.10229,Quantifying Variance in Evaluation Benchmarks,2024,full_text,include,"revision 3 (scout-eval, RP-089): Sec. 3 and Table 1 verified; indirect (LLM benchmarks)",C13-R4
+doi:10.5281/zenodo.1417774,A Plan for Sustainable MIR Evaluation,2016,full_text,include,"revision 3 (RP-089 missingness search): Sec. 3.3 p. 289 read; missing reference annotations, indirect",C13-R4
+doi:10.5281/zenodo.3727056,Reducing Bias in the Probabilistic Evaluation of Audio Music Similarity,2015,abstract,exclude,revision 3 (RP-089 missingness search): master's thesis on estimating relevance judgments to cut annotation cost; not on missing metric values,C13-R4
+arxiv:2511.07268,"Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",2025,full_text,include,"red team RP-150 R1: Sec. 3.1, Sec. 2, Sec. 4 read; contrary, direct symbolic",C13-R1
+arxiv:2506.19085,Benchmarking Music Generation Models and Metrics via Human Preference Studies,2025,full_text,include,"red team RP-150 R1: Sec. V, Fig. 5 read; contrary, direct audio",C13-R1
+arxiv:2603.22677,MuQ-Eval: An Open-Source Per-Sample Quality Metric for AI Music Generation Evaluation,2026,full_text,include,"red team RP-150 R1: Abstract, Sec. 1, Sec. 5 read; contrary, audio learned evaluator",C13-R1
+arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R1/R2/R4: Abstract, Sec. 3, Sec. 4.2, Fig. 5 read; contrary (R1), links (R2, R4)",C13-R1
+arxiv:2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,full_text,include,red team RP-150 R2: Tables 1-2 read; direct symbolic link,C13-R2
+arxiv:2607.13903,Genre Bias or Aesthetic Perception? Identifying and Mitigating Shortcut Learning in Music Evaluation,2026,full_text,include,"red team RP-150 R1/R2: Abstract, Sec. 1, Sec. 3 read; R2 link (audio)",C13-R2
+arxiv:2504.16839,SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward,2025,full_text,include,red team RP-150 R3: locators read; merged contrary,C13-R3
+arxiv:2506.14723,Adaptive Accompaniment with ReaLchords,2024,full_text,include,red team RP-150 R3: locators read; merged contrary,C13-R3
+arxiv:2610.03589,Rubric-Based Optimization for Text-to-Music Generation,2026,full_text,include,red team RP-150 R3: locators read; merged contrary,C13-R3
+arxiv:2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,full_text,include,red team RP-150 R3: locators read; merged contrary,C13-R3
+arxiv:2611.33398,Best-of-N Test-Time Steering Can Lead to Reward Hacking in Vision-Language-Action Models,2026,full_text,include,red team RP-150 R3: locators read; merged contrary,C13-R3
+arxiv:2610.34477,Finite-Sample Sensitivity of Kernel Metrics for Generative Evaluation,2026,full_text,include,"red team RP-150 R4: Abstract, Sec. 4.1, 4.4, Table 1 read; direct symbolic link",C13-R4
+arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"red team RP-150 R4: Abstract, Sec. 1, Sec. 4 read; bounding contrary (images)",C13-R4
+arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R4: Sec. 3.3, Fig. 1 read; link (sample-size bias)",C13-R4
+arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"review-round4-C13: moved from bounding contrary to R4 link (supports, indirect); Sec. 4.1, 4.4 read",C13-R4

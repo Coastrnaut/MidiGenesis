@@ -1,0 +1,461 @@
+{
+ "reviewer": "independent-review-round4-C01",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 6fd73a5e (reconciliation of red team RP-138): every entry with merged_from 'redteam-RP-138' (MusicConstraintBench/MusicRLVR, MuseBarControl, twelve-tone harness, DCCD, LilyBench, arXiv 2609.34994, Picard, Bouthillier, Tan et al.), the reused links of the new C01-R3 (PICARD) and C01-R4 (MuseCoco Table 13, Text2midi Table 2), the new R3 and R4 against the why and because tests, all redteam_response fields against lit/redteam-C01.json, displaced_reasons, revised_claim, wording_log and argument-nodes/C01.md. Sorts after review-round3-C01.json in tools/integrate.py, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "OpenAlex daily budget exhausted: no OpenAlex calls; identity via DataCite (10 arXiv DOIs: 2609.23665, 2407.04331, 2607.11334, 2603.03305, 2606.08722, 2609.34994, 2109.08203, 2103.03098, 2210.02829, 2306.00110; plus a DataCite title search that found Tan et al.'s ISMIR 2022 Zenodo record) and Crossref (10.1609/aaai.v39i22.34516 Text2midi; 10.18653/v1/2021.emnlp-main.779 PICARD; a Crossref title search for Bouthillier found no DOI for the MLSys version). All recorded OpenAlex IDs were left unchecked this round. Every cached PDF's sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf and matched the record (2609.23665, 2407.04331, 2607.11334, 2603.03305, 2606.08722, 2609.34994, 2109.08203, 2103.03098, 2210.02829, arxiv-2306.00110 = musecoco-2306.00110v1, arxiv-2109.05093 PICARD); Text2midi 2412.16526.pdf hashed (2238f644...) although its R4 entry records no hash. Text extracted with pdftotext -layout and per page; every locator read by the reviewer, the twelve-tone harness in full. Directness for C01 = measured on symbolic music or music generation. X numbers checked against experiments.md Sec 3 (X1, X2). Counts checked by running tools/integrate.py on a scratch copy with this file added; the committed claim-evidence-matrix.csv is stale (pre-round-3: R3 still lists the displaced Atil/Ouyang/Yuan links).",
+ "links": [
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2609.34994: title, 4 authors (Fernandes, Briot, Barbosa, Lopes), 2026 match; OpenAlex not re-queried (daily budget exhausted), recorded W7214754139 not re-checked)",
+   "locator_checked": "yes (Abstract p.1; Sec 4.1 on PDF p.8; Table 1 on PDF p.9)",
+   "finding_accurate": "yes (0.2937 -> 0.9937 admission; 0.7205 -> 0.9798 conditional compliance)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/2609.34994.pdf sha256 320272f3... matches the record; Abstract, Sec 4.1, Table 1 read",
+   "notes": "Supports the premise half of R2 (malformed symbolic output from a general instruction LLM is frequent and a checker can detect it). Precision: of 1,750 base attempts, 516 had no extractable ABC at all and 720 more were extracted but not admitted (Sec 4.1), so '29.37% admissible' mixes format failure with malformed ABC; and the task is persistent multi-turn editing, not generation from a brief. Fine-tuning closes almost all of the gap (99.37%), which belongs beside ChatMusician 99.6% in the concession."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2607.11334: title, 10 authors (Dai ... Sun), 2026 match; v2 read)",
+   "locator_checked": "yes (Abstract p.1; Sec 1-3.4; Sec 5.1 results and Fig. 3 on PDF p.7; Table 1 ablations; Table 6 and App. B; App. D decoding settings; App. G Tables 14-16; Table 17)",
+   "finding_accurate": "partly: the numbers are right (64/480 -> 231/480; 33.5% -> 58.3%; 51.9% abstain) but the attribution is wrong. The comparison is raw one-shot generation vs the full harness, which besides verify and repair adds a theme compiler (brief -> structured specification), an LLM blueprint planner, a deterministic prime row, symbolic pitch-class assignment by row projection and about 157x the tokens (Sec 3.4, App. H). The authors state the prompt-only comparisons 'do not isolate which mechanism causes the gap' (App. G), and in the deterministic-backbone ablation removing repair does not lower the independent check (+0.050, CI 0.000-0.100; Table 14).",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/2607.11334.pdf sha256 55b8cfd1... matches; read in full (pdftotext -layout)",
+   "notes": "Not countable for R3 as worded ('adding a deterministic verifier and repair loop ... raised'). The gain cannot be attributed to checking. Read correctly, the study is a much better fit for the CLAIM than for R3: a brief compiled into an explicit specification, a planned blueprint, deterministic symbolic pitch assignment and a verifier beat raw LLM writing on the same 40 briefs for all four models (Table 17), and five experts preferred harness scores for adherence (task-clustered 95% CI .75-.95, App. I). Caveats: one rule system (serialism), temperature 0.2 via a gateway, preprint, 51.9% abstention, components not isolated. Recommend re-anchoring it as a comparative link (R1 comparative clause or a reworded R3, see reasons) and its Table 6 as an R4 link (see missed_support)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2609.23665: title, Liu and Tang, 2026; v3 read)",
+   "locator_checked": "yes (Abstract and Fig. 1 p.1; Sec 1-2; Table 2 and Table 3, Sec 5.2-5.3 on PDF p.6)",
+   "finding_accurate": "yes for the numbers (2,180 items, eight families, 0.160 -> 0.797 Mixed, greedy decoding)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5... matches",
+   "notes": "Not countable for R3 as worded. R3 says checking 'with rejection or repair raises delivered adherence'; 0.160 -> 0.797 is the effect of 300 GRPO training updates, not of inference-time checking, and it is the very number recorded as R3's (and R1's and R4's) contrary entry ('verifier-trained direct generation reaches 0.797 with no plan layer'). One result cannot be both the support and the counterevidence of the same reason. The same paper does measure inference-time checking: Table 3, best of eight samples reranked by the verifier, Qwen3-4B zero-shot Mixed 0.160 -> 0.393 (Single 0.225 -> 0.685), and the authors conclude inference-time selection does not substitute for training (Sec 5.3). If the link is re-pointed to Table 3 (finding: verifier selection at inference raises all-satisfied from 0.160 to 0.393, no plan layer) it supports the generic half of R3 (direct) while still showing that no plan is needed for the gain."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (Crossref: EMNLP 2021 pp.9895-9901, Scholak, Schucher, Bahdanau)",
+   "locator_checked": "yes (Sec 3 results text and Table 1, PDF p.4)",
+   "finding_accurate": "yes (12% of T5-3B Spider dev predictions give execution errors; 2% unusable with PICARD)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: docs/pdf/arxiv-2109.05093.pdf sha256 3621f5c3... matches the record",
+   "notes": "First review of this work under C01-R3 (earlier reviews were for C01-R2 only). Supports 'reject-on-check raises delivered task success' outside music. Fix the entailment: 12% -> 2% compares execution errors with unusable outputs and is not 'task success'; the task-success figures are T5-3B dev exact-set match 71.5 -> 75.5% and execution accuracy 74.4 -> 79.3% (Table 1, beam 4). Indirect (SQL, decoding-time token rejection inside beam search, fine-tuned T5); it is the same mechanism and the same finding already counted for R2, so R3 adds no independent study."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2407.04331: title, 5 authors (Shu, Xu, Zhou, van den Hengel, Liu), 2024)",
+   "locator_checked": "yes (Sec 4 BFT passage p.6; Table 1 and Sec 5.2 p.7; Sec 5.3.1 p.7 and Table 2 p.8)",
+   "finding_accurate": "yes (chord accuracy BFT 65.27%, full method 78.33%; global attribute accuracy 78.14 / 81.54 / 82.55)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/2407.04331.pdf sha256 4a8b65f9... matches",
+   "notes": "Supports the premise of R4 (a learned attribute-conditioned realiser follows explicit bar-level chords only partially, even after targeted training). Limits: preprint; chord accuracy depends on the sampling setting (Table 2 'K = 15 sampling', Fig. 5 varies K); measured with a chord recogniser, so part of the shortfall may be measurement error; 'the base often ignores new controls' is the authors' account of BFT training (Sec 4), not a measured MuseCoco figure. Record author string mixes formats ('Xu, Haiming')."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2306.00110: MuseCoco, Lu et al., 7 authors, 2023)",
+   "locator_checked": "yes for Table 13 (App. B.4, PDF p.16), which the finding cites; the locator FIELD still reads 'Sec 4.2 Baselines and Table 4 (PDF p.8); Appendix B.2 (PDF p.15)', copied from the R1 use. Replace it with 'App. B.4 and Table 13 (PDF p.16)' before integration.",
+   "finding_accurate": "yes (Key 57.42, Time 65.82, Bar 71.80, Tempo 92.71, Time Signature 99.14; range 50.03 (Artist) to 99.14; stage average 80.42%)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2306.00110.pdf (= musecoco-2306.00110v1.pdf) sha256 a203a761... matches; App. B.2-B.4, Tables 12-13, Table 4 read",
+   "notes": "Table 13 is the attribute-to-music stage given attribute values on MuseCoco's own test set (in-distribution), so it does show that a learned realiser fed explicit values realises several only partially. Table 12 puts the text-to-attribute stage at about 100%, so the shortfall sits in realisation, which is exactly R4's premise. Limits: subjective attributes in Table 13 are from listening tests (App. B.4), objective ones from extractors, so part of the gap is measurement error. The limitations text copied from R1 contains a false equivalence ('own key accuracy 57.42% ... no higher than GPT-4's average (57.64%)'): 57.42 is one attribute of the realiser stage on the test set; 57.64 is GPT-4's average sample-wise accuracy over all attributes on 21 prompts. They are not comparable; the comparable end-to-end figures are 77.59 vs 57.64 (Table 4). Remove the comparison from both the R1 and R4 entries."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.1609/aaai.v39i22.34516",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (Crossref: AAAI-25 39(22) pp.23478-23486, Bhandari, Roy, Wang, Puri, Colton, Herremans; arXiv 2412.16526)",
+   "locator_checked": "yes, with corrections: metrics are defined on PDF p.5 ('Objective evaluation metrics'), results and Table 2 are on PDF p.7, not pp.6-7",
+   "finding_accurate": "partly: CK 33.60 vs 13.70 and CKD 35.60 vs 14.59 (p < 0.0001) are right, but the TB difference (39.70 vs 21.71) has p = 0.1102 (not significant) and the sentence attaches 'p<0.0001' to both. CK is the share of files whose extracted key matches the extracted key of the reference MIDI (or its relative), on 100 random test captions (p.5), not realisation of a requested explicit key.",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2412.16526.pdf (= 2412.16526.pdf) sha256 2238f644... read; the R4 link entry itself records no hash",
+   "notes": "Not countable for R4, for three independent reasons. (1) Provenance: the R4 entry has no access, cache_sha256, source_url, title, authors or year fields, so integrate.py cannot count it (access != full_text) whatever the review says. (2) Fit: R4 is about learned generators GIVEN explicit attributes; Text2midi takes prose captions, and MuseCoco's 13.70% includes its caption-to-attribute stage on out-of-distribution MidiCaps captions, so neither number measures realisation of explicit attributes. (3) Measurement: CK compares two estimated keys (generated vs reference), so key-finding error lowers it for any system, a deterministic compiler included. Keep Text2midi where it belongs, in the claim-level counterargument (a single-stage model beats a two-stage one on caption key agreement)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Abstract, Fig. 1, Table 2, Sec 5.2-5.3, Table 3)",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Numbers correct (0.630 -> 0.044 for Llama-3.1-70B from k = 1 to 4; 0.160 -> 0.797 after 300 GRPO updates; 'monophonic tune in ABC' confirmed in Fig. 2). Two additions the bearing should carry: Llama-3.1-70B is parseable on 0.970 of Mixed items yet all-satisfied on about 0.38 (Sec 5.2), which is the strongest available evidence that validity is not adherence (useful for R2 too); and Table 3 shows verifier reranking at inference without training reaches 0.393. Structural problem: R1's revised_text and argument_note rest their headline premise number (0.630 / 0.044) on this entry, which is contrary and never counted. Add it as an R1 LINK for the premise finding (direct) and keep the 0.797 result as contrary; these are different findings of one study, which is legitimate."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid contrary to the FIGARO/Dai warrant for new fine-grained controls. Duplicates its R4 support role; fine, same finding with opposite bearing on different reasons."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes",
+   "accurate": "yes for numbers; bearing misses the plan component",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "'Legal but degenerate' and 51.9% abstention are accurate (raw degeneracy 0.13-0.24 vs harness about 0.05; Fig. 3, Table 17). The bearing omits that the harness is itself a planned pipeline (theme compiler, blueprint, deterministic row); that cuts in C01's favour and belongs in the claim-level discussion."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2603.03305",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite; PDF footer: Proceedings of ICML 2026, PMLR 306)",
+   "locator_checked": "yes",
+   "accurate": "yes (15.24 -> 39.04 strict accuracy, GSM8K 1B; 'up to +24 points')",
+   "music_domain": false,
+   "directness": "indirect",
+   "notes": "Valid indirect contrary. Note that DCCD's remedy is itself 'decouple semantic planning from structural enforcement' (draft first, then constrain), which resembles plan-then-compile; the bearing could say so."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2606.08722",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Sec 4.1, Table 2, PDF p.3)",
+   "accurate": "yes (69.0-79.3% zero-shot for three models, 48.6% the fourth; few-shot 19.9-45.2%; hand-written demos 97.1-99.9%)",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid. The 97-100% validity comes with FMD worsening to 1.754-1.980, i.e. outputs collapse toward the hand-written A-minor demos; and compile rate is itself a check by the LilyPond compiler, so this is validity without a TYPED PLAN, not validity without a checker."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid contrary, but it is the same 0.797 finding recorded as an R3 support link. Resolve as described under links (support = Table 3 inference-time rerank; contrary = training without a plan)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid contrary (abstention; legal-but-degenerate)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid: training narrows the gap without a compiler. Note MusicRLVR still falls to 0.419 at four constraints (Fig. 1), so the gap is narrowed, not closed."
+  },
+  {
+   "reason": "C01-R3 (displaced, C20 proposal)",
+   "work_key": "doi:10.48550/arxiv.2109.08203",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite: Picard, 2021, arXiv only)",
+   "locator_checked": "yes (PDF pp.6-8: 10^4 seeds, 1.82% CIFAR-10 spread; about 0.5% ImageNet)",
+   "accurate": "yes",
+   "music_domain": false,
+   "directness": "indirect",
+   "notes": "Valid contrary for a repeatability claim (one seed is one draw). Not part of C01 any more; no counting effect."
+  },
+  {
+   "reason": "C01-R3 (displaced, C20 proposal)",
+   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite: 17 authors, 2021); published version MLSys 2021 has no Crossref DOI",
+   "locator_checked": "yes (Abstract: 51x cheaper estimator)",
+   "accurate": "yes",
+   "music_domain": false,
+   "directness": "indirect",
+   "notes": "Valid. Record the MLSys 2021 published version as the preferred citation."
+  },
+  {
+   "reason": "C01-R4 (displaced, C07 proposal)",
+   "work_key": "doi:10.48550/arxiv.2210.02829",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok (DataCite arXiv record; a published ISMIR 2022 version exists as Zenodo 10.5281/zenodo.7316792, concept 7316791, found via DataCite)",
+   "locator_checked": "yes (Table 3: structureness VLI 3.12, Hsu 2.75, ours 3.40, real 3.62; overall 2.97 / 2.64 / 3.42 / 3.66; 91 listeners, 12 professionals; 156 test cases)",
+   "accurate": "yes",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid contrary. Prefer the ISMIR 2022 published version (Zenodo DOI) per WORKER-BRIEF ('prefer the published version')."
+  },
+  {
+   "reason": "C01-R4 (displaced, C07 proposal)",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round4-C01",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 4.1, p.9: 8,886 of 9,043 non-target bars preserved)",
+   "accurate": "yes (98.26%)",
+   "music_domain": true,
+   "directness": "direct",
+   "notes": "Valid; gap statement correction is right."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "No change to links this round (MuseCoco, FIGARO, Dai; all counted from earlier reviews). Direct count: the matrix carries 'indirect' for FIGARO and Dai from review-rereview-C01-C02-C03-C17 (review labels override the worker label); C01.json now says direct with directness_scope. Under the stated C01 rule they are direct for 'attributes are followed' (3 direct); for the comparative clause only MuseCoco is. The lead must restate them in a review if the matrix is to show 3. Gaps: the premise number (MusicConstraintBench 0.630 -> 0.044) is carried by a contrary entry and so is not a counted link; add it as a link. The false equivalence '57.42% = GPT-4 average 57.64%' must go."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "ChatMusician (direct), Synchromesh and PICARD (indirect), plus arXiv 2609.34994 (direct, new, supports). Passes the why and because tests as narrowed ('detects')."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 1,
+   "direct_links": 0,
+   "comment": "BLOCKED after review (1 countable, PICARD, indirect, and it is the same finding already counted under R2). The twelve-tone harness is partial (gain is the whole planned neuro-symbolic pipeline; the authors say the mechanism is not isolated; removing repair does not lower the independent check). MusicConstraintBench is partial (0.797 is a training effect and is the same number recorded as R3's own contrary; the inference-time evidence is Table 3, 0.160 -> 0.393). Why test: the links, read correctly, show that checking explicit targets helps; none bears on checking a PLAN before notes. Because test: fails as written. The argument_note concedes 'the checks, not the plan, carry the measured gain' and the counterargument shows the same checks apply to a direct generator; a reason whose evidence is equally available to the alternative does not discriminate the claim. Options for the lead: (a) re-point MusicConstraintBench to Table 3 and reword R3 to inference-time verification against explicit targets, conceding plan independence (then 2-3 countable, 1-2 direct, but still weak on the because test); (b) replace R3 with a comparative reason built on the twelve-tone harness (a compiled brief, blueprint and symbolic realisation with verification beat raw LLM writing on the same briefs) plus MuseCoco Table 4, which overlaps R1's comparative clause; (c) keep R3 blocked and say so."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 2,
+   "direct_links": 2,
+   "comment": "MuseBarControl and MuseCoco Table 13 (direct, support the premise: learned realisers given explicit attributes are partial). Text2midi not countable (missing provenance fields; prose captions, not explicit attributes; estimated-key agreement with the reference). Why test: passes for the premise only; 'by construction' is analytic/design and has no literature; X2 ties at ceiling on encoded attributes, so system evidence is null there. Because test: passes only jointly with R1, since C01 compares with direct LLM writing while R4's evidence compares a compiler with learned attribute-conditioned realisers. The learned-realiser figures are measured with attribute extractors; comparing them with a by-construction 100% overstates the gap by the extractor error. The missing direct link is the twelve-tone Table 6 (see missed_support)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C01-R1",
+   "verdict": "follows from counted links plus one uncounted entry; rebuttal to MusicRLVR partly restates the claim",
+   "comment": "MuseCoco, FIGARO, Dai statements are accurate. The 2,180-item premise number comes from a contrary entry, not a counted link (fix by adding it as a link). The answer to MusicRLVR ('targets are explicit and checkable without retraining a generator per constraint family') is untested and partly undercut by the same paper: MusicRLVR generalises to unseen combinations and out-of-range parameters within its eight families, and verifier reranking at inference reaches 0.393 with no training and no plan (Table 3). What remains defensible: a typed plan is one way to turn a prose brief into explicit targets that any checker or realiser can use; no study shows it beats the same checks applied to a direct generator."
+  },
+  {
+   "reason": "C01-R2",
+   "verdict": "follows; honest",
+   "comment": "Numbers correct (94.6%, 29.37%, 99.6%, 97-100%, 51.9%, +24 points). Add that 29.37% includes 516 attempts with no extractable ABC (format failure) and that Llama-3.1-70B writes parseable ABC on 0.970 of MusicConstraintBench Mixed items yet satisfies all constraints on about 0.38, which both confirms the ~5% frontier rate and shows validity is not adherence."
+  },
+  {
+   "reason": "C01-R3",
+   "verdict": "does not follow; concedes away its own because-link",
+   "comment": "(1) Misattributes the twelve-tone gain to 'checking ... rejecting or repairing'; it is the whole harness, including a compiled brief, a blueprint and symbolic pitch assignment, and the authors say the mechanism is not isolated. (2) Uses the MusicRLVR training gain (0.160 -> 0.797) as evidence for checking with rejection; the inference-time number is 0.393 (Table 3). (3) The same 0.797 is R3's contrary entry. (4) The closing concession ('the checks, not the plan, carry the measured gain') is correct, and it means R3 does not bear on the plan-vs-direct comparison. (5) 'tested only in X2' is too generous: X2 has no LLM and ties at ceiling on the scored attributes; it does not test plan-level checking."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "follows for the premise; needs three corrections",
+   "comment": "(1) Text2midi's 33.60 / 13.70 are caption-key agreement with the reference MIDI (estimated keys), not realisation of a requested explicit key; drop from R4 or describe correctly. (2) State that the learned-realiser figures include attribute-extractor error, so the compiler's by-construction advantage is smaller than '100 vs 57%'. (3) X2 is a tie at ceiling with no LLM; say 'no system evidence of an advantage on encoded attributes' rather than citing it as limited support. The strongest counterevidence (NotaGen, MusicRLVR) is answered by concession; fine."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C01-R3",
+   "verdict": "missing string and missing trail",
+   "comment": "C01.json has no no_direct_search fields. The gaps field asserts 'no study compares plan-level checking with note-level checking', but search-log-C01.jsonl has no query for it: all 21 lines added in 6fd73a5e are identity lookups or 'no new searches'. Log a short trail (e.g. 'plan verification before generation LLM', 'specification-level validation symbolic music', 'two-stage verification plan then execute music') and add a no_direct_search string."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "missing string and missing trail; gap statement partly wrong",
+   "comment": "Same: no query for 'deterministic compiler vs learned realiser'. The gap is also partly contradicted by a work already in the file: the twelve-tone harness compares symbolic (deterministic) pitch-class assignment with raw LLM writing on the same briefs (Table 6). The narrower gap 'no study compares a deterministic compiler with a learned attribute-conditioned realiser on the same brief' still stands, but it needs a logged trail."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count": "pass: the six field bodies are 216 words without bold labels, 225 with them (heading, Open items and Check excluded); limit 275.",
+  "follows_from_counted_links": "no, in three places after this review",
+  "x_numbers": "match experiments.md: X2 tempo/key/metre tie at ceiling, genre 24/24 vs 6/24 post hoc, offline parser, no LLM; X1 moved with repeatability.",
+  "issues": [
+   "Warrant 'checking explicit targets raises delivered adherence (R3)': R3 has 1 countable link after review (PICARD, SQL, indirect); the warrant rests on uncounted links.",
+   "Claim and Response treat realisation as achieved ('deterministic realisation'; 'compiled attributes skip a realisation gap measured at 65-78%'): the compiler side is untested and X2 ties at ceiling; say 'is designed to skip'.",
+   "Claim 'only one small preprint links a plan layer to higher adherence' is no longer accurate given a work already in the file: the twelve-tone harness (compiled brief, blueprint, symbolic realisation, verification) beats raw LLM writing on 40 briefs x 4 models (13.3 -> 48.1%; expert adherence preference CI .75-.95), with components not isolated. That is the closest published analogue and it favours the claim; the node omits it.",
+   "Counterargument handling is honest in substance (MusicRLVR and Text2midi conceded, format cost, abstention), but the answer 'targets checkable before notes exist without per-constraint retraining (untested)' is weaker than stated because the same paper reaches 0.393 by inference-time verifier reranking with no plan and no training.",
+   "Edges: 'supports C15, C16, C18 (proposed); C17 same pillar' matches argument-map.md ('C01 enables C15, C16, C17, C18'), except that the map also lists C17 under 'enables'; state why C17 is excluded or add it. 'depends on C03' is justified by R4. Stale: argument-map.md P1+P4 line and experiments.md X1 heading still cite C01-R3 for reproducibility.",
+   "Open items list the red-team answer counts correctly (R1 b6/c3; R2 a1/b3/c4)."
+  ],
+  "proposed_node_claim": "For general-purpose LLMs used without music training, an explicit typed plan gives checkable targets and detectable malformed output, and a deterministic compiler is designed to realise encoded attributes that learned realisers follow only partially; two preprints (MuseCoco, 21 prompts; a twelve-tone plan-verify-repair harness, mechanism not isolated) link such pipelines to higher adherence than direct LLM writing."
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "revised_claim_issues": [
+   "At about 150 words, revised_claim is an argument, not a claim; move numbers and concessions to the counterargument and qualifiers.",
+   "'lets the brief be checked before notes are written' is inaccurate: the plan is checked against the brief.",
+   "'One small preprint associates ...' omits the twelve-tone harness, which the file already holds.",
+   "'(MusicRLVR 0.797)' is fine; add 'and inference-time verifier reranking (0.393)' so the reader sees that checking alone, without training or a plan, also helps."
+  ],
+  "proposed_revised_claim": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, which misses constraints increasingly as they stack; the comparative evidence is two preprints whose mechanisms are not isolated, the compiler itself is untested, and checking or verifier training can raise adherence without a plan.",
+  "proposed_r3_revised_text_option_a": "Because a typed plan turns a prose brief into explicit targets that delivered output can be verified against, and verification against explicit targets raises delivered adherence at inference time (MusicConstraintBench best-of-8 verifier rerank 0.160 -> 0.393; PICARD execution accuracy 74.4 -> 79.3%, outside music); the same verification is available to a direct generator whose brief is already explicit, and rejection can leave briefs undelivered (51.9% abstention).",
+  "proposed_r4_revised_text": "Because learned generators given explicit attributes realise them only partially (bar-level chords 65-78%, MuseBarControl; key 57.42%, MuseCoco realiser), while properties assigned by symbolic code approach ceiling (twelve-tone harness: row-form/order 99.4% vs 58.3% for LLM-dependent non-collision), a compiler that realises key, metre, tempo and chord fields deterministically is designed to remove that gap for the attributes it encodes; no study compares such a compiler with a learned realiser on the same brief, measured gaps include attribute-extractor error, and trained generators narrow the gap (NotaGen; MusicRLVR)."
+ },
+ "redteam_response_review": [
+  {
+   "where": "claim level",
+   "verdict": "answers",
+   "comment": "Verdict 'narrow' adopted; counterargument conceded; wording adapted. Real answers, not restatements."
+  },
+  {
+   "where": "C01-R1 #1 MusicRLVR missed",
+   "verdict": "answers (merge) but leaves the premise number on a contrary entry"
+  },
+  {
+   "where": "C01-R1 #2 MuseBarControl",
+   "verdict": "answers"
+  },
+  {
+   "where": "C01-R1 #3 LilyBench",
+   "verdict": "answers (moved to R2, correct home)"
+  },
+  {
+   "where": "C01-R1 #4 MuseCoco favourable arm",
+   "verdict": "partly; introduces an error",
+   "comment": "Unmatched arms now stated (good), but '57.42% = GPT-4 average 57.64%' compares one realiser-stage attribute with GPT-4's all-attribute average on different prompts. Not a valid unfavourable arm; remove."
+  },
+  {
+   "where": "C01-R1 #5 and #8 FIGARO/Dai",
+   "verdict": "answers (directness_scope recorded; argument_note says in-distribution)"
+  },
+  {
+   "where": "C01-R1 #6 Text2midi CK and CKD",
+   "verdict": "answers"
+  },
+  {
+   "where": "C01-R1 #7 'for general-purpose LLMs' overstated",
+   "verdict": "answers"
+  },
+  {
+   "where": "C01-R1 #9 must answer MusicRLVR",
+   "verdict": "partly restates the claim",
+   "comment": "The concession is real; the residual advantage ('checkable without retraining per constraint family') is asserted, untested, and weakened by the paper's own Table 3 and generalisation results."
+  },
+  {
+   "where": "C01-R2 #1-#8",
+   "verdict": "all answered",
+   "comment": "Twelve-tone, DCCD, 2609.34994, LilyBench merged; GPT-4 94.6% as baseline; 'removes' -> 'detects'; Synchromesh/PICARD indirect; post-hoc vs decoding-time stated in revised_text. Best-handled reason."
+  },
+  {
+   "where": "C01-R3 (new) d: replaced",
+   "verdict": "the drop is answered; the replacement is not sound",
+   "comment": "The new R3 was built from the red team's own opposing evidence (twelve-tone, MusicRLVR) re-read as support, with the same MusicRLVR number used as both support and contrary, and it has had no blind red team of its own (literature red-team rule)."
+  },
+  {
+   "where": "C01-R3 (new) c: strongest counterargument",
+   "verdict": "concession is honest but removes the reason's bearing on the plan"
+  },
+  {
+   "where": "C01-R4 (new) d and c",
+   "verdict": "drop answered; replacement plausible but unreviewed by a red team; compiler half has no evidence"
+  },
+  {
+   "where": "displaced R3 (7 findings)",
+   "verdict": "all answered (Picard, Bouthillier merged; 'one route'; Music Atelier scope; C20 wording)"
+  },
+  {
+   "where": "displaced R4 (7 findings)",
+   "verdict": "all answered (2609.34994 and Tan merged; gap corrected; mechanism-only scope; C07 wording)",
+   "comment": "Prefer Tan et al.'s ISMIR 2022 published version (Zenodo 10.5281/zenodo.7316792)."
+  }
+ ],
+ "displaced_reasons_review": {
+  "verdict": "sound",
+  "comment": "Both old reasons fail the because test for adherence, as the red team said; moving them out with their links, notes, because_test and proposed_wording intact is correct, and integrate.py ignores displaced_reasons so nothing is counted twice. Follow-ups: argument-map.md (P1 + P4 line) and experiments.md (X1 heading 'C01-R3') still point at C01-R3 for reproducibility; repoint to the C20 proposal. Encoding: record author strings contain U+FFFD replacement characters (2609.34994 'H�lio Lopes'; LilyBench 'Antonio Rod�'); fix from DataCite ('Hélio Côrtes Vieira Lopes', 'Rodà')."
+ },
+ "wording_log_review": {
+  "verdict": "adequate",
+  "comment": "The red-team entry records what changed. Add an entry for this review's corrections when applied (R3 blocked or reworded; MuseCoco R4 locator; Text2midi removed from R4; false 57.42/57.64 equivalence removed; twelve-tone re-anchored)."
+ },
+ "missed_support": [
+  {
+   "claim": "C01",
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "locator": "Table 6 (App. B, raw vs harness over 480 paired runs); Sec 1 ('symbolic components control pitch-class assignment')",
+   "finding": "Properties the harness assigns symbolically approach ceiling while LLM-dependent ones stay partial: row-form/order 27.1% raw -> 99.4%, no premature repetition 85.2 -> 99.8%, segmentation 85.4 -> 99.8%, versus vertical non-collision 33.5 -> 58.3% and texture 69.0 -> 74.6%.",
+   "why": "The only direct music measurement in the file of what symbolic (by-construction) realisation achieves against raw LLM writing on the same briefs; it bridges R4 to C01's actual baseline (direct LLM writing), which MuseBarControl and MuseCoco Table 13 do not.",
+   "limits": "Serialism only; projection is repair, not a compiler from a typed plan; harness also abstains on 51.9%."
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R1 (comparative clause) or a reworded R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "locator": "Sec 3.4; Sec 5.1 and Fig. 3; Table 17; App. I expert study",
+   "finding": "A pipeline that compiles the brief to a structured specification, plans a blueprint, assigns pitch content symbolically and verifies raised constraint-checked delivery from 13.3% to 48.1% over raw one-shot generation, for all four models; experts preferred its scores for adherence (CI .75-.95).",
+   "why": "Second head-to-head of a structured pipeline against direct LLM note writing, larger than MuseCoco's 21 prompts.",
+   "limits": "Mechanism not isolated (authors' statement); temperature 0.2; about 157x tokens; serialism; preprint."
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "locator": "Abstract; Fig. 1; Sec 5.2",
+   "finding": "Llama-3.1-70B all-satisfied 0.630 at one constraint, 0.044 at four; parseable on 0.970 of Mixed items yet all-satisfied on about 0.38.",
+   "why": "R1's premise number currently sits only in a contrary entry; as a link (direct) it would count.",
+   "limits": "Monophonic ABC; verifier-friendly families; preprint."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Round 4 (commit 6fd73a5e, red team RP-138 reconciliation): R1 3 countable, R2 4, R3 1 (BLOCKED), R4 2. R2's narrowing and the displacement of the old R3/R4 are sound. The new R3 fails the because test and misreads both of its music links (twelve-tone gain is the whole planned pipeline; MusicRLVR 0.797 is a training effect and doubles as R3's contrary). The new R4 is supported only for its premise (MuseBarControl, MuseCoco Table 13); Text2midi does not fit and cannot count (missing provenance fields). Remove the false 57.42 vs 57.64 equivalence. The twelve-tone harness, read correctly, is the closest published test of the claim and favours it, with components not isolated; re-anchor it (R1 comparative clause or reworded R3) and add its Table 6 to R4. New R3/R4 have no no_direct_search strings, no query trail, and no blind red team."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 7,
+  "supports": 4,
+  "partial": 3,
+  "contrary_entries_reviewed": 12,
+  "countable_after_review": {
+   "C01-R1": 3,
+   "C01-R2": 4,
+   "C01-R3": 1,
+   "C01-R4": 2
+  },
+  "direct_after_review": {
+   "C01-R1": 1,
+   "C01-R2": 2,
+   "C01-R3": 0,
+   "C01-R4": 2
+  },
+  "blocked": [
+   "C01-R3"
+  ],
+  "directness_confirmed": [
+   "C01-R2 2609.34994 direct",
+   "C01-R3 PICARD indirect",
+   "C01-R3 twelve-tone direct (partial)",
+   "C01-R3 MusicConstraintBench direct (partial)",
+   "C01-R4 MuseBarControl direct",
+   "C01-R4 MuseCoco direct",
+   "C01-R4 Text2midi direct (partial)"
+  ]
+ }
+}

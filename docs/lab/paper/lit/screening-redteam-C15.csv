@@ -1,0 +1,954 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+anon2025-theory-10.25236_ajcis.2025.081005,Theory Structured Harmonic Embeddings for Chord Conditioned Melody Generation,2025,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+li2023-melodydiffusion-10.3390_math11081915,MelodyDiffusion: Chord-Conditioned Melody Generation Using a Transformer-Based Diffusion Model,2023,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+choi2021-chord-10.1109_access.2021.3065831,Chord Conditioned Melody Generation With Transformer Based Decoders,2021,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+wu2023-deepchoir,Chord-Conditioned Melody Harmonization With Controllable Harmonicity,2023,R1,mixed,include,
+song2025-stylevt-10.1109_access.2025.3589525,Style-VT: Style Conditioned Chord Generation by Variational Transformer With Chord Substitution,2025,R1,irrelevant,exclude,off-topic for this reason
+velasquez2026-textqmelody-10.1109_smartnets69662.2026.11604687,TextQ-Melody: Semantically-Conditioned Quantum Variational Circuits for Text-to-Melody Generation,2026,R1,irrelevant,exclude,off-topic for this reason
+chen2020-melodyconditioned-10.1109_ism.2020.00040,Melody-Conditioned Lyrics Generation with SeqGANs,2020,R1,irrelevant,exclude,off-topic for this reason
+kikuchi2014-automatic-10.1109_nabic.2014.6921876,Automatic melody generation considering chord progression by genetic algorithm,2014,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+xu2026-guitar-10.20855_ijav.2026.31.32261,Guitar Chord Music Generation Based on Melody Constraints and Transformer Generation Network,2026,R1,irrelevant,exclude,off-topic for this reason
+huang2023-main-10.32604_iasc.2023.027165,Main Melody Configuration and Chord Algorithm for Relaxing Music Generation,2023,R1,irrelevant,exclude,off-topic for this reason
+rhyu2022-translating-10.1109_access.2022.3155467,Translating Melody to Chord: Structured and Flexible Harmonization of Melody With Transformer,2022,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+zhou2025-emelodygen-10.53941_tai.2025.100013,EMelodyGen: Emotion-Conditioned Melody Generation in ABC Notation with Musical Feature Templates,2025,R1,irrelevant,exclude,off-topic for this reason
+gu2025-endtoend-10.1109_icme59968.2025.11209231,End-to-End Lyric-to-Melody Generation via Chord Integration and Bar-Level Modeling,2025,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+gao2024-an-10.21437_interspeech.2024-1837,An End-to-End Approach for Chord-Conditioned Song Generation,2024,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+aoki1999-chord-10.1121_1.427012,Chord detection method and apparatus for detecting a chord progression of an input melody,1999,R1,irrelevant,exclude,off-topic for this reason
+daiyu2023-modeling-10.48550_arxiv.2301.01361,Modeling the Rhythm from Lyrics for Melody Generation of Pop Song,2023,R1,irrelevant,exclude,off-topic for this reason
+zhang2022-modeling-10.5281_zenodo.7316615,Modeling the rhythm from lyrics for melody generation of pop songs,2022,R1,irrelevant,exclude,off-topic for this reason
+zhang2022-modeling-10.5281_zenodo.7316616,Modeling the rhythm from lyrics for melody generation of pop songs,2022,R1,irrelevant,exclude,off-topic for this reason
+anon2012-the-10.4324_9780203059418-12,The Opening Chord,2012,R1,irrelevant,exclude,off-topic for this reason
+ladd2020-tonemelody-10.1093_oxfordhb_9780198832232.013.47,Tone–Melody Matching in tone-Language Singing,2020,R1,irrelevant,exclude,off-topic for this reason
+alm2021-the-10.21437_tai.2021-58,The “Frog Melody”: A variation of the Scania Swedish tone accent 2 melody to encourage children,2021,R1,irrelevant,exclude,off-topic for this reason
+anonnd-leading-10.2307_j.ctt1ffjkxx.19,Leading Tone:,,R1,irrelevant,exclude,off-topic for this reason
+li2021-discussion-10.47297_wsprolaadwsp2634-786508.20210204,"Discussion of Differences between Sound, Tone and Melody: On the  Expressions of Sound, Tone and Melody in Book of Music",2021,R1,irrelevant,exclude,off-topic for this reason
+ladd2026-tonemelody-10.1093_oxfordhb_9780192894700.013.0039,Tone–melody matching in tone-language singing,2026,R1,irrelevant,exclude,off-topic for this reason
+dean2025-universe-10.5281_zenodo.15832588,"Universe, Computation, and Mind as Recursive Harmonic Resonance",2025,R1,irrelevant,exclude,off-topic for this reason
+dean2025-recursive-10.5281_zenodo.16787703,Recursive Harmonic Architecture and Nexus: A Universal Symbolic Logic Substrate for Emergence and Resolution,2025,R1,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17109818,The Inversion: A Manifesto on the Autopoietic Universe and the Architecture of Reality,2025,R1,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.15706638,The Clay Millennium Problems as Recursive System Attractors,2025,R1,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17594880,The Nexus Inversion: Emergent Laws and Recursive Harmonic Architecture of Reality,2025,R1,irrelevant,exclude,off-topic for this reason
+shawn2025-the-10.5281_zenodo.15660711,The Universal Controlled Harmonics - Hyperbolic String Theory Redox (UCH-HSTR) The paradigm that defines recursive cognition through recursive symbolic entanglement and harmonic persistence self-encoding QID glyphs.,2025,R1,irrelevant,exclude,off-topic for this reason
+starr2021-bob-10.5622_illinois_9780252043956.003.0004,"Bob Dylan as Composer, I",2021,R1,irrelevant,exclude,off-topic for this reason
+clercq2024-metric-10.4324_9781003331155-72,Metric Modulation,2024,R1,irrelevant,exclude,off-topic for this reason
+clercq2024-metric-10.4324_9781003331155-44,Metric and Hypermetric Disruptions,2024,R1,irrelevant,exclude,off-topic for this reason
+helm2012-chapter-10.5771_9780810886407-61,Chapter 11 Melody and Harmony in Notation,2012,R1,irrelevant,exclude,off-topic for this reason
+helm2012-chapter-10.5771_9780810886407-5,"Chapter 2 Harmony, Unlike Melody, Is Pure Only in Theory",2012,R1,irrelevant,exclude,off-topic for this reason
+helm2012-chapter-10.5771_9780810886407-25,Chapter 7 East Is East Is Melody; West Is West Is Harmony,2012,R1,irrelevant,exclude,off-topic for this reason
+thimell2022-unrestrained-10.5840_listening202257329,Unrestrained Melody,2022,R1,irrelevant,exclude,off-topic for this reason
+helm2012-chapter-10.5771_9780810886407-31,Chapter 8 The Universal Patterns of Melody: Melody Types,2012,R1,irrelevant,exclude,off-topic for this reason
+merritt2026-melody-10.4324_9781003570530-48,Melody,2026,R1,irrelevant,exclude,off-topic for this reason
+anon2026-reviewer-10.7554_elife.108767.2.sa3,Reviewer #1 (Public review): Where is the melody? Spontaneous attention orchestrates melody formation during polyphonic music listening,2026,R1,irrelevant,exclude,off-topic for this reason
+anon1967-7-10.3138_9781487577889-010,7. Phonetic Melody,1967,R1,irrelevant,exclude,off-topic for this reason
+anon2025-reviewer-10.7554_elife.108767.1.sa1,Reviewer #2 (Public review): Where is the melody? Spontaneous attention orchestrates melody formation during polyphonic music listening,2025,R1,irrelevant,exclude,off-topic for this reason
+anon2026-reviewer-10.7554_elife.108767.2.sa1,Reviewer #3 (Public review): Where is the melody? Spontaneous attention orchestrates melody formation during polyphonic music listening,2026,R1,irrelevant,exclude,off-topic for this reason
+anon2025-reviewer-10.7554_elife.108767.1.sa2,Reviewer #1 (Public review): Where is the melody? Spontaneous attention orchestrates melody formation during polyphonic music listening,2025,R1,irrelevant,exclude,off-topic for this reason
+anon2021-melody-10.2307_j.ctv1nxcvzf.10,Melody and Harmony,2021,R1,irrelevant,exclude,off-topic for this reason
+anon2011-chord-10.1201_b10731-14,Chord Recognition and Its Application to MER,2011,R1,irrelevant,exclude,off-topic for this reason
+marques2019-a-10.5753_sbcm.2019.10435,A chord distance metric based on the Tonal Pitch Space and a key-finding method for chord annotation sequences,2019,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+levine2025-subjectivity-10.18653_v1_2025.law-1.4,Subjectivity in the Annotation of Bridging Anaphora,2025,R1,irrelevant,exclude,off-topic for this reason
+anonnd-experiments-10.1007_bfb0019389,Experiments on chord recognition,,R1,irrelevant,exclude,off-topic for this reason
+gibbon1988-weighted-10.1016_0031-3203_88_90050-7,Weighted chord functions,1988,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerjcs.1507_table-3,Table 3: The matching results of the language experts’ annotation process after agreement.,,R1,irrelevant,exclude,off-topic for this reason
+nakayama2017-residual-10.12792_icisip2017.021,Residual DNN-CRF Model for Audio Chord Recognition,2017,R1,irrelevant,exclude,off-topic for this reason
+zuloaga2023-unlearning-10.4324_9781003358756-14,Unlearning Agreement,2023,R1,irrelevant,exclude,off-topic for this reason
+dufresne1995-chordtangent-10.1016_0031-3203_95_00025-u,Chord-tangent transformation for object recognition,1995,R1,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1057_9781137425997.0004,The Politics of Recognition,,R1,irrelevant,exclude,off-topic for this reason
+artstein2017-interannotator-10.1007_978-94-024-0881-2_11,Inter-annotator Agreement,2017,R1,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1057_9781137425997.0005,The Importance of Hegelian Recognition,,R1,irrelevant,exclude,off-topic for this reason
+mishra2014-a-10.3115_v1_w14-2623,A cognitive study of subjectivity extraction in sentiment annotation,2014,R1,irrelevant,exclude,off-topic for this reason
+oudre2009-chord-10.1109_aspaa.2009.5346546,"Chord recognition using measures of fit, chord templates and filtering methods",2009,R1,irrelevant,exclude,off-topic for this reason
+anonnd-introduction-10.1057_9781137425997.0003,Introduction,,R1,irrelevant,exclude,off-topic for this reason
+herrerand-exploring-10.7764_tesisuc_ing_60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R1,irrelevant,exclude,off-topic for this reason
+li2025-erldhcentropyregularized-10.20944_preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+larsen2015-talking-10.1002_symb.150,Talking About My Generation: A Sociology of Baby Boomer Music Fans,2015,R1,irrelevant,exclude,off-topic for this reason
+satish2026-audio-10.36948_ijfmr.2026.v08i05.89740,Audio Analysis and Symbolic Music Note Generation,2026,R1,irrelevant,exclude,off-topic for this reason
+muszynski2023-methods-10.3390_app13063567,Methods of Automated Music Comparison Based on Multi-Objective Metrics of Network Similarity,2023,R1,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+s2026-computational-10.2139_ssrn.6211879,Computational Creativity in Algorithmic Music Composition: Symbolic Deep Learning Generation Inspired by Beethoven,2026,R1,irrelevant,exclude,off-topic for this reason
+torres2022-learning-10.1109_synasc57785.2022.00044,Learning networks hyper-parameter using multi-objective optimization of statistical performance metrics,2022,R1,irrelevant,exclude,off-topic for this reason
+li2025-erldhc-10.3390_e27090901,ERLD-HC: Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+ycart2020-investigating-10.5334_tismir.57,Investigating the Perceptual Validity of Evaluation Metrics for Automatic Piano Music Transcription,2020,R1,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+anonnd-table-10.7717_peerjcs.1196_table-2,Table 2: Results of objective evaluation metrics.,,R1,irrelevant,exclude,off-topic for this reason
+remesh2022-symbolic-10.1109_icngis54955.2022.10079872,Symbolic Domain Music Generation System Based on LSTM Architecture,2022,R1,irrelevant,exclude,off-topic for this reason
+anonnd-road-10.3403_30236679,Road vehicles. Objective rating metrics for dynamic systems,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-road-10.3403_30236679u,Road vehicles. Objective rating metrics for dynamic systems,,R1,irrelevant,exclude,off-topic for this reason
+nishimura2025-pytakt-10.1080_09298215.2025.2540434,"Pytakt: a Python library for symbolic music description, generation, and real-time processing",2025,R1,irrelevant,exclude,off-topic for this reason
+dadman2024-crafting-10.3390_electronics13061116,Crafting Creative Melodies: A User-Centric Approach for Symbolic Music Generation,2024,R1,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18359260,"The Nexus Recursive Harmonic Framework: Reality as Unbounded, Observerless Computation (SILR / RHA / CST) Ver 2",2026,R1,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18358304,"The Nexus Recursive Harmonic Framework   ## Reality as Unbounded, Observerless Computation (SILR / RHA / CST)",2026,R1,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17641669,The Nexus Recursive Harmonic Framework: A Self-Referential and Self-Governing Universe,2025,R1,irrelevant,exclude,off-topic for this reason
+rasoul2026-maxwells-10.5281_zenodo.19251022,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,R1,irrelevant,exclude,off-topic for this reason
+rasoul2026-maxwells-10.5281_zenodo.19254502,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,R1,irrelevant,exclude,off-topic for this reason
+iscomeback2026-a-10.5281_zenodo.20778397,A Unified Theory of Hypercomplex Systems,2026,R1,irrelevant,exclude,off-topic for this reason
+iscomeback2026-a-10.5281_zenodo.20778398,A Unified Theory of Hypercomplex Systems,2026,R1,irrelevant,exclude,off-topic for this reason
+liedtke2026-study-10.5281_zenodo.20088791,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R1,irrelevant,exclude,off-topic for this reason
+walter2026-study-10.5281_zenodo.20088790,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R1,irrelevant,exclude,off-topic for this reason
+walter2026-study-10.5281_zenodo.20646951,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R1,irrelevant,exclude,off-topic for this reason
+anthony2025-the-10.5281_zenodo.17590594,"The Dual Proof Architecture: WORM × AION — Toward Provably Causal, Immutable AI Systems",2025,R1,irrelevant,exclude,off-topic for this reason
+anthony2025-the-10.5281_zenodo.17590595,"The Dual Proof Architecture: WORM × AION — Toward Provably Causal, Immutable AI Systems",2025,R1,irrelevant,exclude,off-topic for this reason
+rosa2025-theory-10.5281_zenodo.17539180,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,R1,irrelevant,exclude,off-topic for this reason
+rosa2025-theory-10.5281_zenodo.17539179,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,R1,irrelevant,exclude,off-topic for this reason
+shawn2025-uch-10.5281_zenodo.15765885,"UCH — Universal Spiral Harmonics: The Recursive Codex of Reality, Memory, and Consciousness",2025,R1,irrelevant,exclude,off-topic for this reason
+anon2020-i-10.5040_9781350001787.ch-011,"I, IV, V Progression; Chord Tones and Non-Chord Tones; Song Analysis",2020,R1,irrelevant,exclude,off-topic for this reason
+terefenko2024-nonchord-10.4324_9781003042976-9,Non-Chord Tones,2024,R1,irrelevant,exclude,off-topic for this reason
+terefenko2024-workbooknonchord-10.4324_9781003517986-9,Workbook—Non-Chord Tones,2024,R1,irrelevant,exclude,off-topic for this reason
+zhang2021-tone-10.33774_coe-2021-l2930,Tone – Melody Matching in Chaozhou Songs: A Corpus Analysis,2021,R1,irrelevant,exclude,off-topic for this reason
+byros2022-of-10.1093_oxfordhb_9780190945442.013.27,Of Elegant Tones and Fantastical Progressions,2022,R1,irrelevant,exclude,off-topic for this reason
+chownd-singing-10.5353_th_b4807993,Singing the right tones of the words : the principles and poetics of tone-melody mapping in Cantopop,,R1,irrelevant,exclude,off-topic for this reason
+mcneil2024-approaching-10.1093_oso_9780197614648.003.0005,Approaching Chord Tones from Above,2024,R1,irrelevant,exclude,off-topic for this reason
+mcneil2024-approaching-10.1093_oso_9780197614648.003.0006,Approaching Chord Tones by Two Notes,2024,R1,irrelevant,exclude,off-topic for this reason
+mcneil2024-approaching-10.1093_oso_9780197614648.003.0004,Approaching Chord Tones from Below,2024,R1,irrelevant,exclude,off-topic for this reason
+taylor2000-amazing-10.1097_00152193-200030030-00012,Amazing Grace,2000,R1,irrelevant,exclude,off-topic for this reason
+merritt2026-stepwise-10.4324_9781003570530-20,Stepwise Chromatic Tones,2026,R1,irrelevant,exclude,off-topic for this reason
+dean2025-rendering-10.5281_zenodo.17594918,Rendering the Nexus: A Recursive Harmonic Framework for Meta-Computational Reality,2025,R1,irrelevant,exclude,off-topic for this reason
+nakayama2024-comfortable-10.3390_app142210467,Comfortable Sound Design Based on Auditory Masking with Chord Progression and Melody Generation Corresponding to the Peak Frequencies of Dental Treatment Noises,2024,R1,irrelevant,exclude,off-topic for this reason
+clercq2024-other-10.4324_9781003331155-68,Other Diminished Chord Functions,2024,R1,irrelevant,exclude,off-topic for this reason
+conklin2018-chord-10.4324_9781351234542-2,Chord sequence generation with semiotic patterns,2018,R1,irrelevant,exclude,off-topic for this reason
+chuan2009-poprock-10.1109_ism.2009.22,Pop-Rock Musical Style as Defined by Two-Chord Patterns at Segmentation Points in the Melody and Lyrics,2009,R1,irrelevant,exclude,off-topic for this reason
+mazurkiewicz2024-sofcomputing-10.24425_ijet.2024.149516,Sofcomputing approach to melody generation based on harmonic analysis,2024,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anon2012-enhancement-10.1142_9781848169814_0006,Enhancement of Harmonic Yield from Ablation Plumes,2012,R1,irrelevant,exclude,off-topic for this reason
+shanon2025-second-10.21275_sr251114005911,Second Harmonic Generation Efficiency of Copper Nanoparticles Synthesized via Pulsed Laser Ablation in Liquid (PLAL),2025,R1,irrelevant,exclude,off-topic for this reason
+sterling1985-the-10.1177_0305735685132001,The Effects of Accompanying Harmonic Context on Vocal Pitch Accuracy of a Melody,1985,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+ganeev2013-ablation-10.1007_978-94-007-7341-7_7,Ablation of Clusters from Surfaces for Harmonic Generation of Laser Radiation,2013,R1,irrelevant,exclude,off-topic for this reason
+milosevic2010-resonant-10.1103_physreva.81.023802,Resonant high-order harmonic generation from plasma ablation: Laser intensity dependence of the harmonic intensity and phase,2010,R1,irrelevant,exclude,off-topic for this reason
+harley2004-melody-10.4324_9780203342794-7,"Melody, Harmonic Color, and Nonlinear Form",2004,R1,irrelevant,exclude,off-topic for this reason
+pazel2022-harmonic-10.1007_978-3-030-97472-5_18,Harmonic Transcription: Preserving Melody over Harmonic Change,2022,R1,irrelevant,exclude,off-topic for this reason
+ganeev2013-highorder-10.3367_ufne.0183.201308b.0815,High-order harmonic generation in laser surface ablation: current trends,2013,R1,irrelevant,exclude,off-topic for this reason
+nag2024-melody-10.1007_s11042-024-18270-4,Melody generation based on deep ensemble learning using varying temporal context length,2024,R1,irrelevant,exclude,off-topic for this reason
+maurer2022-ruling-10.46580_cx12367,Ruling the Hive: An Interview with Melody Eötvös,2022,R1,irrelevant,exclude,off-topic for this reason
+shvets2021-conditional-10.14236_ewic_eva2021.15,Conditional GAN for Diatonic Harmonic Sequences Generation in a VR Context,2021,R1,irrelevant,exclude,off-topic for this reason
+melodynd-hughes-10.1017_9781108554381.025,Hughes and War,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-disentangling-10.1021_acs.jpclett.0c01720.s001,Disentangling Second Harmonic Generation from Multiphoton Photoluminescence in Halide Perovskites using Multidimensional Harmonic Generation,,R1,irrelevant,exclude,off-topic for this reason
+strepetov2025-symurbench-10.1145_3746278.3759392,SyMuRBench: Benchmark for Symbolic Music Representations,2025,R1,irrelevant,exclude,off-topic for this reason
+ji2023-survey,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R1,mixed,include,
+chen2025-symbolic-10.1145_3746278.3759377,Symbolic Music Generation with Adaptive Representation Alignment in Texture,2025,R1,irrelevant,exclude,off-topic for this reason
+le2025-natural-10.1145_3714457,Natural Language Processing Methods for Symbolic Music Generation and Information Retrieval: A Survey,2025,R1,irrelevant,exclude,off-topic for this reason
+anon2017-chapter-10.4324_9781315091792-7,Chapter Seven: Instrumental Music (1): the Founding Generation,2017,R1,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.14264_3e7140b,"The solo piano music of Australia's ""younger generation"" composers : a stylistic survey",,R1,irrelevant,exclude,off-topic for this reason
+simonetta2025-stylebased-10.5334_tismir.240,Style-Based Composer Identification and Attribution of Symbolic Music Scores: A Systematic Survey,2025,R1,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442270,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R1,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442269,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R1,irrelevant,exclude,off-topic for this reason
+university2026-the-10.5281_zenodo.24177150,"The Impact of Artificial Intelligence on Music Composition and Production: Opportunities, Challenges, and the Future of Creativity.",2026,R1,irrelevant,exclude,off-topic for this reason
+university2026-the-10.5281_zenodo.24177466,"The Impact of Artificial Intelligence on Music Composition and Production: Opportunities, Challenges, and the Future of Creativity.",2026,R1,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.15802598,The Recursive Harmonic Architecture of Reality (RHA): A Comprehensive Blueprint,2025,R1,irrelevant,exclude,off-topic for this reason
+dean2025-a-10.5281_zenodo.17673767,A Unified Framework for Computational Substrate Access via Adaptive Harmonic Rasterization Collapse,2025,R1,irrelevant,exclude,off-topic for this reason
+manuel2025-inscoreai-10.5281_zenodo.17304498,InScoreAI: Collaborative Score Inpainting with Anticipatory Transformers,2025,R1,irrelevant,exclude,off-topic for this reason
+manuel2025-inscoreai-10.5281_zenodo.17304499,InScoreAI: Collaborative Score Inpainting with Anticipatory Transformers,2025,R1,irrelevant,exclude,off-topic for this reason
+wang2025-a-10.5281_zenodo.17811355,"A Survey on Vision-to-Music Generation: Methods, Datasets, Evaluation, and Challenges",2025,R1,irrelevant,exclude,off-topic for this reason
+wang2025-a-10.5281_zenodo.17706380,"A Survey on Vision-to-Music Generation: Methods, Datasets, Evaluation, and Challenges",2025,R1,irrelevant,exclude,off-topic for this reason
+lehmkuhl2025-piano,"Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",2025,R1,mixed,include,
+wang2025-a-10.5281_zenodo.17706381,"A Survey on Vision-to-Music Generation: Methods, Datasets, Evaluation, and Challenges",2025,R1,irrelevant,exclude,off-topic for this reason
+solomon2019-scales-10.4324_9781315167749-4,Scales and Melody,2019,R1,irrelevant,exclude,off-topic for this reason
+clercq2024-tonal-10.4324_9781003331155-71,Tonal Modulation,2024,R1,irrelevant,exclude,off-topic for this reason
+helm2012-chapter-10.5771_9780810886407-169,Chapter 20 Mapping the New Tonal Territory,2012,R1,irrelevant,exclude,off-topic for this reason
+yund-a-10.14711_thesis-b1750049,A melody composer considering genres for both tonal and non-tonal languages,,R1,irrelevant,exclude,off-topic for this reason
+karpati1982-tonal-10.2307_901907,Tonal Divergences of Melody and Harmony: A Characteristic Device in Bartok's Musical Language,1982,R1,irrelevant,exclude,off-topic for this reason
+watkins2024-tonal-10.25144_23231,"TONAL SEQUENCES, MELODY AND MUSIC",2024,R1,irrelevant,exclude,off-topic for this reason
+solomon2019-centricity-10.4324_9781315167749-27,Centricity and Harmony,2019,R1,irrelevant,exclude,off-topic for this reason
+anon2022-the-10.5040_9798765148372_ch4b,The Tonal Context,2022,R1,irrelevant,exclude,off-topic for this reason
+anon2022-the-10.5040_9798765148372_ch4a,The Tonal Context,2022,R1,irrelevant,exclude,off-topic for this reason
+solomon2019-introduction-10.4324_9781315167749-30,Introduction to Jazz and Pop Harmony,2019,R1,irrelevant,exclude,off-topic for this reason
+lerdahl2005-tonal-10.1093_acprof_oso_9780195178296.003.0004,Tonal Tension and Attraction,2005,R1,irrelevant,exclude,off-topic for this reason
+solomon2019-music-10.4324_9781315167749,Music Theory Essentials,2019,R1,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18201484,"The Universal Symphony: A Comprehensive Treatise on the Nexus Framework, Scale-Invariant Leakage, and Recursive Harmonic Architecture",2026,R1,irrelevant,exclude,off-topic for this reason
+rui2019-midi-10.48550_arxiv.1910.02049,Midi Miner -- A Python library for tonal tension and track classification,2019,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+moritz2014-emotional-10.17169_refubium-13421,Emotional Experiences of Tension and Suspense,2014,R1,irrelevant,exclude,off-topic for this reason
+anonnd-figure-10.7717_peerj-cs.3276_fig-11,Figure 11: Evaluation metrics for generative models’ performance.,,R1,irrelevant,exclude,off-topic for this reason
+bereuter2025-towards-10.1109_waspaa66052.2025.11230934,Towards Reliable Objective Evaluation Metrics for Generative Singing Voice Separation Models,2025,R1,irrelevant,exclude,off-topic for this reason
+arun2024-3-10.1515_9783111425078-003,3 Generative AI Models and LLM: Training Techniques and Evaluation Metrics,2024,R1,irrelevant,exclude,off-topic for this reason
+betzalel2024-evaluation-10.3390_make6030073,Evaluation Metrics for Generative Models: An Empirical Study,2024,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3207_table-4,Table 4: Models evaluation metrics.,,R1,irrelevant,exclude,off-topic for this reason
+strashnov2024-towards-10.1101_2024.10.25.620213,Towards Robust Evaluation of Protein Generative Models: A Systematic Analysis of Metrics,2024,R1,irrelevant,exclude,off-topic for this reason
+hadjeresnd-interactive-10.70675_e61251fezad0fz421azbf48za7b1536aabd7,Interactive deep generative models for symbolic music,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.1779_table-4,Table 4: Evaluation metrics by base models.,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3439_table-3,Table 3: Evaluation metrics of different models.,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.1807_table-4,Table 4: Evaluation metrics for different network models.,,R1,irrelevant,exclude,off-topic for this reason
+albarelli2015-objective-10.5220_0005280603090317,Objective and Subjective Metrics for 3D Display Perception Evaluation,2015,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3096_table-6,Table 6: Performance evaluation metrics of ML models.,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3434_table-5,Table 5: Evaluation metrics of various regression models.,,R1,irrelevant,exclude,off-topic for this reason
+shukla2025-evaluation-10.31224_6009,Evaluation and Benchmarking of Generative and Agentic AI Systems: A Comprehensive Survey,2025,R1,irrelevant,exclude,off-topic for this reason
+danesi2024-aigenerated-10.1007_978-3-031-54752-2_4,AI-Generated Music,2024,R1,irrelevant,exclude,off-topic for this reason
+shukla2026-evaluation-10.2139_ssrn.5927324,Evaluation and Benchmarking of Generative and Agentic AI Systems: A Comprehensive Survey,2026,R1,irrelevant,exclude,off-topic for this reason
+dervakos2021-heuristics-10.1109_icpr48806.2021.9413310,Heuristics for Evaluation of AI Generated Music,2021,R1,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+sun2026-a-10.70267_cai.v3n5.152162,A Survey of Quality Evaluation on AI-Generated Lyrics,2026,R1,irrelevant,exclude,off-topic for this reason
+shukla2025-evaluation-10.20944_preprints202512.1421.v1,Evaluation and Benchmarking of Generative and Agentic AI Systems: A Comprehensive Survey,2025,R1,irrelevant,exclude,off-topic for this reason
+choi2025-suno-10.36227_techrxiv.175756648.80424738_v1,Suno AI: Opportunities and Challenges of AI-Generated Music and Lyrics in Secondary Music Education,2025,R1,irrelevant,exclude,off-topic for this reason
+tasnim2026-a-10.2139_ssrn.6032054,"A Comprehensive Survey, Large-Scale Empirical Study, and Future Insights on Generalization, Robustness, and Explainability of AI-Generated Image Detection",2026,R1,irrelevant,exclude,off-topic for this reason
+m2025-suno-10.36227_techrxiv.174417453.33743994_v1,Suno AI: Advancing AI-Generated Music with Deep Learning,2025,R1,irrelevant,exclude,off-topic for this reason
+temple2025-forget-10.64628_aa.4n7ueaggp,"Forget AI-generated music, this music was composed using DNA sequences",2025,R1,irrelevant,exclude,off-topic for this reason
+herremans2025-music-10.2139_ssrn.5492006,Music Royalties in the Age of AI: Paying Artists for AI-Generated Songs,2025,R1,irrelevant,exclude,off-topic for this reason
+honourable2026-admissibility-10.61955_fnzeea,ADMISSIBILITY AND EVALUATION OF AI-GENERATED EVIDENCE IN NIGERIA,2026,R1,irrelevant,exclude,off-topic for this reason
+savitri2026-challenges-10.12962_j.24433527.v19i1.12962,Challenges and Cultural Resistance in Parikesit’s AI-Generated Music Content,2026,R1,irrelevant,exclude,off-topic for this reason
+guelman2026-on-10.1145_3786175.3788344,On the Quality of AI-Generated Source Code Comments: A Comprehensive Evaluation,2026,R1,irrelevant,exclude,off-topic for this reason
+anon2025-x-10.3030_101205429,,2025,R1,irrelevant,exclude,off-topic for this reason
+du2022-performance-10.1121_10.0015745,Performance evaluation of automotive Hands-free microphones using subjective and objective metrics and their correlation,2022,R1,irrelevant,exclude,off-topic for this reason
+wazirali2015-objective-10.1109_apcase.2015.49,Objective Quality Metrics in Correlation with Subjective Quality Metrics for Steganography,2015,R1,irrelevant,exclude,off-topic for this reason
+pastusiak2025-listening-10.24425_aoa.2025.154824,Listening Effort in Reverberant Rooms: A Comparative Study of Subjective Perception and Objective Acoustic Metrics,2025,R1,irrelevant,exclude,off-topic for this reason
+osaki2026-piano-10.5220_0015064300004021,Piano Practice Support System with Visual Feedback and Evaluation Protocols for Learning Experience Based on Subjective and Objective Metrics,2026,R1,irrelevant,exclude,off-topic for this reason
+little1973-color-10.1520_stp34761s,Color Evaluation of Foods—Correlation of Objective Facts with Subjective Impressions,1973,R1,irrelevant,exclude,off-topic for this reason
+sjostromnd-correlation-10.1520_stp34101s,Correlation of Objective-Subjective Methods as Applied in the Food Field,,R1,irrelevant,exclude,off-topic for this reason
+anonnd-figure-10.7717_peerj.4687_fig-4,Figure 4: Correlation between subjective and objective measures in experts.,,R1,irrelevant,exclude,off-topic for this reason
+uhrina2012-correlation-10.1109_elektro.2012.6225581,Correlation between objective and subjective methods used for video quality evaluation,2012,R1,irrelevant,exclude,off-topic for this reason
+langenaund-correlation-10.1520_stp34106s,Correlation of Objective-Subjective Methods as Applied to the Perfumery and Cosmetics Industries,,R1,irrelevant,exclude,off-topic for this reason
+zubillagapow2017-symbolic-10.4324_9781315596563-9,Symbolic listening,2017,R1,irrelevant,exclude,off-topic for this reason
+jin2025-correlation-10.4271_2025-01-8287,Correlation of Subjective Assessments and Objective Metrics for on-Center Feeling,2025,R1,irrelevant,exclude,off-topic for this reason
+ozimek1990-subjective-10.1142_9789814540230,Subjective and Objective Evaluation of Sound,1990,R1,irrelevant,exclude,off-topic for this reason
+martin2025-nerf-10.1109_access.2024.3522768,NeRF View Synthesis: Subjective Quality Assessment and Objective Metrics Evaluation,2025,R1,irrelevant,exclude,off-topic for this reason
+ji2024-rlchord-10.1109_tnnls.2023.3248793,RL-Chord: CLSTM-Based Melody Harmonization Using Deep Reinforcement Learning,2024,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+sun2021-melody-10.1109_icassp39728.2021.9414281,"Melody Harmonization Using Orderless Nade, Chord Balancing, and Blocked Gibbs Sampling",2021,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+tsushima2020-bayesian-10.1109_taslp.2020.2996088,Bayesian Melody Harmonization Based on a Tree-Structured Generative Model of Chord Sequences and Melodies,2020,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+zeng2021-automatic-10.3390_electronics10202469,Automatic Melody Harmonization via Reinforcement Learning by Exploring Structured Representations for Melody Sequences,2021,R1,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+onicas2026-chord-10.7490_f1000research.1120690.1,CHORD: A browser-based tool for transparent and standardized assessment of multisite harmonization in neuroimaging,2026,R1,irrelevant,exclude,off-topic for this reason
+woo2017-music-10.33639_ptc.2017..23.005,Music Recognition of the Human Brain through Note Melody and Chord Harmony - Based on the Results of Event-Related Potentials (ERP) Experiments -,2017,R1,irrelevant,exclude,off-topic for this reason
+thomas2009-aesthetic-10.3389_conf.neuro.09.2009.02.025,Aesthetic evaluation of chord progressions in piano music,2009,R1,irrelevant,exclude,off-topic for this reason
+parncutt2021-the-10.1177_10298649211062934,The missing fundamentals of harmonic theory: Chord roots and their ambiguity in arrangements of jazz standards,2021,R1,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+anon2017-4-10.12987_9780300128239-006,4 Chord Type and Harmonic Palette,2017,R1,irrelevant,exclude,off-topic for this reason
+stephenson2002-chord-10.12987_yale_9780300092394.003.0005,Chord Type and Harmonic Palette,2002,R1,irrelevant,exclude,off-topic for this reason
+anon2006-the-10.1017_cbo9780511570599.006,The Argument from Ambiguity,2006,R1,irrelevant,exclude,off-topic for this reason
+sakib2025-s-10.2139_ssrn.5497488,S M NAZMUZ SAKIB VERTEX–CHORD CONSTANT IN LINE GEOMETRY: SMALL-CHORD ASYMPTOTICS AND A HARMONIC CHORD LAW,2025,R1,irrelevant,exclude,off-topic for this reason
+cambouropoulos2015-the-10.1007_978-3-319-25931-4_2,The Harmonic Musical Surface and Two Novel Chord Representation Schemes,2015,R1,irrelevant,exclude,off-topic for this reason
+bonami2007-discrete-10.1016_j.acha.2007.04.001,Discrete radar ambiguity problems,2007,R1,irrelevant,exclude,off-topic for this reason
+garlappi2014-ambiguity-10.2139_ssrn.2510235,Ambiguity and the Corporation: Group Disagreement and Underinvestment,2014,R1,irrelevant,exclude,off-topic for this reason
+milakis2012-harmonic-10.1007_s12220-012-9322-4,Harmonic Analysis on Chord Arc Domains,2012,R1,irrelevant,exclude,off-topic for this reason
+merlini2026-architectural-10.26434_chemrxiv.15004677_v1,Architectural Disagreement as a Detector of Representation Ambiguity in Molecular Property Prediction,2026,R1,irrelevant,exclude,off-topic for this reason
+hsiao2019-ambiguity-10.2139_ssrn.3880731,"Ambiguity, Investor Disagreement, and Expected Stock Returns",2019,R1,irrelevant,exclude,off-topic for this reason
+anon2024-4-10.51644_9781771126366-007,§4. The Harmonic Scheme of Chord-types,2024,R1,irrelevant,exclude,off-topic for this reason
+koops2018-automatic-10.1007_s00521-018-3703-y,Automatic chord label personalization through deep learning of shared harmonic interval profiles,2018,R1,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+goh2013-estimating-10.1016_j.acha.2012.04.004,"Estimating maxima of generalized cross ambiguity functions, and uncertainty principles",2013,R1,irrelevant,exclude,off-topic for this reason
+lefortnd-label-10.70675_6de072beza1acz41ffzbcbdzb4103d751759,Label ambiguity in crowdsourcing for classification and expert feedback,,R1,irrelevant,exclude,off-topic for this reason
+anon2025-x-10.54499_2024.02597.bd,,2025,R2,irrelevant,exclude,off-topic for this reason
+sun2025-emotionconditioned-10.31224_5562,Emotion-Conditioned Chiptune Music Generation Using a Hybrid PatchTST-LSTM Model,2025,R2,irrelevant,exclude,off-topic for this reason
+drabkin2001-motif-10.1093_gmo_9781561592630.article.19221,Motif,2001,R2,irrelevant,exclude,off-topic for this reason
+anon2002-reminiscence-10.1093_gmo_9781561592630.article.o009217,Reminiscence motif,2002,R2,irrelevant,exclude,off-topic for this reason
+fallows2001-headmotif-10.1093_gmo_9781561592630.article.12638,Head-motif,2001,R2,irrelevant,exclude,off-topic for this reason
+zhou2026-trainingfree-10.2139_ssrn.7635453,Training-Free Style Guidance for Music-Conditioned Ethnic Dance Generation,2026,R2,irrelevant,exclude,off-topic for this reason
+zhou2026-trainingfree-10.2139_ssrn.7635452,Training-Free Style Guidance for Music-Conditioned Ethnic Dance Generation,2026,R2,irrelevant,exclude,off-topic for this reason
+lim2020-styleconditioned-10.1109_icme46284.2020.9102870,Style-Conditioned Music Generation,2020,R2,irrelevant,exclude,off-topic for this reason
+zhou2022-a-10.1145_3536221.3556618,A Spatio-temporal Learning for Music Conditioned Dance Generation,2022,R2,irrelevant,exclude,off-topic for this reason
+majumder2025-neural-10.1109_bigdata66926.2025.11401732,Neural Motif Recombination: A Transformer-Based Framework for Cross-Genre Music Generation,2025,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+sulun2022-symbolic-10.1109_access.2022.3169744,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,R2,irrelevant,exclude,off-topic for this reason
+comanducci2023-variational-10.1186_s13636-023-00288-5,Variational Autoencoders for chord sequence generation conditioned on Western harmonic music complexity,2023,R2,irrelevant,exclude,off-topic for this reason
+ji2024-emomusictv-10.1109_tmm.2023.3276177,EmoMusicTV: Emotion-Conditioned Symbolic Music Generation With Hierarchical Transformer VAE,2024,R2,irrelevant,exclude,off-topic for this reason
+zhao2024-music-10.1109_lsp.2024.3358978,Music Conditioned Generation for Human-Centric Video,2024,R2,irrelevant,exclude,off-topic for this reason
+sun2024-emotionconditioned-10.1109_cec60901.2024.10612075,Emotion-Conditioned MusicLM: Enhancing Emotional Resonance in Music Generation,2024,R2,irrelevant,exclude,off-topic for this reason
+xuanchen2025-musicweaver-10.48550_arxiv.2509.21714,MusicWeaver: Programmable Long-Form Music Generation with Provably Local Editing,2025,R2,irrelevant,exclude,off-topic for this reason
+huang2018-musictransformer,Music Transformer,2018,R2,mixed,include,
+li2023-melodydiffusion-10.3390_math11081915,MelodyDiffusion: Chord-Conditioned Melody Generation Using a Transformer-Based Diffusion Model,2023,R2,irrelevant,exclude,off-topic for this reason
+shih2023-theme,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2023,R2,mixed,include,
+choi2021-chord-10.1109_access.2021.3065831,Chord Conditioned Melody Generation With Transformer Based Decoders,2021,R2,irrelevant,exclude,off-topic for this reason
+velasquez2026-textqmelody-10.1109_smartnets69662.2026.11604687,TextQ-Melody: Semantically-Conditioned Quantum Variational Circuits for Text-to-Melody Generation,2026,R2,irrelevant,exclude,off-topic for this reason
+chen2020-melodyconditioned-10.1109_ism.2020.00040,Melody-Conditioned Lyrics Generation with SeqGANs,2020,R2,irrelevant,exclude,off-topic for this reason
+anon2025-theory-10.25236_ajcis.2025.081005,Theory Structured Harmonic Embeddings for Chord Conditioned Melody Generation,2025,R2,irrelevant,exclude,off-topic for this reason
+anon2026-review-10.1039_d6dd00705h_v1_review1,"Review for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+anon2026-review-10.1039_d6dd00705h_v2_review1,"Review for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+anon2026-review-10.1039_d6dd00705h_v1_review2,"Review for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+anon2026-review-10.1039_d6dd00705h_v1_review3,"Review for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+zhao2026-twgan-10.31449_inf.v50i8.11624,T-WGAN: A Transformer-Wasserstein GAN Approach for Melody Generation with Structural and Rhythmic Fidelity,2026,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+zhou2025-emelodygen-10.53941_tai.2025.100013,EMelodyGen: Emotion-Conditioned Melody Generation in ABC Notation with Musical Feature Templates,2025,R2,irrelevant,exclude,off-topic for this reason
+anon2026-decision-10.1039_d6dd00705h_v2_decision1,"Decision letter for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+anon2026-decision-10.1039_d6dd00705h_v1_decision1,"Decision letter for ""NEAT-POCKET: Pocket-Conditioned Autoregressive 3D Molecular Generation with a Neighborhood-Guided Set Transformer""",2026,R2,irrelevant,exclude,off-topic for this reason
+lv2025-small-10.1007_978-981-96-2071-5_3,Small Tunes Transformer: Exploring Macro and Micro-level Hierarchies for Skeleton-Conditioned Melody Generation,2025,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+donahuend-when-10.2307_j.ctv65sxk1.11,When Copying Is Not Copying:,,R2,irrelevant,exclude,off-topic for this reason
+salem2024-is-10.61955_mvuhtq,Is Copying Law Plagiarism? Are you Kidding Me?,2024,R2,irrelevant,exclude,off-topic for this reason
+intronand-international-10.4018_978-1-59904-801-7.ch008,International Students and Plagiarism Detection Systems,,R2,irrelevant,exclude,off-topic for this reason
+lampert2008-societys-10.1016_b978-1-84334-282-3.50001-x,Society’s pervasive culture of copying,2008,R2,irrelevant,exclude,off-topic for this reason
+groucutt2008-cheating-10.1007_978-1-137-06149-2_6,"Cheating: Copying, Collusion and Plagiarism",2008,R2,irrelevant,exclude,off-topic for this reason
+roberts2011-an-10.1111_j.1365-3148.2011.01107.x,An epidemic of plagiarism: original text is best but when is copying copying?,2011,R2,irrelevant,exclude,off-topic for this reason
+barclay2001-instruments-10.1093_gmo_9781561592630.article.46526,"Instruments, conservation, restoration, copying of",2001,R2,irrelevant,exclude,off-topic for this reason
+ajay2025-melodic-10.1109_icdsis65355.2025.11070575,Melodic Integrity: Enhanced Approach for Music Generation and Plagiarism Detection Model,2025,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+lund-question-10.22215_etd_2019-13754,Question Generation with Adaptive Copying Neural Networks,,R2,irrelevant,exclude,off-topic for this reason
+shiga2016-copying-10.4000_transposition.1569,Copying machines,2016,R2,irrelevant,exclude,off-topic for this reason
+anon2018-study-10.17091_kswm.2018..39.61,Study on the difference between Plagiarism and Japanese style in Popular Music Forbidden Songs : Focusing on the original review data,2018,R2,irrelevant,exclude,off-topic for this reason
+anon2022-copying-10.2514_1.g006564,Copying Oneself Without Citation Is Plagiarism,2022,R2,irrelevant,exclude,off-topic for this reason
+roxas2006-automatic-10.1109_ithet.2006.339768,Automatic Generation of Plagiarism Detection Among Student Programs,2006,R2,irrelevant,exclude,off-topic for this reason
+cameron2020-what-10.1007_978-3-030-42109-0_1,What Is Plagiarism and What Is Musical Plagiarism?,2020,R2,irrelevant,exclude,off-topic for this reason
+bown2026-training-10.1525_9780520438972-008,Training Data Attribution in Music AI: Analyzing Strategies and Their Discourses of Value,2026,R2,irrelevant,exclude,off-topic for this reason
+anthony2026-forensic-10.5281_zenodo.19698993,Forensic Audit and Cryptographic Lineage Analysis: The Expropriation of Sovereign Infrastructure and Memetic Assets,2026,R2,irrelevant,exclude,off-topic for this reason
+anthony2026-forensic-10.5281_zenodo.19698994,Forensic Audit and Cryptographic Lineage Analysis: The Expropriation of Sovereign Infrastructure and Memetic Assets,2026,R2,irrelevant,exclude,off-topic for this reason
+tomasevic2023-exploring-10.4324_9781003457541-9,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2023,R2,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+xue2026-scene-10.1117_12.3106881,Scene evaluation of English teaching video images based on active-learning annotation algorithm,2026,R2,irrelevant,exclude,off-topic for this reason
+tomasevic2021-exploring-10.1080_17459737.2021.1943026,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2021,R2,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+lartillot2002-generalized-10.1007_3-540-36182-0_39,Generalized Musical Pattern Discovery by Analogy from Local Viewpoints,2002,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+zheng2009-a-10.1109_fskd.2009.369,A Novel Graph-Based Image Annotation Refinement Algorithm,2009,R2,irrelevant,exclude,off-topic for this reason
+li2021-automatic-10.1016_j.patrec.2021.09.011,Automatic Annotation Algorithm of Medical Radiological Images using Convolutional Neural Network,2021,R2,irrelevant,exclude,off-topic for this reason
+chen2012-an-10.1016_j.patrec.2012.03.008,An annotation rule extraction algorithm for image retrieval,2012,R2,irrelevant,exclude,off-topic for this reason
+anonnd-analytical-10.1021_acs.analchem.3c02789.s001,Analytical Strategy for Oxylipin Annotation by Combining Chemical Derivatization-Based Retention Index Algorithm and Feature Tandem Mass Spectrometric Fragmentation as a Biomarker Discovery Tool,,R2,irrelevant,exclude,off-topic for this reason
+volk2024-musical-10.21428_4020e7ff.14cdbc10,"Musical pattern discovery: a dialogue between Music Information Retrieval, Musicology and Music Therapy",2024,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+anon1932-the-10.2307_918634,The Annotation of Gramophone Records,1932,R2,irrelevant,exclude,off-topic for this reason
+saintdizier2014-the-10.1002_9781119004998.ch3,The Symbolism of Musical Elements,2014,R2,irrelevant,exclude,off-topic for this reason
+anon2014-front-10.1002_9781119004998.fmatter,Front Matter,2014,R2,irrelevant,exclude,off-topic for this reason
+bastanfard2021-improving-10.1109_icee52715.2021.9544273,Improving the Accuracy of the Annotation Algorithm in Pattern-Based Tennis Game Video,2021,R2,irrelevant,exclude,off-topic for this reason
+saintdizier2014-a-10.1002_9781119004998.ch5,A Rhetoric Analysis of Musical Works,2014,R2,irrelevant,exclude,off-topic for this reason
+choi2010-a-10.1016_j.patrec.2010.06.013,A causal discovery algorithm using multiple regressions,2010,R2,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.15706638,The Clay Millennium Problems as Recursive System Attractors,2025,R2,irrelevant,exclude,off-topic for this reason
+anon1984-chapter-10.13109_9783666251795.73,Chapter 5: Motif-sequences and their repetition with variation,1984,R2,irrelevant,exclude,off-topic for this reason
+anonnd-analysis-10.53846_goediss-7165,Analysis of expression profile and gene variation via development of methods for Next Generation Sequencing data,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s005,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s007,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s009,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s002,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s008,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s006,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s001,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s010,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s003,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.1021_cg049622c.s004,The 2-Aminopyridinium-carboxylate Supramolecular Heterosynthon: A Robust Motif for Generation of Multiple-Component Crystals,,R2,irrelevant,exclude,off-topic for this reason
+guerpillon2025-la-10.5840_zeta-phenimage20254,La vérité du phénomène ou l’image,2025,R2,irrelevant,exclude,off-topic for this reason
+anonnd-cadmium-10.1021_acs.inorgchem.6b02196.s002,Cadmium Compounds with an [N3C] Atrane Motif: Evidence for the Generation of a Cadmium Hydride Species,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-a-10.1021_acs.inorgchem.1c02861.s001,A Potassium Tungsten Oxyfluoride with Strong Second-Harmonic Generation Response Derived from Anion-Ordered Functional Motif,,R2,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.18233709,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R2,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.23352136,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R2,irrelevant,exclude,off-topic for this reason
+nanjie2026-the-10.5281_zenodo.17520561,The Nature of Reality: The Quantum Narrative Matrix Hypothesis,2026,R2,irrelevant,exclude,off-topic for this reason
+nanjie2026-the-10.5281_zenodo.23729585,The Nature of Reality: The Quantum Narrative Matrix Hypothesis,2026,R2,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18359260,"The Nexus Recursive Harmonic Framework: Reality as Unbounded, Observerless Computation (SILR / RHA / CST) Ver 2",2026,R2,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18358304,"The Nexus Recursive Harmonic Framework   ## Reality as Unbounded, Observerless Computation (SILR / RHA / CST)",2026,R2,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17619838,The Nexus Recursive Framework: A Self-Referential Harmonic Thesis,2025,R2,irrelevant,exclude,off-topic for this reason
+mark2026-deholtz-10.5281_zenodo.21941613,DeHoLTZ tau v.20: seed ∑ cos(π(√2)ⁿτ) / 2 dS/tau >0 uniting mainstream physics. (DB with 1600+ posts) Entropi drives the universe not time(sec) No ad hocs or free parameters needed not a  a ToE,2026,R2,irrelevant,exclude,off-topic for this reason
+mark2026-holtztau-10.5281_zenodo.20534827,"HoLTZtau v19 Unifier of known sciences .Chained from seed , derived SI base units, constants like the fine-structure α, and cosmological parameters such as Ω_m, Ω_Λ, n_s, H₀, and σ₈ without free parameters or ad-hoc inputs",2026,R2,irrelevant,exclude,off-topic for this reason
+l2026-the-10.5281_zenodo.19079026,"The Fractal Correction Engine: A Complete Knowledge Base Across 92 Publications Spanning Classical Mechanics, Quantum Physics, Cosmology, and Pure Mathematics",2026,R2,irrelevant,exclude,off-topic for this reason
+l2026-the-10.5281_zenodo.21348349,"The Fractal Correction Engine: A Complete Knowledge Base Across 92 Publications Spanning Classical Mechanics, Quantum Physics, Cosmology, and Pure Mathematics",2026,R2,irrelevant,exclude,off-topic for this reason
+dashawn2025-algo-10.5281_zenodo.16331466,ALGO,2025,R2,irrelevant,exclude,off-topic for this reason
+margulis2016-repetition-10.1525_mp.2016.33.4.509,Repetition Enhances the Musicality of Randomly Generated Tone Sequences,2016,R2,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+mcgrath2017-repetition-10.4324_9781315607566-3,Repetition in music and literature,2017,R2,irrelevant,exclude,off-topic for this reason
+anon2021-track-10.5040_9781350932401,Track 43 Music with AB form of repetition and contrast.,2021,R2,irrelevant,exclude,off-topic for this reason
+anon2013-music-10.5040_9781472548092.ch-001,"Music, difference and repetition",2013,R2,irrelevant,exclude,off-topic for this reason
+danielsen2018-time-10.5040_9781501324871.ch-002,Time and Time Again,2018,R2,irrelevant,exclude,off-topic for this reason
+wolf2026-repetition-10.1163_9789004758155-002,Repetition in Literature and Music,2026,R2,irrelevant,exclude,off-topic for this reason
+clercq2018-a-10.5040_9781501324871.ch-009,A Psychological Perspective on Repetition in Popular Music,2018,R2,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0013,Repetition (2),2017,R2,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0012,Repetition (1),2017,R2,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0014,Repetition (3),2017,R2,irrelevant,exclude,off-topic for this reason
+hoene2026-kae-10.1163_9789004758155-013,Kae Tempest’s Brand New Ancients: Repetition and Variation in Spoken Word (and Music) Performance,2026,R2,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0015,Repetition (4),2017,R2,irrelevant,exclude,off-topic for this reason
+mcgrath2017-music-10.4324_9781315607566-2,Music and literature,2017,R2,irrelevant,exclude,off-topic for this reason
+anon2019-2-10.1525_9780520945692-005,"2. Recording, Repetition, and Memory in Absolute Music",2019,R2,irrelevant,exclude,off-topic for this reason
+mcgrath2017-samuel-10.4324_9781315607566,"Samuel Beckett, Repetition and Modern Music",2017,R2,irrelevant,exclude,off-topic for this reason
+stephen2026-the-10.5281_zenodo.22831847,THE LEADERSHIP COMPASS,2026,R2,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442270,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R2,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442269,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R2,irrelevant,exclude,off-topic for this reason
+dean2025-recursive-10.5281_zenodo.16787703,Recursive Harmonic Architecture and Nexus: A Universal Symbolic Logic Substrate for Emergence and Resolution,2025,R2,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17211578,The White Puzzle: A Unified Geometric-Harmonic Framework for the P vs. NP Problem,2025,R2,irrelevant,exclude,off-topic for this reason
+dean2025-a-10.5281_zenodo.17673767,A Unified Framework for Computational Substrate Access via Adaptive Harmonic Rasterization Collapse,2025,R2,irrelevant,exclude,off-topic for this reason
+dean2025-adaptive-10.5281_zenodo.17606682,Adaptive Harmonic Rasterization Collapse Engine: A Unified Recursive Harmonic Framework and Prototype Implementation,2025,R2,irrelevant,exclude,off-topic for this reason
+dean2025-adaptive-10.5281_zenodo.17605994,Adaptive Harmonic Rasterization Collapse Engine: A Unified Recursive Harmonic Framework and Prototype Implementation,2025,R2,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.20261120,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R2,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.23443083,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R2,irrelevant,exclude,off-topic for this reason
+wang2025-motif,Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification,2025,R2,opposes,include,
+lartillot2008-motivic-10.4018_978-1-59904-663-1.ch011,Motivic Pattern Extraction in Symbolic Domain,2008,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+hinkleturner2016-symbolic-10.1093_gmo_9781561592630.article.l2291557,Symbolic Sound Corporation,2016,R2,irrelevant,exclude,off-topic for this reason
+anonnd-revisiting-10.1108_s0163-2396_2014_0000042018,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,,R2,irrelevant,exclude,off-topic for this reason
+fodil2024-towards-10.5220_0012368500003654,Towards Better Motif Detection: Comparative Analysis of Several Symbolic Methods,2024,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+rowe2009-split-10.1080_07494460802664015,Split Levels: Symbolic to Sub-symbolic Interactive Music Systems,2009,R2,irrelevant,exclude,off-topic for this reason
+lartillotnd-efficient-10.1109_wi.2005.58,Efficient Extraction of Closed Motivic Patterns in Multi-Dimensional Symbolic Representations of Music,,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anon2009-symbolic-10.1109_9780470546512.ch11,Symbolic Methods in Semiconductor Parameter Extraction,2009,R2,irrelevant,exclude,off-topic for this reason
+yund-motifbased-10.31274_td-20260804-6,"Motif-based Graph Neural Networks: Representation, interpretation, and extraction",,R2,irrelevant,exclude,off-topic for this reason
+hu2024-the-10.1109_tmm.2023.3321495,The Beauty of Repetition: An Algorithmic Composition Model With Motif-Level Repetition Generator and Outline-to-Music Generator in Symbolic Music Generation,2024,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anonnd-supplementary-10.7554_elife.07424.017,Supplementary file 2.,,R2,irrelevant,exclude,off-topic for this reason
+anon1978-symbolic-10.1016_0026-2714_78_90047-1,Symbolic reliability evaluation using logical signal relations,1978,R2,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17336238,The Nexus Dual-Phase Law: A Unified Recursive Framework,2025,R2,irrelevant,exclude,off-topic for this reason
+dashawn2025-algo-10.5281_zenodo.16376539,ALGO Mobility Systems,2025,R2,irrelevant,exclude,off-topic for this reason
+dashawn2025-algo-10.5281_zenodo.16226660,ALGO Mobility Systems,2025,R2,irrelevant,exclude,off-topic for this reason
+anon1969-evaluating-10.2307_354146,Evaluating Thematic Approaches,1969,R2,irrelevant,exclude,off-topic for this reason
+anon1970-perception-10.2307_357337,Perception and the Thematic Approach in the Composition Course,1970,R2,irrelevant,exclude,off-topic for this reason
+veroff1992-thematic-10.1017_cbo9780511527937.007,Thematic apperceptive methods in survey research,1992,R2,irrelevant,exclude,off-topic for this reason
+asad2026-mapping-10.2196_preprints.96335,Mapping the Thematic Landscape of Value-Based Healthcare Implementation: Evidence Mapping with Computational Thematic Synthesis (Preprint),2026,R2,irrelevant,exclude,off-topic for this reason
+swart2019-thematic-10.4135_9781526468666,Thematic Analysis of Survey Responses From Undergraduate Students,2019,R2,irrelevant,exclude,off-topic for this reason
+jones2023-computational-10.3102_2013493,Computational Music Composition: K–12 Teacher Professional Development for Using Music Composition to Introduce Computer Coding,2023,R2,irrelevant,exclude,off-topic for this reason
+anon2020-development-10.7176_jep_11-23-03,Development of Teaching Based on A Survey to Improve the Motivation and Learning Outcomes of Students in Thematic Learning in Class IV,2020,R2,irrelevant,exclude,off-topic for this reason
+liu2017-computational-10.1109_tetci.2016.2642200,Computational Intelligence in Music Composition: A Survey,2017,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+ma2025-qualitative-10.54097_v1jdsq34,Qualitative Survey Analysis of Higher Education Students' Experience of Mindfulness - Thematic Analysis,2025,R2,irrelevant,exclude,off-topic for this reason
+peres2024-thematic-10.1590_scielopreprints.7935,THEMATIC RELATIONS: A STUDY ON CONCEPTUAL COMPOSITION IN BRAZILIAN PORTUGUESE,2024,R2,irrelevant,exclude,off-topic for this reason
+anon2018-consideration-10.5194_gi-2018-30-rc3,"Consideration of NDVI Thematic Changes on Density Analysis and Floristic Composition of Wadi Yalamlam, Saudi Arabia",2018,R2,irrelevant,exclude,off-topic for this reason
+anonnd-thematic-10.26686_wgtn.17007613,Thematic Process and Motivic-Developmental Approaches to Composition in three works for Jazz Orchestra,,R2,irrelevant,exclude,off-topic for this reason
+anon1988-ii-10.1355_9789814379595-005,II: THE DEVELOPMENT OF MODERN FICTION IN SOUTHEAST ASIA--A BRIEF SURVEY,1988,R2,irrelevant,exclude,off-topic for this reason
+anon2022-leveraging-10.22617_tcs220549-2,Leveraging Thematic Circuits for BIMSTEC Tourism Development,2022,R2,irrelevant,exclude,off-topic for this reason
+calderonello1987-why-10.2307_357768,Why We Write: A Thematic Reader,1987,R2,irrelevant,exclude,off-topic for this reason
+jeanette2025-online-10.5281_zenodo.15483374,"Online Appendix: Designing Education for the AI Era (Methods, Corpus, and Search Queries)",2025,R2,irrelevant,exclude,off-topic for this reason
+jeanette2025-online-10.5281_zenodo.15481995,"Online Appendix: Designing Education for the AI Era (Methods, Corpus, and Search Queries)",2025,R2,irrelevant,exclude,off-topic for this reason
+dirk2019-a-10.5281_zenodo.3473040,A Mobile Visual Analytics Approach for Instant Trend Analysis in Mobile Contexts,2019,R2,irrelevant,exclude,off-topic for this reason
+dirk2019-a-10.5281_zenodo.3473041,A Mobile Visual Analytics Approach for Instant Trend Analysis in Mobile Contexts,2019,R2,irrelevant,exclude,off-topic for this reason
+vempala2024-an-10.32920_25413337,An Empirically Derived Measure of Melodic Similarity,2024,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+vempala2024-an-10.32920_25413337.v1,An Empirically Derived Measure of Melodic Similarity,2024,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+schmuckler1999-testing-10.2307_40285795,Testing Models of Melodic Contour Similarity,1999,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+schmuckler2010-melodic-10.1525_mp.2010.28.2.169,Melodic Contour Similarity Using Folk Melodies,2010,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+cambouropoulos2001-melodic-10.1525_mp.2001.18.3.347,"Melodic Cue Abstraction, Similarity, and Category Formation: A Formal Model",2001,R2,irrelevant,exclude,off-topic for this reason
+typke2007-transportation-10.1177_102986490701100107,Transportation distances and human perception of melodic similarity,2007,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+vempala2015-an-10.1080_09298215.2015.1080284,An Empirically Derived Measure of Melodic Similarity,2015,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+prince2014-contributions-10.1037_a0038010,"Contributions of pitch contour, tonality, rhythm, and meter to melodic similarity.",2014,R2,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+callejas2015-using-10.21437_interspeech.2015-65,Using profile similarity to measure agreement in personality perception,2015,R2,irrelevant,exclude,off-topic for this reason
+anon2014-similarity-10.4135_9781452283012.n348,"Similarity, Melodic",2014,R2,irrelevant,exclude,off-topic for this reason
+thompson1999-review-10.2307_40285895,"Review: <i>Melodic Similarity: Concepts, Procedures, and Applications (Computing in Musicology 11)</i>, by Walter B. Hewlett and Eleanor Selfridge-Field",1999,R2,irrelevant,exclude,off-topic for this reason
+cuddy1995-expectancies-10.3758_bf03213071,Expectancies generated by melodic intervals: Perceptual judgments of melodic continuity,1995,R2,irrelevant,exclude,off-topic for this reason
+sallat2015-music-10.1155_2015_606470,Music Perception Influences Language Acquisition: Melodic and Rhythmic-Melodic Perception in Children with Specific Language Impairment,2015,R2,irrelevant,exclude,off-topic for this reason
+cuddy2024-toward-10.32920_25413031.v1,Toward a Motor Theory of Melodic Perception,2024,R2,irrelevant,exclude,off-topic for this reason
+cuddy2024-toward-10.32920_25413031,Toward a Motor Theory of Melodic Perception,2024,R2,irrelevant,exclude,off-topic for this reason
+drabkin2001-theme-10.1093_gmo_9781561592630.article.27789,Theme,2001,R2,irrelevant,exclude,off-topic for this reason
+anon2001-theme-10.1093_gmo_9781561592630.article.27790,Theme group,2001,R2,irrelevant,exclude,off-topic for this reason
+anon2003-theme-10.1093_gmo_9781561592630.article.j445900,Theme (jazz),2003,R2,irrelevant,exclude,off-topic for this reason
+baconnd-the-10.1515_9783110973976.204,The Faust Theme in Romantic Music,,R2,irrelevant,exclude,off-topic for this reason
+anon2004-conclusion-10.1515_9781474472036-008,Conclusion,2004,R2,irrelevant,exclude,off-topic for this reason
+berghahnnd-transformations-10.1515_9783110973976.160,Transformations of the Faust Theme,,R2,irrelevant,exclude,off-topic for this reason
+cerfnd-the-10.1515_9783110973976.461,The Faust Theme in Twentieth-Century Opera,,R2,irrelevant,exclude,off-topic for this reason
+anon1983-2-10.1515_9783110849813.17,2. THEME OF STATE AND THEME OF ACTION (I),1983,R2,irrelevant,exclude,off-topic for this reason
+anon1983-3-10.1515_9783110849813.27,3. THEME OF STATE AND THEME OF ACTION (II),1983,R2,irrelevant,exclude,off-topic for this reason
+anon2004-introduction-10.1515_9781474472036-002,Introduction,2004,R2,irrelevant,exclude,off-topic for this reason
+anon2018-theme-10.5040_9781350983724,Theme,2018,R2,irrelevant,exclude,off-topic for this reason
+degloma2024-themedriven-10.1002_symb.692,Theme‐Driven Social Analysis: Three Approaches,2024,R2,irrelevant,exclude,off-topic for this reason
+rosar2022-theme-10.1558_jfm.21422,Theme Songs without Words,2022,R2,irrelevant,exclude,off-topic for this reason
+anon1964-the-10.4159_harvard.9780674432918.c2,The theme,1964,R2,irrelevant,exclude,off-topic for this reason
+meyman2026-the-10.2139_ssrn.6428004,The Poet as Biological Language Model: On the Structural Resemblance Between Poetic Composition and Large Language Model Inference,2026,R2,irrelevant,exclude,off-topic for this reason
+chandrasnd-large-10.31979_etd.v7sz-5v3s,Large Language Model powered ETL Pipeline Development A Project Report,,R2,irrelevant,exclude,off-topic for this reason
+sandfreni2024-challenges-10.4018_979-8-3693-3860-5.ch002,Challenges in Large Language Model Development and AI Ethics,2024,R2,irrelevant,exclude,off-topic for this reason
+ajiki2026-automatic-10.5220_0014491100004058,Automatic Program Repair Using Large Language Models in Model-Based Development,2026,R2,irrelevant,exclude,off-topic for this reason
+zhangnd-causalchat-10.1109_tvcg.2025.3602448_mm1,CausalChat: Interactive Causal Model Development and Refinement Using Large Language Models_supp4-3602448.mp4,,R2,irrelevant,exclude,off-topic for this reason
+zhangnd-causalchat-10.1109_tvcg.2025.3602448_mm3,CausalChat: Interactive Causal Model Development and Refinement Using Large Language Models_supp3-3602448.pdf,,R2,irrelevant,exclude,off-topic for this reason
+zhangnd-causalchat-10.1109_tvcg.2025.3602448_mm4,CausalChat: Interactive Causal Model Development and Refinement Using Large Language Models_supp2-3602448.pdf,,R2,irrelevant,exclude,off-topic for this reason
+zhangnd-causalchat-10.1109_tvcg.2025.3602448_mm2,CausalChat: Interactive Causal Model Development and Refinement Using Large Language Models_supp1-3602448.pdf,,R2,irrelevant,exclude,off-topic for this reason
+zhernevskii2026-large-10.64898_2026.05.20.726735,Large language model inference of macromolecular complex composition via model consensus and experimental data integration,2026,R2,irrelevant,exclude,off-topic for this reason
+castromondragonnd-development-10.70675_5e2a844ez7cd5z4be2z8089z189dc0ade00a,Development of bioinformatics methods for the analysis of large collections of transcription factor binding motifs : positional motif enrichment and motif clustering,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-music-10.58837_chula.the.2025.193,Music generation using large language models : a case study on traditional Thai music,,R2,irrelevant,exclude,off-topic for this reason
+anonnd-figure-10.7717_peerj.8467_fig-7,"Figure 7: Motif logo, the amino acid composition of each conserved motif.",,R2,irrelevant,exclude,off-topic for this reason
+anon2020-repeated-10.4135_9781526421036907577,Repeated Cross-Sections,2020,R2,irrelevant,exclude,off-topic for this reason
+verbeek2005-pseudo-10.2139_ssrn.869445,Pseudo Panels and Repeated Cross-Sections,2005,R2,irrelevant,exclude,off-topic for this reason
+verbeek2004-estimating-10.2139_ssrn.585561,Estimating Dynamic Models from Repeated Cross-Sections,2004,R2,irrelevant,exclude,off-topic for this reason
+anon2017-persistence-10.1201_9781315191386-18,Persistence of Repeated Themes (August – December 1970),2017,R2,irrelevant,exclude,off-topic for this reason
+anon1922-repeated-10.1016_s0140-6736_01_33260-9,REPEATED CÆSAREAN SECTIONS.,1922,R2,irrelevant,exclude,off-topic for this reason
+asami2025-modified-10.2139_ssrn.5130468,Modified DMLDiD for Repeated Cross-Sections: a Note on Chang(2020),2025,R2,irrelevant,exclude,off-topic for this reason
+manski2011-deterrence-10.3386_w17455,Deterrence and the Death Penalty: Partial Identification Analysis Using Repeated Cross Sections,2011,R2,irrelevant,exclude,off-topic for this reason
+dhaultfoeuille2026-nonlinear-10.1920_wp.cem.2013.4013,Nonlinear difference-in-differences in repeated cross sections with continuous treatments,2026,R2,irrelevant,exclude,off-topic for this reason
+balcazar2015-longrun-10.1596_1813-9450-7153,Long-Run Effects of Democracy on Income Inequality: Evidence from Repeated Cross-Sections,2015,R2,irrelevant,exclude,off-topic for this reason
+dang2022-measuring-10.2139_ssrn.4310235,Measuring Poverty Dynamics with Synthetic Panels Based on Repeated Cross-Sections,2022,R2,irrelevant,exclude,off-topic for this reason
+tsyawo2018-recovering-10.2139_ssrn.3194286,Recovering Distributions for the Estimation of Treatment Effects Under Partly Unobserved Treatment with Repeated Cross-Sections,2018,R2,irrelevant,exclude,off-topic for this reason
+landeghem2012-panel-10.2139_ssrn.2146594,Panel Conditioning and Self-Reported Satisfaction: Evidence from International Panel Data and Repeated Cross-Sections,2012,R2,irrelevant,exclude,off-topic for this reason
+glicksman2012-stem-10.1177_1087057112463875,Stem Cell Themes: Promises and Challenges,2012,R2,irrelevant,exclude,off-topic for this reason
+kieke2026-estimating-10.2139_ssrn.7575961,Estimating Cumulative Incidence Using the Repeated Cross-Sections Design,2026,R2,irrelevant,exclude,off-topic for this reason
+ornston2018-recurring-10.1201_9781351070201-5,Recurring Themes and Repeated Sequences in Metabolic Evolution,2018,R2,irrelevant,exclude,off-topic for this reason
+hadjeresnd-interactive-10.70675_e61251fezad0fz421azbf48za7b1536aabd7,Interactive deep generative models for symbolic music,,R2,irrelevant,exclude,off-topic for this reason
+herrerand-exploring-10.7764_tesisuc_ing_60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R2,irrelevant,exclude,off-topic for this reason
+huang2026-generative-10.2139_ssrn.7254141,Generative Relations and Music: Pre-Symbolic Manifestation and the Co-evolution of being,2026,R2,irrelevant,exclude,off-topic for this reason
+cunnington2019-towards-10.1109_bigdata47090.2019.9005569,Towards a Neural-Symbolic Generative Policy Model,2019,R2,irrelevant,exclude,off-topic for this reason
+takahashi2025-quantifying-10.18653_v1_2025.l2m2-1.8,Quantifying Memorization in Continual Pre-training with Japanese General or Industry-Specific Corpora,2025,R2,irrelevant,exclude,off-topic for this reason
+bai2021-on-10.1145_3447548.3467198,On Training Sample Memorization: Lessons from Benchmarking Generative Modeling with a Large-scale Competition,2021,R2,irrelevant,exclude,off-topic for this reason
+anon2011-symbolic-10.1201_b11041-20,Symbolic Data Mining in Musicology,2011,R2,irrelevant,exclude,off-topic for this reason
+fu2023-improve-10.1109_imcom56909.2023.10035617,Improve symbolic music pre-training model using MusicTransformer structure,2023,R2,irrelevant,exclude,off-topic for this reason
+xie2025-training-10.1109_cvpr52734.2025.02218,Training Data Provenance Verification: Did Your Model Use Synthetic Data from My Generative Model for Training?,2025,R2,irrelevant,exclude,off-topic for this reason
+deo2026-a-10.1109_isbi61048.2026.11515576,A Calibrated Memorization Index (MI) for Detecting Training Data Leakage in Generative MRI Models,2026,R2,irrelevant,exclude,off-topic for this reason
+changalidis2025-capacity-10.18653_v1_2025.l2m2-1.17,Capacity Matters: a Proof-of-Concept for Transformer Memorization on Real-World Data,2025,R2,irrelevant,exclude,off-topic for this reason
+blazic2026-beyond-10.58898_famedia.v1.4,BEYOND THE PROMPT: RECONCILING TRAINING DATA INGESTION AND MUSIC COPYRIGHT IN THE GENERATIVE AI ERA,2026,R2,irrelevant,exclude,off-topic for this reason
+mishra2005-a-10.1037_h0094039,A Theoretical Model of Musical Memorization.,2005,R2,irrelevant,exclude,off-topic for this reason
+zhao2025-let-10.1145_3731715.3733483,Let Network Decide What to Learn: Symbolic Music Understanding Model Based on Large-scale Adversarial Pre-training,2025,R2,irrelevant,exclude,off-topic for this reason
+mcgrath2017-repetition-10.4324_9781315607566-3,Repetition in music and literature,2017,R3,irrelevant,exclude,off-topic for this reason
+anon2021-track-10.5040_9781350932401,Track 43 Music with AB form of repetition and contrast.,2021,R3,irrelevant,exclude,off-topic for this reason
+anon2013-music-10.5040_9781472548092.ch-001,"Music, difference and repetition",2013,R3,irrelevant,exclude,off-topic for this reason
+hu2024-the-10.1109_tmm.2023.3321495,The Beauty of Repetition: An Algorithmic Composition Model With Motif-Level Repetition Generator and Outline-to-Music Generator in Symbolic Music Generation,2024,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+danielsen2018-time-10.5040_9781501324871.ch-002,Time and Time Again,2018,R3,irrelevant,exclude,off-topic for this reason
+wolf2026-repetition-10.1163_9789004758155-002,Repetition in Literature and Music,2026,R3,irrelevant,exclude,off-topic for this reason
+clercq2018-a-10.5040_9781501324871.ch-009,A Psychological Perspective on Repetition in Popular Music,2018,R3,irrelevant,exclude,off-topic for this reason
+cadwallader1984-schenkers-10.2307_745800,"Schenker's Unpublished Graphic Analysis of Brahms's Intermezzo Op. 117, No. 2: Tonal Structure and Concealed Motivic Repetition",1984,R3,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0013,Repetition (2),2017,R3,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0012,Repetition (1),2017,R3,irrelevant,exclude,off-topic for this reason
+hoene2026-kae-10.1163_9789004758155-013,Kae Tempest’s Brand New Ancients: Repetition and Variation in Spoken Word (and Music) Performance,2026,R3,irrelevant,exclude,off-topic for this reason
+mcgrath2017-music-10.4324_9781315607566-2,Music and literature,2017,R3,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0014,Repetition (3),2017,R3,irrelevant,exclude,off-topic for this reason
+einarsson2015-desiringmachines-10.7757_persnewmusi.53.1.0005,"Desiring-Machines: In between Difference and Repetition, Performer and Conductor, Cyclones and Physicality, Structure and Notation",2015,R3,irrelevant,exclude,off-topic for this reason
+brodsky2017-repetition-10.1525_california_9780520279360.003.0015,Repetition (4),2017,R3,irrelevant,exclude,off-topic for this reason
+stephen2026-the-10.5281_zenodo.22831847,THE LEADERSHIP COMPASS,2026,R3,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442269,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R3,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442270,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R3,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.18233709,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R3,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.23352136,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R3,irrelevant,exclude,off-topic for this reason
+dean2025-recursive-10.5281_zenodo.16787703,Recursive Harmonic Architecture and Nexus: A Universal Symbolic Logic Substrate for Emergence and Resolution,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18359260,"The Nexus Recursive Harmonic Framework: Reality as Unbounded, Observerless Computation (SILR / RHA / CST) Ver 2",2026,R3,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18358304,"The Nexus Recursive Harmonic Framework   ## Reality as Unbounded, Observerless Computation (SILR / RHA / CST)",2026,R3,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17641669,The Nexus Recursive Harmonic Framework: A Self-Referential and Self-Governing Universe,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17211578,The White Puzzle: A Unified Geometric-Harmonic Framework for the P vs. NP Problem,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.15706638,The Clay Millennium Problems as Recursive System Attractors,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-a-10.5281_zenodo.17673767,A Unified Framework for Computational Substrate Access via Adaptive Harmonic Rasterization Collapse,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-adaptive-10.5281_zenodo.17606682,Adaptive Harmonic Rasterization Collapse Engine: A Unified Recursive Harmonic Framework and Prototype Implementation,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-adaptive-10.5281_zenodo.17605994,Adaptive Harmonic Rasterization Collapse Engine: A Unified Recursive Harmonic Framework and Prototype Implementation,2025,R3,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.20261120,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R3,irrelevant,exclude,off-topic for this reason
+jun2013-music-10.1007_s11042-013-1761-9,Music structure analysis using self-similarity matrix and two-stage categorization,2013,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+razpet2002-a-10.1016_s0012-365x_01_00098-x,A self-similarity structure generated by king's walk,2002,R3,irrelevant,exclude,off-topic for this reason
+cheng2018-music-10.1109_icassp.2018.8461319,Music Structure Boundary Detection and Labelling by a Deconvolution of Path-Enhanced Self-Similarity Matrix,2018,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+shiu2006-similarity-10.1145_1178723.1178734,Similarity matrix processing for music structure analysis,2006,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+jun2013-music-10.1145_2448556.2448638,Music segmentation and summarization based on self-similarity matrix,2013,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anon2017-appendix-10.12987_9780300156720-005,Appendix 2. Similarity Relations,2017,R3,irrelevant,exclude,off-topic for this reason
+kauppinen2013-music-10.1109_waspaa.2013.6701855,Music self-similarity modeling using augmented nonnegative matrix factorization of block and stripe patterns,2013,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+marmoretnd-unsupervised-10.70675_63433a1ezc187z4a00z8651z306eb36a9dc5,Unsupervised machine learning paradigms for the representation of music similarity and structure,,R3,irrelevant,exclude,off-topic for this reason
+khanna2025-fractals-10.21275_sr251001171758,Fractals and Fugues: How Self-Similarity Emerges in Musical Structure,2025,R3,irrelevant,exclude,off-topic for this reason
+pichardo2026-measuring-10.2139_ssrn.6208718,Measuring Self-Rating Bias in LLM-Generated Survey Data: A Semantic Similarity Framework for Independent Scale Mapping,2026,R3,irrelevant,exclude,off-topic for this reason
+lonsdale2016-selftostereotype-10.1177_0305735616656789,Self-to-stereotype matching and musical taste: Is there a link between self-to-stereotype similarity and self-rated music-genre preferences?,2016,R3,irrelevant,exclude,off-topic for this reason
+borg1987-matrix-10.1007_978-1-4612-4768-5_17,Matrix Algebra for SSA,1987,R3,irrelevant,exclude,off-topic for this reason
+hahn2021-reframing-10.30535_mto.27.2.10,Reframing Generated Rhythms and the Metric Matrix as Projections of Higher-Dimensional Lattices in Scott Joplin’s Music,2021,R3,irrelevant,exclude,off-topic for this reason
+cuciurean2013-selfsimilarity-10.7202_1014783ar,Self-Similarity and Compositional Strategies in the Music of Milton Babbitt,2013,R3,irrelevant,exclude,off-topic for this reason
+ushenko2012-twodimensional-10.1117_12.928481,Two-dimensional Mueller matrix phase tomography of self-similarity birefringence structure of biological tissues,2012,R3,irrelevant,exclude,off-topic for this reason
+dean2025-recursive-10.5281_zenodo.18073535,Recursive Harmonic Intelligence: Formalization of the Pi-Metric Curvature Operator and Geodesic Engine Architecture within the Nexus Kernel,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18290141,"THE NEXUS RECURSIVE UNIVERSE: Vol 1 - Explanation, Examples and Toolkit",2026,R3,irrelevant,exclude,off-topic for this reason
+dean2025-universe-10.5281_zenodo.15832588,"Universe, Computation, and Mind as Recursive Harmonic Resonance",2025,R3,irrelevant,exclude,off-topic for this reason
+dean2026-formalizing-10.5281_zenodo.20524342,Formalizing Computational Instrument Identity: The Geometry of the Forced Dependency Aperture,2026,R3,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18255715,The Hydrodynamic-Computational Nexus: A Unified Field Theory of Planck-Scale Recursive Harmonics and the Emergence of Causal Structure,2026,R3,irrelevant,exclude,off-topic for this reason
+dean2025-nexus-10.5281_zenodo.17330190,Nexus 4: The Renderedness Law and the Ψ-Collapse Principle,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17983566,The Nexus Recursive Harmonic Framework: Formalizing Reality as Recursive Computation,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-recursive-10.5281_zenodo.16755772,Recursive Harmonic Architecture: A Cross-Domain Synthesis of Harmonic Instabilities and Emergent Order,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2026-completeness-10.5281_zenodo.18270838,"Completeness and Convergence in Discrete Complex Systems: A Comprehensive Synthesis of Lattice Dynamics, Synchronization, and Information Geometry",2026,R3,irrelevant,exclude,off-topic for this reason
+xia2024-oratrans-10.2139_ssrn.4687385,Ora-Trans: Object Region Attention Transformer Based on Key Tokens Selector with Structure Feature Modeling for Fine-Grained Visual Classification,2024,R3,irrelevant,exclude,off-topic for this reason
+xia2024-oratrans-10.2139_ssrn.4691226,Ora-Trans: Object Region Attention Transformer Based on Key Tokens Selector with Structure Feature Modeling for Fine-Grained Visual Classification,2024,R3,irrelevant,exclude,off-topic for this reason
+sago2024-vision-10.5220_0012419200003654,Vision Transformer Interpretability via Prediction of Image Reflected Relevance Among Tokens,2024,R3,irrelevant,exclude,off-topic for this reason
+anon2013-form-10.5040_9781718212855.ch-006,Form and Structure,2013,R3,irrelevant,exclude,off-topic for this reason
+yang2020-beyond-10.1145_3340531.3411908,Beyond 512 Tokens: Siamese Multi-depth Transformer-based Hierarchical Encoder for Long-Form Document Matching,2020,R3,irrelevant,exclude,off-topic for this reason
+anon2018-tokens-10.1093_oseo_instance.00257977,Tokens,2018,R3,irrelevant,exclude,off-topic for this reason
+mark1991-language-10.2307_854003,"Language, Form and Structure in the Music of Michael Tippett",1991,R3,irrelevant,exclude,off-topic for this reason
+biswas2023-effective-10.2139_ssrn.4354038,Effective Document Image Enhancement Using tokens-to-token Transformer Network,2023,R3,irrelevant,exclude,off-topic for this reason
+yang2023-topk-10.1109_icassp49357.2023.10097170,Top-K Visual Tokens Transformer: Selecting Tokens for Visible-Infrared Person Re-Identification,2023,R3,irrelevant,exclude,off-topic for this reason
+schenker1968-organic-10.2307_843310,Organic Structure in Sonata Form,1968,R3,irrelevant,exclude,off-topic for this reason
+jo2026-unveiling-10.2139_ssrn.6953366,Unveiling Sentiment Tokens Insights for Attention-Based Transformer Models With Explainable-AI,2026,R3,irrelevant,exclude,off-topic for this reason
+batt1988-function-10.7202_1014927ar,Function and Structure of Transitions in Sonata — Form Music of Mozart,1988,R3,irrelevant,exclude,off-topic for this reason
+anon2001-logische-10.1093_gmo_9781561592630.article.16878,Logische Form,2001,R3,irrelevant,exclude,off-topic for this reason
+anon2001-moment-10.1093_gmo_9781561592630.article.18920,Moment form,2001,R3,irrelevant,exclude,off-topic for this reason
+anon2001-plastische-10.1093_gmo_9781561592630.article.21916,Plastische Form,2001,R3,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18371198,The Flat and the Hierarchical: Recusing the Orthodoxy of the Noun-Verb Gap,2026,R3,irrelevant,exclude,off-topic for this reason
+chengli2026-stepaudio-10.48550_arxiv.2609.16034,StepAudio 3 Music Technical Report,2026,R3,irrelevant,exclude,off-topic for this reason
+iscomeback2026-a-10.5281_zenodo.20778397,A Unified Theory of Hypercomplex Systems,2026,R3,irrelevant,exclude,off-topic for this reason
+iscomeback2026-a-10.5281_zenodo.20778398,A Unified Theory of Hypercomplex Systems,2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.18715845,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.18665413,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.21297880,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+daniel2026-how-10.5281_zenodo.19432905,How Music Models Turn Sound Into Language,2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.18714700,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.18675866,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+jeanpaul2026-coheron-10.5281_zenodo.18675542,"Coheron:  a 4096 bit Word  that packs LF12 custom floats, to perform Wave operations , here is the what it can do",2026,R3,irrelevant,exclude,off-topic for this reason
+shawn2025-recursive-10.5281_zenodo.16030289,Recursive Harmonic Cosmogenesis: An Integrative Study from Spiral Foundations to Consciousness Fields,2025,R3,irrelevant,exclude,off-topic for this reason
+shawn2025-recursive-10.5281_zenodo.15806150,"Recursive Symbolic Systems, Semantic Attractors, and Latent Space Topology in Large Language Models",2025,R3,irrelevant,exclude,off-topic for this reason
+felix2024-supplementary-10.48436_9fsqb-ch029,"Supplementary Material for ""On Different Symbolic Music Representations for Algorithmic Composition Approaches based on Neural Sequence Models""",2024,R3,irrelevant,exclude,off-topic for this reason
+yalan2026-enhancing-10.1038_s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+zhao2026-longterm-10.1007_s44163-026-00982-1,Long-term symbolic music generation based on dilated convolutional adversarial networks and LM-VGAN,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anonnd-survival-10.1021_acs.est.6b05050.s001,Survival of Vinyl Chloride Respiring Dehalococcoides mccartyi under Long-Term Electron Donor Limitation,,R3,irrelevant,exclude,off-topic for this reason
+wang2026-multitrack-10.1504_ijict.2026.10076785,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+han2026-a-10.1038_s41598-026-79563-2,A long-term memory variational GAN for high-quality music generation and its application in music education,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+herrerand-exploring-10.7764_tesisuc_ing_60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R3,irrelevant,exclude,off-topic for this reason
+cao2026-anchored-10.18653_v1_2026.findings-acl.1574,Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+kennedy2007-longterm-10.21236_ada479585,Long-Term Symbolic Learning,2007,R3,irrelevant,exclude,off-topic for this reason
+wang2026-multitrack-10.1504_ijict.2026.152436,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+chen2019-structure,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,R3,supports,include,
+yang2021-music-10.1117_12.2622869,Music generation with long short-term memory network,2021,R3,irrelevant,exclude,off-topic for this reason
+yi2025-perceiverisi-10.1109_taslpro.2025.3611836,Perceiver<i>S:</i> A Multi-<i>S</i>cale Perceiver With Effective <i>S</i>egmentation for Long-Term Expressive Symbolic Music Generation,2025,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+tiwari2024-music-10.1109_iciteics61368.2024.10625468,Music Generation with Long Short-Term Memory Networks from MIDI Data of Classical Music,2024,R3,irrelevant,exclude,off-topic for this reason
+sillettnd-longterm-10.1349_ddlp.2884,"Long-term demographic trends, population limitation, and the regulation of abundance in a migratory songbird.",,R3,irrelevant,exclude,off-topic for this reason
+agarwal2025-fstripe-10.1109_icassp49660.2025.10888904,F-StrIPE: Fast Structure-Informed Positional Encoding for Symbolic Music Generation,2025,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+vernon2026-identity-10.5281_zenodo.22471240,"Identity Physics™, Applied Identity Physics™, and the SNSFT™ Corpus: Statement of Common Law Trademark Rights, Copyright Ownership, and Notice of Enforcement Authority",2026,R3,irrelevant,exclude,off-topic for this reason
+dean2025-driven-10.5281_zenodo.15871875,π-Driven Recursive Harmonic System: A Digital Heartbeat with Analog Brainwaves,2025,R3,irrelevant,exclude,off-topic for this reason
+dean2025-schrodingers-10.5281_zenodo.16063754,Schrödinger's Cat Reimagined: A Harmonic Field Reconstruction of Quantum State Persistence,2025,R3,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.23443083,"Copeland Ontologic Registry 0y-0033: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R3,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.23307883,"Copeland Ontologic Registry 0x-0032: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R3,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.23105376,"Copeland Ontologic Registry 0a-0032: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R3,irrelevant,exclude,off-topic for this reason
+w2026-copeland-10.5281_zenodo.22968302,"Copeland Ontologic Registry 0s-0030: A Revision-Tracked Knowledge Governance Architecture for Evidentiary State, Lineage, and Cross-Domain Analysis",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-maxwells-10.5281_zenodo.19251022,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,R3,irrelevant,exclude,off-topic for this reason
+li2023-repetition,Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective,2023,R3,mixed,include,
+ahmadpour2024-neural-10.2139_ssrn.4665397,Neural Networks in Music Generation,2024,R3,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+mauthesnd-vgmrnn-10.31979_etd.87bh-zeeh,VGM-RNN,,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-the-10.5281_zenodo.19161331,"The Birth of the Mother White Hole and the Final Merger of Black Holes Along a Spiral Vortex Cone Pathway. The Big Bang is, in fact, an Informational Big Boot, resulting from the endless cycles of black-hole mergers and the birth of the Mother White Hole.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-the-10.5281_zenodo.19163565,"The Birth of the Mother White Hole and the Final Merger of Black Holes Along a Spiral Vortex Cone Pathway. The Big Bang is, in fact, an Informational Big Boot, resulting from the endless cycles of black-hole mergers and the birth of the Mother White Hole.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18203470,"MH370: Mathematical Proof of the Survival of All Passengers Within a Plasma Tensorial Capsule at Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S (3428S-9336E). via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18213579,"MH370: Mathematical Proof of the Survival of All Passengers Within a Plasma Tensorial Capsule at Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S (3428S-9336E) via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh-10.5281_zenodo.18220587,"MH 370 Exact Location. (Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S).(3428S-9336E).",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh-10.5281_zenodo.18237321,"MH 370 Exact Location. (Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S).(3428S-9336E).",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh-10.5281_zenodo.18220588,"MH 370 Exact Location. (Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S).",2026,R3,irrelevant,exclude,off-topic for this reason
+al2013-annual-10.5281_zenodo.45472,"Annual Reports Of Education, Health And Sport 9781329876002",2013,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3862_table-7,Table 7: Inter-annotator agreement (Cohen’s $\kappa$) between annotators.,,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj.1811_table-3,Table 3: Inter-annotator agreement of constructed ME corpus.,,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerjcs.913_table-2,Table 2: Inter-annotator agreement for the Cancer dataset.,,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.4049_table-3,Table 3: The inter-annotator agreement for the ten experts.,,R3,irrelevant,exclude,off-topic for this reason
+artstein2017-interannotator-10.1007_978-94-024-0881-2_11,Inter-annotator Agreement,2017,R3,irrelevant,exclude,off-topic for this reason
+nils2022-messverfahren-10.47952_gro-publ-103,Messverfahren zum Inter-annotator-agreement (IAA),2022,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.3204_table-6,Table 6: Inter-annotator agreement scores between all possible LLM pairs for the CQ categorical responses.,,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerjcs.200_table-3,Table 3: Inter-annotator agreement (Krippendorff’s alpha) of estimated behavior ratings using different incorporation methods.,,R3,irrelevant,exclude,off-topic for this reason
+anon2023-x-10.3030_101106400,,2023,R3,irrelevant,exclude,off-topic for this reason
+piya2026-overthinking-10.2139_ssrn.7331298,Overthinking Hurts Most When Humans Disagree: Reasoning Effort and Annotator Agreement in Subjective LLM Classification,2026,R3,irrelevant,exclude,off-topic for this reason
+pimenov2026-methods-10.25205_1818-7935-2025-23-3-123-135,Methods for Improving Inter-Annotator Agreement in Modelling Argumentation Structure of a Text,2026,R3,irrelevant,exclude,off-topic for this reason
+stepikhov2016-low-10.1007_978-3-319-43958-7_55,Low Inter-Annotator Agreement in Sentence Boundary Detection and Annotator Personality,2016,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerj-cs.4115_table-3,"Table 3: Pairwise inter-annotator agreement on our dataset measured with Cohen’s $\kappa$, Spearman’s rank correlation ($\rho$), and Krippendorff’s $\alpha$.",,R3,irrelevant,exclude,off-topic for this reason
+coole2026-accelerating-10.3897_aca.9.e205952,Accelerating EICAT Assessments Using AI &amp;amp; Evaluating inter-annotator/LLM agreement,2026,R3,irrelevant,exclude,off-topic for this reason
+titeux2021-pygammaagreement-10.21105_joss.02989,pygamma-agreement: Gamma $\gamma$ measure for inter/intra-annotator agreement in Python,2021,R3,irrelevant,exclude,off-topic for this reason
+eduardo2020-fsd50k-10.5281_zenodo.4060432,FSD50K,2020,R3,irrelevant,exclude,off-topic for this reason
+eduardo2020-fsd50k-10.5281_zenodo.4060431,FSD50K,2020,R3,irrelevant,exclude,off-topic for this reason
+eduardo2019-fsdnoisy18k-10.5281_zenodo.2529934,FSDnoisy18k,2019,R3,irrelevant,exclude,off-topic for this reason
+eduardo2019-fsdnoisy18k-10.5281_zenodo.2529933,FSDnoisy18k,2019,R3,irrelevant,exclude,off-topic for this reason
+anonnd-aspromallis-10.14324_000.ds.1503636,"Aspromallis, C; Gold, NE; (2016) Form-Aware, Real-Time Adaptive Music Generation for Interactive Experiences Data. [Dataset].",,R3,irrelevant,exclude,off-topic for this reason
+koh2026-instrumental-10.1109_icmew69720.2026.11720767,Instrumental Text-To-Music Generation With Auxiliary Conditioning Branches,2026,R3,irrelevant,exclude,off-topic for this reason
+mishra2026-a-10.1007_s44163-026-02725-8,A lightweight natural language conditioning framework for controllable polyphonic music generation,2026,R3,irrelevant,exclude,off-topic for this reason
+whittall2001-form-10.1093_gmo_9781561592630.article.09981,Form,2001,R3,irrelevant,exclude,off-topic for this reason
+anon2003-song-10.1093_gmo_9781561592630.article.j420800,Song form (ii),2003,R3,irrelevant,exclude,off-topic for this reason
+anon2003-popular-10.1093_gmo_9781561592630.article.j358900,Popular song form,2003,R3,irrelevant,exclude,off-topic for this reason
+macdonald2001-cyclic-10.1093_gmo_9781561592630.article.07001,Cyclic form,2001,R3,irrelevant,exclude,off-topic for this reason
+brunner2001-bar-10.1093_gmo_9781561592630.article.02045,Bar form,2001,R3,irrelevant,exclude,off-topic for this reason
+webster2001-sonata-10.1093_gmo_9781561592630.article.26197,Sonata form,2001,R3,irrelevant,exclude,off-topic for this reason
+bent2001-song-10.1093_gmo_9781561592630.article.26209,Song form (i),2001,R3,irrelevant,exclude,off-topic for this reason
+mohanty2023-temporally-10.1109_spin57001.2023.10117324,Temporally Conditioning of Generative Adversarial Networks with LSTM for Music Generation,2023,R3,irrelevant,exclude,off-topic for this reason
+amico2017-music-10.5406_illinois_9780252038273.003.0002,"Music, Form, Penetration",2017,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18203365,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18237334,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18216397,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18216225,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18215664,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R3,irrelevant,exclude,off-topic for this reason
+anon2024-x-10.54499_2023.08919.ceecind_cp2832_ct0020,,2024,R3,irrelevant,exclude,off-topic for this reason
+spangenberg2026-tell-10.1163_9789004758155-011,"“tell me, ell me … | elm”: Repetition and Variation in Pierre Boulez’s Beethoven Text",2026,R3,irrelevant,exclude,off-topic for this reason
+kuhn2026-repetition-10.1163_9789004758155-010,Repetition and Variation in Pier Paolo Pasolini and Luigi Nono’s I Turcs Tal Friúl (1944/1976),2026,R3,irrelevant,exclude,off-topic for this reason
+bailes2009-listeners-10.1068_p6063,Listeners Discern Affective Variation in Computer-Generated Musical Sounds,2009,R3,irrelevant,exclude,off-topic for this reason
+ammon2026-repetition-10.1163_9789004758155,Repetition and Variation in Literature and Music,2026,R3,irrelevant,exclude,off-topic for this reason
+urrows2026-go-10.1163_9789004758155-003,Go Ask Guido: the Theoretical Beginnings of Variation and Variations in Western Music,2026,R3,irrelevant,exclude,off-topic for this reason
+dayan2026-where-10.1163_9789004758155-018,Where Next for Word and Music Studies?,2026,R3,irrelevant,exclude,off-topic for this reason
+kirchberger2024-dynamic-10.32920_25413304.v1,Dynamic Range Across Music Genres and the Perception of Dynamic Compression in Hearing-Impaired Listeners,2024,R3,irrelevant,exclude,off-topic for this reason
+kirchberger2024-dynamic-10.32920_25413304,Dynamic Range Across Music Genres and the Perception of Dynamic Compression in Hearing-Impaired Listeners,2024,R3,irrelevant,exclude,off-topic for this reason
+vanderbeke2026-music-10.1163_9789004758155-017,Music and Language – an Evolutionary Approach to Multimediality,2026,R3,irrelevant,exclude,off-topic for this reason
+howard2002-listeners-10.1525_mp.2002.20.1.35,Listeners' Perception of English Cathedral Girl and Boy Choristers,2002,R3,irrelevant,exclude,off-topic for this reason
+duane2016-repetition-10.1525_mp.2016.34.2.152,Repetition and Prominence,2016,R3,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+anon2026-preliminary-10.1163_9789004758155-001,Preliminary Material,2026,R3,irrelevant,exclude,off-topic for this reason
+adil2025-neurodivergent-10.5281_zenodo.18149881,Neurodivergent Mental Health Through Oscillatory Information Exchange,2025,R3,irrelevant,exclude,off-topic for this reason
+adil2025-neurodivergent-10.5281_zenodo.18149880,Neurodivergent Mental Health Through Oscillatory Information Exchange,2025,R3,irrelevant,exclude,off-topic for this reason
+puciha2022-recenzija-10.26493_1318-6876.18_36_93-94,Recenzija: Paul Harris: Unconditional teaching / Review: Paul Harris: Unconditional teaching,2022,R3,irrelevant,exclude,off-topic for this reason
+hadley2026-unconditional-10.1080_08098131.2026.2738230,Unconditional musical regard: The improvising music therapist’s way of being,2026,R3,irrelevant,exclude,off-topic for this reason
+li2024-return-10.52202_079017-3985,Return of Unconditional Generation: A Self-supervised Representation Generation Method,2024,R3,irrelevant,exclude,off-topic for this reason
+nettl1985-general-10.2307_852149,General Articles on Music Structure and Generation,1985,R3,irrelevant,exclude,off-topic for this reason
+wirtz2024-is-10.30958_ajphil.3-4-4,Is Classical Music Superior to Pop Music? On the Structure of the Evaluation of Music,2024,R3,irrelevant,exclude,off-topic for this reason
+hong2026-samplingefficient-10.21203_rs.3.rs-8997181_v1,Sampling-Efficient Unconditional Pure-Deblurring Diffusion Models via Noise-Augmented Generation,2026,R3,irrelevant,exclude,off-topic for this reason
+hajek2008-substitute-10.1016_j.peva.2008.07.001,Substitute valuations: Generation and structure,2008,R3,irrelevant,exclude,off-topic for this reason
+anon2025-optimization-10.23977_artpl.2025.060402,Optimization of Music Structure Generation under Topology and Dynamic Programming,2025,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+dai2022-personalised-10.1080_09298215.2023.2166848,Personalised popular music generation using imitation and structure,2022,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+widmer2018-imposing-10.5920_jcms.2018.01,Imposing Higher-Level Structure in Polyphonic Music Generation Using Convolutional Restricted Boltzmann Machines and Constraints,2018,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+dowling2023-unconditional-10.5040_9781761611568.00000007,Unconditional,2023,R3,irrelevant,exclude,off-topic for this reason
+penzo2022-editors-10.7554_elife.75663.sa0,"Editor's evaluation: Conditional and unconditional components of aversively motivated freezing, flight and darting in mice",2022,R3,irrelevant,exclude,off-topic for this reason
+anon2024-evaluation-10.21428_d28e8e57.8a1cac7b_0db77b0f,"Evaluation 2 of ""How Effective Is (More) Money? Randomizing Unconditional Cash Transfer Amounts in the US""",2024,R3,irrelevant,exclude,off-topic for this reason
+li2025-emotional-10.1007_s44163-025-00672-4,Emotional music generation and multidimensional evaluation based on artificial intelligence,2025,R3,irrelevant,exclude,off-topic for this reason
+phillips2021-unconditional-10.23943_princeton_9780691210353.001.0001,Unconditional Equals,2021,R3,irrelevant,exclude,off-topic for this reason
+edoardo2026-the-10.5281_zenodo.21448290,"The SATOR Matrix - The Transcendent Bridge: The Mathematics of Being. Existence as Fundamental Information: Stable, Distinguishable, Minimal",2026,R3,irrelevant,exclude,off-topic for this reason
+novack2024-ditto2-10.5281_zenodo.14877469,DITTO-2: Distilled Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,irrelevant,exclude,off-topic for this reason
+novack2024-ditto2-10.5281_zenodo.14877468,DITTO-2: Distilled Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,irrelevant,exclude,off-topic for this reason
+novack2024-ditto2-10.5281_zenodo.14877174,DITTO-2: Distilled Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,irrelevant,exclude,off-topic for this reason
+novack2024-ditto2-10.5281_zenodo.14877173,DITTO-2: Distilled Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,irrelevant,exclude,off-topic for this reason
+zachary2024-ditto2-10.48550_arxiv.2405.20289,DITTO-2: Distilled Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,irrelevant,exclude,off-topic for this reason
+jenyu2020-unconditional-10.48550_arxiv.2005.08526,Unconditional Audio Generation with Generative Adversarial Networks and Cycle Regularization,2020,R3,irrelevant,exclude,off-topic for this reason
+anon2024-10-10.1515_9781438498478-014,10. What Repetition Can Do: Time’s Arrows,2024,R3,irrelevant,exclude,off-topic for this reason
+anon2024-what-10.2307_jj.18254152.15,What Repetition Can Do:,2024,R3,irrelevant,exclude,off-topic for this reason
+deangelo2021-the-10.2139_ssrn.3936055,The Capital Structure Puzzle: What are We Missing?,2021,R3,irrelevant,exclude,off-topic for this reason
+anonnd-missing-10.2307_j.ctt20mvdzj.7,MISSING SELVES,,R3,irrelevant,exclude,off-topic for this reason
+rohtarriaza2016-measures-10.2139_ssrn.2746226,Measures of Non-Repetition in Transitional Justice: The Missing Link?,2016,R3,irrelevant,exclude,off-topic for this reason
+xu2019-a-10.1109_icassp.2019.8683236,A Novel Repetition Normalized Adversarial Reward for Headline Generation,2019,R3,irrelevant,exclude,off-topic for this reason
+neves2022-selfattention-10.1007_s11042-022-12116-7,Self-attention generative adversarial networks applied to conditional music generation,2022,R3,irrelevant,exclude,off-topic for this reason
+zheng2024-realtime-10.1109_access.2024.3414673,Real-Time Emotion-Based Piano Music Generation Using Generative Adversarial Network (GAN),2024,R3,irrelevant,exclude,off-topic for this reason
+pandya2022-generalized-10.31224_2476,Generalized Attention Mechanism and Relative Position for Transformer,2022,R3,irrelevant,exclude,off-topic for this reason
+daind-longterm-10.1109_jstars.2024.3357191_mm1,Long-term Prediction of Sea Surface Temperature by Temporal Embedding Transformer with Attention Distilling and Partial Stacked Connection_supp1-3357191.docx,,R3,irrelevant,exclude,off-topic for this reason
+li2025-personalized-10.2139_ssrn.5586618,Personalized Long-Term Survival Prediction Across Breast Cancer Molecular Subtypes via Multimodal Transformer Attention,2025,R3,irrelevant,exclude,off-topic for this reason
+anonnd-figure-10.7717_peerj-cs.3473_fig-3,Figure 3: Synergistic multi-attention transformer structure.,,R3,irrelevant,exclude,off-topic for this reason
+xiao2025-a-10.63367_199115992025083604002,A Long Term Transformer-based Spatiotemporal Graph Attention Network for Traffic Flow Forecasting,2025,R3,irrelevant,exclude,off-topic for this reason
+ellwood2023-shortterm-10.1101_2023.05.31.543109,Short-term Hebbian learning can implement transformer-like attention,2023,R3,irrelevant,exclude,off-topic for this reason
+qin2022-bar-10.1007_s10489-022-04049-3,Bar transformer: a hierarchical model for learning long-term structure and generating impressive pop music,2022,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+li2026-ddformer-10.1016_j.neucom.2026.132716,DDformer: Transformer with dynamic variable fusion and dynamic difference attention for multivariate time series long-term forecasting,2026,R3,irrelevant,exclude,off-topic for this reason
+xu2026-spatiotemporal-10.2139_ssrn.6629268,Spatiotemporal Coupling Feature Mining and Long-Short Term Response Prediction of Bridge Deflection Based on Dual-Branch Multi-Head Attention Transformer,2026,R3,irrelevant,exclude,off-topic for this reason
+yang2023-research-10.1504_ijnvo.2023.10057823,Research on long and short term music preference recommendation method integrating music emotional attention,2023,R3,irrelevant,exclude,off-topic for this reason
+cowan1998-attention-10.1093_acprof_oso_9780195119107.003.0006,Attention and long-term memory,1998,R3,irrelevant,exclude,off-topic for this reason
+wang2024-wave-10.1016_j.oceaneng.2024.118761,Wave predictor models for medium and long term based on dual attention-enhanced Transformer,2024,R3,irrelevant,exclude,off-topic for this reason
+ge2025-medium-10.54254_2755-2721_2026.tj29826,Medium- and Long-term Forecast of Wind Farm Generation Power Based on Time Attention Transformer Approach,2025,R3,irrelevant,exclude,off-topic for this reason
+zhou2026-big-10.4108_ew.13839,Big Data-Driven Short-Term Load Forecasting in Smart Grids: A Spatio-Temporal Dynamic Graph Transformer with Uncertainty-Aware Attention,2026,R3,irrelevant,exclude,off-topic for this reason
+yang2023-research-10.1504_ijnvo.2023.133873,Research on long- and short-term music preference recommendation method integrating music emotional attention,2023,R3,irrelevant,exclude,off-topic for this reason
+anon2017-supplemental-10.1037_pmu0000197.supp,Supplemental Material for Interrater Agreement in Memory for Melody as a Measure of Listeners’ Similarity in Music Perception,2017,R3,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+popescu2020-western-10.31234_osf.io_q9f7e,"Western listeners detect boundary hierarchy in Indian music: a segmentation study (Popescu et al. 2020, Scientific Reports)",2020,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+herff2017-interrater-10.1037_pmu0000197,Interrater agreement in memory for melody as a measure of listeners’ similarity in music perception.,2017,R3,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+popescu2021-boundary,Western listeners detect boundary hierarchy in Indian music: a segmentation study,2021,R3,supports,include,
+becker2004-deep-10.2979_1493.0,Deep Listeners,2004,R3,irrelevant,exclude,off-topic for this reason
+budenbender2016-longterm-10.1177_0305735616671408,"Long-term representations of melodies in Western listeners: Influences of familiarity, musical expertise, tempo and structure",2016,R3,irrelevant,exclude,off-topic for this reason
+franek2025-rhizomatic-10.62804_aa.2025.003,RHIZOMATIC ABSTRACTION: COMPOSING MUSIC TO INVESTIGATE MEMORY PATTERNS AMONG LISTENERS,2025,R3,irrelevant,exclude,off-topic for this reason
+anon1961-the-10.2307_3389702,The Listeners Guide to Music,1961,R3,irrelevant,exclude,off-topic for this reason
+anonnd-table-10.7717_peerjcs.1507_table-3,Table 3: The matching results of the language experts’ annotation process after agreement.,,R3,irrelevant,exclude,off-topic for this reason
+rigden2026-alphafold-10.6019_tol.af-structure-annotation-w.2026.00001.1,AlphaFold for gene structure annotation,2026,R3,irrelevant,exclude,off-topic for this reason
+bernhardt2013-doctrine-10.2139_ssrn.2227186,Doctrine of Boundary by Agreement Requires Actual Agreement,2013,R3,irrelevant,exclude,off-topic for this reason
+wiley2020-the-10.3366_edinburgh_9780748693122.003.0032,The Eighteenth-Century English Novel and Music: Virtuous Performers and Well-Mannered Listeners,2020,R3,irrelevant,exclude,off-topic for this reason
+morreale2022-spotifys-10.54377_11e9-aae9,Spotify’s data grab moves listeners to the music,2022,R3,irrelevant,exclude,off-topic for this reason
+anon1944-listeners-10.2307_3386419,"Listeners' Rights, Too",1944,R3,irrelevant,exclude,off-topic for this reason
+huron2016-voice-10.7551_mitpress_9780262034852.001.0001,Voice Leading,2016,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anon2022-leading-10.13007_809,Leading Conversations: Productive and Unproductive Voice,2022,R4,irrelevant,exclude,off-topic for this reason
+huron2016-the-10.7551_mitpress_9780262034852.003.0010,The Feeling of Leading,2016,R4,irrelevant,exclude,off-topic for this reason
+anon2025-navigating-10.7551_mitpress_15748.003.0013,Navigating Worker Voice and Client Voice,2025,R4,irrelevant,exclude,off-topic for this reason
+waff2010-chapter-10.65528_9780807772164-014,Chapter 12. An Insider Voice,2010,R4,irrelevant,exclude,off-topic for this reason
+anon2023-voice-10.2307_jj.2131181.41,Voice Leading,2023,R4,irrelevant,exclude,off-topic for this reason
+huron2016-introduction-10.7551_mitpress_9780262034852.003.0001,Introduction,2016,R4,irrelevant,exclude,off-topic for this reason
+anon2024-the-10.2307_jj.21099729.5,The Embodied Voice:,2024,R4,irrelevant,exclude,off-topic for this reason
+huron2016-conclusion-10.7551_mitpress_9780262034852.003.0017,Conclusion,2016,R4,irrelevant,exclude,off-topic for this reason
+huron2016-afterword-10.7551_mitpress_9780262034852.003.0018,Afterword,2016,R4,irrelevant,exclude,off-topic for this reason
+huestegge2020-crossing-10.1016_j.jvoice.2018.09.020,Crossing Gender Borders: Bidirectional Dynamic Interaction Between Face-Based and Voice-Based Gender Categorization,2020,R4,irrelevant,exclude,off-topic for this reason
+berry2000-that-10.5040_9798765146736.ch-3,That secret voice,2000,R4,irrelevant,exclude,off-topic for this reason
+anonnd-harmony-10.31390_gradschool_dissertations.752,"Harmony, voice leading, and drama in three Sondheim musicals",,R4,irrelevant,exclude,off-topic for this reason
+varghese2020-college-10.1177_016146812012200102,College Capital and Constraint Agency: First-Generation Immigrant English Language Learners’ College Success,2020,R4,irrelevant,exclude,off-topic for this reason
+armstrong2000-freeing-10.5040_9798765146736.ch-5,Freeing our singing voice,2000,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18359260,"The Nexus Recursive Harmonic Framework: Reality as Unbounded, Observerless Computation (SILR / RHA / CST) Ver 2",2026,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18358304,"The Nexus Recursive Harmonic Framework   ## Reality as Unbounded, Observerless Computation (SILR / RHA / CST)",2026,R4,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.15706638,The Clay Millennium Problems as Recursive System Attractors,2025,R4,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.17594880,The Nexus Inversion: Emergent Laws and Recursive Harmonic Architecture of Reality,2025,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.20481795,"The Domain Compiler: Contextual Intent, Decoupled Compilation, and Structured Exhaust in the Geometric Substrate of SHA-256",2026,R4,irrelevant,exclude,off-topic for this reason
+sam2026-hiv1-10.5281_zenodo.21402378,HIV-1 - HOST-CENTRIC SEQUESTRATION PARADIGM SCIENTIFIC VALIDATION & HIV CURE PATH. AN ADVANCED LOGICAL SYNTHESIS & EMPIRICAL VALIDATION OF HIV-1 LATENCY AS ACTIVE CELLULAR SELF-PRESERVATION - QUIESCENCE CD4+ T CELLS,2026,R4,irrelevant,exclude,off-topic for this reason
+sam2026-hiv1-10.5281_zenodo.21402379,HIV-1 - HOST-CENTRIC SEQUESTRATION PARADIGM SCIENTIFIC VALIDATION & HIV CURE PATH. AN ADVANCED LOGICAL SYNTHESIS & EMPIRICAL VALIDATION OF HIV-1 LATENCY AS ACTIVE CELLULAR SELF-PRESERVATION - QUIESCENCE CD4+ T CELLS,2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-maxwells-10.5281_zenodo.19251022,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-maxwells-10.5281_zenodo.19254502,"Maxwell's Electromagnetic Principles Redefinition and the Union of the Four Fundamental Forces (Gravity, Electromagnetism, the Strong Nuclear Force, and the Weak Nuclear Force)",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-the-10.5281_zenodo.19161331,"The Birth of the Mother White Hole and the Final Merger of Black Holes Along a Spiral Vortex Cone Pathway. The Big Bang is, in fact, an Informational Big Boot, resulting from the endless cycles of black-hole mergers and the birth of the Mother White Hole.",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-the-10.5281_zenodo.19163565,"The Birth of the Mother White Hole and the Final Merger of Black Holes Along a Spiral Vortex Cone Pathway. The Big Bang is, in fact, an Informational Big Boot, resulting from the endless cycles of black-hole mergers and the birth of the Mother White Hole.",2026,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.20523945,"The Domain Compiler: Contextual Intent, Decoupled Compilation, and Structured Exhaust in the Geometric Substrate of SHA-256",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18203365,"MH370: Mathematical Proof of the Survival of All Passengers Within a Tensorial Capsule at Broken Ridge and a Depth of 4650 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S via 165D Mechanics Tensor of the Hamzah Equation.",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18203470,"MH370: Mathematical Proof of the Survival of All Passengers Within a Plasma Tensorial Capsule at Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S (3428S-9336E). via 165D Mechanics Tensor of the Hamzah Equation.",2026,R4,irrelevant,exclude,off-topic for this reason
+rasoul2026-mh370-10.5281_zenodo.18213579,"MH370: Mathematical Proof of the Survival of All Passengers Within a Plasma Tensorial Capsule at Broken Ridge and a Depth of 4,648.35 Meters in the Southern Indian Ocean, at Coordinates Longitude 93.6165° E and Latitude 34.4812° S (3428S-9336E) via 165D Mechanics Tensor of the Hamzah Equation.",2026,R4,irrelevant,exclude,off-topic for this reason
+jhang2025-rivalry,Rivalry between pitch and timbre in auditory stream segregation,2025,R4,mixed,include,
+oh2022-the-10.3389_fnins.2021.725093,The Impact of Pitch and Timbre Cues on Auditory Grouping and Stream Segregation,2022,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+deike2004-auditory-10.1097_01.wnr.0000132919.12990.34,Auditory stream segregation relying on timbre involves left auditory cortex,2004,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+iverson1992-auditory-10.1121_1.403521,Auditory stream segregation by musical timbre.,1992,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+roberts2023-asymmetric-10.1121_10.0020172,Asymmetric effects of sudden changes in timbre on auditory stream segregation,2023,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+lyon1996-auditory-10.1007_978-1-4612-4070-9_6,Auditory Representations of Timbre and Pitch,1996,R4,irrelevant,exclude,off-topic for this reason
+smith2011-auditory-10.1111_j.1532-7078.2011.00067.x,Auditory Stream Segregation Improves Infants’ Selective Attention to Target Tones Amid Distracters,2011,R4,irrelevant,exclude,off-topic for this reason
+oxenham2008-pitch-10.1177_1084713808325881,Pitch Perception and Auditory Stream Segregation: Implications for Hearing Loss and Cochlear Implants,2008,R4,irrelevant,exclude,off-topic for this reason
+anonnd-factors-10.31390_gradschool_disstheses.5658,Factors Affecting the Time-Course of Auditory Stream Segregation.,,R4,irrelevant,exclude,off-topic for this reason
+rajasingam2015-the-10.1121_1.4920117,"The build-up and resetting of auditory stream segregation: Effects of timbre, level, and abrupt change",2015,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+iverson1995-auditory-10.1037_0096-1523.21.4.751,Auditory stream segregation by musical timbre: Effects of static and dynamic acoustic attributes.,1995,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+schadwinkel2010-activity-10.1093_cercor_bhq037,Activity Associated with Stream Segregation in Human Auditory Cortex is Similar for Spatial and Pitch Cues,2010,R4,irrelevant,exclude,off-topic for this reason
+vamvakousis2013-a-10.7287_peerj.preprints.179v1,"A low-cost auditory multi-class brain-computer interface based on pitch, spatial and timbre cues",2013,R4,irrelevant,exclude,off-topic for this reason
+oh2018-effect-10.1121_1.5035956,Effect of auditory stream segregation cues on binaural pitch fusion,2018,R4,irrelevant,exclude,off-topic for this reason
+winkler2013-a-10.1037_e636952013-193,A unified description of auditory deviance detection and auditory stream segregation,2013,R4,irrelevant,exclude,off-topic for this reason
+k2026-auditory-MED_42543459,Auditory scene analysis in music: A synthetic review.,2026,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+j2026-pitch-MED_42041896,Pitch at the Cocktail Party: A Comparative Approach to Studying Selective Attention.,2026,R4,irrelevant,exclude,off-topic for this reason
+c2026-effect-MED_42359291,Effect of fundamental frequency removal on mistuned harmonic separation thresholds.,2026,R4,irrelevant,exclude,off-topic for this reason
+gy2025-rivalry-MED_40471895,Rivalry between pitch and timbre in auditory stream segregation.,2025,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+p2026-polyrhythm-MED_42376933,Polyrhythm Perception and Production: A Scoping Review.,2026,R4,irrelevant,exclude,off-topic for this reason
+s2026-comparison-MED_41750201,"Comparison of Auditory Stream Segregation Abilities and Cerebral Asymmetry in Processing Speech in Noise in Carnatic Musicians, Bharatanatyam Dancers, and Non-Trained Individuals.",2026,R4,irrelevant,exclude,off-topic for this reason
+lg2026-role-MED_42603509,Role of harmonicity in counting and hearing out voices in polyphonic music: Effects of hearing loss.,2026,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+c2026-a-MED_42080936,A perceptual grouping model for auditory kappa effects.,2026,R4,irrelevant,exclude,off-topic for this reason
+r2026-morphodynamics-MED_43045900,Morphodynamics: A novel framework for audiovisual associations.,2026,R4,irrelevant,exclude,off-topic for this reason
+m2026-explaining-MED_41640046,Explaining the Musical Advantage in Speech Perception Through Beat Perception and Working Memory.,2026,R4,irrelevant,exclude,off-topic for this reason
+j2026-auditory-MED_42531299,"Auditory Numerosity Judgement Is Driven by Non-Spatial Factors Across Azimuth, Elevation, and Distance.",2026,R4,irrelevant,exclude,off-topic for this reason
+k2025-inharmonicity-MED_41249421,Inharmonicity enhances brain signals of attentional capture and auditory stream segregation.,2025,R4,irrelevant,exclude,off-topic for this reason
+w2025-harmonic-MED_40880852,Harmonic vowels and neural dynamics: MEG evidence for auditory resonance integration in singing.,2025,R4,irrelevant,exclude,off-topic for this reason
+w2026-effects-MED_42283438,Effects of Task-Irrelevant Talker Identity and Continuity on Spatial Selective Attention Under Interruption.,2026,R4,irrelevant,exclude,off-topic for this reason
+a2026-all-MED_42301156,All About That Bass Drum? Asynchrony Effects on the Perceived Timing of Compound Musical Sounds.,2026,R4,irrelevant,exclude,off-topic for this reason
+welch1979-vocal-10.1177_030573567972002,Vocal Range and Poor Pitch Singing,1979,R4,irrelevant,exclude,off-topic for this reason
+anon2013-pitch-10.5040_9781472515803.ch-006,Pitch Range – The Music of Meaning,2013,R4,irrelevant,exclude,off-topic for this reason
+anon2021-pitch-10.5040_9781350064959.ch-006,Pitch Range – The Music of Meaning,2021,R4,irrelevant,exclude,off-topic for this reason
+pazel2022-a-10.1007_978-3-030-97472-5_14,A Constraint Engine for Pitch Assignment,2022,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+ulbrich2006-pitch-10.21437_speechprosody.2006-179,Pitch range is not pitch range,2006,R4,irrelevant,exclude,off-topic for this reason
+roeder2001-pitch-10.1093_gmo_9781561592630.article.21855,Pitch class,2001,R4,irrelevant,exclude,off-topic for this reason
+haynes2001-pitch-10.1093_gmo_9781561592630.article.40883,Pitch,2001,R4,irrelevant,exclude,off-topic for this reason
+lloyd2001-pitch-10.1093_gmo_9781561592630.article.21857,Pitch nomenclature,2001,R4,irrelevant,exclude,off-topic for this reason
+myers1985-the-10.1093_jmt_22.1.35,"The Relationship Between Degree of Disability and Vocal Range, Vocal Range Midpoint, and Pitch-Matching Ability of Mentally Retarded and Psychiatric Clients",1985,R4,irrelevant,exclude,off-topic for this reason
+parncutt2001-absolute-10.1093_gmo_9781561592630.article.00070,Absolute pitch,2001,R4,irrelevant,exclude,off-topic for this reason
+deutsch1994-the-10.2307_40285654,The Tritone Paradox and the Pitch Range of the Speaking Voice: Reply to Repp,1994,R4,irrelevant,exclude,off-topic for this reason
+li2025-pitch-10.1007_978-3-032-02042-0_11,Pitch Class and Octave-Based Pitch Embedding Training Strategies for Symbolic Music Generation,2025,R4,irrelevant,exclude,off-topic for this reason
+repp1994-the-10.2307_40285653,The Tritone Paradox and the Pitch Range of the Speaking Voice: A Dubious Connection,1994,R4,irrelevant,exclude,off-topic for this reason
+karabacak2026-lstmbased-10.46254_an16.20260287,LSTM-Based Procedural Symbolic Music Generation Using Sequential MIDI Pitch Modeling,2026,R4,irrelevant,exclude,off-topic for this reason
+collins2004-an-10.30535_mto.10.3.2,An Algorithm for the Direct Generation of Set Class Representatives in Any Pitch Class Space,2004,R4,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.18233709,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R4,irrelevant,exclude,off-topic for this reason
+mark2026-deholtztau-10.5281_zenodo.23352136,DeHoLTZ(tau) v21: A Zero-Parameter Deterministic Derivation Database and Framework Built from a Single Lacunary Seed ∑ cos(π (√2)ⁿ τ) / 2ⁿ (1600+ DB posts),2026,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18290141,"THE NEXUS RECURSIVE UNIVERSE: Vol 1 - Explanation, Examples and Toolkit",2026,R4,irrelevant,exclude,off-topic for this reason
+dean2025-mark1-10.5281_zenodo.15844953,Mark1 Recursive Harmonic Architecture: A Field-Coherent Emergent Lattice,2025,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.18448834,"The Nexus of Reality: A Synthesis of Computation, Mathematics, and Physics",2026,R4,irrelevant,exclude,off-topic for this reason
+dean2026-the-10.5281_zenodo.19211658,"The Nexus Recursive Harmonic Framework: A Meta-Computational Ontology of Spacetime, Biology, and Cryptographic Geometry",2026,R4,irrelevant,exclude,off-topic for this reason
+murakami2026-magnet-10.5281_zenodo.20438002,Magnet that absorbs back electromotive force (MABEF). Magnetic Energy Absorption Chip (MEAC),2026,R4,irrelevant,exclude,off-topic for this reason
+li2005-separation-10.21236_ad1001211,Separation of Singing Voice from Music Accompaniment for Monaural Recordings,2005,R4,irrelevant,exclude,off-topic for this reason
+cambouropoulos2008-voice-10.1525_mp.2008.26.1.75,Voice And Stream: Perceptual And Computational Modeling Of Voice Separation,2008,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+li2020-separation-10.4236_9781649972737,Separation of Singing Voice from Music Using Extended Robust Principle Component Analysis and Deep Learning,2020,R4,irrelevant,exclude,off-topic for this reason
+weyde2015-chord-10.1007_978-3-319-25931-4_6,Chord- and Note-Based Approaches to Voice Separation,2015,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+krivanek2026-voice-10.1109_radioelektronika71189.2026.11726685,Voice and Music Separation Tool for Speech Transcription Purposes,2026,R4,irrelevant,exclude,off-topic for this reason
+lee2015-music-10.7776_ask.2015.34.3.227,Music and Voice Separation Using Log-Spectral Amplitude Estimator Based on Kernel Spectrogram Models Backfitting,2015,R4,irrelevant,exclude,off-topic for this reason
+salgado2017-rethinking-10.4324_9781315085807-15,Rethinking Voice Evaluation in Singing,2017,R4,irrelevant,exclude,off-topic for this reason
+anon2001-voice-10.1093_gmo_9781561592630.article.29618,Voice flute,2001,R4,irrelevant,exclude,off-topic for this reason
+chanrungutai2008-singing-10.1109_iscit.2008.4700194,Singing Voice Separation in Mono-Channel Music,2008,R4,irrelevant,exclude,off-topic for this reason
+mcleod2016-hmmbased-10.1080_09298215.2015.1136650,HMM-Based Voice Separation of MIDI Performance,2016,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+sanford2020-voice-10.1093_omo_9781561592630.013.90000351003,Voice,2020,R4,irrelevant,exclude,off-topic for this reason
+burute2015-separation-10.5120_ijca2015906806,Separation of Singing Voice from Music Background,2015,R4,irrelevant,exclude,off-topic for this reason
+callaghan1998-singing-10.1177_1321103x9801000103,Singing Teachers and Voice Science - An Evaluation of Voice Teaching in Australian Tertiary Institutions,1998,R4,irrelevant,exclude,off-topic for this reason
+steane2002-chest-10.1093_gmo_9781561592630.article.o005564,Chest voice,2002,R4,irrelevant,exclude,off-topic for this reason
+anon2001-gmo-10.1093_gmo_9781561592630.article.49288,[title withheld: off-topic; excluded],2001,R4,irrelevant,exclude,off-topic for this reason
+martin2014-tararira-10.5281_zenodo.24750004,Tararira QBH dataset: sung queries and melody databases for query-by-humming evaluation,2014,R4,irrelevant,exclude,off-topic for this reason
+martin2014-tararira-10.5281_zenodo.24750005,Tararira QBH dataset: sung queries and melody databases for query-by-humming evaluation,2014,R4,irrelevant,exclude,off-topic for this reason
+university2026-the-10.5281_zenodo.24177150,"The Impact of Artificial Intelligence on Music Composition and Production: Opportunities, Challenges, and the Future of Creativity.",2026,R4,irrelevant,exclude,off-topic for this reason
+university2026-the-10.5281_zenodo.24177466,"The Impact of Artificial Intelligence on Music Composition and Production: Opportunities, Challenges, and the Future of Creativity.",2026,R4,irrelevant,exclude,off-topic for this reason
+liedtke2026-study-10.5281_zenodo.20088791,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R4,irrelevant,exclude,off-topic for this reason
+walter2026-study-10.5281_zenodo.20088790,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R4,irrelevant,exclude,off-topic for this reason
+walter2026-study-10.5281_zenodo.20646951,Study: AI7KE+ – A non-limited Artificial Intelligence as a system compatible with Natural Intelligence (NI) from an evolutionary ethics perspective,2026,R4,irrelevant,exclude,off-topic for this reason
+rosa2025-theory-10.5281_zenodo.17539180,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,R4,irrelevant,exclude,off-topic for this reason
+rosa2025-theory-10.5281_zenodo.17539179,ΘTHEORY: THE COMPLETE UNCENSORED SCIENTIFIC VALIDATION,2025,R4,irrelevant,exclude,off-topic for this reason
+de2018-deep-10.5281_zenodo.1492403,Deep Neural Networks with Voice Entry Estimation Heuristics for Voice Separation in Symbolic Music Representations,2018,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+anon2003-multitrack-10.1093_gmo_9781561592630.article.j317800,Multitrack recording,2003,R4,irrelevant,exclude,off-topic for this reason
+ou2025-lead-10.1109_icassp49660.2025.10889928,Lead Instrument Detection from Multitrack Music,2025,R4,irrelevant,exclude,off-topic for this reason
+zhu2024-discriminatorenhanced-10.1109_icce-taiwan62264.2024.10674555,Discriminator-enhanced Music Generation Based on Multitrack Music Transformer,2024,R4,irrelevant,exclude,off-topic for this reason
+cosenza2023-graphbased-10.24963_ijcai.2023_643,Graph-based Polyphonic Multitrack Music Generation,2023,R4,irrelevant,exclude,off-topic for this reason
+liao2026-multitrack-10.1109_iotaai70471.2026.11607722,Multitrack Music Generation Based on Graph Representation and Hierarchical Structure Encoding,2026,R4,irrelevant,exclude,off-topic for this reason
+mou2025-multitrack-10.1109_icmew68306.2025.11152114,Multitrack Music Generation Combining Transformer and Diffusion Model,2025,R4,irrelevant,exclude,off-topic for this reason
+anon2016-an-10.4324_9781315646602-26,An Intelligent Systems Approach to Mixing Multitrack Audio,2016,R4,irrelevant,exclude,off-topic for this reason
+anon2018-multitrack-10.5040_9798216419402.ch-013.a331,Multitrack Recording.,2018,R4,irrelevant,exclude,off-topic for this reason
+rothstein1989-tascam-10.2307_3680030,Tascam 238 Multitrack Cassette Recorder,1989,R4,irrelevant,exclude,off-topic for this reason
+tie2022-wireless-10.1155_2022_5845689,Wireless Communications and Mobile Computing Multitrack Music Generation Network Based on Music Rules,2022,R4,irrelevant,exclude,off-topic for this reason
+zhang2024-multitrack-10.1109_icme57554.2024.10688343,Multitrack Emotion-Based Music Generation Network Using Continuous Symbolic Features,2024,R4,irrelevant,exclude,off-topic for this reason
+tie2025-hybrid-10.1109_tcss.2024.3486604,Hybrid Learning Module-Based Transformer for Multitrack Music Generation With Music Theory,2025,R4,irrelevant,exclude,off-topic for this reason
+kassner1998-yearround-10.1177_104837139801100204,Year-Round Multitrack Scheduling,1998,R4,irrelevant,exclude,off-topic for this reason
+zhao2022-an-10.1007_978-981-19-2456-9_120,An Improved Time Series Network Model Based on Multitrack Music Generation,2022,R4,irrelevant,exclude,off-topic for this reason
+bell2018-mixing-10.1093_oso_9780190296605.003.0007,Mixing the Multitrack,2018,R4,irrelevant,exclude,off-topic for this reason
+longshen2025-phrasevae-10.48550_arxiv.2512.11348,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,R4,irrelevant,exclude,off-topic for this reason
+saurjya2022-ensembleset-10.5281_zenodo.6519023,EnsembleSet,2022,R4,irrelevant,exclude,off-topic for this reason
+saurjya2022-ensembleset-10.5281_zenodo.7327175,EnsembleSet,2022,R4,irrelevant,exclude,off-topic for this reason
+huron2001-tone-10.1525_mp.2001.19.1.1,Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles,2001,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+huron2016-preference-10.7551_mitpress_9780262034852.003.0007,Preference Rules,2016,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anon2014-voice-10.4135_9781452283012.n412,"Voice Leading, Rules of",2014,R4,irrelevant,exclude,off-topic for this reason
+cutler2019-voice-10.4324_9781351069168-4,Voice Leading I,2019,R4,irrelevant,exclude,off-topic for this reason
+cutler2019-voice-10.4324_9781351069168-5,Voice Leading II,2019,R4,irrelevant,exclude,off-topic for this reason
+mahernd-perception-10.1037_12407-006,Perception of the material world: Critical sketch of the leading theories of external perception.,,R4,irrelevant,exclude,off-topic for this reason
+mahernd-perception-10.1037_13950-006,Perception of the material world: Critical sketch of the leading theories of external perception.,,R4,irrelevant,exclude,off-topic for this reason
+anonnd-leading-10.1088_1402-4896_ae9b46_data3,Leading practical rules,,R4,irrelevant,exclude,off-topic for this reason
+andics2018-voice-10.1093_oxfordhb_9780198743187.013.16,Voice Perception Across Species,2018,R4,irrelevant,exclude,off-topic for this reason
+souza2019-harmonic-10.52930_mt.v3i2.82,Harmonic Perception and Voice Leading Spaces of Set Classes Related by Unordered Interval Classes,2019,R4,irrelevant,exclude,off-topic for this reason
+fruhholz2018-the-10.1093_oxfordhb_9780198743187.013.1,The Science of Voice Perception,2018,R4,irrelevant,exclude,off-topic for this reason
+huron1993-a-10.1121_1.406175,A derivation of the rules of voice-leading from perceptual principles,1993,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+davis2026-leading-10.4018_979-8-3373-8412-2.ch009,Leading While Being Heard,2026,R4,irrelevant,exclude,off-topic for this reason
+poulincharronnat2005-the-10.1525_mp.2005.22.4.613,The Influence of Voice Leading on Harmonic Priming,2005,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+weissgerber2025-ten-10.31219_osf.io_q3azn,Ten Simple Rules for Leading a Many-Author Non-Empirical Paper,2025,R4,irrelevant,exclude,off-topic for this reason
+stephen2026-the-10.5281_zenodo.22831847,THE LEADERSHIP COMPASS,2026,R4,irrelevant,exclude,off-topic for this reason
+dean2025-the-10.5281_zenodo.16907995,"The Harmonic Ninth: Recursive Symbol Collapse, Phase-Locked Computation, and the Geometry of Emergence",2025,R4,irrelevant,exclude,off-topic for this reason
+yongshou2026-the-10.5281_zenodo.21752296,The Current State and Future Trends of Automotive AI Safety Governance,2026,R4,irrelevant,exclude,off-topic for this reason
+yongshou2026-the-10.5281_zenodo.21752297,The Current State and Future Trends of Automotive AI Safety Governance,2026,R4,irrelevant,exclude,off-topic for this reason
+michael2026-theory-10.5281_zenodo.21223974,Theory of Everything,2026,R4,irrelevant,exclude,off-topic for this reason
+j2026-the-MED_42812820,The Impact of Digital Platform Rules on the Mental Health of Minors and the Response of Chinese Law: An Analysis Based on Therapeutic Jurisprudence.,2026,R4,irrelevant,exclude,off-topic for this reason
+t2025-voice-MED_41602665,Voice in the algorithmic era: how perceived algorithmic control influences gig workers' voice behavior.,2025,R4,irrelevant,exclude,off-topic for this reason
+y2026-industrylevel-MED_42827461,Industry-level emotional-labor exposure proxy and employee well-being: the statistical indirect role of workplace equity perceptions.,2026,R4,irrelevant,exclude,off-topic for this reason
+r2026-organizational-MED_42807032,Organizational inaction sustains destructive leadership in healthcare.,2026,R4,irrelevant,exclude,off-topic for this reason
+y2026-from-MED_42774232,From cognitive overload to institutional escalation: formalizing the supply-demand production condition in patient-safety failure.,2026,R4,irrelevant,exclude,off-topic for this reason
+c2026-digital-MED_42623485,Digital Standardized Patients: Conceptual Framework for Generative AI-Empowered Medical Education.,2026,R4,irrelevant,exclude,off-topic for this reason
+e2026-from-MED_42982823,From concept to practice: Patient safety culture and patient safety climate in dentistry.,2026,R4,irrelevant,exclude,off-topic for this reason
+b2026-aimediated-MED_42781362,AI-mediated cross-cultural translation of Chinese brush-and-ink psychology for aesthetic empathy.,2026,R4,irrelevant,exclude,off-topic for this reason
+e2026-a-MED_42920886,A hierarchical framework of representational emergence: From feature binding to supramodal emergence.,2026,R4,irrelevant,exclude,off-topic for this reason
+f2026-the-MED_42643206,The algorithmic management paradox: a structured integrative review of perceived autonomy on performance in digital workplaces.,2026,R4,irrelevant,exclude,off-topic for this reason
+y2026-care-MED_42952638,"Care and control under dual transformation pressures: a three-wave multi-source study of paternalistic leadership, ambivalent psychological safety, surface acting, and employee voice in Malaysia's service industry.",2026,R4,irrelevant,exclude,off-topic for this reason
+e2026-a-MED_41918586,A transdiagnostic conflict-square algorithm: a four-node computational framework for psychotherapy and functional diagnosis.,2026,R4,irrelevant,exclude,off-topic for this reason
+ha2026-emergency-MED_42728905,"Emergency and Online Arbitration under the 2023 SCCA Rules: Efficiency, Due Process, and Enforceability in Saudi Arabia.",2026,R4,irrelevant,exclude,off-topic for this reason
+m2026-multilayered-MED_42627223,Multilayered Epistemic Disruption in AI-Driven Health Misinformation: Conceptual Framework and Viewpoint.,2026,R4,irrelevant,exclude,off-topic for this reason
+tiwari2020-polyphonic-10.2139_ssrn.3558389,Polyphonic Music Generation,2020,R4,irrelevant,exclude,off-topic for this reason
+powers2001-modal-10.1093_omo_9781561592630.013.90000382556,Modal theories and polyphonic music,2001,R4,irrelevant,exclude,off-topic for this reason
+planchart2001-psalm-10.1093_omo_9781561592630.013.90000382246,Psalm: Polyphonic,2001,R4,irrelevant,exclude,off-topic for this reason
+anon2021-track-10.5040_9781350932364,Track 39 Music with polyphonic simultaneity. Individual pieces are played separately and then together for polyphonic simultaneity.,2021,R4,irrelevant,exclude,off-topic for this reason
+anon2017-polyphonic-10.7551_mitpress_11091.003.0007,Polyphonic Controversies,2017,R4,irrelevant,exclude,off-topic for this reason
+anon2017-polyphonic-10.7551_mitpress_11091.003.0018,Polyphonic Selves,2017,R4,irrelevant,exclude,off-topic for this reason
+ward2001-hymn-10.1093_omo_9781561592630.013.90000382241,Hymn: Polyphonic Latin,2001,R4,irrelevant,exclude,off-topic for this reason
+jas2020-dutch-10.1093_omo_9781561592630.013.90000361212,Dutch polyphonic song (to 1600),2020,R4,irrelevant,exclude,off-topic for this reason
+anon2017-contrapuntal-10.7551_mitpress_11091.003.0016,Contrapuntal Radio and Polyphonic Fields,2017,R4,irrelevant,exclude,off-topic for this reason
+tiwari2020-polyphonic-10.22214_ijraset.2020.4008,Polyphonic Music Generation,2020,R4,irrelevant,exclude,off-topic for this reason
+widmer2018-imposing-10.5920_jcms.2018.01,Imposing Higher-Level Structure in Polyphonic Music Generation Using Convolutional Restricted Boltzmann Machines and Constraints,2018,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+anonnd-species-10.3998_mpub.13011740.cmp.4x51hn404,"Species counterpoint example from Wang Guangqi, Polyphonic Music",,R4,irrelevant,exclude,off-topic for this reason
+eibensteiner2021-temporalscope-10.1145_3471872.3472971,Temporal-scope grammars for polyphonic music generation,2021,R4,irrelevant,exclude,off-topic for this reason
+patilnd-automatic-10.31979_etd.qx8v-u985,Automatic Guitar Transcription of Polyphonic Music,,R4,irrelevant,exclude,off-topic for this reason
+sun2024-a-10.32629_jai.v7i5.1615,A multimodal deep learning algorithm for polyphonic music applied to music sentiment analysis and generation,2024,R4,irrelevant,exclude,off-topic for this reason
+shawn2025-subspacedriven-10.5281_zenodo.15695296,Subspace-Driven Harmonic Spin-Exchange: A UCH-HSTR Framework for Quantum Dot Energy Enhancement,2025,R4,irrelevant,exclude,off-topic for this reason
+shawn2025-subspacedriven-10.5281_zenodo.15695297,Subspace-Driven Harmonic Spin-Exchange: A UCH-HSTR Framework for Quantum Dot Energy Enhancement,2025,R4,irrelevant,exclude,off-topic for this reason
+rapp2023-masking-10.1145_3594441.3594483,Masking Sensitive Data in Self-Organized Smart Region Orchestration,2023,R4,irrelevant,exclude,off-topic for this reason
+pepinsky1941-masking-10.1121_1.1902221,Masking Effects in Practical Instrumentation and Orchestration,1941,R4,irrelevant,exclude,off-topic for this reason
+pepinsky1941-masking-10.1121_1.1916120,Masking Effects in Practical Instrumentation and Orchestration,1941,R4,irrelevant,exclude,off-topic for this reason
+kulkarni2026-multi-10.1007_s44163-026-02884-8,Multi agent orchestration of LLMs for healthcare conversational AI with privacy masking and dialog summarization,2026,R4,irrelevant,exclude,off-topic for this reason
+rabenalt2009-masking-10.1109_ets.2009.11,Masking of X-values by Use of a Hierarchically Configurable Register,2009,R4,irrelevant,exclude,off-topic for this reason
+maghrebi2012-register-10.1109_hst.2012.6224316,Register leakage masking using Gray code,2012,R4,irrelevant,exclude,off-topic for this reason
+wang2020-masking-10.1609_aaai.v34i05.6459,Masking Orchestration: Multi-Task Pretraining for Multi-Role Dialogue Representation Learning,2020,R4,irrelevant,exclude,off-topic for this reason
+zhang2017-gbmw-10.1109_iaeac.2017.8054055,GBMW: An accurate framework for exploiting soft error masking effects in register files,2017,R4,irrelevant,exclude,off-topic for this reason
+rabenalt2010-masking-10.1007_s10836-010-5179-2,Masking of X-Values by Use of a Hierarchically Configurable Register,2010,R4,irrelevant,exclude,off-topic for this reason
+koizumi2026-runlts-10.1109_isca66397.2026.00051,RUNLTS: Branch Prediction with Register-Value Correlations and Hierarchical Table Orchestration,2026,R4,irrelevant,exclude,off-topic for this reason
+nadkarni2025-data-10.21275_sr25401101851,Data Orchestration: Modernizing Legacy Data Orchestration with Cloud Composer,2025,R4,irrelevant,exclude,off-topic for this reason
+kim2024-masked-10.1109_ictc62082.2024.10826631,Masked Ciphertext Comparison without Masking Conversions using Register Rotation and Chinese Remainder Theorem,2024,R4,irrelevant,exclude,off-topic for this reason
+anon2025-introduction-10.5040_9781350451278.0006,Introduction,2025,R4,irrelevant,exclude,off-topic for this reason
+phiri2017-peer-10.5220_0006339104340441,Peer Tutoring Orchestration - Streamlined Technology-driven Orchestration for Peer Tutoring,2017,R4,irrelevant,exclude,off-topic for this reason
+felix2026-unearth-10.5281_zenodo.19432977,Unearth Heritage Foundry Master Ledger: Canonical Licensing Architecture and Fee Schedule (v5.4.0),2026,R4,irrelevant,exclude,off-topic for this reason
+felix2026-unearth-10.5281_zenodo.22082958,Unearth Heritage Foundry Master Ledger: Canonical Licensing Architecture and Fee Schedule (v5.4.0),2026,R4,irrelevant,exclude,off-topic for this reason
+august2026-plc-10.5281_zenodo.23509601,"PLC METABOLO-CORE REV12.3: A Hardened, Decentralized Sub-Surface Wastewater Resource Recovery Infrastructure Platform",2026,R4,irrelevant,exclude,off-topic for this reason
+august2026-plc-10.5281_zenodo.23509600,"PLC METABOLO-CORE REV12.3: A Hardened, Decentralized Sub-Surface Wastewater Resource Recovery Infrastructure Platform",2026,R4,irrelevant,exclude,off-topic for this reason
+sangam2026-hardwarerooted-10.5281_zenodo.22888528,Hardware-Rooted Protected Execution-Finality Using Scoped Non-Bearer Capabilities and Fail-Closed Finality Sinks,2026,R4,irrelevant,exclude,off-topic for this reason
+sangam2026-hardwarerooted-10.5281_zenodo.22888529,Hardware-Rooted Protected Execution-Finality Using Scoped Non-Bearer Capabilities and Fail-Closed Finality Sinks,2026,R4,irrelevant,exclude,off-topic for this reason
+felix2026-the-10.5281_zenodo.20457693,The Unearth Heritage Foundry Master Ledger: Canonical Licensing Architecture and Fee Schedule,2026,R4,irrelevant,exclude,off-topic for this reason
+christian2026-xybernetex-10.17605_osf.io_ey8ds,Xybernetex AI Operating System,2026,R4,irrelevant,exclude,off-topic for this reason
+fu2025-multisystem-10.17605_osf.io_5b7jf,Multi-System Persona Framework (MSPF): A Layered Cognitive Model for Cultural and Computational Simulation of Identity,2025,R4,irrelevant,exclude,off-topic for this reason
+dashawn2025-bledsoe-10.5281_zenodo.16129284,Bledsoe Investment Management: SaaS-QaaS-Enabled Multi-Sport Biometric Exchange (BIM–APES),2025,R4,irrelevant,exclude,off-topic for this reason
+j2026-bioinspired-MED_42819068,Bio-Inspired Artificial Intelligence Multimorbidity Score for Human-Machine Clinical Risk Stratification.,2026,R4,irrelevant,exclude,off-topic for this reason
+s2025-quantumentangled-MED_41366026,Quantum-entangled neuro-symbolic swarm federation for privacy-preserving IoMT-driven multimodal healthcare.,2025,R4,irrelevant,exclude,off-topic for this reason
+j2026-fractal-PPR_PPR1220761,Fractal: Towards FAIR bioimage analysis at scale with OME-Zarr-native workflows,2026,R4,irrelevant,exclude,off-topic for this reason
+k2026-ombnnet-MED_42000848,OmBNNet: a resource-efficient FPGA-based obfuscated malware detection method using binarized neural network.,2026,R4,irrelevant,exclude,off-topic for this reason
+mhn2026-imaginganchored-MED_42525854,"Imaging-anchored multiomics in cardiovascular disease: integrating cardiac imaging, bulk, single-cell, and spatial transcriptomics.",2026,R4,irrelevant,exclude,off-topic for this reason
+f2025-lightweight-MED_41143894,Lightweight data protection framework for secure edge transmission using IOTA-MAM.,2025,R4,irrelevant,exclude,off-topic for this reason
+j2026-from-MED_42718450,"From perceptual rule transformation to listener attribution judgments: a blind-listening experiment on AI-generated, human-AI collaborative, and human-composed music.",2026,R4,irrelevant,exclude,off-topic for this reason
+r2024-decentralised-MED_38610407,Decentralised Global Service Discovery for the Internet of Things.,2024,R4,irrelevant,exclude,off-topic for this reason
+v2026-aienhanced-MED_41606001,AI-enhanced routing and slicing strategy for QoS-aware mobile ad hoc networks.,2026,R4,irrelevant,exclude,off-topic for this reason
+f2025-dafis-MED_40989425,DA-FIS: A high-speed dynamic adaptive fault injection server framework for reliable FPGA-based embedded systems.,2025,R4,irrelevant,exclude,off-topic for this reason
+j2026-caveonc-MED_42599988,CAVE-Onc: Graph-constrained agentic validation for cross-domain contradictions in CDISC oncology submissions.,2026,R4,irrelevant,exclude,off-topic for this reason
+t2026-causality-MED_42365111,Causality analysis of toxicological mechanisms in networked systems such as adverse outcome pathway networks.,2026,R4,irrelevant,exclude,off-topic for this reason
+m2026-from-MED_43017418,"From task-specific networks to foundation models in diabetes care: a critical review of opportunities, evaluation gaps, and safety frontiers.",2026,R4,irrelevant,exclude,off-topic for this reason
+a2026-apatcp-MED_42552332,APATCP: programmable multi-controller framework for real-time detection and mitigation of complex TCP flooding attacks in SD-IoT networks.,2026,R4,irrelevant,exclude,off-topic for this reason
+benjamin2005-twovoice-10.4324_9780203997208-2,Two-Voice Counterpoint,2005,R4,irrelevant,exclude,off-topic for this reason
+benjamin2005-threevoice-10.4324_9780203997208-3,Three-Voice Counterpoint,2005,R4,irrelevant,exclude,off-topic for this reason
+anonnd-palestrinas-10.31390_gradschool_disstheses.3412,Palestrina's Use of Triple Meter in Four-Voice Counterpoint.,,R4,irrelevant,exclude,off-topic for this reason
+anon2024-counterpoint-10.5040_9798216426097.ch-005,"Counterpoint, Polyphony, and Two-Voice Writing",2024,R4,irrelevant,exclude,off-topic for this reason
+kroger2018-neurocomputational-10.1093_oxfordhb_9780198743187.013.34,Neurocomputational Models of Voice and Speech Perception,2018,R4,irrelevant,exclude,off-topic for this reason
+cal2026-crossing-10.1177_00238309251414959,Crossing the Boundaries: Perception of Voice Onset Time in Word-Initial Stops by Multilingual Learners,2026,R4,irrelevant,exclude,off-topic for this reason
+paquette2018-voice-10.1093_oxfordhb_9780198743187.013.9,Voice Perception in Newborns and Infants,2018,R4,irrelevant,exclude,off-topic for this reason
+mercure2018-social-10.1093_oxfordhb_9780198743187.013.11,Social Perception in Infancy,2018,R4,irrelevant,exclude,off-topic for this reason
+sundberg2018-the-10.1093_oxfordhb_9780198743187.013.6,The Singing Voice,2018,R4,irrelevant,exclude,off-topic for this reason
+anon2011-the-10.1002_9781444395068.ch6,The Brain Behind the Voice: Cerebral Models of Voice Production and Perception,2011,R4,irrelevant,exclude,off-topic for this reason
+skuk2018-voice-10.1093_oxfordhb_9780198743187.013.31,Voice Morphing,2018,R4,irrelevant,exclude,off-topic for this reason
+anon2011-perception-10.1002_9781444395068.ch9,Perception of Emotion and Personality from Voice,2011,R4,irrelevant,exclude,off-topic for this reason
+martinho2025-gender-10.1016_j.jvoice.2024.11.043,Gender Presentation and Voice Satisfaction: Self-Perception of Voice Versus External Perception,2025,R4,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442270,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R4,irrelevant,exclude,off-topic for this reason
+carolyn2026-ms-10.5281_zenodo.24442269,MS Thesis II: Navigating The Crossroads Of Development From Childhood To Adolescence,2026,R4,irrelevant,exclude,off-topic for this reason
+g2026-socially-MED_42948268,Socially engaged art practice and working equine welfare: creative methodologies for evolving how we see and attend to human-equine relationships.,2026,R4,irrelevant,exclude,off-topic for this reason
+c2025-augmenting-MED_40727046,Augmenting art crossmodally: possibilities and pitfalls.,2025,R4,irrelevant,exclude,off-topic for this reason
+e2026-evolutionary-MED_42873755,Evolutionary constraint on a core winter proteome across independently cold-adapted PACMAD grasses.,2026,R4,irrelevant,exclude,off-topic for this reason
+rvo2025-physical-MED_39958515,"Physical education curriculum systematizing based on action research: a collaborative network between teacher-researchers from public schools in Quixadá - Ceará, Brazil.",2025,R4,irrelevant,exclude,off-topic for this reason
+l2021-modulating-MED_34630007,Modulating Cortical Instrument Representations During Auditory Stream Segregation and Integration With Polyphonic Music.,2021,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+disbergen2018-streams,Assessing Top-Down and Bottom-Up Contributions to Auditory Stream Segregation and Integration With Polyphonic Music.,2018,R4,mixed,include,
+m2023-maybe-MED_36591567,"""Maybe in a few years I'll be able to look at it"": a preliminary study of documentary issues in the Ukrainian refugee experience.",2023,R4,irrelevant,exclude,off-topic for this reason
+es2022-classification-MED_36361174,Classification of the Effort Index and Biomechanical Overload in Natural Trails of UNESCO Global Geoparks-A Network Perspective of Trails of the Araripe UGG (NE Brazil).,2022,R4,irrelevant,exclude,off-topic for this reason
+afy2024-from-MED_39220951,From hate to harmony: Leveraging large language models for safer speech in times of COVID-19 crisis.,2024,R4,irrelevant,exclude,off-topic for this reason
+fe2025-the-MED_39540106,'The Advice of a Gent Who Died from Neglecting it': The Gentlemanly Pursuit of Knowledge Regarding Domestic Medicine in Kent c.1630-1800.,2025,R4,irrelevant,exclude,off-topic for this reason
+te2025-the-MED_40310220,The descent of agamemnon and the disquietude of job: The death of agency as the spur of suicide.,2025,R4,irrelevant,exclude,off-topic for this reason
+n2021-the-PPR_PPR295339,"The Human Touch in ODR: Trust, Empathy and Social Intuition in Online Negotiation and Mediation",2021,R4,irrelevant,exclude,off-topic for this reason
+sa2020-virtual-PPR_PPR245183,"Virtual Trials: Necessity, Invention, and the Evolution of the Courtroom",2020,R4,irrelevant,exclude,off-topic for this reason
+a2016-evolution-MED_27065893,Evolution of Tonal Organization in Music Optimizes Neural Mechanisms in Symbolic Encoding of Perceptual Reality. Part-2: Ancient to Seventeenth Century.,2016,R4,irrelevant,exclude,off-topic for this reason
+remes2021-bachs-10.1093_oso_9780190943899.003.0012,Bach’s Chorale Pedagogy,2021,R4,irrelevant,exclude,off-topic for this reason
+rathey2012-the-10.1353_bach.2012.a820289,The Chorale Cantata in Leipzig: The Collaboration between Schelle and Carpzov in 1689-1690 and Bach's Chorale Cantata Cycle,2012,R4,irrelevant,exclude,off-topic for this reason
+anon2012-inventing-10.1017_cbo9781139027908.004,Inventing the Bach chorale,2012,R4,irrelevant,exclude,off-topic for this reason
+durr2017-bachs-10.4324_9781315096704-11,Bach’s Chorale Cantatas,2017,R4,irrelevant,exclude,off-topic for this reason
+anonnd-the-10.31390_gradschool_dissertations.77,"""The Neumeister collection of chorale preludes of the Bach circle"":  an examination of the chorale preludes of J. S. Bach and their usage as service music and pedagogical works",,R4,irrelevant,exclude,off-topic for this reason
+chafe2000-two-10.1093_oso_9780195120998.003.0006,Two Chorale Cantatas,2000,R4,irrelevant,exclude,off-topic for this reason
+jerold2014-johann-10.1353_bach.2014.a808512,Johann Philipp Kirnberger and the Bach Chorale Settings,2014,R4,irrelevant,exclude,off-topic for this reason
+cristnd-the-10.5406_j.ctvvng36.14,The Role and Meaning of the Bach Chorale in the Music of Dave Brubeck,,R4,irrelevant,exclude,off-topic for this reason
+leaver2018-j-10.1353_bach.2018.0006,J. S. Bach’s Chorale-Based Pedagogy: Origins and Continuity,2018,R4,irrelevant,exclude,off-topic for this reason
+goncz2025-a-10.1353_bach.2025.a957056,"A “New” J. S. Bach Chorale-Aria? “Sende, Herr, den Segen ein” from Ihr Tore zu Zion BWV 193",2025,R4,irrelevant,exclude,off-topic for this reason
+leaver2018-j-10.22513_bach.48-49.2-1.0116,J. S. Bach's Chorale-Based Pedagogy: Origins and Continuity,2018,R4,irrelevant,exclude,off-topic for this reason
+kwonnd-fugal-10.12794_metadc103348,Fugal And Canonic Techniques In Selected Large Chorale Preludes Of Clavierübung III By J.S. Bach,,R4,irrelevant,exclude,off-topic for this reason
+leaver2011-suggestions-10.1353_bach.2011.a820294,"Suggestions for Future Research into Bach and the Chorale: Aspects of Repertoire, Pedagogy, Theory, and Practice",2011,R4,irrelevant,exclude,off-topic for this reason
+stauffer2024-choralebased-10.1093_oso_9780195108026.003.0006,Chorale-Based Works,2024,R4,irrelevant,exclude,off-topic for this reason
+grace1921-the-10.2307_908225,The Organ Works of Bach. The Eighteen Chorale Preludes (Continued),1921,R4,irrelevant,exclude,off-topic for this reason
+anon2012-supplemental-10.1037_a0030858.supp,Supplemental Material for The High-Voice Superiority Effect in Polyphonic Music Is Influenced by Experience: A Comparison of Musicians Who Play Soprano-Range Compared With Bass-Range Instruments,2012,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+trainor2014-explaining-10.1016_j.heares.2013.07.014,Explaining the high voice superiority effect in polyphonic music: Evidence from cortical evoked potentials and peripheral auditory models,2014,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+marie2014-early-10.1016_j.neuropsychologia.2014.02.023,Early development of polyphonic sound encoding and the high voice superiority effect,2014,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+marie2012-the-10.1037_a0030858,The high-voice superiority effect in polyphonic music is influenced by experience: A comparison of musicians who play soprano-range compared with bass-range instruments.,2012,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+huron1989-voice-10.2307_40285438,Voice Denumerability in Polyphonic Music of Homogeneous Timbres,1989,R4,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+rao2009-singing-10.21437_interspeech.2009-330,Singing voice detection in polyphonic music using predominant pitch,2009,R4,irrelevant,exclude,off-topic for this reason
+anon2022-about-10.25791_musicology.2.2022.1234,About voice leading in polyphonic music Ars nova,2022,R4,irrelevant,exclude,off-topic for this reason
+ishida2024-different-10.1177_03057356241271027,Different voice part perceptions in polyphonic and homophonic musical textures,2024,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+hou2020-transfer-10.21437_interspeech.2020-1806,Transfer Learning for Improving Singing-Voice Detection in Polyphonic Instrumental Music,2020,R4,irrelevant,exclude,off-topic for this reason
+ezzaidi2009-voice-10.1109_icecs.2009.5410803,Voice singer detection in polyphonic music,2009,R4,irrelevant,exclude,off-topic for this reason
+vulovic2016-the-10.5937_naslkg1635247v,The influence of timbre of string instruments and piano on successful transcription of one-part and multi-part melodic dictation at musical studies,2016,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+russo2024-an-10.32920_14641248,An interval-size illusion: The influence of timbre on the perceived size of melodic intervals,2024,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+reuter1997-karl-10.1007_bfb0034126,Karl Erich Schumann's principles of timbre as a helpful tool in stream segregation research,1997,R4,irrelevant,exclude,off-topic for this reason
+russo2024-an-10.32920_14641248.v1,An interval-size illusion: The influence of timbre on the perceived size of melodic intervals,2024,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+shepherd2024-perception-10.25144_23285,PERCEPTION OF THE TIMBRE OF MUSICAL INSTRUMENTS,2024,R4,irrelevant,exclude,off-topic for this reason
+rohaly2025-the-10.1080_25742442.2025.2521213,The Effects of Timbre on Perceptual Grouping in Melodic Sequences,2025,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
+luo2020-introduction-10.31219_osf.io_yx29f,Introduction of Luo’s Theory - Timbre Evaluation of Musical Instruments,2020,R4,irrelevant,exclude,off-topic for this reason
+teytautnd-on-10.70675_11e8b033zdb67z46cfz9313z68813993cf8d,On temporal constraints for deep neural voice alignment,,R4,irrelevant,exclude,off-topic for this reason
+quinn2011-voiceleading-10.1007_978-3-642-21590-2_18,Voice-Leading Prototypes and Harmonic Function in Two Chorale Corpora,2011,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+pachet2001-musical-10.1023_a_1009897225381,Musical Harmonization with Constraints: A Survey,2001,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+marshall2001-chorale-10.1093_gmo_9781561592630.article.05654,Chorale concerto,2001,R4,irrelevant,exclude,off-topic for this reason
+pachet2026-commentary-10.1007_s10601-026-09400-w,Commentary on “Musical harmonization with constraints: a survey”,2026,R4,irrelevant,exclude,off-topic for this reason
+dornelas2026-voice-10.1016_j.jvoice.2025.11.018,Voice Harmonization: A Proposal for Terminology Change in Voice Care for Transgender Individuals,2026,R4,irrelevant,exclude,off-topic for this reason
+budden2002-chorale-10.1093_gmo_9781561592630.article.o009464,Chorale (opera),2002,R4,irrelevant,exclude,off-topic for this reason
+marshall2001-chorale-10.1093_gmo_9781561592630.article.05665,Chorale variations,2001,R4,irrelevant,exclude,off-topic for this reason
+williams2001-figured-10.1093_gmo_9781561592630.article.09624,Figured chorale,2001,R4,irrelevant,exclude,off-topic for this reason
+anon2001-organ-10.1093_gmo_9781561592630.article.20432,Organ chorale,2001,R4,irrelevant,exclude,off-topic for this reason
+marshall2001-chorale-10.1093_gmo_9781561592630.article.05660,Chorale partita,2001,R4,irrelevant,exclude,off-topic for this reason
+phonamnuaisuk2006-chorale-10.1080_09298210701458835,Chorale harmonization: A view from a search control perspective,2006,R4,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
+marshall2001-chorale-10.1093_gmo_9781561592630.article.05658,Chorale monody,2001,R4,irrelevant,exclude,off-topic for this reason

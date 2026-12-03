@@ -7,6 +7,7 @@
 
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
@@ -68,6 +69,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return rep;
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620: same warning as compile
+    append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637: same no-effect warnings as compile
 
     // ---- estimate ----
     ResourceEstimate& e = rep.estimate;
