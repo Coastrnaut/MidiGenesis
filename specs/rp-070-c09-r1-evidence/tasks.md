@@ -1,0 +1,68 @@
+# Tasks: Evidence C09-R1 (RP-070)
+
+**Input**: Design documents from `specs/rp-070-c09-r1-evidence/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: none beyond the quickstart checks (research feature).
+
+**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/lit/C09.json`).
+Single writer: RP-070..RP-073 edit `C09.json` serially in this order.
+
+All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-070-c09-r1-evidence`
+and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c09/`.
+
+## Phase 1: Setup
+
+- [ ] T001 Back up `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp070/` and record their sha256
+- [ ] T002 Re-read the current C09-R1 object in `docs/lab/paper/lit/C09.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s in `sk-c09/rp070-existing.txt`
+
+## Phase 2: Foundational
+
+- [ ] T003 Load both candidates: `docs/lab/paper/lit/candidates/scout-repro/C09-R1.json` (arxiv:1810.02904) and the item of `lit/candidates/scout-contra/C09.json` with `target_reason` C09-R1 (url:usenix.org/conference/atc20/presentation/rebello); skip any whose `work_key` (or OSDI/arXiv twin) is in `sk-c09/rp070-existing.txt` and log the skip in `lit/screening-C09.csv`
+
+## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
+
+**Goal**: both candidates merged into `contrary` with `revision: 3`, `merged_from`, `bearing`, or dropped with a logged reason.
+**Independent test**: quickstart steps 1-3, 6.
+
+- [ ] T004 [P] [US1] Verify identity of arxiv:1810.02904 via OpenAlex (bearer header from `openalex_key`, never printed) and record title, authors, year, OSDI 2018 venue in `sk-c09/rp070-verify.json`
+- [ ] T005 [P] [US1] Verify identity of Rebello et al. 2020 via OpenAlex title search and the USENIX ATC 2020 page in `sk-c09/rp070-verify.json`
+- [ ] T006 [US1] Hash `docs/pdf/repro-crashmonkey-1810.02904.pdf` and `docs/pdf/usenix-atc20-rebello.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` (arXiv >= 3 s spacing, 60 s on 429) into `docs/pdf/`; record in `sk-c09/rp070-verify.json`
+- [ ] T007 [US1] Extract text and read each locator (Mohan: Abstract, Sec 1 pp. 1-2, Sec 3 bug study; Rebello: Abstract, Sec 4.3, Table 2); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c09/rp070-verify.json`
+- [ ] T008 [US1] Merge Mohan et al. into C09-R1 `contrary` in `docs/lab/paper/lit/C09.json`: all scout fields, `"bearing"` (proviso needed: file systems broke crash-consistency guarantees), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004, T006, T007 passed)
+- [ ] T009 [US1] Merge Rebello et al. into C09-R1 `contrary` in `docs/lab/paper/lit/C09.json` with all scout fields (keep its `bearing`), `"revision": 3`, `"merged_from": "scout-contra"`, `verification`, `"review_status": "awaiting re-review"` (only if T005-T007 passed)
+- [ ] T010 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C09.csv` (`work_key,title,year,full_text,include|exclude,reason,C09-R1`)
+
+## Phase 4: User Story 2 - Argument note (P1)
+
+**Goal**: note follows only from counted links, keeps the round-2 corrections, concedes Zheng and Rebello.
+**Independent test**: quickstart step 4.
+
+- [ ] T011 [US2] Rewrite C09-R1 `argument_note` in `docs/lab/paper/lit/C09.json` in at most 4 sentences per research D5: Haerder-Reuter and Gray entailment; Pillai ordering failures; Zheng et al. strongest contrary (12/15, SQLite rollback-journal loss on ext3/XFS, commercial database durability violation on Windows NTFS, WAL atomicity error without a power fault) and Rebello et al. (pending re-review) conceded via the proviso and fault-injection requirement; no music study
+
+## Phase 5: User Story 3 - Directness recorded (P2)
+
+**Goal**: `no_direct_search` one-line string with a logged trail.
+**Independent test**: quickstart step 5.
+
+- [ ] T012 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one `cites:` chaining step from Pillai et al.) per research D6; append each to `docs/lab/paper/lit/search-log-C09.jsonl` with notes tag `RP-070 no-direct`
+- [ ] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C09.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
+- [ ] T014 [US3] Add `no_direct_search` (one-line string: query count, sources, result, date, "trail tagged RP-070 in search-log-C09.jsonl") to C09-R1 in `docs/lab/paper/lit/C09.json`
+
+## Phase 6: Polish
+
+- [ ] T015 Validate `docs/lab/paper/lit/C09.json` parses and run all quickstart checks in `specs/rp-070-c09-r1-evidence/quickstart.md`
+- [ ] T016 Record status "implemented, awaiting re-review" and any flags for the lead (e.g. Mohan's published OSDI version not read) in the converge section of `specs/rp-070-c09-r1-evidence/tasks.md`
+
+## Dependencies
+
+- Phase 1 → Phase 2 → US1 → US2 (note cites merged contrary items) → US3 (T014 edits the same file).
+- T004 and T005 in parallel; T006-T010 sequential; T012 queries may run while T007 reading is in progress (different files).
+
+## Parallel example
+
+- T004 and T005 (identity lookups) together.
+
+## Implementation strategy
+
+MVP = US1 (verified contrary merges). Then US2 note, then US3 trail, then polish. Stop and report on any identity or locator failure instead of guessing.

@@ -1,0 +1,67 @@
+# Tasks: Evidence C09-R4 (RP-073)
+
+**Input**: Design documents from `specs/rp-073-c09-r4-evidence/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: none beyond the quickstart checks (research feature).
+
+**Gate**: Phase B only, after the lead's "proceed" and after RP-072 has finished writing `docs/lab/paper/lit/C09.json`
+(serial writer order RP-070 → RP-073).
+
+Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-073-c09-r4-evidence`,
+`SPECIFY_FEATURE_NO_PERSIST=1`; Python `-I`; scratch `sk-c09/` under the session scratchpad.
+
+## Phase 1: Setup
+
+- [ ] T001 Back up `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp073/` with sha256
+- [ ] T002 Re-read C09-R4 in `docs/lab/paper/lit/C09.json` and list existing link and contrary `work_key`s in `sk-c09/rp073-existing.txt`
+
+## Phase 2: Foundational
+
+- [ ] T003 Load the three items of `docs/lab/paper/lit/candidates/scout-repro/C09-R4.json` (doi:10.1038/s41597-025-04976-z, doi:10.1017/S1355771806001543, doi:10.1162/comj_a_00147); skip any already in `sk-c09/rp073-existing.txt` and log the skip in `lit/screening-C09.csv`
+
+## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
+
+**Goal**: each candidate merged per research D2-D4 or dropped with a logged reason.
+**Independent test**: quickstart steps 1-2, 5.
+
+- [ ] T004 [P] [US1] Resolve the three DOIs via Crossref (UA `MidiGenesis-research/0.1`) and record title, authors, year, venue in `sk-c09/rp073-verify.json`
+- [ ] T005 [US1] Hash `docs/pdf/repro-annotated-corpus-scidata2025.pdf`, `docs/pdf/repro-timetorewire-os2006.pdf`, `docs/pdf/repro-gesturefollowing-cmj2012.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` into `docs/pdf/`; record in `sk-c09/rp073-verify.json`
+- [ ] T006 [US1] Extract text and read the locators (Hentschel: Background pp. 2-3, Methods release steps p. 4, Data Records p. 5; Polfreman: Sec 1 pp. 229-230, Sec 2 p. 231, Sec 6 pp. 241-242; Boutard: abstract p. 59, Discussion pp. 74-75); confirm or correct findings (<= 2 sentences, quotes < 15 words); for Polfreman record whether the text reports re-realisation from a self-describing record (research D3) in `sk-c09/rp073-verify.json`
+- [ ] T007 [US1] Merge Hentschel et al. into C09-R4 `links` in `docs/lab/paper/lit/C09.json`: all scout fields, `"directness": "direct"` with `limitations` noting a deployment report without measured reuse, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004-T006 passed)
+- [ ] T008 [US1] Merge Polfreman et al. into C09-R4 `links` (indirect) or `contrary` (with `bearing`) per the T006 decision, with `"directness": "indirect"`, `"scout_directness": "direct"`, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/lit/C09.json`
+- [ ] T009 [US1] Merge Boutard and Guastavino into C09-R4 `contrary` with `bearing` (a-posteriori documentation misses process knowledge), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/lit/C09.json`
+- [ ] T010 [US1] Append one row per candidate decision (stage `full_text`, `claim_reason` C09-R4, placement and reason) to `docs/lab/paper/lit/screening-C09.csv`
+
+## Phase 4: User Story 2 - Argument note (P1)
+
+**Goal**: note from counted plus merged links; ReproZip not used as support; concessions named.
+**Independent test**: quickstart step 3.
+
+- [ ] T011 [US2] Rewrite C09-R4 `argument_note` in `docs/lab/paper/lit/C09.json` in at most 4 sentences per research D5: RO-Crate and CDE base; Hentschel et al. (pending re-review) as music-domain deployment without measured reuse; concession (Guercio et al., Boutard and Guastavino, Polfreman if contrary, CDE limitations; ReproZip partial); no measured transfer study in music
+
+## Phase 5: User Story 3 - Directness recorded (P2)
+
+**Goal**: >= 6 logged no-direct queries; `no_direct_search` only if no direct link survived.
+**Independent test**: quickstart step 4.
+
+- [ ] T012 [US3] Run >= 6 queries over OpenAlex and Crossref (plus one chaining step from RO-Crate) per research D6; append each to `docs/lab/paper/lit/search-log-C09.jsonl` with notes tag `RP-073 no-direct`
+- [ ] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C09.csv`; report any direct transfer study to the lead instead of merging unverified
+- [ ] T014 [US3] If Hentschel et al. was dropped at T007, add `no_direct_search` (one-line string: query count, sources, result, date, trail tag RP-073) to C09-R4 in `docs/lab/paper/lit/C09.json`; otherwise record in `sk-c09/rp073-verify.json` that the field was not needed
+
+## Phase 6: Polish
+
+- [ ] T015 Validate `docs/lab/paper/lit/C09.json` parses and run the quickstart checks in `specs/rp-073-c09-r4-evidence/quickstart.md`
+- [ ] T016 Record in the converge section of `specs/rp-073-c09-r4-evidence/tasks.md`: merges and drops, directness labels needing the lead's re-review (Hentschel provisional direct), status "implemented, awaiting re-review"
+
+## Dependencies
+
+Setup → Foundational → US1 → US2 (note cites merged items) → US3 (T014 edits the same file) → Polish.
+T004 runs in parallel with T005 (different sources); T007-T009 sequential (same file).
+
+## Parallel example
+
+T004 (Crossref lookups) with T005 (hashing); T012 queries may run while T006 reading is in progress.
+
+## Implementation strategy
+
+MVP = US1 (verified merges, R4 reaches >= 3 links pending re-review). Then note, then trail, then polish. Stop and report on any identity or locator failure.
