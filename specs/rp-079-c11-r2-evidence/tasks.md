@@ -67,3 +67,9 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T029 Verify and add Reddy 2026 and Zhang et al. CCS 2026 (MidiGenesis admits approved OpenAI-compatible HTTPS endpoints) to C11-R2.contrary, and receive Cai et al. from R1 with bearing "serving differences not verifiable from text outputs", revision 3, merged_from "redteam-RP-148", per redteam C11-R2 missed_contrary and review-round4 contrary_reviews (missing)
 - [X] T030 Apply round-4 fixes: Verma "not attribute them to model capability alone" and the matched subset (Table A1); Gao et al. music_domain false, per lit/review-round4-C11.json (partial)
 - [X] T031 Record redteam_response on C11-R2, wording_log entry, search-log and screening rows tagged RP-079 (missing)
+
+## Phase 9: Convergence
+- [X] T032 Reddy 2026 C11-R2 entry: add scope (one model, two providers, max_tokens 30-200, through OpenRouter, one snapshot; an existence example, not a rate) and that finish_reason "length" with nonzero completion tokens and empty content is an API-level signal; note says "one documented case", per review-round5 contrary_reviews C11-R2 and argument_notes (partial)
+- [X] T033 Cai et al.: set target_reason C11-R2 (drop stale also_bears_on) and locator "Sec 4.1, Table 2; Sec 4.1.5, Fig. 3", per review-round5 contrary_reviews (partial)
+- [X] T034 Zhang et al.: add CCS pages 4432-4446 and the authors' "consistent with" hedge; JSONSchemaBench: "primarily" due to timeouts, gap shown for open engines, closed engines offer fewer features with high compliance, per review-round5 links and contrary_reviews (partial)
+- [X] T035 Add answer_type codes (a-d) to every C11-R2 redteam_response item, per reconcile-brief answer-code legend (missing)

@@ -57,3 +57,9 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 - [X] T022 Node: claim narrowed to stated configurations; Lumer et al. in the R3 warrant and HAL in the R4 warrant; "Kapoor et al. 2024"; qualifier without "recorded with load"; counterargument field states the red team's strongest counterargument and the honest answer, per review-round4 node_review and reconcile-brief (contradicts)
 - [X] T023 Mark the C11->C12 edge proposed with C12's mechanism (shared caps); update Open items (Lumer counted R3, HAL counted R4, Gu partial, red-team merges pending re-review), per review-round4 node_review edges (partial)
 - [X] T024 Recount the six field bodies (<= 275 words, target 250) and re-run the wording greps, per spec word limit (partial)
+
+## Phase 9: Convergence
+- [X] T025 revised_claim and counterargument field: "mostly in surface form", anchored on Gao et al. and Cai et al. with Reddy third as a preprint; Rajesh "runtimes that also differ in weight format", per review-round5 claim_wording and reddy_overweighting (contradicts)
+- [X] T026 Node: counterargument in the reviewer's wording (Gao; Cai; Reddy preprint; Rajesh runtime and weight format); qualifier cites Rajesh and Gu; drop the unreciprocated C04 and C13 edges; Open items updated; six fields <= 275 words, per review-round5 node_review (contradicts)
+- [X] T027 Renumber claim-level redteam_response items CL-01.. with answer_type codes, per reconcile-brief answer-code legend (missing)
+- [X] T028 Run the counting check (every link has non-empty source_url, access "full_text", cache_sha256) and report any failure, per reconcile-brief "Never break counting" (missing)

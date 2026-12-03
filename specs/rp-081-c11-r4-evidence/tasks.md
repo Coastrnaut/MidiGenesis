@@ -52,3 +52,9 @@ lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
 - [X] T016 Resolve the double use of Chen et al. (one reading shared with R2: a served-behaviour change whose format part is shown both ways); mark Tam et al. partial with its entailment limited to separate parse-error counting, per redteam C11-R4 cherry_picking and overstated_links (contradicts)
 - [X] T017 Verify and add Reddy 2026, Fraile Navarro et al. 2026 and Who&When (Zhang et al. 2025) to C11-R4.contrary (revision 3, merged_from "redteam-RP-148"); note Cemri et al.'s supportive kappa 0.88, per redteam C11-R4 missed_contrary (missing)
 - [X] T018 Apply round-4 HAL R4 fixes (limitations "encountered", hurdle 5 an experience report; note "encountered" and "reports"); record redteam_response, wording_log, search-log and screening rows tagged RP-081, per review-round4 links and argument_notes C11-R4 (partial)
+
+## Phase 9: Convergence
+- [X] T019 Rewrite the Reddy 2026 C11-R4 bearing (an empty response fails MGL parsing and would be booked as a model format failure; finish_reason "length" is returned) and classify empty or truncated success with nonzero completion tokens as a provider failure in revised_text and note, per review-round5 contrary_reviews C11-R4 and claim_wording r4_revised_text (contradicts)
+- [X] T020 Align Tam et al. with the round-5 partial verdict (review_verdict partial; R4 3 countable, 3 direct) and the R4 note, per review-round5 links C11-R4 (partial)
+- [X] T021 Fraile Navarro et al.: bearing = sign of a format's effect on accuracy depends on the model (not adherence), directness indirect; Who&When: openalex W6948524426, remove "not in OpenAlex", directness indirect, per review-round5 contrary_reviews (partial)
+- [X] T022 Add answer_type codes (a-d) to every C11-R4 redteam_response item, per reconcile-brief answer-code legend (missing)
