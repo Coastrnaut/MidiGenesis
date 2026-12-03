@@ -542,6 +542,15 @@ them to be non-empty.
 | S1126 | Qwen3.8-27B model card (thinking control) | official page | 2026-12-02 | MG-625, MG-642 |
 | S1127 | Batch processing (Message Batches API) | official page | 2026-12-02 | MG-633 |
 | S1128 | How-to guides (Diataxis) | official page | 2026-12-02 | MG-640 |
+| S1250 | Lo-fi Today | full text | 2026-12-03 | MG-635 |
+| S1251 | Beats to Relax/Study To: Contradiction and Paradox in Lofi Hip Hop | abstract | 2026-12-03 | MG-635 |
+| S1252 | Swing Rhythm in Classic Drum Breaks From Hip-Hop's Breakbeat Canon | abstract | 2026-12-03 | MG-635 |
+| S1253 | Shaping rhythm: timing and sound in five groove-based genres | full text | 2026-12-03 | MG-635 |
+| S1254 | Visualizing trap beats with the Groove Pizza | official page | 2026-12-03 | MG-635 |
+| S1255 | Good things come in threes: triplet flow in recent hip-hop music | abstract | 2026-12-03 | MG-635 |
+| S1256 | Reverse Extensions and Multi-Layered Experiences of Harmony in Drake's Harmonic Loops | abstract | 2026-12-03 | MG-635 |
+| S1257 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 | full text | 2026-12-03 | MG-635 |
+| S1258 | A corpus analysis of rock harmony | abstract | 2026-12-03 | MG-635 |
 
 ## URL equivalences
 
