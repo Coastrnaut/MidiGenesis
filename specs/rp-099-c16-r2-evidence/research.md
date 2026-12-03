@@ -74,3 +74,33 @@ counts Makris et al. 2022 as a supporting symbolic link.
 - Round-3 counts for C16-R2: 3 counted (PopMAG, JukeDrummer, Makris 2022), all 3 direct. Not counted: SyncTrack
   (indirect, model comparison only) and Lattner and Grachten (partial). Contrary: MuseGAN, Makris 2019, JukeDrummer
   (one reference drum part).
+
+## Red team RP-153 (redteam-C16.json) answered
+
+- Verdict concede accepted: C16-R2 `revised_text` conceded (weak discrimination of some symbolic cross-part metrics,
+  overshoot, no study of onset alignment between generated symbolic parts or of rule-based role rhythms); logged.
+- Verified merges (contrary, `merged_from` "redteam-RP-153", revision 3, awaiting re-review):
+  - MuseGAN shuffled-pairing check: Crossref match; docs/pdf/ax-1709.06298.pdf sha256 78d6c79b...; train vs train
+    (shuffled) rows read (1.57/1.59, 1.58/1.59, 1.51/1.56, 1.10/1.14, 1.02/1.12, 1.04/1.13).
+  - Multitrack Music Transformer: OpenAlex W4372259826; docs/pdf/2207.06983.pdf sha256 fb163d62...; Table 3 (raw text
+    order ground truth 93.05, MMM 91.90, REMI+ 92.90, MMT 92.09) and Sec 4.3 read.
+- doi:10.2307/843786: paywalled, not read; screening row records it as not merged.
+- must_answer: TD conceded; the counted links rest on large conditioning effects (PopMAG 0.647 vs 0.181; JukeDrummer
+  0.34 vs 0.11) and one listener rating; per-metric shuffled or unconditioned baselines are required.
+- Counts unchanged: C16-R2 3 counted, 3 direct; contrary 3 + 2 merged pending re-review.
+
+## Review round 4 (review-round4-C16.json, 2026-12-03)
+
+- Status 'replaced': the original reason ('Because role rhythms coordinate tracks.') is abandoned (red team RP-153
+  concede); note records it. The replacement is a distinct because: cross-part relations have metrics that separate
+  systems by more than their noise, checked against shuffled or unconditioned baselines; it no longer repeats the
+  claim's effect sentence. 'no study found measures' replaces 'no study measures'.
+- argument_note: PopMAG 0.647 vs 0.181 is a representation contrast under identical chord conditioning, not a
+  conditioning effect (Table 5 rows share chords); JukeDrummer is the only with/without-conditioning contrast. MMT:
+  groove closeness order (REMI+ > MMT > MMM) matches listeners; only pitch metrics disagree.
+- Directness: JukeDrummer indirect (audio; every review round; lead decision 2026-12-03); PopMAG direct. Counts: R2 3
+  counted, 2 direct.
+- MMT published DOI verified on Crossref (10.1109/icassp49357.2023.10094628, ICASSP 2023 pp. 1-5); MuseGAN
+  system-vs-data gap (scratch composer 1.37 vs train 1.57, Table 2 read); source_url added to both merges and to the
+  PopMAG and JukeDrummer links (counting fields kept).
+- redteam_responses: must_answer, directness_disputes, verdict and MMT corrected; answer_type codes on every item.

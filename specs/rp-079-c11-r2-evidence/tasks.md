@@ -60,3 +60,19 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T024 Reword CoIn's finding in C11-R3.contrary as argued, not shown (94.7% detection on simulated inflation of DeepSeek-R1 traces with a trusted auditor), per review-round3 contrary CoIn (partial)
 - [X] T025 Apply review directness labels in C11-R2 (Chen et al. and Gao et al. direct; old value in directness_worker) with lead_fix "directness per C11 rule (round-3 review)", per review-round3 totals.directness_changed (contradicts)
 - [X] T026 Log the round-3 fixes for C11-R2 in lit/search-log-C11.jsonl and screening-C11.csv tagged RP-079, per lead message 2026-12-03 (missing)
+
+## Phase 8: Convergence
+- [X] T027 Concede in C11-R2 revised_text and argument_note that capability checks reduce rather than prevent unsupported requests, that checks are backed by empirical probes and output validation, and that silent serving failures (empty output returned as success) and identity substitution pass declaration-based checks, per lit/redteam-C11.json C11-R2 must_answer (contradicts)
+- [X] T028 Add the declared-versus-empirical coverage half to the JSONSchemaBench finding (Definitions 5.1-5.2, Sec 5.2) and settle Chen et al. on one reading (served-behaviour change of the same named service) shared with R4, per redteam C11-R2 cherry_picking and overstated_links (partial)
+- [X] T029 Verify and add Reddy 2026 and Zhang et al. CCS 2026 (MidiGenesis admits approved OpenAI-compatible HTTPS endpoints) to C11-R2.contrary, and receive Cai et al. from R1 with bearing "serving differences not verifiable from text outputs", revision 3, merged_from "redteam-RP-148", per redteam C11-R2 missed_contrary and review-round4 contrary_reviews (missing)
+- [X] T030 Apply round-4 fixes: Verma "not attribute them to model capability alone" and the matched subset (Table A1); Gao et al. music_domain false, per lit/review-round4-C11.json (partial)
+- [X] T031 Record redteam_response on C11-R2, wording_log entry, search-log and screening rows tagged RP-079 (missing)
+
+## Phase 9: Convergence
+- [X] T032 Reddy 2026 C11-R2 entry: add scope (one model, two providers, max_tokens 30-200, through OpenRouter, one snapshot; an existence example, not a rate) and that finish_reason "length" with nonzero completion tokens and empty content is an API-level signal; note says "one documented case", per review-round5 contrary_reviews C11-R2 and argument_notes (partial)
+- [X] T033 Cai et al.: set target_reason C11-R2 (drop stale also_bears_on) and locator "Sec 4.1, Table 2; Sec 4.1.5, Fig. 3", per review-round5 contrary_reviews (partial)
+- [X] T034 Zhang et al.: add CCS pages 4432-4446 and the authors' "consistent with" hedge; JSONSchemaBench: "primarily" due to timeouts, gap shown for open engines, closed engines offer fewer features with high compliance, per review-round5 links and contrary_reviews (partial)
+- [X] T035 Add answer_type codes (a-d) to every C11-R2 redteam_response item, per reconcile-brief answer-code legend (missing)
+
+## Phase 10: Convergence
+- [X] T036 R2 revised_text: replace "which only validating each output can catch" with "which validating each output (or flagging finish_reason length with empty content) catches", per review-round6 claim_wording r2_revised_text (contradicts)

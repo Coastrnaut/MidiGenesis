@@ -55,3 +55,18 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 
 ## Phase 8: Convergence
 - [X] T020 Restore in the Experiments field of argument-nodes/C15.md that X7 touches but does not bear on improvement and that X1-X5 (determinism, adherence, parameters, edits, roundtrip) do not bear, keeping the whole file <= 275 words per FR-011 (partial)
+
+## Phase 9: Convergence
+- [X] T021 Adopt the red team's proposed claim wording adapted as C15 revised_claim, update the claim counterargument and add a claim-level redteam_response (strongest_counterargument, claim_verdict) in lit/C15.json with a wording_log entry per RP-132 acceptance and RP-152 (missing)
+- [X] T022 Rewrite argument-nodes/C15.md: final wording (guards, not quality scores), warrant per narrowed R1-R4, qualifiers (single-timbre, short-span parity, self-calibrated bands), counterargument = RP-152 strongest counterargument with the honest answer, experiments, edges; <= 275 words per FR-001/FR-006 (partial)
+- [X] T023 Update specs/rp-132-c15-argument/trace.md with rows for new node statements and the open items (merges awaiting re-review, DeepBach directness, bands to be set) per FR-004 (partial)
+
+## Phase 10: Convergence
+- [X] T024 Apply review-round4-C15 claim_wording to C15 revised_claim in lit/C15.json: drop "and attention"; DeepChoir clause "pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported)"; restate the claim counterargument (slight, untested, one study; a survey asserts (Ji); Yin 30 s, string quartet); add claim-level redteam_response item and a wording_log entry per RP-132 acceptance (contradicts)
+- [X] T025 Rewrite argument-nodes/C15.md per review-round4 node_review: Qualifiers "timbre also matters" (no attention); Counterargument qualifies DeepChoir (slight drop, untested, one study), Ji "a survey asserts", Yin "30 s, string quartet", replaces "Merges pending re-review" with the outcome (DeepChoir, Wang, Yin verified; Chen and Popescu partial, not counted); Experiments notes X6 checks exact recurrence only; whole node <= 275 words per FR-001/FR-006 (contradicts)
+- [X] T026 Update specs/rp-132-c15-argument/trace.md rows 32-38 (pending -> verified round 4, with corrected wording) and the open items (re-review done; remaining: bands, plan-referenced verification, unread leads; Huron 1989 sought, no OA) per FR-004 (partial)
+
+## Phase 11: Convergence
+- [X] T027 Replace the band comparison in the claim-level redteam_response.strongest_counterargument.response with review-round5-C15 proposed_r1_band_response, give that response answer_type "c", add claim_level CL-02 and a wording_log entry, per review-round5 redteam_response_review (contradicts)
+- [X] T028 Edit argument-nodes/C15.md: drop the bookkeeping sentence "Re-review: ..." (kept in trace.md); replace "so they confirm plan execution only" with "so checks show consistency with the engine's own output, not human practice"; if words allow, qualify the detection-error qualifier for MG-630 exact-form search; whole file <= 275 words, per review-round5 node_review (contradicts)
+- [X] T029 Add round-5 rows to specs/rp-132-c15-argument/trace.md (band response, node wording, re-review outcome moved from the node) per FR-004 (partial)

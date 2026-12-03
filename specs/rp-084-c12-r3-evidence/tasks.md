@@ -94,3 +94,13 @@ MVP = US1. Then the note, then the directness statement. Stop and report on any 
 - [X] T033 Accept the base-rate comment (17 opposes vs 9 supports; idempotent retry dominant at home) in `redteam_response`; log RP-149 identity/full-text checks in `search-log-C12.jsonl` per FR-005 / redteam-C12 R3 base_rate_comment (partial)
 - [X] T034 Add a `redteam_response` list to C12-R3 covering every audit item, verdict and must_answer; rewrite `argument_note` (<= 4 sentences, revision 6) per FR-006 / reconcile brief (missing)
 - [X] T035 Append a red-team RP-149 section to `specs/rp-084-c12-r3-evidence/verification.md` per plan: audit trace (missing)
+
+## Phase 10: Convergence
+
+- [X] T036 Chu et al. ICPE (doi:10.1145/3676151.3719372): remove the "inconsistent" remark (the 4-40 day range is the per-service mean MTBF, Table 6: 4.01-39.93 days; Anthropic API mean 5.22 days, MTTR mean 2.81 h); label "a delayed resend would usually succeed" as our inference; say "median" for the two-day interval; note data window to 2024-08 per review-round4-C12 contrary_reviews (contradicts)
+- [X] T037 Resilient Microservices (arxiv:2512.16959): locator Sec V "Constraint-Aware Pattern Selection (Condensed)"; finding quotes the paper's own lines (high duplication risk: idempotency keys, outbox, DLQ, avoid non-idempotent retries; unreliable external provider: jittered retries, caching, DLQ); drop the red team's "rather than suppressing retries"; bearing mixed ("avoid non-idempotent retries" partly supports R3) per review-round4-C12 (contradicts)
+- [X] T038 Scope the code statement in the C12-R3 `argument_note` and `redteam_response`: automatic retry only for rate-limit refusals holds for billed remote calls; the local "Plan with local LLM and compose" path (mainwindow.cpp:1412 planWithFallback -> ai.cpp requestPlan) resends after any provider error on loopback (no spend); cite the "uncertain (a request may have been sent)" text at queue_controls_panel.cpp:26 per review-round4-C12 argument_notes (contradicts)
+- [X] T039 Update the C12-R3 `argument_note` (revision 7): Chu "median", inference label, Resilient Microservices mixed, no "awaiting re-review" markers per FR-006 (partial)
+- [X] T040 Set round-4 `review_status` on the two R3 red-team contrary entries; add `answer_type` to every C12-R3 `redteam_response` item and correct the Chu and Resilient Microservices answers per reconcile brief answer codes (missing)
+- [X] T041 Add a one-line `no_direct_search` field to C12-R3 (direct for agent tool writes; none for LLM API billing) per review-round4-C12 no_direct_search_review / FR-008 (missing)
+- [X] T042 Append a round-4 section to `specs/rp-084-c12-r3-evidence/verification.md` (counted 6, 2 direct) per plan: audit trace (missing)

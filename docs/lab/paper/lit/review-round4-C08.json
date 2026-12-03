@@ -1,0 +1,389 @@
+{
+ "reviewer": "independent-review-round4-C08",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C08 (RP-066..RP-069, RP-125), commit c84c30e9, which answered red team RP-145 (lit/redteam-C08.json): every revision-3 entry added or changed by that commit (Beyer and Dai 2024 as R1 contrary, R2 link and contrary, R3 link; Borovik 2026; PDMX 2025; MusPyExpress 2026; Wang et al. 2026; Parada-Cabaleiro and Torrente 2020; SeraEdit; TSM diff 2026; Sheet Music Benchmark; Torras et al. 2024), the directness relabels (MusPy and Partitura for R1 and R3, Raffel and Ellis for R2), mirdata moved to context only, the narrowed Foscarin and Mayer entailments, all four revised_texts and argument_notes, the R4 why_because_test, revised_claim and counterargument, the code facts cited for src/export/package.cpp, argument-nodes/C08.md, and the per-reason counts. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity: Crossref for 10.5334/tismir.333 (Borovik, TISMIR 9(1):144-163), 10.1109/icassp49660.2025.10890217 (PDMX, pp. 1-5), 10.1016/j.softx.2026.103158 (Gao, SoftwareX 36:103158), 10.1007/s10032-024-00485-8 (Torras, Biswas, Fornes, IJDAR 27(3):379-393); DataCite for the arXiv DOIs 2608.21678, 2608.04511, 2410.00210, 2610.38545, 2506.10488, for 10.5281/zenodo.14877339 (Beyer and Dai, ISMIR 2024) and 10.17613/qs67n-sf047 (creators listed as Parada-Cabaleiro, De Luca, Flanders; the PDF byline is Parada-Cabaleiro and Torrente, so De Luca and Flanders are the MEC 2020 proceedings editors); OpenAlex with bearer header for all ten W-ids (all resolve to the recorded DOI except W4417351608, which resolves to the Zenodo version DOI 10.5281/zenodo.17811446 of the Sheet Music Benchmark). sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for all nine PDFs (9/9 match the record) and for the SeraEdit manuscript markdown in the worktree out/paper-cache/zenodo-23117392 (a06d02d8... matches; snapshot zip 1b5b1205... matches SHA256SUMS.txt). Relabelled links re-hashed: ismir2020-muspy.pdf c9cea32c..., 2206.01071.pdf 3dea57b8..., raffel2016.pdf 56580b4a..., foscarin2019.pdf b17cf901..., arxiv-2403.13763.pdf (Mayer) 315d99fc..., all match. Text by pdftotext -layout and -raw; Beyer and Dai p. 5 (Tables 3-5) and TSM diff p. 2 (Table 1) rendered with pdftoppm and read as images because the extracted columns interleave; Sheet Music Benchmark Table 2 read from -raw output (rows unambiguous). Code facts read in the worktree: src/export/package.cpp toMusicXml (lines 181-311), checkMusicXmlStructure (314ff.) and its call sites. X numbers checked against experiments.md X1 and X5. Directness for C08 = measured on symbolic music formats or tools. integrate.py rules applied: a link counts only with identity ok, locator yes, finding_accurate yes, verdict supports, and for revision >= 3 a source_url or cache_source_url plus cache_sha256.",
+ "links": [
+  {
+   "reason": "C08-R1",
+   "work_key": "arxiv:2008.01951",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; ISMIR 2020, Dong, Chen, McAuley, Berg-Kirkpatrick)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: ismir2020-muspy.pdf sha256 c9cea32c... matches the record; Sec 3.1-3.2, Table 2 re-read",
+   "notes": "Directness restated: indirect (design statement that MusPy reads and writes MIDI; no measured read fidelity). This overrides the round-rereview 'direct' label so integrate.py picks up the relabel. Supports only the clause 'read by common toolkits and written by at least one'. The new counterevidence field (PDMX, MusPyExpress) is accurate."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "arxiv:2206.01071",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; Cancino-Chacon et al., Partitura)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: 2206.01071.pdf sha256 3dea57b8... matches; Sec 1 and Sec 3.1 re-read (score and performance MIDI loaders; pitch spelling, key and voice estimation algorithms)",
+   "notes": "Directness restated: indirect (software description). New entailment ('reading is available, agreement with other readers is not measured') is accurate."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; ISMIR 2016, Raffel and Ellis)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: raffel2016.pdf sha256 56580b4a... matches; Sec 2.3 and Sec 4.2 re-read",
+   "notes": "Directness restated: indirect on the support side (format statement that tick and tempo fields make onsets and a beat grid computable). The Sec 4.2 measurement correctly sits only in contrary. Overrides the round-rereview 'direct' label."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; ACM MM 2020, Huang and Yang)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (prior rounds; not re-hashed, entry unchanged except the use restriction)",
+   "notes": "Use restricted to the encoding clause (time-shift vs bar/position decides which metrical structure is explicit), as the record now says. Unchanged verdict; restated only so the restriction is on file."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.5281/zenodo.3527749",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (round 3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes (round 3)",
+   "notes": "Overrides the round-3 'supports' verdict. The C08.json record now marks mirdata 'context only' with counted: false, but integrate.py ignores that field and counts by review verdict; without this override mirdata would still count toward R2. Agreed with the record: audio-annotation timing is an analogy, not evidence about MIDI ticks."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite arXiv DOI and ISMIR 2024 Zenodo 10.5281/zenodo.14877339; OpenAlex W4403818828)",
+   "locator_checked": "yes (Table 5 and footnote 3 on p. 5, read from the rendered page; Sec 3.3 'Tokenization scheme' on pp. 5-6)",
+   "finding_accurate": "partly: the MIDI-score numbers are right (3.04 missing, 4.64 extra, 13.63 duration, 3.41 staff, stem not representable; MIDI made from MusicXML with MuseScore 4.0), but 'the MusicXML encoding had 0.00 on all rates' misreads Table 5. The 0.00 row labelled 'MusicXML' sits below a rule beside 'MIDI score' and is the reference format compared with itself; the authors' MusicXML-derived tokenization is the row 'Ours' (2.64 missing, 0.40 extra, 3.72 duration, 0.01 staff, 1.54 stem).",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2410.00210.pdf sha256 e7c1cfa0... matches; p. 5 rendered as an image",
+   "notes": "Not countable yet, for two independent reasons. (1) finding_accurate is 'partly' until the 0.00 clause is replaced by the 'Ours' row or simply removed. (2) Provenance gate: this revision-3 link has url, cache_file and cache_sha256 but no source_url or cache_source_url, so integrate.py's prov_ok is false and it would not count even with a clean review. Add source_url https://arxiv.org/pdf/2410.00210. Bearing once fixed: supports only the narrowed clause that durations must be checked separately from onsets and pitches (notes about 3-5% missing or extra vs 13.63% duration errors). It does not test that tick fields 'fix onset order', because ScoreSimilarity missing/extra mixes pitch and onset errors, and the duration loss mixes MuseScore's export (which writes playback durations) with the unspecified MIDI-to-score reconstruction. Double use with the R2 contrary entry for the same row is consistent only because that contrary targets the original reading (tick timing preserves notated timing), which the narrowed reason disclaims; say so in the contrary's bearing."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "arxiv:2008.01951",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: ismir2020-muspy.pdf sha256 c9cea32c... matches; Sec 3.1 and Table 2 re-read (MusicXML 'falls short on playback-related data')",
+   "notes": "Directness restated: indirect (design comparison). New entailment and counterevidence accurate."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "arxiv:2206.01071",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: 2206.01071.pdf sha256 3dea57b8... matches",
+   "notes": "Directness restated: indirect (software description of measures, voices, parts, spelling)."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (as for C08-R2)",
+   "locator_checked": "yes (Table 5 rendered; Sec 3.3 'Tokenization scheme' text: 'converting ground-truth scores to a new format and then comparing the reconstructions to the originals')",
+   "finding_accurate": "no: 'Converting ASAP ground-truth scores to a MusicXML-derived encoding and back reconstructed them with 0.00% missing, extra, duration, staff and stem error' is a misreading. The 0.00 'MusicXML' row is the reference format itself, trivially error-free. The MusicXML-derived encodings are 'Ours' (2.64 / 0.40 / 3.72 / 0.01 / 1.54) and Suzuki [27] (12.53 / 4.21 / 0.53 / 0.03 / 5.40). The limitation 'the MusicXML row is the authors' own tokenization' is wrong for the same reason, and so is the entailment 'kept the duration, staff and stem information that MIDI lost'.",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2410.00210.pdf sha256 e7c1cfa0... matches",
+   "notes": "Not countable until (1) the finding, entailment and limitations are corrected and (2) a source_url is added (same provenance gap as R2). The corrected comparison still supports the reason's 'structure MIDI lacks' clause: on the same 59 ASAP scores, a MusicXML-derived tokenization had fewer duration (3.72 vs 13.63) and staff (0.01 vs 3.41) errors than MuseScore-made MIDI, and stems are 'not supported by MIDI' (authors, p. 6). But it had fewer errors, not none. Corrected finding: 'Converting ASAP ground-truth MusicXML to the authors' MusicXML-derived tokenization and back gave 2.64% missing, 0.40% extra, 3.72% duration, 0.01% staff and 1.54% stem errors; MIDI made with MuseScore 4.0 gave 3.04, 4.64, 13.63 and 3.41, with stems not representable.' The same misreading appears in C08-R3 revised_text, the R3 argument_note, the R2 argument_note ('against 0.00 for MusicXML') and screening-C08.csv; fix all of them."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; Foscarin et al., DLfM 2019)",
+   "locator_checked": "yes (Sec 4 XML-quality limit and Sec 5 'not useful per se' and the list of ignored notation re-read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: foscarin2019.pdf sha256 b17cf901... matches",
+   "notes": "Narrowed entailment (difference list for one tool; similarity value not useful per se; stems, clefs, slurs, expression, ornaments, lyrics ignored; well-formed input only) is accurate and supports the reworded R4."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1007/978-3-031-70552-6_4",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (prior rounds; Mayer et al., ICDAR 2024)",
+   "locator_checked": "yes (Sec 7 limitations: MuseScore 3.6.2 canonization dependency; 'roughly 4% of TEDn' from symbols LMX does not cover)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2403.13763.pdf sha256 315d99fc... matches",
+   "notes": "Narrowed entailment (one canonicalizer, one metric, about 4 points) accurate. 'About 4 percentage points' paraphrases the authors' 'roughly 4% of TEDn performance'; acceptable."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.5334/tismir.333",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (Crossref: TISMIR 9(1):144-163, 2026, Ilya Borovik; OpenAlex W7156140413)",
+   "locator_checked": "yes (Sec 3.3.1 and 3.3.6 on arXiv p. 5; Sec 3.1 defines duplicate and overlapping notes but does not attribute them to an exporter)",
+   "accurate": "mostly",
+   "notes": "Accurate: (n)ASAP score MIDI 'exported using MuseScore' contained 'data parsing issues' (65/4, 25/32, cut anacrusis, duplicated and zero-duration notes) and was regenerated; transcription-model files had unmatched note-on/off (ATEPP 30, GiantMIDI 9, PERiScoPe 92, Aria-MIDI 5,501). Two corrections. (1) The 94 performance files with zero-duration notes are human performances, not MuseScore exports; 'MuseScore-exported score MIDI ... (208 score and 94 performance files)' in the R2 copy of this entry mixes them. (2) The authors call these 'parsing issues'; whether a writer or a parser is at fault is not separated, so 'a common notation program wrote malformed score MIDI' is an inference. Fair as a qualifier ('exports can be malformed')."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite: Long, Dong, McAuley, Novack, arXiv 2026; OpenAlex W7204174426)",
+   "locator_checked": "yes (Sec 1, Sec 3, Sec 4)",
+   "accurate": "yes, with a framing correction",
+   "notes": "212,406 of 222,820 (95.33%), >3.5M markings, 20.1 per song, and the Sec 3 sentence are exact. But the 95.33% counts files that contain expression text; MusPy's failure is the authors' statement, not a measured rate. It concerns MusicXML reading, so under R1 (MIDI) it bears only through the toolkit clause; its proper home is R3. The R1 argument_note lists it among 'every measurement of what a reader extracts', which overstates it twice (not a measurement; not MIDI)."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.1109/icassp49660.2025.10890217",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (Crossref: ICASSP 2025 pp. 1-5, Long, Novack, Berg-Kirkpatrick, McAuley; OpenAlex W4408354053)",
+   "locator_checked": "yes (Sec III.A)",
+   "accurate": "yes",
+   "notes": "Accurate paraphrase; the authors say MusPy moves the unparsed objects into a catch-all 'annotation' structure, so the content is displaced rather than verified as deleted. A design-level statement by MusPy's own group with no rate. MusicXML, not MIDI: weak under R1, apt under R3."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.48550/arxiv.2608.04511",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite: Wang, Yang, Tamer, Ebert, Smith, arXiv 2026; OpenAlex W7196938750)",
+   "locator_checked": "yes (Sec 4.2.1 p. 7; Supplementary row Tkun+M2ST 86.61)",
+   "accurate": "yes",
+   "notes": "Converter ordering M2ST > MS > M21 'in every row'; the eight M21 pipelines span 96.1-96.9; Tkun+M2ST 86.61; MUSTER notation sub-scores give the same converter ordering. Inputs are transcribed (unquantized) MIDI, so this is MIDI-to-score conversion (quantization plus notation inference), not reading of note events. The record states this limit."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes (Table 3, p. 5, rendered)",
+   "accurate": "yes",
+   "notes": "MuseScore vs Finale on the same performance MIDI: MUSTER Eavg 23.35 vs 20.64; ScoreSimilarity stem 29.87 vs 26.74, spelling 9.69 vs 15.34 are exact. Weak for R1, as the record says (performance MIDI, so mostly quantization). The 'limitations' field is copied from the Table 5 use ('score-to-MIDI-to-score reconstruction of human scores') and does not describe the Table 3 use; trim it."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes (Table 5, footnote 3)",
+   "accurate": "partly",
+   "notes": "Numbers for the MIDI-score row exact; '0.00 on every rate for the MusicXML-derived encoding' is the same misreading as in the link (the 0.00 row is the reference). Consistency with the R2 link: acceptable only if the bearing says it opposes the original reading 'tick timing preserves notated timing', which the narrowed reason disclaims."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.5334/tismir.333",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "mostly",
+   "notes": "See the R1 entry: 208 score files are MuseScore exports, the 94 performance files are not. Bearing on durations (zero-length and unpaired notes) is fair."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.17613/qs67n-sf047",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite 10.17613/qs67n-sf047, HasVersion 10.17613/etwb-m434; creators Parada-Cabaleiro, De Luca, Flanders, where the latter two are the MEC 2020 proceedings editors; PDF byline Parada-Cabaleiro and Torrente, Universidad Complutense de Madrid; OpenAlex W6887898966)",
+   "locator_checked": "yes (p. 106 'MEI and Humdrum conversion and rendering issues' items 1-3; p. 107 items 4-5 and Conclusion; protocol item 5 on mid-note dynamics p. 106)",
+   "accurate": "yes",
+   "notes": "Segno lost to MEI and **kern; Al Segno, Da Capo and repeat brackets lost in **kern; 'go to measure' becomes text in both; mid-note dynamics attach to the next note in **kern; tremolos 'totally lost' in **kern despite no conversion failure. Qualitative, Finale exports only, Verovio 2.1.0 and VHV. Some losses are target-format limits of **kern rather than converter faults, and the authors do not separate the two; 'standard converters lost' is acceptable, 'silently lost by standard converters' slightly overstates for the format-limited items."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.1109/icassp49660.2025.10890217",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Mixed bearing as recorded is right."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Correctly placed here. The bearing's remark that MidiGenesis writes no dynamics markings matches package.cpp (velocities reported as 'not represented (no dynamics markings exported)')."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (Crossref: SoftwareX 36:103158, 2026, Yuan Gao; OpenAlex W7224076700)",
+   "locator_checked": "yes (R1 manuscript Abstract l. 23; Sec 3.2 ll. 289-305; results table l. 313; limitations l. 348-350)",
+   "accurate": "yes",
+   "notes": "'Three of 20 canonical-valid controls were also rejected because grace-note dynamics changed during MusicXML export/re-import'; the author calls the 15% an export/representation limitation and states that the canonical importer does not establish universal handling of grace relations. Read as the author R1 manuscript, not the version of record; synthetic sources; one tool's own export/import path. The cache is in the gitignored out/ of the research worktree, not docs/pdf; record cache_source_url (the Zenodo record) if it is ever counted."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.48550/arxiv.2610.38545",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite: Wang and Jacquemard, arXiv 2026; OpenAlex W7224838453)",
+   "locator_checked": "yes (Table 1 on p. 2 read from the rendered page; Sec 3)",
+   "accurate": "partly",
+   "notes": "Pairing confirmed from the page image: DCML1 min 1 vs 1, max 19 vs 54; DCML2 min 73 vs 320, max 304 vs 772; DCML3 min 432 vs 1166, max 633 vs 1322; FiloSax min 323 vs 858, max 645 vs no result (> 15 min). The listed numbers are right, but the record and argument_note omit the DCML1 min row, where both tools report 1 diff, and the ratio range is 2.1-4.4x (1322/633 = 2.09), not 2.2-4.4x. Correct: 'on five of six listed pairs the counts differed 2.1-4.4x; on one pair they agreed'. A TSM-diff diff groups the nodes of one time interval, so part of the gap is granularity rather than disagreement about whether a difference exists (recorded in limitations). Late-breaking demo, partial results, authors' own tool."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.48550/arxiv.2506.10488",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (DataCite arXiv DOI, IsVersionOf 10.5281/zenodo.17811446; OpenAlex W4417351608 resolves to that Zenodo DOI, not the arXiv DOI)",
+   "locator_checked": "yes (Sec 3: 'remains an open problem'; MusicDiff needs a parseable score; Table 2 on p. 5)",
+   "accurate": "partly",
+   "notes": "The agent's partial rebuttal is correct: Table 2 has OMR-NED and SER both lower for kern than ekern in all four textures (monophony 94.1/98.8 and 57.1/65.8; pianoform 57.4/77.2 and 31.4/55.1; quartet 92.3/93.3 and 39.8/82.9; other 89.6/93.7 and 60.2/72.4), so the order agrees. But the replacement claim 'differed more than twofold in magnitude' is itself overstated: OMR-NED/SER is 1.1-2.3x across the eight rows and exceeds 2x only for quartet kern (92.3 vs 39.8). The large disagreement is the size of the encoding gap: in quartet, SER 43.1 points vs OMR-NED 1.0 point. Correct wording: 'OMR-NED was 1.1-2.3 times SER on the same predictions, and the kern-ekern gap was 1 point under one metric and 43 under the other.' The red team's '>2x' also overstated this."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.48550/arxiv.2608.04511",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 2.1 p. 3; Supplementary A.3 repeats the sentence)",
+   "accurate": "yes",
+   "notes": "VoiceER, HandER, ScaleErr track OMR-NED (0.94, 0.81, 0.81); MeanER and OnsetER track human playback preference (0.79, 0.84) more than OMR-NED (0.38, 0.50); 'Choosing a different sub-score therefore changes the conclusion'. Exact."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1007/s10032-024-00485-8",
+   "reviewer": "independent-review-round4-C08",
+   "identity": "ok (Crossref: IJDAR 27(3):379-393, 2024, Torras, Biswas, Fornes; OpenAlex W4400957610)",
+   "locator_checked": "yes (Sec 2 p. 381 on MIDI encoding only playback; Sec 3.1 and 3.3 pp. 382-383)",
+   "accurate": "yes, but mislabelled",
+   "notes": "The single-metric passage is the authors' belief ('We believe ... definite conclusions about the underlying models are very hard to make'), argued against Hajic's single-value proposal, not a finding. Directness should be 'indirect' (position statement); the argument_note should say 'Torras et al. argue', not that single metrics 'do not support' conclusions as a result."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C08-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Raffel and Ellis (direct: corpus count, pervasiveness only), MusPy and Partitura (indirect, design statements, restated here so integrate.py picks up the relabel). Polfreman partial (round 3). Six contrary entries, all verified; Borovik and the two Long et al. works need small framing corrections."
+  },
+  {
+   "id": "C08-R2",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Raffel and Ellis (indirect, restated), Huang and Yang (indirect, encoding clause only), Fradet et al. (indirect). mirdata set to partial here so integrate.py stops counting it (round 3 said supports). Beyer and Dai Table 5 is direct and supports the narrowed duration clause but is not countable now: finding partly wrong (MusicXML 0.00 row) and no source_url. After both fixes: 4 countable, 1 direct."
+  },
+  {
+   "id": "C08-R3",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "MusPy, Partitura (indirect, restated), music21 (indirect). Beyer and Dai: finding, entailment and limitations misread Table 5, and no source_url, so not countable. After correction (MusicXML-derived tokenization 3.72 vs MIDI 13.63 duration, 0.01 vs 3.41 staff; stems not representable in MIDI) and adding source_url: 4 countable, 1 direct. Five contrary entries verified."
+  },
+  {
+   "id": "C08-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Foscarin, Hajic jr., Mayer, Napoles et al. 2018 (all direct). MV2H, mir_eval, MEC 2019 and Hentschel partial. Four contrary entries verified; TSM-diff ratio range and the SMB 'more than twofold' need correcting; Torras is a position statement."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C08-R1",
+   "verdict": "follows for the narrowed layer; one sentence overstates",
+   "comment": "'Every measurement of what a reader extracts in the red-team corpus reports loss or divergence' is not true of its own list. Raffel and Ellis and Borovik are measurements of files (writer-side defaults and malformed exports), not of reader extraction. PDMX and MusPyExpress are design statements by MusPy's group about MusicXML, not MIDI. Only Wang et al. and Beyer and Dai Table 3 measure reader/converter output, and both use unquantized performance MIDI. Proposed: 'Every measurement in the red-team corpus of what files contain or what converters produce reports loss or divergence: defaulted C-major key events (Raffel and Ellis), MuseScore-exported score MIDI with 65/4 time signatures and zero-duration notes (Borovik 2026), and converter-dependent notation from identical performance MIDI (Wang et al. 2026; Beyer and Dai 2024); MusPy's own group states that it skips most MusicXML expression text (Long et al. 2025; 2026).' The concession sentence is honest and stays."
+  },
+  {
+   "reason": "C08-R2",
+   "verdict": "follows after one factual fix",
+   "comment": "Replace 'against 0.00 for MusicXML' with 'against 3.72% for the authors' MusicXML-derived tokenization'. Remove '(direct, partial; awaiting re-review)' and replace it with '(direct; one exporter, one reconstruction)' once the finding and source_url are fixed. Add that the 3-5% missing/extra mixes pitch and onset errors, so the onset clause rests on Raffel and Ellis (format statement), not on a measurement. The concession (no MIDI re-import by a second tool; X5 MGL-only, 21/44) is accurate."
+  },
+  {
+   "reason": "C08-R3",
+   "verdict": "does not follow on the Beyer and Dai sentence; code claim incomplete",
+   "comment": "(1) 'reconstructed ASAP scores with no duration, staff or stem error' is false; the 0.00 row is the reference. Replace with 'had fewer duration (3.72% vs 13.63%) and staff (0.01% vs 3.41%) errors than MuseScore-made MIDI, and stems MIDI cannot carry (1.54% error)'. The same fix applies to revised_text ('without the duration, staff and stem errors of MIDI' -> 'with far fewer duration and staff errors than MIDI'). (2) 'MidiGenesis writes MusicXML 4.0 with an internal structure check and lists what it drops' is partly wrong. MusicXML 4.0 is right (DOCTYPE and version='4.0'), and the listed drops are right: percussion tracks, velocities/dynamics, controllers, overlaps truncated, sub-1/32 timing, plus legato. But (a) checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116) and in unit tests; writePackage writes score.musicxml without calling it. (b) Some things are dropped without any entry in the unsupported list: tempo changes after tick 0 (only bpmAt(0) is written, rounded to an integer); key changes (key and mode written once in bar 1); different durations within one onset group (the longest is used for all, in a single voice); duplicate pitches at one onset (deduplicated). Proposed: 'MidiGenesis writes MusicXML 4.0 and lists most of what it drops (percussion, dynamics, controllers, legato, overlaps, sub-1/32 timing); tempo and key changes and within-chord duration differences are dropped without a notice; a structure check exists in the MCP export tool, and no third-party reader re-import was run.' The other concessions (Napoles 2018, Parada-Cabaleiro, MusPy expression text, SeraEdit 3/20) are accurate."
+  },
+  {
+   "reason": "C08-R4",
+   "verdict": "follows from counted links; two contrary numbers misstated",
+   "comment": "'TSM-diff and MusicDiff differed 2.2-4.4x on identical pairs' -> 'differed 2.1-4.4x on five of six listed pairs and agreed on one'. 'OMR-NED and SER differed more than twofold in magnitude though not in encoding order' -> 'OMR-NED was 1.1-2.3 times SER and the encoding gap was 1 point under one and 43 under the other, though both ordered the encodings the same'. 'single metrics do not support definite conclusions (Torras et al. 2024)' -> 'Torras et al. argue that single metrics cannot support definite conclusions'. Harmonise the severity wording: revised_text says counts 'agree only moderately', while the argument_note and node say 'poorly'; use one term that matches Hajic jr. et al. The X5 sentence is accurate. revised_text also says the loss 'can be reported reproducibly'; no link tests reproducibility of a diff tool, so drop 'reproducibly' or say 'with its tool and metric named'."
+  }
+ ],
+ "why_because_review": {
+  "reason": "C08-R4",
+  "verdict": "passes, weakly; record is stale",
+  "comment": "The recorded test quotes the old claim ('Why can editable symbolic outputs support measured roundtrip comparison?' and 'Claim (measured roundtrip comparison for a named tool pair)'). The final wording and revised_claim now say 'roundtrip differences are enumerable after normalisation for a named tool and metric', so re-run the test against that text. Against the new claim the reason is close to a restatement (claim: differences enumerable after normalisation; reason: after normalising, differences can be enumerated). It passes only because the reason names the mechanism, a canonical music-aware form that gives the diff a fixed unit. Make that the because: 'Because canonical music-aware forms (bar trees, canonicalised MusicXML, onset-matched note events) give a comparison tool fixed units to match, so differences between two score files can be listed and counted for that tool and metric; the counts are not tool-independent ...'. The concession (counts not tool-independent; no generator roundtrip; only X5 measured) is honest."
+ },
+ "redteam_coverage": {
+  "verdict": "every RP-145 finding has a response; three responses need correction",
+  "comment": "All findings in redteam-C08.json (missed_contrary, cherry_picking, overstated_links, directness_disputes, base_rate, verdict, must_answer for R1-R4, plus claim_verdict, strongest_counterargument and proposed_claim_wording) have a redteam_response or claim_redteam_response entry, and the concessions are real (deterministic roundtrip dropped; no MIDI/MusicXML re-import admitted). Corrections: (1) the R3 response to cherry_picking/directness_disputes ('Added the measured support ... Beyer and Dai Table 5') rests on the 0.00 misreading; the support survives in weaker form. (2) The R3 must_answer response says MidiGenesis 'reports what the export drops'; it reports most, not all (see argument_notes R3). (3) The R4 TSM and SMB responses repeat ratio figures that are slightly (TSM) or clearly (SMB) wrong. The red team's own '>2x by metric' was also an overstatement, which the claim_redteam_response should note instead of conceding it 'on the facts'."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C08 reason carries a no_direct_search string. The seven new search-log lines are identity lookups plus three Crossref gap searches for a measured MIDI or MusicXML roundtrip (none relevant in the top 15 each), consistent with what I found. The search-log lines cite Crossref and OpenAlex, but the arXiv DOIs were confirmed through DataCite, and the boilerplate verified_by 'Crossref/OpenAlex (bearer) and DataCite' is not literally true for each entry; harmless but imprecise."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C08.md",
+  "word_count": "269 including the heading, 267 without (limit 275)",
+  "follows_from_counted_links": "mostly; two factual errors and stale review markers",
+  "issues": [
+   "Final wording: 'Editable MIDI and MusicXML outputs let named tools read the same material' is a present-tense claim about MidiGenesis exports that no link or experiment tests; the paper never re-imported its MIDI or MusicXML with any tool. Proposed: 'Editable MIDI and MusicXML outputs use formats that named tools read, and roundtrip differences are enumerable after normalisation for a named tool and metric; deterministic or lossless roundtrip is not claimed.'",
+   "Warrant R2: 'a MusicXML-to-MIDI path kept most notes but lost 13.63% of durations (R2: Beyer and Dai, pending re-review)'. The numbers are right (13.63% are duration errors after MuseScore 4.0 export plus reconstruction), but the link is not countable until its finding and source_url are fixed. Until then the node cites an uncounted link. Proposed: 'a MusicXML-to-MIDI (MuseScore 4.0) path had 3-5% missing or extra notes but 13.63% duration errors (R2: Beyer and Dai)', valid once fixed.",
+   "Warrant R3: 'MusicXML encodes structure MIDI lacks (R3: same study; ...)' is acceptable only after the Beyer and Dai correction; the same study shows fewer, not zero, errors for a MusicXML-derived encoding.",
+   "Qualifiers: 'over twofold between metrics' is wrong (1.1-2.3x; over 2x in one of eight rows); use 'up to 2.3x between metrics'. '2-4x between diff tools' is fair but omits the agreeing pair; '2-4x on five of six pairs' if words allow. '(new merges pending re-review)' is now stale; drop it. 'track human severity poorly' should match whatever term R4 settles on.",
+   "Counterargument and response: honest; the concession matches the evidence and says the MidiGenesis case is a proposal.",
+   "Warrant R1: accurate ('MusPy, Partitura as design statements')."
+  ],
+  "experiments_use": "X5 matches experiments.md (19/20 MGL, 2/24 generate, 21/44, 2,521 same-pitch overlaps dropped, none added; MIDI export and re-import and tempo/metre comparisons not run). X1 matches (72/72 generate, 60/60 mgl compile; one machine, fixed build, input and seed). 'one comparison (canonical note events)' is accurate.",
+  "edges": "Unchanged from round 3 and justified: P4 with C07, C09, C20; depends on C01; qualified by C13; the C05 non-edge reason is shorter but still correct.",
+  "proposed_text": "**Final wording.** Editable MIDI and MusicXML outputs use formats that named tools read, and roundtrip differences are enumerable after normalisation for a named tool and metric; deterministic or lossless roundtrip is not claimed. ... **Warrant.** ... a MusicXML-to-MIDI path had 3-5% missing or extra notes but 13.63% duration errors (R2: Beyer and Dai). MusicXML encodes structure MIDI lacks (R3: same study, fewer duration and staff errors; MusPy, Partitura, music21). ... **Qualifiers.** Meta-events are defaulted; exports can be malformed; readers differ (MusPy skips most expression text); counts differ 2-4x between diff tools and up to 2.3x between metrics, and track human severity poorly."
+ },
+ "claim_wording": {
+  "claim": "C08",
+  "comment": "revised_claim is honest and narrow. Two fixes: (1) 'let named tools read the same material' should become 'use formats that named tools read' (untested for MidiGenesis exports). (2) The counterargument field says 'OMR-NED and SER differ more than twofold (Sheet Music Benchmark)'; change it to 'OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap'. The C08 gaps sentence is accurate (it does not repeat the 0.00 error)."
+ },
+ "claims": [
+  {
+   "id": "C08",
+   "comment": "Round 4: R1 3 countable/1 direct; R2 3/0; R3 3/0; R4 4/4. Beyer and Dai Table 5 is misread (the 0.00 'MusicXML' row is the reference format, not the authors' tokenization), and the error runs through R2 and R3 findings, R3 revised_text, both argument_notes and screening-C08.csv. Its R2 and R3 links also lack source_url, so integrate.py's provenance gate blocks them. Once both are fixed, R2 and R3 each gain one direct countable link (4/1). The SMB 'more than twofold' and TSM '2.2-4.4x' figures are overstated. The MusicXML export code facts are incomplete (unreported tempo and key change loss; structure check not on the package path). The concessions to the red team are real."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv predates the RP-145 merge (C08 R1 3/3 direct, R2 3/1, R3 3/2, R4 3 counted). After regenerating with this review: R1 3/1, R2 3/0, R3 3/0, R4 4/4. integrate.py decides directness from the latest review's 'directness' field, so the relabels in C08.json take effect only through the restated entries above. mirdata stops counting only through this review's 'partial' verdict.",
+ "totals": {
+  "links_reviewed": 11,
+  "supports": 10,
+  "partial": 1,
+  "contrary_entries_reviewed": 15,
+  "directness_changed": [
+   "C08-R1 MusPy direct->indirect",
+   "C08-R1 Partitura direct->indirect",
+   "C08-R2 Raffel and Ellis direct->indirect",
+   "C08-R3 MusPy direct->indirect",
+   "C08-R3 Partitura direct->indirect"
+  ],
+  "countable_added": [],
+  "countable_removed": [
+   "C08-R2 mirdata (partial, context only)"
+  ],
+  "not_countable_pending_fix": [
+   "C08-R2 Beyer and Dai 2024 (finding partly wrong; no source_url)",
+   "C08-R3 Beyer and Dai 2024 (finding wrong; no source_url)"
+  ]
+ }
+}

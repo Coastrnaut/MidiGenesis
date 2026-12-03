@@ -1,0 +1,377 @@
+{
+ "reviewer": "independent-review-round4-C09",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C09 (RP-070..RP-073, RP-126), commit 6da9fc43 (reconciliation of red team RP-146): the 13 red-team merges (R1 contrary Zheng FAST 2013 and ACIDRain; R2 contrary Maes-Bermejo 2022 and 2024, Samuel-Mietchen 2024 and Wu 2026; R3 contrary Shen TOSEM 2023 and Xu 2026; R4 contrary Trisovic 2022, Shabani 2025, Berweck 2012 and Samuel-Mietchen cross-listed; R4 supporting link Ryan 2014), the consolidated Pillai contrary entry, the partial verdicts for Simmhan, Boettiger and ReproZip, the SHARP/IteraSong/MOODS directness_scope labels, every redteam_response against lit/redteam-C09.json, the engineering-test and code citations (MG-324, MG-339, MG-350, MG-351, MG-353, MG-377, MG-385, MG-388, MG-390, MG-564, MG-565, MG-567; WAL, synchronous FULL, BEGIN IMMEDIATE, writer queue), the four argument_notes, the revised_texts, revised_claim, counterargument and argument-nodes/C09.md. File name sorts after review-round3-C09.json ('round3' < 'round4' in the glob order of tools/integrate.py), so its verdicts override earlier ones for the same reason+work_key. Links not listed here keep their round-3 (or earlier) verdicts.",
+ "method": "Identity: OpenAlex with bearer header for all 13 works (W1444959585 Zheng 2013, FAST, 4 authors, no DOI; W2613747361 ACIDRain; W4220763157 and W4401140659 Maes-Bermejo; W4390739569 Samuel-Mietchen; W7223220022 Wu; W4283831104 Shen; W7167604696 Xu; W2955298743 Ryan; W3137174954 Trisovic; W4411552880 Shabani; W1778950907 Berweck, no DOI; W1412006679 Pillai), plus Crossref for the 7 publisher DOIs (titles, author counts, venues and dates match; Maes-Bermejo 2024 is EMSE 29:127) and DataCite for 10.48550/arXiv.2610.28655, 10.48550/arXiv.2607.04697 and 10.17615/fhkk-dv90 (all match). Zheng 2013 identity also read from the PDF front matter (title, 4 authors, FAST '13 p. 271); Berweck from the Huddersfield repository cover page. sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for all 12 cached PDFs: every hash matches the record. Text extracted with pdftotext -layout and every cited locator read by the reviewer (Zheng Abstract, Sec 1, Sec 4 setup; ACIDRain Abstract, Sec 1; Maes-Bermejo 2022 Abstract, Sec 1, Table 3, Sec 6.1 Table 8, Sec 7.2-7.3; Maes-Bermejo 2024 Abstract; Samuel-Mietchen Abstract and Key Points; Wu Abstract, Sec 1; Shen Abstract, Sec 1, Sec 3, Sec 5 Table 5; Xu Abstract and conflict-rate results; Ryan Abstract, Sec 3.5.1, participant section; Trisovic Abstract; Shabani Abstract, Sec III.A; Berweck Sec 5.2.1). Engineering citations checked read-only against .autonomy/ledger.json (state, acceptance, real_validation), the gate logs .autonomy/evidence/MG-386/20261201T094218Z (754 of 754 Release tests passed; test_workspace_powerloss, test_workspace_disk_faults, test_studio_merge passed), MG-577/20261201T235620Z (970 of 970; test_fault_corruption, test_fault_edit_race, test_fault_archive_portability, test_fault_disk_access, test_studio_promotion passed) and MG-551/20261201T205204Z (923 of 923; test_workspace_versions, test_history_portability, test_studio_promotion, test_studio_merge passed), the test sources and their CMake comments, and src/workspace/durability.cpp, src/workspace_qt/sqlite_store.cpp, src/workspace/writer_queue.cpp, include/midigenesis/workspace/{writer_queue,candidate_promotion,content_hash,blob_store}.h, src/workspace/archive_container.cpp, merge_conflicts.cpp, selective_merge.cpp, src/cli_ws/{ws_cli,mcp_main}.cpp and src/workspace/schema/0001, 0003, 0008. OpenAlex OA status checked for the unmerged leads (Gao FSE 2018 closed; Variolite bronze; Sterman CSCW 2022 hybrid CC-BY; ACM DL refused automated download). Directness for C09 = recovery, versioning or provenance tested in music or score/creative-editing systems; a design, survey or deployment description that does not test the reason's mechanism is not direct. claim-evidence-matrix.csv (last written bf370120) predates the RP-146 reconciliation, so its C09 counts are stale; counts below are what integrate.py yields with this file.",
+ "links": [
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.17615/fhkk-dv90",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (OpenAlex W2955298743: title, 1 author, 2014, Carolina Digital Repository; DataCite 10.17615/fhkk-dv90: Ryan, Heather, 2014, UNC Chapel Hill; PDF title page matches; sha256 0ac04247... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: Abstract (pp. iii-iv), Sec 3.5.1 'Selecting File Formats' (pp. 69-71, Table 3.5.1.1) and the participant description read",
+   "notes": "Counts as the third (and weakest) R4 link: an expert Delphi study, i.e. stated method and source, supporting only the premise that common, documented formats stay readable; it measures no access. The finding is accurate. Record fixes required before the lead treats it as settled: (1) entailment overstates: Ryan rated single file formats, not archives, and says nothing about other machines; write 'Supports the premise of the narrowed reason: experts expected information in common, documented formats to stay accessible for 20 years or more, and named available rendering software, available specifications and community support as the only causes of endangerment above threshold.' (2) limitations must add: two Delphi panels of about 12 and 13 experts; the 50 formats are the most frequent extensions in NARA federal-agency records (no music formats); compression and aggregation containers (zip, tar) were deliberately excluded, so the ZIP container of a MidiGenesis archive is not covered; for XML several experts noted the text stays readable while its meaning may not, which is the same limit the R4 redteam_response concedes for SQLite tables that need the MidiGenesis schema. (3) Remove 'merged pending re-review' from the verdict field; set 'supports (indirect; expert opinion, formats only)'."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/568513.568515",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round; directness_scope checked against the round-2/3 locators (Sec 5 pp. 222-223, Sec 6 p. 230)",
+   "notes": "New directness_scope ('direct for restoring a stored version ... the only persisted-reconstruction music link; same design also supports C09-R3') is correct and matches red-team audit.directness_disputes[1]. Verdict unchanged."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/3635636.3656195",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round; scope label checked against the round-3 reading (Sec 4.3, Sec 6.2.1-6.2.2; version trees not kept between sessions)",
+   "notes": "directness_scope 'in-session undo or backtracking only; not direct for reconstruction from persisted history' is correct. It stays countable because R2 now claims restoring stored states, which SHARP shows within a session; the note and the node say 'in-session only'. Verdict unchanged."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "arxiv:2611.29225",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round; scope label checked against the round-2 locators (p. 2 'State Control'; App. A Table 3)",
+   "notes": "directness_scope 'in-session undo or backtracking only' is correct (persistence across restart unknown per the record). Verdict unchanged."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/568513.568515",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "directness_scope 'alternative command lists over one stored base, managed by one operator; not whole-workspace branches; same design as its C09-R2 link' is correct. Verdict unchanged."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/3635636.3656195",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "directness_scope 'per-pattern code variants in a live-coding editor buffer; not for branches of a whole multitrack workspace' is correct and answers audit.overstated_links[0]. Verdict unchanged."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/1084805.1084812",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Simmhan et al.: partial, not counted, confirmed (lists intended uses of provenance only). Matches the earlier reviews; the verdict field now says so."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1145/2723872.2723882",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Boettiger: partial, not counted, confirmed (perspective; archived image tarballs only, which no measured study found; recipe rebuilds failed in 54.96% of projects per Shabani et al.)."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.29173/iq969",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (round 2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "ReproZip: partial, not counted, confirmed (tool description; cross-OS rerun is a developer statement)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/fast13/technical-sessions/presentation/zheng",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (no DOI; PDF front matter: title, Zheng, Tucek, Qin, Lillibridge, FAST '13 p. 271; OpenAlex W1444959585 re-queried today: same title, 4 authors, 2013, FAST; sha256 42174236... matches)",
+   "locator_checked": "yes (Abstract; Sec 1 p. 271; testbed section)",
+   "accurate": "yes",
+   "notes": "15 SSDs, 5 vendors, over 3,000 fault cycles, 13 of 15 failing including 'enterprise-class' devices, one device off the bus after 136 cycles: all confirmed. The host was Debian Linux with devices used as raw block devices (no file system), which the limitations ('block level') already cover. Fill verification.identity with the OpenAlex re-query. Accept as contrary."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "doi:10.1145/3035918.3064037",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: ACIDRain, 2 authors, SIGMOD 2017; OpenAlex W2613747361; sha256 ae412aa1... matches)",
+   "locator_checked": "yes (Abstract; Sec 1 contributions)",
+   "accurate": "yes",
+   "notes": "12 eCommerce applications, over 2M websites, 22 vulnerabilities under default isolation, 17 from incorrect transaction usage and present even under the strongest isolation: confirmed. Bearing correctly says concurrency, not crash recovery. Accept."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (OpenAlex W1412006679 re-queried: title, 6 authors, 2014, OSDI)",
+   "locator_checked": "yes (record consolidated from three round-2/3 entries whose locators were read in earlier rounds)",
+   "accurate": "yes",
+   "notes": "Pillai is now out of the R1 links and counted once as contrary, as audit.cherry_picking[0] asked; the R2 contrary list still carries a Pillai entry (Sec 4.2.2, Git and Mercurial) whose bearing says 'same study ... counted once (there)'. That is acceptable disclosure, but counterarguments.md will list it twice; either delete the R2 entry or keep it and make sure the counted-once note survives integration. Consistent with C07, which also lists Pillai as contrary."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1007/s10664-022-10117-6",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 5 authors, EMSE 27:65, 2022; OpenAlex W4220763157; sha256 a7987470... matches)",
+   "locator_checked": "yes (Abstract; Sec 1 p. 2; Table 3 p. 13; Sec 6.1 Table 8 pp. 15-16; Sec 7.2-7.3 pp. 20-21)",
+   "accurate": "partly: one number is attached to the wrong project set, and the error has propagated into the claim",
+   "notes": "'For half the projects analyzed, less than 10% of the commits can be built' is in Sec 7.2 'Replication Study', i.e. the 79 Apache repositories re-built in 2020 (replication median 8.74% in Table 3), NOT the 80-project reproduction, whose median is about 36% and mean about 41% (Table 8; Sec 7.3: 'mean compilability ... 41% in our reproduction, 37% in the original'). The record's finding attaches the figure after the 80-project reproduction, and 'half of 80 Java projects' appears in the R2 revised_text, the R2 argument_note, revised_claim and the claim counterargument (the error originated in redteam-C09.json audit.missed_contrary[0] and its proposed wording). The node's 'under 10% of past commits buildable' is wrong in another way: under 10% is the per-project median of the replication, not the overall rate (about 15% of the replication's commits built, Table 4). Replace the finding with: 'Re-building every past snapshot automatically: in a 2020 replication on 79 of the original Apache Java repositories (139,389 commits), compilability had degraded, mainly through vanished dependencies; for half of those projects under 10% of commits built, and medium-history projects fell from a median of about 36% to 1.7%; in a reproduction on 80 other large Java projects (300,873 commits) mean per-project compilability was 41%.' The contrary verdict stands (both arms show most or much of the history unbuildable); the wording must say 'half of 79 projects (replication)'."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1007/s10664-024-10530-z",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 5 authors, EMSE 29:127, 2024; OpenAlex W4401140659; sha256 39a1289a... matches)",
+   "locator_checked": "yes (Abstract)",
+   "accurate": "yes",
+   "notes": "86 Java projects; all tests pass in 52.53% of snapshots whose tests build, 94.14% of individual tests pass; building is the main limitation: confirmed. 'Mixed contrary' is the right label. Small record fix: venue 'Empirical Software Engineering 29:127'."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1093/gigascience/giad113",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 2 authors, GigaScience 2024; OpenAlex W4390739569; arXiv 2308.07333v1 copy, sha256 ee2e54bc... matches)",
+   "locator_checked": "yes (Abstract Results; Key Points)",
+   "accurate": "yes",
+   "notes": "27,271 notebooks, 22,578 Python, 15,817 with declared dependencies attempted, 10,388 installed, 1,203 ran, 879 identical: confirmed; 879/15,817 = 5.6% is correct. Read from the 2023 preprint (limitations say so). Accept."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.48550/arxiv.2610.28655",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (DataCite: title, 3 creators, 2026, arXiv; OpenAlex W7223220022; sha256 17e7c380... matches)",
+   "locator_checked": "yes (Abstract; Sec 1)",
+   "accurate": "yes",
+   "notes": "466 and 103 commits; 85.6% vs 21.8% of lines visible; 66 of 121 trailer commits in Project A; 1 of 39 (2.6%) commits revising the agent-notes file in Project B: confirmed, and the record correctly says the 1-of-39 figure is from one repository. Two fixes: (1) limitations: the PDF states it was accepted at a NeurIPS 2026 workshop; 'preprint, not peer reviewed' should read 'preprint; workshop paper'. (2) The argument_note's 'Wu et al. found that Git history records AI-agent involvement poorly' generalises from two single-investigator repositories whose authors say neither rate is an involvement rate; write 'in two single-investigator repositories, Git's AI-attribution channels disagreed (a co-author trailer on 1 of 39 commits revising the agent-notes file in one of them)'."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/3546944",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 4 authors, TOSEM, 2023; OpenAlex W4283831104; sha256 70f5a7ee... matches)",
+   "locator_checked": "yes (Abstract; Sec 1; Sec 3; Sec 5 Table 5)",
+   "accurate": "yes",
+   "notes": "208 repositories, 117,218 merging scenarios, 15,886 textual (13.6%), 79 build and 33 test conflicts; 206 of 320 manually inspected true textual conflicts resolved by keeping one side: confirmed. The 64% is from a manually inspected sample of 320, which the locator shows; fine. 'Mixed contrary' is right. Accept."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.48550/arxiv.2607.04697",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (DataCite: title, 3 creators, 2026; OpenAlex W7167604696; sha256 c25d62cf... matches; PDF is v2)",
+   "locator_checked": "yes (Abstract; Sec 5 results: 119/601, 48/115 with 95% CIs)",
+   "accurate": "yes",
+   "notes": "19.8% intra-agent and 41.7% cross-agent textual conflict rates on replayed three-way merges: confirmed. Context the record should add to limitations: one co-active pair sampled per repository (747 pairs); cross-agent pairs are only 0.5% of co-active pairs, so the 41.7% figure describes a rare configuration. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1038/s41597-022-01143-6",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 4 authors, Scientific Data, 2022; OpenAlex W3137174954; sha256 be05c877... matches)",
+   "locator_checked": "yes (Abstract p. 1)",
+   "accurate": "yes",
+   "notes": "Over 2000 datasets, over 9000 R files, 74% failed initially and 56% after cleaning: confirmed. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1109/icse55347.2025.00238",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (Crossref: title, 4 authors, 47th ICSE 2025; OpenAlex W4411552880; arXiv 2408.05379v2 copy, sha256 79c6b78a... matches)",
+   "locator_checked": "yes (Abstract; Sec III.A)",
+   "accurate": "yes",
+   "notes": "18,055 projects, 9,923 (54.96%) failed the initial in-context build with a 30-minute limit, 798 of 8,132 (9.81%) flaky over 32 weekly rebuilds in nine months: confirmed. These are rebuilds of recipes on the authors' infrastructure, not transfers between machines; the R4 revised_text's 'fail on transfer (... 55% of Docker builds failed)' should read 'fail when re-executed elsewhere or later'. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "url:eprints.hud.ac.uk/id/eprint/17540",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (no DOI; repository cover page: Berweck, 2012, doctoral thesis, University of Huddersfield; OpenAlex W1778950907 re-queried today: same title, 1 author, 2012; sha256 6a5fe666... matches)",
+   "locator_checked": "yes (Sec 5.2.1)",
+   "accurate": "yes",
+   "notes": "97% keep files, 47% lost valued files to hardware or software obsolescence, 40% keep no record: confirmed. Two fixes: Sec 5.2.1 is on printed p. 170 (p. 169 ends Sec 5.1); the figures are third-hand (Berweck citing Gagné's 2006 overview of Longton's 2004 InterPARES 2 survey), so 'secondary' should say 'reported via the InterPARES 2 overview'. music_domain true and directness indirect (a survey of practice, not a tested system) are right. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1093/gigascience/giad113",
+   "reviewer": "independent-review-round4-C09",
+   "identity": "ok (as under C09-R2)",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Cross-listed, counted once; bearing says so. The bearing's 'moved to a new machine' is fair (automated re-run in a fresh environment). Accept."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C09-R1",
+   "countable_links": 2,
+   "direct_links": 0,
+   "comment": "Haerder-Reuter and Gray (principle papers, indirect). Below the FR-001 target of 3; the note states this honestly and says no weak link was added. Contrary: Pillai (consolidated), Zheng 2014, CrashMonkey, Rebello, Zheng 2013, ACIDRain, all measured. Matrix (stale) still shows Pillai counted (3/0); it will show 2/0 after re-integration."
+  },
+  {
+   "id": "C09-R2",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Gray, Decibel (indirect); MOODS, SHARP, IteraSong (direct; SHARP and IteraSong in-session only, MOODS the one persisted-restoration music link). Simmhan partial. Matches the stale matrix (5/3) by coincidence of unchanged links."
+  },
+  {
+   "id": "C09-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Decibel, OrpheusDB (indirect); MOODS, SHARP (direct, per-list or per-pattern; not independent of their R2 links). Matches the matrix."
+  },
+  {
+   "id": "C09-R4",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "RO-Crate, CDE (author-run) and Ryan 2014 (expert Delphi; counted this round with record fixes). Boettiger, ReproZip and Hentschel partial. Matrix (stale) shows 2/0."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C09-R1",
+   "verdict": "follows from counted links and answers the strongest counterevidence by concession; two accuracy fixes",
+   "comment": "Support sentences use only Haerder-Reuter and Gray and call them principle papers; every measured study is listed as contrary; the tested fault scope and the untested power cut / failed fsync are stated. Engineering tests are presented as tests, not measurements. Fixes: (1) 'real disk-full' (here and in revised_text) overstates: MG-350 and MG-563 provoke SQLITE_FULL through the engine page limit, not a full volume; write 'disk-full via the database page limit'. (2) 'lock and permission errors' attributed to MG-350: MG-350 covers a lock from a second connection and a read-only file; permission (deny ACE) and a lock held by another process are MG-563 (test_fault_disk_access, passed in MG-577/20261201T235620Z); cite MG-563 or say 'read-only file'. Optional: say that the default is WAL with synchronous FULL and that an explicit, opt-in rollback-journal fallback exists (sqlite_store.cpp; durability class reported), since Zheng 2014 found SQLite's rollback-journal mode losing committed transactions."
+  },
+  {
+   "reason": "C09-R2",
+   "verdict": "follows, except a wrong number",
+   "comment": "'under 10% of commits built in half of 80 Java projects' is wrong: the figure is from the replication on 79 Apache repositories; the 80-project reproduction had mean compilability 41%. Write 'under 10% of commits built in half of 79 re-built Java projects (Maes-Bermejo et al. 2022)'. Wu sentence: replace 'found that Git history records AI-agent involvement poorly' with the two-repository wording in contrary_reviews. Otherwise the concession (computation not restored, history not causal provenance; regeneration belongs to C20) is honest, and MOODS is correctly the only persisted music link."
+  },
+  {
+   "reason": "C09-R3",
+   "verdict": "follows",
+   "comment": "Uses only the four counted links, states that MOODS and SHARP isolate per list or per pattern and are not independent of R2, concedes recombination with Shen and Xu, and states that no musical conflict rate was measured. 'MidiGenesis merges only with per-conflict human choices' is verified in code (merge_conflicts.cpp: keep-current default, take-incoming refused on locked rows; selective_merge.cpp: ws.merge.no_ancestor). Optional precision: Xu's 41.7% concerns cross-agent pairs, 0.5% of co-active pairs."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "follows after the Ryan merge, with three fixes",
+   "comment": "(1) Drop '(pending re-review)' after Ryan and describe it as expert opinion on single formats: 'Ryan's two expert Delphi panels expected common, documented formats to stay accessible for 20 years or more and named rendering software, specifications and community support as the causes of endangerment (containers such as ZIP were not rated)'. (2) 'Independent measured studies of executable archives': Shabani measured recipe rebuilds over time, not archives moved between machines; say 'of re-executing code or environments'. (3) The note and revised_text claim 'open, documented data formats', but the redteam_response concedes that the SQLite tables need the MidiGenesis schema (pinned migrations) and that other app versions are untested; the revised_text should carry that condition, e.g. '... in open container formats whose schema is documented with the app (reading the tables needs that schema; other app versions untested)'. Berweck, Polfreman, Guercio and Boutard are used correctly as music-domain contrary; 'no music-domain transfer study was found' is correct."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C09-R1",
+   "verdict": "stands",
+   "comment": "Unchanged string; the RP-070 trail (8 queries) was re-run in part in round 3. The red team independently screened 197 R1 works with no music or Windows/NTFS editor crash study; optionally append 'red team RP-146: 0 of 197 screened'."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "stands",
+   "comment": "Unchanged string (added in round 3 as requested); Hentschel stays partial. Optionally append 'red team RP-146: 0 of 218 screened'. R2 and R3 have direct links and correctly carry no string."
+  }
+ ],
+ "engineering_citation_audit": {
+  "verdict": "all cited tests exist, are in the ledger with state pass, and passed in the named gate logs; they are presented as engineering regression tests with stated scope, never as measurements; three wording overstatements",
+  "verified": [
+   "MG-351 'Power-loss testing': pass; acceptance 'No loss of acknowledged commits in tested cases; hardware power-cut evidence separate'; real_validation pending (owner Hyper-V power-cut not run). test_workspace_powerloss source: termination before and after every statement of one save's transaction, ten kill cycles, simulated ws.store.io at every statement; header states no hardware power-cut result. Passed in MG-386/20261201T094218Z (754 of 754).",
+   "MG-350 'Disk failure handling': pass; test_workspace_disk_faults and core.workspace_disk_fault_standalone passed in MG-386; disk full via engine page limit, lock via second connection, read-only file, simulated I/O error.",
+   "MG-339 'Durable proposal receipt': pass; core.workspace_receipt_standalone passed (MG-361, MG-386, MG-577 gates).",
+   "MG-564 'Corruption recovery': pass; test_fault_corruption truncates the WAL at every frame boundary and mid-frame and damages frames; recovery must land on an acknowledged version; passed in MG-577 (970 of 970).",
+   "MG-565 'Concurrent edit race': pass; test_fault_edit_race: every interleaving of person edits/undo and assistant stage/approve, then seeded real-thread runs, on a real SQLite file through the writer queue; passed in MG-577.",
+   "MG-567 'Archive portability test': pass; real_validation pending (clean machine). Separate import process without cipher, credential or provider code; new folder with spaces and non-ASCII; different working directory, user profile, app-data and temp folders; canonical state byte-equal; no second machine or account. Passed in MG-577.",
+   "MG-377 test_workspace_versions and MG-390 test_history_portability passed in MG-551/20261201T205204Z (923 of 923); MG-390 checks every version decodes with the same content hash after import.",
+   "MG-388 candidate_promotion.h: commitPromotion is a compare-and-commit with the candidate as second parent; test_studio_promotion passed in MG-551 and MG-577.",
+   "MG-385 merge: keep-current default, other options withheld on locked rows (merge_conflicts.cpp), ws.merge.no_ancestor refusal (selective_merge.cpp); test_studio_merge passed in MG-386, MG-551, MG-577.",
+   "MG-353 archive_container.cpp: stored-only ZIP subset (method 0 enforced); CMake comment: snapshot in the rollback journal, no transcripts, keys or paths. Content hash = SHA-256 with a type header (content_hash.h, MG-320; blob layer MG-321).",
+   "Code: PRAGMA journal_mode = WAL then PRAGMA synchronous = FULL; durability.cpp refuses synchronous below FULL (2) or foreign keys off; writes open with BEGIN IMMEDIATE (sqlite_store.cpp write()); schema 0001 revisions carry author, reason, scope; 0003 provider_audit; 0008 prompt_history; workspace.app_version is per workspace."
+  ],
+  "overstatements": [
+   "R1 redteam_response[1]: 'all writes go through one writer queue (MG-324)'. The writer queue is per process (GUI document.cpp); the CLI (ws_cli.cpp) and MCP server (mcp_main.cpp) open their own store in their own process and are serialised by the per-project lock (MG-325) and SQLite's BEGIN IMMEDIATE, refusing writes while another process holds the project. Proposed: 'one writing process per workspace (project lock, MG-325) and, in the studio, one writer thread (MG-324); each commit is one BEGIN IMMEDIATE transaction'. This also answers the red team's GUI/CLI/MCP/agents question more exactly.",
+   "R1 revised_text and argument_note: 'real disk-full' (engine page limit, not a full volume).",
+   "R1 argument_note: permission errors attributed to MG-350 (they are MG-563)."
+  ],
+  "minor": [
+   "R4 redteam_response[10] cites MG-320 for SHA-256 blob addressing; the hash is defined under MG-320 and the blob layer is MG-321; cite both or MG-321.",
+   "'Tested on Windows/NTFS in the Release gate': true for the gate host; the test uses temporary directories on that host, not a specified NTFS configuration. Acceptable."
+  ]
+ },
+ "redteam_response_audit": {
+  "verdict": "complete: every audit item, base_rate_comment, verdict and must_answer of all four reasons in lit/redteam-C09.json has a matching response (R1 11, R2 12, R3 10, R4 12 entries; R2's two directness_disputes are answered together, as are its two overstated_links)",
+  "issues": [
+   "R1 audit.missed_contrary[2] Gao FSE 2018: OpenAlex confirms closed access (W2899510293, is_oa false); 'not merged' is correct.",
+   "R3 audit.missed_contrary[2]: the response says the leads' full text was not retrieved. OpenAlex lists Sterman et al. 'Towards Creative Version Control' (CSCW 2022, W4308764899) as hybrid OA under CC-BY and Variolite (CHI 2017) as bronze OA; the ACM DL refused automated download. They are open-access leads that a person can read; the screening rows should say 'OA (CC-BY), not retrieved: ACM DL blocks automated download' rather than imply no access. Sterman concerns version control in creative practice and is the closest remaining lead for R3; read it before final reconciliation.",
+   "R2 audit.missed_contrary[0] response repeats the red team's '<10% for half of 80 projects' error (see contrary_reviews)."
+  ]
+ },
+ "round3_fix_audit": [
+  {"fix": "R1 note: drop 'pending re-review' (Rebello, Mohan); Rebello fsync wording; fault-injection requirement unmet", "applied": "yes"},
+  {"fix": "R3 note: SHARP 'different sections' wording", "applied": "yes (now 'each supports R2 and R3 from one design')"},
+  {"fix": "R4 note: Hentschel sentence; Polfreman 'report'; Boutard 'argue/warn'; drop pending", "applied": "yes (Hentschel moved to no_direct_search and the note; markers gone except the new Ryan one)"},
+  {"fix": "R4 no_direct_search string", "applied": "yes"},
+  {"fix": "Node: C07 edge 'shares premises'; C20 auditability only; C19 scoped", "applied": "yes (but see node issue on Pillai)"},
+  {"fix": "revised_claim: Rebello addition", "applied": "yes ('no correct handling of failed fsyncs in five stores')"}
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C09.md",
+  "word_count": "266 by wc -w for the whole file; 248 in the six fields (Claim to Edges) excluding the header and Check line; within the 275 limit, with room for the fixes below",
+  "experiments_match": "yes: X4 stale edits 80/80 with crash recovery out of X4 scope (experiments.md X4 'Scope'); X1 72/72 and 60/60 (experiments.md X1); 'no X tests recovery, restoration, branching or transfer' is accurate",
+  "follows_from_counted_links": "yes after the fixes",
+  "issues": [
+   "Warrant R4: 'Ryan, pending re-review' -> 'Ryan (expert Delphi, formats only)'.",
+   "Qualifiers: delete 'RP-146 merges pending re-review'. Optionally add 'R4 needs the MidiGenesis schema to read the tables'.",
+   "Strongest counterargument: 'under 10% of past commits buildable' is wrong (it is the median per project in the 79-project replication; about 15% of that replication's commits built overall). Write 'under 10% of commits buildable in half of 79 Java projects'. Delete '(pending re-review)'.",
+   "Edges: 'shares premises with C07 (Gray, Haerder-Reuter, Pillai; count once)': Pillai is no longer a C09 premise; it is contrary in both C07 and C09. Write 'shares premises with C07 (Gray, Haerder-Reuter; Pillai contrary in both; count once)'.",
+   "Check line: update after this review."
+  ],
+  "counterargument": "Honest: the red team's strongest counterargument is stated with numbers and conceded; the response narrows C09 to a design rationale and names conditions, and the only MidiGenesis evidence is labelled engineering tests. The response does not overclaim.",
+  "edges": {
+   "C09_C06": "justified (weak); reciprocated (C06.md 'depends on ... C09')",
+   "C09_C07": "justified as shared premises; reciprocated (C07.md 'shares sources with C09'); fix the Pillai mention",
+   "C09_C20": "justified for auditability only; reciprocated (C20.md 'supported by C09 for auditability only')",
+   "C09_C19": "justified for in-workspace audit trail only; reciprocated (C19.md 'depends on C09, audit trail of in-workspace changes only')"
+  }
+ },
+ "claim_wording": {
+  "claim": "C09",
+  "revised_claim_issue": "(1) 'under 10% of commits buildable in half of 80 Java projects' -> 'in half of 79 re-built Java projects' (same fix in the counterargument field: 'fewer than 10% of past commits buildable in half of 80 projects'). (2) 'concurrent edits through one writer' is accurate for MG-565 (person and assistant in one process); keep. (3) Engineering tests are stated as tests with one-machine scope and the final clause 'design properties, not measured results' is correct. (4) R4 condition: the archive's tables need the MidiGenesis schema; add if words allow.",
+  "r1_revised_text_proposal": "Because a write-ahead log with crash recovery is designed to return storage to the last committed transaction; this holds only when the device, the file system, fsync error handling and the application's own transaction scope behave as assumed, which measured fault-injection studies often found violated (60 crash vulnerabilities in 11 applications; 13 of 15 SSDs losing data under power cuts; 17 of 22 isolation bugs from incorrect transaction use), so recovery of the MidiGenesis workspace is a design property, checked only for the faults its tests inject (process kill, simulated write failure, disk-full via the page limit, lock, read-only and permission errors), not for power loss or failed fsyncs.",
+  "r2_revised_text_fix": "replace '(under 10% of commits buildable in half of 80 Java projects; ...)' with '(under 10% of commits buildable in half of 79 re-built Java projects; ...)'",
+  "r4_revised_text_proposal": "Because a self-contained archive of a captured state in open, documented formats (score data plus machine-readable metadata) can be copied to and read on another machine; archives that must re-execute code or environments often fail elsewhere or later (74% of archived R files failed to run; 55% of Docker builds failed), so the reason covers data-only snapshots; reading a MidiGenesis archive's tables needs its documented schema, and transfer to a second machine or another app version remains untested."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C09",
+   "comment": "Round 4 (RP-146 reconciliation, commit 6da9fc43): all 13 merges verified (identity, sha256, locators). Counts R1 2/0 (below target, honestly stated), R2 5/3, R3 4/2, R4 3/0 with Ryan 2014 counted (indirect, expert opinion; entailment and limitations must be narrowed). Contrary entries accepted; one numeric error: Maes-Bermejo's 'under 10% of commits in half the projects' is from the 79-project replication, not 80 projects (in revised_claim, counterargument, R2 revised_text and note, node). Engineering citations (MG-339/350/351/353/377/385/388/390/564/565/567) verified against ledger, gate logs and code and presented as tests, not measurements; overstatements: 'all writes through one writer queue' (CLI/MCP are serialised by the MG-325 project lock), 'real disk-full' (page limit), permission errors belong to MG-563. Node: drop pending markers, fix the build figure and the Pillai edge mention. Sterman CSCW 2022 is an OA (CC-BY) lead for R3, not read."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 9,
+  "supports": 6,
+  "partial": 3,
+  "contrary_entries_reviewed": 13,
+  "directness_changed": []
+ }
+}

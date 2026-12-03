@@ -65,3 +65,24 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 9: Convergence
 
 - [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T026 Mark the reproducibility clause of revised_claim "by design; measured for this engine in X1" (reviewer proposed_revised_claim) and log it in wording_log per review-round4-C03.json claim_wording and lead decision 3 (partial)
+- [X] T027 Fix MIDI-LLM: 14.8% is pooled over all three systems; one user-study baseline is MIDI-LLM with text controls stripped, so 13.0% vs 7-8% measures text control plus adaptation per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T028 Fix ComposerX in both directions: training-free pipeline tied MuseCoco and beat text2music on prompt match (Sec 3.3), and wrote notes outside instrument ranges despite directives (Sec 4); use both in counterargument and redteam_response ("mostly" specialized training) per review-round4-C03.json contrary_reviews and redteam_response_review[claim] (contradicts)
+- [X] T029 Fix Zhou et al. 2024: GPT-4 25.6/36.7 are taken from ChatMusician (Table 2 caption), the AB-form failure is one illustrative example per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T030 Align the ChatMusician work_key with C01 (acl:2024.findings-acl.373); record published versions (rule-guided diffusion ICML 2024 PMLR 235; ComposerX and Zhou ISMIR 2024); add music_domain to claim_contrary per review-round4-C03.json consistency_notes (partial)
+- [X] T031 Rewrite docs/lab/paper/argument-nodes/C03.md from the reviewer's proposed_node adjusted to the new R3, <= 275 words per review-round4-C03.json node_review (contradicts)
+
+## Phase 11: Convergence
+
+- [X] T032 Verify Text2Score (arXiv 2605.13431) with full text, screen it in screening-C03.csv and add it to closest_work and claim_contrary (LLM plan + trained realiser beat the LLM-only ComposerX pipeline) per review-round5-C03.json missed_contrary[claim 2605.13431] (missing)
+- [X] T033 Rewrite argument-nodes/C03.md: R3 warrant per proposed_warrant_r3 (at most 0.089; checks also serve LLMs), qualifier that R3's direct link is also its main contrary, counterargument response with the training-free comparison (reranking 0.637 untrained vs RL training) and naming Text2Score; keep <=275 words per review-round5-C03.json node_review (partial)
+- [X] T034 Name Text2Score in gaps and counterargument, narrow the revised_claim's open question to training-free realisers, and record claim-level redteam_response items per review-round5-C03.json claim_wording and missed_contrary (partial)
+- [X] T035 Relabel the ComposerX claim_contrary entry as published at ISMIR 2024 (read as arXiv copy) per review-round5-C03.json contrary_reviews[claim doi:10.48550/arxiv.2404.18081] (partial)
+- [X] T036 Simulate integrate.py counting on C03.json and confirm R1 3/0, R2 4/4, R3 3/1, R4 6/0 and that every link keeps source_url and access full_text; leave the integrate.py run to the lead per review-round5-C03.json matrix_check (missing)
+
+## Phase 12: Convergence
+
+- [ ] T037 Lead: independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)

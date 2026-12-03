@@ -73,3 +73,20 @@ cap-hit rate not reported) and added to `gaps`.
 
 Counts after merge: counted links unchanged (9 counted, 4 direct) until re-review; 1 new link and 3 new contrary entries
 awaiting re-review (links 11, contrary 7). `argument_note_revision` 6, 4 sentences.
+
+## Round 4 (review-round4-C12, 2026-12-03)
+
+| Item | Fix (own reading) |
+|---|---|
+| arxiv:2507.02076 | counted (round-4 verdict supports, direct) |
+| arxiv:2611.26172 | locator Sec 2.3 (Table 2, Fig. 4) + App. D Table 8; budget forcing +8.9 pp AIME, +56.2 pp GPQA, +14.5 pp LCB-v6 at 4K added; "billed" labelled our inference |
+| arxiv:2604.07931 | context: 10 frozen prompts per setting, 100 generations each (App. A.4), T=0.8; 16 samples is the noise-ratio summary |
+| arxiv:2607.05316 | locator Sec 3, Fig. 2, App. B.1; black-box prompt-only predictors exist (abstract cites nonlinear statistical prediction) |
+| revised_text | reviewer's proposal adopted ("charged up to the cap unless an answer is forced") |
+| argument_note | revision 7, 4 sentences; no pending markers |
+| redteam_response | `answer_type` on all 11 items (c,c,c,b,c,c,c,b,c,a,c) |
+| no_direct_search | added |
+| search-log | corrected line appended for 2607.05316 (Sec 3); earlier line kept |
+
+Never-break-counting check (integrate.py rule: revision >= 3 needs source_url and cache_sha256; all need access full_text):
+0 failures across C12. Counts: **counted 10, 5 direct** (two direct links are adversarial maxima).

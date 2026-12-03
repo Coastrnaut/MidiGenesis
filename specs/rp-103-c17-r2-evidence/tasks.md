@@ -91,3 +91,38 @@ MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop an
 ## Phase 8: Convergence
 
 - [X] T023 Append a round-3 sentence to the C17-R2 reason `note` (three merges reviewed partial, not counted) per FR-010 and trace (partial)
+
+## Phase 9: Convergence
+
+- [X] T024 Verify and add a C17-R2 contrary list: Museformer App. C (excess repetition judged annoying, lower musicality), Holtzman et al. 2020 (greedy 73.66% repetition loops), Li et al. 2023 (repetition amplified more than tenfold), merged_from "redteam-RP-154", revision 3, per R2 missed_contrary/must_answer (missing)
+- [X] T025 Record Duane 2016 (doi:10.1525/mp.2016.34.2.152) and Chmiel and Schubert 2017 (doi:10.1177/0305735617697507) as abstract-only leads, not counted and not contrary entries, per R2 missed_contrary (missing)
+- [X] T026 Concede: rewrite C17-R2 `revised_text` (one pop corpus; recurrence a measurable target needing upper and lower bounds; no anchoring study), argument_note, wording_log, and `redteam_response` answering every audit item (one-corpus generalisation, Kaneshiro, original anchor text, directness), verdict and must_answer; keep 4 reasons with R2 narrowed and below target, per R2 verdict concede (contradicts)
+- [X] T027 Fill `directness` and `music_domain` on every C17-R2 entry, per R2 directness_disputes (partial)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 10: Convergence
+
+- [X] T028 Append a red-team (RP-154) sentence to the C17-R2 reason `note` per the note-correction requirement and trace (partial)
+
+## Phase 11: Convergence
+
+- [X] T029 Reword C17-R2 `revised_text`: replace "more repetition is not better (listeners penalise excess repetition, and generators already over-repeat)" with "more repetition is not shown to be better (partial repetition liked least in one study; one report of over-repetition judged annoying; text generators loop under greedy or beam decoding)", and state the upper bound as a design caution; keep R2 at 2 counted links (no padding); wording_log entry, per review-round4-C17.json claim_wording r2_revised_text and reasons C17-R2 (contradicts)
+- [X] T030 Rewrite the C17-R2 argument_note per the review's proposed text (Agres partial repetition liked least; Museformer authors' anecdote, scores show no penalty; text generators under greedy decoding; upper bound a design caution, not a measured result), drop "(pending re-review)", per review-round4-C17.json argument_notes C17-R2 and FR-006 (contradicts)
+- [X] T031 Fix the Museformer R2 contrary: locator App. C pp.18-19; bearing = authors' anecdote that scorers sometimes found an over-repetitive model annoying; measured scores show no penalty (Transformer-XL musicality 6.10 vs 6.00/6.06, structure 6.26 second-best), per review-round4-C17.json Museformer C17-R2 (partial)
+- [X] T032 Fix Holtzman 2020: add pure sampling 0.22% and stochastic beam 0.32%; bearing "repetition loops under greedy or beam decoding", per review-round4-C17.json Holtzman (partial)
+- [X] T033 Fix Li 2023: Fig. 2 uses greedy search; authors say degeneration is rare in instruction-tuned LLMs; the music over-repetition expectation is our extrapolation with no music experiment; locator PDF p.4, per review-round4-C17.json Li 2023 (partial)
+- [X] T034 Update review_status of the three R2 contrary entries, the R2 `note` (round-4 sentence) and the R2 redteam_response must_answer item (upper bound as design caution), per FR-010 and review-round4-C17.json redteam_answers (b) (partial)
+
+## Phase 12: Convergence
+
+- [X] T035 Add `answer_type` (a rebuttal / b narrower scope / c concession / d drop or replace) to every C17-R2 `redteam_response` item, per the redteam_response answer-code contract (missing)
+
+## Status review round 4 (2026-12-03)
+
+- review-round4-C17.json applied to C17-R2: three contrary entries narrowed (anecdote; greedy/beam decoding; music
+  extrapolation); revised_text and argument_note reworded with the upper bound as a design caution; answer codes added.
+  Counts unchanged: 2 counted / 1 direct (honest, not padded).

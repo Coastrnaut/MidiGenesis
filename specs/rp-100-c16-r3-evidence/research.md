@@ -56,3 +56,30 @@
 - argument_note revised (no "pending"; Nelias needs the rhythm-section offbeats moved and moved groove much less).
 - Round-3 counts for C16-R3: 4 counted (Gillick, Cancino-Chacón, Oore, Nelias), 4 direct. Contrary (accurate, not
   counted): Cancino-Chacón generalisation remark, Datseris 2019, Senn 2016.
+
+## Red team RP-153 (redteam-C16.json) answered
+
+- Verdict concede accepted: C16-R3 `revised_text` conceded (standard measurable parameters; velocity has no standard
+  loudness mapping; performed or random microtiming rated no better than quantized); logged; status narrowed.
+- Verified merges (contrary, `merged_from` "redteam-RP-153", revision 3, awaiting re-review):
+  - Cancino-Chacón et al. 2018 Sec 4.1.3: Crossref match; docs/pdf/cancino2018.pdf sha256 9eae0baf...; read.
+  - Pop Music Transformer Sec 4 finer grid: docs/pdf/2002.00212.pdf sha256 fc12c621...; read.
+- Davies et al. 2013 and Frühauf et al. 2013: paywalled, not read; screening rows record them as not merged.
+- Directness: Cancino-Chacón link relabelled indirect (review); Nelias kept direct with the outcome type stated.
+- must_answer: X3 measures MIDI velocity numbers in 8-bar previews; no renderer or soundfont; perceived dynamics are
+  not measured.
+- Counts: C16-R3 4 counted, 3 direct (was 4 direct); contrary 3 + 2 merged pending re-review.
+
+## Review round 4 (review-round4-C16.json, 2026-12-03)
+
+- Oore et al. relabelled indirect for R3 (design rationale; review round 4 and lead decision 2026-12-03), superseding
+  the round-3 'direct per C16 rule' relabel. Cancino-Chacon stays indirect (review); its finding is narrowed to the
+  probabilistic models reviewed (Sec 3.1.2.1 re-read in cancino2018.txt). Directness notes added; counting fields kept.
+  Counts: R3 4 counted, 2 direct (Gillick, Nelias).
+- Verdict response 'Partly accepted' (control and perception conceded; encoding reason kept, narrowed); status stays
+  narrowed.
+- must_answer response and argument_note: X3 energy 'does not control' mean velocity (rho >= 0.8 in 0 of 6); energy is
+  not a velocity parameter (deviations.md item 2: no strategy parameter named velocity); song.cpp at the pin applies
+  velocity x (0.75 + 0.35 x energy) at song level after the engine runs, which X3's isolated 8-bar previews bypass;
+  velocity is set per note or by PATCH VELOCITY in MGL (src/mgl/parser.cpp patch ops).
+- source_url added to the Oore and Cancino-Chacon links and to both R3 merges; answer_type codes on every R3 item.

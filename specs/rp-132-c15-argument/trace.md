@@ -59,3 +59,65 @@ node for length). Whole node file: 272 words (wc), <= 275; Experiments field res
 - Bogaard et al. 2025 (C15-R4), van Balen et al. 2013 (C15-R3) and Richards on C15-R2 are partial and not cited.
 - C02 edge to C15 ("to confirm" in the C02 node) and the C13 reciprocal edge are left for the lead's map merge.
 - Check: lead adversarial check pending.
+
+## Red-team update (RP-152, 2026-12-03)
+
+The node was rewritten to answer red team RP-152 (lit/redteam-C15.json). Whole node file: 270 words (wc), <= 275.
+Rows below supersede earlier rows where they conflict. Support in Warrant cites counted links only; red-team merges
+appear only in the Counterargument and are marked pending re-review.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 29 | Final wording | guards, not quality scores; human-referenced bands; ranges one cue among several | matrix + red team | lit/C15.json revised_claim (wording_log RP-132, RP-152 proposed_claim_wording) |
+| 30 | Warrant | R1 controllable half rests on Yeh and Choi; Dai, MPB, NCT measurability only | matrix | C15-R1 argument_note; RP-152 directness_disputes |
+| 31 | Warrant | R2 recurrence verifiable against the plan | matrix | C15-R2 revised_text; Theme Transformer, MeloForm counted |
+| 32 | Warrant | R3 generators differ in realising repetition | matrix + red team | C15-R3 revised_text (conceded); Jazz Transformer counted; Yin et al. contrary (pending) |
+| 33 | Warrant | R4 ranges enforceable and partly predict segregation | matrix | C15-R4 revised_text; DeepBach, Fischer, McAdams counted |
+| 34 | Qualifiers | label-dependent; recurrence not development; detection error; 30 s parity; timbre and attention | contrary | DeepChoir Sec 3.1; Theme Transformer Sec VIII-C; Wang et al. 2025 Table 4; Yin et al. Sec 6; Disbergen Exp. 2, Jhang abstract (pending) |
+| 35 | Counterargument | DeepChoir r = 0.9, ratings fall past moderate setting | contrary | C15-R1 contrary doi:10.1109/icassp49357.2023.10096398 Sec 3.3, Fig. 6 (pending) |
+| 36 | Counterargument | MeloForm 100% repetition control scored worse | counterargument | C15-R3 contrary arxiv:2208.14345 |
+| 37 | Counterargument | objective metrics track judgement weakly (Ji) | contrary | C15-R1 contrary doi:10.1145/3597493 Sec 6 (pending) |
+| 38 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w Sec 6 (pending) |
+| 39 | Counterargument | MidiGenesis bands self-calibrated | repository | src/generators/genre_profiles.cpp attachPopularSongBands (MG-635 comment); search-log-C15.jsonl |
+
+## Open items (red-team round)
+- 12 entries merged from redteam-RP-152 and the DeepBach directness change (indirect -> direct) await the lead's re-review.
+- Human-referenced per-style target bands and plan-referenced motif verification are proposals for engineering; research does not implement.
+- Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989.
+
+## Round 4 update (review-round4-C15, 2026-12-03)
+
+The independent re-review verified the red-team merges. The rows below supersede rows 32, 34, 35, 37 and 38 (kept above as history). The node no longer marks the merges as pending. Whole node file: 275 words (wc), six fields 266, <= 275.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 40 | Qualifiers | timbre also matters ("attention" dropped: Disbergen Exp. 1 null uninformative by design; no read source) | contrary | C15-R4 contrary doi:10.3389/fnins.2018.00121 Exp. 2 (main effect driven by smallest timbre distance, none within attention conditions); Jhang abstract; review-round4-C15 claim_wording |
+| 41 | Counterargument | DeepChoir ratings fell slightly past a moderate setting (untested, one study) | contrary | C15-R1 contrary doi:10.1109/icassp49357.2023.10096398 Sec 3.3, Fig. 6 (about 0.06 on 0.2-1; per-h means, no test); verified round 4 |
+| 42 | Counterargument | a survey asserts objective metrics track judgement weakly (Ji) | contrary | C15-R1 contrary doi:10.1145/3597493 Sec 6.2 opening (p. 74), Sec 7.1 (p. 78), arXiv draft; narrative assertion; verified round 4 |
+| 43 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin; 30 s, string quartet) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w outcome #2 (BF10 0.11; CSQ), Sec 6, note 23; verified round 4 |
+| 44 | Counterargument | re-review outcome: DeepChoir, Wang, Yin verified; Chen, Popescu not counted | review | review-round4-C15 links and contrary_reviews; C15-R3 links doi:10.1109/mmrp.2019.00022, doi:10.1038/s41598-021-82629-y (partial) |
+| 45 | Warrant | R3 generators differ in realising repetition (status narrowed) | matrix + red team | C15-R3 revised_text; Jazz Transformer counted; Yin contrary verified (MusicVAE and CoRe fell short, Music Transformer parity) |
+| 46 | Experiments | X6 is a construct check of exact recurrence only | experiment | experiments.md X6; review-round4-C15 node_review (4-gram motif_recurrence reacts to pitch shuffles; not planned-motif verification) |
+| 47 | Warrant | R4 DeepBach direct accepted (enforcement by construction, not a measurement) | matrix | C15-R4 link arxiv:1612.01010 review_status round 4 |
+
+## Open items (round 4)
+- Re-review of the RP-152 merges is done (review-round4-C15). The round-4 corrections in lit/C15.json await the lead's next review.
+- Human-referenced per-style target bands and verification of realised notes against the planned motif (longform.theme_recurrence checks tag presence only) are proposals for engineering; research does not implement.
+- Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989 (sought round 4: publisher PDF HTTP 403).
+- claim-evidence-matrix.csv is stale (review-round4-C15); regenerating it is the lead's integrate.py step.
+
+## Round 5 update (review-round5-C15, 2026-12-03)
+
+Whole node file: 275 words (wc), six fields 266. Rows below supersede rows 39 and 44 where they conflict.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 48 | Counterargument | MidiGenesis bands are self-calibrated, so checks show consistency with the engine's own output, not human practice | repository | src/generators/genre_profiles.cpp 55-84 (pop chord_tone_ratio 0.81-0.97); review-round5-C15 node_review |
+| 49 | Qualifiers | transformed-occurrence counts carry detection error (MidiGenesis: exact forms) | contrary + repository | Wang et al. 2025 Table 4 (C15-R2 contrary); src/composer/album_metrics.cpp findMotif (MG-630: prime, inversion, retrograde, retrograde inversion; exact intervals; no error reported) |
+| 50 | (removed from node) | re-review outcome: DeepChoir, Wang, Yin verified; Chen, Popescu not counted | review | review-round4-C15 and review-round5-C15 (moved here from the node as bookkeeping) |
+| 51 | (claim-level response) | no human reference uses the same measure as harmony.chord_tone_ratio (on-beat notes of all pitched parts); Choi melody notes; NCT all voices | repository | src/analysis/analysis.cpp 244-271; lit/C15.json redteam_response.strongest_counterargument (review-round5 proposed_r1_band_response) |
+
+## Open items (round 5)
+- All C15 redteam_response items now carry an answer_type (per-reason and claim-level).
+- The proposals for engineering are unchanged: human-referenced per-style bands computed with the same measure, and detection of varied or ornamented motif occurrences with a reported error.
+- claim-evidence-matrix.csv is still stale; regenerating it is the lead's integrate.py step.

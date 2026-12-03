@@ -84,3 +84,15 @@ team already found, not new searches (FR-008); no link is removed (FR-008).
 - [X] T017 Answer must_answer: restoring stored data vs regenerating (C20), the MidiGenesis revision round-trip tests that exist (MG-377, MG-390) and what the history records and omits (model id, request/response fingerprints, brief; transcripts opt-in; app version per workspace) per RP-146 must_answer (partial)
 - [X] T018 Record answers to cherry_picking[0], base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
 - [X] T019 Append screening rows and one search-log line (tag RP-071 redteam) for the identity checks per FR-004 (missing)
+
+## Phase 9: Convergence
+
+Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R2 contrary_reviews,
+argument_notes, redteam_response_audit, claim_wording). Figures re-read in the cached PDFs before writing.
+
+- [X] T020 Correct the Maes-Bermejo et al. 2022 contrary entry: "under 10% of commits in half the projects" is the 79-repository Apache replication (Sec 7.2; replication median 8.74%, Table 3; about 15% of the replication's commits built, Table 5), not the 80-project reproduction (mean per-project compilability 41%, Sec 7.3); use the reviewer's finding text and fix locator and limitations per review-round4 contrary_reviews[Maes-Bermejo 2022] (contradicts)
+- [X] T021 Propagate the fix to C09-R2 `revised_text` ("half of 79 re-built Java projects"), `argument_note` and `redteam_response[0]`, with a `wording_log` entry citing review round 4 per review-round4 claim_wording.r2_revised_text_fix, argument_notes[C09-R2] and redteam_response_audit.issues[2] (contradicts)
+- [X] T022 Set the Maes-Bermejo et al. 2024 venue to "Empirical Software Engineering 29:127" per review-round4 contrary_reviews[Maes-Bermejo 2024] (partial)
+- [X] T023 Wu et al. 2026: limitations "preprint; NeurIPS 2026 workshop paper" (read in the PDF), and replace the argument_note sentence with the two-repository wording (AI-attribution channels disagreed; trailer on 1 of 39 commits revising the agent-notes file in one repository) per review-round4 contrary_reviews[Wu 2026] and argument_notes[C09-R2] (contradicts)
+- [X] T024 Keep the R2 Pillai contrary entry for disclosure and make its counted-once note explicit (listed for disclosure, counted once under C09-R1) per review-round4 contrary_reviews[Pillai] (partial)
+- [X] T025 Append one search-log line and screening rows (tag RP-071 review-round4) for the re-read figures per FR-004 (missing)

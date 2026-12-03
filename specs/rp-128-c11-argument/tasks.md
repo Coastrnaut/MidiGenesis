@@ -51,3 +51,19 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 - [X] T018 Update the latency qualifier to match RP-080's outcome (option a: latency recorded with cache state and load; option b: recorded, not compared) and refresh Open items (HAL and Verma counted; Zhu partial; ReasonIF dropped; Cai, ToolBeHonest, CoIn as qualifiers), per node_review issues 2 and 5 (partial)
 - [X] T019 Replace the C10 depends-on edge with "C10 qualifies C11" (payload parity: consented runs only, same minimised payload to both arms), add "C20 supports C11-R1" (proposed; fixed shared interface isolates the swapped component), and mark C04 and C13 edges proposed, per node_review.edges (contradicts)
 - [X] T020 Recount the six field bodies (<= 275 words, target 250) and re-run the trace and wording greps, per spec word limit (partial)
+
+## Phase 8: Convergence
+- [X] T021 Narrow revised_claim to comparisons of stated configurations (model version, precision, runtime, hardware, provider), not of locality, and apply the round-4 tail (budget guide attributed to provider docs via Tran and Kiela; CoIn argued; load not client-observable); update the counterargument field and add a claim-level redteam_response, per lit/redteam-C11.json claim_verdict narrow and lit/review-round4-C11.json claim_wording (contradicts)
+- [X] T022 Node: claim narrowed to stated configurations; Lumer et al. in the R3 warrant and HAL in the R4 warrant; "Kapoor et al. 2024"; qualifier without "recorded with load"; counterargument field states the red team's strongest counterargument and the honest answer, per review-round4 node_review and reconcile-brief (contradicts)
+- [X] T023 Mark the C11->C12 edge proposed with C12's mechanism (shared caps); update Open items (Lumer counted R3, HAL counted R4, Gu partial, red-team merges pending re-review), per review-round4 node_review edges (partial)
+- [X] T024 Recount the six field bodies (<= 275 words, target 250) and re-run the wording greps, per spec word limit (partial)
+
+## Phase 9: Convergence
+- [X] T025 revised_claim and counterargument field: "mostly in surface form", anchored on Gao et al. and Cai et al. with Reddy third as a preprint; Rajesh "runtimes that also differ in weight format", per review-round5 claim_wording and reddy_overweighting (contradicts)
+- [X] T026 Node: counterargument in the reviewer's wording (Gao; Cai; Reddy preprint; Rajesh runtime and weight format); qualifier cites Rajesh and Gu; drop the unreciprocated C04 and C13 edges; Open items updated; six fields <= 275 words, per review-round5 node_review (contradicts)
+- [X] T027 Renumber claim-level redteam_response items CL-01.. with answer_type codes, per reconcile-brief answer-code legend (missing)
+- [X] T028 Run the counting check (every link has non-empty source_url, access "full_text", cache_sha256) and report any failure, per reconcile-brief "Never break counting" (missing)
+
+## Phase 10: Convergence
+- [X] T029 revised_claim, counterargument field and node: "the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured (Reddy, preprint)"; revised_claim tail "local runtime and weight format"; node word-neutral, <= 275 words, per review-round6 claim_wording and node_review (contradicts)
+- [X] T030 Record the T028 counting-check result (11-12 pre-revision-3 links lack source_url and count under integrate.py's revision < 3 rule; all revision-3 links pass) in the search log, per review-round6 matrix_check (missing)

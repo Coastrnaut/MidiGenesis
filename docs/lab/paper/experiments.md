@@ -33,7 +33,7 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
 
 ## 3. Results
 
-### X1 Determinism (RQ20; supports system-specific statements under C01-R3, C03-R4 and C20-R1)
+### X1 Determinism (RQ20; supports system-specific statements under C03-R4 and C20-R1; C01-R3 was rescoped to prose-to-targets)
 - `generate --prompt` repeated in a second process gave byte-identical MIDI in **72 of 72** (brief, seed) pairs
   (Wilson 95% interval 0.95-1.00).
 - `mgl compile` of 20 lab MGL fixtures at seeds 1-3 was identical in **60 of 60** pairs (0.94-1.00).

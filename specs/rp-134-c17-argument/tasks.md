@@ -87,3 +87,25 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
   shares; Museformer structural prior conceded; LLM rebuttal labelled argued; X2 duration wording fixed; edges
   justified by relation, shared sources as dependence caveat. Six fields 269 words (limit 275, above the 250 target).
 - Awaiting blind red team RP-154 (lit/redteam-C17.json not yet read). Reviewer checklist left open.
+
+## Phase 8: Convergence
+
+- [X] T020 Adopt the red team's claim wording adapted to the narrowed claim in `lit/C17.json` revised_claim (wording_log), update claim-level `counterargument`, `gaps` and `closest_work` (TOMI), and record a claim-level `redteam_response` answering claim_verdict and strongest_counterargument, per redteam-C17.json (contradicts)
+- [X] T021 Rewrite argument-nodes/C17.md: Claim per the narrowed claim; counterargument = TOMI plan-shaped circularity plus Museformer, with the honest answer (conceded, narrowed); qualifiers per the four narrowed reasons; new merges marked "(pending re-review)"; <= 275 words; trace rows and status, per FR-001..FR-010 and redteam-C17.json (contradicts)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 9: Convergence
+
+- [X] T022 Rewrite `lit/C17.json` revised_claim per review-round4 claim_wording: restore "per-section length and tonal tension", fix the grammar ("can also supply it without a plan"), TOMI clause "every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links", and account for M6(GPT)3 (LLM-authored plan, no unplanned arm); wording_log entry (contradicts)
+- [X] T023 Update claim-level `counterargument`, `closest_work` (TOMI; add M6(GPT)3), `gaps` (M6 and Guo-Herremans read) and the claim-level `redteam_response` (M6 item now read; CL ids and `answer_type` codes), per review-round4-C17.json claims and redteam_answers (partial)
+- [X] T024 Rewrite argument-nodes/C17.md: claim per T022; counterargument "every arm had the same given section sequence; LLM without reuse links at or below random (0.16=0.16, 0.10<0.22, 0.09<0.48); gain needed LLM plus reuse links"; drop "(pending re-review)" for reviewed TOMI/Suri, mark M6(GPT)3 and Guo-Herremans 2025 pending; Suri "humans also agreed poorly"; R2 "upper bound a design caution"; open items updated; <= 275 words, per review-round4-C17.json node_review and FR-001..FR-010 (contradicts)
+
+## Status review round 4 (2026-12-03)
+
+- review-round4-C17.json applied: revised_claim restores per-section length, grammar fixed, TOMI clause corrected,
+  M6(GPT)3 named; counterargument, closest_work, gaps and claim-level redteam_response (CL-01..CL-04 with answer codes)
+  updated; node rewritten (268 words in the six fields), new round-4 merges marked pending re-review.

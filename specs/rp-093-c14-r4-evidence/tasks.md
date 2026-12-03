@@ -76,3 +76,20 @@ MVP = US1 (the multi-objective link). US2 closes direct and contrary searches; U
 - [X] T025 Add `redteam_response` to C14-R4 answering every audit item, verdict, must_answer, base_rate_comment and sc003_statement (Shadbahr cherry-picking and "no contrary study" already fixed in round 3) (missing)
 - [X] T026 Add a screening row for Stavseth et al. 2019 per FR-009 (missing)
 - [X] T027 Validate C14.json parses and only C14-R4 changed per FR-010 (partial)
+
+## Phase 9: Convergence
+
+- [X] T028 Replace the Stavseth et al. 2019 (doi:10.1177/2050312118822912) contrary `finding` and `bearing` with the review's text (little or no bias at 5% missing at n = 200 and n = 1000; at 20-40% missing bias rose substantially at both, more at n = 200; too-low coverage for complete-case, hot deck and random forests) and drop "handling mattered only at n = 200 with >= 20% missing"; fix its `verification` note per FR-003 and review-round4-C14.json contrary_reviews (contradicts)
+- [X] T029 Fix the Stavseth row in `docs/lab/paper/lit/screening-C14.csv` to the missingness-level reading per FR-009 (contradicts)
+- [X] T030 Apply the C14-R4 `argument_note` replacements: Stavseth (5% little bias at both sizes; 20-40% rose substantially, more at n = 200); Shadbahr "minimal effect on classifier performance even at 25-50% missing"; delete "though pools of ten are the small-sample case where handling mattered"; condition becomes estimates, inference and optimizer behaviour when values are often missing; <= 4 sentences; bump revision per FR-007 (contradicts)
+- [X] T031 Replace C14-R4 `revised_text` with the review's r4_revised_text_proposed (missingness level, not sample size) per review-round4-C14.json claim_wording (contradicts)
+- [X] T032 Update the stale C14-R4 `no_direct_search` clause to name Shadbahr et al. (merged link) and, from red team RP-151, Stavseth et al. 2019 (bias grew with missingness level) per FR-008 and review-round4-C14.json no_direct_search_review (partial)
+- [X] T033 Correct RT4-03 in C14-R4 `redteam_response` (missingness level drives bias at both sample sizes) per review-round4-C14.json redteam_answers_review (contradicts)
+- [X] T034 Fill `music_domain` on every C14-R4 link and contrary entry where missing and recompute `directness_music_rule` per FR-002 and review-round4-C14.json directness_rule_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T035 Stavseth et al. (doi:10.1177/2050312118822912) contrary: replace `finding` with the review's text (coverage per the body: hot deck, MI-LCA and partly random forests poor; complete-case analysis fine at n = 1000 but the most biased at n = 200; handling matters most with few observations and much missingness) and open `bearing` with "Mixed: bias grew with missingness at both sample sizes and most at the small one; with 5% missing the choice mattered little", dropping "missingness level, more than sample size"; note it partly supports the silent-deletion clause; update `verification` per review-round5-C14.json contrary_reviews (contradicts)
+- [X] T036 Replace C14-R4 `revised_text` with the review's r4_revised_text_proposed per review-round5-C14.json claim_wording (partial)
+- [X] T037 Add "complete-case analysis was the most biased method at n = 200" to the Stavseth parenthesis in C14-R4 `argument_note` (partly supports the Sterne clause); <= 4 sentences; bump revision per FR-007 (partial)
+- [X] T038 Add the complete-case n = 200 result to RT4-03 and to the Stavseth row in `docs/lab/paper/lit/screening-C14.csv` per review-round5-C14.json redteam_answers_review and screening_review (partial)

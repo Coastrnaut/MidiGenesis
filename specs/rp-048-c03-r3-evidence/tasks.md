@@ -63,3 +63,30 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 9: Convergence
 
 - [ ] T022 Lead: independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T023 Replace C03-R3 (fails "because" against the revised claim) with a reason the claim needs (procedural realisers are checkable: output can be verified against the written constraints), after a logged gap search of >=6 queries (OpenAlex if available, else Crossref/DataCite) for support and contrary; mark it blocked with a no_direct_search string if no countable support is found per review-round4-C03.json argument_notes[R3] and lead decision 1 (contradicts)
+- [X] T024 Keep the old R3 with its links, contrary and redteam_response under top-level displaced_reasons (C01 precedent) and log the decision in wording_log per review-round4-C03.json lead decision 1 (missing)
+- [X] T025 Reword Yin et al. 2023 as a null result between two corpus-trained statistical models (MusicVAE also level; 50 recruited, 41 analysed) per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T026 Relabel MusicAgent indirect, move it from contrary to gap evidence, and record the published identity (EMNLP 2023 demos, doi:10.18653/v1/2023.emnlp-demo.21) per review-round4-C03.json contrary_reviews and lead decision 2 (contradicts)
+- [X] T027 Add music_domain fields to every C03-R3 entry per review-round4-C03.json consistency_notes (missing)
+
+## Phase 11: Convergence
+
+- [ ] T028 Lead: independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)
+
+## Phase 12: Convergence
+
+- [X] T029 Reword C03-R3 text and revised_text to the reviewer's non-circular form (zero-shot LLMs miss explicit constraints as they accumulate; written constraints can be checked mechanically), set status "replaced" and log it in wording_log per review-round5-C03.json wording_proposals and argument_notes[R3] (contradicts)
+- [X] T030 Fix the Liu and Tang 2026 R3 link: locator "App. D.20 and Table 52 (PDF p.35)", finding "at most 0.089 of four-constraint items across zero-shot models (Llama-3.1-70B 0.630 -> 0.044)", limitations add the pooled-suite caveat (Fig. 1; Mixed only 0.720 -> 0.050, n = 40) per review-round5-C03.json links[R3 doi:10.48550/arxiv.2609.23665] (contradicts)
+- [X] T031 Add verifier reranking of the untrained Qwen3-4B (0.393 best-of-8, Table 3; 0.637 best-of-64, Fig. 5) and the authors' conclusion that selection does not substitute for training to the Liu-Tang R3 contrary finding and bearing; state in the R3 note that direct support and main contrary rest on one preprint per review-round5-C03.json contrary_reviews[R3] (partial)
+- [X] T032 Correct Prismriver locator pages (Sec 5.1 PDF p.7; Listings 10-12 and Sec 5.1.2 PDF p.8; Sec 6 PDF p.9) per review-round5-C03.json links[R3 doi:10.1145/3830435.3830954] (partial)
+- [X] T033 Fix the ComposerX R3 link: locator "Sec 4 Discussion (PDF p.8)", counterevidence adds the Controllability passage (tempo, key, metre, chords, instrumentation translated well), venue ISMIR 2024 not arXiv preprint per review-round5-C03.json links[R3 doi:10.48550/arxiv.2404.18081] (partial)
+- [X] T034 Append corrected search-log-C03.jsonl lines for the three "invalid client filter" DataCite queries (filter valid; 0 because DataCite requires all terms to match) and fix the no_direct_search conclusion and the "9 productive queries" wording per review-round5-C03.json no_direct_search_review[R3] (contradicts)
+- [X] T035 Screen arXiv 2604.18489 (Meng et al., rule-based constraints align an LLM by DPO/KTO) with full text in screening-C03.csv and, if verified, add it as a C03-R3 contrary entry per review-round5-C03.json missed_contrary[R3] (missing)
+- [X] T036 Rewrite the C03-R3 argument_note, note and redteam_response (round-5 items) to match: at most 0.089, training-free reranking 0.637 vs RL 0.797, one-preprint dependence per review-round5-C03.json argument_notes[R3] (partial)
+
+## Phase 13: Convergence
+
+- [ ] T037 Lead: independent re-review of the round-5 C03-R3 changes (reworded text/revised_text, Liu-Tang locator and 0.089 wording, reranking numbers in the contrary, Prismriver and ComposerX locators) and the new revision-3 contrary Meng et al. 2026 (arXiv 2604.18489, ICASSP 2026), then rerun integrate.py per review-round5-C03.json and the merge rule (missing; owned by the lead)

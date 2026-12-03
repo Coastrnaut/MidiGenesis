@@ -109,3 +109,10 @@ Status: implemented, awaiting the lead's re-review and adversarial check.
 - [X] T027 Answer the strongest counterargument head-on in argument-nodes/C02.md (no LLM-written form plans tested; structure metrics unvalidated; X6 true by construction) per strongest_counterargument (contradicts)
 - [X] T028 Update the node's Claim, Warrant and Qualifiers to the reconciled wording and answer the four must_answer items, keeping the six fields at 275 words or fewer, per reasons[].must_answer (missing)
 - [X] T029 Record the red-team responses in the node (outside the six fields) and refresh Open items and Check, per lead rule "RP-119 cannot close until every finding is answered" (missing)
+
+## Phase 9: Convergence
+
+- [X] T030 Apply the three revised_claim edits (lead sheet, structure graph or given form; upper layers learned from real songs or written by the authors, MELONS and C&E generate their own; newer models' structured self-checks) and add a wording_log entry correcting the RP-139 Wang copied-form statement, per review-round4-C02 claim_wording (contradicts)
+- [X] T031 Update claim-level redteam_response C-F2 (no "copied structures") and C-F5 (node now says X6 is a metric check), per redteam_response_review (partial)
+- [X] T032 Apply node fixes: Claim "lead sheet, structure graph or given form"; R3 warrant "long notes and a closing tonic"; R4 warrant scoped to GPT-4-era studies and acceptance with retries, SIMMER in the counterargument; "LLMs sometimes copy given motifs"; "R1's one 15-listener whole-song study"; "X6 (metric check, not C02 evidence)"; confirm or drop C15/C17 edges; six fields at 275 words or fewer, per node_review (contradicts)
+- [X] T033 Refresh node Red-team answers, Open items and quickstart Results for round 4 (missing)

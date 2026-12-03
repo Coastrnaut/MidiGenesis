@@ -45,3 +45,37 @@
 - Argument note revised (identical 150M models, AMT aside; form of the grid matters; BEAT's two-sided metric vs Pop
   Music Transformer and Theme Transformer over-regularisation; "pending" dropped).
 - Round-3 counts: C16-R1 4 counted, 4 direct (was 3/3). Matrix update is lead-owned (not edited here).
+
+## Red team RP-153 (redteam-C16.json) answered
+
+- Verdict narrow accepted: C16-R1 `revised_text` set to the red team's proposed wording (wording_log), status narrowed.
+- Verified merges (contrary, `merged_from` "redteam-RP-153", revision 3, awaiting re-review):
+  - Fradet et al. 2023: OpenAlex W4387635857, DataCite match; docs/pdf/2310.08497.pdf sha256 303791d2...; Table 2
+    time-error ratios 0.113 and 0.127 read.
+  - Jazz Transformer (Wu and Yang 2020): OpenAlex W3047325651; docs/pdf/arxiv-2008.01307.pdf sha256 81a86b0c...;
+    Table 2 GS 0.76/0.69/0.75/0.76/0.76 vs 0.86 read.
+  - Pop Music Transformer Baseline 3 contrast: Crossref match; docs/pdf/2002.00212.pdf sha256 fc12c621...; Table 3
+    rows and the "strong baseline" sentence read.
+  - Oore et al. Sec 3.1 Metric Abstraction: DataCite match; docs/pdf/ax-1808.03715.pdf sha256 aa1d0a6a...; read.
+- Huang link finding narrowed (downbeat salience only; beat STD equal to same-grid Baseline 3); FIGARO entailment
+  narrowed (joint ablation); beat-tracker note added.
+- `redteam_response` recorded for every audit item, the verdict, must_answer and the claim-level counterargument.
+- Counts unchanged: C16-R1 4 counted, 4 direct; contrary 3 + 4 merged pending re-review.
+
+## Review round 4 (review-round4-C16.json, 2026-12-03)
+
+- Huang et al. Table 3 re-read (pdftotext layout): Baseline 2 (10 ms time-shift, no 16th grid) 0.0394/0.1372 equals
+  Baseline 3 (16th grid) 0.0396/0.1383, so the grid had no effect; only duration tokens lowered beat/downbeat STD.
+  Link entailment, limitations and counterevidence corrected; Table 5 listener preference (92 vs 60, p = 0.044) noted;
+  source_url added; counting fields kept (access full_text, cache_sha256).
+- revised_text: '(grid resolution, ...)' replaced by 'bar/position or beat-step grids' (no counted link varies grid
+  resolution); wording_log entry.
+- Fradet et al.: TSEtime is impossible by construction for TimeShift (table dash), not a measured zero; the error is
+  invalid backward or stationary positions (11-13% of predicted tokens), not timing regularity; generation data POP909
+  (verified in Sec 4 text); classification gaps stated.
+- Pop Music Transformer Baseline 3 contrary bearing: grid contributes nothing; most ablated REMI row over-regularises.
+  Jazz Transformer kept as a qualifier (different data and models). source_url added to all 4 R1 merges.
+- argument_note Fradet and Huang sentences and the cherry_picking, must_answer, Fradet and Huang redteam_responses
+  corrected; answer_type codes (a-d, reconcile-brief legend) added to every R1 response item.
+- Directness: Huang direct under the paper's music-claim rule (lead decision 2026-12-03), recorded in directness_note.
+- Counts unchanged: C16-R1 4 counted, 4 direct.

@@ -85,3 +85,16 @@ billing; base rate accepted; must_answer: incomplete fraction unmeasured (gaps),
 (`ai_activity.cpp`, `queue_controls_panel.cpp`), automatic retry only for rate-limit refusals (`resilience.cpp`).
 
 Counts: counted links unchanged until re-review; contrary 7 (2 new awaiting re-review). Note revision 6, 4 sentences.
+
+## Round 4 (review-round4-C12, 2026-12-03)
+
+| Item | Fix (own reading) |
+|---|---|
+| Chu et al. ICPE | "inconsistent" removed: the 4-40 day range is the per-service mean MTBF (Table 6, 4.01-39.93 days; Anthropic API mean 5.22 d, MTTR mean 2.81 h); "delayed resend would usually succeed" labelled our inference; "median" stated; data to 2024-08-31 |
+| Resilient Microservices | locator Sec V pattern-selection list; paper's own lines (avoid non-idempotent retries; unreliable external provider: jittered retries, caching, DLQ); red-team gloss removed; bearing mixed |
+| Code scope | automatic retry limited to rate-limit refusals for billed remote calls; local plan-and-compose path (mainwindow.cpp:1412 -> ai.cpp requestPlan) resends after any provider error, loopback, no spend; "uncertain (a request may have been sent)" cited at queue_controls_panel.cpp:26 and agent_filters.cpp:72 |
+| argument_note | revision 7; no pending markers |
+| redteam_response | Chu, Resilient Microservices and must_answer answers corrected; `answer_type` on all 8 items |
+| no_direct_search | added |
+
+Counts: **counted 6, 2 direct** (direct for agent tool writes; 0 for billing). Counting check: 0 failures.

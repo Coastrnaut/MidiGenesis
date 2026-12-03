@@ -5,7 +5,7 @@ Status: skeleton, 2026-12-03. Each claim node is filled by its argument task onc
 own experiments (X1-X7). Nothing here is a quality or listening claim.
 
 ## Combined thesis
-An LLM-assisted symbolic composition system is more **controllable, checkable, reproducible and safe to edit** when
+An LLM-assisted symbolic composition system is more **controllable, checkable, re-executable (on its deterministic path) and safe to edit** when
 the LLM plans and a typed, deterministic, transactional substrate realises, verifies and records the music. The
 substrate makes the following measurable:
 - plan adherence;
@@ -24,13 +24,14 @@ as shown.
 | P1 Plan, then realise | C01, C02, C03, C17 | A typed plan with procedural engines gives checkable targets and long-form structure without training a model |
 | P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm, expression and album constraints are explicit, so they are controllable and measurable |
 | P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision act on observable facts, not unsupported judgements |
-| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats, versioning and pinned artifacts keep accepted work intact and reproducible |
+| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats, versioning and pinned artifacts keep accepted work intact; the deterministic offline path is re-executable (one machine, one build), LLM results are recorded, not reproducible |
 | P5 Bounded operation and honest evaluation | C10, C11, C12, C13, C14, C19 | Privacy, provider, budget and rights boundaries, and metrics treated as diagnostics with trade-offs kept |
 
 ## Dependency structure (to be confirmed per node)
 - **P1 → P2:** the plan is where the control surfaces live (C01 enables C15, C16, C17, C18).
-- **P1 + P4 → reproducibility:** deterministic compilation (C01-R3, X1) plus pinned artifacts (C20) make outputs
-  repeatable for a fixed plan and seed.
+- **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export; X1)
+  plus pinned artifacts (C20) gave byte-identical output for a fixed plan and seed on one machine and one build;
+  LLM-dependent results are recorded but not reproducible, and no cross-machine test exists.
 - **P3 needs P4:** tool proposals are safe only because edits are transactional (C05 → C07). Revision is bounded
   because state is versioned (C06 → C09).
 - **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C05, C06 → C13). Selection keeps trade-offs (C14).
@@ -66,7 +67,7 @@ Each node, filled by its argument task, records:
 | C17 | RP-134 | Section-level plans can improve measurable full-song brief adherence | pending |
 | C18 | RP-135 | A shared album plan can coordinate cross-track constraints while retaining diversity | pending |
 | C19 | RP-136 | Provenance and similarity screening support auditable overlap-risk assessment | pending |
-| C20 | RP-137 | An openly documented hybrid platform can serve as a reproducible research instrument | pending |
+| C20 | RP-137 | An openly documented platform can make its deterministic offline path re-executable (one machine, one build); LLM results recorded, not reproducible | narrowed; under re-review |
 
 ## Known weak points the evidence round must address
 - **C04-R4:** blocked, with no study.

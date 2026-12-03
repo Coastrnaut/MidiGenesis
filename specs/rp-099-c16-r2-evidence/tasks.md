@@ -56,3 +56,19 @@ T013 → T014 → T015 → T016. MVP: US1.
 
 ## Phase 9: Convergence
 - [X] T023 Restrict the Makris et al. 2022 verdict_rule in lit/C16.json C16-R2 to the Grooviness listener rating (groove consistency is fidelity to the reference, not cross-part), consistent with T017, per FR-013 (contradicts)
+
+## Phase 10: Convergence
+- [X] T024 Verify MuseGAN's shuffled-pairing check (real vs shuffled TD 1.57 vs 1.59 ... 1.02 vs 1.12) and add it as a C16-R2 contrary entry (merged_from "redteam-RP-153", revision 3, awaiting re-review); answer the must_answer with the size of PopMAG and JukeDrummer differences, per redteam-C16 R2 missed_contrary/must_answer (missing)
+- [X] T025 Verify and merge the Multitrack Music Transformer (arXiv 2207.06983, Table 3 groove consistency 91.90-92.90 vs 93.05; Sec 4.3 reference closeness vs listening) as C16-R2 contrary with screening row and search-log entry, per redteam-C16 R2 missed_contrary (missing)
+- [X] T026 Adopt a conceded C16-R2 revised_text (harmonic agreement symbolic, beat alignment with a reference part audio, one listener rating of fit; symbolic cross-part metrics separate real from re-paired tracks weakly, coupling can overshoot; no study of onset alignment between generated symbolic parts or of rule-based role rhythms) and log it citing RP-153, per redteam-C16 R2 verdict concede (missing)
+- [X] T027 Record C16-R2 redteam_response (each audit item including the paywalled doi:10.2307/843786 left unverified, the node's "R2 extends it across parts", verdict, must_answer, base rate) and rewrite the argument_note, per reconcile brief (missing)
+- [X] T028 Record the red-team answers, verification and counts in specs/rp-099-c16-r2-evidence/research.md, per FR trace (missing)
+
+## Phase 11: Convergence
+- [X] T029 Set C16-R2 status to 'replaced' with the original text ('Because role rhythms coordinate tracks.') and the red-team concession recorded in note, and make the replacement text a distinct because (why cross-part relations are measurable), not a restatement of the claim, per review-round4-C16 status_review and why_because_review (contradicts)
+- [X] T030 Rewrite the R2 argument_note PopMAG phrase as a representation contrast under identical chord conditioning (0.647 vs 0.181) and the MMT phrase as 'groove within 1.2 points of the reference; pitch-metric closeness disagreed with listeners for two of three systems', per review-round4-C16 argument_notes C16-R2 (contradicts)
+- [X] T031 Label JukeDrummer indirect (audio generation measured, no symbolic parts; every review round) and record PopMAG direct, each with a directness_note, keeping all counting fields, per review-round4-C16 links and lead decision 2026-12-03 (contradicts)
+- [X] T032 Correct the R2 must_answer and directness_disputes redteam_responses, set the verdict response to replaced, and add answer_type codes to every R2 item, per review-round4-C16 redteam_coverage (2)(3) and reconcile-brief legend (contradicts)
+- [X] T033 Correct the MMT contrary bearing (groove order matches listeners; only pitch metrics disagree; mainly bears on R4), add its published DOI 10.1109/icassp49357.2023.10094628, add the MuseGAN system-vs-data gap (scratch composer 1.37 vs train 1.57), and add source_url to both R2 merges, per review-round4-C16 contrary_reviews and provenance_review (partial)
+- [X] T034 Write 'no study found' instead of 'no study measures' in R2 revised_text with a wording_log entry, per review-round4-C16 no_direct_search_review (partial)
+- [X] T035 Record the round-4 changes in specs/rp-099-c16-r2-evidence/research.md, per FR trace requirement (missing)
