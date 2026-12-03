@@ -327,6 +327,7 @@ void TestProviderSettings::capabilitiesPerProvider() {
     QCOMPARE(c.maxOutputTokens, 3000);
     const QString text = describeCapabilities(c);
     for (const char* w : {"remote", "tool use", "structured output", "API key", "consent"}) QVERIFY2(text.contains(w), qPrintable(text));
+    QVERIFY2(text.contains("declared"), qPrintable(text));  // fix 2026-12-03: declared by the adapter, not probed
     p.provider = ProviderChoice::LocalCompatible;
     p.localEndpoint = "http://127.0.0.1:1234/v1";
     c = capabilitiesFor(p);

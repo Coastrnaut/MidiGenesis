@@ -147,9 +147,25 @@ int auditStep() {
     CHECK(back2.ok() && back2.value().records[0].requestedModel == "check-model");
     return 0;
 }
+int declaredCapabilityStep() {
+    // Fix 2026-12-03 (paper item 19): capability checks use what the adapter declares (no probe); the refusal says so.
+    auto caps = localCompatibleCapabilities(false);
+    caps.toolUse = false;
+    caps.structuredOutput = false;
+    auto req = request();
+    req.tools.push_back({"set_tempo", "d", Json::parse(R"({"type":"object"})").value(), true});
+    const auto f = validateRequest(req, caps);
+    CHECK(f && f->kind == FailureKind::Unsupported && f->message.find("does not declare tool use") != std::string::npos);
+    auto schema = request();
+    schema.outputSchema = Json::parse(R"({"type":"object"})").value();
+    const auto g = validateRequest(schema, caps);
+    CHECK(g && g->message.find("does not declare structured output") != std::string::npos);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(provider_ops_check) {
+    if (int rc = declaredCapabilityStep()) return rc;
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
     if (int rc = privacyStep()) return rc;
