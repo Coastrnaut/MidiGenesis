@@ -1,0 +1,29 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start   12: core.specialist_roles
+      Start  248: test_orch_bass
+      Start 1076: core.songwriter_guide
+      Start  135: test_bass_interaction
+      Start  336: test_prompt_kit_local_body
+      Start 1074: docs.prompt_kit_ab_mg625
+      Start 1075: docs.prompt_kit_ab_negative
+      Start 1078: docs.songwriter_guide_ab_negative
+      Start 1077: docs.songwriter_guide_ab_mg628
+      Start  745: cli.generate_strategy_bass_bass_octave
+      Start 1072: core.prompt_kit
+      Start 1073: core.prompt_kit_plan
+ 1/12 Test  #336: test_prompt_kit_local_body ...............   Passed    0.10 sec
+ 2/12 Test  #135: test_bass_interaction ....................   Passed    0.11 sec
+ 3/12 Test #1074: docs.prompt_kit_ab_mg625 .................   Passed    0.10 sec
+ 4/12 Test #1075: docs.prompt_kit_ab_negative ..............   Passed    0.09 sec
+ 5/12 Test #1077: docs.songwriter_guide_ab_mg628 ...........   Passed    0.08 sec
+ 6/12 Test #1078: docs.songwriter_guide_ab_negative ........   Passed    0.09 sec
+ 7/12 Test #1072: core.prompt_kit ..........................   Passed    0.01 sec
+ 8/12 Test  #745: cli.generate_strategy_bass_bass_octave ...   Passed    0.05 sec
+ 9/12 Test #1073: core.prompt_kit_plan .....................   Passed    0.02 sec
+10/12 Test  #248: test_orch_bass ...........................   Passed    0.20 sec
+11/12 Test #1076: core.songwriter_guide ....................   Passed    0.29 sec
+12/12 Test   #12: core.specialist_roles ....................   Passed    2.52 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =   3.12 sec
