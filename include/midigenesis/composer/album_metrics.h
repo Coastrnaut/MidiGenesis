@@ -1,0 +1,131 @@
+#pragma once
+// Cross-track album metrics (MG-630). Contract: specs/630-mg-630-cross-track-album-metrics/contracts/album-metrics.md;
+// research EP-9 (docs/lab/engineering-plan.md), production strategy 4.4 and the P0 interval-sequence search
+// (docs/lab/ep-pilot/build.py find_motif).
+// Motif recurrence: every bible motif becomes an interval shape and is searched in every non-drum track of every
+// produced album track (top note per onset) in four forms - prime, inversion, retrograde, retrograde inversion - at any
+// transposition. Pitch matching is exact in semitone intervals (MGL TRANSPOSE and INVERT are chromatic); rhythm never
+// decides a hit and is only labelled: exact (same inter-onset ticks), scaled (one common factor, e.g. AUGMENT 2) or free.
+// Each hit carries the MG-615 played-theme id of its first note. Curves: energy, plan energy, tempo and density (notes
+// per second) over the album order from the MG-629 readings, with differences, direction string, peak, trough, range
+// and direction changes. All values are guards or descriptors, never quality scores. Part of mg_core: no Qt, no
+// network, no file I/O; read-only and deterministic.
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/composer/album.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/core/time.h"
+
+namespace mg::album {
+
+inline constexpr const char* kAlbumMetricsSchema = "mg.album.metrics/1";
+inline constexpr std::size_t kMinMotifNotes = 3;   // pitched notes needed to search a motif (2 intervals)
+inline constexpr std::size_t kMaxExampleHits = 8;  // hits kept as examples per motif and track
+inline constexpr double kFlatEpsilon = 1e-9;       // |difference| <= this is a flat step "="
+
+enum class MotifForm { Prime, Inversion, Retrograde, RetrogradeInversion };
+enum class RhythmMatch { Exact, Scaled, Free };
+inline constexpr std::size_t kMotifFormCount = 4;
+inline constexpr std::size_t kRhythmMatchCount = 3;
+std::string_view motifFormName(MotifForm f);      // prime | inversion | retrograde | retrograde_inversion
+std::string_view rhythmMatchName(RhythmMatch r);  // exact | scaled | free
+
+struct MotifShape {
+    std::string name;
+    std::vector<int> pitches;        // MIDI pitches of the pitched notes, rests removed
+    std::vector<Rational> onsets;    // whole-note offsets of the pitched notes (rests lengthen the gaps)
+    std::vector<int> intervals;      // pitches[i+1] - pitches[i]
+    bool searchable() const { return pitches.size() >= kMinMotifNotes; }
+};
+// Resolves the bible motif's MGL THEME body. Errors: ws.album.bible.
+Result<MotifShape> motifShape(const Motif& m);
+
+struct MotifHit {
+    std::size_t trackIndex = 0;  // album position, 0-based
+    std::string scoreTrack;      // name of the song's track holding the hit
+    Tick start = 0;
+    MotifForm form = MotifForm::Prime;
+    int transposition = 0;       // semitones: hit first pitch - first pitch of the form anchored on the motif's first pitch
+    RhythmMatch rhythm = RhythmMatch::Free;
+    std::string tag;             // MG-615 played theme/phrase id of the first note ("" if untagged)
+};
+
+// One searched line per non-drum track (role Drums or channel 9 excluded): the highest note per onset, onset order.
+struct SearchLine {
+    std::string track;
+    std::vector<const Note*> notes;
+};
+std::vector<SearchLine> searchLines(const Composition& score);
+// Every start position of every form in every line (empty if the shape is not searchable).
+std::vector<MotifHit> findMotif(const MotifShape& shape, const Composition& score, std::size_t trackIndex);
+
+struct MotifTrackResult {
+    std::string trackId;
+    bool searched = false;                            // false: no song version
+    std::size_t hits = 0;
+    std::array<std::size_t, kMotifFormCount> byForm{};
+    std::array<std::size_t, kRhythmMatchCount> byRhythm{};
+    std::vector<std::string> tags;                    // sorted unique played-theme ids of the hits
+    std::vector<MotifHit> examples;                   // first kMaxExampleHits hits
+};
+
+struct MotifRecurrence {
+    std::string name;
+    std::size_t notes = 0;                // pitched notes of the motif
+    std::string status;                   // searched | too_short
+    std::vector<MotifTrackResult> tracks; // album order
+    std::size_t tracksWith = 0;           // tracks with at least one hit
+    bool recurring = false;               // tracksWith >= 2
+};
+
+struct AlbumCurve {
+    std::string id;     // energy | plan_energy | tempo | density
+    std::string units;
+    std::vector<std::optional<double>> values;       // album order; absent stays absent
+    std::vector<std::optional<double>> differences;  // values[i+1] - values[i]; absent if either side is absent
+    std::string directions;                          // per step: u (rise), d (fall), = (|diff| <= 1e-9), ? (absent)
+    std::optional<std::size_t> peak;                 // 0-based position of the first maximum
+    std::optional<std::size_t> trough;               // 0-based position of the first minimum
+    std::optional<double> range;                     // max - min over present values
+    std::size_t directionChanges = 0;                // sign changes between consecutive u/d steps (= and ? skipped)
+};
+AlbumCurve albumCurve(std::string id, std::string units, std::vector<std::optional<double>> values);
+
+struct AlbumMetricValue {
+    std::string id;
+    std::optional<double> value;  // absent: not enough input
+    std::string kind;             // guard | descriptor
+    std::string detail;
+};
+
+struct AlbumMetrics {
+    std::string schema = kAlbumMetricsSchema;
+    std::vector<std::string> order;  // track ids, album order
+    std::vector<MotifRecurrence> motifs;
+    std::vector<AlbumCurve> curves;  // energy, plan_energy, tempo, density
+    std::vector<AlbumMetricValue> summary;
+};
+
+// `readings` and `scores` parallel to a.tracks (nullptr score = no song version). Errors: ws.album.metrics (sizes),
+// ws.album.bible (a motif body that does not resolve).
+Result<AlbumMetrics> measureAlbum(const Album& a, const std::vector<TrackReadings>& readings,
+                                  const std::vector<const Composition*>& scores);
+Json albumMetricsToJson(const AlbumMetrics& m);
+
+struct AlbumMetricSpec {
+    std::string id;         // "album.motif_spread.*" stands for one value per bible motif
+    std::string kind;       // guard | descriptor
+    std::string formula;
+    std::string units;
+    std::string direction;  // what a higher value means (never "better")
+};
+const std::vector<AlbumMetricSpec>& albumMetricSpecs();
+
+}  // namespace mg::album
