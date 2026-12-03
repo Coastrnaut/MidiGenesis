@@ -196,9 +196,8 @@ int checkConcurrentLoadAndPublish() {
     done = true;
     for (auto& t : readers) t.join();
     if (problems != 0 || failedCommits != 0 || loads < 4)
-        std::fprintf(stderr, "concurrent read models: %d problems, %d failed commits, %d loads
-", problems.load(),
-                     failedCommits.load(), loads.load());
+        std::fprintf(stderr, "concurrent read models: %d problems, %d failed commits, %d loads\n",
+                     problems.load(), failedCommits.load(), loads.load());
     CHECK(failedCommits == 0);
     CHECK(problems == 0);
     CHECK(loads >= 4);
