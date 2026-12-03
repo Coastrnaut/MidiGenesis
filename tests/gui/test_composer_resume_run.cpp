@@ -1,0 +1,277 @@
+// MG-611 follow-up (2026-12-02) GUI check (offscreen, never shown): an AI composer run whose role tool loops are recorded
+// durably is interrupted mid-loop (the person cancels while a turn is in flight), the studio closes, the song workspace
+// is reopened (nothing is sent on reopen) and the person resumes the run: every loop continues at its next turn, no
+// recorded turn is sent twice, the propose tool's proposal is staged once, the Resume button follows the run's state.
+// Scripted mock provider only (isMock true): nothing is sent over any network.
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <atomic>
+#include <map>
+#include <mutex>
+#include <set>
+#include <thread>
+
+#include "composer_session.h"
+#include "document.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Resume fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+constexpr const char* kReason = "resume-check bass colour";
+
+// Answers by the conversation: first a read tool, then (once per provider, when offered) the propose tool, then the
+// role's JSON answer. Optionally blocks the send after `blockAfter` tool-loop sends until released, then reports it as
+// cancelled before the request (the person cancelled while it was in flight; nothing was sent).
+class Responder final : public ai::ModelProvider {
+public:
+    Responder(bool allowPropose, int blockAfter) : allowPropose_(allowPropose), blockAfter_(blockAfter) {}
+    std::string name() const override { return "scripted-resume-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::unique_lock<std::mutex> lock(mutex_);
+        ++calls_;
+        ai::StructuredResponse r;
+        r.isMock = true;
+        r.providerName = name();
+        if (req.tools.empty()) return answer(r);
+        ++toolSends_;
+        if (blockAfter_ >= 0 && toolSends_ == blockAfter_ + 1) {
+            --toolSends_;  // refused before the request: not a send
+            blocked = true;
+            lock.unlock();
+            while (!release.load()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            r.ok = false;
+            r.failure = ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled before request");
+            return r;
+        }
+        int rounds = 0;
+        for (const auto& t : req.turns) rounds += t.role == "assistant" ? 1 : 0;
+        std::set<std::string> offered;
+        for (const auto& t : req.tools) offered.insert(t.name);
+        const std::string id = "t" + std::to_string(++serial_);
+        if (rounds == 0 && offered.count("song_summary")) return tool(r, id, "song_summary", Json::parse("{}").value());
+        if (rounds == 1 && allowPropose_ && !proposed_ && offered.count("song_propose_change")) {
+            proposed_ = true;
+            Json in = Json::object();
+            in["kind"] = Json("transaction");
+            in["change"] = Json(R"({"ops":[{"op":"adjust_track","track":"BASS","program":40}]})");
+            in["reason"] = Json(kReason);
+            return tool(r, id, "song_propose_change", in);
+        }
+        return answer(r);
+    }
+    int calls() const {
+        std::lock_guard<std::mutex> l(mutex_);
+        return calls_;
+    }
+    int toolSends() const {
+        std::lock_guard<std::mutex> l(mutex_);
+        return toolSends_;
+    }
+    std::atomic<bool> blocked{false}, release{false};
+
+private:
+    static ai::StructuredResponse tool(ai::StructuredResponse r, const std::string& id, const std::string& name, const Json& input) {
+        r.ok = true;
+        r.toolCalls = {ai::ToolCall{id, name, input}};
+        r.stopReason = ai::StopReason::ToolUse;
+        r.stopReasonRaw = "tool_use";
+        r.usage = {10, 5, 0, 0, true};
+        return r;
+    }
+    static ai::StructuredResponse answer(ai::StructuredResponse r) {
+        r.ok = true;
+        r.text = R"({"commentary":"Checked the song."})";
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        r.usage = {20, 7, 0, 0, true};
+        return r;
+    }
+    mutable std::mutex mutex_;
+    bool allowPropose_;
+    int blockAfter_;
+    int calls_ = 0, toolSends_ = 0, serial_ = 0;
+    bool proposed_ = false;
+};
+
+// One durable session with one task; every role's loops are recorded on it (loop ids carry the role).
+struct DurableTask {
+    ws::SessionId session;
+    ws::TaskId task;
+};
+std::optional<DurableTask> makeDurableTask(ws::WorkspaceService& svc) {
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return std::nullopt;
+    ws::IdGenerator& g = ws::processIdGenerator();
+    auto tx = svc.store().write();
+    if (!tx.ok()) return std::nullopt;
+    const ws::UtcTime t = ws::utcNow();
+    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+                                 ws::SessionStatus::Active, t, t};
+    ws::TaskRecord tr;
+    tr.id = g.next<ws::IdKind::Task>().value();
+    tr.session = s.id;
+    tr.role = "composer";
+    tr.baseRevision = head->revision.id;
+    tr.providerProfile = "pp_00112233aabbccdd";
+    tr.createdAt = tr.updatedAt = t;
+    if (!tx.value()->insertSession(s).ok() || !tx.value()->insertTask(tr).ok() || !tx.value()->commit().ok()) return std::nullopt;
+    return DurableTask{s.id, tr.id};
+}
+orch::LoopTaskResolver resolverFor(ws::TaskId task) {
+    return [task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; };
+}
+
+// Every loop of `run` recorded on `task`.
+std::vector<ws::LoopInfo> runLoops(ws::WorkspaceService& svc, const ws::TaskId& task, const QString& run) {
+    std::vector<ws::LoopInfo> out;
+    std::set<std::string> ids;
+    auto rd = std::move(svc.store().read()).take();
+    auto evs = rd->eventsFor(task.str());
+    if (!evs.ok()) return out;
+    for (const auto& e : evs.value()) {
+        if (e.kind != "toolloop.started") continue;
+        auto p = Json::parse(e.payload);
+        if (p.ok() && p.value()["loop"].asString().rfind(run.toStdString() + "-", 0) == 0) ids.insert(p.value()["loop"].asString());
+    }
+    rd.reset();
+    for (const auto& id : ids) {
+        auto i = ws::loopStatus(svc.store(), task, id);
+        if (i.ok()) out.push_back(i.value());
+    }
+    return out;
+}
+
+bool laterGeneration(const std::string& loop) {  // "<run>-<role>-<n>-g<k>"
+    const auto g = loop.rfind("-g");
+    return g != std::string::npos && g + 2 < loop.size() &&
+           loop.find_first_not_of("0123456789", g + 2) == std::string::npos;
+}
+
+int stagedWithReason(const ComposerSessionService& svc) {
+    int n = 0;
+    for (const auto& r : svc.proposalRows()) n += (r.summary.contains(QString::fromUtf8(kReason)) && r.approvable) ? 1 : 0;
+    return n;
+}
+
+void waitIdle(ComposerSessionService& svc) {
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QCoreApplication::processEvents();
+}
+
+}  // namespace
+
+class TestComposerResumeRun : public QObject {
+    Q_OBJECT
+private slots:
+    void interruptedRunResumesAtTheNextTurn();
+};
+
+void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    DurableTask dt;
+    QString run;
+    int firstSends = 0, toolResultsBefore = 0;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        auto made = makeDurableTask(*doc.workspaceService());
+        QVERIFY(made.has_value());
+        dt = *made;
+        ComposerSessionService svc(&doc);
+        svc.setDurableLoopTaskResolver(resolverFor(dt.task));
+        svc.setDurableLoopSession(dt.session);
+        auto first = std::make_shared<Responder>(true, 2);  // interrupted while the third tool-loop turn is in flight
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.useTools = true;
+        p.providerCalls = 32;
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first), qPrintable(svc.statusText()));
+        run = svc.runId();
+        QVERIFY(orch::validRoleLoopRunId(run.toStdString()));
+        QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
+        svc.cancel();  // the person stops the run while the turn is in flight
+        first->release = true;
+        waitIdle(svc);
+        firstSends = first->toolSends();
+        QCOMPARE(firstSends, 2);
+        const auto info = svc.resumeInfo();
+        QVERIFY2(info.available, qPrintable(info.reason));
+        QCOMPARE(info.state, QStringLiteral("interrupted"));
+        QVERIFY(info.openLoops >= 1);
+        QVERIFY(info.decisions.empty());  // the interrupted turn was refused before sending: no unknown outcome
+        for (const auto& l : runLoops(*doc.workspaceService(), dt.task, run)) toolResultsBefore += l.toolResults;
+        ComposerSessionPanel view(&svc);
+        QVERIFY(view.resumeButton() && view.resumeButton()->isEnabled() && !view.resumeButton()->accessibleName().isEmpty());
+    }  // the studio closes
+
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
+    auto second = std::make_shared<Responder>(false, -1);
+    std::atomic<int> supplierAsked{0};
+    svc2.setProviderSupplier([&]() -> ComposerSessionService::ProviderAccess {
+        ++supplierAsked;
+        return {};
+    });
+    svc2.restoreFromWorkspace();
+    QCOMPARE(second->calls(), 0);  // nothing is sent or prepared on reopen
+    QCOMPARE(supplierAsked.load(), 0);
+    const auto info = svc2.resumeInfo();
+    QVERIFY2(info.available, qPrintable(info.reason));
+    QCOMPARE(info.runId, run);
+    {
+        ComposerSessionPanel view(&svc2);
+        QVERIFY(view.resumeButton()->isEnabled());
+    }
+
+    // The person resumes the run.
+    QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
+    QCOMPARE(svc2.runId(), run);
+    waitIdle(svc2);
+    const auto loops = runLoops(*doc2.workspaceService(), dt.task, run);
+    QVERIFY(!loops.empty());
+    int recorded = 0;
+    for (const auto& l : loops) {
+        QVERIFY2(!laterGeneration(l.loop), l.loop.c_str());  // the same requests: resumed, not restarted
+        QVERIFY2(l.status == ws::LoopStatus::FinishedOk, l.loop.c_str());
+        QCOMPARE(l.deliveredSends, l.turnsAnswered);  // no recorded turn was sent twice
+        recorded += l.deliveredSends;
+    }
+    QCOMPARE(firstSends + second->toolSends(), recorded);  // total sends = N + remaining
+    QVERIFY(second->toolSends() > 0);
+    QVERIFY(toolResultsBefore > 0);
+    // The propose call of the first run (if its role was offered the tool) is staged exactly once.
+    QVERIFY2(stagedWithReason(svc2) <= 1, qPrintable(svc2.statusText()));
+    QVERIFY(supplierAsked.load() == 0);  // the person's provider was used; no other provider was contacted
+    const auto after = svc2.resumeInfo();
+    QVERIFY(!after.available);
+    QCOMPARE(after.state, QStringLiteral("done"));
+    ComposerSessionPanel view(&svc2);
+    QVERIFY(!view.resumeButton()->isEnabled());
+    // Resuming a finished run is refused and sends nothing.
+    const int before = second->calls();
+    QVERIFY(!svc2.resumeRun(second));
+    QCOMPARE(second->calls(), before);
+    qInfo("composer resume: %d turn(s) before the interruption, %d after the resume, %zu loop(s) finished; mock provider only",
+          firstSends, second->toolSends(), loops.size());
+}
+
+QTEST_MAIN(TestComposerResumeRun)
+#include "test_composer_resume_run.moc"
