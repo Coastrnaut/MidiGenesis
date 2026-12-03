@@ -38,7 +38,6 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-579 | clean Windows VM and distribution rights | pending | not started |
 | MG-608 | owner Narrator checks | pending | not started |
 | MG-609 | owner visual review of native screenshots | pending | not started |
-| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pending | not started |
 
 ## Autonomous decisions recorded in the ledger
 
@@ -206,4 +205,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-640 (Song and album guide): divergence: Recorded on batch gate 20261203T181655Z (ce8d55a2) before predecessors MG-638/MG-639: disjoint files (guide, checker); MG-638/MG-639 are finishing in their slots
 - MG-641 (Round 5 scripted journeys): divergence: Recorded on batch gate 20261203T162753Z (9aa1ebdb) before its predecessor: disjoint files; the predecessor's checklist review found spec wording gaps that are fixed and re-gated in the next batch
 
-Totals: 2 blocked feature(s), 25 real-validation sub-gate(s) awaiting the owner, 161 recorded decision(s).
+Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 161 recorded decision(s).

@@ -42,7 +42,7 @@ Tests are required (constitution V, test-first). Mock providers only; the real r
 
 - [X] T016 [P] Runbook docs/round5/mg642-real-run.md (exact command with --key-file as a path, cost bound, evidence to commit, resume/resolve, stop rule)
 - [X] T017 [P] Core-release build and `core.batch_campaign` regression; governance/docs checks; evidence README in .autonomy/evidence/MG-642/
-- [ ] T018 Lead (not this agent): real run per the runbook, evidence under .autonomy/evidence/MG-642/, record SC-006
+- [x] T018 Lead (not this agent): real run per the runbook, evidence under .autonomy/evidence/MG-642/, record SC-006
 
 ## Dependencies
 

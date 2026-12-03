@@ -1,0 +1,1 @@
+{"reasons":["lint.range.role_gate | 33:1 | track 'ARP' REGISTER D6..D8 (86..110) leaves the range the hard gate checks for the arpeggio role (arp_synth C3..C7 (48..96))"],"refused":true,"stage":"S1","turn":1}

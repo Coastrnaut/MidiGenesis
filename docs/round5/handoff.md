@@ -78,7 +78,7 @@ features still on their branches carry no result here.
 | MG-639 | Build cache and project count | pending merge | On its branch at writing time; no result claimed. |
 | MG-640 | Song and album guide | pass | Song and album guide with checker; merged; recorded on batch gate 20261203T181655Z. |
 | MG-641 | Round 5 scripted journeys | pass |  Scripted Round 5 journeys (song, album, campaign, offline fallback) over the shipped binaries; recorded on batch gate 20261203T162753Z. |
-| MG-642 | Real song production check | merged, record pending | Merged (mock-proven production run, preflight, campaign); the real run under the owner cap is the lead's and is recorded as the real sub-gate. |
+| MG-642 | Real song production check | pass | Real production run 2026-12-03 under the owner cap (Claude 0.93 USD, local Qwen): brief done, song exported; one held S5b request (schema fix 7aedb502) retried once by the owner-approved resolve; recorded with the real sub-gate. |
 | MG-643 | Round 5 integration and reconciliation | in progress | This handoff, the checker and the Round 5 summary in the final reconciliation; the lead runs the final gate and records last. |
 
 ## Owner holds
@@ -90,8 +90,7 @@ reconciliation's Round 4 summary.
 | Item | Hold | Action |
 |---|---|---|
 | OD-4 | release hold | no tag, release or publication until the owner authorizes one separately; MG-135 stays blocked |
-| MG-642 | real song production run | the lead runs the real Claude and local Qwen song (and album bible if the cap allows) under the owner's 91.711733 USD total hard cap (`.autonomy/evidence/real-runs-20261201/spend.md` is authoritative); no uncertain resend |
-| MG-621 | chord-aware melody engines | held until the phrase_sentence redesign is merged; then gate and record |
+| MG-642 | real song production run | pass | Real production run 2026-12-03 under the owner cap (Claude 0.93 USD, local Qwen): brief done, song exported; one held S5b request (schema fix 7aedb502) retried once by the owner-approved resolve; recorded with the real sub-gate. | MG-621 | chord-aware melody engines | held until the phrase_sentence redesign is merged; then gate and record |
 | MG-609 | native screenshot review (Round 4) | pass | ; recorded on batch gate 20261203T181655Z. | REAL-SONG-R5 | real song and album run (MG-642 sub-gate) | owner-pending until the MG-642 sub-gate is recorded from real evidence |
 | BLIND-LISTENING-R5 | blind A/B listening of the Round 5 songs | the owner listens with the preference loop (`docs/guides/listening-loop.md`); no ledger sub-gate |
 | PROMPT-AB-R5 | real prompt A/Bs (prompt kit, songwriter guide) | only within an owner-approved cap; no benefit claimed before the result; no ledger sub-gate |
