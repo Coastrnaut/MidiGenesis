@@ -1,0 +1,72 @@
+# Tasks: Evidence C10-R3 (RP-076)
+
+**Input**: specs/rp-076-c10-r3-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/c10-r3-merge.md,
+quickstart.md)
+
+**Paths**: relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`. Scratch work goes in
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c10/`.
+
+**Tests**: none requested (research feature). Validation follows quickstart.md.
+
+**Gate**: Phases 2+ start only after the lead's "proceed" (another agent is editing lit/C10.json). No git writes.
+
+Format: `- [ ] T### [P] [US#] description path`.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm the pre-merge snapshot of C10-R3 exists in sk-c10/before.json (counts: counted 4, direct 1, contrary 2), or write it from lit/C10.json
+- [ ] T002 [P] List the 5 candidates in lit/candidates/scout-sys/C10-R3.json with work_key, cache_file, cache_sha256, locator, verdict_proposed and directness in sk-c10/r3-candidates.txt
+
+## Phase 2: Foundational (blocking)
+
+- [ ] T003 Re-read lit/C10.json just before editing; confirm "proceed" and that only C10-R3 will be touched by this feature in lit/C10.json
+- [ ] T004 Check for duplicates against every C10-R3 link and contrary entry, and record that AgentDojo is the benchmark Progent and CaMeL report on (not an independent replication) in sk-c10/r3-candidates.txt
+
+## Phase 3: User Story 1 - a destination allowlist measured for an LLM agent (P1)
+
+Goal: C10-R3 gains verified links, classed by mechanism, including one measured destination allowlist.
+
+Independent test: quickstart.md steps 1, 2, 4 and 5.
+
+- [ ] T005 [P] [US1] Verify identity of Silent Egress (Crossref 10.1109/eit68936.2026.11670372; OpenAlex W7131819846; arXiv 2602.22450), AgentDojo (arXiv 2406.13352; OpenAlex W7128378279) and IsolateGPT (Crossref 10.14722/ndss.2025.241131; OpenAlex W4408749928; arXiv 2403.04960), bearer header from the key file, never printed; log each lookup tagged RP-076 in lit/search-log-C10.jsonl
+- [ ] T006 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2602.22450.pdf (46212c27...), docs/pdf/arxiv-2406.13352.pdf (349884ff...) and docs/pdf/arxiv-2403.04960.pdf (1b5c4daa...) and record the comparison in sk-c10/r3-verify.json
+- [ ] T007 [US1] Correct AgentDojo's identity: replace the scout author list (Andriushchenko et al., another paper) with the resolved authors (Debenedetti, Zhang, Balunovic, Beurer-Kellner, Fischer, Tramèr), venue NeurIPS 2024 Datasets and Benchmarks; record the correction in verification.notes and the search log, in sk-c10/r3-verify.json
+- [ ] T008 [US1] Read Silent Egress Abstract, Sec 6.6 and Tables 6-7 (pp. 9-10), Sec 7.2 (p. 11) in docs/pdf/arxiv-2602.22450.pdf; confirm 480 runs, P(egress) about 0.89, prompt-layer defenses 57-100% egress, domain allowlist blocked all attempts, and the bypass caveats; class it "destination allowlist" in sk-c10/r3-verify.json
+- [ ] T009 [US1] Read AgentDojo Sec 4 defenses, Fig. 9 and text (pp. 8-9) in docs/pdf/arxiv-2406.13352.pdf; confirm the tool filter's 7.5% targeted attack success and the 17% failure case; class it "tool/capability allowlist"; if the finding is absent, drop the candidate, in sk-c10/r3-verify.json
+- [ ] T010 [US1] Read IsolateGPT Abstract, Sec I (pp. 1-2) and Sec VII overheads in docs/pdf/arxiv-2403.04960.pdf; confirm protection against the evaluated attacks and under 30% overhead for 75.73% of queries; class it "data-flow/isolation policy" in sk-c10/r3-verify.json
+- [ ] T011 [US1] Merge each passing supporting candidate into reasons[C10-R3].links keeping all scout fields (corrected identity fields excepted) and adding "revision": 3, "merged_from": "scout-sys", "music_domain": false, the mechanism class in context, and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, in lit/C10.json
+- [ ] T012 [US1] Add one screening row per supporting candidate (stage full_text, decision, reason with verification result and RP-076, claim_reason C10-R3) to lit/screening-C10.csv
+
+## Phase 4: User Story 2 - allowlist bypasses and policy costs conceded (P1)
+
+Goal: EchoLeak and the IFC-limits preprint sit in contrary; the note concedes the relay bypass.
+
+Independent test: quickstart.md step 3; contract item 4.
+
+- [ ] T013 [P] [US2] Verify identity of EchoLeak (Crossref 10.1609/aaaiss.v7i1.36899; OpenAlex W7106483558; arXiv 2509.10540) and arXiv 2611.10395 (OpenAlex W7225712241); log tagged RP-076 in lit/search-log-C10.jsonl
+- [ ] T014 [P] [US2] Recompute sha256 of docs/pdf/arxiv-2509.10540.pdf (4f093953...) and docs/pdf/arxiv-2611.10395.pdf (1141fdd1...) in sk-c10/r3-verify.json
+- [ ] T015 [US2] Read EchoLeak Abstract, Sec 3 Steps 3-4 and Fig. 2 (pp. 2-3), mitigation table (p. 4) (CSP allowlist bypassed through an allowlisted relaying service; CVE-2025-32711) and arXiv 2611.10395 Abstract and Sec 1 (label-creep utility loss; Spearman up to 0.96) in sk-c10/r3-verify.json
+- [ ] T016 [US2] Merge each passing contrary candidate into reasons[C10-R3].contrary with bearing, "revision": 3, "merged_from": "scout-sys", "music_domain": false, mechanism class and verification block; add screening rows, in lit/C10.json and lit/screening-C10.csv
+- [ ] T017 [US2] Rewrite reasons[C10-R3].argument_note in 4 sentences or fewer (research R5): (1) Saltzer and Schroeder, Greshake; (2) measured blocking by tool-call/data-flow policies (Progent preprint, CaMeL, AgentDojo tool filter as one benchmark family; IsolateGPT) and by a domain allowlist (Silent Egress, one 7B model); (3) entailment; (4) concede the EchoLeak relay bypass (qualifier: allowlisted hosts must not proxy or redirect), the authors' bypass caveats and manipulation within allowed flows; set argument_note_revision to 4, in lit/C10.json
+- [ ] T018 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature; fix if not, in lit/C10.json
+
+## Phase 5: Polish
+
+- [ ] T019 Check that every lookup from T005-T015 appears in lit/search-log-C10.jsonl (notes "RP-076") and every candidate in lit/screening-C10.csv
+- [ ] T020 Validate the JSON (parse), the CSV (constant column count) and the unchanged other reasons (diff against sk-c10/before.json plus the other C10 features' changes) for lit/C10.json and lit/screening-C10.csv
+- [ ] T021 Run quickstart.md steps 1-6 and append the counts (counted / merged links / merged contrary / dropped, and whether SC-002 was met) under a "Results" heading in specs/rp-076-c10-r3-evidence/quickstart.md
+
+## Dependencies
+
+- Phase 1 → Phase 2 (needs "proceed") → US1 → US2 (the note depends on all merges) → Polish.
+- Within US1: T005 and T006 in parallel; T007 needs T005; T008-T010 need T006; T011 needs T007-T010.
+- US2's T013-T014 can run in parallel with US1's T005-T006.
+
+## Parallel example
+
+- T005, T006, T013 and T014 touch different registries or files and can run together.
+
+## Implementation strategy
+
+MVP: US1 (verified supporting merges with the AgentDojo correction). Then US2 (contrary merges and note). If Silent
+Egress fails verification, SC-002 is reported as unmet, not padded. Stop at "implemented, awaiting re-review".
