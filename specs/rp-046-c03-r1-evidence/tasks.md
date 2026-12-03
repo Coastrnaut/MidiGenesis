@@ -8,38 +8,38 @@ Phase B (implement) starts only after the lead's "proceed".
 
 ## Phase 1: Setup
 
-- [ ] T001 Snapshot the current `docs/lab/paper/lit/C03.json` to the scratchpad `sk-c03/C03.before-rp046.json` (read-only reference; not in the repository) and confirm the JSON parses
-- [ ] T002 Confirm `docs/pdf/ax-2001.02360.pdf` exists and recompute its sha256; compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-contra/C03.json`
+- [X] T001 Snapshot the current `docs/lab/paper/lit/C03.json` to the scratchpad `sk-c03/C03.before-rp046.json` (read-only reference; not in the repository) and confirm the JSON parses
+- [X] T002 Confirm `docs/pdf/ax-2001.02360.pdf` exists and recompute its sha256; compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-contra/C03.json`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Resolve Yeh et al. 2021 identity via Crossref (DOI 10.1080/09298215.2021.1873392) and OpenAlex (bearer header, `select=` fields); append both queries to `docs/lab/paper/lit/search-log-C03.jsonl` as {date, source, query, filters, returned, examined, notes}
+- [X] T003 Resolve Yeh et al. 2021 identity via Crossref (DOI 10.1080/09298215.2021.1873392) and OpenAlex (bearer header, `select=` fields); append both queries to `docs/lab/paper/lit/search-log-C03.jsonl` as {date, source, query, filters, returned, examined, notes}
 
 ## Phase 3: User Story 1 - Directness reconciled (P1)
 
 **Goal**: directness labels follow the strict definition. **Independent test**: quickstart step 1 shows `C03-R1 3 1` or more.
 
-- [ ] T004 [US1] In `docs/lab/paper/lit/C03.json` reason C03-R1, set `directness` to "indirect" for doi:10.1613/jair.3908 and doi:10.1145/3108242 (narrative surveys); keep MorpheuS doi:10.1109/taffc.2017.2737984 "direct"; change no other field
-- [ ] T005 [US1] Append a sentence to C03-R1 `note` in `docs/lab/paper/lit/C03.json` recording the directness change and its reason (strict definition, round-2 review)
+- [X] T004 [US1] In `docs/lab/paper/lit/C03.json` reason C03-R1, set `directness` to "indirect" for doi:10.1613/jair.3908 and doi:10.1145/3108242 (narrative surveys); keep MorpheuS doi:10.1109/taffc.2017.2737984 "direct"; change no other field
+- [X] T005 [US1] Append a sentence to C03-R1 `note` in `docs/lab/paper/lit/C03.json` recording the directness change and its reason (strict definition, round-2 review)
 
 ## Phase 4: User Story 2 - Contrary candidate merged (P1)
 
 **Goal**: Yeh et al. verified and merged or dropped. **Independent test**: quickstart step 2.
 
-- [ ] T006 [US2] Read the locator (Sec 5.1.2, Figures 5-6; Sec 5.2, Table 1) in `docs/pdf/ax-2001.02360.pdf` (or its `.txt` extraction) and confirm the finding (deep harmonizers generally preferred over template, HMM and GA in a 202-participant study); note any discrepancy
-- [ ] T007 [US2] If T002, T003 and T006 pass: append the candidate to C03-R1 `contrary` in `docs/lab/paper/lit/C03.json` with all fields kept, `"revision": 3` (integer), `"merged_from": "scout-contra"`, empty `openalex` filled only with the resolved ID; skip if the work_key is already present
-- [ ] T008 [US2] Write one row to `docs/lab/paper/lit/screening-C03.csv` (work_key, title, year, stage full_text, decision include|exclude, reason, claim_reason C03-R1)
+- [X] T006 [US2] Read the locator (Sec 5.1.2, Figures 5-6; Sec 5.2, Table 1) in `docs/pdf/ax-2001.02360.pdf` (or its `.txt` extraction) and confirm the finding (deep harmonizers generally preferred over template, HMM and GA in a 202-participant study); note any discrepancy
+- [X] T007 [US2] If T002, T003 and T006 pass: append the candidate to C03-R1 `contrary` in `docs/lab/paper/lit/C03.json` with all fields kept, `"revision": 3` (integer), `"merged_from": "scout-contra"`, empty `openalex` filled only with the resolved ID; skip if the work_key is already present
+- [X] T008 [US2] Write one row to `docs/lab/paper/lit/screening-C03.csv` (work_key, title, year, stage full_text, decision include|exclude, reason, claim_reason C03-R1)
 
 ## Phase 5: User Story 3 - Argument note (P2)
 
 **Goal**: note follows only from counted or merged links. **Independent test**: quickstart step 3.
 
-- [ ] T009 [US3] Rewrite C03-R1 `argument_note` in `docs/lab/paper/lit/C03.json`: at most 4 sentences; surveys describe rule systems as encoding theory, MorpheuS demonstrates it directly; concede Yeh et al. (encoded constraints did not win listener preference) and DeepBach; state that R1 concerns encoding, not quality
+- [X] T009 [US3] Rewrite C03-R1 `argument_note` in `docs/lab/paper/lit/C03.json`: at most 4 sentences; surveys describe rule systems as encoding theory, MorpheuS demonstrates it directly; concede Yeh et al. (encoded constraints did not win listener preference) and DeepBach; state that R1 concerns encoding, not quality
 
 ## Phase 6: Polish
 
-- [ ] T010 Run quickstart.md steps 1-4 and the contract checks in `specs/rp-046-c03-r1-evidence/contracts/reason-evidence.md`; confirm reasons C03-R2..R4 are byte-identical to the T001 snapshot
-- [ ] T011 Record the outcome (links merged or dropped, direct count) for the Phase B report; status "implemented, awaiting re-review"
+- [X] T010 Run quickstart.md steps 1-4 and the contract checks in `specs/rp-046-c03-r1-evidence/contracts/reason-evidence.md`; confirm reasons C03-R2..R4 are byte-identical to the T001 snapshot
+- [X] T011 Record the outcome (links merged or dropped, direct count) for the Phase B report; status "implemented, awaiting re-review"
 
 ## Dependencies
 
@@ -49,3 +49,7 @@ Parallel: T002 and T003 [different resources], otherwise sequential (single shar
 ## Implementation strategy
 
 MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
+
+## Phase 7: Convergence
+
+- [ ] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1)
