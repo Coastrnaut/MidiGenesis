@@ -65,3 +65,34 @@ MVP = Phase 2 + US1 (core loop and proposals); then UI (US3), prompts (US4, alre
 ## Phase 9: Convergence
 
 - [X] T022 Name tool use and the 12-call generation budget in the AI song flow step-4 status (src/gui/ai_song_flow.cpp) per FR-010 (partial)
+
+## Follow-up 2026-12-02: resumable role tool loops
+
+Closes the MG-611 limitation "an interrupted durable tool loop is recorded but not resumed automatically": an
+interrupted run is resumable by the person (never automatically). Contract: contracts/role-tool-use.md section
+"Resumable loops".
+
+- [X] T023 Durable loop options `recompute` (handlers of in-memory tools run again on replay, the saved result is kept)
+  and `maxSends` (earlier runs' sends count against the loop budget; refused before sending) plus run counters
+  (recomputed, mismatches, prior sends) in include/midigenesis/workspace/durable_tool_loop.h and
+  src/workspace/durable_tool_loop.cpp
+- [X] T024 `orch::durableRoleLoopRunner`, `roleLoopId`, `sessionRoleTask`, `openRunLoops` with stable loop ids per
+  (run, role, attempt) and next-generation ids for changed requests in
+  include/midigenesis/orchestration/durable_role_loops.h and src/orchestration/durable_role_loops.cpp
+- [X] T025 askProvider counts replayed turns and their usage against the session budgets (src/orchestration/role.cpp)
+- [X] T026 Composer session: runner wired with the run id, resume record draft `composer.resume`, `resumeInfo()`,
+  `resumeRun()`, lost-answer decision prompter, stored candidates reused on resume, Session tab button
+  `sessionResumeRun` (src/gui/composer_session.h/.cpp)
+- [X] T027 Qt-free check tests/core_standalone/role_loop_resume_check.cpp (CTest `core.role_tool_loop_resume`):
+  interrupt after turn 2 then resume sends only turns 3..4 (total = N + remaining), the proposal is staged once,
+  replays count against the budget, a finished run replays with no send, a new run id starts fresh; an unknown-outcome
+  turn is not re-sent until the person decides (agents refused, acknowledgement required); a spent budget refuses
+  before sending and the loop stays resumable; a changed request starts generation 2
+- [X] T028 GUI check tests/gui/test_composer_resume_run.cpp (CTest `test_composer_resume_run`, offscreen): cancel while
+  a turn is in flight, close, reopen (nothing sent), Resume: every loop finishes without a re-sent turn, sends before +
+  after = recorded sends, Resume button state follows the run
+- [X] T029 Capability map and UX inventory rows for `sessionResumeRun`; Release + core-release builds and targeted tests
+
+Remaining limitation: single provider requests outside a tool loop (roles without tools or with fewer than 2 calls
+left) are not journaled per run and are sent again by a resumed run; decisions on restored proposals made before
+resuming are not carried into the resumed run (resume is refused once the song changed).

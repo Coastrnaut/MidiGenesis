@@ -139,6 +139,10 @@ struct TurnLog {
     int unknownSends() const {
         return static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return s.outcome == SendOutcome::None; }));
     }
+    // Sends that reached the provider or whose outcome is unknown (refusals that provably sent nothing excluded).
+    int delivered() const {
+        return static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return s.outcome != SendOutcome::FailedUnsent; }));
+    }
     // A dispatch without an answer that no person has resolved yet.
     bool unknownPending() const { return !answered() && unknownSends() > retriesGranted && !abandoned; }
 };
@@ -221,6 +225,7 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
     for (const auto& [n, t] : log.turns) {
         if (t.answered()) ++i.turnsAnswered;
         i.sends += static_cast<int>(t.sends.size());
+        i.deliveredSends += t.delivered();
         if (t.unknownPending() && !i.unknownTurn) i.unknownTurn = n;
     }
     for (const auto& [k, tl] : log.tools)
@@ -246,12 +251,18 @@ std::string lostResultText() {
 // The journal hooks: every record is one store transaction committed before the loop proceeds.
 class Journal final : public ai::ToolLoopJournal {
 public:
-    Journal(WorkspaceStore& store, IdGenerator& ids, TaskId task, std::string loop, LoopLog log, const DurableLoopOptions& o)
-        : store_(store), ids_(ids), task_(std::move(task)), loop_(std::move(loop)), log_(std::move(log)), opts_(o) {}
+    Journal(WorkspaceStore& store, IdGenerator& ids, TaskId task, std::string loop, LoopLog log, const DurableLoopOptions& o,
+            const std::vector<ai::ClientTool>& tools)
+        : store_(store), ids_(ids), task_(std::move(task)), loop_(std::move(loop)), log_(std::move(log)), opts_(o) {
+        for (const auto& t : tools) handlers_[t.definition.name] = &t.handler;
+        for (const auto& [n, t] : log_.turns) priorSends += t.delivered();
+    }
 
     std::optional<Error> error;  // integrity problems: the run returns this error
     int lost = 0;
     bool resent = false;
+    int recomputed = 0, mismatches = 0;
+    int priorSends = 0;
 
     Status record(const char* kind, Json payload, const std::optional<std::string>& blob = std::nullopt, std::string* blobHash = nullptr) {
         if (opts_.recordLimit && written_ >= *opts_.recordLimit)
@@ -324,6 +335,13 @@ public:
             return ai::makeFailure(ai::FailureKind::PolicyRefused, "toolloop.decision_needed",
                                    "turn " + std::to_string(iteration) +
                                        " was sent but its answer was not saved; it may already have been charged. Nothing is sent until the person decides.");
+        if (opts_.maxSends) {  // MG-611 follow-up: earlier runs' sends count against the loop's budget
+            int total = 0;
+            for (const auto& [n, tl] : log_.turns) total += tl.delivered();
+            if (total >= *opts_.maxSends)
+                return ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.calls",
+                                       "the loop's provider call budget is spent (" + std::to_string(total) + " recorded send(s)); nothing was sent");
+        }
         const bool resend = t.unknownSends() > 0;
         Json p = Json::object();
         p["turn"] = iteration;
@@ -377,6 +395,13 @@ public:
             if (!b.ok()) return integrityTool(b.error().code);
             auto o = resultFrom(b.value());
             if (!o) return integrityTool("unreadable saved tool result");
+            if (opts_.recompute && opts_.recompute(call.name)) {  // MG-611 follow-up: rebuild the in-memory effect
+                if (auto h = handlers_.find(call.name); h != handlers_.end() && h->second && *h->second) {
+                    const ai::ToolOutcome again = (*h->second)(call.input);
+                    ++recomputed;
+                    if (again.ok != o->ok || again.content != o->content) ++mismatches;  // the saved result is kept
+                }
+            }
             return o;
         }
         if (it->second.starts == 0) return std::nullopt;
@@ -447,6 +472,7 @@ private:
     const DurableLoopOptions& opts_;
     int written_ = 0;
     std::optional<ai::ProviderFailure> pendingFailure_;
+    std::map<std::string, const ai::ToolHandler*> handlers_;
 };
 
 // Whether a loop result ends the loop for good (recorded as finished).
@@ -541,7 +567,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     const bool wasStarted = log.started;
     const bool wasFinished = log.finishedOk.has_value();
     const int maxIterations = wasStarted ? log.maxIterations : std::clamp(options.loop.maxIterations, 1, 32);
-    Journal journal(store, ids, task, loopId, std::move(log), options);
+    Journal journal(store, ids, task, loopId, std::move(log), options, tools);
     DurableLoopRun run;
     if (!wasStarted) {
         if (auto s = journal.start(digest, tools, maxIterations); !s.ok()) {
@@ -561,6 +587,9 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     run.replayedToolResults = run.result.replayedToolResults;
     run.lostToolResults = journal.lost;
     run.resentAfterUnknown = journal.resent;
+    run.recomputedToolResults = journal.recomputed;
+    run.recomputeMismatches = journal.mismatches;
+    run.priorSends = journal.priorSends;
     if (!wasFinished && finalOutcome(run.result)) {
         Json p = Json::object();
         p["ok"] = run.result.ok;

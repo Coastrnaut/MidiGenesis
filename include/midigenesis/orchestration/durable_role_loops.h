@@ -1,0 +1,65 @@
+#pragma once
+// Resumable role tool loops (MG-611 follow-up, 2026-12-02). Contract:
+// specs/611-mg-611-role-tool-sets-and-tool-use-prompting/contracts/role-tool-use.md (section "Resumable loops").
+// The composer session's tool-loop runner: every role tool loop of one composer run is recorded through the MG-494
+// durable tool loop (ws::runDurableToolLoop) on the durable session's task of that role under a STABLE loop id
+// "<run>-<role>-<attempt>" (attempt = the role's 1-based loop count within the run). Running the same run again (the
+// person's Resume action after an interruption, never automatic) therefore replays every saved turn instead of sending
+// it, recomputes the in-memory effects of the propose tool (so the resumed run stages each proposal exactly once),
+// continues from the last confirmed turn, and refuses to send a turn whose earlier send has an unknown outcome until
+// the person decided it (ws::resolveUnknownTurn). A loop's recorded sends of earlier runs count against its call
+// budget (DurableLoopOptions::maxSends), so a resumed loop whose budget is spent refuses before sending. When the
+// request of a stable id changed (the song or plan changed), the next generation id "<run>-<role>-<attempt>-g<k>" starts
+// fresh, unless the old loop still waits for a decision (then nothing is sent). Without a store or a task of the role
+// the loop runs in memory, as before. Part of mg_core: no Qt, no network.
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/role_tool_session.h"
+#include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::orch {
+
+inline constexpr std::size_t kMaxRoleLoopRunIdBytes = 16;
+inline constexpr int kMaxRoleLoopGenerations = 4;
+
+// Opens a store connection for the calling thread (SQLite stores are thread-bound). Null or failure: in memory.
+using LoopStoreOpener = std::function<Result<std::shared_ptr<ws::WorkspaceStore>>()>;
+// The task a role's loops are recorded on, nullopt when the role has none (the loop then runs in memory).
+using LoopTaskResolver = std::function<std::optional<ws::TaskId>(ws::WorkspaceStore& store, std::string_view role)>;
+
+// The task of `role` in durable session `session` (current assignment role or record role).
+LoopTaskResolver sessionRoleTask(ws::SessionId session);
+
+// A run id is 1..16 of [a-z0-9].
+bool validRoleLoopRunId(std::string_view runId);
+// "<run>-<role>-<attempt>" (+ "-g<generation>" from generation 2); the role is lower-cased, other characters than
+// [a-z0-9_] become '_', and it is clipped so the id fits ws::kMaxLoopIdBytes.
+std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation = 1);
+
+struct DurableRoleLoopConfig {
+    LoopStoreOpener openStore;
+    LoopTaskResolver taskFor;
+    std::string runId;  // stable for one composer run, kept with the run so the person can resume it
+    // Tools whose handlers run again on replay (default: the propose tool, whose staging lives in the run's memory).
+    std::function<bool(std::string_view providerToolName)> recompute;
+    // Optional observer of every durable run (tests and the run log); called on the loop's thread.
+    std::function<void(std::string_view role, const std::string& loopId, const ws::DurableLoopRun& run)> observe;
+    // Test seam passed to DurableLoopOptions::recordLimit (a crash after that many records of one loop run).
+    std::optional<int> recordLimit;
+};
+
+// The ToolLoopRunner for RoleToolPolicy::runner. Durable failures (ws.toolloop.*) become loop failures with that code.
+ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg);
+
+// The unfinished loops of a run (in progress or waiting for a decision), from ws::openLoops. Read-only.
+Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId);
+
+}  // namespace mg::orch
