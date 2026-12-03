@@ -93,6 +93,89 @@ When the plan was refused there was no offline fallback, so nothing silent happe
 - **Supports EP-23 (prompt kit)**: the plan prompt must ask for a bass track, REGISTER on every melodic track, a hook
   THEME as long as its loop, and section lengths of 8-16 bars rather than one long pad.
 
-## Claude runs (C1, C2)
-Not run yet. They wait for the owner to confirm, in the engineering session, that it may share the key file path.
-Cap: the total from spend.jsonl at run time + 1.50 USD.
+## Claude runs (C1, C2), 2026-12-03, after the EP-25 fix (115ed397)
+- Harness: a copy of `mg_qt_tests.exe real_validation aisong` (built 23:32:46 with the fix, sha256 `89022c13…`),
+  run with `--provider claude --effort medium` and the shared `--spend-file`.
+- Cap: `--cap 63.741685`, which is the spend.jsonl total of 62.241685 at run time plus the approved 1.50.
+- The key was passed as a file path only.
+- **Spend: 0.682152 + 0.529744 = 1.211896 USD of the 1.50 approved**, with 0 cap refusals and 0 uncertain requests.
+  The skip rule (C2 only if C1 costs no more than 0.95) did not trigger.
+
+### Runs
+
+| run | plan | bars / tracks | requests | wall (s) | input / output tokens | role tool calls | proposals applied | USD |
+|---|---|---|---|---|---|---|---|---|
+| C1 Ignition | ok, first attempt, 0 repairs | 96 / 9 | 22 (21 ok) | 125 | 112,278 / 11,652 | 31 | 0 (none staged) | 0.682 |
+| C2 First Light | ok, first attempt, 0 repairs | 60 / 6 | 21 (21 ok) | 73 | 98,481 / 6,791 | 36 | 1 of 1 | 0.530 |
+
+### Guards (same as P0 and the Qwen runs above)
+
+| guard | C1 Ignition | C2 First Light | P0 band |
+|---|---|---|---|
+| tempo vs brief | **116** (brief 116) | **84** (brief 84) | as briefed |
+| length | 96 bars = 199 s (target 200) | 60 bars = 171 s (target 170) | ±10% |
+| hard gate | pass | pass | pass |
+| register collisions | 0.23 | **0.35** | ≤ 0.20 |
+| lead strong-beat chord tones | HOOKLEAD 0.83, VERSELEAD 1.00 | FLUTE 1.00, SAW 1.00 | ≥ 0.90 |
+| merged-lead stepwise | **0.44** | **0.23** | 0.60-0.75 |
+| merged-lead interval entropy | 0.76 | 0.83 | ≥ 0.50 |
+| lead range | 62..78 | FLUTE 67..86, SAW 62..79 | about 1-1.5 octaves |
+| hook | 4-bar THEME (19 notes, length = 4 bars), in every chorus | none (engine leads) | hook repeats in every chorus |
+| bass | yes, D1..D3 | yes, G1..G2 | yes |
+
+### What the plans show
+**C1 (Claude):**
+- It follows the brief's structure closely:
+  - verses on I-V-vi-IV with a four-on-the-floor written as a drum THEME;
+  - choruses on I-V-bVI-bVII with `drums_rock`;
+  - a bridge, and a bVI-bVII-I outro cadence.
+- It sets REGISTER on every melodic track and uses a whole-mix layout:
+  - bass D1..D3;
+  - pad D3..A4;
+  - poly A3..D5;
+  - lead G4..G5;
+  - arpeggio D5..D6.
+- **The hook is written by the model**:
+  - it is four bars long and enters only in the choruses;
+  - it includes Bb4, C5 and F5, which suit the bVI and bVII chords;
+  - its strong-beat fit of 0.83 is just under the 0.9 band.
+- It splits verses and choruses into separate 8-bar sections (V1, V2, C1, C2 ...) instead of 16-bar sections.
+
+**C2 (Claude):**
+- It has the requested instrumentation and cadence:
+  - piano throughout;
+  - a flute in the verses;
+  - strings and a saw lead in the choruses;
+  - bass and drums;
+  - an outro ending IV-bVI-bVII-I.
+- There is no hook THEME. Both leads are contour engines, which gives stepwise 0.23 and range usage 1.0.
+- The pad has no REGISTER (36..81), which likely drives the 0.35 collision value.
+
+**Roles:**
+- Both runs used the tools on every role (6 roles; `song_notes`, `song_metrics`, `song_sections` and others).
+- C1's critics staged **no** proposals. C2 applied one.
+- As with Qwen, the role stage did not fix the measured problems (low stepwise, collisions, a missing hook in C2).
+
+### Claude vs Qwen on the same briefs (exploratory, 1 run each, Qwen runs were before the EP-25 fix)
+
+| | Qwen Q1-Q4 | Claude C1, C2 |
+|---|---|---|
+| plans accepted | 2 of 4 (2 refused after a repair) | 2 of 2, first attempt |
+| tempo as briefed | 0 of 2 (all 120, the EP-25 defect) | 2 of 2 (after the fix) |
+| bass track | 0 of 2 | 2 of 2 |
+| REGISTER on leads | no | yes |
+| model-written hook | 2-bar loop (Q2), none (Q4) | 4-bar chorus hook (C1), none (C2) |
+| role tool calls | 0 | 31, 36 |
+| wall time per song | 5-14 min | 1-2 min |
+| cost | 0 USD (local) | 0.53-0.68 USD |
+
+This is not a controlled comparison:
+- There is one run per cell, and the tempo bug confounds it.
+- The Qwen runs are being repeated on the fixed build (P1a-Q2 below).
+- The findings point the same way as MG-607 and MG-375: Claude plans are more complete, and Qwen spends its budget on
+  reasoning and uses no tools.
+
+### Next
+- Repeat Q1-Q4 on the fixed build (0 USD, LM Studio) so that both providers face the same brief text.
+- P1b, after EP-23 (prompt kit) and EP-24 (lint), would measure whether a hook THEME and REGISTER on every melodic
+  track become standard. Any new Claude spend needs a new owner cap; 0.29 USD of the P1 approval remains unused.
