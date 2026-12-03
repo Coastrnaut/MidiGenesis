@@ -99,6 +99,19 @@ severity, line, message and fix hint, plus a JSON form, without Qt or network.
 
 **Independent Test**: core-only unit test on the Qt-free build.
 
+**Acceptance Scenarios**:
+
+1. **Given** a parsed P0 round-1 plan, **When** the core lint runs twice on it, **Then** both reports hold identical
+   findings in the same order (by line, rule, message).
+2. **Given** that report, **When** it is converted to JSON, **Then** the JSON carries `ok`, `errors`, `warnings`,
+   `rulesRun` (all 11 rules) and `rulesSkipped`, and every finding carries rule, severity, line, column, path, message,
+   hint, track, section and theme.
+3. **Given** any finding, **When** it is formatted as text, **Then** the line names its rule id and ends with the fix hint
+   (`(fix: ...)`).
+4. **Given** a plan with semantic errors (duplicate names), **When** linted, **Then** the structural findings are
+   reported and the rules that need a valid plan are listed as skipped with a reason.
+5. **Given** the Qt-free core build, **When** the core lint check runs, **Then** it passes without Qt or network.
+
 ### Edge Cases
 
 - A plan that does not parse: lint reports the parse diagnostics and no lint findings (nothing to lint).

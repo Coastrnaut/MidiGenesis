@@ -1199,7 +1199,6 @@
       "floatable": true,
       "menu_action": "action:actionShowModels",
       "controls": [
-        "control:dockModels/QTableWidget:Model manifest entries",
         "control:dockModels/QLineEdit:http://127.0.0.1:1234/v1 (optional local",
         "control:dockModels/localLlmModel",
         "control:dockModels/testLlmConnection",
@@ -2589,21 +2588,6 @@
       "tool_tip": "",
       "accessible_name": "Use selected candidate",
       "spoken_name": "Use selected candidate",
-      "has_object_name": false,
-      "has_accessible_name": true,
-      "enabled": true,
-      "hidden": false,
-      "focusable": true
-    },
-    {
-      "id": "control:dockModels/QTableWidget:Model manifest entries",
-      "owner": "dock:dockModels",
-      "type": "QTableWidget",
-      "kind": "view",
-      "text": "",
-      "tool_tip": "",
-      "accessible_name": "Model manifest entries",
-      "spoken_name": "Model manifest entries",
       "has_object_name": false,
       "has_accessible_name": true,
       "enabled": true,
@@ -6157,7 +6141,6 @@
       "control:dockQuality/QTableWidget:Metrics",
       "control:dockVariations/QTableWidget:Candidates",
       "control:dockVariations/QPushButton:Use selected",
-      "control:dockModels/QTableWidget:Model manifest entries",
       "control:dockModels/QLineEdit:http://127.0.0.1:1234/v1 (optional local",
       "control:dockEvaluation/QTabWidget:Plot ; Self-similarity ; Curves ; Tracks",
       "control:dockEvaluation/QTableView:Self-similarity matrix",
@@ -6243,7 +6226,7 @@
     "menus": 9,
     "actions": 78,
     "docks": 16,
-    "controls": 222,
+    "controls": 221,
     "dialogs": 56
   }
 }

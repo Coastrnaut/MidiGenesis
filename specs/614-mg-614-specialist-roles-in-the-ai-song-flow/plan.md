@@ -43,6 +43,10 @@ the composer session passes the role list to the coordinator and keeps it in the
 
 No violations; complexity tracking not needed.
 
+Evidence (spec SC-007): `.autonomy/evidence/MG-614/` holds `red-phase.log` (before implementation),
+`ctest-release-targeted.log`, `ctest-core-release.log`, `ctest-governance-docs.log`, `mock-run-summary.txt` (scripted
+mock, labelled as not a real model) and `README.md` with the source revision and limitations.
+
 ## Project Structure
 
 ### Documentation (this feature)

@@ -36,9 +36,12 @@ credentials, no release, no destructive operation).
   option that restores the old error. Reversible by flipping the default.
 - Q: How loud is a fallback announcement? → A: A warning diagnostic (not a note, not an error): it is shown by every
   surface that shows compile warnings (CLI, MCP, studio, workspace) and keeps the exit code successful.
-- Q: Which engine replaces a failing one? → A: A fixed, documented per-role chain of simple catalogue engines, each
-  measured to work at 1 bar with the smallest register span of its role; the chain is listed on the limits page and a
-  test enforces that every chain engine is registered and measured at 1 bar. The requested engine is never retried.
+- Q: Which engine replaces a failing one? → A: A fixed, documented per-role chain of two catalogue engines chosen by
+  a stated rule (FR-011): first a conventional engine of the role measured to work at 1 bar, then a last-resort engine
+  measured to work at 1 bar and with a register of at most 2 semitones, so a narrow register cannot defeat the whole
+  chain; roles without engines of their own borrow melodic or chordal engines. The chain is listed on the limits page
+  and a test enforces registration, the 1-bar limit and the narrow-register last resort. The requested engine is
+  never retried.
 - Q: Which paths get the fallback? → A: The MGL compiler (shared by CLI, MCP, workspace and studio) and the song
   engine (`generate`). Single-engine tools (preview, pipeline, evolution, regenerate, catalog) keep reporting the
   engine's own error, because there is no song to save there.
@@ -137,11 +140,15 @@ the fallback off and get the previous failing behaviour.
   fallback accepts, and use the first that succeeds for that cell.
 - **FR-002**: Every fallback MUST be announced by a warning diagnostic `mgl.compile.engine_fallback` naming the
   section, the track, the requested engine, the fallback engine (or "none"), and the requested engine's error code
-  and message; its path MUST point at the track.
+  and message; its path MUST point at the track. The announcement text is one shared wording used by both the MGL
+  warning and the song-engine report: "engine <requested> failed for track <track> in section <section> ([<code>]
+  <message>); section written by fallback engine <fallback>", or, when none succeeded, "...; no fallback engine could
+  write the section (<attempt>: [<code>] <message>; ...), so it is left silent".
 - **FR-003**: If no fallback engine succeeds, the cell MUST be left silent and announced with the same code, stating
   that no fallback could write the section and listing each attempt's reason.
 - **FR-004**: The song engine (`generate`) MUST apply the same fallback rule per role and section and announce each
-  fallback in its compose report notes; the report's engine map keeps the requested engine.
+  fallback in its compose report notes with the same wording as FR-002 (the command line prints each as a
+  `fallback: <announcement>` line); the report's engine map keeps the requested engine.
 - **FR-005**: Songs and plans that compile today MUST produce byte-identical output (the fallback runs only where the
   compile used to fail; random streams of other cells are unchanged).
 - **FR-006**: Compile options MUST allow disabling the fallback, restoring the previous `mgl.compile.engine_failed`
@@ -152,7 +159,11 @@ the fallback off and get the previous failing behaviour.
 - **FR-009**: A generated catalogue page MUST list these limits for every engine with the method and the fallback
   chain per role; a freshness test MUST fail when the page differs from a fresh measurement.
 - **FR-010**: `midigenesis catalog ID` MUST print the engine's minimum section bars and minimum register span.
-- **FR-011**: The role fallback engines MUST themselves be measured to work at 1 bar; a test MUST enforce it.
+- **FR-011**: Each role's fallback chain MUST follow this selection rule: (1) every chain engine is registered and
+  measured to work at 1 bar; (2) the first engine is a conventional engine of the role (or, for a role with no engines
+  of its own, a melodic or chordal one); (3) the last engine is measured to work with a register span of at most 2
+  semitones. A test MUST enforce (1) and (3) for every role; the chosen chains and their measured limits are recorded
+  on the limits page and in research R7.
 - **FR-012**: The source map entry of a fallback cell MUST name the engine that actually wrote the notes; the track's
   engine field keeps the requested engine.
 - **FR-013**: Single-engine tools (preview, pipeline, evolution, regenerate, catalog fixture runs) keep reporting the
@@ -169,6 +180,10 @@ the fallback off and get the previous failing behaviour.
   user data, paths, prompts or credentials.
 - **NFR-005**: No new UI is added; announcements appear in the existing diagnostics surfaces (CLI output, MCP results,
   studio diagnostics list), which are already keyboard accessible.
+- **NFR-007**: Evidence for the feature is kept under `.autonomy/evidence/MG-636/`: the red-phase test log written
+  before implementation, the build logs, the targeted test logs (engine robustness check and compiler tests), the
+  Release regression logs, the Qt-free core build and test logs, an acceptance demonstration log and the source
+  revision the logs were captured at.
 - **NFR-006**: Locks and revisions are unaffected: locked base tracks, notes and sections are merged after generation
   exactly as today, and the compile result is committed through the existing durable workspace path.
 

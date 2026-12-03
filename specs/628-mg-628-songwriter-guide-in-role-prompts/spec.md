@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-628 Songwriter guide in role prompts: Add the songwriter guide and model-reference rules (theme length, register layout, avoid list) to the role prompt text, versioned, with a plan-quality A/B defined (research EP-18). Define prioritized user journeys, functional and nonfunctional requirements, non-goals, error states, data ownership and acceptance: Prompt text is versioned and hashed in tests; no benefit is claimed without the A/B result; owner-capped real runs are listed separately. Preserve existing functionality and approved Round 4 decisions."
 
+## Audience (plain language)
+
+This feature serves people who make songs with the AI song flow and the reviewers who must be able to trust what was
+sent to an AI model. In plain words: the AI helpers that write the melody, bass, drums, arrangement and song form are
+told the project's written songwriting rules for their part; every instruction text gets a fixed version and a
+fingerprint so nobody can change it unnoticed; and a fair comparison is written down (but not yet run) before any benefit
+of the new instructions is claimed. Names such as the prompt catalogue or mg_core appear only where the
+acceptance needs them (versioned prompt text, the Qt-free core required by the constitution).
+
 ## Context
 
 The research lead's songwriter guide (docs/lab/songwriter-guide.md, proposal R5-F, engineering item EP-18 in
@@ -42,7 +51,7 @@ approval is invented: the only owner blocker is the spend cap for the real A/B r
   the A/B has run and the owner decides. Review/analysis roles keep v1. Reversible by one version constant each.
 - Q: How are the model-reference rules added without changing the pinned MGL model reference (MG-163) that the CLI,
   the MCP resource and the benchmark control arm serve? → A: As a separate catalogue entry appended after the model
-  reference in the v3 composition only; `mgl::modelReference()` and its pin stay unchanged, so plan v1/v2 system prompts
+  reference in the v3 composition only; the served MGL model reference text and its pin stay unchanged, so plan v1/v2 system prompts
   stay byte-identical. Serving the rules over MCP/CLI is a follow-up after MG-627.
 - Q: How is "versioned and hashed in tests" demonstrated? → A: (1) every catalogue entry is pinned in the MG-625
   catalogue test (new pins added, old pins untouched); (2) a new MG-628 test pins the composed planner system prompts of
@@ -53,7 +62,8 @@ approval is invented: the only owner blocker is the spend cap for the real A/B r
   MG-625 tests. Nothing is persisted by this feature; recorded request digests change only for the specialist requests.
 - Q: What is listed as owner-capped real runs, and is anything run now? → A: Nothing is run. The protocol lists, in its
   own section, each real run that needs the owner: Claude arm A and arm B over 6 briefs (12 plan requests plus up to 12
-  repair turns) with token and USD estimates and the cap needed (none exists: MG-642 scope), and local Qwen runs (no
+  repair turns) with token upper bounds (the USD figure is defined as reported usage times the provider's published
+  price at run time, so no price is assumed in advance) and the cap needed (none exists: MG-642 scope), and local Qwen runs (no
   money, needs the owner's LM Studio model). Until then the status stays "defined, not run" and no benefit is claimed.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -159,7 +169,9 @@ status, the absence of results and benefit claims, and a separate list of owner-
 - **FR-009**: A plan-quality A/B protocol MUST be written with status "defined, not run": 6 fixed briefs, arms plan v2
   (control) and plan v3 (guide), both providers (Claude and local Qwen), seeds 1-3, guard metrics with sources
   including guide-specific guards, stop rules, the no-claim statement, pinned hashes equal to the test pins, and a
-  separate section listing the owner-capped real runs (provider, count, token and cost estimate, cap needed).
+  separate section listing the owner-capped real runs (provider, count, token upper bounds, cap needed); the USD
+  figure of a capped run is defined as reported input and output tokens times the provider's published per-token
+  price at run time, and no USD amount or price is assumed before the run.
 - **FR-010**: A checker registered in CTest MUST validate the protocol and include a negative self-test.
 - **FR-011**: Every hash change and every new entry MUST be recorded in the feature evidence with old and new hashes.
 
@@ -213,11 +225,19 @@ status, the absence of results and benefit claims, and a separate list of owner-
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of catalogue entries (old and new) have a pinned hash in tests and 0 pre-existing pins change.
-- **SC-002**: The composed planner system prompts of v1 and v2 hash to the same values as before the feature.
-- **SC-003**: 5 of 5 generation specialists are consulted with their excerpt; 0 other roles change their prompt bytes.
-- **SC-004**: The A/B protocol checker reports 0 defects and detects 100% of its mutations.
-- **SC-005**: 0 real provider calls and 0 benefit claims in the feature's artifacts.
+Each outcome is observable from the outside (the recorded requests, the test results, the written documents),
+independent of how it is built.
+
+- **SC-001**: Every instruction text the product can send (old and new) has a recorded fingerprint that the automated
+  checks verify, and none of the fingerprints that existed before this feature changes.
+- **SC-002**: The planner instructions that were sent before this feature (versions 1 and 2) are reproduced exactly,
+  with the same fingerprints as before.
+- **SC-003**: In a recorded AI song run, 5 of 5 part helpers (form, melody, bass, rhythm, orchestrator) receive the
+  rules for their part, and no other helper's instructions change by a single byte.
+- **SC-004**: The written comparison plan is found complete by its automated check (0 defects), and the check catches
+  every deliberately broken copy of the plan.
+- **SC-005**: No real AI model is contacted and no benefit claim for the new instructions appears anywhere in the
+  feature's documents.
 
 ## Assumptions
 

@@ -53,7 +53,6 @@ struct Studio {
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
         o.libraryPath = dir.filePath("library.sqlite");
-        o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.credentialStore = std::make_shared<MemoryStore>();

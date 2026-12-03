@@ -15,7 +15,9 @@ could not be studied or repaired by hand.
 
 **Predecessor divergence**: the plan names MG-623 as a conservative predecessor. This feature touches the MG-593 plan
 attempt records, the workspace backup/archive scrub and the AI song flow's refusal report; it does not depend on MG-623
-output and is built before MG-623 is recorded.
+output and is built before MG-623 is recorded. It shares two files with MG-614 (specialist roles in the AI song flow):
+the studio's AI song flow and the test registration list. MG-614 was merged first; MG-624's edits there are additive
+(the refused-plan view and its tests) and leave MG-614's role staging unchanged (file list in plan.md).
 
 ## Clarifications
 
@@ -23,11 +25,11 @@ output and is built before MG-623 is recorded.
 
 Answered autonomously with documented, reversible defaults (Round 5 agent rule); no owner blocker found.
 
-- Q: Should the refused text live in the checkpoint draft bundle (per branch) or beside the refusal record of the plan attempt? → A: Beside the refusal record: a content-addressed draft blob referenced by the attempt's result record, written in the same transaction; the attempt is workspace-wide (not per branch) like the MG-593 records, and checkpoint draft bundles are archived whole, so they cannot be excluded per key.
+- Q: Should the refused text live in the checkpoint draft bundle (per branch) or beside the refusal record of the plan attempt? → A: Beside the refusal record: a draft referenced by the attempt's result record (identical texts are stored once), saved together with the refusal; the attempt is workspace-wide (not per branch) like the MG-593 records, and checkpoint draft bundles are archived whole, so they cannot be excluded per key.
 - Q: How is the text kept out of the portable archive while other drafts are archived? → A: The record marks its text as a local-only draft; the archive's snapshot step removes local-only draft texts by default (a named exclusion listed in the snapshot manifest, like the transcript exclusion), an explicit request keeps them; local backups keep them by default.
 - Q: What does a passing repair do? → A: It stores the repaired plan as the attempt's proposal (provenance marked repaired by the person), so the existing plan review and approval apply unchanged; an invalid repair stays refused with the new reasons and the latest edited text.
 - Q: Which reply's text is kept when both replies of an attempt fail? → A: The last (repair-turn) reply, because the stored reasons describe it; the first reply's reasons existed only in the repair request, as before.
-- Q: How is the acceptance demonstrated? → A: Qt-free core tests with a mock provider (refusal keeps text, line numbers in range, repair invalid/valid, person-only, zero extra sends, reopen sends nothing), a Qt workspace test exporting a real archive (excluded by default, included on request, backup keeps it), and a Qt GUI test of the step panel's refused-plan dialog (view, edit, check again, offscreen).
+- Q: How is the acceptance demonstrated? → A: Qt-free core tests with a mock provider (refusal keeps text, line numbers in range, repair invalid/valid, person-only, zero extra sends, reopen sends nothing), a workspace test exporting a real archive (excluded by default, included on request, backup keeps it), and a studio test of the step panel's refused-plan view (view, edit, check again, without a visible window).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,7 +107,7 @@ text, its manifest lists the exclusion, and the reasons remain; an explicit incl
 - Repair of an attempt that is not refused (proposed, uncertain, provider failed, unknown id): refused with a clear code.
 - Repair text empty or over 64 KiB: refused before storing.
 - Repair of a refused attempt whose text was removed by an archive: allowed (the person may type a new plan).
-- The same text stored twice: content-addressed, stored once.
+- The same text stored twice: stored once.
 - Store failure while saving: the refusal/repair is not shown as saved; the error is shown.
 
 ## Requirements *(mandatory)*
@@ -126,7 +128,13 @@ text, its manifest lists the exclusion, and the reasons remain; an explicit incl
   resent automatically on refusal or reopen.
 - **FR-006**: Portable archives MUST leave out refused and unaccepted repair texts (local-only drafts) by default and list
   the exclusion in the archive's snapshot manifest; an explicit request MUST include them. Local backups MUST keep them
-  by default. A local-only text that is also referenced by a checkpoint is never removed from a copy.
+  by default. A local-only text that is also referenced by a checkpoint is never removed from a copy. The exclusion is
+  visible to the person in two places: the archive's snapshot manifest lists it by name (`local_only_drafts`, next to
+  the transcript exclusion), and in a song imported from such an archive the refused-plan view says the text is not in
+  this copy because portable archives leave it out. The include is an explicit option of the archive export request
+  (default: excluded). As built, the studio's "Export Portable Archive" command always uses the default and offers no
+  include choice, and its result message names only the transcript exclusion; the include is exercised by the workspace
+  archive test.
 - **FR-007**: The studio MUST show the refused text with its reasons (codes, positions, messages) where the refusal is
   reported, as text (not colour alone) and reachable by keyboard, with edit, "Check again" and close actions.
 - **FR-008**: The research harness's refused aisong run MUST report that the refused text was kept (its content hash
@@ -135,6 +143,10 @@ text, its manifest lists the exclusion, and the reasons remain; an explicit incl
   adoption, existing archive transcript policy and archive manifest format. Keeping, viewing and repairing a refused
   plan MUST NOT create a revision, change a branch head or touch locks; only the person's later approval (the existing
   MG-593 adoption) does.
+- **FR-010**: A plan that passed a person's repair MUST be told apart from model output wherever a plan source is shown:
+  the stored plan provenance carries a "repaired by the person" mark (kept through approval and adoption, absent from
+  every other record so earlier records are unchanged), and the studio's step status and plan card name the source as
+  the original provider and model followed by "(refused plan repaired by you)", also after reopening the song.
 
 ### Key Entities
 
@@ -159,7 +171,7 @@ text, its manifest lists the exclusion, and the reasons remain; an explicit incl
 
 ## Assumptions
 
-- "Same retention and privacy as other drafts": the text is a workspace draft blob kept until the person removes the song
+- "Same retention and privacy as other drafts": the text is a workspace draft kept until the person removes the song
   (no automatic expiry, like checkpoint drafts), never sent anywhere, holds no credential, and is kept by local backups.
 - Only the last refused reply's text is kept (the one the stored reasons describe); the first reply's reasons were sent
   in the repair turn and are not stored, as before.

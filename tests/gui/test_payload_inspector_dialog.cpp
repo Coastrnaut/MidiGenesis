@@ -29,20 +29,11 @@ using mgtest::MockHttpServer;
 namespace {
 const char* kToken = "local-token-fake-inspector-0001";
 
-void writeApprovedLlmManifest(const QString& dir) {
-    QDir().mkpath(dir);
-    QFile f(dir + "/local_llm.json");
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(R"({"schema":"midigenesis.model-manifest","version":1,"entries":[{"name":"Local LLM endpoint","kind":"local-llm-endpoint",)"
-            R"("approval":{"status":"approved","approver":"test-owner","evidence":"test fixture","reason":"test"}}]})");
-}
 MainWindow::Options opts(QTemporaryDir& d) {
-    writeApprovedLlmManifest(d.filePath("manifests"));
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = d.filePath("manifests");
     o.autosaveMs = 0;
     o.audioDevice = false;
     return o;

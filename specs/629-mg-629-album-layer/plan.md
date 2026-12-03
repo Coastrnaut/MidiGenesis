@@ -37,7 +37,11 @@ over the real `midigenesis_ws` and SQLite store with the 4-track fixture.
 - IV MIDI correctness: export uses the existing `compositionToSmf`/`writeSmf`; the test reads every exported file back
   and compares note counts. PASS.
 - V Test-first: `core.album` and `workspace.album_cli` written first; red-phase log in
-  `.autonomy/evidence/MG-629/red-phase.log`. PASS (planned).
+  `.autonomy/evidence/MG-629/red-phase.log`. PASS (planned). Required evidence under `.autonomy/evidence/MG-629/`:
+  `red-phase.log`; `configure.log` and `build-release.log` (Release build); `ctest-release-targeted.log`
+  (`core.album`, `workspace.album_cli`); `ctest-release-regression.log` (workspace, CLI, core standalone, governance
+  and docs tests); `core-configure.log`, `core-build-release.log` and `ctest-core-release.log` (Qt-free core-only
+  build and `core.*` tests); and a `README.md` naming the source revision and each log's result.
 - VI Honest quality: readings and the arc check are guards, not quality judgements; nothing claims listening. PASS.
 - VII Provenance: the 4 fixture plans are the research lab's own original P0 MGL (project material, MIT), copied
   into `tests/fixtures/album/` with provenance in research.md; no copied music. PASS.

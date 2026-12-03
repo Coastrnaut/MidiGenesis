@@ -36,7 +36,9 @@
 - Decision: required phrases (case-insensitive): "nothing connects", "consent", "reserve", "never silent",
   "never resent automatically", "never switches", "guards", "blind", "both orders", "spend cap",
   plus the human-control and failure-path phrases of FR-013/FR-015: "approve", "locked", "stale", "draft",
-  "every reason".
+  "every reason", plus the durability phrases of FR-007 (save before send, no provider contact on reopen):
+  "cannot be saved, nothing is sent", "reopening a workspace never contacts a provider". A phrase must sit on one
+  line of the guide (the check does not join wrapped lines).
 - Rationale: CLAUDE.md hard rules and the Round 4 owner amendment.
 
 ## R6 Test registration

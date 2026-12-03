@@ -37,8 +37,6 @@ REQUIRED = [
     "bin/Qt6Sql.dll",
     "bin/vcruntime140.dll",
     "bin/msvcp140.dll",
-    "bin/models/manifests/candidates.json",
-    "bin/models/manifests/soundfonts.json",
     "bin/extensions/sample_extension/extension.json",
     "bin/extensions/sample_extension/sample_extension.exe",
     "share/midigenesis/LICENSE",
