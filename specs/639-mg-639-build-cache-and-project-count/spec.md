@@ -187,9 +187,11 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
   compile in parallel (MSBuild Multi-ToolTask) under one process limit that holds across projects and builds,
   configurable (`MIDIGENESIS_VS_COMPILE_PROCESSES`) and opt-out (`MIDIGENESIS_VS_PARALLEL_COMPILE`), without changing
   the compile options (compatible with a compiler cache and with /Z7 or /Zi).
-- **FR-015** (lead scope addition): Cold Release, a cold Debug subset (the `mg_core` critical path) and an incremental
-  rebuild after touching `include/midigenesis/mgl/ast.h` MUST be measured before and after with load conditions,
-  under the lead's build policy of 2026-12-03 (`-j 8`, below-normal priority).
+- **FR-015** (lead scope addition): Cold Release, the `mg_core` critical path (cold, Multi-ToolTask on vs off) and an
+  incremental rebuild after touching `include/midigenesis/mgl/ast.h` MUST be measured before and after with load
+  conditions, under the lead's build policy of 2026-12-03 (`-j 8`, below-normal priority). Owner rule 2026-12-03: no
+  Debug core build anywhere outside CI, so the cold Debug measurement is replaced by the Release `mg_core` critical
+  path and left to CI/the lead.
 - **FR-016**: Targets that link no Qt anywhere in the tree (not only test programs) MUST NOT get Qt code generation.
 
 ### Non-goals

@@ -162,7 +162,7 @@ $projects = $null; $autogen = $null
 if ($slnx) {
     $text = Get-Content $slnx.FullName -Raw
     $projects = ([regex]::Matches($text, 'Path="[^"]+\.vcxproj"')).Count
-    $autogen = ([regex]::Matches($text, '_autogen(_timestamp_deps)?\.vcxproj"')).Count
+    $autogen = ([regex]::Matches($text, 'Path="[^"]+_autogen(_timestamp_deps)?\.vcxproj"')).Count
 }
 $cacheStatus = $null
 $cache = Join-Path $BinaryDir 'CMakeCache.txt'
