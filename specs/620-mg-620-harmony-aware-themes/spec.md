@@ -118,12 +118,23 @@ text and JSON forms round-trip the new mode word.
 
 **Independent Test**: the existing corpus MIDI pins and compile fixtures still match; format round trip tests.
 
+**Acceptance Scenarios**:
+
+1. **Given** any corpus song or compile fixture without `FOLLOW HARMONY` on a theme track, **When** compiled,
+   **Then** its MIDI and score hashes equal the pinned hashes.
+2. **Given** a plan with `FOLLOW HARMONY name SNAP` or `FOLLOW HARMONY name TRANSPOSE`, **When** formatted and
+   converted to JSON and back, **Then** the canonical text and the JSON `mode` are unchanged; **Given** a plan with
+   plain `FOLLOW HARMONY name`, **Then** its canonical text and JSON carry no mode, as before.
+
 ### Edge Cases
 
 - `FOLLOW HARMONY` on an ENGINE track: unchanged (engines follow the harmony; the existing unrealized note stays).
 - `FOLLOW TRACK` on a theme track: unchanged (not realized, noted).
 - A mode word on an ENGINE track: accepted and noted as not realized, never an error.
 - A strong-beat note over no chord, or a chord with no pitch classes: unchanged.
+- "The chord sounding at the note start" is the score chord whose span [start, start + duration) contains the note
+  start tick, so a note starting exactly on a chord change reads the new chord; if spans overlap, the last listed
+  chord wins (as `docs/lab/songs/fit.py`); a note in a gap between chords is over no chord and stays unchanged.
 - Snapping or transposing beyond MIDI 0..127: the move is folded by octaves back into 0..127.
 - Locked base notes and locked tracks: the realization runs on newly generated cells only; locked material is kept
   exactly as today.
@@ -142,7 +153,9 @@ text and JSON forms round-trip the new mode word.
   the bar length) are not whole multiples of each other. The warning names theme, harmony, both lengths, the track and
   a fix hint; it never makes the plan invalid.
 - **FR-002**: The lint rule `lint.theme.loop_length` MUST use the same fit predicate, so a theme that is not a whole
-  number of bars is also checked; the corpus lint counts change only with recorded reasons.
+  number of bars is also checked; the corpus lint counts change only with recorded reasons. Both report at most one
+  finding per (theme, harmony) pair. The lint measures both lengths in bars and the validator in whole notes (the
+  same ratio, so the same verdict); as built, the lint does not skip rest-only themes, which the validator does.
 - **FR-003**: `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` MUST parse, format canonically, convert to and from the JSON
   form (optional `mode`), and be covered in the schema and coverage matrix. Without a mode word the form is unchanged.
 - **FR-004**: On a theme (engine-less) track with `FOLLOW HARMONY` and mode SNAP or no mode, the compiler MUST move

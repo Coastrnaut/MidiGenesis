@@ -24,6 +24,13 @@
   `export.midi` returns a MIDI file as base64 under the export grant the person gives when starting the server.
 - Predecessor MG-625 may not be recorded yet; this feature is built on disjoint files (divergence note in plan.md).
 
+**Audience**: this is a developer- and agent-facing feature: its direct users are AI agents (such as Claude Code)
+working through the MidiGenesis MCP tools, and the person who approves their work in the studio. In plain words: an
+agent can now turn a written song plan into a version the person can review, keep the best result of an automatic
+polish, learn which edit operations exist, and hand the person-approved song back as MIDI, without touching files and
+without ever approving its own work. Tool names, error codes and limits below are the product's public tool contract,
+not internal design.
+
 ## Clarifications
 
 ### Session 2026-12-03
@@ -124,6 +131,16 @@ in the tool schema itself (MCP trial P3), instead of guessing.
 **Independent Test**: the tool schemas list every operation name the transaction loader accepts and their fields; a
 test compares the documented names with the loader.
 
+**Acceptance Scenarios**:
+
+1. **Given** the tool list, **When** the agent reads the input schemas of `candidate.create`, `edit.preview` and
+   `edit.apply`, **Then** each names every transaction operation (`replace_motif`, `revise_chord`,
+   `regenerate_phrase`, `adjust_track`) and their fields.
+2. **Given** a transaction that uses one documented operation with its documented fields, **When** it is submitted,
+   **Then** it is accepted.
+3. **Given** a transaction with an operation name that is not documented (for example `set_velocity`), **When** it is
+   submitted, **Then** it is refused and nothing is stored.
+
 ### Edge Cases
 
 - Export of a candidate the person approved and later replaced: still allowed (the approval version exists);
@@ -187,13 +204,13 @@ test compares the documented names with the loader.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: The scripted journey reaches an approved, exported song in at most 4 MCP calls, with zero path
-  arguments.
-- **SC-002**: 100% of export attempts before approval return no content and leave the main branch unchanged.
-- **SC-003**: 100% of compiles that would change locked material are refused with nothing stored.
-- **SC-004**: Every documented transaction operation is accepted by the loader and every accepted operation is
-  documented (0 differences).
-- **SC-005**: Existing MCP tests keep passing.
+- **SC-001**: An agent gets from a written plan to the person-approved song in its hands in at most 4 tool calls,
+  without naming any file or folder.
+- **SC-002**: Before the person approves, 100% of the agent's export attempts get nothing back and the song stays as it
+  was.
+- **SC-003**: 100% of agent plans that would change locked material are refused and leave nothing behind.
+- **SC-004**: The documented edit operations and the operations actually accepted are the same list (0 differences).
+- **SC-005**: Everything agents could already do over MCP keeps working (the existing MCP checks pass unchanged).
 
 ## Assumptions
 

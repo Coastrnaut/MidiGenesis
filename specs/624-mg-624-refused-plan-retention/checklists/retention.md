@@ -19,8 +19,8 @@ implementation is complete. Generated items are left unchecked for the lead.
 
 - [x] CHK006 - Is "the text the reason line numbers point into" defined measurably (line within the stored text)? [Clarity, Spec §SC-001]
 - [x] CHK007 - Is "same retention and privacy as other drafts" translated into concrete retention, backup and credential rules? [Clarity, Spec §Assumptions]
-- [ ] CHK008 - Is "excluded from the portable archive by default" defined including how the exclusion is visible to the person and how to include it? [Clarity, Spec §FR-006]
-- [ ] CHK009 - Is "repaired by the person" provenance distinguished from model output in all places a plan source is shown? [Clarity, Spec §US2 AS2]
+- [x] CHK008 - Is "excluded from the portable archive by default" defined including how the exclusion is visible to the person and how to include it? [Clarity, Spec §FR-006]
+- [x] CHK009 - Is "repaired by the person" provenance distinguished from model output in all places a plan source is shown? [Clarity, Spec §US2 AS2]
 
 ## Requirement Consistency
 
@@ -53,7 +53,7 @@ implementation is complete. Generated items are left unchecked for the lead.
 
 ## Dependencies & Assumptions
 
-- [ ] CHK024 - Is the predecessor (MG-623) divergence and the MG-614 shared-file overlap documented? [Dependency, Spec §Predecessor divergence]
+- [x] CHK024 - Is the predecessor (MG-623) divergence and the MG-614 shared-file overlap documented? [Dependency, Spec §Predecessor divergence]
 - [x] CHK025 - Are prior regression expectations (accepted/offline plans, repair-turn limit, uncertain requests, archive manifest format) listed? [Assumption, Spec §FR-009]
 - [x] CHK026 - Is the evidence trail (research EP-26, register row) cited for the acceptance? [Traceability, Spec §Evidence]
 
