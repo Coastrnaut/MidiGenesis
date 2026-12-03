@@ -28,3 +28,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Step 7: verification.md has one row per candidate.
 - Deviation: OpenAlex searches were rate-limited (budget exhausted), so the queries ran on Crossref and DataCite.
 - Closure: counted 2 + merged pending 2; dropped 0; counted direct 0. Implemented, awaiting re-review.
+
+## Results (red team RP-156, 2026-12-03)
+
+- Merged contrary (redteam-RP-156, awaiting re-review): Li et al. 2025, Cooper et al. 2025, Basu et al. 2021 (all indirect; identity Crossref/DataCite, sha256 equal, locators read).
+- Foscarin et al. relabelled indirect (score diff, not provenance). revised_text narrowed to recorded transformations; argument_note revision 5 (4 sentences); redteam_response 10 items.
+- Counted links unchanged: 2 counted (Miles et al., Missier et al.), 0 direct; merged pending: Souza et al., Morreale et al. (links) plus 3 contrary.
+- T019 still open: OpenAlex keyed probe returned HTTP 429 on 2026-12-03.

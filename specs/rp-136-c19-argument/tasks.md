@@ -71,3 +71,10 @@ adversarial check"; the lead merges the node into argument-map.md.
 ## Phase 6: Convergence
 
 - [X] T017 Record in trace.md that lead decision 3 (2026-12-03) replaces FR-013's "flagged for the lead" status with "proposed" for the C20 and C18 edges, and scopes the C09 edge to the audit trail of in-workspace changes, per FR-013 (contradicts)
+
+## Phase 7: Convergence
+
+- [X] T018 Adopt the RP-156 proposed claim wording, adapted, as lit/C19.json revised_claim (records and screens against a stated reference set make the deterministic process auditable and flag near-literal overlap with those references at an unmeasured error rate; they do not trace material imported through an LLM's training data; licence fields are unverified user assertions; not proof of originality, lawful use or quality), with a wording_log entry citing RP-156, per red team RP-156 claim_verdict and proposed_claim_wording (contradicts)
+- [X] T019 Replace lit/C19.json counterargument with the RP-156 strongest counterargument (LLM-imported material invisible to provenance, unrecoverable by attribution, partly caught by similarity with unknown recall, undocumented by licence fields) and add a claim-level redteam_response with items CL-01.. (verdict, strongest counterargument, proposed wording, R3 concession), each with answer_type, per red team RP-156 (missing)
+- [X] T020 Rewrite argument-nodes/C19.md (six fields, at most 275 words, target 250) from counted links only: narrowed claim, warrant with R1-R4 as narrowed or conceded (R3 conceded), qualifiers, the RP-156 strongest counterargument and the honest answer (conceded: C19 describes an auditable process record and a near-literal screen, not an overlap-risk assessment, until RQ19 measures screening error), red-team merges marked "(pending re-review)", per brief node rule and red team RP-156 (partial)
+- [X] T021 Update specs/rp-136-c19-argument/trace.md with a dated RP-156 section tracing every changed node statement to counted links, red-team merges (pending re-review) or the red-team record, per FR-010 and SC-002 (partial)

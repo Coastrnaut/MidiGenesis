@@ -22,3 +22,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - 2 screening rows and 2 search-log lines tagged RP-112; other reasons and claim-level fields unchanged against the
   pre-edit snapshot; CSV keeps 7 columns.
 - Closure: counted 3 + merged pending 2; dropped 0; counted direct 1. Implemented, awaiting re-review.
+
+## Results (red team RP-156, 2026-12-03)
+
+- Verdict concede accepted. Merged contrary (redteam-RP-156, indirect, awaiting re-review): Stalnaker et al. 2026, Lee et al. 2026, Liang et al. 2024. Longpre et al. contrary entry gains the measured 69-72% / 16-29% figures.
+- revised_text conceded to a record of the user's declaration (MidiGenesis licence is an unverified user assertion; nothing verifies it); status "conceded"; argument_note revision 5 (4 sentences); scope notes on Gebru, Stober and Dornis, Bandy and Vincent, Longpre; Agnew directness_note (stays direct, main finding contrary); redteam_response 11 items.
+- Counted links unchanged: 3 counted (Gebru, Longpre, Agnew), 1 direct (Agnew); they now support only the conceded wording.

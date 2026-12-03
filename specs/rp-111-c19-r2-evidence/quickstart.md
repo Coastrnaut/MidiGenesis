@@ -23,3 +23,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - 3 screening rows and 3 search-log lines tagged RP-111; reasons C19-R1, R3, R4 and claim-level fields unchanged
   against the pre-edit snapshot.
 - Closure: links counted 3 + merged pending 1; contrary merged pending 2; dropped 0. Implemented, awaiting re-review.
+
+## Results (red team RP-156, 2026-12-03)
+
+- Merged contrary (redteam-RP-156, awaiting re-review): Yuan et al. 2023 (direct, symbolic), Barron-Cedeno et al. 2013 (indirect, text), Batlle-Roca et al. 2024 (direct, audio; reverses the earlier inconsistent audio exclusion).
+- revised_text narrowed (near-literal overlap with a stated reference set at an unmeasured error rate); argument_note revision 5 (4 sentences; Deng headline first; Malandrino beside Yuan; Velardo as context; Yin baseline 69.9%); Deng directness_note; redteam_response 10 items.
+- Counted links unchanged: 3 counted (Yin, Malandrino, Velardo), all direct; merged pending: Deng et al. (link) plus Flexer, Daikoku et al. and the three RP-156 contrary works.

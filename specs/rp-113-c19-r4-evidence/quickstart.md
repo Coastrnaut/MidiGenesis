@@ -25,3 +25,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
   or reason changed against the pre-edit snapshot.
 - 3 screening rows and 2 search-log lines tagged RP-113; CSV keeps 7 columns.
 - Closure: counted 3 + merged pending 3; dropped 0. Implemented, awaiting re-review.
+
+## Results (red team RP-156, 2026-12-03)
+
+- Verdict stands; R4 scoped to "not merit" ("not originality" rests on R2 and reference-set relativity).
+- Ritchie relabelled indirect (conceptual; the C19 rule overrides FR-008's freeze on round-2 labels). Madison and Schiolde and O'Toole and Horvat stay direct under the C19 rule (audio, measured on music): red-team dispute rebutted, modality recorded.
+- Merged (redteam-RP-156, awaiting re-review): Miles et al. 2017 (contrary, direct), Song et al. 2021 (contrary, indirect), Pichot et al. 2022 (link, indirect, not counted). Peeperkorn scope_note; argument_note revision 5 (4 sentences); redteam_response 10 items.
+- Counted links: 3 counted (Ritchie, Peeperkorn, Madison and Schiolde); direct now 1 (Madison and Schiolde); merged pending: O'Toole and Horvat, Zioga, Albury, Pichot (links), Miles, Song (contrary).
