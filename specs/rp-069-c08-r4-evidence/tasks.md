@@ -1,0 +1,53 @@
+# Tasks: Evidence C08-R4 (RP-069)
+
+**Input**: Design documents from `specs/rp-069-c08-r4-evidence/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
+**Tests**: none requested (research data); validation by quickstart.md checks.
+**Order**: last of the four C08 evidence features (after RP-068 T009); all edit `docs/lab/paper/lit/C08.json`
+sequentially. Phase B (implement) starts only after the lead's "proceed".
+
+## Phase 1: Setup
+
+- [ ] T001 Snapshot the current `docs/lab/paper/lit/C08.json` to the scratchpad `sk-c08/C08.before-rp069.json` (read-only reference) and confirm the JSON parses
+- [ ] T002 [P] Recompute sha256 of `docs/pdf/repro-napoles-encodingmatters-dlfm2018.pdf`, `docs/pdf/repro-napoles-translation-mec2019.pdf` and `docs/pdf/repro-annotated-corpus-scidata2025.pdf`; compare each with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-repro/C08-R4.json`
+
+## Phase 2: Foundational
+
+- [ ] T003 [P] Resolve identities: reuse RP-068's Crossref/OpenAlex result for DOI 10.1145/3273024.3273027 (log a pointer line); Crossref and OpenAlex for Hentschel et al. 2025 (DOI 10.1038/s41597-025-04976-z, Scientific Data 12); for the DOI-less Nápoles López et al. 2019 abstract, the Music Encoding Conference 2019 abstracts page and an OpenAlex title search; append all queries to `docs/lab/paper/lit/search-log-C08.jsonl`
+
+## Phase 3: User Story 1 - Measurement evidence added (P1)
+
+**Goal**: counted links unchanged; the 2018 measurement study merged. **Independent test**: quickstart step 1.
+
+- [ ] T004 [US1] In `docs/lab/paper/lit/C08.json` reason C08-R4, confirm the three counted direct links (Foscarin et al. 2019; Hajič jr. et al. 2016; Mayer et al. 2024), the two partial links (MV2H, mir_eval) and the two contrary entries are unchanged; change nothing
+- [ ] T005 [US1] Extract text of `docs/pdf/repro-napoles-encodingmatters-dlfm2018.pdf` to the scratchpad and read Sec. 4 and Table 1 (p. 72); confirm the measured losses (about 5% of attributes changed on one path; 45-76% of onsets desynchronized on the other)
+- [ ] T006 [US1] If T002, T003 and T005 pass for the 2018 paper: append it to C08-R4 `links` in `docs/lab/paper/lit/C08.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-repro"`, `directness` "direct"; skip if already present under C08-R4
+
+## Phase 4: User Story 2 - Remaining candidates verified (P1)
+
+**Goal**: the abstract and the corpus paper verified and merged or dropped. **Independent test**: quickstart steps 2 and 4.
+
+- [ ] T007 [US2] Extract and read `docs/pdf/repro-napoles-translation-mec2019.pdf` (Sec. 3 Survey pp. 1-2; Sec. 5 Results pp. 2-3); if identity and hash pass, append to C08-R4 `links` with all fields kept, `"revision": 3`, `"merged_from": "scout-repro"`, `directness` "direct", limitation "extended abstract; peer-review level uncertain" kept; otherwise drop
+- [ ] T008 [US2] Extract and read `docs/pdf/repro-annotated-corpus-scidata2025.pdf` (Methods, p. 3); if identity and hash pass, append to C08-R4 `links` with all fields kept, `"revision": 3`, `"merged_from": "scout-repro"`, `directness` "indirect", limitation "experience statement, not a measurement" kept; otherwise drop
+- [ ] T009 [US2] Write one row per candidate (three rows) to `docs/lab/paper/lit/screening-C08.csv` (work_key, title, year, stage full_text, decision include|exclude, reason, claim_reason C08-R4)
+
+## Phase 5: User Story 3 - Argument note (P2)
+
+**Goal**: note follows only from counted or merged works. **Independent test**: quickstart step 3.
+
+- [ ] T010 [US3] Rewrite C08-R4 `argument_note` in `docs/lab/paper/lit/C08.json`: at most 4 sentences; Foscarin et al., Hajič jr. et al. and Mayer et al. (one line for the last two) make score differences countable after canonicalisation; Nápoles et al. 2018 and 2019 (unreviewed; one line) measured format-translation losses on symbolic music; keep "c14n counts agreed poorly with human judgements", the well-formed-input limit and "no generator roundtrip study, so X5 measures it"; do not lean on MV2H or mir_eval
+
+## Phase 6: Polish
+
+- [ ] T011 Run quickstart.md steps 1-4 and the contract checks in `specs/rp-069-c08-r4-evidence/contracts/reason-evidence.md`; confirm reasons C08-R1..R3 are byte-identical to the T001 snapshot
+- [ ] T012 Record the outcome per candidate for the Phase B report; status "implemented, awaiting re-review"
+
+## Dependencies
+
+RP-068 T009 → T001-T003 → US1 (T004-T006) → US2 (T007-T009) → US3 (T010) → T011-T012 → RP-125.
+Parallel: T002 and T003 [different resources]; T005, T007 and T008 text reads can run in parallel, but all writes to
+`lit/C08.json` are sequential.
+
+## Implementation strategy
+
+MVP = US1 (the direct measurement study merged). US2 and US3 complete the reason in the same pass.
