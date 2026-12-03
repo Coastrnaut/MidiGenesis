@@ -45,3 +45,14 @@ None inside the node (single file); T002's source reads can be done in any order
 ## Implementation strategy
 
 MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for the lead's merge.
+
+## Phase 6: Convergence
+
+- [X] T011 Replace the last sentence of `revised_claim` in `docs/lab/paper/lit/C14.json` with claim_wording.proposed_revised_claim_last_sentence (nearly unrelated, median |rho| <= 0.22; strongest pair chord-tone vs groove weakly negative, median rho -0.22; 0.68 vs 0.70 bears on discrimination only, no inference of conflict) and log it in `wording_log`; documented default: the ledger acceptance of RP-131 (findings answered "in the node and in lit/C14.json") supersedes FR-001's no-edit rule for claim-level fields in this reconciliation, per review-round3-C14.json claim_wording (contradicts)
+- [X] T012 Replace `gaps` with claim_wording.gaps_proposed (MetaCompose read and partial; drop "conflict only weakly" and "shows what a single score discards"; add the C14-R4 Shadbahr sentence), logged in `wording_log` per review-round3-C14.json (contradicts)
+- [X] T013 Warrant of `docs/lab/paper/argument-nodes/C14.md`: cite counted links only (the review's proposed Warrant; drop MetaCompose, Wu, Chen and Li, Kulesza and Taskar, Neumann; Emmerich and Deutz without "unreviewed"; add Bussemaker et al.) per FR-004/SC-002 and review node_review (contradicts)
+- [X] T014 Qualifiers: replace "R2-R4 evidence is outside music" with the review's text (music evidence is Jaques et al. and Freitas and Guimaraes; weighted-sum, R3 and R4 evidence outside music) per FR-004 (contradicts)
+- [X] T015 Experiments: replace "near-zero correlations ... neither conflict nor agreement" with "nearly unrelated objectives (median |rho| <= 0.22; chord-tone vs groove weakly negative, median rho -0.22)" per FR-007/SC-003 (contradicts)
+- [X] T016 Counterargument: drop "(unreviewed)" after Xin et al. and Golovin and Zhang; keep the strongest counterargument (weight sweep or Chebyshev family) with the scope rebuttal; mark the red-team field "(pending RP-151)" per FR-006 (partial)
+- [X] T017 Edges: "Depends on C13 (objectives are diagnostics); qualifies how C06's resampled or revised candidates are selected; in P5 with C10-C13 and C19." (drop the unjustified C05 edge; documented deviation from SC-004's expected C05) per FR-008 (contradicts)
+- [X] T018 Check the node: six fields, <= 275 words (target 250), every cited work counted or a contrary/counterargument entry, quotes < 15 words per SC-001/SC-002 (partial)
