@@ -134,7 +134,7 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 
 ## Phase 20: Convergence
 
-- [ ] T060 Align lit/C01.json revised_claim "the compiler itself is untested" with the node's "the compiler's advantage is untested" (T058; compilation is tested per manuscript Table 2, X1, X5) and log it in wording_log, so Claim (final) says no more than revised_claim, per contracts/c01-node.md item 1 (partial)
+- [X] T060 Align lit/C01.json revised_claim "the compiler itself is untested" with the node's "the compiler's advantage is untested" (T058; compilation is tested per manuscript Table 2, X1, X5) and log it in wording_log, so Claim (final) says no more than revised_claim, per contracts/c01-node.md item 1 (partial) — done: lit/C01.json live fields aligned with a wording_log entry (lead, 2026-12-03)
 
 ## Phase 21: Convergence
 
