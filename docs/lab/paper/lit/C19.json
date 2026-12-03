@@ -75,7 +75,8 @@
      "cache_source_url": "https://inria.hal.science/hal-02267454/document",
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
-     "directness_note": "2026-12-03 RP-156 response: relabelled from direct to indirect. Under the C19 rule (FR-008) direct means the mechanism is measured on music; this is a score diff, not provenance, so provenance tracing is not measured. Stays partial and uncounted (FR-013)."
+     "directness_note": "2026-12-03 RP-156 response: relabelled from direct to indirect. Under the C19 rule (FR-008) direct means the mechanism is measured on music; this is a score diff, not provenance, so provenance tracing is not measured. Stays partial and uncounted (FR-013).",
+     "cache_source_note": "PDF fetched by browser; the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script (review-round4-C19); cached file hash matches."
     },
     {
      "work_key": "doi:10.1002/cpe.6544",
@@ -98,7 +99,7 @@
      "counterevidence": "none found",
      "cache_sha256": "f147a3e94c578a85b2a03dc0ac9b6216b11d6a2a6450030c66bb3edb453a9e9e",
      "cache_file": "arxiv-2010.00330.pdf",
-     "source_url": "https://arxiv.org/pdf/2010.00330",
+     "source_url": "https://arxiv.org/pdf/2010.00330v3",
      "verdict_proposed": "supports",
      "revision": 3,
      "scout": "eval",
@@ -114,7 +115,8 @@
       "notes": "RP-110 2026-12-03: sha256 recomputed equal; read Abstract, Sec. 2 with Table 1 (pp. 3-6; forward/backward query definitions p. 6) and Sec. 5 (pp. 12-14; 393 nodes, 946 GPUs; 0.67% overhead in the stress test). The WORKS 2019 version (arXiv 1910.04223, docs/pdf/arxiv-1910.04223.pdf) is the same study and is not a separate link."
      },
      "scope_note": "2026-12-03 RP-156 response: cited only for capture cost (<1% overhead) and backward/forward queries over an instrumented ML lifecycle; not evidence that provenance traces data origins inside a model.",
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed (review-round3-C19)",
+     "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
    "contrary": [
@@ -129,7 +131,8 @@
      "cache_source_url": "https://inria.hal.science/hal-02267454/document",
      "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
      "cache_file": "foscarin2019-hal-02267454.pdf",
-     "access": "full_text"
+     "access": "full_text",
+     "cache_source_note": "PDF fetched by browser; the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script (review-round4-C19); cached file hash matches."
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-emnlp.775",
@@ -285,7 +288,7 @@
      "finding": "overstated_links: Morreale et al. (position paper; bears more against R2 than for R1)",
      "response": "Accepted; reviewed partial (review-round3-C19) and moved from R1 links to R2 contrary, where its argument bears.",
      "action": "moved to C19-R2 contrary; removed from the R1 note",
-     "answer_type": "d"
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: Foscarin et al. labelled direct while every note says it is a diff, not provenance",
@@ -362,13 +365,37 @@
      "finding": "no_direct_search: OpenAlex repeat still pending",
      "response": "OpenAlex returned HTTP 429 again on 2026-12-03 (keyed probe).",
      "action": "RP-110 T019 left open"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "redteam answer code: Morreale move coded d",
+     "response": "Accepted: one link moved, the reason kept; code changed to c.",
+     "action": "redteam_response answer_type"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "provenance: unversioned arXiv URL for Souza et al.",
+     "response": "Accepted: source_url now https://arxiv.org/pdf/2010.00330v3; download sha256 equal to cache_sha256.",
+     "action": "source_url"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "provenance: HAL URL serves a bot-check page to scripts (Foscarin et al.)",
+     "response": "Recorded on the link and its contrary duplicate: PDF fetched by browser; cached hash matches.",
+     "action": "cache_source_note"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "node warrant cites Miles et al. for querying and differencing",
+     "response": "Accepted: the node's R1 warrant now cites Souza et al.; Miles et al. stays a counted requirements analysis.",
+     "action": "argument-nodes/C19.md (RP-136)"
     }
    ]
   },
   {
    "id": "C19-R2",
    "text": "Because similarity flags possible overlap.",
-   "revised_text": "Because similarity against a stated reference set flags near-literal overlap with those references at an error rate unmeasured for the MidiGenesis screen (an independent symbolic test matched 30/40 court outcomes at a cutoff fitted on the same cases); borrowings that are re-rhythmed, re-harmonised or outside the reference set can pass unflagged.",
+   "revised_text": "Because similarity against a stated reference set flags near-literal overlap with those references at an error rate unmeasured for the MidiGenesis screen (an independent symbolic test matched 30/40 court outcomes at a cutoff fitted on the same cases); borrowings that are re-rhythmed, ornamented, placed in an inner voice or outside the reference set can pass unflagged.",
    "status": "narrowed (red team RP-156)",
    "links": [
     {
@@ -447,7 +474,8 @@
      "bearing": "Similarity scores are not proof of copying or originality.",
      "url": "https://doi.org/10.1162/comj_a_00359",
      "cache_sha256": "46e393074ea040d8290093daa77a1929abb05c37a617b36f52ec003e71de781f",
-     "access": "full_text"
+     "access": "full_text",
+     "cache_file": "velardo2016.pdf"
     },
     {
      "work_key": "doi:10.5281/zenodo.1416969",
@@ -581,8 +609,8 @@
      "method": "P4P corpus: paraphrase-typology annotation of PAN-PC-10 plagiarism cases; analysis of the PAN 2010 detectors by paraphrase type.",
      "finding": "Best detectors recalled about 70% of plagiarism cases overall and complex paraphrase made cases harder; the same detector's recall was 0.66 in the 2009 competition (artificial cases only) and 0.48 in the 2010 competition, whose corpus added simulated paraphrase cases, so the drop is confounded by the change of corpus.",
      "quote": "state-of-the-art plagiarism detectors find it difficult to detect cases of paraphrase plagiarism",
-     "entailment": "contrary: Surface similarity misses transformed copies: paraphrase made cases harder to detect, and one detector's recall was lower (0.66 vs 0.48) across two competitions, the second adding paraphrased cases (corpus-confounded); by analogy a clean screen has recall well below 1 for re-rhythmed or re-harmonised borrowing.",
-     "bearing": "Surface similarity misses transformed copies: paraphrase made cases harder to detect, and one detector's recall was lower (0.66 vs 0.48) across two competitions, the second adding paraphrased cases (corpus-confounded); by analogy a clean screen has recall well below 1 for re-rhythmed or re-harmonised borrowing.",
+     "entailment": "contrary: Surface similarity misses transformed copies: paraphrase made cases harder to detect, and one detector's recall was lower (0.66 vs 0.48) across two competitions, the second adding paraphrased cases (corpus-confounded); by analogy a clean screen has recall well below 1 for re-rhythmed, ornamented or inner-voice borrowing.",
+     "bearing": "Surface similarity misses transformed copies: paraphrase made cases harder to detect, and one detector's recall was lower (0.66 vs 0.48) across two competitions, the second adding paraphrased cases (corpus-confounded); by analogy a clean screen has recall well below 1 for re-rhythmed, ornamented or inner-voice borrowing.",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "context": "P4P corpus: paraphrase-typology annotation of PAN-PC-10 plagiarism cases; analysis of the PAN 2010 detectors by paraphrase type.",
      "limitations": "Text, 2010-era detectors; music transformations differ; indirect.",
@@ -662,7 +690,7 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "f1a7c372e10af152baf25d50a40bc1eebc8550d4e90ad4ef7e07dcb8fb8bfa4a",
      "cache_file": "arxiv-2510.08062.pdf",
-     "source_url": "https://arxiv.org/pdf/2510.08062",
+     "source_url": "https://arxiv.org/pdf/2510.08062v1",
      "verdict_proposed": "contrary",
      "revision": 3,
      "scout": "eval",
@@ -679,7 +707,8 @@
      "scope_note": "2026-12-03 RP-156 response: an unmeasured position; its point (similarity attribution is only probabilistic) bears on R2's limits more than it supports R1; kept for 'record provenance when references are used'.",
      "bearing": "A position paper without measurement arguing that in music generation similarity does not imply causation, so a similarity flag cannot establish which source shaped an output; it proposes inference-time attribution instead.",
      "review_status": "reviewed (review-round3-C19)",
-     "moved_note": "2026-12-03 review-round3 fix: moved from C19-R1 links (partial: position paper, no measurement; it limits R2 more than it supports R1) to C19-R2 contrary."
+     "moved_note": "2026-12-03 review-round3 fix: moved from C19-R1 links (partial: position paper, no measurement; it limits R2 more than it supports R1) to C19-R2 contrary.",
+     "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     },
     {
      "work_key": "arxiv:2312.06646",
@@ -694,7 +723,7 @@
      "version": "preprint (working paper)",
      "access": "full_text",
      "locator": "Abstract; Sec. 4.3.1-4.3.4 and Summary of Sec. 4.3 (pp. 12-14); Appendix D (listening study)",
-     "finding": "In symbolic music generation (Music Transformer on MAESTRO; TheoryTab), similarity metrics correlated near zero with retraining-based attribution (MERT 0.016, CLAP 0.014, PMI 0.068; Result 1, Table 2); the computational metrics agreed on the very top-influence samples (Result 2, Fig. 4); in a 15-student IRB listening study perceived similarity showed a trend similar to MERT (Result 3, Fig. 5).",
+     "finding": "In symbolic music generation (Anticipatory Music Transformer fine-tuned on TheoryTab, 28,000 training pieces, 500 generations; MAESTRO enters only the attribution validation, Table 1 and App. E), similarity metrics correlated near zero with retraining-based attribution (MERT 0.016, CLAP 0.014, PMI 0.068; Result 1, Table 2); the computational metrics agreed on the very top-influence samples (Result 2, Fig. 4); in a 15-student IRB listening study perceived similarity showed a trend similar to MERT (Result 3, Fig. 5).",
      "entailment": "contrary: In symbolic music generation computed similarity correlated near zero with retraining-based attribution (Spearman 0.014-0.068, Table 2) and missed low-similarity, high-attribution 'hidden influencers', so a similarity screen gives no complete account of derivation.",
      "context": "Symbolic (MIDI) music generation; similarity metrics MERT, CLAP and PMI; training-data attribution (TRAK, LoGra) versus perceived similarity; economic simulations.",
      "limitations": "Working paper (arXiv v5); 15 student listeners; concerns trained-model influence, not overlap between a deterministic engine's output and declared references.",
@@ -702,7 +731,7 @@
      "counterevidence": "Supportive arm: computational similarity agreed with attribution on the very top-influence samples (Result 2).",
      "cache_sha256": "d5911ab889dab29bd9155d03dd9683c913620f23eac63db2847b7d14947e3b83",
      "cache_file": "arxiv-2312.06646.pdf",
-     "source_url": "https://arxiv.org/pdf/2312.06646",
+     "source_url": "https://arxiv.org/pdf/2312.06646v5",
      "verdict_proposed": "contrary",
      "revision": 3,
      "scout": "eval",
@@ -717,13 +746,14 @@
       "notes": "RP-111 2026-12-03: sha256 recomputed equal; read Sec. 4.3.1-4.3.4 and its summary; modality symbolic (MIDI); direct (measured on music)."
      },
      "directness_note": "2026-12-03 RP-156 response: direct on domain (symbolic music measured), but it measures the influence of training data on a trained model, not overlap between a deterministic engine's output and declared references; the transfer to MidiGenesis screening is argued, not measured. Headline result: near-zero correlation of similarity with retraining attribution (Spearman 0.014-0.068, Table 2).",
-     "bearing": "In symbolic music generation computed similarity correlated near zero with retraining-based attribution (Spearman 0.014-0.068, Table 2) and missed low-similarity, high-attribution 'hidden influencers', so a similarity screen gives no complete account of derivation.",
+     "bearing": "In symbolic music generation (Anticipatory Music Transformer fine-tuned on TheoryTab) computed similarity correlated near zero with retraining-based attribution (Spearman 0.014-0.068, Table 2) and missed low-similarity, high-attribution 'hidden influencers', so a similarity screen gives no complete account of derivation.",
      "review_status": "reviewed (review-round3-C19)",
-     "moved_note": "2026-12-03 review-round3 fix: moved from C19-R2 links (partial: headline result contrary) to C19-R2 contrary."
+     "moved_note": "2026-12-03 review-round3 fix: moved from C19-R2 links (partial: headline result contrary) to C19-R2 contrary.",
+     "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
    "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted. Revision 4 (RP-111, 2026-12-03): Deng et al. merged from scout-eval (off-scope file, assigned to C19-R2); Flexer 2014 and Daikoku et al. 2020 merged into contrary from scout-contra; all reviewed in review-round3-C19.",
-   "argument_note": "Yin et al. and Malandrino et al. show that symbolic similarity measures flag overlap with known material (copied training excerpts at later epochs; 22/25 and 23/25 held-out plagiarism cases in one method paper), while Yin et al.'s own baseline has human composers averaging 69.9% originality on the same score, so a flag needs a corpus base rate. Against that, an independent symbolic test matched 30/40 court decisions (75%, against a 55% no-infringement base) only at a cutoff fitted on the same cases (Yuan et al.), Deng et al. found computed similarity correlated near zero with retraining attribution (Spearman 0.014-0.068) and missed hidden influencers, one text detector's recall was 0.66 and 0.48 across two plagiarism competitions, the second adding paraphrased cases (Barron-Cedeno et al., indirect, corpus-confounded), audio replication metrics were validated only for exact copies and one of five failed (Batlle-Roca et al.), human graders disagree (Flexer), automated measures tracked human judgement weakly (Daikoku et al.), melodic similarity has no shared ground truth (Velardo et al., partial), and similarity does not establish which source shaped an output (Morreale et al., a position paper). The MidiGenesis screen is a library function (screenOriginality) with no shipped GUI, CLI or MCP caller, and the product diversity search calls the batch analysis with an empty reference list; it compares each pitched track's top line as 6-grams of pitch interval and duration-ratio class (src/analysis/analysis.cpp:598-640), so transposed and uniformly time-scaled copies are caught by design while re-rhythmed, ornamented, re-harmonised or inner-voice borrowings are not compared. A flag therefore marks possible near-literal overlap with the stated references at an unmeasured error rate, and a clean screen shows nothing about other borrowing or material outside those references; neither proves copying or originality.",
+   "argument_note": "Yin et al. and Malandrino et al. show that symbolic similarity measures flag overlap with known material (copied training excerpts at later epochs; 22/25 and 23/25 held-out plagiarism cases in one method paper), while Yin et al.'s own baseline has human composers averaging 69.9% originality on the same score, so a flag needs a corpus base rate. Against that, an independent symbolic test matched 30/40 court decisions (75%, against a 55% no-infringement base) only at a cutoff fitted on the same cases (Yuan et al.), Deng et al. found computed similarity correlated near zero with retraining attribution (Spearman 0.014-0.068) and missed hidden influencers, one text detector's recall was 0.66 and 0.48 across two plagiarism competitions, the second adding paraphrased cases (Barron-Cedeno et al., indirect, corpus-confounded), audio replication metrics were validated only for exact copies and one of five failed (Batlle-Roca et al.), human graders disagree (Flexer), automated measures tracked human judgement weakly (Daikoku et al.), melodic similarity has no shared ground truth (Velardo et al., partial), and similarity does not establish which source shaped an output (Morreale et al., a position paper). The MidiGenesis screen is a library function (screenOriginality) with no shipped GUI, CLI or MCP caller, and the product diversity search calls the batch analysis with an empty reference list; it compares each pitched track's top line as 6-grams of pitch interval and duration-ratio class (src/analysis/analysis.cpp:598-640), so transposed and uniformly time-scaled copies of a top line are caught by design; re-rhythmed or ornamented copies change the n-grams and can pass, and inner voices are not compared (a re-harmonised melody is caught only while it stays its track's top line); the coarse classes (duration ratio as log2 rounded and clamped to +/-2, intervals clamped to +/-12) also merge some mild re-rhythmings and large leaps, so the screen is not strictly literal either. R2 is weak, and says so: it passes with exactly two counted links, so one downgrade blocks it; Malandrino et al. is evaluated by the method's own authors and Yin et al.'s flags are not validated against a copying ground truth; neither tests the MidiGenesis detector, so their bearing on the shipped screen is design similarity, not measurement; and eight contrary entries stand against the two links. A flag therefore marks possible near-literal overlap with the stated references at an unmeasured error rate, and a clean screen shows nothing about other borrowing or material outside those references; neither proves copying or originality.",
    "argument_note_revision": 6,
    "redteam_response": [
     {
@@ -748,7 +778,7 @@
      "finding": "cherry_picking: Deng et al. cited for the favourable listening subset; headline near-zero correlation (Spearman 0.014-0.068)",
      "response": "Accepted. Reviewed partial (review-round3-C19): its headline is contrary, so it is moved from links to contrary and the note leads with the near-zero correlation.",
      "action": "moved to C19-R2 contrary; argument_note",
-     "answer_type": "d"
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Malandrino et al. 25+25 held-out cases presented without Yuan et al.'s 40-case estimate",
@@ -782,8 +812,8 @@
     },
     {
      "finding": "must_answer: recall and false-alarm rate of the MidiGenesis screen on transformed copies and against a base rate",
-     "response": "Unknown: no experiment measures them (RQ19 deferred). Until then every flag and every clean result is reported with its reference set, detector and threshold, beside the Yuan et al. error bound; this is stated in the claim and node.",
-     "action": "revised_claim, node qualifiers; RQ19 remains deferred",
+     "response": "Unknown: no experiment measures them (RQ19 deferred). A paper using the screen must report the reference set, detector and threshold itself, beside the Yuan et al. error bound; OriginalityReport (include/midigenesis/analysis/analysis.h:85) stores neither the threshold nor the detector.",
+     "action": "argument_note; RQ19 remains deferred",
      "answer_type": "c"
     }
    ],
@@ -822,13 +852,55 @@
      "finding": "argument_note: stale 'awaiting re-review' markers",
      "response": "Accepted.",
      "action": "removed (argument_note revision 6)"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "argument_note, revised_text: 're-harmonised' copies are not generally missed (top line per track)",
+     "response": "Accepted: revised_text uses the review wording (re-rhythmed, ornamented, placed in an inner voice or outside the reference set); argument_note uses the review's code description, including the coarse ratio and interval classes.",
+     "action": "revised_text; argument_note; node qualifiers (RP-136); Barron-Cedeno entailment and bearing"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "weaknesses of R2 to state openly",
+     "response": "Accepted: the note states exactly two counted links, Malandrino self-evaluated, Yin not validated against copying ground truth, neither tests the MidiGenesis detector, eight contrary entries against two links.",
+     "action": "argument_note"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "contrary Deng: Table 2 covers only the TheoryTab setting",
+     "response": "Accepted: finding and bearing name the Anticipatory Music Transformer fine-tuned on TheoryTab; MAESTRO only in Table 1 and App. E.",
+     "action": "finding; bearing"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "provenance: unversioned arXiv URLs for Deng and Morreale",
+     "response": "Accepted: v5 and v1; both downloads' sha256 equal cache_sha256.",
+     "action": "source_url"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "redteam answer code: Deng move coded d",
+     "response": "Accepted: changed to c.",
+     "action": "redteam_response answer_type"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "must_answer still says flags are reported with reference set, detector and threshold",
+     "response": "Accepted: reworded; a paper using the screen must report them itself, the report stores neither.",
+     "action": "redteam_response must_answer"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "Velardo contrary duplicate lacks cache_file",
+     "response": "Added velardo2016.pdf.",
+     "action": "cache_file"
     }
    ]
   },
   {
    "id": "C19-R3",
    "text": "Because licensing metadata documents reference origins.",
-   "revised_text": "Because licence documentation records declared origin and terms only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, so nothing is recorded for references, and the stored licence texts (archive assets, SoundFonts) document a declaration, not where the material came from.",
+   "revised_text": "Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from.",
    "status": "conceded (narrowed to form-checked user declarations; red team RP-156, review-round3-C19)",
    "links": [
     {
@@ -899,7 +971,8 @@
      "cache_source_url": "https://ojs.aaai.org/index.php/AIES/article/download/36528/38666",
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
-     "directness_note": "2026-12-03 RP-156 response: stays direct under the C19 rule (measured on music datasets; FR-008 keeps round-2 labels), but its main finding (licences inherited or mixed; a third of audited music datasets likely infringing) is contrary and is carried in contrary; it supports only the narrowed reading that expert tracing recovers inherited licences such as Lakh MIDI's."
+     "directness_note": "2026-12-03 RP-156 response: stays direct under the C19 rule (measured on music datasets; FR-008 keeps round-2 labels), but its main finding (licences inherited or mixed; a third of audited music datasets likely infringing) is contrary and is carried in contrary; it supports only the narrowed reading that expert tracing recovers inherited licences such as Lakh MIDI's.",
+     "cache_source_note": "PDF fetched by browser; the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script (review-round4-C19); cached file hash matches."
     },
     {
      "work_key": "doi:10.5334/tismir.258",
@@ -960,7 +1033,7 @@
      "counterevidence": "none found",
      "cache_sha256": "7f8c4367aab5c98542e85345490b7ff6a9f1ea1d49084464edaf0664e3751f41",
      "cache_file": "arxiv-2105.05241.pdf",
-     "source_url": "https://arxiv.org/pdf/2105.05241",
+     "source_url": "https://arxiv.org/pdf/2105.05241v1",
      "verdict_proposed": "supports",
      "revision": 3,
      "scout": "eval",
@@ -975,7 +1048,8 @@
       "notes": "RP-112 2026-12-03: sha256 recomputed equal; read Abstract, Sec. 4.2 (7,185 unique of 11,038; copyright notices) and Sec. 4.3; indirect (text corpus); goes in links only."
      },
      "scope_note": "2026-12-03 RP-156 response: its finding is that the original release did not document duplicates and restrictions; it supports only retrospective expert recovery.",
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed (review-round3-C19)",
+     "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
    "contrary": [
@@ -989,7 +1063,8 @@
      "redteam_note": "2026-12-03 RP-156 response: this measured result is the audit's main finding and opposes R3 as originally worded.",
      "url": "https://arxiv.org/abs/2310.16787",
      "cache_sha256": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
-     "access": "full_text"
+     "access": "full_text",
+     "cache_file": "ax-2310.16787.pdf"
     },
     {
      "work_key": "doi:10.1609/aies.v8i1.36528",
@@ -1002,7 +1077,8 @@
      "cache_source_url": "https://ojs.aaai.org/index.php/AIES/article/download/36528/38666",
      "cache_sha256": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
      "cache_file": "agnew2025-soundcheck-aies.pdf",
-     "access": "full_text"
+     "access": "full_text",
+     "cache_source_note": "PDF fetched by browser; the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script (review-round4-C19); cached file hash matches."
     },
     {
      "work_key": "doi:10.1145/3776739",
@@ -1120,7 +1196,7 @@
     }
    ],
    "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins). Revision 3: Agnew et al. 2025 (audio/music dataset audit including Lakh MIDI) added. Revision 4 (RP-112, 2026-12-03): Stober and Dornis (TISMIR, legal analysis, indirect) and Bandy and Vincent (BookCorpus datasheet, indirect) merged from scout-eval; reviewed in review-round3-C19.",
-   "argument_note": "Gebru et al. propose documenting collection process and licence and Stober and Dornis (partial) argue from EU and US law that documenting sources is a necessary first step; neither measures whether metadata documents origins. Every empirical audit found shows published metadata failing: aggregator licences were unspecified for 69-72% of 1,858 datasets and too permissive for 16-29% (Longpre et al.), only 37.8% of Hugging Face models and 27.6% of datasets declared a machine-readable licence and about 90% of models declared no training dataset (Stalnaker et al.), only 44.2% of model repositories had a card (Liang et al.), and copyright and consent signals sit outside licence fields for at least 122M CommonPool samples (Lee et al.). The audits support only that documentation checked by an audit records origin and restrictions, and always retrospectively: Longpre et al. still left 30% unspecified, Bandy and Vincent recovered BookCorpus duplicates and restrictions after release, and Agnew et al. traced Lakh MIDI's inherited non-commercial licence while finding a third of audited music datasets likely infringing. In MidiGenesis the labels are user declarations checked only for form: ReferenceCorpus::add accepts 'original' or 'approved:*' and then discards the label (src/analysis/analysis.cpp:615-619; Fingerprint keeps only grams and source), the batch diversity analysis accepts 'original', 'project:fixture:*' or 'project:output:*' without storing it (src/analysis/diversity.cpp:40-42), and the only stored licence texts are archive-asset statements (free text, 1-300 characters; src/workspace/archive.cpp:50-53) and SoundFont entries (non-empty, not 'unknown', with hash and approver; src/export/package.cpp:47-50), so nothing is recorded for references and nothing verifies any label.",
+   "argument_note": "Gebru et al. propose documenting collection process and licence and Stober and Dornis (partial) argue from EU and US law that documenting sources is a necessary first step; neither measures whether metadata documents origins. Every empirical audit found shows published metadata failing: aggregator licences were unspecified for 69-72% of 1,858 datasets and too permissive for 16-29% (Longpre et al.), only 37.8% of Hugging Face models and 27.6% of datasets declared a machine-readable licence and about 90% of models declared no training dataset (Stalnaker et al.), only 44.2% of model repositories had a card (Liang et al.), and copyright and consent signals sit outside licence fields for at least 122M CommonPool samples (Lee et al.). The audits support only that documentation checked by an audit records origin and restrictions, and always retrospectively: Longpre et al. still left 30% unspecified, Bandy and Vincent recovered BookCorpus duplicates and restrictions after release, and Agnew et al. traced Lakh MIDI's inherited non-commercial licence while finding a third of audited music datasets likely infringing. In MidiGenesis the labels are user declarations checked only for form: ReferenceCorpus::add accepts 'original' or 'approved:*' and then discards the label (src/analysis/analysis.cpp:615-619; Fingerprint keeps only grams and source), the batch diversity analysis accepts 'original', 'project:fixture:*' or 'project:output:*' without storing it (src/analysis/diversity.cpp:40-42), and the only licence texts attached to material are archive-asset statements (free text, 1-300 characters; src/workspace/archive.cpp:50-53, kept in the archive manifest at 278) and approved SoundFont entries (non-empty, not 'unknown', with hash and approver; src/export/package.cpp:47-50; unapproved entries may carry any licence string); extension and worker manifests also carry licence fields (src/qt/extensions.cpp:30-39, src/qt/worker.cpp:92), but for code and model weights, and they are equally unverified declarations. So nothing is recorded for references and nothing verifies any label.",
    "argument_note_revision": 6,
    "redteam_response": [
     {
@@ -1185,7 +1261,7 @@
     },
     {
      "finding": "must_answer: concede the empirical failure, state that MidiGenesis reference records are unverified user assertions, and say what verifies them",
-     "response": "Conceded, with the record corrected against the code (review-round3-C19): nothing verifies the labels. References carry no licence field; their provenance label ('original' or 'approved:*') is checked for form and then discarded, so nothing is recorded for references. Stored licence texts exist only for archive assets (free text, 1-300 characters) and SoundFonts (non-empty, not 'unknown'), checked for form only.",
+     "response": "Conceded, with the record corrected against the code (review-round3-C19): nothing verifies the labels. References carry no licence field; their provenance label ('original' or 'approved:*') is checked for form and then discarded, so nothing is recorded for references. The only licence texts attached to material are archive-asset statements (free text, 1-300 characters) and approved SoundFont entries (non-empty, not 'unknown'; unapproved entries may carry any string), checked for form only; extension and worker manifests carry code and model licences, equally unverified.",
      "action": "revised_text, argument_note, revised_claim and node",
      "answer_type": "c"
     }
@@ -1220,6 +1296,30 @@
      "finding": "argument_note: Stober and Dornis now partial, not merged support; stale markers",
      "response": "Accepted.",
      "action": "argument_note revision 6"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "revised_text: 'only when an audit checks it' is stronger than the links",
+     "response": "Accepted: 'reliably only when an audit checks it'; review wording adopted.",
+     "action": "revised_text"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "argument_note and must_answer: SoundFont rule applies only to approved entries",
+     "response": "Accepted: 'approved SoundFont entries'; unapproved entries may carry any licence string (package.cpp:49).",
+     "action": "argument_note; must_answer"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "argument_note: 'the only stored licence texts' is literally false",
+     "response": "Accepted: 'the only licence texts attached to material'; extension and worker manifests (extensions.cpp:30-39, worker.cpp:92) carry code and model licences, equally unverified; the conclusion stands.",
+     "action": "argument_note; must_answer"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "provenance: unversioned arXiv URL (Bandy and Vincent); OJS bot-check (Agnew); Longpre contrary cache_file",
+     "response": "Accepted: v1 URL, download sha256 equal; Agnew noted as fetched by browser; cache_file ax-2310.16787.pdf added.",
+     "action": "source_url; cache_source_note; cache_file"
     }
    ]
   },
@@ -1417,7 +1517,7 @@
      "title": "The Construct Validity of Creativity: Empirical Arguments in Favor of Novelty as the Basis for Creativity",
      "authors": "Nicolas Pichot; Eric Bonetto; Jean-Baptiste Pavani; Thomas Arciszewski; Nathalie Bonnardel; Robert W. Weisberg",
      "year": 2022,
-     "venue": "Creativity Research Journal (accepted manuscript, PsyArXiv 10.31234/osf.io/wtd8n)",
+     "venue": "Creativity Research Journal 34(1):2-13 (published twin 10.1080/10400419.2021.1997176; accepted manuscript read, PsyArXiv 10.31234/osf.io/wtd8n)",
      "doi": "10.1080/10400419.2021.1997176",
      "arxiv": "",
      "openalex": "W3160645827",
@@ -1548,7 +1648,7 @@
     {
      "finding": "evidence: Pichot et al. 2022 (novelty and value largely independent)",
      "response": "Verified (Crossref 10.1080/10400419.2021.1997176; sha256 ae3ce16c... of the accepted-manuscript docx; Abstract and two sections read). Supports R4.",
-     "action": "merged link (indirect, not counted, reviewed in review-round3-C19)",
+     "action": "merged link (indirect; counted now that its provenance is recorded; reviewed in review-round3-C19 and review-round4-C19)",
      "answer_type": "a"
     },
     {
@@ -1624,6 +1724,18 @@
      "finding": "argument_note: stale markers; Pichot reliance",
      "response": "Accepted; Pichot now carries a source and counts once integrated.",
      "action": "argument_note revision 6"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "Pichot venue lacks volume and pages",
+     "response": "Added 34(1):2-13 with the published twin DOI.",
+     "action": "venue"
+    },
+    {
+     "round": "review-round4-C19",
+     "finding": "Pichot redteam action says 'not counted'",
+     "response": "Updated: counted (indirect) now that cache_source_url is recorded; R4 7 counted / 4 direct.",
+     "action": "redteam_response action"
     }
    ]
   }
@@ -1639,7 +1751,7 @@
    "how_it_compares": "Polyphonic symbolic replication measure with controlled positives; a candidate screen for MidiGenesis."
   }
  ],
- "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence is mainly from scientific workflows (one music-score diff method, qualitative evaluation); licensing evidence from text datasets plus one audio/music dataset audit. Gold et al. 2019 and Cheung et al. 2019 (novelty and musical pleasure) not read: no lawful PDF retrievable; three other novelty-and-liking studies (O'Toole and Horvát 2023; Zioga et al. 2024; Albury et al. 2023) were read in full and merged into C19-R4, reviewed in review-round3-C19. Red team RP-156 (2026-12-03): no music-specific study of memorisation in LLM-written plans or of screen recall on transformed symbolic borrowings was found; RP-110 T019 (OpenAlex repeat of the direct-link queries) stays open because OpenAlex returned HTTP 429.",
+ "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence is mainly from scientific workflows (one music-score diff method, qualitative evaluation); licensing evidence from text datasets plus one audio/music dataset audit. Gold et al. 2019 and Cheung et al. 2019 (novelty and musical pleasure) not read: no lawful PDF retrievable; three other novelty-and-liking studies (O'Toole and Horvát 2023; Zioga et al. 2024; Albury et al. 2023) were read in full and merged into C19-R4, reviewed in review-round3-C19. Red team RP-156 (2026-12-03): no music-specific study of memorisation in LLM-written plans or of screen recall on transformed symbolic borrowings was found; RP-110 T019 (OpenAlex repeat of the direct-link queries) stays open because OpenAlex returned HTTP 429. X4's invalid-edit class counts 56 exit-4 parameter refusals among its 80 (24 of 80 if only exit codes 5 and 7 are counted); the node has no room to say so, so the paper text must (review-round4-C19).",
  "wording_log": [
   "2026-12-03 evidence round 2 (revision 3): revised_claim updated because Foscarin et al. (music score diff) and Agnew et al. (music dataset licensing audit) now support R1 and R3; needs re-review.",
   "2026-12-03 lead pass: revised_claim Foscarin et al. no longer implied as music provenance support (diff, not provenance; partial); documentation framework named, from review-round2-C15-C16-C18-C19.json",
@@ -1654,7 +1766,8 @@
   "2026-12-03 RP-111 (review-round3-C19): C19-R2 revised_text takes the review wording ('an independent symbolic test'; re-rhythmed, re-harmonised or outside-reference borrowings pass); Deng et al. moved to contrary; Velardo et al. partial; screen scope stated from the code.",
   "2026-12-03 RP-112 (review-round3-C19): C19-R3 revised_text restated against the code: reference and licence labels are user declarations checked only for form; reference labels are discarded, so nothing is recorded for references; 'at the point of use' removed.",
   "2026-12-03 RP-113 (review-round3-C19): Pichot et al. cache_source_url and version added; Miles et al. effect size corrected (d = 0.289); argument_note markers removed.",
-  "2026-12-03 RP-136 (review-round3-C19): revised_claim restated with the review's proposed wording (library screen over a track's top line; reference and licence labels are user declarations checked only for form); counterargument and CL-02..CL-04 corrected."
+  "2026-12-03 RP-136 (review-round3-C19): revised_claim restated with the review's proposed wording (library screen over a track's top line; reference and licence labels are user declarations checked only for form); counterargument and CL-02..CL-04 corrected.",
+  "2026-12-03 RP-111/RP-112/RP-136 (review-round4-C19): C19-R2 revised_text uses the review wording (re-rhythmed, ornamented, inner-voice or outside-reference borrowings can pass; 're-harmonised' dropped); C19-R3 revised_text 'reliably only when an audit checks it' and 'licence texts attached to material (archive assets, approved SoundFonts)'; node warrant R1 cites Souza et al.; node qualifiers 'not re-rhythmed or inner-voice copies'."
  ],
  "redteam_response": [
   {
