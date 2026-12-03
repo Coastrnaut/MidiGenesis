@@ -95,7 +95,6 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
     if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
-    if (opt_.manifestDir.isEmpty()) opt_.manifestDir = QCoreApplication::applicationDirPath() + "/models/manifests";
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
@@ -346,7 +345,7 @@ void MainWindow::build() {
     variations_ = new VariationBrowser(doc_, this);
     evaluation_ = new EvaluationPanel(doc_, this);  // MG-276
     jobs_ = new JobManager(this);
-    models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
+    models_ = new ModelManager(opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
     models_->setProviderFactory(providerFactory_);  // MG-482
     {
         // MG-484: the persisted role routing table (role, task and profile ids only; invalid data loads the offline default).
@@ -517,11 +516,10 @@ void MainWindow::build() {
         qobject_cast<QHBoxLayout*>(roll_->parentWidget()->layout())->insertWidget(0, keyboard_);
     }
     {
-        // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
-        const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;
+        // MG-294: the user-local SoundFont approval manifest next to the settings file (nothing is shipped).
         const QString userManifest = opt_.settingsFile.isEmpty() ? qt::defaultUserSoundFontManifest()
                                                                  : QFileInfo(opt_.settingsFile).absolutePath() + "/soundfonts.json";
-        instrumentPreview_ = new InstrumentPreviewPanel(doc_, transport_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
+        instrumentPreview_ = new InstrumentPreviewPanel(doc_, transport_, opt_.settingsFile, QStringList{},
                                                         userManifest, this);
         tabifyDockWidget(q, dock(instrumentPreview_, tr("Instrument preview"), "instrumentPreviewDock", Qt::BottomDockWidgetArea));
         j->raise();
