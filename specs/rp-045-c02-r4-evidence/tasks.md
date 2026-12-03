@@ -103,3 +103,13 @@ Status: implemented, awaiting re-review.
 - [X] T030 Verify and merge Lu et al. 2026 SIMMER (arXiv 2606.14574; up to 56% latent failures) into C02-R4 contrary as revision 3 (missing)
 - [X] T031 Record reasons[C02-R4].redteam_response answering every R4 finding (one-group cluster, Gundawar, StruSpec, Self-Refine, music lint unevidenced) with a/b/c/d and the must_answer (budget-matched resampling; unencoded omissions); update no_direct_search if needed (missing)
 - [X] T032 Log the reconciliation (notes "RP-045 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)
+
+## Phase 10: Convergence
+
+- [X] T033 Relabel R4 links per the stated R4 directness rule (mechanism tested in LLM agents): Valmeekam 2023, Huang 2024, Valmeekam-Marquez 2023, Gundawar 2024 and Guan 2023 direct, Kamoi 2024 indirect (survey), lead_fix "directness per C02-R4 rule (round-4 review)", per lead decision 1 (contradicts)
+- [X] T034 Set StruSpec access to exactly "full_text" and move the licence to a separate licence field, per review-round4-C02 reasons[C02-R4] and lead decision 2 (contradicts)
+- [X] T035 Rewrite SIMMER finding, bearing and locator (self-verification by foresight cut latent failures 69-72% and Self-Refine cut total failures over 40% for frontier models; execution-feedback loops increased latent failures, Table 5) and concede it, per contrary_reviews[SIMMER] and lead decision 4 (contradicts)
+- [X] T036 Fix Stechly (k=15 is call-matched: feedback beat resampling in Game of 24 36-38% vs 28%; matched only at k=25; self-critique lowered accuracy in 3 of 4 domains) and Banayeeanzade (oracle best-of-N on the evaluation tests; 10 hard of 40 problems; gpt-oss-120b), per contrary_reviews (partial)
+- [X] T037 Rewrite C02-R4 revised_text per reason_tests[C02-R4].proposal (acceptance test with retries; GPT-4-era scope; frontier self-checks; encoded errors only) and update argument_note (contradicts)
+- [X] T038 Update redteam_response R4-F3, F4, F5, F6/F7 and must_answer per redteam_response_review (partial)
+- [X] T039 Log the reviewer's five music-resampling queries (3 Crossref, 2 arXiv) tagged RP-045, drop the unbacked red-team parenthesis from no_direct_search, and update quickstart Results, per no_direct_search_review (missing)

@@ -94,3 +94,10 @@ MVP is US1. End state: "implemented, awaiting re-review".
 - [X] T025 Mark MorpheuS as recurrence by construction, not development, and separate "recurrence" from "development" in the R2 argument_note, per reasons[R2].audit.overstated_links (contradicts)
 - [X] T026 Record reasons[C02-R2].redteam_response answering every R2 finding with a/b/c/d and the must_answer (what shows perceived development) (missing)
 - [X] T027 Log the reconciliation (notes "RP-043 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)
+
+## Phase 9: Convergence
+
+- [X] T028 Add to Theme Transformer (link counterevidence and the R2 contrary finding) that rated theme variation was 3.25 vs 3.29 for originals and theme-related MOS were similar, so the development failure rests on the authors' listening plus structureness, per review-round4-C02 contrary_reviews[Theme Transformer] (partial)
+- [X] T029 Reword Zhou et al. 2024 (one illustrative case; copying "occasionally"; condition-adherence GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9) and use "sometimes copied", per contrary_reviews[Zhou] (contradicts)
+- [X] T030 Fix Bhandari & Colton R2 locator (Sec 5 p.13, Sec 6 p.14), mark directness indirect and not independent of Shih et al., per contrary_reviews[Bhandari R2] (partial)
+- [X] T031 Rewrite C02-R2 revised_text per review-round4-C02 reason_tests[C02-R2].proposal with "sometimes copied", update argument_note and redteam_response R2-F3, and log "RP-043 round-4 fix" with quickstart Results (contradicts)
