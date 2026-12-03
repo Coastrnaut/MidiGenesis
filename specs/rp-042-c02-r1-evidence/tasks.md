@@ -113,3 +113,12 @@ Status: implemented, awaiting re-review.
 - [X] T029 Add to MELONS that the same paper's structure-conditioned PopMNet arm scored 2.31 vs 2.41 for the unconditioned baseline, per reasons[R1].audit.overstated_links (partial)
 - [X] T030 Record reasons[C02-R1].redteam_response answering every R1 finding (C&E lead sheet, Wang, MELONS, Kader, Bhandari, Schön, Dai 2022, no LLM-written plan, base rate) with a/b/c/d and the must_answer, and update argument_note, per reasons[R1].must_answer (missing)
 - [X] T031 Log the red-team reconciliation (notes "RP-042 red-team RP-139") in lit/search-log-C02.jsonl, recording the identity source used, and update quickstart Results (missing)
+
+## Phase 10: Convergence
+
+- [X] T032 Replace the false Wang 2024 limitation ("copied from real songs") with "Form is given (author-specified in the evaluations); both baselines also receive the phrase labels" and record its Sec 5.3 whole-song survey (57 participants, 32 measures, 3 selected samples per model, significantly better structure ratings), with directness direct, per review-round4-C02 links[Wang] (contradicts)
+- [X] T033 Add to MELONS counterevidence PopMNet-R 2.54 (real-song graph) and that no test was reported for PopMNet vs CP-Transformer; note PopMNet is a two-network hierarchical system and MELONS generated vs real graphs did not differ (3.53 vs 3.60), per review-round4-C02 links[MELONS] (partial)
+- [X] T034 Relabel Kader & Karmaker and Bhandari & Colton contrary entries directness indirect (reviews) with lead_fix, per review-round4-C02 contrary_reviews and lead decision 3 (contradicts)
+- [X] T035 Rewrite C02-R1 revised_text and argument_note per review-round4-C02 claim_wording.r1_revised_text and argument_notes[C02-R1] (lead sheet, structure graph or given form; PopMNet 2.31/2.54 vs 2.41, no test; two whole-song listening studies; PopMNet out of the flat-generator list) (contradicts)
+- [X] T036 Correct redteam_response R1-F6 (answer a: fidelity to a given form), R1-F7 (PopMNet-R, no test) and R1-F10 (concession: engine content must respond to position, unchecked), per review-round4-C02 redteam_response_review (partial)
+- [X] T037 Log the round-4 fixes (notes "RP-042 round-4 fix") and update quickstart Results (missing)

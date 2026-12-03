@@ -28,3 +28,11 @@ Applied review-round3-C02 node_review and claim_wording (T020-T024):
 - Claim-level redteam_response in lit/C02.json (5 findings, all answered).
 - argument-nodes/C02.md: Claim, Warrant, Qualifiers, Strongest counterargument (the red team's, answered head-on by concession) and Experiments rewritten; 275 words in the six fields; new "Red-team answers" section outside the fields; Open items and Check refreshed.
 - T018 (heading form) remains a lead decision; the lead adversarial check is still pending (Check line).
+
+## Results (round-4 review fixes, 2026-12-03)
+
+- revised_claim: 'lead sheet, structure graph or given form'; 'most hierarchies are taken from real songs' replaced (MELONS and Compose & Embellish generate their own; Wang's forms author-specified); frontier self-check clause added; wording_log entry with a correction to the RP-139 Wang statement.
+- Claim-level redteam_response C-F2 and C-F5 updated.
+- argument-nodes/C02.md: Claim (structure graph or given form), R3 warrant (long notes and a closing tonic), R4 warrant scoped to GPT-4-era self-critique with retries, SIMMER and 'sometimes copy' in the counterargument, 'R1's one 15-listener whole-song study', 'X6 (metric check, not C02 evidence)', C17 and C15 edges confirmed with reasons; 273 words in the six fields.
+- Red-team answers, Open items and Check refreshed. T018 (heading form) and T019 (lead adversarial check) remain the lead's.
+- Search-log entries tagged round-4; reviewer checklists stay open.

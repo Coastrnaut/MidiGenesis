@@ -30,3 +30,10 @@ Applied review-round3-C02 to C02-R3 in lit/C02.json (T018-T023):
 - Verdict stands with one overstatement: clause (b) now "one VAE generator without position information did not reproduce this marking" (Dai 2022 Sec 4.1.1 verified: 4- and 8-bar phrases); clause (a) limits cadential harmony to pop and says long notes are corroborated in folk melodies.
 - Dai 2022 link limitation rewritten; argument_note concedes (b) and (c) are unreplicated POP909 studies.
 - reasons[C02-R3].redteam_response: 5 findings plus the must_answer (c: no replication found). Cenkerová 2018 not merged (no lead instruction; van Kranenburg already corroborates clause a).
+
+## Results (round-4 review fixes, 2026-12-03)
+
+- Dai, Yu and Dannenberg 2022: entailment and limitation now state the measured melodic tonic and that fixed-length VAE outputs were treated as phrases.
+- C02-R3 clause (b): 'one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases)'; note updated.
+- redteam_response R3-F1 updated; R3-F5 recoded a -> c. Counts: R3 5 counted.
+- Search-log entries tagged round-4; reviewer checklists stay open.

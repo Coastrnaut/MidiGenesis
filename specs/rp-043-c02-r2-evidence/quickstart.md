@@ -26,3 +26,11 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 - Theme Transformer: Sec VIII-C development failure and structureness 3.16 vs 3.39 (Table IV, group 2) added to counterevidence and as an R2 contrary entry.
 - Merged as R2 contrary (revision 3, redteam-RP-139): Zhou et al. 2024, Ren et al. 2020, Bhandari & Colton 2024. MorpheuS marked recurrence by construction; the note separates recurrence from development.
 - reasons[C02-R2].redteam_response: 9 findings answered plus the must_answer (c).
+
+## Results (round-4 review fixes, 2026-12-03)
+
+- Theme Transformer: rated theme variation 3.25 vs 3.29 for originals added to link counterevidence and the contrary finding.
+- Zhou et al. 2024: one illustrative case, copying 'occasionally', condition-adherence GPT-4 6.3 / Gemma 4.6 / Llama2 4.3 / Qwen 2.9; 'sometimes copied'.
+- Bhandari & Colton (R2): locator p.13 (Sec 5) and p.14 (Sec 6), indirect, not independent of Shih et al.
+- C02-R2 revised_text rewritten per the reviewer's reason_tests proposal; argument_note and R2-F3 response updated. Counts: R2 3 counted, 3 direct.
+- Search-log entries tagged round-4; reviewer checklists stay open.
