@@ -29,7 +29,8 @@ REGISTER = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
 
 FEATURES = {
     "MG-583": {
-        "doc": Path("docs"), "lab", "engineering", "rounds", "round4", "research", "onboarding-and-ia.md", "topics": {
+        "doc": Path("docs") / "lab" / "engineering" / "rounds" / "round4" / "research" / "onboarding-and-ia.md",
+        "topics": {
             "T1": "First-run onboarding",
             "T2": "AI connection from key to model",
             "T3": "Tabbed and workspace layouts",
