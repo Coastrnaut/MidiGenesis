@@ -42,7 +42,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 | T030 Trace audit of at least 5 nodes (SC-002) recorded in specs/r | all | - | open | - |
 | T031 Close RP-118..RP-137 in ledger.json with evidence paths and  | RP-118..RP-137 | pending | open | - |
 | T032, T034-T036 | see tasks.md | - | done | 708d9805 (T032); Phase 8 (T034-T036) |
-| T033 independent review of checklists/argumentation.md | - | - | open | 0 of 18 items ticked |
+| T033 independent review of checklists/argumentation.md | - | - | done | 18 of 18 ticked 2026-12-03; spec.md Clarifications "Checklist review 2026-12-03"; plan.md storage update |
 | T037-T041 Phase 9 edge reconciliation | all | - | done | argument-nodes C01, C04-C07, C09, C13-C16; argument-map.md Dependency structure and Edges |
 | T042 owners of C02, C10, C18, C20 | - | - | open | listed in argument-map.md Edges |
 | T043-T045 Phase 10 convergence | all | - | done | C05/C13 labels; status.md |

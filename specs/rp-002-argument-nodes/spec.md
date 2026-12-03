@@ -31,6 +31,62 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Who edits the manuscript? → A: The integration lead only, after the node passes its check; each change cites
   the node.
 
+### Checklist review 2026-12-03
+
+Independent review of `checklists/argumentation.md` (T033) by a reviewer who did not write this spec. These
+clarifications record decisions already taken in delivery or fill gaps the checklist found; where they differ from
+text above, they supersede it.
+
+- Q: Where do nodes live and what is their heading? → A: One file per claim, `docs/lab/paper/argument-nodes/C##.md`,
+  linked from the argument-map.md status table (not inline under `## Claim nodes`; see status.md T044). Each file
+  starts with `### C## (RP-1xx) - <short title>` followed by the bullet fields of contracts/argument-node.md
+  (`Claim (final)`, `Warrant`, `Qualifiers`, `Strongest counterargument` with `**Response:**`, `Experiments`,
+  `Edges`, then `Check`). Notes outside the six fields (open items, sources) may follow and are not part of the node.
+  argument-map.md keeps the thesis, pillars, dependency structure, Edges tables and status table. FR-001's "in the
+  argument map" means "linked from the argument map".
+- Q: How are the "about 250 words" counted? → A: Whitespace-separated tokens of the six field lines, bold labels
+  included; the heading, bullet markers, the Check line and notes outside the fields are excluded. Target 250, hard
+  limit 275.
+- Q: What does a concession contain (CHK002)? → A: It names what the counterargument takes away (which reason,
+  scope or effect is given up) and the matching change: the `Claim (final)` wording drops or narrows that part, or a
+  qualifier states it. A concession that leaves the claim wording and qualifiers unchanged is not a concession.
+- Q: What makes the combined thesis final (CHK003)? → A: Its wording in argument-map.md `## Combined thesis` is the
+  conjunction of the pillar statements, each no stronger than the `Claim (final)` wordings of its member nodes and
+  carrying their strongest shared qualifier; it is final when all 20 nodes have passed their check (FR-007), and the
+  manuscript abstract and introduction are then aligned to it (T029).
+- Q: What separates a warrant from a restatement of the reasons (CHK004)? → A: Besides "claim, because R1..R4", the
+  warrant contains a joining step: one clause that says how the reasons together reach the claim (which reason
+  covers which part of the claim, or why no reason alone suffices). A list of R1-R4 without that clause does not meet
+  FR-002.
+- Q: What do the edge relations mean (CHK006)? → A: `A supports B`: A's claim is a premise for part of B's warrant;
+  its inverse is `B depends on A` (or `B supported by A`). `A qualifies B`: A limits B's scope or strength without
+  being a premise; inverse `B qualified by A`. Only these count as edges (SC-004) and each appears in both nodes.
+  Other links ("relates to", pillar siblings, "P# with") are non-inferential, listed as such in argument-map.md
+  `## Edges`, and carry no support.
+- Q: When does a manuscript sentence "say no more than its node" (CHK007, CHK011)? → A: When every assertion in it
+  maps to a field of the node, it keeps the node's qualifiers that bound that assertion, and it does not widen scope
+  (more systems, styles or providers), turn "can"/design rationale into a measured result, or add a quality or
+  listening claim. The lead compares claim by claim and records per claim the sentences checked and any rewrite in
+  status.md; SC-005 counts sentences failing this test.
+- Q: Is the ban on music-quality claims node-level too (CHK009)? → A: Yes: no node field, thesis sentence or
+  manuscript sentence claims better music or listening quality (FR-005, FR-006, contract rule, FR-008 by
+  transitivity); symbolic metrics are named as diagnostics (C13).
+- Q: Why is a sample of 5 enough for SC-002 (CHK010)? → A: The sample takes one node per pillar P1-P5, chosen by the
+  auditor, not the author. Any untraced statement extends the audit to every node of that pillar; SC-002 is met only
+  with 0 untraced statements in all audited nodes.
+- Q: What if a claim's evidence ends blocked or with fewer than 2 reasons supported (CHK012)? → A: The node is still
+  written. `Claim (final)` keeps only what the supported reasons carry (or is labelled design rationale), the
+  qualifiers name the blocked or unsupported reasons, and the warrant does not lean on them.
+- Q: What is reopened when a node changes (CHK013)? → A: A node is reopened when WP1, a red team or a review changes
+  its claim wording, a counted link or a bearing result. Every node with an edge to it re-checks its Edges field and
+  any field that cites the changed node; argument-map.md Edges tables are refreshed in the same change.
+- Q: May WP2 add literature (CHK017)? → A: No. A node cites only works counted in claim-evidence-matrix.csv or
+  entered in counterarguments.md / lit/redteam-C##.json through WP1 or the red-team features (RP-138..RP-157) and
+  integrate.py. A source found while writing a node goes to its WP1 or red-team owner first.
+- Q: What if a reason's WP1 `argument_note` is missing (CHK018)? → A: The node author writes from the matrix rows and
+  the reason entries in lit/C##.json, marks the gap in the node's notes outside the six fields and in status.md, and
+  the node cannot pass its check until the note exists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each claim has a complete argument node (Priority: P1)
