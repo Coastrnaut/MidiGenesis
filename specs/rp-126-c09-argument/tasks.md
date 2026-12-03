@@ -105,3 +105,11 @@ Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json
 
 - [X] T031 Add a joining clause to the C09 Warrant in docs/lab/paper/argument-nodes/C09.md saying how R1-R4 together reach the claim: "Jointly, each reason gives one designed property, under its named conditions; R2 also limits history to changes, not causes." (R1 recover, R2 restore, R3 isolate, R4 transfer = the claim's four designed properties; Qualifiers give the conditions; R2 argument_note 'history is not causal provenance' = 'history records workspace changes, not causes'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
 - [X] T032 Keep the six fields <= 275 words by the RP-002 count (node_words.py): no trim needed; also C07 edge corrected to 'Gray, Haerder-Reuter; count once; Pillai contrary in both' (Pillai is counted once as contrary per review-round4-C09 and round-5 node_review; C07 concedes Pillai as storage bugs); 252 -> 274 (partial)
+
+## Phase 12: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T033 Node Check line (outside the word count): "Check: round-5 re-review applied; lead re-check pending" -> "Check: review-round5-C09 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 13: Convergence
+
+- [ ] T034 Replace the whole-file `wc -w` word rule (spec.md Assumptions "FR-006 (word limit counted with `wc -w` on the whole file)"; contracts/node.md acceptance 2 "counted over the whole block") by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; hard limit 275) with a dated note: the node is 274 by the RP-002 rule but 297 by whole-file `wc -w`, per FR-006 and contracts/node.md acceptance 2 (contradicts)

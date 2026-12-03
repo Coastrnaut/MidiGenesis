@@ -121,3 +121,19 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T043 Node C10.md: add a joint-entailment warrant sentence; give the C09 edge an allowed relation (qualifies C09) with a reason and status (flagged: C09 names no C10 edge); restate C04-C06 as reciprocated (each lists 'qualified by C10 (consent)') and C11 as reciprocated; update the open-items note — done: warrant "Jointly: R1 cuts requests; R2-R3 bound what the rest carry and where; R4 removes the default store"; Edges: C04-C06, C11, C12 reciprocated; qualifies C09 (flagged); open items updated
 - [X] T044 lit/C10.json: prefix the C10-R4 entailment of arXiv 2610.41045 with the 'content' clause tag (RP-077 FR-013) and the Zhan et al. C10-R3 context with 'Mechanism class:' (RP-076 FR-013 form); wording_log entries carry the previous text; verdict, access, source_url, cache_sha256 and directness unchanged — done: two tags added; two wording_log entries with previous text; protected fields asserted unchanged
 - [X] T045 Run `python -I scripts/quality_gate.py scan` (T10 clean) and check lit/C10.json parses — done: quality_gate scan 0 wording hits; lit/C10.json parses
+
+## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C10.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T046 Node Warrant joining clause: "Jointly: R1 cuts requests; R2-R3 bound what the rest carry and where; R4 removes the default store." -> "Jointly, R1 cuts requests, R2 and R3 limit what the rest carry and where, and R4 removes the default store." (plain sentence; "limit" matches C10-R2/R3 revised_text; node 271 -> 274) — done
+- [X] T047 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 14: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T048 Node Check line (outside the word count): "Check: pending (lead adversarial check)" -> "Check: review-round5-C10 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 15: Convergence
+
+- [ ] T049 Amend contracts/c10-node.md item 1 ("with `## C10`") to the `### C10 (RP-127) - <short title>` heading that FR-011 and the Clarifications now name, with a dated note, per FR-011 and contracts/c10-node.md item 1 (contradicts)
+- [ ] T050 Update the C10 node Open items sentence "C09 edge (spec clarification: qualifies C09) flagged: C09 names no C10 edge": C09 Edges now list "qualified by C10 (opt-in transcripts)" and C10 Edges mark the edge reciprocated (outside the six fields), per contracts/c10-node.md item 6 (contradicts)

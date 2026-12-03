@@ -148,3 +148,11 @@ contracts/node.md refreshed to match delivery: words are counted over the six fi
 
 Six fields 260 -> 271 words (RP-002 counting rule: whitespace tokens of the six bulleted fields with bold labels;
 heading and Check excluded).
+
+## Joining-clause review (independent reviewer, 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant | "Jointly, ... and stop reasons expose detectable incompleteness (R4)" (was "So, jointly, ... expose incompleteness (R4)"; word-neutral) | lit/C12.json revised_claim ("make mechanically detectable incompleteness ... visible"; "do not reveal runs that end normally but incomplete"); C12-R4 revised_text |
+
+Six fields 271 -> 271 words (RP-002 rule).

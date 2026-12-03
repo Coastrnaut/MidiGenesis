@@ -15,6 +15,8 @@ Reuses `specs/rp-002-argument-nodes/data-model.md` (Claim node, Edge, Adversaria
 
 Validation: 250 words target, 275 hard limit, counted as whitespace tokens of the whole node block including the
 heading and the Check line (`wc -w`, as in `node_review.word_count` of review rounds 5-6; spec.md Clarifications);
+superseded 2026-12-03 (T047) by the RP-002 rule: six field lines, bold labels included, heading, bullet markers and
+Check excluded (spec FR-007, SC-003);
 each statement traceable; no music-quality or perceived-coherence claim.
 
 Refreshed 2026-12-03 to match the delivered node (`docs/lab/paper/argument-nodes/C18.md`, round 6: 275 words by

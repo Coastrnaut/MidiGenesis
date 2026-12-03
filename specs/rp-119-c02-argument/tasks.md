@@ -137,3 +137,7 @@ Note (round 5): results recorded in research.md (the round-5 brief limits writes
 - [X] T039 Check that every C02 node statement follows from counted links, counterarguments.md, redteam-C02.json or experiments.md (X6 24/24 and 19/24; X1 60/60; X2 24/24 vs 6/24), per checklist review SC-002 — done: X6 24/24 and 19/24, X1 60/60, X2 24/24 vs 6/24 match experiments.md; claim and counterargument trace to lit/C02.json and redteam-C02.json
 - [X] T040 Run `python -I scripts/quality_gate.py scan` (T10 clean) and record the word count — done: quality_gate scan 0 wording hits; six fields 263 words
 - [X] T041 Drop the C02 "relates to C01" edge (C01 dropped it as non-inferential; edges reconciliation) and refresh the Open items note; update docs/lab/paper/argument-map.md (C02 status row, "Not reciprocated" table, label-fixes note, C01-C18, C10-C04..C06, C10-C09, C14-C20 rows) to match the nodes after this phase (C10, C17, C18, C19, C20 edges) — done: C02 Edges start "supports C17"; argument-map.md not-reciprocated table now lists C10-C09 and C20-C01, label-fixes note says none left, C02 status row updated
+
+## Phase 13: Convergence
+
+- [ ] T042 Align the word-count rule in contracts/c02-node.md item 2 and data-model.md Constraints (`wc -w` of the field lines, which counts the six bullet markers: 269) with the RP-002 rule (six field lines, bold labels included; heading, bullet markers, notes and Check excluded: 263; hard limit 275) with a dated note, per contracts/c02-node.md item 2 (partial)

@@ -34,7 +34,7 @@ honesty of the claim wording (no perceived coherence, no tested album feature) a
 
 ## Acceptance Criteria Quality
 
-- [x] CHK012 Can "about 250 words" be measured with a stated counting rule (fields only, heading and Check line excluded)? [Measurability, Spec §SC-003, quickstart.md] (Met: FR-007 and SC-003 now give the rule: wc -w over the whole block incl. heading and Check line, limit 275, target 250)
+- [x] CHK012 Can "about 250 words" be measured with a stated counting rule (fields only, heading and Check line excluded)? [Measurability, Spec §SC-003, quickstart.md] (Met: FR-007 and SC-003 give the rule; amended 2026-12-03, T047: RP-002 rule, six field lines with bold labels, heading, bullet markers and Check excluded, limit 275, target 250)
 - [x] CHK013 Can "0 untraced statements" be judged sentence by sentence without the author's interpretation? [Measurability, Spec §SC-002] (Met: SC-002: each node sentence maps to a trace.md row (matrix row, counterargument, X result or claim text))
 - [x] CHK014 Is "no circular support" defined for edges (e.g. C18 depends on C19 while C19 does not depend on C18)? [Clarity, Spec §SC-004] (Met: New Clarification defines circular support; sibling and related are not support)
 

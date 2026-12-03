@@ -118,3 +118,11 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T047 Node Warrant: reasons restated as "claim (Rn: sources)" and one closing "So, jointly, caller caps and shares bound spend (R1-R2), shipped paths never auto-resend uncertain calls (R3; a tests-only policy retries HTTP 500/502/503 twice), and stop reasons expose incompleteness (R4)" replaces the R3-only "so" — done
 - [X] T048 Node Edges: remove stale "(C05, C06 unreciprocated)" and "(records; unreciprocated)" (C05, C06, C09 now state the edges; RP-002 T054/T055); append a trace.md section; six fields 260 -> 271 words — done
 - [X] T049 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C12.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T050 Node Warrant joining clause: "So, jointly, ... stop reasons expose incompleteness (R4)." -> "Jointly, ... stop reasons expose detectable incompleteness (R4)." (Claim (final) and C12-R4 limit it to mechanically detectable incompleteness; tests-only retry note kept per review-round6-C12 W3; word-neutral; node 271) — done
+- [X] T051 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T052 Trace the new joining clause: trace.md row under "Joining-clause review (independent reviewer, 2026-12-03)" — done

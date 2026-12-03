@@ -109,3 +109,18 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 
 - [X] T051 Add a joining clause to the C01 Warrant in docs/lab/paper/argument-nodes/C01.md saying how R1-R4 together reach the claim: "Jointly, R1 gives the gap; R2 and R4 confine it to structure; R3 bounds plan fidelity." (R1 adherence gap; R2 validity and R4 bar-duration/length bookkeeping = 'mainly where direct writing fails structurally'; R3 lossy translation = 'brief-to-target fidelity is lossy and unmeasured'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
 - [X] T052 Keep the six fields <= 275 words by the RP-002 count (node_words.py): trimmed 'and' to ';' in R4 and 'Not bearing: X3 (C03, C16), X4 (C07), X5 (C08), X6 (C13), X7 (C14)' to 'Not bearing: X3-X7' (the mapping is in the other nodes' Experiments fields); 269 -> 274 (partial)
+
+## Phase 16: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C01.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T053 Node Warrant joining clause: "Jointly: R1 gives the gap, R2/R4 confine it to structure, R3 bounds plan fidelity." -> "Jointly, R2 and R4 place R1's gap in structure; R3 exposes lossy plan fidelity." (round 6 reframed R3 to exposure for correction, so "bounds" overstated it; 14 words, word-neutral; node 275) — done
+- [X] T054 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 17: Convergence
+
+- [ ] T055 Bring spec.md (Clarifications "two-clause structure (adherence via R1+R2; repeatable realisation and local edits via R3+R4)", the X1 "secondary clause" answer, US1/AC2, US2 "domain-training alternative") and contracts/c01-node.md items 2-5 (R3+R4 secondary clause, single 21-prompt comparison, X1 scope qualifier, domain-training counterargument, X1 "for, secondary clause") into line with the reviewed node with a dated note: since round 6 R3 is plan exposure for correction, R4 bar bookkeeping, old R3/R4 displaced to C20/C07, X1 bears on C20 and the counterargument is ComposerX/verifier training, per spec Edge Cases (re-review changes the wording) and contracts/c01-node.md items 2-5 (contradicts)
+
+## Phase 18: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T056 Node Check line (outside the word count): "**Check:** pending (lead adversarial check)." -> "**Check:** review-round8-C01 — pass; closed (adversarial-review.md, Round 2 (node checks)).", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done

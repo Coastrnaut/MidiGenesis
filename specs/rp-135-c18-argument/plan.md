@@ -28,7 +28,8 @@ reciprocated; RQ18 offline arms runnable, not run, after the unevaluated album l
 `argument-map.md` (pillars, provisional edges), `lit/C01.json`, `lit/C13.json`, `lit/C14.json`, `lit/C15.json`,
 `lit/C19.json` (revised claims for edge checks)
 **Storage**: `docs/lab/paper/argument-nodes/C18.md`; `specs/rp-135-c18-argument/trace.md`
-**Testing**: quickstart checks (six fields, <= 275 words by `wc -w` including heading and Check line, target 250,
+**Testing**: quickstart checks (six fields, <= 275 words by the RP-002 rule (six field lines, bold labels included;
+heading, bullet markers and Check excluded; amended 2026-12-03, T047, was `wc -w` of the whole block), target 250,
 trace audit, write scope);
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 **Target Platform**: written in the shared checkout `C:/GIT/MidiGenesis`; since the owner rule of 2026-12-03 research files live in the research worktree `.claude/worktrees/research-paper` (branch research/paper); no git writes, the lead commits

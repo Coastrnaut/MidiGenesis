@@ -93,3 +93,15 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 
 - [X] T036 Node Warrant: add "Jointly: R1-R3, controllable, checkable melody structure; R4, part separation." from C15-R1..R4 revised_text and the two-part revised_claim; trims: R3 "repetition is measurable, its realisation generator-dependent", Qualifiers "timbre also matters" dropped (Claim keeps "one segregation cue among several"); X1-X5 mapping kept (FR-011); six fields 272 -> 275 words; trace.md rows 59-61 — done
 - [X] T037 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C15.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T038 Node Warrant joining clause: "Jointly: R1-R3, controllable, checkable melody structure; R4, part separation." -> "Jointly, R1-R3 make melody structure, R4 part separation, checkable." (plain sentence; R3 supports measurability, not control, so the joint statement keeps checkability; control stays in R1, R2; 9 words; node 275) — done
+- [X] T039 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T040 Trace the new joining clause: trace.md row 62 — done
+
+## Phase 16: Convergence
+
+- [ ] T041 Amend contracts/c15-node.md item 4 ("the C15 entry of `counterarguments.md` (circularity)") with a dated note pointing to the closing-checklist Clarification: the node counterargument is the RP-152 red-team objection "not monotone in merit", per FR-006 and contracts/c15-node.md item 4 (partial)

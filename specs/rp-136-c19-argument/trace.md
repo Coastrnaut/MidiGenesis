@@ -148,3 +148,11 @@ excluded; limit 275).
 
 Node words: 272 -> 275 (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
 excluded; limit 275).
+
+## Joining-clause review (independent reviewer, 2026-12-03)
+
+| # | Field | Statement | Source | Class |
+|---|---|---|---|---|
+| J5 | Warrant | "Jointly, R1-R2 supply record and screen, which R3-R4 limit." replaces J1's telegraphic clause (same 9 words, same content) | as J1 | counted links + register |
+
+Node words: 275 -> 275 (RP-002 rule).
