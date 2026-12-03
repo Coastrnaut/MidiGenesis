@@ -70,3 +70,12 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R2.
 - [X] T021 Apply verdict "narrow": rewrite `revised_text` so tick timing fixes onset order and computable onsets/beat grid only, with durations, metre and metrical level conceded and the 13.63% duration loss named; add `wording_log` per RP-145 redteam C08-R2 verdict (partial)
 - [X] T022 Answer must_answer plainly: no MIDI export/re-import was run, so there is no measured onset, duration or metre agreement to compare with 13.63%; X5 is MGL-only (21/44) per RP-145 redteam C08-R2 must_answer (missing)
 - [X] T023 Log lookups in `lit/search-log-C08.jsonl`, screening rows in `lit/screening-C08.csv`; rewrite argument_note (4 sentences or fewer) and validate C08.json per FR-007/FR-008 (partial)
+
+## Phase 10: Convergence
+
+- [X] T024 Correct the Beyer and Dai 2024 C08-R2 link: replace "0.00 for MusicXML" with the authors' MusicXML-derived tokenization ("Ours": 2.64 missing, 0.40 extra, 3.72 duration, 0.01 staff, 1.54 stem); note that missing/extra mixes pitch and onset errors, so it supports only the duration clause; add `source_url` https://arxiv.org/pdf/2410.00210 after verifying the cached copy per review-round4-C08.json links C08-R2 Beyer (contradicts)
+- [X] T025 Correct the Beyer and Dai C08-R2 contrary: same Table 5 fix, and state in its bearing that it opposes the original reading (tick timing preserves notated timing), which the narrowed reason disclaims per review-round4 contrary_reviews C08-R2 Beyer (contradicts)
+- [X] T026 Correct the Borovik C08-R2 contrary (208 score files are MuseScore exports; 94 performance files are not) per review-round4 contrary_reviews C08-R2 Borovik (partial)
+- [X] T027 Rewrite the C08-R2 argument_note: "against 3.72% for the authors' MusicXML-derived tokenization"; "(direct; one exporter, one reconstruction)"; the onset clause rests on Raffel and Ellis (format statement), not on a measurement per review-round4 argument_notes C08-R2 (contradicts)
+- [X] T028 Record mirdata as partial (round-4 verdict) in the link notes; add `answer_type` codes to C08-R2 `redteam_response` and correct the response that repeats the 0.00 misreading per review-round4 links mirdata / redteam_coverage (partial)
+- [X] T029 Fix the Beyer and Dai rows in `lit/screening-C08.csv` (no 0.00 claim) and check every C08-R2 link for source_url/access/cache_sha256 per review-round4 claims / reconcile brief "Never break counting" (contradicts)
