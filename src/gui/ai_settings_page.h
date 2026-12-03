@@ -47,6 +47,9 @@ public:
     QString removeLocalConnection();
     bool detectLocalModel();   // starts detection (AiSettingsOpened); false when one is running
     QString useDetectedModel();
+    // Fix 2026-12-03: pins a Claude model id for the next Connect (empty = the newest Opus available to the key).
+    // Returns the status text it showed; an invalid id is refused and the stored pin is unchanged.
+    QString setPinnedModel(const QString& id);
 
     QString keyStatus() const;
     QString localStatus() const;
@@ -82,6 +85,7 @@ private:
     QLineEdit* key_ = nullptr;
     QLabel* keyState_ = nullptr;
     QLabel* keyStatus_ = nullptr;
+    QLineEdit* pin_ = nullptr;
     QLineEdit* endpoint_ = nullptr;
     QLineEdit* model_ = nullptr;
     QSpinBox* context_ = nullptr;

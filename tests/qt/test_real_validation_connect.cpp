@@ -50,6 +50,7 @@ class TestRealValidationConnect : public QObject {
 private slots:
     void initTestCase();
     void connectSelectsNewestOpusAndDeletesTestCredential();
+    void connectHonoursPinnedModel();
     void connectBlockedWithoutKeyFile();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
@@ -119,6 +120,29 @@ void TestRealValidationConnect::connectSelectsNewestOpusAndDeletesTestCredential
     QVERIFY(embeddingListedNotOffered);
     for (const auto& req : local.requests)
         QVERIFY2(mgtest::hostHeader(req) == "127.0.0.1:" + QByteArray::number(local.port()), req.left(300).constData());
+}
+
+// Fix 2026-12-03: --pin-model connects to exactly that listed model (no newest-Opus choice) and the run record names it;
+// an unlisted pin connects nothing and never falls back.
+void TestRealValidationConnect::connectHonoursPinnedModel() {
+    const QString out = path("connect-pinned");
+    QCOMPARE(run({"connect", "--out", out, "--key-file", keyFile_, "--local", "no", "--mock", "yes", "--pin-model", "claude-opus-mock-7"}), 0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    const Json& c = r["claude"];
+    QCOMPARE(c["connected"].asBool(), true);
+    QCOMPARE(QString::fromStdString(c["pinned_model"].asString()), QString("claude-opus-mock-7"));
+    QCOMPARE(QString::fromStdString(c["selected"]["id"].asString()), QString("claude-opus-mock-7"));
+    QCOMPARE(c["selected"]["pinned"].asBool(), true);
+    QCOMPARE(QString::fromStdString(c["model_id_used"].asString()), QString("claude-opus-mock-7"));
+    QCOMPARE(c["credential"]["verified_absent"].asBool(), true);
+    const QString out2 = path("connect-pinned-missing");
+    QVERIFY(run({"connect", "--out", out2, "--key-file", keyFile_, "--local", "no", "--mock", "yes", "--pin-model", "claude-opus-gone"}) != 0);
+    const Json r2 = readJson(QDir(out2).filePath("result.json"));
+    const Json& c2 = r2["claude"];
+    QCOMPARE(c2["connected"].asBool(), false);
+    QCOMPARE(QString::fromStdString(c2["error_kind"].asString()), QString("pinned_unavailable"));
+    QVERIFY(c2["model_id_used"].asString().empty());
+    QVERIFY(!c2.contains("selected"));
 }
 
 void TestRealValidationConnect::connectBlockedWithoutKeyFile() {

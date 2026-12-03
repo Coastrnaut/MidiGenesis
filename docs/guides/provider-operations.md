@@ -103,7 +103,12 @@ What happens on Connect:
    same guarded transport and network policy as every other provider request. It admits only the official origin.
    Listing models generates no tokens.
 3. The newest Opus model the key can use is chosen by the provider's own model line, lifecycle, release date and list
-   order. No model id is built in.
+   order. No model id is built in. **Pinned model:** if you pin a model id in AI settings (*Pinned Claude model id*,
+   stored as `providers/claude/pinnedModel`; empty by default), Connect uses exactly that model when the key lists it
+   and it is not retired, whatever its line, and skips the newest-Opus choice. If the key cannot use the pinned model,
+   Connect stops with *pinned model unavailable*: nothing is stored and no other model is chosen. The connect check
+   tool takes the same pin as `real_validation connect --pin-model <id>` and records `pinned_model` and
+   `model_id_used`.
 4. The key is stored in Windows Credential Manager (`MidiGenesis/claude-api-key`) and nowhere else.
 5. Your consent is recorded for the official destination and that model. You can revoke it later.
 6. The provider settings switch to Claude with that model. The network allowlist gains `api.anthropic.com`, and
@@ -126,6 +131,7 @@ Errors are typed, and none of them repeats the key:
 | no Opus | No Opus model is available. The dialog offers the best available model, and you must accept it with a second button. |
 | store failed | Credential Manager or the settings could not be written. Everything was rolled back. |
 | cancelled | You stopped the check. Nothing was stored. |
+| pinned model unavailable | The pinned model is not listed for the key, or retired. Nothing was stored; pin another model or clear the pin. |
 
 Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
 Qt-free `mg::ai::ClaudeConnector` with the service ports `mg::qt::HttpClaudeModelsPort` and
@@ -551,7 +557,8 @@ by replaying the answers that were recorded, never by re-sending the requests. E
 carries this statement.
 
 **What is audited.** A `RecordingProvider` (`midigenesis/ai/audit.h`) placed around the provider chain
-writes one record per exchange: provider and model, whether it was a mock, a SHA-256 of the request
+writes one record per exchange: provider and model (the id the provider reports it served; when that differs from the
+requested or pinned id, the requested id is kept beside it as `requested_model`), whether it was a mock, a SHA-256 of the request
 schema (tool definitions and output schema), the tool names, SHA-256 of the request and of the
 response, stop reason, token usage (including reasoning tokens when reported), the failure code, and
 the provider's request id with secrets removed. Without a transcript the audit contains no prompt or

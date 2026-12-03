@@ -71,9 +71,17 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     keyStatus_->setObjectName(QStringLiteral("aiKeyStatus"));
     keyStatus_->setWordWrap(true);
     keyStatus_->setFocusPolicy(Qt::TabFocus);
+    pin_ = new QLineEdit(claude);
+    pin_->setObjectName(QStringLiteral("aiClaudePinnedModel"));
+    pin_->setAccessibleName(tr("Pinned Claude model id (empty: the newest Opus available to the key)"));
+    pin_->setPlaceholderText(tr("Pin a model id, or leave empty for the newest Opus"));
+    connect(pin_, &QLineEdit::editingFinished, this, [this] {
+        if (pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
+    });
     cform->addWidget(keyState_);
     cform->addWidget(key_);
     cform->addLayout(keyRow);
+    cform->addWidget(pin_);
     cform->addWidget(keyStatus_);
     column->addWidget(claude);
 
@@ -152,6 +160,7 @@ void AiSettingsPage::post(const QString& text, bool assertive) {
 void AiSettingsPage::loadSettings() {
     auto st = openSettings(deps_.settingsFile);
     settings_ = qt::loadProviderSettings(*st);
+    pin_->setText(settings_.claudePinnedModel);
     endpoint_->setText(settings_.localEndpoint);
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
@@ -172,6 +181,26 @@ void AiSettingsPage::refreshKeyState() {
 QString AiSettingsPage::keyStatus() const { return keyStatus_->text(); }
 QString AiSettingsPage::localStatus() const { return localStatus_->text(); }
 QString AiSettingsPage::privacyText() const { return privacy_->toPlainText(); }
+
+QString AiSettingsPage::setPinnedModel(const QString& id) {
+    QString text;
+    if (id.trimmed().isEmpty()) {
+        settings_.claudePinnedModel.clear();
+        saveSettings();
+        text = tr("No model is pinned: Connect picks the newest Opus model available to the key.");
+    } else if (auto v = qt::validateModelId(id); v.ok()) {
+        settings_.claudePinnedModel = v.value();
+        saveSettings();
+        text = tr("Pinned model %1: Connect uses exactly this model, or stops if the key cannot use it (no other model "
+                  "is chosen).").arg(v.value());
+    } else {
+        text = tr("The pinned model was not changed: %1").arg(QString::fromStdString(v.error().message));
+    }
+    pin_->setText(settings_.claudePinnedModel);
+    keyStatus_->setText(text);
+    post(text, false);
+    return text;
+}
 
 QString AiSettingsPage::replaceKey(const QString& key) {
     const auto r = account_->replaceKey(key);
