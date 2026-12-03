@@ -6,7 +6,7 @@
   {
    "id": "C06-R1",
    "text": "Because feedback reveals omissions.",
-   "revised_text": "Because specific feedback, especially from checkable criteria, reveals omissions that a revision step can repair; intrinsic feedback is unreliable and some reported gains reflect underspecified initial prompts.",
+   "revised_text": "Because specific feedback, especially from checkable criteria, reveals omissions that a revision step can repair; self-generated feedback has helped in some tasks (Self-Refine) but its mechanism there is the authors' interpretation, not a measurement, and intrinsic feedback is unreliable in others.",
    "status": "narrowed",
    "links": [
     {
@@ -369,5 +369,8 @@
    "how_it_compares": "Self-evaluation stage with toolbox checks; ablation (Table 5) shows self-eval raised expert-rated quality slightly while lowering conception scores."
   }
  ],
- "gaps": "No study of bounded revision on symbolic music constraints; no literature found on whether bounded revision changes aesthetic or musical quality (the original aesthetics clause is untested); most evidence from code and reasoning tasks."
+ "gaps": "No study of bounded revision on symbolic music constraints; no literature found on whether bounded revision changes aesthetic or musical quality (the original aesthetics clause is untested); most evidence from code and reasoning tasks.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
 }

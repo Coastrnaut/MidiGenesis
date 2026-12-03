@@ -1,7 +1,7 @@
 {
  "claim": "C05",
  "claim_text": "Executable musical tools can reduce unsupported revision diagnoses.",
- "revised_claim": "Executable tools that return observable facts and validate proposed edits are associated with fewer hallucinated diagnoses and invalid edits in text and code agents (hallucination is directly measured only in ReAct's 200 labelled HotpotQA trajectories); range- or diff-bounded edit actions beat whole-file rewrites in code repair, but this has not been tested for musical tools, the advantage can reverse for non-local edits, and trace-based attribution of remaining errors is still unreliable.",
+ "revised_claim": "Executable tools that return observable facts and validate proposed edits are associated with fewer hallucinated diagnoses and invalid edits in text and code agents (hallucination is directly measured only in ReAct's 200 labelled HotpotQA trajectories); in two code-repair studies, range- or diff-bounded edit actions resolved more tasks than whole-file rewrites (one baseline was whole-file redirection or sed, the other a single model reported in prose), but this has not been tested for musical tools, the advantage can reverse for non-local edits, and trace-based attribution of remaining errors is still unreliable.",
  "reasons": [
   {
    "id": "C05-R1",
@@ -87,7 +87,7 @@
   {
    "id": "C05-R2",
    "text": "Because structured patches make edits executable.",
-   "revised_text": "Because edits expressed as range- or diff-bounded actions (an edit command with explicit line ranges, or a patch) can be applied and checked mechanically and, in code repair, resolved more tasks than whole-file rewrites; this is not shown for JSON tool calls, and whole-file generation can win for non-local edits.",
+   "revised_text": "Because edits expressed as range- or diff-bounded actions (an edit command with explicit line ranges, or a patch) can be applied and checked mechanically and, in two code-repair studies, resolved more tasks than whole-file rewrites; this is not shown for JSON tool calls, and whole-file generation can win for non-local edits.",
    "status": "narrowed",
    "links": [
     {
@@ -356,5 +356,8 @@
    "how_it_compares": "Agent-computer interface with range edit command and linter guardrail; MidiGenesis's MCP tool registry with staged proposals is the musical analogue."
   }
  ],
- "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA. C05-R2 rests on two code-repair studies (SWE-agent, SWE-bench); the SWE-bench whole-file comparison covers one model."
+ "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA. C05-R2 rests on two code-repair studies (SWE-agent, SWE-bench); the SWE-bench whole-file comparison covers one model.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
 }
