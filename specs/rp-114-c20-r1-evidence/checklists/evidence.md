@@ -10,41 +10,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for all six candidates, naming the registry per identifier type (Crossref, DataCite, OpenAlex)? [Completeness, Spec §FR-001, research.md D4]
-- [ ] CHK002 Is the cached-copy requirement (location, recomputed hash, source URL) stated for every merged entry, including the fallback when a hash differs? [Completeness, Spec §FR-002, Edge Cases]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed for both links and contrary entries? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the content of a screening record for skipped and excluded candidates specified (decision, reason prefix "RP-114:", pointer to the other reason)? [Completeness, Spec §FR-007, Clarifications]
-- [ ] CHK005 Is the per-candidate verification table required and placed inside the feature directory? [Completeness, plan.md]
+- [x] CHK001 Are identity-verification requirements specified for all six candidates, naming the registry per identifier type (Crossref, DataCite, OpenAlex)? [Completeness, Spec §FR-001, research.md D4] (Met: FR-001 now names Crossref, DataCite (Zenodo) and arXiv per identifier type plus OpenAlex; verification.md records each)
+- [x] CHK002 Is the cached-copy requirement (location, recomputed hash, source URL) stated for every merged entry, including the fallback when a hash differs? [Completeness, Spec §FR-002, Edge Cases] (Met: FR-002 now requires docs/pdf cache, recomputed sha256 and source URL, with the Edge Case re-fetch/drop fallback)
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed for both links and contrary entries? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now covers links and contrary with revision, merged_from, music_domain and verification; data-model.md lists the fields)
+- [x] CHK004 Is the content of a screening record for skipped and excluded candidates specified (decision, reason prefix "RP-114:", pointer to the other reason)? [Completeness, Spec §FR-007, Clarifications] (Met: FR-007 now specifies decision, RP-114: prefix and the pointer to the other reason)
+- [x] CHK005 Is the per-candidate verification table required and placed inside the feature directory? [Completeness, plan.md] (Met: FR-007 and plan Storage name specs/rp-114-c20-r1-evidence/verification.md; delivered)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the placement rule (support, scope-bounding contrary, off-reason) stated precisely enough that two reviewers would place mirdata, Six et al. and Chen et al. the same way? [Clarity, Spec §FR-005, research.md D2]
-- [ ] CHK007 Is "direct" under the C20 rule defined with an operational test (tested on research software or a music-computing instrument) rather than by topic? [Clarity, Spec §FR-008, Clarifications]
-- [ ] CHK008 Is it unambiguous that Trisovic et al. is skipped (already counted) rather than added as contrary, and why? [Clarity, Clarifications]
-- [ ] CHK009 Is "concedes the strongest counterevidence" specified by naming which concessions the note must keep or add? [Clarity, Spec §FR-010, §SC-005]
+- [x] CHK006 Is the placement rule (support, scope-bounding contrary, off-reason) stated precisely enough that two reviewers would place mirdata, Six et al. and Chen et al. the same way? [Clarity, Spec §FR-005, research.md D2] (Met: FR-005, research D2 and the three per-work Clarifications fix each placement)
+- [x] CHK007 Is "direct" under the C20 rule defined with an operational test (tested on research software or a music-computing instrument) rather than by topic? [Clarity, Spec §FR-008, Clarifications] (Met: Clarification 1: tested (re-executed, rebuilt, replicated, measured) on research software or a music-computing instrument)
+- [x] CHK008 Is it unambiguous that Trisovic et al. is skipped (already counted) rather than added as contrary, and why? [Clarity, Clarifications] (Met: Clarification on scout-contra: Trisovic skipped as an already counted link, with the reason)
+- [x] CHK009 Is "concedes the strongest counterevidence" specified by naming which concessions the note must keep or add? [Clarity, Spec §FR-010, §SC-005] (Met: Clarification on counterevidence and SC-005 name the seed/data-variance, nondeterminism, data-copy and LLM concessions)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Does placing mirdata in `contrary` agree with R1's revised text ("but not data ... failures") and with the Bouthillier precedent? [Consistency, Spec §FR-005]
-- [ ] CHK011 Are directness labels for the rebuild studies consistent with how the counted research-code studies are labelled under the same rule? [Consistency, research.md D3]
-- [ ] CHK012 Is the decision not to add `no_direct_search` consistent with the 3 direct counted links and the umbrella rule? [Consistency, Spec §FR-009]
-- [ ] CHK013 Is the note-revision number (2) consistent with the note history recorded in `lit/C20.json` and the round-2 review? [Consistency, Spec §FR-014]
+- [x] CHK010 Does placing mirdata in `contrary` agree with R1's revised text ("but not data ... failures") and with the Bouthillier precedent? [Consistency, Spec §FR-005] (Met: Clarification 2 and research D2 place mirdata in contrary like Bouthillier, matching the 'but not data' text)
+- [x] CHK011 Are directness labels for the rebuild studies consistent with how the counted research-code studies are labelled under the same rule? [Consistency, research.md D3] (Met: research D3: counted research-code studies keep round-2 direct labels; package rebuild studies indirect by the same rule)
+- [x] CHK012 Is the decision not to add `no_direct_search` consistent with the 3 direct counted links and the umbrella rule? [Consistency, Spec §FR-009] (Met: FR-009: 3 direct counted links, so no no_direct_search; absence reported)
+- [x] CHK013 Is the note-revision number (2) consistent with the note history recorded in `lit/C20.json` and the round-2 review? [Consistency, Spec §FR-014] (Met: Clarification on argument_note_revision (revision 1 = round-2 note); later revisions governed by review files per the new Clarification)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can SC-004 (no merged support for an excluded failure source) be checked objectively from entailment and locator fields? [Measurability, Spec §SC-004]
-- [ ] CHK015 Is the closure report format ("counted 3 + merged pending M (links a, contrary b)") defined so the lead can reconcile it with the matrix? [Measurability, contracts/c20-r1-merge.md]
+- [x] CHK014 Can SC-004 (no merged support for an excluded failure source) be checked objectively from entailment and locator fields? [Measurability, Spec §SC-004] (Met: SC-004 is checked against each merged link's locator and entailment against R1's excluded failure sources (contract item 3))
+- [x] CHK015 Is the closure report format ("counted 3 + merged pending M (links a, contrary b)") defined so the lead can reconcile it with the matrix? [Measurability, contracts/c20-r1-merge.md] (Met: contracts/c20-r1-merge.md item 6 fixes the report string)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are preprint/published twins (Guix, Reproducible Builds, Chen et al.) covered with a single-key rule? [Coverage, Edge Cases, research.md D4]
-- [ ] CHK017 Is the case "all candidates fail or are off-reason" addressed without padding? [Coverage, Edge Cases]
-- [ ] CHK018 Is concurrent editing of `lit/C20.json` by RP-115..RP-117 and the other agent addressed (re-read, edit only C20-R1, serialize)? [Coverage, plan.md Constraints]
+- [x] CHK016 Are preprint/published twins (Guix, Reproducible Builds, Chen et al.) covered with a single-key rule? [Coverage, Edge Cases, research.md D4] (Met: Edge Case: one link keyed by the published DOI, read version stated (research D4))
+- [x] CHK017 Is the case "all candidates fail or are off-reason" addressed without padding? [Coverage, Edge Cases] (Met: Edge Case: keep the 3 counted links, report the outcome, never pad)
+- [x] CHK018 Is concurrent editing of `lit/C20.json` by RP-115..RP-117 and the other agent addressed (re-read, edit only C20-R1, serialize)? [Coverage, plan.md Constraints] (Met: Edge Case and plan Constraints: wait for proceed, re-read, edit only C20-R1, serial with RP-115..117)
 
 ## Dependencies, Assumptions and Scope
 
-- [ ] CHK019 Are the write boundaries (three lit files, C20-R1 object only, no ledger, matrix or counterarguments edits, no git writes) stated as requirements? [Scope, Spec §FR-011]
-- [ ] CHK020 Is the assumption that merged entries stay uncounted until the lead's re-review stated, and the RP-157 red team acknowledged without anticipating it? [Assumption, Spec §FR-012, Assumptions]
+- [x] CHK019 Are the write boundaries (three lit files, C20-R1 object only, no ledger, matrix or counterarguments edits, no git writes) stated as requirements? [Scope, Spec §FR-011] (Met: FR-011 and SC-006)
+- [x] CHK020 Is the assumption that merged entries stay uncounted until the lead's re-review stated, and the RP-157 red team acknowledged without anticipating it? [Assumption, Spec §FR-012, Assumptions] (Met: FR-012 and Assumptions (lead re-review; RP-157 not anticipated))
 
 ## Notes
 

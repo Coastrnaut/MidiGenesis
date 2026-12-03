@@ -19,7 +19,7 @@ the four counted links and refresh the argument note. Research data only.
 **Target Platform**: Windows shared checkout (no git writes)
 **Project Type**: research documentation (no native build, no ctest)
 **Performance Goals**: <= 15 OpenAlex searches for this reason (share of the 60-per-worker limit)
-**Constraints**: open access only; quotes < 15 words; Phase B waits for "proceed"
+**Constraints**: open access only; quotes < 15 words; OpenAlex key as bearer header only, never printed, logged or stored; <= 15 OpenAlex searches for this reason; Phase B waits for "proceed"
 **Scale/Scope**: 1 reason, 4 existing links, 0 candidates, 1 gap search
 
 ## Constitution Check

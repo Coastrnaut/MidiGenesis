@@ -78,6 +78,22 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   Flexer bounds algorithm validity by human inter-rater agreement, Daikoku et al. measure human-machine agreement;
   the note may name them in one concession sentence but describes each result.
 
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered files were read).
+
+- Q: Which files decide the success criteria? → A: `lit/C19.json` (the C19-R2 object), `lit/search-log-C19.jsonl`,
+  `lit/screening-C19.csv`, the reviewer files `lit/review-round*-C19.json` (a link is "counted" only when the lead's
+  independent re-review gives it verdict `supports`, as read by `tools/integrate.py`), the cached PDFs in `docs/pdf/` and
+  this feature's `verification.md` (the per-candidate audit table). No other source is needed.
+- Q: Later review rounds and the red team changed C19-R2 after this feature closed; are FR and SC re-judged against the
+  current file? → A: No. The FR/SC counts and the 4-sentence argument-note limit bind this feature's own output (the
+  revision-4 note and the merges recorded in `screening-C19.csv` rows starting "RP-111:"), as checked in
+  `review-round3-C19.json`. Later changes by review rounds 3-5 (`review-round3/4/5-C19.json`) and red team RP-156
+  (`redteam-C19.json`): relabels, moves between reasons, red-team contrary merges, the narrowed `revised_text` and
+  longer notes (current revision 7) are governed by those review files and by the RP-136 node word budget; the
+  reviewer's label always wins over this feature's label (FR-008). For C19-R2: Deng et al. was merged into `links` by this feature and moved to `contrary` in review round 4 (answer type c); Velardo et al. was restated partial; Morreale et al. sits in R2 `contrary` by the round-4 review decision, not by an RP-111 merge (so the Clarification above still holds for this feature).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Stories are numbered in narrative order; by priority, User Story 2 (P1) is implemented first (tasks.md Phase 3),
@@ -140,7 +156,8 @@ strongest one and states the concession.
 - **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref or DataCite (or the
   arXiv/PsyArXiv record for preprints): title, authors, year and venue as resolved.
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text cached under `docs/pdf` (legacy fallback
-  `out/paper-cache`) whose recomputed sha256 equals the recorded value.
+  `out/paper-cache`) whose recomputed sha256 equals the recorded value; the
+  entry's `source_url` records where the copy was fetched.
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; the finding is a paraphrase of at
   most 2 sentences with quotes under 15 words, and any numbers (for example r < .2, the grader-agreement bound) match
   the text.
@@ -158,7 +175,7 @@ strongest one and states the concession.
   with value 4.
 - **FR-010**: C19-R2 already has direct links, so no `no_direct_search` entry is added.
 - **FR-011**: Writes MUST be limited to the C19-R2 object of `lit/C19.json`, `lit/search-log-C19.jsonl` and
-  `lit/screening-C19.csv`; no git writes, no `.specify/feature.json`, no master artifacts.
+  `lit/screening-C19.csv`, plus this feature directory (`verification.md`); no git writes, no `.specify/feature.json`, no master artifacts.
 - **FR-012**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review" and
   reports "counted N + merged pending M".
 - **FR-013**: The note MUST state the modality gap: both contrary studies are audio, the screening in question is
@@ -184,7 +201,7 @@ strongest one and states the concession.
   and merged_from; 0 merged entries lack a cached file.
 - **SC-004**: The argument note has at most 4 sentences, names the bounded-validity finding, and keeps "possible
   overlap, not proof".
-- **SC-005**: No file outside the three permitted lit files changes during implement.
+- **SC-005**: No file outside the three permitted lit files and this feature directory changes during implement.
 
 ## Assumptions
 
@@ -193,4 +210,4 @@ strongest one and states the concession.
   `tools/integrate.py` are the lead's.
 - All three candidates concern music (`music_domain: true`).
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C19.json`.
-- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply.
+- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply; the OpenAlex key is sent only as a bearer header and is never printed, logged or stored; when keyed OpenAlex returns HTTP 429 the worker never falls back to keyless calls and uses Crossref, DataCite, the arXiv API or Europe PMC instead, logging the 429 in `search-log-C19.jsonl`; no Semantic Scholar, no paywall bypass, quotes under 15 words.

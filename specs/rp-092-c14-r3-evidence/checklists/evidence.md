@@ -10,38 +10,38 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-hash and locator checks required for both candidates? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Are the query families, sources and minimum counts of the direct search specified? [Completeness, Spec §FR-007, §Clarifications]
-- [ ] CHK003 Is the record of examined near-misses (for example Jonsson et al., sound synthesis) required in screening? [Completeness, Spec §US2]
-- [ ] CHK004 Are the fields added on merge (revision 3, merged_from, music_domain) specified? [Completeness, Spec §FR-005]
+- [x] CHK001 Are identity, cached-hash and locator checks required for both candidates? [Completeness, Spec §FR-003, §FR-004] (Met: FR-003/FR-004 for each merged candidate)
+- [x] CHK002 Are the query families, sources and minimum counts of the direct search specified? [Completeness, Spec §FR-007, §Clarifications] (Met: Clarification 2: >= 6 queries, >= 2 sources, four query families, tag RP-092)
+- [x] CHK003 Is the record of examined near-misses (for example Jonsson et al., sound synthesis) required in screening? [Completeness, Spec §US2] (Met: US2 scenario 1: screening lists examined near-misses)
+- [x] CHK004 Are the fields added on merge (revision 3, merged_from, music_domain) specified? [Completeness, Spec §FR-005] (Met: FR-005)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the scope of the DPP link limited to redundancy suppression rather than per-cell elitism? [Clarity, Spec §US1, §Clarifications]
-- [ ] CHK006 Is "independent source" defined (author lists checked against Mouret, Clune, Pugh, Soros, Stanley)? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "direct" for R3 defined operationally (niche or redundancy-aware selection tested on symbolic music or LLM music generation)? [Clarity, Spec §FR-002, §US2]
+- [x] CHK005 Is the scope of the DPP link limited to redundancy suppression rather than per-cell elitism? [Clarity, Spec §US1, §Clarifications] (Met: US1 scenario 2 and Clarification 1: redundancy suppression only)
+- [x] CHK006 Is "independent source" defined (author lists checked against Mouret, Clune, Pugh, Soros, Stanley)? [Clarity, Spec §Clarifications] (Met: Clarification 3: author lists checked against Mouret, Clune, Pugh, Soros, Stanley)
+- [x] CHK007 Is "direct" for R3 defined operationally (niche or redundancy-aware selection tested on symbolic music or LLM music generation)? [Clarity, Spec §FR-002, §US2] (Met: US2 and FR-002; later C14 rule recorded in the checklist-review Clarification)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the ledger baseline (2 verified) and the reviewed count (3 counted) have their difference explained? [Consistency, Spec §Context]
-- [ ] CHK009 Is the role of X7 consistent (scope statement only; filter untested)? [Consistency, Spec §FR-008, §Clarifications]
-- [ ] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications]
+- [x] CHK008 Do the ledger baseline (2 verified) and the reviewed count (3 counted) have their difference explained? [Consistency, Spec §Context] (Met: Context: ledger baseline predates QDAIF; review counts 3)
+- [x] CHK009 Is the role of X7 consistent (scope statement only; filter untested)? [Consistency, Spec §FR-008, §Clarifications] (Met: Clarification 5 and FR-008: scope statement only)
+- [x] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications] (Met: Clarification 4 and Assumptions)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the no-direct closure be checked objectively (one-line string; >= 6 tagged queries; >= 2 sources)? [Measurability, Spec §SC-002]
-- [ ] CHK012 Can the note's required elements (author overlap, measure dependence, X7 scope, <= 4 sentences) be checked objectively? [Measurability, Spec §SC-004]
+- [x] CHK011 Can the no-direct closure be checked objectively (one-line string; >= 6 tagged queries; >= 2 sources)? [Measurability, Spec §SC-002] (Met: FR-007/SC-002: one-line string, >= 6 tagged queries, >= 2 sources)
+- [x] CHK012 Can the note's required elements (author overlap, measure dependence, X7 scope, <= 4 sentences) be checked objectively? [Measurability, Spec §SC-004] (Met: FR-008 lists the elements; sentence rule in the checklist-review Clarification)
 
 ## Edge Case Coverage
 
-- [ ] CHK013 Is behaviour defined when a direct study is found only as an abstract? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the monograph identity (FnT DOI versus arXiv author version) addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Are hash mismatch and concurrent-edit cases addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is behaviour defined when a direct study is found only as an abstract? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: abstract_only, provisional, not counted)
+- [x] CHK014 Is the monograph identity (FnT DOI versus arXiv author version) addressed? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: Crossref DOI plus arXiv ID, PDF pages)
+- [x] CHK015 Are hash mismatch and concurrent-edit cases addressed? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: hash mismatch and concurrent edits)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-010]
-- [ ] CHK017 Is Jonsson et al. barred from supporting the note while it stays partial? [Consistency, Spec §US3]
+- [x] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-010] (Met: FR-010)
+- [x] CHK017 Is Jonsson et al. barred from supporting the note while it stays partial? [Consistency, Spec §US3] (Met: US3 scenario 1)
 
 ## Notes
 

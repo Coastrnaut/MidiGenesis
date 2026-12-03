@@ -48,6 +48,16 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which sources make up the no-direct trail? → A: OpenAlex and Crossref, at least 6 queries (seed variance or
   reproducibility in symbolic music generation, LLM music generation sampling, 2023-2026 filter, one chaining step).
 
+### Session 2026-12-03 (checklist review, after delivery)
+
+- Q: What is a "music-domain link" (SC-001)? → A: A link whose study generates or evaluates music, symbolic or audio;
+  both count toward SC-001 and are marked `"music_domain": true`. Music domain does not make a link direct: a link is
+  direct only if it measures seed variance or seed reproducibility of symbolic or LLM music generation, so the two
+  sample-count studies (Gui et al., audio FAD; Retkowski et al., symbolic FMD) are music-domain and indirect.
+- Q: How is Gui et al. recorded when the published ICASSP version is preferred but the arXiv preprint was read? → A:
+  `work_key` and identity fields use the published ICASSP DOI; `version` records "preprint" because the lawful OA copy
+  read (and hashed) is arXiv 2311.01616; the preprint is not a second entry.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Music-domain evidence enters the reason (Priority: P1)
@@ -108,7 +118,9 @@ nuances; the Yuan et al. contrary bearing mentions task dependence.
   re-hashed against the recorded sha256, and its locator read by the worker before merging.
 - **FR-003**: A verified candidate MUST be merged with all fields kept, `"revision": 3`, `"merged_from": "scout-music"`;
   no duplicates.
-- **FR-004**: A failing candidate MUST be dropped and logged in `lit/screening-C03.csv`.
+- **FR-004**: A failing candidate (identity mismatch, hash mismatch, or a locator that does not support the scout's
+  finding) MUST be dropped and logged in `lit/screening-C03.csv`; a locator that supports only part of the finding is
+  merged with the finding narrowed to what was read.
 - **FR-005**: If no direct link exists, C03-R4 MUST gain `no_direct_search` with at least 6 queries across at least 2
   sources, each also in `lit/search-log-C03.jsonl`.
 - **FR-006**: The Yuan et al. contrary entry MUST state that the FID Lottery SAME-SEED control found numerical

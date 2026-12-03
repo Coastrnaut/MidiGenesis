@@ -8,7 +8,7 @@
 Keep C08-R3's three counted links (MusPy and Partitura direct; music21 indirect), verify and merge the scout-repro
 candidate Nápoles, Vigliensoni and Fujinaga 2018 ("Encoding Matters", DLfM) into C08-R3 `contrary` (revision 3,
 `merged_from: "scout-repro"`) with a bearing on exporter dependence, and rewrite the argument note so it concedes that
-faithful structure depends on the exporter while keeping the playback clause marked as unsupported. Research data
+faithful structure depends on the exporter while attributing the playback clause only to the counted MusPy comparison (decision record in spec). Research data
 only; no product code.
 
 ## Technical Context
@@ -29,7 +29,7 @@ entry has revision 3, merged_from, bearing, cache_sha256 equal to the recomputed
 |---|---|
 | II Offline core / VII privacy | PASS: no product change; outbound only to scholarly registries; key never printed |
 | V Evidence-backed delivery | PASS (adapted): merged only after identity, hash and locator checks; unreviewed until re-review |
-| VI Honest claims | PASS: direct counterevidence recorded and conceded; unsupported playback clause attributed to no work |
+| VI Honest claims | PASS: direct counterevidence recorded and conceded; playback clause attributed only to the counted MusPy comparison (spec decision record) |
 | VII License/provenance | PASS: PDFs outside git with sha256 and source URL; short quotes only |
 | Native build gates | N/A: no C++/CMake change |
 

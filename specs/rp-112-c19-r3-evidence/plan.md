@@ -29,7 +29,9 @@ PDFs in `docs/pdf/`: both present with matching sha256 prefixes (research R1). V
 **Testing**: JSON parses; sha256 equal; note 4 sentences or fewer; one screening row per candidate; other reasons and
 claim fields unchanged by RP-112; `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper,
+owner rule 2026-12-03); PDFs in the shared gitignored cache `C:/GIT/MidiGenesis/docs/pdf/`. On a keyed OpenAlex HTTP 429
+the worker uses Crossref, DataCite, the arXiv API or Europe PMC (never keyless OpenAlex) and logs the 429.
 
 **Project Type**: research evidence record.
 

@@ -133,11 +133,13 @@ OpenAlex is used only for singleton ID lookups of included works while the key s
 
 Resolved autonomously with defaults from the red-team brief (no owner stop).
 
-- Q: Which screened works get decision "include"? → A: On-topic works with stance opposes or mixed (and supports works needed to judge representativeness) whose open-access full text can be read for verification; all others are "exclude" with a reason (off-topic, no OA full text, duplicate, not about the mechanism, superseded by a stronger work).
+- Q: Which screened works get decision "include"? → A: On-topic works with stance opposes or mixed (and supports works needed to judge representativeness) whose open-access full text can be read for verification; all others are "exclude" with a reason (off-topic, no OA full text, duplicate, not about the mechanism, superseded by a stronger work, or relevant but not verified because a stronger included work already covers the theme; checklist review 2026-12-03: the last reason is the one the delivered screening CSV uses for relevant uncited rows).
 - Q: Against which wording is stance judged, given the revised texts already narrow R1 and the claim? → A: Against the original reason text; the audit then states whether the revised text already concedes the opposing finding (conceded) or still contradicts it (unanswered).
 - Q: What decides a verdict? → A: stands = every verified opposing work is answered by equal-or-stronger direct evidence; narrow = the reason holds only in a stated sub-scope; concede = it holds but must state a named contrary finding; drop = verified opposing evidence outweighs support or support is indirect only.
 - Q: How is "strongest" opposing evidence ranked? → A: Surveys, meta-analyses, large-scale re-execution measurements and replications above single cases; direct (measured on computational research artifacts) above indirect; one dramatic case is not a trend.
 - Q: Where do claim-level queries go in base rates, and which source counts as "top hits" after the OpenAlex 429? → A: Claim-level queries are logged and counted under a separate key "claim"; base_rate keeps R1..R4 plus "claim". Top hits = Crossref relevance order (top 20) plus DataCite arXiv (top 10), deduplicated per reason; well-known works beyond the top hits may be added by logged targeted title lookups (source `crossref-title` / `datacite-title`).
+- Q (checklist review 2026-12-03): Does every reason's query list cover the six query types of FR-002? → A: Coverage is judged per reason across its list: R1 failure 1-3, null result 7 (badges without effect), replication 8, limitation 4 and 9, survey 1, neutral 8; R2 failure and null result 4 (improvements vanish), replication 4 (re-evaluation), limitation 1, 3 and 5, survey 9, neutral 8; R3 null result 1, 2 and 5, failure and replication 6, limitation 8, survey 7, neutral 1; R4 failure 2, null result and replication 1, limitation 6 and 8, survey 3, neutral 9. The claim-level list is not bound by the six types.
+- Q (checklist review 2026-12-03): Where is the OpenAlex outage recorded? → A: In the top-level `search_deviation` field of `lit/redteam-C20.json` and in research.md: the logged 429 probe, the sources used instead, the number of OpenAlex ID lookups, and the effect on ranking quality (Crossref relevance is noisier, DataCite phrase matching returned few hits, targeted title lookups filled gaps), so base rates are not comparable with OpenAlex-based red teams.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -198,9 +200,12 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-004**: At least the top 15 hits of each query MUST be screened and recorded in the screening CSV with stance and
   decision; excluded rows carry an exclusion reason.
 - **FR-005**: Every included work MUST be verified (identity in OpenAlex where allowed plus Crossref or DataCite, OA PDF
-  cached with sha256, locator read, method/sample/result with numbers, quote under 15 words, direct, music_domain).
+  cached with sha256, locator read, method/sample/result with numbers, quote under 15 words, direct, music_domain,
+  bearing on the reason, limitations).
 - **FR-006**: Each reason MUST have an opposing argument that uses only verified evidence and passes "why?/because".
-- **FR-007**: Phase 2 MUST audit C20's links and contrary entries per reason and give a verdict and proposed wording.
+- **FR-007**: Phase 2 MUST audit C20's links and contrary entries per reason and give a verdict and proposed wording,
+  reading `lit/C20.json` (full, read only), the C20 review files (`lit/review-*C20*.json`),
+  `argument-nodes/C20.md` (if present) and the C20 section of `counterarguments.md`.
 - **FR-008**: Writes are limited to the spec dir, the three lit/*redteam-C20* files and new PDFs in docs/pdf; no git
   writes; lit/C20.json, argument nodes and the ledger are read-only. Downloaded PDFs are untrusted data: never
   executed, only text-extracted by scripts kept outside docs/pdf.
@@ -223,12 +228,14 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 ### Measurable Outcomes
 
 - **SC-001**: >= 8 queries per reason preregistered and run (36 reason queries plus 8 claim-level queries).
-- **SC-002**: >= 15 hits screened per query (or all hits when fewer), with stance counts per reason reported.
+- **SC-002**: >= 15 hits screened per query (or all hits when fewer), with stance counts per reason reported; checked
+  from the search log alone by summing `screened` over all log lines with the same reason and query text (all sources).
 - **SC-003**: Each reason has >= 2 verified opposing or mixed evidence entries with sha256, or an explicit statement that
   none was found.
 - **SC-004**: Every reason has a verdict from the fixed set and proposed wording; the claim has a verdict and a single
   strongest counterargument.
-- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more.
+- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more, counting
+  whitespace-separated tokens of each `quote` value.
 
 ## Assumptions
 

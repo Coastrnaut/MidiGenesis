@@ -24,6 +24,20 @@ Resolved by the agent with documented defaults from the red-team brief (no owner
   pages (20 hits), screening at least the top 15; the log records hits (total count) and screened (number screened).
 - Q: What happens if OpenAlex refuses (budget exhausted)? → A: never add funds; rerun the same query on Crossref
   (Europe PMC for perception queries) and log that source; Crossref/DataCite also serve DOI identity checks.
+- Q: (Closing checklist pass) What does each verdict require? → A: stands = no verified opposing evidence defeats the
+  reason; proposed_wording may equal the current text. narrow = verified evidence defeats part of the scope;
+  proposed_wording restricts the scope and must_answer names the evidence. concede = the opposing case holds for the
+  reason's main inference; proposed_wording states the concession and the reason keeps only what survives. drop = the
+  reason cannot be supported; proposed_wording is empty and must_answer says why. Every verdict cites at least one
+  evidence item or the base-rate comment.
+- Q: (Closing checklist pass) Is OpenAlex identity required when OpenAlex refuses every call? → A: No. Identity uses
+  OpenAlex where available, else Crossref or DataCite alone; the `openalex` field is null and `search_conditions`
+  records the refusal (HTTP 429, no funds added).
+- Q: (Closing checklist pass) How do base-rate counts relate to the CSV? → A: `base_rate` counts the preregistered
+  stream and `base_rate_supplementary` the supplementary stream; per reason their sum equals the CSV counts. A work
+  appears once per (work, reason) in the CSV, so it is counted once, in the stream that first screened it.
+- Q: (Closing checklist pass) Does the red team report supporting evidence? → A: Yes, as counts in the base rate
+  (SC-002) and in the audit's base_rate_comment; supporting works are not verified as evidence items.
 
 ## Blind inputs (Phase 1 reads only these)
 
@@ -167,8 +181,8 @@ sha256 of the cached PDF, locator, quote under 15 words) and an opposing argumen
 
 1. **Given** the blind inputs, **When** queries are run, **Then** every query appears in the search log with hit count
    and every screened work appears in the screening CSV with stance and decision.
-2. **Given** an included work, **When** it is cited as evidence, **Then** its identity is resolved in OpenAlex and
-   Crossref/DataCite and its full text was read at the stated locator.
+2. **Given** an included work, **When** it is cited as evidence, **Then** its identity is resolved in Crossref/DataCite
+   (and OpenAlex where available) and its full text was read at the stated locator.
 
 ### User Story 2 - Audit of the paper's selection (Priority: P1)
 
@@ -203,7 +217,7 @@ The lead gets a claim verdict, the single strongest counterargument and proposed
 - **FR-003**: Every search call MUST be logged as one JSON line `{ts, rp, reason, source, query, hits, screened}`.
 - **FR-004**: The top 15 hits (or all if fewer; fetched at most 10 per page) of each query MUST be screened into the CSV with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`.
-- **FR-005**: Included evidence MUST have OpenAlex plus Crossref/DataCite identity, a docs/pdf copy with sha256, a
+- **FR-005**: Included evidence MUST have Crossref/DataCite identity (plus OpenAlex where available), a docs/pdf copy with sha256, a
   locator read by the agent, method/sample/result with numbers, direct flag, music_domain flag and a quote under 15
   words.
 - **FR-006**: Each reason MUST get a negation, an opposing argument, an audit block, a verdict and proposed wording.
@@ -226,7 +240,8 @@ The lead gets a claim verdict, the single strongest counterargument and proposed
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: >=8 queries per reason logged; >=15 screened works per query (or all hits).
-- **SC-002**: Base rate (screened/opposes/supports/mixed) reported per reason.
+- **SC-002**: Base rate (screened/opposes/supports/mixed) reported per reason, preregistered and supplementary
+  streams separately, summing to the CSV counts.
 - **SC-003**: Every included evidence item has sha256 matching the cached file and a quote under 15 words.
 - **SC-004**: All four reasons have a verdict from {stands, narrow, concede, drop} and proposed wording.
 - **SC-005**: redteam-C15.json parses and contains every key of the brief schema.

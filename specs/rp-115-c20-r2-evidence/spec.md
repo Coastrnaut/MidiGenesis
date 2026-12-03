@@ -54,6 +54,8 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   overrides the scout's "indirect"; the relabel is logged. Both `music_domain: true`.
 - Q: The round-2 review labelled MARBLE "indirect" under the older symbolic-only rule; is it relabelled? → A: No.
   Round-2 labels of existing links win; the inconsistency with the C20 rule is reported to the lead, not edited here.
+  (Checklist review 2026-12-03: at implement the file actually held "direct" for MARBLE; `verification.md` reports
+  the label as found, unchanged, which is what this answer requires. The round-4 re-review later relabelled it.)
 - Q: Does a link that shows only the confound (not its removal) count toward the 3-link target? → A: Yes, as support
   for the reason's "otherwise implementation and setup differences confound comparisons" clause, with its entailment
   saying so; the note must name which links carry "isolates" (mir_eval, Musgrave et al.) and which only the confound.
@@ -65,6 +67,12 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   decision; `out/paper-cache` only a legacy fallback). Screening `reason` text starts "RP-115:"; search-log `notes`
   start "RP-115". `argument_note_revision` is created on C20-R2 with value 3 (worker note, lead pass after round 2,
   this rewrite). Closure is reported as "counted 2 + merged pending M", ending "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): How do later rounds relate to this spec? → A: This spec governs the snapshot this
+  feature delivered (revision-3 merges, note revision 3, `verification.md`). Later independent re-reviews
+  (`lit/review-round3-C20.json` to `review-round5-C20.json`) and the RP-157 red-team merges (`merged_from:
+  "redteam-RP-157"`) may count, relabel or add entries (including MARBLE's label) and rewrite the note; those changes
+  are governed by the review files, not by this spec. The note is now at revision 5. The 4-sentence limit and revision
+  number of FR-009, FR-014 and SC-004 bind the note as this feature wrote it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -122,15 +130,18 @@ its own design choices and dataset biases.
 
 ### Functional Requirements
 
-- **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref or DataCite.
+- **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex plus Crossref (journal DOIs) or
+  DataCite (the Zenodo DOI of mirdata).
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text under `docs/pdf` whose recomputed sha256
-  equals the recorded value.
+  equals the recorded value, with its source URL recorded; on a mismatch the Edge Case rule applies.
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; finding paraphrased in at most 2
   sentences, quotes under 15 words, numbers matching the text.
 - **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from"` (`"scout-repro"`, or
-  `"rp-115-search"` for FR-013 hits) and `"music_domain": true|false`.
-- **FR-005**: Each merged link's entailment MUST state which half of the reason it supports (confound, or isolation by
-  a fixed interface).
+  `"rp-115-search"` for FR-013 hits), `"music_domain": true|false` and a `verification` block (data-model.md); the
+  per-candidate audit table is `specs/rp-115-c20-r2-evidence/verification.md`.
+- **FR-005**: Each merged link's entailment MUST start "confound:" (differences in data, loader or setup changed or
+  blocked a comparison) or "isolation:" (a fixed shared interface removed such differences, shown by a measured
+  component swap), per research.md D2 and contract item 2.
 - **FR-006**: Works already present in C20-R2 MUST be skipped and logged.
 - **FR-007**: Failed or excluded candidates MUST be logged in `screening-C20.csv` and `search-log-C20.jsonl`, tagged
   RP-115.
@@ -144,7 +155,10 @@ its own design choices and dataset biases.
   reports "counted N + merged pending M".
 - **FR-012**: MusPy and MARBLE MUST stay partial and unchanged; the note may cite MARBLE only as illustration.
 - **FR-013**: If fewer than 3 supporting links remain after scout screening, at least 6 RP-115-tagged queries over at
-  least 2 sources MUST be run for a further fixed-interface study; a verified hit gets `"merged_from": "rp-115-search"`.
+  least 2 sources (OpenAlex with the bearer key, per-page at most 10, and Crossref) MUST be run for a further
+  fixed-interface study; a verified hit gets `"merged_from": "rp-115-search"`. A hit is eligible only if its full text
+  is read, it passes FR-001 to FR-003 like a scout candidate, and its locator reports a measured component swap under
+  a fixed interface or a measured confound; topical matches without such a measurement are screened out and logged.
 - **FR-014**: The C20-R2 object MUST gain `argument_note_revision: 3` with the rewritten note.
 
 ### Key Entities

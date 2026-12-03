@@ -56,6 +56,51 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: All three candidates come from the group that wrote a counted link (Kambhampati and colleagues); is that a reason to drop any? → A: No; separate studies with different tasks are kept, but the argument note concedes the shared-group dependence, and the screening records the authors' affiliation overlap.
 - Q: Does Dai et al. 2026 (partial) change status here? → A: No; it stays partial and uncounted (reviewer verdict), is named as the closest music work in `no_direct_search`, and its no-repair ablation stays a contrary entry.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q: What does a merged entry carry? → A: All scout fields, plus `revision: 3`, `merged_from` (the scout source, or
+  `search-RP-045` for a work found by this feature's own targeted search), and a `verification` block {identity_source,
+  identity_ok, sha256_ok, locator_read, notes} (data-model.md). The cached copy is recorded as `cache_file` under
+  `docs/pdf/` (the gitignored PDF cache this round's brief names; `out/paper-cache` is the round-1 cache with identical
+  copies but is not the location of record), `cache_sha256` equal to that file's sha256, and `source_url` of the lawful
+  copy.
+- Q: What does a screening row hold? → A: The columns of `lit/screening-C02.csv`: work_key, title, year, stage
+  (`full_text` for candidates read in full, `identity` for identity failures), decision (include or exclude), reason
+  (prefixed with "RP-045:", naming the failed check, the placement or the because-test result) and claim_reason.
+- Q: Which links may the argument note cite as support? → A: Admissible support is a link counted in
+  `claim-evidence-matrix.csv` after review, or a link newly merged by this feature with `access: full_text` and a
+  locator read by the worker. Links with verdict partial, abstract-only access or a dropped status may appear only as
+  conceded limits, never as support.
+- Q: What if a candidate's finding turns out contrary on reading? → A: It goes to `contrary` with a `bearing` that
+  says which part of the reason it limits; if it neither supports nor limits the reason (fails the because test), it
+  is dropped with a screening row.
+- Q: How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence is a text unit ending in '.',
+  '?' or '!' followed by a space or the end of the field; abbreviations (et al., Sec., e.g.) and decimal points do not
+  end sentences. The limit binds the note as this feature wrote it (end state "implemented, awaiting re-review").
+  Later independent re-reviews (`lit/review-round3-C02.json`, `lit/review-round4-C02.json`,
+  `lit/review-round5-C02.json`) and the red-team reconciliation (RP-139, `lit/redteam-C02.json`) lengthened the note
+  with the concessions they required; those edits are governed by the review files and the RP-119 node budget, not
+  by this feature's success criteria.
+- Q: Which success criteria need files beyond the three lit files? → A: "Counted" status is read from
+  `claim-evidence-matrix.csv` (built by `tools/integrate.py` from the review files) and the hash check needs the cached
+  file in `docs/pdf/`; every other criterion is checked from `lit/C02.json`, `lit/search-log-C02.jsonl` and
+  `lit/screening-C02.csv`.
+- Q: Which access and privacy rules apply? → A: Lawful open access only (no paywall bypass); the OpenAlex key is read
+  from file at call time and sent only as a bearer header, never printed, logged or written; arXiv fetches at least 3 s
+  apart with a 60 s wait on HTTP 429; quotes under 15 words; no git writes and no `.specify/feature.json` edits (the
+  lead commits). Reviewer labels from later rounds win over this feature's baseline labels.
+- Q: What did later rounds change for C02-R4? → A: The round-4 review applied a C02-R4-specific directness rule
+  (recorded as "directness per C02-R4 rule (round-4 review)" in each link's `lead_fix`), which relabelled the merged
+  scout-llm links and two counted links direct for this reason; it supersedes FR-004's "indirect" label, and the
+  RP-045 screening override stays as history. The trail found StruSpec (doi:10.31224/7995, `merged_from:
+  search-RP-045`), a verified direct music study, so User Story 2 scenario 2 applied; `no_direct_search` was kept,
+  narrowed to the comparison still missing (external validator versus self-critique or budget-matched resampling).
+- Q: Is `no_direct_search` removed when a direct study is found? → A: It is not required then, but may be kept to
+  record which comparison no music study makes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The "feedback improves the plans" half gains direct planning evidence (Priority: P1)
@@ -159,8 +204,10 @@ things: Self-Refine and verifiable-task self-correction, the fact that several l
 ## Assumptions
 
 - "Direct" follows the shared definition: the mechanism tested on symbolic music or LLM music generation. Blocksworld,
-  travel or PDDL planning is indirect.
+  travel or PDDL planning is indirect. (Superseded for this reason by the round-4 review's C02-R4 rule; see the
+  checklist-review Clarification.)
 - 3 links is a target, not a cap; extra links are allowed here because they add the missing feedback-half evidence
   (a different method).
 - `no_direct_search` combines earlier targeted queries with at least 3 new ones (see Clarifications).
 - Phase B starts only after the lead's "proceed"; no git writes.
+- Merged links count only after the lead's independent re-review and integration.

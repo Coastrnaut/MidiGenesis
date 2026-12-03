@@ -34,7 +34,8 @@ cache fails (at least 3 s apart); `pdftotext`.
 **Performance Goals**: at most 20 registry calls.
 
 **Constraints**: open access only; quotes under 15 words; writes limited to three lit files and this directory;
-`.specify/feature.json` persist skipped; edits serialized with RP-114/115/117.
+`.specify/feature.json` persist skipped; edits serialized with RP-114/115/117 (re-read
+`lit/C20.json` before each write and change only the C20-R3 object).
 
 **Scale/Scope**: 1 candidate; 6+ contrary queries; 1 reason; 1 note.
 

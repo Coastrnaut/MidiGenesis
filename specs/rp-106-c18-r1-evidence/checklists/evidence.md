@@ -14,39 +14,39 @@ Phase B; focus on merge verification rules, audio/production confound honesty, a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for the scout candidate, with no exemption? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec state that no scout-contra entry bears on C18-R1, so the candidate list is complete at one entry? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is logging (screening row, search-log line tagged RP-106) required for a dropped candidate as well as a merged one? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for the scout candidate, with no exemption? [Completeness, Spec §FR-003] (Met: FR-003 requires identity, recomputed sha256 and locator read, no exemption; audit.md records all three)
+- [x] CHK002 Does the spec state that no scout-contra entry bears on C18-R1, so the candidate list is complete at one entry? [Completeness, Spec §Context, §SC-001] (Met: Context last bullet: scout-contra/C18.json targets C18-R3 only; SC-001 fixes 1 entry, 1 work)
+- [x] CHK003 Is logging (screening row, search-log line tagged RP-106) required for a dropped candidate as well as a merged one? [Completeness, Spec §FR-005] (Met: FR-005 screening row and RP-106-tagged log line for every verification query; plan: one screening row per candidate decision)
+- [x] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now lists revision, merged_from, music_domain and the verified record; data-model.md enumerates kept fields)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" for C18 defined once (measured on music, symbolic preferred, audio noted), and is its application to an audio study stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the identity procedure for a Zenodo/DataCite DOI (concept vs version record) specified precisely enough to decide pass or fail? [Clarity, Spec §Clarifications, research.md D1]
-- [ ] CHK007 Is the round-2 reviewer wording fix specified so its presence in the current note can be checked objectively? [Clarity, Spec §Clarifications, §FR-006]
-- [ ] CHK008 Is "strongest counterevidence" for the note named (production imprint; timbre-only scope)? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "direct" for C18 defined once (measured on music, symbolic preferred, audio noted), and is its application to an audio study stated? [Clarity, Spec §Clarifications] (Met: Clarifications: direct = measured on music, symbolic preferred, audio direct with 'audio' in limitations)
+- [x] CHK006 Is the identity procedure for a Zenodo/DataCite DOI (concept vs version record) specified precisely enough to decide pass or fail? [Clarity, Spec §Clarifications, research.md D1] (Met: Clarifications and research.md D1: OpenAlex W2170096380 plus both Zenodo DOIs; title, authors, year, venue must match)
+- [x] CHK007 Is the round-2 reviewer wording fix specified so its presence in the current note can be checked objectively? [Clarity, Spec §Clarifications, §FR-006] (Met: Clarifications quote the reviewed wording; audit.md round-2 wording table records the check)
+- [x] CHK008 Is "strongest counterevidence" for the note named (production imprint; timbre-only scope)? [Clarity, Spec §FR-006] (Met: FR-006 names production imprint, timbre-only scope and untested MIDI analogue)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002]
-- [ ] CHK010 Is the same-first-author relation to Flexer 2007 treated consistently (separate link, not independent-group confirmation) in the edge cases, clarifications and research decisions? [Consistency, Spec §Edge Cases, research.md D4]
-- [ ] CHK011 Does the ledger baseline (2 verified, 0 direct) versus the counted state (4, 2 direct) appear as a lead-owned discrepancy rather than an edit target? [Conflict, Spec §Assumptions]
+- [x] CHK009 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002] (Met: FR-007, SC-002 and data-model.md all use 'counted N + merged pending M')
+- [x] CHK010 Is the same-first-author relation to Flexer 2007 treated consistently (separate link, not independent-group confirmation) in the edge cases, clarifications and research decisions? [Consistency, Spec §Edge Cases, research.md D4] (Met: Edge Cases, Clarifications and research.md D4 all say separate link, not independent-group confirmation)
+- [x] CHK011 Does the ledger baseline (2 verified, 0 direct) versus the counted state (4, 2 direct) appear as a lead-owned discrepancy rather than an edit target? [Conflict, Spec §Assumptions] (Met: Context gives 2/0 baseline vs 4/2 counted; Assumptions: ledger baselines lead-owned, report only)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002] (Met: SC-002 counts links and directness in lit/C18.json and the matrix)
+- [x] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004] (Met: SC-004: the note must name Kim et al. (production imprint), a string check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if the candidate fails verification (reason stays at its 4 counted links, 2 direct)? [Edge Case, Spec §Acceptance Scenario 2]
-- [ ] CHK015 Is the behaviour defined when another agent changes `lit/C18.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6]
-- [ ] CHK016 Is it specified that the note must not imply a shared palette causes consistency or that coherence is perceived? [Coverage, Spec §User Story 2]
+- [x] CHK014 Is the outcome defined if the candidate fails verification (reason stays at its 4 counted links, 2 direct)? [Edge Case, Spec §Acceptance Scenario 2] (Met: Acceptance Scenario 2 and the new Clarification: drop logged, reason stays at 4 counted / 2 direct)
+- [x] CHK015 Is the behaviour defined when another agent changes `lit/C18.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6] (Met: Edge Cases now require re-read before each write and a repeated duplicate check (research.md D6))
+- [x] CHK016 Is it specified that the note must not imply a shared palette causes consistency or that coherence is perceived? [Coverage, Spec §User Story 2] (Met: US2 Acceptance Scenario 1: no causation by a shared palette, no perceived coherence)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Are the lead's "proceed" and the lead's re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009: open access, quotes < 15 words, key as bearer header only)
+- [x] CHK018 Are the lead's "proceed" and the lead's re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007] (Met: FR-007 now states both lead gates (proceed before writes; counting only after re-review))
 
 ## Notes
 

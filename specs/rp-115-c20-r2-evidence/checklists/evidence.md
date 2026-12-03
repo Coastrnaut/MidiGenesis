@@ -10,39 +10,39 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for both candidates, including DataCite for the Zenodo DOI? [Completeness, Spec §FR-001, Edge Cases]
-- [ ] CHK002 Is the cached-copy requirement (location, recomputed hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the added fields (revision, merged_from incl. "rp-115-search", music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Are the trigger, minimum size and sources of the conditional search defined? [Completeness, Spec §FR-013, research.md D4]
+- [x] CHK001 Are identity-verification requirements specified for both candidates, including DataCite for the Zenodo DOI? [Completeness, Spec §FR-001, Edge Cases] (Met: FR-001 names OpenAlex plus Crossref or DataCite (Zenodo DOI); Edge Case repeats it)
+- [x] CHK002 Is the cached-copy requirement (location, recomputed hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 now names docs/pdf, recomputed sha256, source URL and the mismatch fallback)
+- [x] CHK003 Are the added fields (revision, merged_from incl. "rp-115-search", music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 lists revision, merged_from incl. rp-115-search, music_domain and verification; data-model.md)
+- [x] CHK004 Are the trigger, minimum size and sources of the conditional search defined? [Completeness, Spec §FR-013, research.md D4] (Met: FR-013: trigger fewer than 3, at least 6 queries, OpenAlex and Crossref; research D4 terms)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the distinction between "confound" and "isolation" evidence defined so each merged entailment can be classified without judgement calls? [Clarity, Spec §FR-005, research.md D2]
-- [ ] CHK006 Is "direct" under the C20 rule defined operationally, and is the override of the scout's label for Six et al. justified? [Clarity, Spec §FR-008, Clarifications]
-- [ ] CHK007 Is the required concession (fixed interface fixes its own design choices and dataset biases) stated with its sources? [Clarity, Spec §FR-009]
+- [x] CHK005 Is the distinction between "confound" and "isolation" evidence defined so each merged entailment can be classified without judgement calls? [Clarity, Spec §FR-005, research.md D2] (Met: FR-005 now defines confound vs isolation with the required entailment prefix (contract item 2))
+- [x] CHK006 Is "direct" under the C20 rule defined operationally, and is the override of the scout's label for Six et al. justified? [Clarity, Spec §FR-008, Clarifications] (Met: Clarification 1 defines the C20 rule and justifies the Six et al. relabel (measured replication of an MIR system))
+- [x] CHK007 Is the required concession (fixed interface fixes its own design choices and dataset biases) stated with its sources? [Clarity, Spec §FR-009] (Met: FR-009 states the concession; research D5 cites mir_eval Sec 5 and MARBLE Sec 5)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is counting confound-only links toward the 3-link target consistent with the round-2 review's refusal to count MARBLE as isolation? [Consistency, Clarifications]
-- [ ] CHK009 Is the unchanged MARBLE label ("indirect" under the older rule) reported rather than silently left inconsistent with the C20 rule? [Consistency, Spec §FR-012, contracts/c20-r2-merge.md]
-- [ ] CHK010 Is the note-revision number (3) consistent with the note history (worker, lead pass)? [Consistency, Spec §FR-014]
+- [x] CHK008 Is counting confound-only links toward the 3-link target consistent with the round-2 review's refusal to count MARBLE as isolation? [Consistency, Clarifications] (Met: Clarification 3: confound-only links count only for the 'otherwise ... confound' half and cannot carry 'isolates', consistent with the round-2 MARBLE ruling)
+- [x] CHK009 Is the unchanged MARBLE label ("indirect" under the older rule) reported rather than silently left inconsistent with the C20 rule? [Consistency, Spec §FR-012, contracts/c20-r2-merge.md] (Met: Clarification 2 (amended) and contract item 6 require reporting the label; verification.md reports it)
+- [x] CHK010 Is the note-revision number (3) consistent with the note history (worker, lead pass)? [Consistency, Spec §FR-014] (Met: Clarification 5 gives the history (worker, lead pass, this rewrite); later revisions governed by review files)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-004 (note names which links carry isolation and which only the confound) be verified objectively? [Measurability, Spec §SC-004]
-- [ ] CHK012 Is the shortfall outcome (2 of 3) defined as a reportable result rather than a failure to be padded? [Measurability, Spec §SC-002, Edge Cases]
+- [x] CHK011 Can SC-004 (note names which links carry isolation and which only the confound) be verified objectively? [Measurability, Spec §SC-004] (Met: SC-004 checked against the note text and each link's confound:/isolation: entailment prefix)
+- [x] CHK012 Is the shortfall outcome (2 of 3) defined as a reportable result rather than a failure to be padded? [Measurability, Spec §SC-002, Edge Cases] (Met: SC-002 and Edge Case: shortfall reported, never padded)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is a candidate that shows only the confound addressed (supports the "otherwise" clause, cannot carry "isolates")? [Coverage, Edge Cases]
-- [ ] CHK014 Is multi-reason use of mirdata and Six et al. (also R1/R4 candidates) addressed? [Coverage, Edge Cases]
-- [ ] CHK015 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints]
+- [x] CHK013 Is a candidate that shows only the confound addressed (supports the "otherwise" clause, cannot carry "isolates")? [Coverage, Edge Cases] (Met: Edge Case: confound-only supports the 'otherwise' half, cannot alone carry 'isolates')
+- [x] CHK014 Is multi-reason use of mirdata and Six et al. (also R1/R4 candidates) addressed? [Coverage, Edge Cases] (Met: Edge Case: each reason decides on its own locator)
+- [x] CHK015 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints] (Met: plan Constraints: re-read, edit only C20-R2, serial with RP-114/116/117)
 
 ## Dependencies, Assumptions and Scope
 
-- [ ] CHK016 Are the write boundaries (C20-R2 object, three lit files, no git, no master artifacts) stated as requirements? [Scope, Spec §FR-010]
-- [ ] CHK017 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-011]
-- [ ] CHK018 Are eligibility criteria for a conditional-search hit (full text read, same verification as scout candidates, a measured swap or confound) stated so the search cannot pad the count? [Clarity, Gap, Spec §FR-013]
+- [x] CHK016 Are the write boundaries (C20-R2 object, three lit files, no git, no master artifacts) stated as requirements? [Scope, Spec §FR-010] (Met: FR-010 and SC-005)
+- [x] CHK017 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-011] (Met: FR-011 and Assumptions)
+- [x] CHK018 Are eligibility criteria for a conditional-search hit (full text read, same verification as scout candidates, a measured swap or confound) stated so the search cannot pad the count? [Clarity, Gap, Spec §FR-013] (Met: FR-013 now states the eligibility criteria (full text read, FR-001..003 verification, measured swap or confound))
 
 ## Notes
 

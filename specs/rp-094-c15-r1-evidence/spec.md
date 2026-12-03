@@ -65,6 +65,15 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
 - Q: How does the argument note mark a merged item that awaits re-review? → A: It may name the item with
   "(pending re-review)" and may not rest the entailment on it alone; the entailment sentence rests on the counted
   links (Yeh, Choi, Dai).
+- Q: (Closing checklist pass) What if verification of an already counted link fails (hash, identity or locator)?
+  → A: Counted links are only re-checked when a review flags them. If one fails, implement does not delete it: it sets
+  its verdict note to the failure, logs the reason in `lit/screening-C15.csv`, and runs logged searches (tag RP-094)
+  to restore 3 counted / 1 direct; if that is not reached, the reason's status is narrowed and the shortfall is
+  reported to the lead for the ledger baseline.
+- Q: (Closing checklist pass) Did the re-review keep the proposed labels and the "(pending re-review)" marking? →
+  A: The round-3 independent re-review (`lit/review-round3-C15.json`) accepted MPB, Classical NCT and Reed and
+  relabelled MPB, Classical NCT and Dai et al. direct; by the precedence rule above (reviewer labels win) those are
+  the recorded labels, and once counted the "(pending re-review)" marking no longer applies to them.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,6 +121,8 @@ fewer sentences; the Genchel paraphrase matches the reviewer wording.
   recorded OA source URL and re-hashed, with both hashes logged).
 - The locator does not support the finding as paraphrased: the finding is corrected from the text read, or the
   candidate is dropped.
+- The locator cannot be read (no text layer, missing page or section): the candidate is not merged and the reason
+  "locator unreadable" is logged in `lit/screening-C15.csv`.
 - The candidate year or venue (2026 issues) differs in Crossref: the registry record wins.
 - Another agent edits `lit/C15.json`: implement waits for "proceed" and re-reads the file before writing.
 

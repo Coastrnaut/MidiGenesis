@@ -18,7 +18,8 @@ Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs
 C03-R3 status `supported`; counted links Fernandez and Vico 2013 (labelled direct), Briot et al. 2017 (indirect),
 Carnovalini and Roda 2020 (labelled direct; round-2 review lowered it to indirect: a narrative review tests no
 mechanism). Ledger baseline says 2 verified, 1 direct; the ledger progress and the round-2 review say 3 counted, 1
-direct. All three are secondary, qualitative reviews; the rule-versus-GA comparison they cite (Phon-Amnuaisuk and
+direct. This spec uses the review count (3 counted, 0 primary studies) as the baseline; the ledger's "2 verified"
+predates the round-2 count and is superseded. All three are secondary, qualitative reviews; the rule-versus-GA comparison they cite (Phon-Amnuaisuk and
 Wiggins 1999) was read second-hand only. Scout candidates in `lit/candidates/scout-music/C03-R3.json`:
 
 | Candidate | Proposed directness | Note |
@@ -42,6 +43,25 @@ Resolved autonomously with documented defaults (no owner questions asked).
   2020 are set to indirect (narrative reviews), as the round-2 review did for Carnovalini.
 - Q: Which year is recorded for Collins et al.? → A: The year as resolved by Crossref; the other year goes in a note.
 - Q: Where are PDFs cached? → A: In the gitignored `docs/pdf/`, sha256 recomputed (brief supersedes `out/paper-cache`).
+
+### Session 2026-12-03 (checklist review, after delivery)
+
+- Q: What is a "primary comparison of algorithm families" (FR-001, SC-001)? → A: A study that itself generates output
+  with at least two different algorithm families (for example rules, genetic search, Markov/statistical, neural) on the
+  same symbolic music task and compares the outputs by a stated procedure. It is direct when the compared families
+  differ in mechanism and the outputs compared were not selected by one system's author. Brown 2004 meets this (rules
+  vs GA on one melody task; qualitative judgement noted in `limitations`). Collins et al. 2015 is indirect because the
+  EMI excerpts were chosen by EMI's author and both compared systems are corpus-based recombination/Markov models in a
+  single style. Hsu and Greer 2023 is indirect (tiny data, preprint).
+- Q: What happened to C03-R3 after delivery? → A: Lead decision after `review-round4-C03.json` (T023, T024): the
+  original reason ("algorithm families have differing inductive biases") fails "because" against the revised claim, so
+  it moved with all its links (including the three scout-music merges), contrary and redteam_response to top-level
+  `displaced_reasons` of `lit/C03.json`, and C03-R3 was replaced by a checkability reason (`replaces` field). FR-001 to
+  FR-010 were met by the original reason at RP-048 delivery and apply to the replacement from then on (4 counted links,
+  1 direct: Liu and Tang 2026; `no_direct_search` records the trail).
+- Q: Which `merged_from` values are allowed after the replacement? → A: `scout-music` for the original candidates;
+  `redteam-RP-140`/`redteam-RP-140-R3` for red-team works and a "gap search RP-048 round N" tag for works found by this
+  feature's own later searches; each still needs the three FR-002 checks and an independent re-review.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,7 +114,7 @@ concession.
 - **FR-002**: Each candidate MUST be identity-checked (OpenAlex or Crossref), its cached PDF in `docs/pdf/` hashed and
   compared with the candidate's sha256, and its locator read by the worker.
 - **FR-003**: A verified candidate MUST be merged with all fields kept, `"revision": 3`,
-  `"merged_from": "scout-music"`; works already present MUST NOT be duplicated.
+  `"merged_from": "scout-music"` (other tags as in Clarifications); works already present MUST NOT be duplicated.
 - **FR-004**: A failing or unneeded candidate MUST be logged in `lit/screening-C03.csv` with the reason.
 - **FR-005**: Directness labels of existing links MUST follow the strict umbrella definition.
 - **FR-006**: The `argument_note` MUST be 4 sentences or fewer, cite only counted or newly merged works and concede the

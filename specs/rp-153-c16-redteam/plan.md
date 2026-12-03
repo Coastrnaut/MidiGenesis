@@ -23,7 +23,9 @@ currently budget-exhausted), arxiv.org/pdf and OA publisher PDFs
 **Project Type**: research / literature review (documentation-only)
 **Performance Goals**: n/a (polite sequential API use)
 **Constraints**: blind phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or
-paid APIs; no Semantic Scholar; no arXiv API; key never logged; never add OpenAlex funds
+paid APIs; no Semantic Scholar; no arXiv API; key never logged; never add OpenAlex funds (first round). Supplementary R2 round
+(T016-T020, spec FR-010): writes only the three new `redteam-C16-R2` lit files; after an OpenAlex 429 it may use
+Crossref, the arXiv API (>= 3 s between calls) or Europe PMC, source logged per call; never keyless OpenAlex
 **Scale/Scope**: 4 reasons, 36 queries x (2 Crossref pages + 1 DataCite page), ~1000 screened rows, ~8-14 verified works
 
 ## Constitution Check

@@ -27,7 +27,7 @@ else `pdftotext`)
 **Project Type**: research / documentation (no product code, no CMake, no tests in ctest)
 **Performance Goals**: n/a (about 45 preregistered queries x 2 sources at polite request rates)
 **Constraints**: no Semantic Scholar, no paywall bypass, no LLM/provider calls, key never logged, quotes < 15 words, no
-git writes, writes limited to the spec dir, three lit red-team files and new docs/pdf files
+git writes, writes limited to the spec dir, the lit red-team files listed under Outputs and new docs/pdf files; downloaded files treated as untrusted data (parsed only, never executed)
 **Scale/Scope**: 1 claim, 4 reasons + claim-level set; ~45 queries; ~700 screened rows; ~10-20 verified evidence items
 
 ## Constitution Check
@@ -68,6 +68,9 @@ specs/rp-140-c03-redteam/
 docs/lab/paper/lit/redteam-C03.json
 docs/lab/paper/lit/search-log-redteam-C03.jsonl
 docs/lab/paper/lit/screening-redteam-C03.csv
+docs/lab/paper/lit/redteam-C03-R3.json            # supplementary R3 round (r3-supplement.md)
+docs/lab/paper/lit/search-log-redteam-C03-R3.jsonl
+docs/lab/paper/lit/screening-redteam-C03-R3.csv
 docs/pdf/<new cached PDFs>   # gitignored
 ```
 

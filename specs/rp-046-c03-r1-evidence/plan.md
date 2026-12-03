@@ -14,7 +14,7 @@ and rewrite the argument note so it concedes the listener-preference result. Res
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches)
 **Storage**: `docs/lab/paper/lit/C03.json`, `lit/search-log-C03.jsonl`, `lit/screening-C03.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C03-R1 has >= 3 counted full-text links, >= 1 direct; merged item has revision 3, merged_from, cache_sha256 matching the recomputed hash; argument_note <= 4 sentences
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (engineering shares it; no git writes)
+**Target Platform**: Windows; originally the shared checkout `C:/GIT/MidiGenesis`, since 2026-12-03 the research worktree `.claude/worktrees/research-paper` (no git writes; the lead commits)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
 **Performance Goals**: n/a (<= 60 OpenAlex searches; arXiv >= 3 s; 60 s wait on HTTP 429)
 **Constraints**: open access only; quotes < 15 words; writes only in the three lit files; Phase B waits for "proceed"
