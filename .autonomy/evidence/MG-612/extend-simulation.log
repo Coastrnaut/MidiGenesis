@@ -1,0 +1,46 @@
+# MG-612 extend simulation 2026-12-03T05:19:49Z, HEAD 17f6dddb033630de16558b4cbc167e010055acbd; repository ledger untouched (copy in the agent scratchpad)
+$ python scripts/ledger.py extend --round 5 --check-manifest
+manifest up to date (32 records)
+$ MG_LEDGER_PATH=<copy> python scripts/ledger.py extend --round 5 --dry-run
+dry run: would append 32 records (MG-612..MG-643); nothing written
+$ MG_LEDGER_PATH=<copy> python scripts/ledger.py extend --round 5
+extended round 5: 32 records appended (MG-612..MG-643); 611 prior records unchanged
+next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; python -I scripts/round5_migration_check.py check
+exit=0
+$ MG_LEDGER_PATH=<copy> python scripts/ledger.py extend --round 5   (second run)
+REFUSED round5 already declared; the Round 5 records were appended already (never re-append)
+extend refused (1 problem(s)); nothing written
+exit=1
+$ MG_LEDGER_PATH=<copy> python scripts/ledger.py validate
+ledger valid
+current: MG-582
+states: {"blocked": 2, "pass": 609, "pending": 32}
+real-validation: {"not_applicable": 603, "pass": 15, "pending": 25}
+$ prior-record comparison
+records 611 -> 643
+prior records canonically identical: 611 of 611
+new MG-612 .. MG-643 states ['pending']
+round5 {'baseline_revision': '17f6dddb033630de16558b4cbc167e010055acbd', 'baseline_count': 611, 'new_count': 32, 'baseline_records_sha256': 'a3cb953366e2b7fe0ef534c084d562eaa23493ee48b87f2c97ce35240d19114d', 'plan': 'autocreator.md', 'historical_plan': 'docs/archive/autocreator-round4.md', 'append_manifest': 'docs/round5/ledger-append.json', 'owner_plan': 'docs/round5/round5-plan.md'}
+$ round5_migration_check.py check --ledger <copy> --baseline-ledger <pre copy> --no-validators
+archive: byte-identical to autocreator.md at 9c03341 (131888 committed bytes)
+ids: plans 643 contiguous (round1 136, round2 165, round3 280, round4 30, active 32)
+state: extended (643 records MG-001..MG-643)
+historical: 611 records, 611 unchanged, 0 allowed, 0 not accepted
+round5: 32 records match the manifest and the plan (identity fields; progress allowed)
+validators: skipped
+round5 migration: OK (extended) (0.4s)
+$ round4_migration_check.py check --ledger <copy> --no-validators
+archive: byte-identical to autocreator.md at 04ae2f5 (1012707 committed bytes)
+ids: plans 611 contiguous (round1 136, round2 165, round3 280, round4 30)
+later rounds: 32 records after MG-611 (ledger declares round5)
+state: extended (611 records MG-001..MG-611)
+historical: 581 records, 579 unchanged, 2 allowed, 0 not accepted
+round4: 29 records match the manifest and the plan, 1 owner amendment(s) match the plan (identity fields; progress allowed)
+validators: skipped
+allowed: MG-286 re-gated pass: newer gate at c3ea15399f descends from 2b960d1189, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+allowed: MG-375 re-gated pass: newer gate at c3ea15399f descends from 7198360f28, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+round4 migration: OK (extended) (0.9s)
+$ round3_migration_check.py check --ledger <copy> --no-validators
+allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+round3 migration: OK (1.0s)

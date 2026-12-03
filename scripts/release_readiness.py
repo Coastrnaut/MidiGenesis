@@ -20,6 +20,7 @@ Area status (precedence no-go > pending > hold > go):
 Owner-pending real-validation sub-gates are listed separately and never count as passes.
 MG-610: when the ledger declares Round 4, a tenth area `round4` covers MG-582..MG-610 plus recorded owner amendments
 (MG-611) with the owner sub-gates MG-607, MG-608 and MG-609.
+MG-612: when the ledger declares Round 5, an eleventh area `round5` covers MG-612..MG-643 with the owner sub-gate MG-642.
 
 Rules: RR1 area ID not in the ledger; RR2 fake pass (no checks, no native-windows check, non-zero exit code, missing or
 changed log, no source revision); RR3 real-validation pass without real evidence, with missing or changed evidence or
@@ -79,6 +80,7 @@ AREAS = [
      ["MG-123", "MG-135", "MG-299", "MG-579"]),
 ]
 ROUND4_OWNER_GATES = ["MG-607", "MG-608", "MG-609"]
+ROUND5_OWNER_GATES = ["MG-642"]
 
 
 def round4_area(ledger: dict) -> list:
@@ -93,6 +95,17 @@ def round4_area(ledger: dict) -> list:
     members = ids(first, last) + [a for a in ROUND4_AMENDMENTS if a in present]
     return [("round4", f"Round 4 AI-first studio ({members[0]}..{members[-1]})", members,
              [g for g in ROUND4_OWNER_GATES if g in members])]
+
+
+def round5_area(ledger: dict) -> list:
+    """MG-612: the Round 5 area (MG-612..MG-643), only when the ledger declares Round 5."""
+    r5 = ledger.get("round5")
+    if not (isinstance(r5, dict) and isinstance(r5.get("baseline_count"), int)
+            and isinstance(r5.get("new_count"), int)):
+        return []
+    members = ids(r5["baseline_count"] + 1, r5["baseline_count"] + r5["new_count"])
+    return [("round5", f"Round 5 full songs and albums ({members[0]}..{members[-1]})", members,
+             [g for g in ROUND5_OWNER_GATES if g in members])]
 
 
 OD_RE = re.compile(r"^- \*\*(OD-\d+)\*\*\s*(.+)$")
@@ -279,7 +292,7 @@ class Gate:
         for f in feats.values():
             self.real_ok(f)
         areas = []
-        for key, title, members, owner_ids in AREAS + round4_area(ledger):
+        for key, title, members, owner_ids in AREAS + round4_area(ledger) + round5_area(ledger):
             area_errors_before = len(self.errors)
             passed, pending, failed, holds = [], [], [], []
             for fid in members:
