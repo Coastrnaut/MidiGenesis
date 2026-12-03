@@ -1,0 +1,242 @@
+{
+ "reviewer": "independent-review-round8-C01",
+ "date": "2026-12-03",
+ "scope": "Round-8 narrow confirmation of C01 (RP-038..RP-041, RP-118) for commit ded1123b, which applies review-round7-C01. Checks every round-7 fixes_needed item, every changed field in lit/C01.json (revised_claim, R1 and R3 and R4 argument_notes, R3 and R4 revised_text and status, Text2Score R3 link and contrary entry, MuseBarControl R4 link, MuseCoco R4 link, MusicConstraintBench R4 link, Stechly, Mustango and Anticipation-RNN contrary entries, redteam_response R1-R7, R3-R7, R4-R7, CL-R7, counterargument, wording_log), the new search-log line and argument-nodes/C01.md. Sorts after review-round7-C01, so its link verdicts override round 7 for the same reason and work_key.",
+ "method": "git show ded1123b (C01.json, node, search log); diff read in full. sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for the seven PDFs whose locators were re-read (2407.04331, arxiv-2605.13431, 2609.23665, doi-10.1007_978-3-031-37703-7_18, arxiv-2306.00110, arxiv-2402.08115, arxiv-2311.08355): all equal the recorded cache_sha256. Extracted with pdftotext -layout and -raw and read: MuseBarControl Table 1, Secs 5.1.3-5.1.5, 5.2, 5.3.1 (PDF p.7); Text2Score Prompt Adherence paragraph (PDF p.6); MusicConstraintBench Sec 5.6 (PDF p.8), verifier definitions (meter = M: header match plus every bar's duration; length = number of non-empty bars), App. D.1 gate sentence (PDF p.24) and Table 23 (PDF p.25); nl2spec Ambiguity Detection, Fixing Erroneous Translation and 31/36 paragraph (PDF p.10, printed p.392); MuseCoco Tables 9-10 (PDF p.14) and Table 13 (PDF p.16); Stechly Table 1 (PDF p.7); Mustango App. C (94.5%). OpenAlex: all 12 IDs re-queried with the bearer header (HTTP 200 for all 12, no 429, no keyless call); titles and DOIs match the entries. Crossref: 10.18653/v1/2024.naacl-long.459 (Mustango, NAACL 2024) and 10.1007/s00521-018-3868-4 (Anticipation-RNN, Neural Computing and Applications) resolve with matching titles. Node words counted by the round-6 method (whitespace split of the six bullets including '-' markers): 272 (previous node 277 by the same script). Counts simulated with tools/integrate.py rules (countable = identity ok, locator yes, finding_accurate yes, verdict supports; full_text; revision-3 provenance).",
+ "links": [
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2407.04331; OpenAlex W4400434698 as recorded)",
+   "locator_checked": "yes (Table 1, Secs 5.1.3-5.1.5 and 5.2, PDF p.7; Table 2 and Sec 5.3.1, PDF pp.7-8)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2407.04331.pdf sha256 4a8b65f9...17e4 recomputed, matches",
+   "notes": "Round-7 error corrected. Table 1 read: MuseCoco 40.63 (Musicality) / - / 78.14; BFT - / 65.27 / 81.54; MuseBarControl 43.75 / 78.33 / 82.55. Sec 5.1.3: MuseCoco 'is only fed with global musical attributes'; Sec 5.2: it 'lacks the capability to generate specific chords aligned with each bar'. The new finding, entailment and bearing are accurate. Counted again (round-7 'no' superseded). Two cosmetic points, not blocking: (1) 'in only 65.27-78.33% of bars' - the paper defines chord accuracy as alignment between prompted and generated chords without stating the unit; write 'chord accuracy 65.27-78.33%'; (2) the bearing field repeats the entailment with a 'supports:' prefix. Limitations unchanged and still right (one model family, K = 15, chord recogniser)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (arXiv 2306.00110; OpenAlex W4379251846 as recorded)",
+   "locator_checked": "yes (Table 13, PDF p.16; Tables 9-10, PDF p.14)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2306.00110.pdf sha256 a203a761...debe matches",
+   "notes": "Both round-7 fixes applied. Table 13: Key 57.42, Time 65.82, Bar 71.80 confirmed. Table 9: Bar is a 4-bar bin (1-4, 5-8, 9-12, 13-16 bars), Time a 15-second duration bin; Table 10: Bar 'directly extracted from MIDI', Time 'derived from the time signature and the number of bars'. So 'Bar (bar count)' and 'Time (duration)' are right as labels; strictly both are binned (bar-count bin, duration bin), which the construct_caveat could add. New context field is accurate; the old R1 text is preserved as context_round1."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (DataCite; OpenAlex W7214058364 re-queried with the bearer header this round: title matches)",
+   "locator_checked": "yes (Table 23, PDF p.25; Sec 5.6, PDF p.8; gate sentence, PDF p.24; verifier definitions App. C)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5...170d matches",
+   "notes": "Sec 5.6 reads 'no zero-shot model exceeds 0.378 on meter, 0.281 on length or 0.150 on structure'; Table 23 (-raw) gives ChatMusician-7B meter 0.378 and MiniMax-M3 0.248 / 0.281. The scope wording ('the paper's bound over all zero-shot models, set by the music-trained ChatMusician-7B; general LLMs at most 0.248') is now correct and the 'row-offset' explanation is withdrawn everywhere I checked (CL-R6-05, R4-R6-02, R4 note, link limitations). Gate sentence ('an output rejected by the validation gate fails every' family it requests, p.24) added correctly. One precision point for the texts that cite this link, not for the link: the meter verifier checks TWO things, the M: header matching the request and every bar's total duration; Table 23 does not separate them, and gate rejections also count as failures. So 'bar-duration bookkeeping at most 0.248' (R4 revised_text, R4 argument_note, counterargument) is a label the authors do not give; their own term is 'counting and structure' (Sec 5.6). Acceptable as shorthand only if the R4 link limitations say the meter family also includes the header check; length is the number of non-empty bars, so 'bar-count bookkeeping' is exact."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2605.13431; OpenAlex W7161119968 re-queried with the bearer header: title matches)",
+   "locator_checked": "yes (Table 2 p.5; Prompt Adherence paragraph and Table 4 p.6; ablation p.7)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2605.13431.pdf sha256 d077cfa1...72d6 matches",
+   "notes": "Limitations now match p.6 ('Its slightly lower tempo match relative to Midi-LLM is partly attributable to a formatting translation gap during generation ... rather than a musical misinterpretation'); 'the paper names no stage' is correct. Finding unchanged and accurate."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2605.13431",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (DataCite; OpenAlex bearer)",
+   "locator_checked": "yes (Table 2 p.5; p.6)",
+   "accurate": "yes, one wording gap",
+   "notes": "Plan-step attribution removed; bearing no longer says the plan step introduces errors. Remaining gap: the finding places 'Text2Score's lower tempo match is partly a formatting gap during generation' right after the ComposerX tempo comparison (99.16 vs 92.24%) without the authors' comparator; the paper explains the gap relative to Midi-LLM, not ComposerX. Add 'relative to Midi-LLM' so the reader does not take it as the explanation of the ComposerX gap."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2402.08115",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (DataCite; OpenAlex W4391833261 bearer, title matches)",
+   "locator_checked": "yes (Table 1, PDF p.7)",
+   "accurate": "yes",
+   "notes": "Table 1 read: S.P. vs LLM+LLM: Game of 24 5/3, Graph colouring 16/2, Blocksworld 40/55, Mystery Blocksworld 4/0; LLM+Sound graph colouring 38/37/34, Blocksworld 60/87/83; sampling graph colouring 40/44. 'Three of four domains' and '34-38%' and '40 to 55%' correct; bearing ('reliably only when the checker is sound') follows."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2024.naacl-long.459",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (Crossref NAACL 2024; OpenAlex W4401043564 bearer, DOI matches)",
+   "locator_checked": "yes (App. C)",
+   "accurate": "yes",
+   "notes": "94.5% is the accuracy of Mustango's trained chord and beat predictors on TestB, where prompts explicitly contain chord and beat information. Where R3 now cites it ('explicit control sentences are read near ceiling (Mustango, 94.5%, audio)'), add 'trained predictors; chords and beats', since the reader is not an LLM and the fields are two."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.18653/v1/2024.naacl-long.459",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (Crossref; OpenAlex bearer)",
+   "locator_checked": "yes (Table 2)",
+   "accurate": "yes",
+   "notes": "directness now indirect (audio) and doi field the NAACL DOI, as asked."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.1007/s00521-018-3868-4",
+   "reviewer": "independent-review-round8-C01",
+   "identity": "ok (Crossref Neural Computing and Applications; OpenAlex W2901638613 bearer, DOI matches)",
+   "locator_checked": "unchanged (Sec 4)",
+   "accurate": "yes",
+   "notes": "doi field now equals the work_key; arXiv kept in 'arxiv'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Links unchanged. argument_note and R1-R6-01 now carry the corrected MuseBarControl figures (MuseCoco cannot take bar-level chords; 65.27% BFT, 78.33% MuseBarControl). R1-R7-01 answers round 7."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Countable: Text2Score (direct), MuseCoco text-to-attribute, nl2spec, NL2TL (indirect). Partial: MusicConstraintBench, PICARD, twelve-tone harness, SCAP (structured captions). Unchanged counts. New overstatement in the argument_note (nl2spec 'resolved at least 9 of 36 ambiguous items')."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "MuseBarControl countable again (finding corrected). Countable and direct: MuseBarControl Table 1, MuseCoco Table 13, twelve-tone Table 6, MusicConstraintBench Table 23."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C01-R3",
+   "answers_why": "yes, conditionally",
+   "because_test": "passes as in round 7 (exposure of a lossy prose-to-targets translation)",
+   "comment": "Human correction and the Mustango scope are now stated. The only measured correction gain remains nl2spec (human experts, non-music)."
+  },
+  {
+   "reason": "C01-R4",
+   "answers_why": "yes",
+   "because_test": "passes: a compiler sets encoded fields by construction, and general LLMs writing notes miss metre-family and length bookkeeping far more than key",
+   "comment": "Chords removed from the general-LLM failure list, as asked; MuseBarControl now carries the learned-realiser chord gap only. 'Bar-duration bookkeeping' over-specifies the meter family (header plus bar durations, gate failures included); see links."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C01-R1",
+   "verdict": "follows",
+   "comment": "MuseBarControl sentence corrected and accurate."
+  },
+  {
+   "reason": "C01-R2",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  },
+  {
+   "reason": "C01-R3",
+   "verdict": "follows from counted links, with one new overstatement",
+   "comment": "'(nl2spec, which also resolved at least 9 of 36 ambiguous items this way)' is not what the paper says. nl2spec (printed p.392) reports that 'at least 9 of the instances contain ambiguous natural language', says the tool 'can help in resolving' both types, and shows two worked examples; it does not report that the 9 were resolved. Write: 'nl2spec, which found at least 9 of 36 items ambiguous and shows exposed sub-translations resolving such cases'. The same wording is in R3-R7-01. Also: the note still says ComposerX 'matched explicit key and metre'; use 'key and time signature' for consistency with the claim's two senses of metre. Human correction and Mustango scope applied correctly."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "follows",
+   "comment": "40.63% removed; MuseCoco Bar 71.80% and Time 65.82% cited; chords conceded ('no link measures general LLMs writing chords'). Only the 'bar-duration bookkeeping' label for the meter family needs the header caveat."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C01-R3",
+   "verdict": "logged and consistent",
+   "comment": "Unchanged. New search-log line records the bearer re-verification of 12 red-team OpenAlex IDs; reproduced here: all 12 HTTP 200 with the bearer header, titles and DOIs match (Mustango and Text2midi resolve to their published DOIs, Anticipation-RNN to the Springer DOI)."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "logged and consistent",
+   "comment": "Unchanged; the round-7 keyless-OpenAlex breach is now recorded (R3-R7-04, search log) and the IDs it produced are verified."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count_six_fields": "272 by the round-6 method (whitespace split including '-' markers; the same script gives 277 for the round-7 node); 266 without markers",
+  "within_275": true,
+  "follows_from_counted_links": "yes",
+  "issues": [
+   "Claim (final) equals lit/C01.json revised_claim word for word.",
+   "Metre now used in one sense per clause: 'bar-duration and bar-count bookkeeping' vs 'requested key and time signature'. The second is exact (ComposerX time signature 100.00%, key 100.00%). The first is a defensible shorthand for MusicConstraintBench's meter and length families, though the meter verifier also checks the M: header; no change to the node needed if the R4 link limitations carry that caveat.",
+   "Warrant R4 ('fail mainly bar-duration and length bookkeeping') follows from Table 23 (meter <= 0.248, length <= 0.281 vs key 0.719-0.767).",
+   "Strongest counterargument accurate (key and time signature 100% on the valid half; valid 50%; 0.797 verifier training); Response concedes reading and checking and keeps only validity and bar bookkeeping, marked unproven.",
+   "Experiments X2 and X1 match experiments.md; edges unchanged and justified as in round 7.",
+   "Open items (outside the six fields): 'argument-map.md line 32 still cites C01-R3/X1' is stale - lines 32-34 now cite X1 and C20 without C01-R3; drop or reword. The 40.63% figure remains only in assertionoutline.md (lines 45, 47, 51), which tools/integrate.py generates from C01.json, so the lead's rerun clears it; manuscript.md has no copy."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "revised_claim": "Accept as written.",
+  "proposals": [
+   "Claim-level counterargument: replace 'its own lower tempo match is partly a formatting gap during generation (75 BPM per eighth written as 150 BPM per quarter, p.6)' with 'Text2Score's lower tempo match, which its authors compare with Midi-LLM, is partly a formatting gap during generation (75 BPM per eighth written as 150 BPM per quarter, p.6)'. As written, 'its own' follows 'ComposerX ... produced valid ABC for only 50% of prompts' and grammatically assigns the gap to ComposerX, whose tempo match is 99.16%.",
+   "R3 argument_note and R3-R7-01: 'which also resolved at least 9 of 36 ambiguous items this way' -> 'which found at least 9 of 36 items ambiguous and shows exposed sub-translations resolving such cases'.",
+   "R3 revised_text, R3 argument_note, counterargument ('matched explicit key and metre'; 'on explicit key, metre and tempo the plan adds nothing'): write 'time signature' for the ComposerX sense of metre, matching the claim.",
+   "R4 MusicConstraintBench link limitations: add 'the meter family checks both the M: header and every bar's duration (App. C), so its failures are not bar-duration errors alone'.",
+   "R3 revised_text: 'explicit control sentences are read near ceiling (Mustango, 94.5%, audio)' -> '(Mustango's trained chord and beat predictors, 94.5%, audio)'."
+  ]
+ },
+ "missed_contrary": [],
+ "schema_checks": {
+  "round7_fixes_applied": "All 12 round-7 fixes_needed checked: (1) MuseBarControl corrected in finding, entailment, bearing, R4 revised_text, R4 note, R4 argument_note, R1 argument_note, R1-R6-01, with correction notes in text_round5, text_round6, round5_fix, counterargument_round5 and wording_log - applied; (2) 0.378 scope wording in CL-R6-05, R4-R6-02, R4 note and link limitations - applied; (3) Text2Score plan-step attribution removed from the R3 link limitations, contrary entry, R3-R6-03, R3-R6-05 and the counterargument - applied, but the counterargument's new 'its own' sentence misattributes the gap to ComposerX (new error); (4) 86.1% as human correction, nl2spec only, and Mustango scope in R3 - applied; (5) metre disambiguated and chords dropped in revised_claim and node - applied; (6) node 272 <= 275 - applied; (7) MuseCoco R4 context and Bar/Time - applied; (8) MusicConstraintBench gate rule p.24 - applied; (9) Stechly 34-38% and Blocksworld 40 to 55% - applied; (10) Mustango R4 indirect and NAACL DOI, Anticipation-RNN doi - applied; (11) keyless-OpenAlex breach recorded and 12 IDs re-verified - applied and reproduced; (12) integrate.py rerun - still the lead's (matrix stale).",
+  "new_errors": "Two, both wording, neither in the node and neither changes a count: the counterargument's 'its own lower tempo match' (referent ComposerX) and the R3 argument_note / R3-R7-01 'resolved at least 9 of 36 ambiguous items' (overstates nl2spec).",
+  "openalex_ids": "12 of 12 re-verified with the bearer header this round (HTTP 200): W7225158654, W7203663180, W7167279388, W4402955398, W4391833261, W4401043564, W7202345113, W7214058364, W4409362600, W7161119968, W4392120655, W2901638613; titles match the entries' cached PDFs.",
+  "hashes": "7 of 7 recomputed hashes match (MuseBarControl, Text2Score, MusicConstraintBench, nl2spec published, MuseCoco, Stechly, Mustango).",
+  "review_status_fields": "Revision-3 entries still carry review_status 'awaiting re-review' although rounds 7 and 8 reviewed them; record-only, integrate.py ignores it.",
+  "claim_evidence_matrix": "STALE: still shows round-6 reviewers, MusicConstraintBench R4 uncounted and SCAP unreviewed; rerun tools/integrate.py after this file lands."
+ },
+ "fixes_needed": [
+  "Counterargument: 'its own lower tempo match' -> 'Text2Score's lower tempo match, which its authors compare with Midi-LLM,'; add 'relative to Midi-LLM' in the R3 Text2Score contrary finding too.",
+  "R3 argument_note and R3-R7-01: nl2spec found at least 9 of 36 items ambiguous and shows sub-translation edits resolving such cases; it does not report the 9 resolved.",
+  "Consistency (minor): 'key and metre' for ComposerX -> 'key and time signature' in R3 revised_text, R3 argument_note and counterargument.",
+  "R4 MusicConstraintBench limitations (minor): meter family = M: header match plus bar durations; failures include header and gate errors.",
+  "Minor: Mustango 94.5% = trained chord and beat predictors; MuseBarControl 'of bars' -> 'chord accuracy'; MuseBarControl bearing duplicates entailment.",
+  "Node open items: drop the stale argument-map line-32 item.",
+  "Lead: rerun tools/integrate.py (matrix and assertionoutline.md stale; clears the last 40.63% copies)."
+ ],
+ "redteam_needed": {
+  "needed": false,
+  "scope": "C01-R3 and C01-R4",
+  "why": "All red-team findings (redteam-C01, redteam-C01-R3R4) and review rounds 5-7 have recorded answers; round 8 finds only wording errors outside the node."
+ },
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Round 8: R1 5/5, R2 4/2, R3 4/1, R4 4/4 (MuseBarControl counted again). Every round-7 fix applied and verified against the PDFs; 12/12 OpenAlex IDs verified with the bearer key; node 272 words, follows from counted links. Two new wording errors outside the node (counterargument 'its own' tempo gap assigned to ComposerX; nl2spec '9 ambiguous items resolved' overstated) plus minor consistency items. Closable once those two sentences are fixed; the lead can confirm by diff without another review round."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 4,
+  "supports": 4,
+  "partial": 0,
+  "finding_inaccurate": [],
+  "contrary_entries_reviewed": 5,
+  "verdict_changed": [
+   "C01-R4 doi:10.48550/arxiv.2407.04331 finding_accurate no -> yes (now countable)"
+  ],
+  "directness_changed": []
+ }
+}
