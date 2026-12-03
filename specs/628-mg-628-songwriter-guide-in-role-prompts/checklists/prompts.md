@@ -25,7 +25,7 @@ Defaults (no interactive answers): depth standard, audience reviewer (lead), foc
 - [x] CHK008 Is "byte for byte" reproduction tied to a concrete oracle captured before any change? [Clarity, Spec §SC-002, plan.md Fixture/oracle]
 - [x] CHK009 Is which version is the default for planner and for specialists stated without ambiguity? [Clarity, Spec §FR-005, §FR-006, Clarifications]
 - [x] CHK010 Are the size budgets quantified in bytes and justified against the local context? [Clarity, Spec §NFR-002, §NFR-003]
-- [ ] CHK011 Is the USD figure of capped runs defined without assuming a price? [Clarity, contracts/ab-protocol.md Owner-capped real runs]
+- [x] CHK011 Is the USD figure of capped runs defined without assuming a price? [Clarity, contracts/ab-protocol.md Owner-capped real runs]
 
 ## Requirement Consistency
 

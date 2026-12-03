@@ -29,6 +29,10 @@ JudgePair: `id` ([A-Za-z0-9_.-]{1,64}, unique), `brief` (1..300 bytes), `a`, `b`
 | invalidCode | `orch.judge.reply.empty`, `.too_large`, `.not_json`, `.schema`, `.verdict`, `.confidence`, `.evidence`, `.decisive_fact` |
 | replyHash | SHA-256 of the raw reply (reply itself not stored) |
 
+Size limits: a reply over 16 KiB (16384 bytes) is invalid (`orch.judge.reply.too_large`) and is not parsed; evidence
+items are 1..120 bytes (1..5 per label) and the decisive fact at most 120 bytes. Oversize facts (over 8192 bytes per
+candidate) or briefs (over 300 bytes) refuse the whole set at load time (`orch.judge.set.field`), before any request.
+
 ## PairDecision
 | Field | Notes |
 |---|---|

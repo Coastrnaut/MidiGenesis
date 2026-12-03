@@ -89,7 +89,9 @@ no benefit is claimed for it either.
 
 Listed separately; none is approved and none has run. Token figures are upper bounds from the request budgets (system
 prompt bytes / 4 plus a 500-token brief as input; the 4,096-token plan output budget); USD is computed from reported
-usage and the published price at run time, never assumed here.
+usage and the published price at run time, never assumed here: USD = reported input tokens x published input price
+per token + reported output tokens x published output price per token, with the price page and its date recorded in
+the run provenance. The cap needed for R1/R3 is whatever USD cap the owner approves; this protocol states no amount.
 
 | run | provider | requests | input tokens (upper bound) | output tokens (upper bound) | cap needed | status |
 |---|---|---|---|---|---|---|
