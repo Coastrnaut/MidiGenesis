@@ -5239,7 +5239,7 @@
    "finding": "An LLM orchestrator translates a natural-language prompt into a structured bar-wise plan (instruments, key, time signature, harmony) that a trained model realises in ABC; with GPT-5.1 planning, delivered scores matched the prompt's key signature in 97.41%, time signature in 99.14%, tempo in 92.24% and instruments in 83.15% of 238 prompts (Table 2). Replacing the planner with smaller open LLMs lowered key-signature match from 88.89% (Gemma4 31B) to 69.26% (GLM4.1V 9B) and instrument match from 87.43% to 73.26%, as smaller models 'specify tonal attributes less reliably in the plan' (Plan Quality Ablation, Table 4).",
    "entailment": "supports: in symbolic music the targets an LLM writes into the plan carry through to delivered output, and delivered key and instrument match track the planning LLM (planner choice changes key match); it does not show that plan quality bounds adherence.",
    "context": "Symbolic music (ABC sheet music); LLM planner plus trained plan-conditioned decoder; 238 evaluation prompts.",
-   "limitations": "Preprint; plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say the smaller planners 'produce internally inconsistent plans' (p.7), so planner and decoder errors are mixed; the ablation uses four open LLMs, not a controlled manipulation of plan quality, and is not monotone in size (key: Qwen2.5-14B 79.91% < Gemma4-12B 80.34%); significance is Welch's t-test against Gemma4 31B only; key match allows relative keys; metrics are on valid files only; the realiser is a trained model, not a deterministic compiler; the plan route's tempo shortfall is partly a unit translation at the plan/format step (75 BPM in eighths rendered as 150 BPM in quarters, p.6), which the authors call a formatting gap rather than a musical misreading.",
+   "limitations": "Preprint; plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say the smaller planners 'produce internally inconsistent plans' (p.7), so planner and decoder errors are mixed; the ablation uses four open LLMs, not a controlled manipulation of plan quality, and is not monotone in size (key: Qwen2.5-14B 79.91% < Gemma4-12B 80.34%); significance is Welch's t-test against Gemma4 31B only; key match allows relative keys; metrics are on valid files only; the realiser is a trained model, not a deterministic compiler; its lower tempo match, which the authors compare with Midi-LLM, is partly a 'formatting translation gap during generation' (75 BPM per eighth written as 150 BPM per quarter, the same tempo in another beat unit, p.6), not a musical misreading; the paper names no stage.",
    "directness_worker": "direct",
    "counterevidence": "The LLM-only baseline ComposerX (same GPT-5.1) matched key on 100.00% (vs 97.41%, p<0.05), tempo on 99.16% (vs 92.24%, p<0.001) and time signature on 100.00% (vs 99.14%, n.s.) of its valid outputs (Table 2, p.5), but produced valid files for only 50.00% of prompts; so for explicit key, metre and tempo the plan-free LLM read the brief as well or better on its valid half.",
    "access": "full_text",
@@ -5248,13 +5248,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (DataCite 10.48550/arxiv.2605.13431: Bhandari, Chang, Roy, Ronchini, Benetos, Herremans, Colton, 2026; OpenAlex W7161119968 via bearer header; arXiv v2 stamp 29 Jul 2026 on the PDF)",
-    "locator_checked": "yes, with a page fix: Table 2 is PDF p.5 and Table 4 PDF p.6, but the 'Plan Quality Ablation' text (88.89 to 69.26%) is on PDF p.7",
+    "reviewer": "independent-review-round8-C01",
+    "identity": "ok (DataCite 10.48550/arxiv.2605.13431; OpenAlex W7161119968 re-queried with the bearer header: title matches)",
+    "locator_checked": "yes (Table 2 p.5; Prompt Adherence paragraph and Table 4 p.6; ablation p.7)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "All numbers confirmed: GPT-5.1 plan delivers key 97.41, time signature 99.14, tempo 92.24, instruments 83.15% (Table 2); weaker planners lower key match 88.89 (Gemma4 31B) to 69.26% (GLM4.1V 9B) and instruments 87.43 to 73.26% (Table 4, Welch vs Gemma4 31B only). The planner is an untrained general LLM prompted 1-shot, which matches C01's population, so direct for the prose-to-targets step. Limits the record must keep: plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say smaller planners write 'internally inconsistent plans', so part of the drop may be decoder behaviour on out-of-distribution plans rather than target extraction. Two omissions that matter for R3: (1) in the same Table 2, the LLM-only ComposerX (also GPT-5.1) matches key 100.00% and time signature 100.00% on its valid outputs, and Text2Score's 97.41% key is significantly LOWER (marked *, p < 0.05, Welch); (2) all Table 2 metrics are computed on valid files only, and ComposerX produced valid files for 50.00% of prompts. Both belong in the finding or counterevidence, not only in the contrary entry. Fix the locator page and add openalex W7161119968."
+    "notes": "Limitations now match p.6 ('Its slightly lower tempo match relative to Midi-LLM is partly attributable to a formatting translation gap during generation ... rather than a musical misinterpretation'); 'the paper names no stage' is correct. Finding unchanged and accurate."
    },
    "counted": true
   },
@@ -5275,13 +5275,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (arXiv 2306.00110v1, 31 May 2023; OpenAlex W4379251846 as in R1/R4)",
-    "locator_checked": "yes, with a page fix: Sec 4.3.1 is PDF p.8 and Tables 5-6 PDF p.9 (correct); App. B.3 text is p.15 but Table 12 itself is on PDF p.16",
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (arXiv 2306.00110; OpenAlex W4379251846 as recorded; not re-queried, 429)",
+    "locator_checked": "yes (Sec 4.3.1 p.8 and Tables 5-6 p.9; Table 12 caption and values p.16, its text reference p.15; Tables 9-10 p.14)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "99.96% ASA with multiple heads on the template-synthesised standard test set (Table 5; every Table 12 attribute 99.62-100%) and 75.88 / 78.11% ASA on 17 musician-written texts (Table 6) confirmed; Table 6 is text-to-attribute ASA, not end-to-end control accuracy. Indirect is right (trained BERT classifier, not an LLM writing a plan). Add to limitations: the template test set comes from the training distribution; 17 texts, no interval, and the paper does not say who labelled the musician texts' ground-truth attributes. Cross-reason reuse: MuseCoco now carries R1, R3 and R4."
+    "notes": "99.96% (Table 5), 75.88 / 78.11% on 17 musician texts (Table 6), 'Key 0: major, 1: minor, 2: NA' and key 'judged with the note pitches based on musical rules' (Tables 9-10) confirmed. Round-6 limitations applied. Indirect is right (trained BERT)."
    },
    "counted": true
   },
@@ -5302,13 +5302,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (OpenAlex W7214058364; DataCite)",
-    "locator_checked": "yes (Table 3 and Sec 5.3, PDF p.6)",
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (DataCite; OpenAlex W7214058364 as recorded)",
+    "locator_checked": "yes (Table 3 and Sec 5.3 p.6; key-verifier calibration p.19)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Verdict changed from supports (review-round5, old R3 wording) to partial for the rescoped R3. The link's own limitations say it 'does not measure the prose-to-targets step': constraints are already explicit in the prompt and there is no plan. What it supports is only the trailing clause 'once targets are explicit they can be checked automatically', which the reason itself assigns to C06. Counting it here would re-import the C06 evidence that round 5 asked to move out. Keep it as context for the C01 -> C06 relation."
+    "notes": "Partial confirmed (verdict_proposed now partial): constraints are explicit in the prompt, so it does not measure prose-to-targets. 0.890 / 0.750 key-verifier agreement confirmed (p.19; 0.750 also p.4)."
    },
    "counted": false
   },
@@ -5329,13 +5329,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (Crossref: CAV 2023, LNCS, pp.383-396, Cosler, Hahn, Mendoza, Schmitt, Trippel; DataCite 10.48550/arxiv.2303.04864; OpenAlex W4384521943; published version CC BY 4.0)",
-    "locator_checked": "yes (arXiv v1: Sec 4.2 and Table 1, PDF p.9). Published version: Table 1 on PDF p.9 = printed p.391",
-    "finding_accurate": "yes for the core numbers (16/36 = 44.4% first pass with Codex; 21/36 = 58.3% with in-distribution examples; 31/36 = 86.11% interactive); one side clause is wrong: 'earlier non-LLM methods solved 1-2' - the 1/36 baseline is nl2ltl (GPT-3 or Rasa) and the 2/36 baseline is a fine-tuned T5 language model",
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (Crossref: nl2spec, LNCS CAV 2023, pp.383-396, Cosler, Hahn, Mendoza, Schmitt, Trippel; OpenAlex W4384521943 as recorded)",
+    "locator_checked": "yes (Table 1 printed p.391; study setup p.390; teacher-student and 31/36, 1.4 loops on pp.391-392)",
+    "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Supports 'the prose-to-targets step can be performed by an LLM, measured, and is lossy' for non-music formal specifications. Three corrections: (1) the published version, which the worker brief says to prefer, adds GPT-3.5-turbo: 33.3% first pass, 47.2% with in-distribution examples, 58.3% interactive (Table 1, p.391); the R3 range '44.4-77.7%' should start at 33.3%; (2) the four in-distribution examples were drawn from the 36-item test set and stayed in it, so 58.3% is contaminated; (3) the five experts wrote items they judged challenging for neural translation, one sentence each with at most five propositions, so 44.4% is a hard-set figure for 2023 models, not a representative rate. Its strongest C01-relevant finding is not in the record: exposing sub-translations for correction raised accuracy to 86.1% (1.4 loops on average), and Codex sub-translations let Bloom solve 4 of 11 more without a human. That is evidence that an exposed intermediate form can be corrected, which is a better 'why' for R3 than lossiness."
+    "notes": "Table 1 read: nl2ltl 1/36, T-5 2/36, Bloom 5/36, Codex 16/36 (44.4%), 21/36 (58.3%) with ID examples, 31/36 (86.1%) interactive; GPT-3.5-turbo 12/36 (33.3%), 17/36 (47.2%), 21/36 (58.3%). The four ID examples 'remaining in the set' and the unsupervised teacher-student result (4 of 11) confirmed. Two wording points for the reason text, not the link: (1) the 86.1% is human expert correction of sub-translations (the authors edited them, 1.4 loops on average; 5 instances still translated by hand), so R3's 'correcting the exposed sub-translations raised this to 86.1% (nl2spec; NL2TL)' must say 'by a human' and must not cite NL2TL, which has no correction step; (2) the paper reports that at least 9 of 36 items contain ambiguous language and shows the exposed sub-translations resolving it, the strongest available answer to the Underspecification contrary; cite it in the argument_note."
    },
    "counted": true
   },
@@ -5356,13 +5356,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (Crossref: EMNLP 2023, pp.15880-15903, Chen, Gandhi, Zhang, Fan; DataCite 10.48550/arxiv.2305.07766; OpenAlex W4389519952)",
-    "locator_checked": "yes (77.7% is in Sec 1, PDF p.2, not the Abstract; Table 2 PDF p.7; >95% in the Abstract)",
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (Crossref: EMNLP 2023 pp.15880-15903, Chen, Gandhi, Zhang, Fan; DataCite 10.48550/arxiv.2305.07766; OpenAlex W4389519952 as recorded)",
+    "locator_checked": "yes (77.7% and ChatGPT Plus ad hoc test Sec 1 p.2; Table 2 p.7)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "GPT-4 few-shot end-to-end 77.7% over 300 samples (100 per domain via the ChatGPT Plus web interface, Sec 1), per domain 62 / 87 / 84% (Table 2), confirmed; the fine-tuned lifted T5 with GPT-3 AP detection exceeds 95% (Table 2). Add the per-domain spread (62-87%) and that the GPT-4 test was ad hoc through a consumer UI. Also relevant and unrecorded: the paper's own best route decomposes the translation (AP recognition, then lifted parsing), which beats direct end-to-end translation; that supports an explicit intermediate step, though in a trained pipeline."
+    "notes": "GPT-4 ad hoc 62 / 87 / 84%, GPT-3 end-to-end 38.25-58.73%, T5 + GPT-3 AP detection 94.61-96.73% (Table 2) confirmed. Round-6 fixes applied."
    },
    "counted": true
   },
@@ -5437,13 +5437,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (DataCite 10.48550/arxiv.2611.00685: Wu, Wang, Zhu, ... 2026, title matches; OpenAlex W7225158654 taken from the red-team record, whose OpenAlex calls were keyless; not re-verified with the bearer key (429 this round))",
+    "locator_checked": "yes (Table 2 p.4; evaluation setup with 586 Song Describer clips p.4)",
+    "finding_accurate": "yes",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "Song Describer Music DSG 0.689 base; 0.723 / 0.735 / 0.738 / 0.756 with the Qwen3.5-35B rewriter (+6.2, +5.5, +7.0, +6.8%); Null 0.712-0.730 (+2.0 to +3.1%) confirmed. Partial and indirect agreed: audio, retrained generator, LLM-based metric. The rewriter adds roughly 3-4 relative points over Null, the only part attributable to the LLM translation step."
    },
    "counted": false
   },
@@ -5452,8 +5452,8 @@
    "reason": "C01-R4",
    "work_key": "doi:10.48550/arxiv.2407.04331",
    "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
-   "finding": "On top of MuseCoco, bar-level chord control is followed only partially: the base MuseCoco reaches 40.63% chord accuracy, bar-level fine-tuning 65.27% and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
-   "entailment": "supports: A learned attribute-conditioned generator follows explicit bar-level chord attributes in 40.63% of cases untrained and 65.27-78.33% after targeted fine-tuning, so explicit chord attributes handed to a learned realiser are not realised reliably.",
+   "finding": "MuseCoco cannot generate chords aligned with each bar (no chord accuracy reported; its 40.63% in Table 1 is a musicality score); bar-level fine-tuning (BFT) reaches 65.27% chord accuracy and MuseBarControl 78.33% (Table 1 and Sec 5.2, p.7); average global attribute accuracy 78.14% (MuseCoco), 81.54% (BFT), 82.55% (MuseBarControl).",
+   "entailment": "supports: a learned attribute-conditioned generator cannot follow explicit bar-level chords without targeted training and reaches chord accuracy 65.27-78.33% after it, so explicit chord attributes handed to a learned realiser are not realised reliably.",
    "context": "Symbolic music; text/attribute-to-MIDI with bar-level chord control (MuseCoco lineage).",
    "limitations": "Preprint; one dataset; learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); no comparison with direct LLM writing. Chord accuracy depends on the sampling setting (K = 15, Fig. 5) and is measured with a chord recogniser, so part of the shortfall may be measurement error; \"the base often ignores new controls\" is the authors' account of training, not a measured figure. One base model family (MuseCoco) under bar-level control; the chord figures do not generalise to learned generators as a class (round 6).",
    "directness_worker": "direct",
@@ -5464,13 +5464,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok (prior rounds)",
-    "locator_checked": "yes (Table 1, PDF p.7: MuseCoco 40.63, BFT 65.27, proposed 78.33; global 78.14 / 81.54 / 82.55)",
+    "reviewer": "independent-review-round8-C01",
+    "identity": "ok (DataCite 10.48550/arxiv.2407.04331; OpenAlex W4400434698 as recorded)",
+    "locator_checked": "yes (Table 1, Secs 5.1.3-5.1.5 and 5.2, PDF p.7; Table 2 and Sec 5.3.1, PDF pp.7-8)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Base 40.63% added and author string fixed ('Haiming Xu'), as asked in round 5."
+    "notes": "Round-7 error corrected. Table 1 read: MuseCoco 40.63 (Musicality) / - / 78.14; BFT - / 65.27 / 81.54; MuseBarControl 43.75 / 78.33 / 82.55. Sec 5.1.3: MuseCoco 'is only fed with global musical attributes'; Sec 5.2: it 'lacks the capability to generate specific chords aligned with each bar'. The new finding, entailment and bearing are accurate. Counted again (round-7 'no' superseded). Two cosmetic points, not blocking: (1) 'in only 65.27-78.33% of bars' - the paper defines chord accuracy as alignment between prompted and generated chords without stating the unit; write 'chord accuracy 65.27-78.33%'; (2) the bearing field repeats the entailment with a 'supports:' prefix. Limitations unchanged and still right (one model family, K = 15, chord recogniser)."
    },
    "counted": true
   },
@@ -5479,9 +5479,9 @@
    "reason": "C01-R4",
    "work_key": "arxiv:2306.00110",
    "locator": "App. B.4, Table 13 (PDF p.16); attribute values and extraction methods, Tables 9-10 (PDF p.14)",
-   "finding": "MuseCoco's attribute-to-music stage, conditioned on explicit attribute values, realises them unevenly: per-attribute accuracy 50.03-99.14% (App. Table 13, PDF p.16), e.g. Key 57.42%, Time 65.82%, Bar 71.80%, Tempo 92.71%, Time Signature 99.14%.",
+   "finding": "MuseCoco's attribute-to-music stage, conditioned on explicit attribute values, realises them unevenly: per-attribute accuracy 50.03-99.14% (App. Table 13, PDF p.16), e.g. Key (major/minor mode) 57.42%, Time (duration) 65.82%, Bar (bar count) 71.80%, Tempo (3 bins) 92.71%, Time Signature 99.14%.",
    "entailment": "supports: Even with explicit attribute values as input, a learned realiser satisfies some attributes (key 57.42%) in well under three quarters of samples, while others (tempo 92.71%, time signature 99.14%) are near ceiling.",
-   "context": "Text-to-symbolic-music (multi-track MIDI); attributes such as instruments, tempo, meter, key, bars; GPT-4 via web UI on 21 prompts x 5 clips.",
+   "context": "Symbolic music (multi-track MIDI); MuseCoco's attribute-to-music realiser conditioned on explicit attribute values; per-attribute realisation accuracy on its own test set (App. B.4, Table 13), attributes judged by its rule-based extractors (Tables 9-10).",
    "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler. The gap is field-specific: key 57.42% but tempo 92.71% and time signature 99.14% (Table 13), so for metre and tempo the learned realiser is already near ceiling. Objective attributes are scored by extractors and subjective ones by listening tests (App. B.4), so part of the shortfall may be measurement error (unmeasured). Table 12 puts the text-to-attribute stage near 100% on template test text, but it reaches 75.88-78.11% on 17 musician-written texts (Table 6), so on real prose part of an end-to-end shortfall may also sit in extraction; Table 13 conditions on given attribute values, so it measures realisation. Construct caveat (round 6): rule-judged mode only; header-level tempo bins and time signature; one realiser on its own test distribution.",
    "directness_worker": "direct",
    "counterevidence": "Per-attribute control is uneven (App. B.4, Table 13: Key 57.42%, Time 65.82%, Bar 71.80%, Artist 50.03%); unmatched prompt sets (App. B.2); end-to-end 77.59 vs 57.64% (Table 4).",
@@ -5491,13 +5491,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok",
-    "locator_checked": "yes (App. B.4, Table 13, PDF p.16: Key 57.42, Tempo 92.71, Time Signature 99.14, Bar 71.80, Time 65.82, Artist 50.03)",
+    "reviewer": "independent-review-round8-C01",
+    "identity": "ok (arXiv 2306.00110; OpenAlex W4379251846 as recorded)",
+    "locator_checked": "yes (Table 13, PDF p.16; Tables 9-10, PDF p.14)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "R1 copy-over text removed; per-field gap stated; the Table 6 temper is correct. Weakness not in the record: the 57.42% key gap is a 2023 attribute-conditioned model. Text2Score (2026), a plan-conditioned trained decoder, delivered the prompt's key in 97.41% and time signature in 99.14% from a GPT-5.1 plan (Table 2). Delivered match includes plan errors, so its realiser's key accuracy is at least that. The 'large key gap' is therefore a property of one older realiser, not of learned realisers in general. See missed_contrary."
+    "notes": "Both round-7 fixes applied. Table 13: Key 57.42, Time 65.82, Bar 71.80 confirmed. Table 9: Bar is a 4-bar bin (1-4, 5-8, 9-12, 13-16 bars), Time a 15-second duration bin; Table 10: Bar 'directly extracted from MIDI', Time 'derived from the time signature and the number of bars'. So 'Bar (bar count)' and 'Time (duration)' are right as labels; strictly both are binned (bar-count bin, duration bin), which the construct_caveat could add. New context field is accurate; the old R1 text is preserved as context_round1."
    },
    "counted": true
   },
@@ -5518,13 +5518,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C01",
-    "identity": "ok",
-    "locator_checked": "yes (Table 6: row-form/order 27.1 -> 99.4, non-collision 33.5 -> 58.3, texture 69.0 -> 74.6)",
+    "reviewer": "independent-review-round7-C01",
+    "identity": "ok (DataCite; OpenAlex W7168327706 as recorded)",
+    "locator_checked": "yes (unchanged in 69c574b4)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "'Not controlled by code alone' and 'true by design' applied in finding, entailment and limitations. Supports only 'code-enforced properties are delivered', as the entailment now says."
+    "notes": "Unchanged link; restated so this file is complete for R4. True by construction of its own repair, as conceded."
    },
    "counted": true
   },
@@ -5533,10 +5533,10 @@
    "reason": "C01-R4",
    "work_key": "doi:10.48550/arxiv.2609.23665",
    "locator": "App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19)",
-   "finding": "Per-family satisfaction over all 2,180 items: zero-shot general LLMs reach key 0.719 (Llama-3.1-70B) and 0.767 (Qwen3-32B) but 0.125-0.468 for the others, metre at most 0.248, length at most 0.281 and structure at most 0.150; the music-trained ChatMusician-7B reaches metre 0.378. The verifier-trained 4B model (Direct MusicRLVR) reaches key 0.735, metre 0.820, length 0.657, structure 0.658 and all-satisfied 0.580 (Table 23). The hybrid key verifier agrees with corpus key annotations at 0.890 (content analysis alone 0.750, p.19).",
+   "finding": "Per-family satisfaction over all 2,180 items: zero-shot general LLMs reach key 0.719 (Llama-3.1-70B) and 0.767 (Qwen3-32B) but 0.125-0.468 for the others, metre at most 0.248, length at most 0.281 and structure at most 0.150; the music-trained ChatMusician-7B reaches metre 0.378, which sets the paper's Sec 5.6 bound over all zero-shot models. The verifier-trained 4B model (Direct MusicRLVR) reaches key 0.735, metre 0.820, length 0.657, structure 0.658 and all-satisfied 0.580 (Table 23). The hybrid key verifier agrees with corpus key annotations at 0.890 (content analysis alone 0.750, p.19).",
    "entailment": "supports (narrowed R4): for C01's comparator, general LLMs writing notes directly, the large realisation gaps are metre, length and structure rather than key, which are fields a deterministic compiler sets by construction.",
    "context": "Symbolic music (ABC); zero-shot and RL-trained LLMs; deterministic per-family verifiers.",
-   "limitations": "Preprint; monophonic ABC; the meter family includes bar-duration validity, a stricter construct than MuseCoco's header time signature; targets are defined by its verifiers, whose key agreement is 0.890 (0.750 content-only); verifier training narrows every gap without a compiler. PDF text-layer note: in Tables 2 and 23 each model's numbers sit one line above its label; mapping confirmed against the Sec 5.6 text (Llama-3.1-70B all-satisfied 0.380 on Mixed; Qwen3-4B 0.160).",
+   "limitations": "Preprint; monophonic ABC; the meter family includes bar-duration validity, a stricter construct than MuseCoco's header time signature; targets are defined by its verifiers, whose key agreement is 0.890 (0.750 content-only); verifier training narrows every gap without a compiler. Scope: the red team's 0.378 is the paper's bound over all zero-shot models (Sec 5.6, PDF p.8), set by the music-trained ChatMusician-7B; for general-purpose LLMs, C01's population, the bound is 0.248 (MiniMax-M3). An output rejected by the validation gate fails every family (p.24), so per-family figures include validity failures. (The -layout text layer prints each row's numbers one line above its label; -raw keeps them together.) Meter construct (round 8): the meter family checks both that the M: header matches the request and that every bar's duration is right (App. C), and gate rejections count as failures, so its failures are not bar-duration errors alone; 'bar-duration bookkeeping' in this file is shorthand for that family (the authors say 'counting and structure'). Length is the number of non-empty bars, so 'bar-count bookkeeping' is exact.",
    "directness_worker": "direct",
    "counterevidence": "Direct MusicRLVR reaches metre 0.820 and length 0.657 with no compiler (contrary entry, same paper).",
    "access": "full_text",
@@ -5545,15 +5545,15 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round8-C01",
+    "identity": "ok (DataCite; OpenAlex W7214058364 re-queried with the bearer header this round: title matches)",
+    "locator_checked": "yes (Table 23, PDF p.25; Sec 5.6, PDF p.8; gate sentence, PDF p.24; verifier definitions App. C)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": "Sec 5.6 reads 'no zero-shot model exceeds 0.378 on meter, 0.281 on length or 0.150 on structure'; Table 23 (-raw) gives ChatMusician-7B meter 0.378 and MiniMax-M3 0.248 / 0.281. The scope wording ('the paper's bound over all zero-shot models, set by the music-trained ChatMusician-7B; general LLMs at most 0.248') is now correct and the 'row-offset' explanation is withdrawn everywhere I checked (CL-R6-05, R4-R6-02, R4 note, link limitations). Gate sentence ('an output rejected by the validation gate fails every' family it requests, p.24) added correctly. One precision point for the texts that cite this link, not for the link: the meter verifier checks TWO things, the M: header matching the request and every bar's total duration; Table 23 does not separate them, and gate rejections also count as failures. So 'bar-duration bookkeeping at most 0.248' (R4 revised_text, R4 argument_note, counterargument) is a label the authors do not give; their own term is 'counting and structure' (Sec 5.6). Acceptable as shorthand only if the R4 link limitations say the meter family also includes the header check; length is the number of non-empty bars, so 'bar-count bookkeeping' is exact."
    },
-   "counted": false
+   "counted": true
   },
   {
    "claim": "C02",
@@ -17409,7 +17409,7 @@
    "counted": true
   }
  ],
- "verifiedLinks": 356,
+ "verifiedLinks": 357,
  "target": {
   "claims": 20,
   "reasonsPerClaim": [
