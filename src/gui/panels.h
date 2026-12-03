@@ -53,6 +53,7 @@ public:
     QSlider* creativitySlider() const { return creativity_; }
     QListWidget* instrumentList() const { return instruments_; }
     QStringList conflicts() const { return conflicts_; }
+    QLabel* presetNoteLabel() const { return presetNote_; }  // MG-634: how the prompt chose the genre, or the announced fallback
     QString promptText() const;
     std::uint64_t seed() const;
     // Optional "Plan with local LLM": enabled only when the model manager reports an approved loopback endpoint.
@@ -68,6 +69,7 @@ private:
     QSlider *complexity_, *creativity_;
     QListWidget* instruments_;
     QLabel* estimate_;
+    QLabel* presetNote_ = nullptr;
     QStringList conflicts_;
     void updateEstimate();
 };
@@ -153,16 +155,13 @@ private:
 };
 
 // ---------------- MG-117 ----------------
-// Manifest entry that must be approved (models/manifests/*.json) before the studio may contact a local LLM.
-inline constexpr const char* kLocalLlmManifestEntry = "Local LLM endpoint";
 class ModelManager : public QWidget {
     Q_OBJECT
 public:
     // MG-172: `store`/`credentialTarget` default to the Windows Credential Manager entry used by MG-169.
-    explicit ModelManager(const QString& manifestDir, const QString& settingsFile = QString(), QWidget* parent = nullptr,
+    explicit ModelManager(const QString& settingsFile = QString(), QWidget* parent = nullptr,
                           std::shared_ptr<qt::CredentialStore> store = {}, const QString& credentialTarget = QString());
     int engineCount() const;
-    int manifestEntryCount() const;  // rows in the read-only manifest table
     // MG-139 provider networking: explicit, persisted mode and HTTPS allowlist (offline by default).
     const qt::NetworkSettings& networkSettings() const { return net_; }
     void setNetworkMode(qt::NetworkMode m);
@@ -172,7 +171,7 @@ public:
     QString endpointStatus() const;
     void setEndpoint(const QString& url);
     void setModelName(const QString& model);
-    // Set only when the user configured a loopback endpoint AND the manifest approves kLocalLlmManifestEntry.
+    // Set only when the user configured a valid loopback endpoint and networking is not offline.
     std::optional<qt::LlmEndpointConfig> approvedLlm() const;
     QString llmGateReason() const;
     // Sends one tiny request to the approved endpoint and reports the outcome; refused (no network) otherwise.
@@ -232,14 +231,12 @@ signals:
     void providerChanged();
 
 private:
-    QString manifestDir_;
     QString settingsFile_;
     qt::NetworkSettings net_;
     QComboBox* mode_ = nullptr;
     QListWidget* allowlist_ = nullptr;
     void persistNetwork();
     void refreshAllowlist();
-    QTableWidget* table_;
     QLineEdit* endpoint_;
     QLineEdit* model_;
     QPushButton* test_;

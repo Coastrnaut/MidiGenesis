@@ -1,0 +1,115 @@
+# Research: Argument node C16 (RP-133)
+
+## R1. Final wording
+- Decision: start from the revised claim in `lit/C16.json`; shorten to the node limit without strengthening it: meter-
+  aware rhythm representations and velocity/timing parameters make timing, density and dynamics controllable and
+  measurable in learned generators; conditioning parts on shared context gives measurable cross-part relations
+  (rhythmic alignment shown only in audio); targets are style-relative ranges, not maxima.
+- Rationale: FR-009; the claim's "improve control" is supported as controllability and measurability, not quality.
+
+## R2. Warrant
+- Decision: "C16, because explicit grid tokens constrain timing (R1), conditioning yields measurable cross-part
+  relations (R2, narrowed), velocity/timing are the parameters models encode and evaluate (R3), and genre-relative
+  ranges avoid universal thresholds (R4)". R1+R3 carry controllability and measurement; R2 extends it across parts
+  with the audio limit; R4 sets how targets are chosen.
+
+## R3. Counterargument
+- Decision: register entry (deterministic renderer → trivial adherence; grid over-regularisation; MuseGAN overshoot).
+  Concede: adherence is not rhythm quality; X1 shows a deterministic realisation, so MidiGenesis adherence is partly by
+  construction. Rebut (scoped): the literature measures these attributes on learned generators where adherence is not
+  trivial (FIGARO ablation drop; Pop Music Transformer beat STD), so measurability holds; over-regularisation is
+  answered by R4 style-relative ranges.
+- Alternatives: the pending listening counterevidence (Senn, Datseris) as strongest (rejected while uncounted; named in
+  Open items and folded in if re-review counts it first).
+
+## R4. Experiments
+- Decision: X3 bears: `density` monotone (ρ 0.88-0.89 sampled; post hoc ρ 0.97-0.98 over integer levels 1-4; truncation
+  deviation noted); `energy` weak and thresholded, no velocity control (ρ ≥ 0.8 in 0 of 6) — a limit on expressive
+  parameters. X1 bears on the counterargument only. Not bearing: X2 (C01/C02 adherence), X4 (C07), X5 (C08), X6 (C13;
+  its accent-alignment note is metric validity), X7 (C14).
+
+## R5. Edges
+- Decision: C16 depends on C01 (the plan carries the parameters; confirm against C01's node); C16 supports C03 only if
+  C03's revised text relies on exposed parameters being followed (it does: "expose parameters that listeners or
+  measures confirm are followed"); C13 qualifies C16 (measures are diagnostics, not quality); C15 and C18 siblings, no
+  edge unless their text states a dependence; C19 no edge.
+
+## R6. Word count
+- Decision: count words in the six field bodies, headings excluded; target 250, hard limit 275.
+
+## Trace table (filled in Phase B)
+
+| Node statement | Source (matrix row / register / X result) | Counted? |
+|---|---|---|
+| Meter-aware representations make timing controllable/measurable (learned) | C16-R1 matrix rows: Huang2020pop, Makris2019conditional, Rtte2023figaro | yes (3) |
+| Velocity/timing parameters encoded and evaluated | C16-R3 rows: Gillick2019learning, CancinoChacn2018computational, Oore2020this | yes (3) |
+| Conditioning gives measurable cross-part relations; rhythmic alignment only audio | C16-R2 rows: Ren2020popmag (chord agreement, symbolic), Wu2022jukedrummer (beat F1, audio) | yes (2) |
+| Targets style-relative; reference distributions | C16-R4 rows: Gouyon2004dance, Dixon2004towards (one corpus), Yang2020on | yes (3) |
+| No rule-based role-rhythm study; one reference drum track | lit/C16.json revised_claim; register C16 reviewer line and JukeDrummer Sec 7 contrary | register |
+| Counterargument (trivial adherence, over-regularisation, MuseGAN overshoot) | counterarguments.md C16 entry and C16-R1/R2 contrary lines (Pop Music Transformer, Theme Transformer, MuseGAN) | register |
+| MidiGenesis adherence partly by construction | experiments.md X1 (72/72, 60/60 byte-identical) | X result |
+| FIGARO ablation 0.996 to 0.795 | C16-R1 matrix row Rtte2023figaro (Table 3c) | yes |
+| density ρ 0.88-0.89; post hoc 0.97-0.98 | experiments.md X3 density | X result |
+| energy weak, thresholded, velocity ρ ≥ 0.8 in 0 of 6 | experiments.md X3 energy | X result |
+| X2/X4-X7 not bearing (claims tested) | experiments.md section headings; C01 node | X result |
+| Edge C01 (plan carries parameters) | argument-map.md P1 → P2 line; argument-nodes/C01.md edges | map/node |
+| Edge C03 (measurability) | lit/C03.json revised_claim ("measures confirm are followed") | claim text |
+| Edge C13 (diagnostics) | lit/C13.json revised_claim | claim text |
+| Open items: pending merges | RP-098..RP-101 merges in lit/C16.json (revision 3) | no (Open items only) |
+
+## Round-3 trace table (review-round3-C16.json applied; supersedes the rows above where they differ)
+
+Word count after round 3: 263 in the six field bodies (272 with the heading line), limit 275.
+Counted total corrected to 17 (R1 4, R2 3, R3 4, R4 6); T017's "19" was an arithmetic slip.
+
+| Node statement | Source (C16.json / review / X result) | Counted? |
+|---|---|---|
+| Timing and density controllable; timing, density, dynamics measurable | C16-R1 links Huang, Makris 2019, FIGARO, BEAT; C16-R3 links | yes (R1 4) |
+| Dynamics control only jointly | FIGARO Table 3c (velocity MOA .646 to .205 with meta tokens removed together); review node issue 1 | yes (FIGARO) |
+| Symbolic cross-part: chord agreement; one listener rating of rhythmic fit, no unconditioned control | C16-R2 links PopMAG (direct), Makris 2022 (direct, Grooviness only) | yes (R2 3) |
+| Onset alignment only in audio | C16-R2 link JukeDrummer (direct by C16 rule; audio) | yes |
+| Velocity and micro-timing encode performance variation | C16-R3 links Gillick, Cancino-Chacón, Oore (direct after relabel), Nelias | yes (R3 4) |
+| Style- and tempo-relative soft ranges | C16-R4 revised_text (lead decision 2); links ballroom pair, Yang and Lerch, Srinivasamurthy, London et al., Nelias | yes (R4 6) |
+| R4 adds Hindustani and Malian corpora (indirect) | C16-R4 links Srinivasamurthy 2017, London, Polak and Jacoby 2016 | yes |
+| Microtiming concession (Senn; Datseris) | C16-R3 contrary entries Senn 2016, Datseris 2019 (accurate per review) | contrary |
+| One systematic jazz pattern raised swing (Nelias, Datseris's group) | C16-R3 link Nelias 2022 (OR 7.48); same-group note in Datseris entry | yes |
+| BEAT partly answers over-regularisation (fidelity only) | C16-R1 link BEAT entailment (curator's reading of the groove-consistency column) | yes (as fidelity) |
+| density rank-ordered over 3 distinct sampled levels | experiments.md X3 (0.4 and 0.6 identical output) | X result |
+| Edge: depends on C03 | argument-nodes/C03.md ("supports C15, C16, C18") | node (reciprocated) |
+| Edge: depends on C01, proposed | argument-nodes/C01.md ("supports C15, C16, C18 (proposed: plan layer)") | node (proposed) |
+| Edge: qualified by C13, proposed | argument-nodes/C13.md lists no C16 edge | proposed, unreciprocated |
+| Edge: C15, C18 siblings, proposed | argument-nodes/C15.md and C18.md list no C16 edge | proposed, unreciprocated |
+
+## Red-team trace table (redteam-C16.json, RP-153; supersedes earlier rows where they differ)
+
+Word count: 264 in the six field bodies (273 with the heading line), limit 275. revised_claim narrowed in
+lit/C16.json (wording_log); claim-level answers in `redteam_response_claim`; per-reason answers in each reason's
+`redteam_response`.
+
+| Node statement | Source | Counted? |
+|---|---|---|
+| Settable and measurable; by construction in a deterministic engine | redteam strongest_counterargument; revised_claim | concession |
+| Metre information changes timing regularity, not reliably toward human values | C16-R1 revised_text; links Huang (downbeat salience), Makris 2019, FIGARO (joint), BEAT; contrary Jazz Transformer, Theme Transformer | yes (R1 4) |
+| Cross-part relations measurable (chord agreement; audio beat alignment; one fit rating), not coordination | C16-R2 revised_text; links PopMAG, JukeDrummer, Makris 2022; contrary MuseGAN shuffle, MMT | yes (R2 3) |
+| Velocity and onset timing standard measurable parameters | C16-R3 revised_text; links Gillick, Cancino-Chacón (indirect), Oore, Nelias | yes (R3 4) |
+| Timing norms differ by style and tempo; soft ranges reported as fidelity | C16-R4 revised_text; 6 links; contrary Sturm, MMT, Loughran and O'Neill | yes (R4 6) |
+| Nothing supports MidiGenesis role rhythms or symbolic onset alignment | C16-R2 redteam_response (concede) | concession |
+| Velocity a renderer-dependent proxy, measured as MIDI numbers | C16-R3 contrary Cancino-Chacón Sec 4.1.3 (pending); experiments.md X3 | contrary (pending) |
+| Preset ranges hand-set conventions; fit is conformity | src/generators/genre_profiles.cpp ("general practice convention"), song.cpp (out-of-range allowed); C16-R4 redteam_response | repository fact |
+| Bar/Position not separated from grid resolution | Pop Music Transformer Table 3 Baseline 3 (contrary); Fradet 2023 (contrary, pending) | contrary |
+| Yet adherence is not automatic: energy did not move velocity | experiments.md X3 energy (rho >= 0.8 in 0 of 6) | X result |
+| Microtiming conceded; one jazz pattern raised swing | C16-R3 contrary Senn, Datseris; link Nelias | yes / contrary |
+
+## Review round 4 trace (review-round4-C16.json, 2026-12-03)
+
+| Node statement (changed) | Source |
+|---|---|
+| Claim: 'velocity via MGL' | deviations.md item 2 (no strategy parameter named velocity); src/mgl/parser.cpp PATCH VELOCITY; song.cpp energy scaling |
+| Warrant: R2 'cross-part relations have discriminating metrics (R2, replaced; not role rhythms)' | C16-R2 status replaced, revised_text (RP-099 T029) |
+| Qualifiers: 'no study found' | search-log-C16 lines 15-16; red-team screen; review round 4 no_direct_search_review |
+| Response: Bar/Position downbeat salience only; invalid positions | Pop Music Transformer Table 3 (Baseline 2 = Baseline 3); Fradet Table 2 (TSEtime not applicable to TimeShift) |
+| Response: X3 density 0.4 and 0.6 identical; energy did not control mean velocity | experiments.md X3 lines 66-82; deviations.md item 13 |
+| Open items: 17 counted, 10 direct; R2 3 (2), R3 4 (2), R4 6 links in 5 lines (2) | review-round4-C16 reasons; lead decision 2026-12-03 (JukeDrummer indirect; Oore indirect; Nelias direct, tempo half) |
+| C16.json counterargument, gaps, claim-level redteam_response CL-01..CL-03 with answer_type | review-round4-C16 claim_wording (3), redteam_coverage |
+
+Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); limit 275.

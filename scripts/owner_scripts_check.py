@@ -85,13 +85,25 @@ def powershell():
     return shutil.which("powershell") or shutil.which("pwsh")
 
 
+def ps_env(ps, **extra):
+    """Environment for a PowerShell child. Windows PowerShell 5.1 started from PowerShell 7 (a pwsh terminal, the CI
+    runner's pwsh steps) inherits PowerShell 7 module folders in PSModulePath, so its autoloading picks the Core-only
+    Microsoft.PowerShell.Utility/Security modules and cmdlets such as Get-FileHash or ConvertTo-SecureString are not
+    found. Without PSModulePath, Windows PowerShell rebuilds its own default module path, as when an owner starts it."""
+    env = dict(os.environ, **extra)
+    if Path(ps).stem.lower() == "powershell":
+        for key in [k for k in env if k.upper() == "PSMODULEPATH"]:
+            del env[key]
+    return env
+
+
 def parse_problems(ps):
     files = ";".join(str(OWNER / s) for s in SCRIPTS)
     cmd = ("$bad=0; foreach($f in $env:MG_OWNER_FILES -split ';'){ $t=$null; $e=$null; "
            "[void][System.Management.Automation.Language.Parser]::ParseFile($f,[ref]$t,[ref]$e); "
            "foreach($x in $e){ $bad++; Write-Output (\"PARSE \" + (Split-Path $f -Leaf) + ':' + $x.Extent.StartLineNumber + ' ' + $x.Message) } }; exit $bad")
     r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True, text=True,
-                       env=dict(os.environ, MG_OWNER_FILES=files), timeout=120)
+                       env=ps_env(ps, MG_OWNER_FILES=files), timeout=120)
     found = [line for line in r.stdout.splitlines() if line.startswith("PARSE")]
     if r.returncode != 0 and not found:
         found.append(f"parser exit {r.returncode}: {r.stderr.strip()}")
@@ -100,7 +112,7 @@ def parse_problems(ps):
 
 def run_ps(ps, script, args, timeout=180):
     r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(OWNER / script)] + args,
-                       capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+                       capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, env=ps_env(ps))
     return r.returncode, r.stdout + r.stderr
 
 

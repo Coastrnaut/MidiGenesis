@@ -1,0 +1,57 @@
+# Tasks: RP-139 Red team C02 (opposing literature review)
+
+**Input**: Design documents from `specs/rp-139-c02-redteam/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/redteam-output.md
+
+**Tests**: no product tests; one validator script (quickstart step 2). Helper scripts live in the scratch dir
+`<scratchpad>/redteam-c02/` (not committed).
+
+## Phase 1: Setup
+
+- [X] T001 Confirm blind inputs only were read (C02.json claim_text, revised_claim, reason text/revised_text; docs/lab/paper/scope.md) and record them for `blind_inputs` in specs/rp-139-c02-redteam/spec.md §Blind inputs
+- [X] T002 Write search helper (OpenAlex works search, Bearer key header from openalex_key, never logged) in <scratchpad>/redteam-c02/oa_search.py
+
+## Phase 2: Foundational
+
+- [X] T003 Run all 37 preregistered queries (spec §Preregistered queries) via OpenAlex, store raw top-25 results in <scratchpad>/redteam-c02/oa/, append one log line per call `{ts, rp, reason, source, query, hits, screened}` to docs/lab/paper/lit/search-log-redteam-C02.jsonl
+
+## Phase 3: User Story 1 - Blind opposing case (P1)
+
+**Goal**: negation + strongest verified opposing argument per reason, without reading the paper's sources.
+**Independent test**: screening CSV complete; each reason has >=1 verified evidence item with sha256 and locator.
+
+- [X] T004 [US1] Screen top 15 hits per query from titles/abstracts; write docs/lab/paper/lit/screening-redteam-C02.csv (`work_key,title,year,reason,stance(opposes|supports|mixed|irrelevant),decision(include|exclude),exclusion_reason`), unique on (work_key, reason)
+- [X] T005 [US1] Resolve identity of each include candidate in OpenAlex + Crossref (DOI) or DataCite (arXiv DOI), logging identity calls to docs/lab/paper/lit/search-log-redteam-C02.jsonl
+- [X] T006 [US1] Download OA full text to docs/pdf/ (new files only), compute sha256, extract text to <scratchpad>/redteam-c02/txt/
+- [X] T007 [US1] Read locators; record method, sample, numeric result, quote (<15 words), direct, music_domain, bearing, limitations per evidence item in <scratchpad>/redteam-c02/evidence.json
+- [X] T008 [US1] Write per-reason opposing argument (passes why/because tests; weighs surveys/replications above single cases per FR-010) in <scratchpad>/redteam-c02/blind_case.md before unblinding
+
+## Phase 4: User Story 2 - Audit of the paper's selection (P1)
+
+**Goal**: unblinded audit per reason.
+**Independent test**: each reason has an audit block and an allowed verdict.
+
+- [X] T009 [US2] Read docs/lab/paper/lit/C02.json in full, docs/lab/paper/lit/review-round2-*.json (C02 parts), docs/lab/paper/lit/review-round3-C02.json if present, docs/lab/paper/argument-nodes/C02.md and the C02 section of docs/lab/paper/counterarguments.md
+- [X] T010 [US2] Compare against the red-team corpus: missed contrary, cherry-picking, overstated links, directness disputes, base-rate comment; verdict + proposed wording + must_answer per reason in <scratchpad>/redteam-c02/audit.json
+
+## Phase 5: User Story 3 - Claim-level verdict (P2)
+
+- [X] T011 [US3] Assemble docs/lab/paper/lit/redteam-C02.json (claim, rp, date, blind_inputs, preregistered_queries, base_rate from CSV counts, reasons[], claim_verdict, strongest_counterargument, proposed_claim_wording); indent=1, UTF-8, LF
+
+## Phase 6: Polish
+
+- [X] T012 Run validator <scratchpad>/redteam-c02/validate.py (schema keys, >=8 queries/reason, >=15 screened/query or all hits, base_rate = CSV counts, sha256 matches, quotes <15 words, verdict values) and fix failures
+- [X] T013 Check `git status --short` shows only specs/rp-139-c02-redteam/ and the three red-team lit files changed by this feature; no git writes
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 -> T012 -> T013.
+US2 depends on US1 (blind case fixed before unblinding). US3 depends on US2.
+
+## Parallel opportunities
+
+Within T005/T006, identity lookups and downloads per work are independent (run sequentially to be polite to APIs).
+
+## Implementation strategy
+
+MVP = US1 (blind case). Then US2 audit, then US3 assembly and validation.

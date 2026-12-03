@@ -199,7 +199,7 @@ Result<Json> DiscoveryLab::promote(const std::string& id) {
 gen::StrategyInfo goldenAngleInfo() {
     return {"golden_angle_melody", "Golden-angle melody", 1, "math", {TrackRole::Lead},
             "Scale degrees from the fractional parts of i*phi (golden-angle stepping) with a Fibonacci-word long/short rhythm.",
-            "Golden ratio / Weyl equidistribution; original implementation (lab example)", {{"spread", 4, 10, 8, "number of degrees spanned"}}};
+            "Golden ratio / Weyl equidistribution; original implementation (lab example)", {{"spread", 4, 10, 8, "number of degrees spanned", true}}};
 }
 
 gen::StrategyFn goldenAngleFn() {

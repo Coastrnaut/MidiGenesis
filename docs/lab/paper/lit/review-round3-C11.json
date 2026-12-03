@@ -1,0 +1,308 @@
+{
+ "reviewer": "independent-review-round3-C11",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C11 (RP-078..RP-081, RP-128), commit 4b4ca3a6: every revision-3 link and contrary entry (OLMES, HAL, Zhu et al., Gao et al., Verma, ReasonIF; contrary OLMES, Cai et al., Gao et al., ToolBeHonest, CoIn), the Kapoor et al. label conflict, the R2/R4 directness labels, the R3 latency no_direct_search and its RP-080 trail, all four argument_notes and argument-nodes/C11.md including the C10/C11 and C20/C11 edges. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via OpenAlex with bearer header (7 IDs) until the daily budget ran out, Crossref (5 DOIs incl. the v1-less CoIn DOI and a 404 check of the v1 form) and DataCite (3 arXiv DOIs). sha256 recomputed for all 9 cached revision-3 PDFs in docs/pdf: all match the record. Text extracted with pdftotext -layout; every locator read by the reviewer. Latency gap tested with arXiv API queries (max_results 10) and one arXiv HTML full text (Lumer et al.). Directness for C11 = mechanism tested in LLM agents or applications using provider APIs; open-model local benchmark studies are indirect under this rule.",
+ "links": [
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2510.11977",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (OpenAlex W4415257516: ICLR 2026, Kapoor et al., 31 authors; DataCite 10.48550/arXiv.2510.11977, 2025, 31 creators)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2510.11977.pdf sha256 f224b5ef... matches; Abstract, Table 2, Sec 4.1 findings 4-8, Sec 4.2 findings 1-8, App. A3 hurdles 1-11 (pp. 20-21) read",
+   "notes": "Numbers confirmed: 21,730 rollouts, 9 models, 9 benchmarks (Abstract); reasoning effort equal or lower accuracy in 21 of 36 combinations (finding 5); token vs dollar frontiers differ, e.g. Opus 4.1 on the token frontier in 3 of 8 benchmarks but on the cost frontier once (finding 4). Two fixes. (1) The finding 6 example ($171 vs $1,577, 9x cost for a 2-point accuracy gap) compares different models AND scaffolds; the same-model scaffold effect comes from finding 7 (task-specific beat generalist scaffolds in 9 of 12 and 11 of 12 same-model runs) and the model-scaffold interaction remark. Cite finding 7 for 'same model'. (2) Locator 'Appendix, practical lessons 8-9' should read 'App. A3, practical hurdles 8-9 (pp. 20-21)'. Direct by the C11 rule (LLM agents via provider APIs through LiteLLM). Caveat for the note: HAL treats the scaffold as a factor to compare, so the common contract fixes one configuration rather than removing the confound. HAL is also the closest work for the claim as a whole (a cross-provider harness with cost logging and failure rubrics) and carries extra material for R2 (A3 hurdles 2, 3, 7, 9) and R4 (Sec 4.2 finding 7; A3 hurdle 5); see claim_wording."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.52202/085713-5547",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (Crossref: Advances in Neural Information Processing Systems 38, pp. 184435-184475, 2025, 26 authors; OpenAlex W7197047848)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2507.02825.pdf (v5) sha256 6bee0717... matches; Abstract, Sec 1, Sec 5.1-5.3 read",
+   "notes": "Numbers confirmed: up to 100% relative under- or overestimation; tau-bench counts empty responses as successes; ABC cut CVE-Bench overestimation by 33% (absolute, Sec 1). Not countable for R1: the paper measures errors of a benchmark's reward code against ground truth, not differences between implementations of the same evaluation. A common, shared reward with the same flaw would still mis-score every arm (unevenly, e.g. empty responses), so it argues for VALIDATED evaluation code, not for a COMMON contract. The argument_note's 'reward code ... change models' relative standing' is not shown by this paper (the 24% of top-50 SWE-bench positions is a cited secondary figure, Sec 1). Keep as context for 'the shared contract must itself be checked'."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2407.01502",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds; OpenAlex locations give TMLR 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2407.01502.pdf sha256 1681013e... matches; Sec 6 root causes 1-5 (pp. 10-11) and App. E Tables A6-A7 (pp. 29-30) read",
+   "notes": "Decision on the label conflict (C11.json 'direct', matrix 'indirect/partial'): directness = direct under the C11 rule (agents on GPT-3.5/GPT-4 provider APIs); verdict stays partial. Sec 6 is a risk statement ('leave open the possibility'). App. E Table A7 does give measured reported-vs-reproduced HumanEval accuracies on all 164 tasks (e.g. LDB GPT-3.5 95.1 -> 88.9; LATS GPT-4 94.4 -> 88.0; the order of the top agents changes), and the caption calls insufficient standardization 'a major contributing factor'. But each gap mixes subset and test differences with run-to-run variance (reported single runs vs a five-run mean) and with API model drift between the original papers and the reproduction, so it does not isolate implementation differences. Not countable for R1; R3 use (Sec 2.3, Fig. 1) unaffected. Set the R1 record's directness to direct and add the Table A7 locator to its limitations."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds: Crossref Findings NAACL 2025 pp. 5005-5033; OpenAlex W4411120158)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2406.08446.pdf sha256 769ceafb... matches; Abstract, Table 1, Sec 1 (p. 2) re-read",
+   "notes": "Finding confirmed (Llama2-13B vs Llama3-8B similar under one reference, gap over 10 points under another). Directness restated as indirect under the C11 rule: open base models scored locally on multiple-choice QA, not LLM agents, applications or provider APIs. If the lead reads the rule as 'tested on LLMs', it stays direct; state which. music_domain should be false."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2405.14782",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2405.14782.pdf sha256 6d6d3421... matches; Sec 3.1, Table 1 re-read",
+   "notes": "Restated only for directness, for consistency with OLMES: Table 1 scores open pretrained models (e.g. GPT-NeoX-20B) through a local harness, not provider APIs or applications, so it is indirect under the C11 rule. Verdict unchanged."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2610.33949",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (OpenAlex W7223812092; DataCite 10.48550/arXiv.2610.33949, 2026, 1 creator; arXiv v1 24 Oct 2026, single author, independent researcher)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2610.33949.pdf sha256 a14799a5... matches; Abstract, Sec 3.2 (pp. 6-7), Sec 4.1 and Table 2 (p. 9), threats to validity (pp. 16-17), App. A resolved versions read",
+   "notes": "Confirmed: nine OpenAI/Anthropic configurations through vendor APIs, 2026-08-09 to 08-28; GPT-5.6 family, Sonnet 5 and Opus 4.8 reject temperature and run at provider defaults; only the Haiku request names a dated snapshot and most endpoints return the alias; 948 of 973 runs complete under the repair loop. Correction: the medium-tier failure rates in Table 2 run from 3.5% to 66.1%, not 'about 4% to 66.1%'. Must add the author's own caveat: per-model figures are not matched in sampling or collection (temperature, token ceilings, three-week window), and the author does not attribute differences to model capability. So the countable part is the request-parameter and alias facts plus 'failure patterns differ per model', not a ranking. Preprint, prompt-enforced schemas only (no native structured-output modes)."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.18653/v1/2026.findings-acl.1456",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (Crossref: Findings of ACL 2026, pp. 29149-29164, 5 authors; OpenAlex W4415873429)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "full_text": "yes: acl-2026.findings-acl.1456.pdf sha256 176ef94d... matches; Abstract, Sec 4.1-4.2, Fig. 2, per-instruction table, Table 3 read",
+   "notes": "Numbers confirmed: best reasoning IFS below 0.25; reasoning below response compliance; word-limit reasoning scores 0.19-0.36 across six models. Counterevidence field should read 'RIF raised GPT-OSS-20B from 0.11 to 0.27' (Table 3). It does not bear on R2: it measures compliance with instructions inside reasoning traces of open models run by the authors (Together AI), not provider feature support, declared capabilities, served behaviour under a model name, or budget parameters. Fails the why test. Drop from R2 (or keep as background for C20/C13); not countable."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2410.20247",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds; OpenAlex W4404313858, ICLR 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2410.20247.pdf sha256 07aa991f... matches; Abstract, Sec 1, Sec 5, footnote 7, Fig. 4 right re-read",
+   "notes": "Finding confirmed (11 of 31 endpoints; R2 about 0.39). Directness restated as direct under the C11 rule: it tests commercial provider APIs and the exact premise of the narrowed reason (behaviour served under a declared model name). Note that it shows serving differences CAN be detected statistically against open reference weights (under $1 per audit); it does not show serving is unverifiable. music_domain should be false."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.1162/99608f92.5317da47",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 7b77f272... (prior rounds); Sec 3.5, Fig. 9 re-read in prior round",
+   "notes": "Restated as direct for R2 under the C11 rule: the narrowed R2 includes 'model versions differ ... pinned version', and Chen et al. test exactly that through the provider API (GPT-4 March vs June). The earlier 'indirect' reflected that it is drift, not feature support; that limit belongs to wording (supports the pinned-version clause only), not directness. Also consistent with its 'direct' label under R4."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.664",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: acl-2024.findings-acl.664.pdf; Sec 2.1-2.3, Fig. 3, Table 1 re-read (only 44.4% of tool API calls succeed; agents are GPT-3.5-Turbo-0613 and ToolLLaMA)",
+   "notes": "Directness restated as direct under the C11 rule: the mechanism (infrastructure/API failures depress measured agent performance unless separated) is tested in LLM tool agents called through a provider API. The earlier 'indirect' (third-party tool APIs, not LLM provider transport) is a scope limit to state in wording, not a directness criterion under the agent rule."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2408.02442.pdf; Sec 5.3, Table 3, Fig. 5 (prior rounds)",
+   "notes": "Directness restated as direct under the C11 rule (GPT-3.5, Claude 3 Haiku, Gemini via provider APIs plus LLaMA-3; parse errors separated from accuracy). The round-2 point stands as wording: separation showed some gaps were NOT format failures, so it supports 'separate to attribute correctly' in both directions."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2504.04715",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (OpenAlex W4416117489; DataCite 10.48550/arXiv.2504.04715, 2025, 4 creators; preprint v2)",
+   "locator_checked": "yes (arxiv-2504.04715.pdf sha256 0397bc30... matches; Abstract, Sec 4.1 Table 2, Sec 4.1.5 Fig. 3 read)",
+   "accurate": "yes",
+   "notes": "Table 2 output classifiers 48.7-51.7% (near chance); Sec 4.1.5: greedy agreement across provider APIs for Gemma-2-9B below 5%, larger than quantization effects, attributed to inference nondeterminism. Indirect (third-party hosts, open models). Bearing fair. It bears more on C11-R2 (served model under a declared name) and on C20 (outputs not reproducible) than on R1; keep under R1 only as the 'client side only' concession."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Abstract)",
+   "accurate": "yes",
+   "notes": "Per-model formulation (cloze vs MCF) confirmed; fair 'fixed format is a treatment' qualifier."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (Crossref: EMNLP 2024 pp. 11388-11422, 13 authors; OpenAlex W4404782508)",
+   "locator_checked": "yes (acl-2024.emnlp-main.637.pdf sha256 6fff4d5e... matches; Sec 4, Table 2 p. 11393 read)",
+   "accurate": "partly",
+   "notes": "Table 2 numbers correct: open-weight overall 3.7 (Llama-2-13B) to 14.6 (Llama-3-70B); GPT-4 family 31.7-37.0 and Gemini-1.5-Pro 45.3; size does not guarantee score. But the bearing's 'declared capabilities (tool calling supported, context length) do not predict functional capability' is the worker's inference: the paper never tests declared capability flags. Reword bearing: 'tool-use reliability on unsolvable-task diagnosis differs several-fold between models and does not track size, so a passed feature check does not show a model can do the task.' It is a qualifier, not a contrary finding. 2024 models; not Qwen3."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2410.20247",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Sec 5, Fig. 4 right)",
+   "accurate": "yes",
+   "notes": "R2 0.39/0.392 between MMD and HumanEval accuracy gaps confirmed; fair."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "doi:10.18653/2026.findings-emnlp.363",
+   "reviewer": "independent-review-round3-C11",
+   "identity": "ok (Crossref: Findings of EMNLP 2026 pp. 7594-7620, 10 authors, DOI without the usual 'v1/' segment confirmed as registered; the v1 form returns 'Resource not found'; OpenAlex W4415020634)",
+   "locator_checked": "yes (arxiv-2505.13778.pdf v1 sha256 52d96500... matches; Abstract, Sec 1, Sec 3, Sec 5 read)",
+   "accurate": "partly",
+   "notes": "Overstated: the paper ARGUES users cannot verify hidden reasoning tokens (problem statement, Abstract and Sec 1); it does not experimentally show inflation is 'undetectable to users'. Its experiments inflate DeepSeek-R1-distilled traces synthetically and detect inflation with up to 94.7% success with a trusted third-party auditor. Reword finding: 'Commercial opaque reasoning APIs bill hidden tokens users cannot inspect; on simulated inflation of DeepSeek-R1 traces, an auditor with trusted access detected inflation with up to 94.7% success.' Reassignment from R2 to R3 is correct. It is a qualifier (records state provider-reported counts), not evidence that real providers misreport. Version read is arXiv v1, not the published text."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C11-R1",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "HELM (direct), Biderman et al. (indirect, restated), OLMES (indirect, restated), HAL (direct, new). Zhu et al. partial (reward-code validity, not implementation differences); Kapoor et al. partial (direct label; Table A7 gaps confounded with run variance and API drift). If the lead reads the C11 rule as 'tested on LLMs', direct = 4. Matrix before this review: 3 countable, 3 direct."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "JSONSchemaBench, Chen et al. (restated direct), Gao et al. (restated direct), Verma (new, preprint; 3.5% correction, unmatched-sampling caveat). Tran and Kiela partial (unchanged); ReasonIF weak (fails the why test). Matrix before: 3 countable, 1 direct."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "FrugalGPT, Kapoor et al. (direct), Hybrid LLM (indirect). Matches the matrix. None measures latency. The latency no_direct_search is falsified (see no_direct_search_review)."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Chen et al., StableToolBench and Tam et al., the last two restated direct under the C11 agent rule. Matrix before: 3 countable, 1 direct. HAL (Sec 4.2 finding 7; A3 hurdle 5) is an uncited direct candidate."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C11-R1",
+   "verdict": "support half follows once HAL is counted; overstates two points",
+   "comment": "(a) Zhu et al. are partial: drop 'reward code' from the list of choices that 'change models' relative standing'. (b) 'remove this confound' overstates; HAL shows a common harness is one configuration of scaffold and effort. Say 'hold these choices fixed and report them, so they are not confounded with the provider'. (c) 'pending re-review' markers are stale: HAL counted, Zhu partial. The concessions (fixed format is a treatment; client side only, Cai et al.) are honest and answer the strongest counterevidence."
+  },
+  {
+   "reason": "C11-R2",
+   "verdict": "follows; two fixes",
+   "comment": "Verma's range is 3.5% to 66.1%, and the note must say the per-model figures are unmatched in sampling, so they show differing failure patterns, not a ranking. Drop 'pending re-review'. ReasonIF is correctly left out of the note; drop it from the links as well. Concessions (ToolBeHonest, retries absorbed failures, Gao's small task-level deviations, no study of gating itself) are honest."
+  },
+  {
+   "reason": "C11-R3",
+   "verdict": "support follows; the latency sentence is false as written",
+   "comment": "The cost half follows from FrugalGPT and Kapoor (Hybrid LLM's 'cost' is the share of calls to the large model, which the note states correctly). The sentence 'a bounded search found no study measuring latency differences across providers' must go: Lumer et al. (arXiv 2601.06007) measure time-to-first-token per provider over 500 agent sessions (OpenAI, Anthropic, Google), and Gu et al. (ICML 2025, arXiv 2502.07776) audit cache timing across API providers. Their results also add a new counterpoint: latency depends on provider cache state and server load, so raw latency records mix serving state with the model. CoIn concession should say 'argue' not 'show'."
+  },
+  {
+   "reason": "C11-R4",
+   "verdict": "follows",
+   "comment": "StableToolBench, Chen et al. and Tam et al. entail the reason; Atil and Cemri concessions are fair. Optional strengthening with a direct provider-side example: HAL Sec 4.2 finding 7 (environmental barriers in roughly 40% of failed tasks) and App. A3 hurdle 5 (silent rate-limit errors scored as wrong answers)."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C11-R3",
+   "verdict": "inadequate; claim falsified",
+   "comment": "Trail present: 7 queries tagged RP-080 (lines 30-36) plus the full-text and local lines (37-39). Problems: (1) every OpenAlex/Crossref query used per-page/rows 15, above the brief's limit of 10; (2) top-15 relevance screening only, no chaining from known cost/latency work; (3) the conclusion is wrong: an arXiv query (abs:'time to first token' AND abs:providers) returns Lumer et al. 2026 (arXiv 2601.06007, 'Don't Break the Cache'), which measures TTFT and cost per provider and reports that latency variance differs substantially between providers, and it cites Gu et al. 2025 (ICML 2025, arXiv 2502.07776), a statistical timing audit of prompt caching across API providers. Device-cloud serving papers with real testbeds (e.g. Synera, arXiv 2511.07423, abstract only) also measure local-vs-remote latency. Reviewer read the Lumer HTML full text (Sec 1, 4, 5 ablations); not cached, not hashed, so not countable here. Narrowing R3 to cost was defensible for the current links (none measures latency, as round 2 noted), but its stated justification ('no study found measures ...') must be withdrawn. Options: (a) verify and cache Lumer and Gu and restore 'cost and latency records expose trade-offs' (Lumer: the strategy that maximises cost savings does not always maximise latency gains); or (b) keep cost-only and write 'latency is recorded descriptively; the counted links do not measure it'."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C11.md",
+  "word_count": "258 words in the six fields (319 with header, open items and check line): within 275",
+  "experiments_match": "yes: 'no network and no provider for any X experiment' (experiments.md Setup); X1 72/72 and 60/60 match; RQ11 blocked and P1a exploratory match the plan tables",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Response: 'remote serving cannot be verified (Gao et al.)' misattributes. Gao et al. show serving differences CAN be detected statistically against open reference weights. Write: 'what a remote API serves can be audited only statistically and only against open reference weights (Gao et al.), which a closed model lacks; text-output checks fail (Cai et al., preprint)'.",
+   "Qualifier 'latency is descriptive' rests on a falsified search; reword to 'latency is recorded but not compared (the counted links do not measure it)' or restore latency after verifying Lumer and Gu.",
+   "Warrant R1 should add HAL (counted after this review). Warrant R3 'cost differs widely at similar accuracy' fits FrugalGPT and Kapoor; Hybrid LLM is a cost-quality routing trade-off.",
+   "Final claim 'no study evaluates such a layer' needs the closest work: HAL builds and runs a cross-provider harness with cost logging and failure rubrics, but does not test whether it makes comparisons more interpretable. Name it.",
+   "Open items list is stale after this review: HAL and Verma counted; Zhu, ReasonIF not counted; Cai, ToolBeHonest, CoIn accepted as qualifiers (with the CoIn and ToolBeHonest wording fixes)."
+  ],
+  "edges": {
+   "C10_C11": "Conflict confirmed: C10.md says C10 depends on C11; C11.md says C11 depends on C10. Neither claim's truth depends on the other; both 'depends' edges describe implementation order (the provider layer enforces consent), not inference. Proposal: one edge, C10 qualifies C11, with this reason: consent and payload minimisation bound which remote arm may run and what it may receive, so a matched local-versus-remote comparison holds only for consented runs and must send the same minimised payload to both arms (otherwise minimisation is itself a treatment). Delete 'C10 depends on C11' and 'C11 depends on C10'.",
+   "C20_C11": "Justified as a qualifier, but the support is in C20's concession (C20-R1 argument: Atil et al. show LLM outputs vary at 'deterministic' settings; claim covers only the deterministic offline path), plus Cai et al. (greedy agreement under 5% across providers). Add a second edge: C20 supports C11-R1 via C20-R2 (a fixed shared interface isolates a swapped component; mir_eval, Musgrave et al.), the same mechanism C11 applies with the provider as the swapped component.",
+   "C11_C12": "supports: consistent with C12.md ('depends on C11, one provider layer applies caps'). Keep.",
+   "C11_C04": "supports C04 (matched budgets need cost records): plausible, but C04.md does not list it (it lists C12 and C13 as qualifiers); reciprocate or mark proposed.",
+   "C13_C11": "qualifies: plausible (metrics are diagnostics, so comparison outcomes are diagnostic); C13.md does not list it; mark proposed."
+  }
+ },
+ "claim_wording": {
+  "claim": "C11",
+  "revised_claim_issue": "Revised claim is honest as a design rationale. Two fixes: name HAL as the closest work, and replace 'one provider's reported thinking-token counts could not be checked' with that plus CoIn's point (hidden reasoning tokens are billed but not inspectable by the client).",
+  "r3_revised_text_option_a": "Because per-call cost and latency records expose cost-quality and cost-latency trade-offs between models and providers (latency varies with provider cache state and load, so it is recorded with those conditions).",
+  "r3_revised_text_option_b": "Because per-call cost records expose cost-quality trade-offs between models and providers; latency is recorded descriptively, since the counted links do not measure it.",
+  "r2_candidate": "HAL App. A3 hurdles 2, 3, 7 and 9 (weights swapped behind a stable endpoint; a removed 'stop' parameter broke scaffolds; LiteLLM's regex for reasoning support; incompatible reasoning-effort parameters) are practitioner reports in a peer-reviewed paper that bear directly on per-provider capability checks; could be added to R2 as a link with 'experience report' in limitations.",
+  "r4_candidate": "HAL Sec 4.2 finding 7 (environmental barriers in about 40% of failed tasks on three benchmarks) and A3 hurdle 5 (rate-limit errors silently scored as incorrect answers)."
+ },
+ "missed_contrary": [
+  {
+   "claim": "C11",
+   "reason": "C11-R3",
+   "work_key": "arxiv:2601.06007",
+   "title": "Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks",
+   "note": "Lumer et al., arXiv v2 (preprint). Read via arXiv HTML. TTFT and cost measured per provider (OpenAI, Anthropic, Google; n = 40 per condition); caching cut cost 41-80% and TTFT 6-31% depending on model; full-context caching regressed GPT-4o TTFT by 8.8%. Supports a restored latency clause, and qualifies it (latency depends on cache state and server load). Needs cache + sha256 before counting."
+  },
+  {
+   "claim": "C11",
+   "reason": "C11-R3",
+   "work_key": "arxiv:2502.07776",
+   "title": "Auditing Prompt Caching in Language Model APIs",
+   "note": "Gu, Li, Kuditipudi, Liang, Hashimoto; accepted at ICML 2025 (arXiv comment). Abstract read only: statistical timing audits detect prompt caching and global cache sharing in seven API providers. Also bears on C10 (timing side channels leak prompts). Needs full-text verification."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C11",
+   "comment": "Round 3: HAL and Verma count (R1, R2); Zhu, Kapoor (R1) partial; ReasonIF weak. Directness restated under the C11 agent/provider-API rule (OLMES, Biderman indirect; Gao, Chen-R2, StableToolBench, Tam direct). R3's 'no study measures latency across providers' is false (Lumer et al. 2026; Gu et al. ICML 2025). Node: Gao misattributed as 'serving cannot be verified'; resolve C10/C11 as 'C10 qualifies C11'; name HAL as closest work."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 11,
+  "supports": 8,
+  "partial": 2,
+  "weak": 1,
+  "contrary_entries_reviewed": 5,
+  "directness_changed": [
+   "C11-R1 OLMES direct -> indirect",
+   "C11-R1 Biderman et al. direct -> indirect",
+   "C11-R1 Kapoor et al. matrix indirect -> direct (verdict partial)",
+   "C11-R2 Gao et al. indirect -> direct",
+   "C11-R2 Chen et al. indirect -> direct",
+   "C11-R4 StableToolBench indirect -> direct",
+   "C11-R4 Tam et al. indirect -> direct"
+  ]
+ }
+}

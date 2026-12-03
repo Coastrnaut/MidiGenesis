@@ -134,7 +134,7 @@
     {"id": "T21", "category": "T", "area": "supply-chain", "asset": "shipped product", "entry_point": "third-party components and model files",
      "threat": "Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build",
      "likelihood": "low", "impact": "medium",
-     "mitigations": [{"description": "SBOM and active-scope checks", "status": "implemented", "tests": ["governance.sbom", "governance.active_scope", "test_worker_host::removedModelKindsAreNeverSupported"]}]},
+     "mitigations": [{"description": "SBOM, active-scope and distribution checks (no model files shipped)", "status": "implemented", "tests": ["governance.sbom", "governance.active_scope", "governance.distribution"]}]},
     {"id": "T22", "category": "E", "area": "supply-chain", "asset": "core library boundary", "entry_point": "build definitions",
      "threat": "Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer",
      "likelihood": "low", "impact": "medium",

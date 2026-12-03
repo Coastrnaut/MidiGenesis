@@ -1,0 +1,82 @@
+# Tasks: Argument node C12 (RP-129)
+
+**Input**: Design documents from `specs/rp-129-c12-argument/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: none beyond the quickstart checks (research feature).
+
+**Gate**: Phase B only, after the lead's "proceed" and after RP-082..RP-085 are implemented (converge done).
+
+All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-129-c12-argument`
+and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`.
+
+## Phase 1: Setup
+
+- [X] T001 Read the final C12 reasons (`revised_text`, `argument_note`, links with counted/merged status) from `docs/lab/paper/lit/C12.json` and the C12 rows of `docs/lab/paper/claim-evidence-matrix.csv`; note any wording change since planning in `specs/rp-129-c12-argument/trace.md`
+- [X] T002 Read `docs/lab/paper/counterarguments.md` §C12, `docs/lab/paper/experiments.md` §1, §2, §3 (X4) and §4, and `docs/lab/paper/argument-map.md` (read only)
+
+## Phase 2: Foundational
+
+- [X] T003 Create `specs/rp-129-c12-argument/trace.md` with the trace table header (`sentence # | source type | key or section | counted/merged`)
+
+## Phase 3: User Story 1 - Complete C12 node (P1)
+
+**Goal**: six-field node, <= ~250 words, fully traced, no measured-predictability or music-quality claim.
+**Independent test**: quickstart steps 1-5.
+
+- [X] T004 [US1] Write `docs/lab/paper/argument-nodes/C12.md` using the block of `specs/rp-129-c12-argument/contracts/node.md`: Claim (final) per research D1; Warrant per D2 (merged items marked "(pending re-review)", each such sentence also citing a counted link)
+- [X] T005 [US1] Add Qualifiers (home-field evidence, LLM studies partly preprints, no music-tool measurement, no-resend trades availability) and Strongest counterargument with concession and rebuttal per research D3 to `docs/lab/paper/argument-nodes/C12.md`
+- [X] T006 [US1] Add Experiments per research D4 (X1-X7: no network, no spend, so none tests C12; X4 substrate only; §4 exploratory costs) to `docs/lab/paper/argument-nodes/C12.md`
+- [X] T007 [US1] Fill `specs/rp-129-c12-argument/trace.md`: one row per sentence of the node; 0 untraced
+
+## Phase 4: User Story 2 - Edges (P2)
+
+**Goal**: each edge has target, relation and one-line justification; no circular support.
+**Independent test**: contract acceptance item 1 and spec SC-005.
+
+- [X] T008 [US2] Add Edges per research D5 to `docs/lab/paper/argument-nodes/C12.md` (qualifies C04, C05, C06; depends on C09; depends on C11; depends on C10; contract relations only), each marked proposed, and the line "Check: pending adversarial check (lead)"
+
+## Phase 5: Polish
+
+- [X] T009 Run quickstart checks in `specs/rp-129-c12-argument/quickstart.md` (fields 6, words <= 275, trace complete, prohibited phrases absent, `argument-map.md` unedited)
+- [X] T010 Record status "implemented, awaiting adversarial check" in `specs/rp-129-c12-argument/trace.md`; leave `checklists/argument.md` open for the reviewer
+
+## Dependencies
+
+- RP-082..RP-085 → Phase 1 → Phase 2 → US1 (T004 → T005 → T006 → T007) → US2 (T008) → Polish. All node writes are to one file: sequential.
+
+## Parallel example
+
+- T001 and T002 (reading) together.
+
+## Implementation strategy
+
+MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reopen the node if any C12 reason changes at re-review.
+
+## Phase 6: Convergence
+
+- [X] T011 Restate the rebuttal "billable LLM calls lack idempotency guarantees" as a design fact about the providers MidiGenesis uses (documentation, not literature) or drop it in `docs/lab/paper/argument-nodes/C12.md` per FR-003 (contradicts)
+- [X] T012 Rewrite Qualifiers: LLM evidence mostly 2026 preprints (several single-author); R2 measures serving latency, not spend; R3 measures tool side effects, not billing; no music tools per FR-001 / review node_review (partial)
+- [X] T013 Add the false-success counter (a stop reason does not catch a false completion; state checks did) and name Exactly-Once keys (28% to 4%) without the "pending" marker in the counterargument/response per FR-004 (missing)
+- [X] T014 Cite Exactly-Once or Verified Tool Calls in Warrant R3 with "tool side effects" as the limit, and say "two independent groups" per FR-003 (partial)
+- [X] T015 Align the Claim with "predictable and visible", drop all "pending" markers, keep <= 275 words per FR-006 / FR-009 (partial)
+- [X] T016 Adopt the reviewer's `revised_claim` in `docs/lab/paper/lit/C12.json`, fix the stale "two works only" in `gaps` (add: no study tests reservation or no-resend for LLM billing; R3 LLM-agent evidence from two groups), log both in `wording_log` per plan D1 (missing)
+- [X] T017 Update `specs/rp-129-c12-argument/trace.md` for the revised node per plan: trace (partial)
+
+## Phase 7: Convergence
+
+- [X] T018 Adopt the red team's proposed claim wording as `revised_claim` in `docs/lab/paper/lit/C12.json` ("bound LLM spend by construction", "mechanically detectable incompleteness", cost in completion and throughput, no net predictability gain measured) with a `wording_log` entry citing RP-149 per FR-006 / redteam-C12 claim_verdict "narrow" (contradicts)
+- [X] T019 Rewrite the node Claim to the narrowed wording (spend bounded by construction; mechanically detectable incompleteness visible; normal-but-incomplete runs not revealed; no net gain measured) in `docs/lab/paper/argument-nodes/C12.md` per FR-001 / FR-006 (contradicts)
+- [X] T020 Replace the node's strongest counterargument with the red team's (spend predictability bought with completion predictability: 95-100% truncation at 2k-8k, multi-call throttling, incidents every ~2 days, normal-ending incompleteness; no net gain measured) and give the honest answer (conceded; spend bounded by construction, completion cost unmeasured); mark merged-only facts "(pending re-review)" per FR-004 / FR-009 / redteam-C12 strongest_counterargument (contradicts)
+- [X] T021 Align Warrant and Qualifiers with the narrowed reasons (R1 truncation cost; R2 serving not spend; R3 true by construction; R4 mechanical terminations only) per FR-002 / FR-003 (partial)
+- [X] T022 Update the C12.json `counterargument` field to the red team's strongest counterargument with the answer, logged in `wording_log` per FR-004 (partial)
+- [X] T023 Keep the node <= 275 words (target 250) and set Check to "red team RP-149 answered; pending re-review" per FR-006 (partial)
+- [X] T024 Append a red-team RP-149 section to `specs/rp-129-c12-argument/trace.md` (claim change, counterargument, word count) per plan: trace (missing)
+
+## Phase 8: Convergence
+
+- [X] T025 Align the node Claim with `revised_claim`: add "unresolved dispatch" to the visible list and "throughput" to the cost per review-round4-C12 node_review / FR-001 (partial)
+- [X] T026 Replace the node's counterargument with the reviewer's `proposed_counterargument_line` (4B reasoner's AIME calls, unless an answer was forced; incidents every two days at the median) per review-round4-C12 node_review / FR-004 (contradicts)
+- [X] T027 Remove both "(pending re-review)" tags and set Check to "round-4 re-review applied"; keep the node <= 275 words per FR-006 / FR-009 (contradicts)
+- [X] T028 Align the C12.json `counterargument` with round 4 ("unless an answer was forced", "at the median", ECT as unseen faults) and log it in `wording_log` per FR-004 (partial)
+- [X] T029 Add a claim-level `redteam_response` (CL-01..) with `answer_type` for the red team's claim verdict, strongest counterargument and proposed claim wording per reconcile brief answer codes (missing)
+- [X] T030 Append a round-4 section to `specs/rp-129-c12-argument/trace.md` (changes, word count) per plan: trace (missing)

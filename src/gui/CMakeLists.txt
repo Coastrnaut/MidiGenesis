@@ -17,6 +17,3 @@ qt_add_executable(midigenesis_studio WIN32 main.cpp)
 target_link_libraries(midigenesis_studio PRIVATE mg_gui)
 mg_apply_flags(midigenesis_studio)
 
-# Ship the model/SoundFont manifests next to the studio so the model manager can show license status.
-add_custom_command(TARGET midigenesis_studio POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/models" "$<TARGET_FILE_DIR:midigenesis_studio>/models")

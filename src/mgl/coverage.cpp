@@ -57,7 +57,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("section.bars", K::Field, "/sections/*/bars", "SECTION VERSE 16 BARS", "Length of the section in bars.", R::Compiled, "MG-147"));
     v.push_back(c("section.type", K::Field, "/sections/*/type", "{ TYPE CHORUS }", "Form function (intro, verse, chorus, ...) stored on the composition section.", R::Compiled, "MG-147", {"TYPE chorus"}));
     v.push_back(c("section.energy", K::Field, "/sections/*/energy", "{ ENERGY 0.8 }", "Target energy 0..1 stored on the section and passed to engines that have an energy parameter.", R::Compiled, "MG-147"));
-    v.push_back(c("section.energy_to", K::Field, "/sections/*/energy_to", "{ ENERGY 0.2 TO 0.6 }", "End of a linear energy ramp; engines still receive the start energy.", R::Recorded, "MG-154"));
+    v.push_back(c("section.energy_to", K::Field, "/sections/*/energy_to", "{ ENERGY 0.2 TO 0.6 }", "End of a linear energy ramp (MG-637): note velocities ramp from the start energy to this value across the section; engines still receive the start energy. ENERGY a TO a warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
     v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target harmonic tension 0..1 stored on the composition section.", R::Compiled, "MG-147"));
     v.push_back(c("section.harmony", K::Field, "/sections/*/harmony", "{ HARMONY verse_prog }", "Harmony progression realized over this section (tiled to its length).", R::Compiled, "MG-147"));
     // ---- harmony ----
@@ -92,11 +92,11 @@ std::vector<ConstructInfo> build() {
     // ---- tracks ----
     v.push_back(c("track.declaration", K::Statement, "/tracks/*/name", "TRACK LEAD { ... }", "Declares a composition track.", R::Compiled, "MG-147"));
     v.push_back(c("track.engine", K::Field, "/tracks/*/engine", "ENGINE bass_octave", "Registered generator strategy that writes the track's notes per active section.", R::Compiled, "MG-147"));
-    v.push_back(c("track.follow_target", K::Field, "/tracks/*/follow/target", "FOLLOW HARMONY main", "Names the harmony or track followed (FOLLOW HARMONY without a name means main); unknown targets and follow cycles are errors (engines follow the plan harmony regardless).", R::Validated, "MG-147"));
+    v.push_back(c("track.follow_target", K::Field, "/tracks/*/follow/target", "FOLLOW HARMONY main", "Names the harmony or track followed (FOLLOW HARMONY without a name means main); unknown targets and follow cycles are errors (engines follow the plan harmony regardless; an engine-less THEME track realizes FOLLOW HARMONY against the sounding chords, MG-620).", R::Validated, "MG-147"));
     v.push_back(c("track.register_low", K::Field, "/tracks/*/register/low", "REGISTER D2..D3", "Lowest pitch generated notes may use.", R::Compiled, "MG-147"));
     v.push_back(c("track.register_high", K::Field, "/tracks/*/register/high", "REGISTER D2..D3", "Highest pitch generated notes may use.", R::Compiled, "MG-147"));
     v.push_back(c("track.theme", K::Field, "/tracks/*/theme", "THEME MAIN", "Theme or phrase an engine-less track tiles from each active section start (ignored with an ENGINE).", R::Compiled, "MG-147"));
-    v.push_back(c("track.variation", K::Field, "/tracks/*/variation", "VARIATION 0.35", "Requested variation 0..1; not yet passed to engines.", R::Recorded, "MG-147"));
+    v.push_back(c("track.variation", K::Field, "/tracks/*/variation", "VARIATION 0.35", "Variation 0..1 (MG-637): round(v/2 x n) engine notes move to neighbouring chord tones within the register (drums: velocity spread up to 20 x v); on theme tracks or at 0 it warns mgl.compile.no_effect.", R::Compiled, "MG-147"));
     v.push_back(c("track.param", K::Field, "/tracks/*/params/*", "PARAM rest = 0.2", "Named engine parameter, validated against the engine's parameter contract and passed to it.", R::Compiled, "MG-147"));
     v.push_back(c("track.sections", K::Field, "/tracks/*/sections", "SECTIONS INTRO, VERSE", "Sections in which the track plays (default: all).", R::Compiled, "MG-147"));
     v.push_back(c("track.channel", K::Field, "/tracks/*/channel", "CHANNEL 2", "MIDI channel 1..16 (human numbering).", R::Compiled, "MG-147"));
@@ -108,7 +108,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.theme", K::Field, "/tracks/*/overrides/*/theme", "IN CHORUS { THEME HOOK }", "Theme or phrase the track tiles in that section instead of its THEME or ENGINE (an ENGINE in the same block wins).", R::Compiled, "MG-617"));
     v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
-    v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only; not yet passed to engines.", R::Recorded, "MG-154"));
+    v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only (MG-637, as track VARIATION); a muted, theme or unplayed section warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
     v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
     // ---- patches ----
     v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));
@@ -131,15 +131,17 @@ std::vector<ConstructInfo> build() {
             v.push_back(ConstructInfo{std::string(group) + "." + value, K::Value, std::string(json) + "=" + value,
                                       std::string(textPrefix) + upper(value), meaning, r, since, {std::string(textPrefix) + value}});
     };
-    values("development", "/themes/*/development", "DEVELOPMENT ", R::Recorded, "MG-147",
-           {{"none", "Intent: use the theme as written."},
-            {"sequential", "Intent: restate the theme at successive transpositions."},
-            {"inversion", "Intent: mirror the intervals."},
-            {"retrograde", "Intent: play the theme backwards."},
-            {"retrograde_inversion", "Intent: mirrored intervals played backwards."},
-            {"augmentation", "Intent: lengthen durations."},
-            {"diminution", "Intent: shorten durations."},
-            {"fragmentation", "Intent: develop an opening fragment."}});
+    // MG-637: every second statement of a tiled theme is developed (SEQUENTIAL: statement k moves k mod 3 scale steps);
+    // NONE, an unplayed theme or a single statement per section warns mgl.compile.no_effect.
+    values("development", "/themes/*/development", "DEVELOPMENT ", R::Recorded, "MG-147", {{"none", "Use the theme as written (no effect; warns mgl.compile.no_effect)."}});
+    values("development", "/themes/*/development", "DEVELOPMENT ", R::Compiled, "MG-147",
+           {{"sequential", "Statement k is transposed by k mod 3 scale steps."},
+            {"inversion", "Every second statement mirrors its intervals diatonically around the first pitch."},
+            {"retrograde", "Every second statement is played backwards."},
+            {"retrograde_inversion", "Every second statement is mirrored and played backwards."},
+            {"augmentation", "Every second statement doubles its durations."},
+            {"diminution", "Every second statement halves its durations."},
+            {"fragmentation", "Every second statement keeps its first half."}});
     values("voicing", "/harmonies/*/voicing", "VOICING ", R::Recorded, "MG-152",
            {{"close", "Intent: chord tones within one octave."},
             {"open", "Intent: chord tones spread beyond an octave."},
@@ -177,6 +179,9 @@ std::vector<ConstructInfo> build() {
     values("follow", "/tracks/*/follow/kind", "FOLLOW ", R::Validated, "MG-147",
            {{"harmony", "The target must name a declared harmony (mgl.sem.unknown_reference otherwise)."},
             {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});
+    values("follow_mode", "/tracks/*/follow/mode", "FOLLOW HARMONY main ", R::Compiled, "MG-620",
+           {{"snap", "Default on a THEME track: strong-beat theme notes (beat 1, and beat 3 in 4/4) that are not chord tones move to the nearest chord tone."},
+            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."}});
     // Track roles: score roles with role defaults (instrument program/range, drum channel 10), validated against TrackRole.
     for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
         const auto role = static_cast<TrackRole>(i);

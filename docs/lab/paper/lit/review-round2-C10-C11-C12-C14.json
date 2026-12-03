@@ -1,0 +1,403 @@
+{
+ "reviewer": "independent-review-round2-e",
+ "date": "2026-12-03",
+ "scope": "Round-2 independent review of every link and contrary entry with revision 3 in C10, C11, C12 and C14 (16 links, 10 contrary entries) and of every reason's argument_note in those claims. All 16 cached PDFs' sha256 recomputed (out/paper-cache; spot-checked identical copies in docs/pdf) and match. Identities via Crossref (5 DOIs), the arXiv API (versions and comments for 7 IDs; others from PDF headers) and OpenAlex (14 work IDs, locations). Locators read in pdftotext extractions. Named review-round2-*.json so tools/integrate.py (sorted glob lit/review-*.json; later files override earlier per reason+work_key) applies it after review-rereview-*.json ('round2' sorts after 'rereview'). Contrary reviews are kept in contrary_reviews, not in links, because several contrary entries share a work_key with a supporting link of the same reason and would otherwise override its link review. Claim comments here replace the earlier re-review comments for C10, C11, C12 and C14 and carry their still-valid points forward.",
+ "links": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+   "identity": "ok (Crossref: NAACL 2025 Volume 1 Long Papers, pp. 3371-3390, five authors match; OpenAlex W4411119458 lists NAACL-HLT published version; arXiv 2410.17127 v3 read). Add the page range to the venue.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract/Sec 1 (85.5% quality, 7.5% leakage), Sec 3.1-3.2 (LEAK = share of PII units present in the prompt sent to the remote model), Sec 6.2 Table 4 (GPT-4o-mini unredacted 88.2/100.0, redacted 77.2/0.0; Llama-3.1-8B pipeline after optimisation 85.5/7.5) all confirmed. Caveats: the 100 for unredacted queries is true by construction of the metric, not an empirical measurement, so the paper measures how much a LOCAL pre-processing step keeps from the remote operator (hybrid local+remote), not local-only work; it is as much C10-R2 (minimisation) evidence as C10-R1. Benchmark is PUPA (WildChat-derived; TNB and New splits), LLM-judged leakage and quality, single-turn."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
+   "identity": "ok (Crossref: Findings of ACL 2025, pp. 26196-26220, all seven authors match; OpenAlex W4412944535; arXiv 2502.18509 v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 4.1 confirmed: from over 90,000 ShareGPT conversations 11,305 single-turn retained; about 8,000 flagged with potential contextual-integrity violations; 2,849 (25.2%) definitive cases. Strictness notes: the 2,849 are the subset where the Llama-3.1-405B judge could also classify essential/non-essential attributes (selected to manage inference costs), so 25.2% is a judge- and selection-dependent figure; manual validation is described only qualitatively. Table 3 utility about 0.57 is BERTScore-based and the authors attribute part of the drop to metric artefacts; the LLM-judge utility (Table 4) is 0.82-0.86. The link should say 'LLM-judged'."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2504.11703",
+   "identity": "ok (arXiv API: v3, 7 authors match, no journal_ref or comment; OpenAlex W4416541023 arXiv only). Preprint.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 2.2 (calls matching no rule are blocked by default), Sec 8.1/Fig. 3 (AgentDojo ASR 39.9% -> 1.0%, ASB 70.3% -> 3.9%, utility maintained) and the Sec 3 limitation (attacks within least privilege, e.g. preference manipulation) confirmed. Correction: the blocked send of the inbox to an attacker address is the illustrative motivating example of Fig. 1/Sec 2.2, not a measured result; say so. GPT-4o generates and updates the task policies and the approver accepts all expansions (worst case). Tool-call policies, not a network host allowlist; the transfer to a host allowlist is by analogy."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1609/aies.v8i3.36735",
+   "identity": "ok (Crossref: AIES 8(3), pp. 2522-2534, 2025, all 12 authors match; OpenAlex W4415195234; arXiv 2508.06760 v1 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract and Fig. 2 (82% rated chatbot conversations sensitive or highly sensitive), Sec 1 and results p. 7 (47.0% health and wellness advice, 35.3% personal finances, 26.7% mental-health support; N = 300 US ChatGPT users) confirmed. Self-reported perception and use, not content analysis of transcripts; it supports 'often contain sensitive material' via a third, independent method, as the note says."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+   "identity": "ok (Crossref: Findings of NAACL 2025, pp. 5005-5033, six authors match; OpenAlex W4411120158; arXiv 2406.08446 v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Table 1 and Sec 1 confirmed: ARC-Challenge scores for the same models differ across six references with different, partly undocumented setups; Ref1 suggests Llama2-13B and Llama3-8B are similar, Ref6 a gap over 10 points. Abstract: OLMES lets smaller models use cloze and larger ones MCF, correctly recorded as contrary. Strictly the table shows changed gaps/conclusions, not an explicit rank reversal; 'and even model rankings' is a slight stretch, 'relative standing' is safer. Same phenomenon (ARC cloze vs MC) as Biderman et al., but no author overlap (AI2 vs EleutherAI)."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2410.20247",
+   "identity": "ok (PDF header 'Published as a conference paper at ICLR 2025', arXiv v2; OpenAlex W4404313858 lists ICLR published version; no DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract, Sec 1 and Sec 5 confirmed: 31 endpoints, nine providers, four Llama models, Summer 2024; 11 of 31 flagged; footnote 7 (only Fireworks and Together disclosed distribution-altering optimisations); Fig. 4 right R2 about 0.39 between MMD and HumanEval accuracy difference. Supports only the per-provider clause (a declared model name does not fix the served behaviour); it tests output distributions, not structured-output features or budget controls. Directness kept indirect, as the worker set it."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2503.04697",
+   "identity": "ok (arXiv API comment 'Accepted at COLM 2025'; PDF header COLM 2025; two authors match; OpenAlex W4416365805 arXiv only)",
+   "locator_checked": "yes (locator correction: the hard-violation figure is App. A.2 with Figs. 12-13 on p. 16; Table 2 in App. A.1 is length error)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 1 (uncontrolled reasoning length, sometimes tens of thousands of tokens), Sec 5 (mean length error about 3% on math, 20-40% OOD) and App. A.2 (soft violations under about 3%, hard violations about 9% on average across budgets, higher at low budgets) confirmed. The 9% is for L1-Max, a 1.5B model trained to obey a prompt-stated maximum. Supports 'not reliably bounded by the model itself'; it does not argue against provider max_tokens, which already caps one call's output."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2511.17006",
+   "identity": "ok (arXiv API v2 comment 'Accepted to COLM 2026'; 15 authors match; OpenAlex W4416595443 arXiv only). Treat as accepted, not yet published.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (main finding); the counterevidence field is wrong, see notes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: ReAct agents hit a ceiling (Sec 1, Fig. 3); Table 2: Budget Tracker at budget 10 reached 12.8% vs ReAct at budget 100 12.6%, with 8.48 vs 14.24 search calls (40.4% fewer) and cost 6.8 vs 9.9 (31.3% lower); App. C.1: Flash issues about twice the search queries of Pro. Why partial: both arms have the same hard stop at budget exhaustion; the gain comes from surfacing the remaining budget to the model (budget awareness changes the model's own behaviour), not from caller-side capping versus leaving spend to the model. The 31.3% is the Budget Tracker result, not BATS. Caps rarely bind for the stronger model: Table 5 shows Gemini-2.5-Pro over-budget 9.24% at 30, 0.79% at 50 and 0.00% at 100; Flash 2.60% at 100. The link's counterevidence ('0.8% at a 100-call budget') attaches the 0.8% to the wrong budget: it is at 50. Supports the 'heterogeneous' clause and the value of caller-maintained accounting, but not that the model fails to bound itself without a caller cap."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2411.15997",
+   "identity": "ok (arXiv API v1, 15 authors match, no comment or journal_ref; OpenAlex W4404987014 arXiv only). Preprint.",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the flooding/degradation premise is motivational, not measured in the traces",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: trace study of millions of requests over 34 applications (Sec 1, 3); Sec 3.4 (26.8% of requests are multi-call; RPM throttling mid-interaction leaves users without a response), Takeaway 4; Sec 5.1/Fig. 8 (RPM throttles 21.15x more interactions than interaction-aware FairServe, wastes tokens, and throttles users with low request distributions; FairServe throttles only users well above the normal range). Inaccuracy: 'some users flooded the service and degraded it for others' is stated in the introduction as motivation (with an outage anecdote), not shown in the traces; and the curbing result is from a simulator replaying the traces, not a production deployment. The paper also argues that plain per-user request limits throttle benign users. Countable once the finding is reworded to: 'In a simulator replaying production traces, per-user and per-application limits applied only during overload, with weighted least-served scheduling, throttled only users far above the normal range, whereas fixed per-user RPM limits throttled benign users and wasted tokens.'"
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2611.23307",
+   "identity": "ok (arXiv API: v1 of 2026-11-11, single author, comment '15 pages, 7 tables'; not found in OpenAlex). Very recent single-author preprint; no peer review.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (with a wording caveat)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract and Sec 5.6/Table 5 confirmed: missing-reply cohort of nine mechanism-selected workflows; idempotence-only admission 9 complete, 6 correct, 3 wrong; absorption rule 6 complete and correct, 3 left ambiguous; strict in-flight coalescing 0 complete. Caveats: the wrong outcomes are acknowledged-goal violations from an original attempt landing after a later acknowledged write (stale-attempt interleaving), not simply 'duplicate effects'; the author states these are mechanism-selected tests, not prevalence estimates; Sec 4.3 says refusing a new call until the old result arrives is often the appropriate existing solution. Directness lowered to indirect: fault-injected MCP tool backends (file, graph, Git index, browser, Qdrant) with no LLM in the loop and no billable LLM requests."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.52202/085713-0793",
+   "identity": "ok (Crossref: Advances in Neural Information Processing Systems 38, pp. 26613-26635, six authors match; OpenAlex W4417298402 lists NeurIPS; arXiv 2505.13438 v4 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 2 (p. 3: prior work counts thinking that exceeds the generation limit as a negative sample; the authors argue a summary should be given even when thinking is incomplete) and App. D.1 Tables 1-2 confirmed: R1-Distill-1.5B average final accuracy at 8,000 tokens 45.6 vs anytime accuracy over 32 budgets (every 250 tokens) 39.8. The step from 'quality depends on the budget reached' to 'the stop point must be reported' is the reason's inference, fair but normative."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2308.03688",
+   "identity": "ok (PDF header 'Published as a conference paper at ICLR 2024'; OpenAlex W4385682136 lists ICLR published version; 22 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 2 'Typical Types of Finish Reasons' (CLE, IF, IA, TLE, Complete; TLE includes repeated generations for many rounds) and Sec 4.3/Table 4 (TLE is the predominant failure cause; IF dominates in DB and card game, IA in house holding and web) confirmed. 'Across tasks' should be read as overall, not in every task. The authors read TLE as weak reasoning, correctly recorded."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2410.06084",
+   "identity": "ok (OpenAlex W4403344572 lists ICLR published version; arXiv v1 read; eight authors match; no DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract, Sec 1 'Quality-diversity trade-off' and Fig. 1 right confirmed (larger diversity coefficient gives more diverse but slightly lower-quality models; CFG guidance trades diversity for quality). Why partial: the conflict is between per-sample quality and a set-level diversity measured across generations of a given model configuration; it is a trade-off among generator settings, not a conflict between two per-candidate objectives among candidates being ranked, which is what Pareto selection of candidates needs. It also shows the front can be moved (some models beat CFG on both). Useful as context for a quality-diversity argument (C14-R3), weak for C14-R1."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2310.13032",
+   "identity": "ok (OpenAlex W4387891162 lists ICLR published version; arXiv v4 read; ten authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 4.2 and Fig. 3 (QDAIF significantly higher QD score than baselines in Opinions and Stories; LMX Quality-Only not better than fixed few-shot; the authors conclude single-objective optimisation alone did not find diverse high-quality texts) and Table 1 (human QD score 0.772 vs 0.767 for Fixed-Few-Shot, about tied; Fixed-Few-Shot higher perceived quality 4.133 vs 3.900) confirmed. Directness lowered to indirect: creative text, not music (C14 direct = music generation). The AI-judged QD score is computed in the feature space QDAIF optimises, so it partly measures what the method targets; the human evaluation shows only parity. Author overlap: Clune (Mouret and Clune 2015) and Stanley (Pugh, Soros and Stanley 2016) are co-authors, so the three countable C14-R3 links come from overlapping groups; count them as at most two independent sources."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2606.09780",
+   "identity": "ok (arXiv API v1, four authors match; comment: extended version of an earlier conference paper, doi 10.1007/978-3-031-56992-0_14; OpenAlex W7164029129 arXiv only). Record the conference version as the same study.",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract, Sec 3.1.2 and Sec 3.5/Fig. 8 confirmed. Why partial: the paper has no diversity comparison against a non-QD search. Cells are YAMNet classes and, with the default rule, full coverage is reached from the first seed because one individual may hold many cells, so coverage across classes is largely by construction; the unique-genome counts (Fig. 3 right) are the only diversity evidence and are not compared with a single-objective baseline. The Sec 3.5 single-class runs (10 classes, 50k vs 300k iterations) compare per-class score and genome complexity, not diversity, and the authors call the result unexpected and possibly due to the narrow class choice. Sound synthesis for musical use, not composition: indirect."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "arxiv:1403.5607",
+   "identity": "ok (arXiv API v1, 2014-03-22, three authors match; a later conference version was not resolved via OpenAlex here)",
+   "locator_checked": "yes (locator correction: Fig. 2a is Sec 4.2 Online LDA, not Sec 4.1 Branin-Hoo; Sec 1.4 holds the Snoek 2013 paragraph on failure-mode constraints)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed (out/paper-cache, identical copy in docs/pdf where checked) and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 4.2 (LDA: constraint violations set to the worst value; the GP cannot model the resulting discontinuities; constrained BO significantly better, Fig. 2a) and Sec 4.3 (MNIST: training divergence means the objective cannot be measured; reporting it as a large value performs poorly; baseline uses 90% error, Fig. 2b) confirmed. Caveats: in the LDA case the substituted value is for a measurable constraint violation, not a failed evaluation; the treatment arm also changes the acquisition function (constraint-weighted EI), so the comparison is method vs baseline, not imputation alone. Single-objective GP optimisation."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Abstract (local models often less capable) and Table 4 (redacted 77.2 vs unredacted 88.2) confirmed. Bearing is fair."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "Numbers confirmed (Table 3 BERTScore utility about 0.57; Table 4 judge utility 0.82-0.86). The authors attribute much of the BERTScore drop to metric artefacts (hallucinated, merged or split attributes), so the utility cost is smaller than 0.57 suggests; say so in the bearing."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2504.11703",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Sec 3 limitation confirmed."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Abstract confirms per-model choice of cloze vs MCF."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2410.20247",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Fig. 4 right, R2 about 0.39 (0.392 in text, 0.394 in the plot)."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2511.17006",
+   "finding_accurate": "no",
+   "bearing_ok": "yes",
+   "notes": "App. C.1 Table 5: Gemini-2.5-Pro over-budget 0.79% at a 50-call budget and 0.00% at 100; Flash 2.60% at 100. Correct the finding to 'only 0.8% of Gemini-2.5-Pro runs needed more than 50 calls; none exhausted 100'. The bearing (caps rarely bind for strong models) holds and is even stronger."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2411.15997",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Sec 3.4, Takeaway 4 and Sec 5.1 (21.15x) confirmed."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2611.23307",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Table 5 confirmed; the author also says waiting/coalescing on the old attempt is often appropriate (Sec 4.3), which favours no-resend where completion can be awaited."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2410.06084",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Fig. 1 right confirmed."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2606.09780",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "Fig. 8 confirmed, but single-class runs had 1/6 of the iterations and the authors call the result unexpected and possibly due to the narrow class choice; the bearing should carry that caveat."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Kleppmann, Spiekermann and Cranor, Hoepman (prior, indirect) + PAPILLON (direct, hybrid local/remote).",
+   "argument_note_verdict": "mostly follows; one overstatement. 'PAPILLON measures it: unredacted queries expose all their PII' presents a definitional 100 (LEAK counts PII units present in the sent prompt) as a measurement; the measured result is that a local rewriting step cut the PII reaching the API to 7.5% while keeping quality on 85.5% of queries. Rephrase accordingly. Counterevidence (quality cost, later sync/provider calls) honestly conceded."
+  },
+  {
+   "id": "C10-R2",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Hoepman, Staab, Zhang (prior) + Ngong (direct prevalence).",
+   "argument_note_verdict": "follows, with two fixes. (1) The reason's revised_text still says the excess-payload half 'rests on a single reported case'; with Ngong it no longer does, so update the reason (e.g. 'and an LLM-judged analysis of real prompts finds details not needed for the task in about a quarter of them'). (2) Say the 25.2% is LLM-judged and from a judge-filtered subset, and that the 0.57 utility is the BERTScore figure the authors partly attribute to metric artefacts (judge-based 0.82-0.86)."
+  },
+  {
+   "id": "C10-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Saltzer and Schroeder, Greshake, CaMeL (prior) + Progent (direct, preprint).",
+   "argument_note_verdict": "follows; numbers correct (39.9% to 1.0%). Mark Progent as a preprint and as tool-call policies (an analogy to a host allowlist). Counterevidence honestly conceded."
+  },
+  {
+   "id": "C10-R4",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Mireshghallah et al., Zhang et al. (prior) + Tran et al. AIES 2025 (direct, survey).",
+   "argument_note_verdict": "follows. 'Over 70% of queries with detected PII' should carry the prior reviewer's caveat (Presidio detections include public or fictional names); '47% discuss health' is 'use ChatGPT for health and wellness advice' (self-report). 'Often' is now adequately supported by three methods."
+  },
+  {
+   "id": "C11-R1",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "HELM, Biderman et al. (prior) + OLMES; Kapoor partial (prior).",
+   "argument_note_verdict": "follows; Kapoor correctly marked partial. 'Can reorder models' is supported by OLMES Table 1 only as changed gaps/relative standing; soften to 'change relative standing'. Counterevidence honestly conceded."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "JSONSchemaBench (direct), Chen et al. (prior) + Gao et al. (indirect: per-provider clause only); Tran and Kiela partial.",
+   "argument_note_verdict": "partly follows. The structured-output half and the per-provider/per-version clause follow from JSONSchemaBench, Chen and Gao. The 'budget controls they actually support or enforce' half rests only on Tran and Kiela, which is partial (provider documentation quoted, not measured); no counted link shows providers differ in budget-control enforcement. Drop 'and budget controls' from the reason or mark it as documented, not measured."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "Unchanged (no revision-3 links).",
+   "argument_note_verdict": "partly follows. The counted works show cost (not latency) trade-offs; none measures latency, and Hybrid LLM's 'cost' is the share of calls to the large model. 'Only per-call cost and latency records reveal these trade-offs' overstates: say 'per-call cost records are needed to see these trade-offs; latency is recorded descriptively'. Scoping concessions (HELM latency, Petrov tokenizers) are honest."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Unchanged (no revision-3 links).",
+   "argument_note_verdict": "follows; numbers (10% to 70%) match the verified Chen et al. correction. Concessions honest."
+  },
+  {
+   "id": "C12-R1",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "FrugalGPT, Kapoor, Han et al. (prior) + L1 (direct). BATS (2511.17006) partial: not counted.",
+   "argument_note_verdict": "does not fully follow as written. 'BATS shows a caller-maintained budget with hard stops cut cost by 31% at equal accuracy' is wrong in attribution and mechanism: the 31.3% is the Budget Tracker (not BATS), both arms had the same hard stop, and the saving comes from showing the model its remaining budget at a 10x smaller budget. The C.1 concession cites the wrong budget (0.8% is at 50 calls; at 100, 0% for Gemini-2.5-Pro). L1 (about 9% hard violations for a model trained to obey) and Han et al. do carry 'not reliably bounded by the model itself'. Rewrite the BATS sentence as heterogeneity plus 'surfacing a caller-tracked budget made agents spend less', and correct the concession."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 2,
+   "direct_links": 0,
+   "comment": "Waldspurger and Weihl, Sheng et al. (prior). FairServe not countable until its finding is reworded (see link note).",
+   "argument_note_verdict": "overstated. 'FairServe shows per-user and per-application limits curb heavy users on a production multi-tenant LLM platform': the evaluation is a simulator replaying production traces, not production; the flooding premise is introductory motivation; and FairServe's own analysis shows fixed per-user RPM limits throttle benign users. Rephrase to 'in a simulator replaying production traces'. The concession (mid-interaction throttling wastes tokens) is honest."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 4,
+   "direct_links": 0,
+   "comment": "Birrell and Nelson, Elnozahy et al., Ramalingam and Vaswani (prior) + Li 2026 (indirect: no LLM in the loop, single-author preprint).",
+   "argument_note_verdict": "follows with a caveat. 'Wrong duplicate effects in 3 of 9 workflows' should say 'acknowledged-goal violations from a late original attempt, in 3 of 9 mechanism-selected workflows (not a prevalence)'. 'For MCP agent tools' is correct but Li's tests have no LLM or billable request. Concessions (idempotent retry; no-resend costs progress, Table 5) honest."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Zilberstein (AI Magazine), Cemri et al. (prior) + AnytimeReasoner, AgentBench (both direct). Dean and Boddy partial.",
+   "argument_note_verdict": "follows. Attribution is right (Dean and Boddy partial; the AI Magazine paper is Zilberstein). AgentBench's TLE includes looping on repeated output and is predominant overall, not in every task. Concessions honest."
+  },
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "direct_links": 0,
+   "comment": "Freitas and Guimaraes (constructed conflict), Jaques et al. (prior). Cideron et al. partial: set-level diversity across generator settings.",
+   "argument_note_verdict": "does not honestly address the paper's own evidence. The note (and reason) say 'whether MidiGenesis metrics conflict on real candidates is untested', but X7 measured it: within a brief the five objectives' pairwise correlations were near zero (median |rho| <= 0.22; largest chord-tone vs groove, median rho -0.22), i.e. weak conflict, and a median 8 of 10 candidates were nondominated. Replace 'untested' with this result, and treat Cideron as a quality-diversity trade-off between generator settings rather than a conflict between per-candidate objectives."
+  },
+  {
+   "id": "C14-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Unchanged links (no revision-3 links): Akhter et al. (direct), Freitas and Guimaraes, Kapoor et al.",
+   "argument_note_verdict": "mostly follows and handles X7 honestly (0.68 vs a random-ranking null of 0.70, P about 0.15). Add the X7 fact that a median 8 of 10 candidates were nondominated with five objectives, so the 'set of trade-off alternatives' was nearly the whole pool; keep the prior caveat that Kapoor et al. compare a single-metric ranking with a convex hull, so it supports only the first conjunct."
+  },
+  {
+   "id": "C14-R3",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Mouret and Clune, Pugh et al. (prior) + QDAIF (indirect: text). QDAIF shares Clune and Stanley with the two prior links, so at most two independent sources. Jonsson et al. partial (no diversity baseline).",
+   "argument_note_verdict": "partly follows. 'Jonsson et al. show it across many sound classes' overstates: coverage of classifier classes is largely by construction and there is no non-QD diversity comparison. QDAIF's human QD score only ties a fixed few-shot baseline (0.772 vs 0.767). The author overlap is acknowledged. The X7 concession (Pareto vs one score, not the near-duplicate filter) is honest. With QDAIF indirect and Jonsson partial, the reason has no countable direct (music) evidence."
+  },
+  {
+   "id": "C14-R4",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Le Digabel and Wild, Sterne et al. (prior) + Gelbart et al. (indirect; locator correction).",
+   "argument_note_verdict": "follows with a caveat: in Gelbart et al. the explicit-modelling arm also changes the acquisition function, and Fig. 2a concerns a measurable constraint violation, not a failed evaluation; the MNIST divergence case (Sec 4.3) is the apt one. 'No contrary evidence was found' is acceptable."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C10",
+   "comment": "Round-2 review: claim still honest (design rationale, no measured reduction for MidiGenesis, no guarantee; after consent the plan reaches the accepted provider). New direct LLM evidence (PAPILLON, Ngong et al., Progent, Tran et al.) is countable. C10-R2's revised_text is now stale and understated ('rests on a single reported case') and should cite Ngong's LLM-judged 25.2%. PAPILLON measures a hybrid local-rewrite pipeline, not local-only work; Progent is a preprint about tool-call policies, used by analogy for a host allowlist. Prior points stand: much remaining support is normative privacy engineering."
+  },
+  {
+   "id": "C11",
+   "comment": "Round-2 review: still a design rationale, honest as worded. OLMES adds direct support for C11-R1, and its per-model formulation choice supports the 'single fixed format can bias' caveat. Gao et al. (ICLR 2025) supports only the per-provider clause of C11-R2; the 'budget controls' half still rests on provider documentation quoted by Tran and Kiela (partial), so keep it as documented, not measured. Prior points stand: Kapoor et al. is a risk statement for C11-R1; token counts are not comparable across tokenizers (Petrov et al.). C11-R3's note claims latency evidence that none of its links provides."
+  },
+  {
+   "id": "C12",
+   "comment": "Round-2 review: now slightly understated. With L1 (COLM 2025), AnytimeReasoner (NeurIPS 2025), AgentBench (ICLR 2024) and, less strongly, Budget Tracker/BATS (accepted COLM 2026), FairServe (preprint) and Li 2026 (preprint, no LLM in the loop), spend caps and stop reasons have LLM-specific evidence, so 'supported in its home field' can become 'in its home field and, for spend caps and stop reasons, in LLM studies'. Still no measured predictability gain for LLM music tools. Corrections needed: BATS attribution and its 0.8% budget (C12-R1); FairServe 'production' and the flooding premise (C12-R2)."
+  },
+  {
+   "id": "C14",
+   "comment": "Round-2 review: the conditional wording ('when objectives genuinely conflict and are few') is honest, but the paper's own X7 shows the condition was not met in its data: five objectives with near-zero pairwise correlations (median |rho| <= 0.22), a median 8 of 10 candidates nondominated, and the composite's top 3 excluding nondominated candidates at the random-ranking rate (0.68 vs 0.70). The claim should say X7 found weakly conflicting objectives and little discrimination by dominance, and C14-R1 must stop calling the MidiGenesis question untested. New links: Cideron (partial, set-level diversity), QDAIF (indirect, overlapping authors), Jonsson (partial), Gelbart (supports, indirect). C14-R1 and C14-R3 have no countable direct music evidence. Allmendinger et al. numbers in the claim were verified in the previous re-review."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C14",
+   "reason": "C14-R1",
+   "work_key": "paper X7 (repository experiment, not literature)",
+   "finding": "Within a brief the five objectives were near-uncorrelated (median |rho| <= 0.22; largest chord-tone vs groove, median rho -0.22) and a median 8 of 10 candidates were nondominated (manuscript Sec 5.7).",
+   "bearing": "Contradicts the note's 'untested' and shows weak conflict plus little discrimination by dominance on MidiGenesis candidates; report as counterevidence, never count as literature."
+  },
+  {
+   "claim": "C12",
+   "reason": "C12-R2",
+   "work_key": "arxiv:2411.15997",
+   "finding": "Fixed per-user RPM limits throttled users with low request distributions, not only abusers (Sec 3.4, Sec 5.1/Fig. 8c).",
+   "bearing": "Naive per-consumer caps can harm well-behaved consumers; per-role budgets need overload- and interaction-aware enforcement."
+  }
+ ]
+}

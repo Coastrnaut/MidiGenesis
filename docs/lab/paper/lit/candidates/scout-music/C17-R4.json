@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.1007/978-3-031-03789-4_22",
+  "title": "MusIAC: An Extensible Generative Framework for Music Infilling Applications with Multi-level Control",
+  "authors": "Rui Guo; Ivor Simpson; Chris Kiefer; Thor Magnusson; Dorien Herremans",
+  "year": 2022,
+  "venue": "Artificial Intelligence in Music, Sound, Art and Design (EvoMUSART 2022), LNCS",
+  "doi": "10.1007/978-3-031-03789-4_22",
+  "arxiv": "2202.05528",
+  "openalex": "W4225570023",
+  "url": "https://arxiv.org/abs/2202.05528",
+  "version": "preprint",
+  "access": "full_text",
+  "locator": "Sec 3.1 (bar tension vs track tokens), PDF p.4-5; Sec 5.2 and Figs. 6-7, PDF p.11-14; Sec 6, PDF p.12",
+  "finding": "Per-bar tonal-tension tokens (spiral-array tensile strain and cloud diameter) are separate from track-level density/polyphony/occupation tokens; raising one bar's tension level while re-infilling that bar changed its harmony (to a subdominant) with the bar grid and neighbouring bars fixed.",
+  "entailment": "Tension specified as its own per-bar field, independent of density and bar length, can steer a symbolic generator, as the reason proposes.",
+  "context": "3-track pop MIDI infilling.",
+  "limitations": "Tension control shown by one worked example only; systematic adherence testing is left to future work by the authors.",
+  "directness": "indirect",
+  "counterevidence": "none found",
+  "cache_sha256": "7ccef1b56509d62fe81a127ba6210231e46afa00332d83b043337b290d2033e7",
+  "cache_file": "arxiv-2202.05528.pdf",
+  "source_url": "https://arxiv.org/pdf/2202.05528",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

@@ -1,0 +1,775 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+doi:10.1109/icde.1988.105486,Modeling the effects of data and resource contention on the performance of optimistic concurrency control protocols,,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/parbse.1990.77186,Distributed optimistic concurrency control for high performance transaction processing,,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4608236,Dodo: A Scalable Optimistic Deterministic Concurrency Control Protocol,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-031-01873-2_9,Repairing Optimistic Concurrency Control,2019,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1007/978-3-031-01873-2_8,Serializable Timestamp Validation,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-031-01873-2_7,Orthogonal Key-Value Validation,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-031-01873-2_13,The End of Optimistic Concurrency Control,2019,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1038/s41598-026-60165-x,Stabilizing distributed OLTP under high contention via measurement-driven adaptive concurrency control,2026,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/69.667102,Distributed optimistic concurrency control methods for high-performance transaction processing,1998,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tencon.2005.300909,Timestamp Based Optimistic Concurrency Control,2005,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/0306-4379(84)90020-6,Observations on optimistic concurrency control schemes,1984,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/vldb.1979.718150,On Optimistic Methods For Concurrency Control,1979,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icdcs.2009.71,On Optimal Concurrency Control for Optimistic Replication,2009,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/real.1990.128734,Dynamic real-time optimistic concurrency control,1990,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/springerreference_57875,"Schedulers for Optimistic Rate Based Flow Control, 2005; Fatourou, Mavronicolas, Spirakis",,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0215-7_13,Merge Conflicts,2024,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1145/2811237.2811299,DeltaImpactFinder,2015,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/scam59687.2023.00028,Symbolic Execution to Detect Semantic Merge Conflicts,2023,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2172/948966,GT Merge Process: Version 1.0,2008,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4236/psych.2016.7451,Social Cognitive Semantic Conflicts and Social Cognitive Reaction Conflicts: Mechanism of Self-Control,2016,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4236/psych.2016.74051,Social Cognitive Semantic Conflicts and Social Cognitive Reaction Conflicts: Mechanism of Self-Control,2016,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2172/948965,GT Merge Process: Version 2.0,2008,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3533767.3534396,Using pre-trained language models to resolve textual and semantic merge conflicts (experience paper),2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/esem.2015.7321191,Assessing Semistructured Merge in Version Control Systems: A Replicated Experiment,2015,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.18293/seke2025-012,ConflictLens: an LLM-Based Method for Detecting Semantic Merge Conflicts,2025,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.14509/31157,"Yukon-Tanana Upland airborne magnetic geophysical data merge, version 2023",2024,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/logcom/exaf054,Handling irresolvable conflicts in the Semantic Web: an RDF-based conflict-tolerant version of the Deontic Traditional Scheme,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.11606/d.55.2021.tde-17032021-122717,Robust image features creation by learning how to merge visual and semantic attributes,,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/979-8-8688-0215-7_14,More About Conflicts,2024,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.22452/mjcs.vol29no3.5,Fine-Granular Model Merge Solution For Model-Based Version Control System,2016,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7224561424,Dynamic Context Allocation for Concurrent Multi-Agent LLMs,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7167735516,Context-to-Execution Integrity for LLM Agents,2026,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7220740762,When Agent Context Goes Stale: Incoherence in Volatile Agent Context,2026,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7214155520,Agent-Editing World Model: Rethinking World Modeling for LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7161804502,PEEK: Context Map as an Orientation Cache for Long-Context LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7239841176,LLM Agent Authorization Across Context Compaction,2026,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7213417668,State Consistency in Concurrent LLM Agent Workflows: An Experimental Evaluation of Concurrency Control and Semantic Effect-Time Validation,2026,C07-R1,mixed,exclude,"no OA full text (SSRN, no PDF)"
+W7160926894,Stop Comparing LLM Agents Without Disclosing the Harness,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7222831899,Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents,2026,C07-R1,mixed,include,
+W7163565702,From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7168351457,The Ledger Knows What the Weights Know: Entity-Level Parametric Memory with Provenance Guarantees for LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4415990083,The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7172522355,Stateful Governance for Concurrent Agentic Systems,2026,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7161959532,AgentAtlas: Beyond Outcome Leaderboards for LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7171523856,CORVUS: Context Optimization and Reduction Via Underlying Synchronization for LLM Coding Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7238812805,Return by Reference: Bounding Tool-Output Context Cost in LLM Agents with Capability URLs,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7216378408,HakiCC: LLM-Driven Multi-Agent Design and Optimization of Concurrency Control Protocols,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7208827481,AgentDescent: Asynchronous Parallel Self-Evolution of LLM Agents by Merging Conflicting Edits,2026,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7163375171,Agent libOS: A Runtime Substrate for Capability-Controlled Self-Evolving LLM Agents,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7225817450,Context-Scoped Function Invocation Reliable Tool Use for LLM Agents via Executable Markdown,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4309617332,Peritext: A CRDT for Collaborative Rich Text Editing,2022,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1971443766,Tombstone Transformation Functions for Ensuring Consistency in Collaborative Editing Systems,2006,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1985225835,LSEQ: an adaptive structure for sequences in distributed collaborative editing,2013,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2079314082,Modeling and implementing collaborative editing systems with transactional techniques,2010,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2921143709,Collaborative Editing of Graphical Network using Eventual Consistency,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2613890391,Hearts and Minds: Collaborative Approaches to Archaeological Site Preservation,2013,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7125596221,Lost and Found: Archival Preservation of Queer Space and Memory,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2251169612,MUSEUM24: COLLABORATIVE WRITING AS A METHOD IN LOCAL CULTURAL HERITAGE PRESERVATION,2008,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2552762827,SUPPORTING ASYNCHRONOUS COLLABORATIVE EDITING IN MOBILE COMPUTING ENVIRONMENTS,2007,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4416783609,Geometry-Aware CRDTs for Efficient Collaborative Geospatial Editing,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4403754230,"Collaborative Text Editing with Eg-walker: Better, Faster, Smaller",2025,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W242142089,Real-time collaborative editing of OutSystems DSL models,2013,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2169709146,NetEdit: A Collaborative Editor,2001,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7169803394,Developing collaborative strategies to address challenges and leverage opportunities in traditional arts digital preservation,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1934298851,"Personal digital archives : preservation of documents, preservation of self",2013,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4398246023,Preservation of Collections in Theological Libraries,2024,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7204109923,"A Human-Computer Collaborative Video Creation Paradigm Integrating Creative Intent Memory, Preference Feedback, and Editable Generation Control",2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2118242633,A Commutative Replicated Data Type for Cooperative Editing,2009,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2032541700,CONSORT 2010 Explanation and Elaboration: updated guidelines for reporting parallel group randomised trials,2010,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1974732459,The gods must be crazy: a matter of time in collaborative systems,1999,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2167371646,An Empirical Study of Two Approaches to Sequence Learning for Anomaly Detection,2003,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4414032723,Anomaly Detection Based on Isolation Mechanisms: A Survey,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4388858396,Poster: The Risk of Insufficient Isolation of Database Transactions in Web Applications,2023,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4220752988,Epileptic Seizure Detection by Cascading Isolation Forest-Based Anomaly Screening and EasyEnsemble,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2614786548,On the effectiveness of isolation‐based anomaly detection in cloud data centers,2017,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4380433196,DBPA: A Benchmark for Transactional Database Performance Anomalies,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4412476711,One-Class Anomaly Detection for Industrial Applications: A Comparative Survey and Experimental Study,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4400340432,Physics-informed machine learning: A comprehensive review on applications in anomaly detection and condition monitoring,2024,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4221140745,Applications of Signature Methods to Market Anomaly Detection,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3209570656,Applications of Generative Adversarial Networks in Anomaly Detection: A Systematic Literature Review,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2802761093,Isolation-based conditional anomaly detection on mixed-attribute data to uncover workers' compensation fraud,2018,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4385805005,Back to the Feature: Classical 3D Features are (Almost) All You Need for 3D Anomaly Detection,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2910068345,Deep Learning for Anomaly Detection: A Survey,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4285233543,A Review of Unsupervised Machine Learning Frameworks for Anomaly Detection in Industrial Applications,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3036013726,Machine Learning Applications in Misuse and Anomaly Detection,2020,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4312470261,Diminishing Empirical Risk Minimization for Unsupervised Anomaly Detection,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3216316990,Autotuning of Exascale Applications With Anomalies Detection,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4395002363,Anomaly Detection in Railway Sensor Data Environments: State-of-the-Art Methods and Empirical Performance Evaluation,2024,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7224093843,When the Application Layer Is Disposable: Putting Integrity Constraints Back in the Database,2026,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W3165186175,Anomaly Detection and Failure Root Cause Analysis in (Micro) Service-Based Cloud Applications: A Survey,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2155173175,A New Operational Transformation Framework for Real-Time Group Editors,2007,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2012370087,An Admissibility-Based Operational Transformation Framework for Collaborative Editing Systems,2009,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1572892291,Proving Correctness of Transformation Functions in Real-Time Groupware,2003,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W335169515,Proving correctness of transformation functions in collaborative editing systems,2005,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1930050406,Counterexamples in probabilistic verification,2015,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2057320563,On Consistency of Operational Transformation Approach,2013,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2585665177,Counterexample-guided abstraction refinement for the analysis of graph transformation systems,2006,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2005776578,Dialectica Interpretation with Marked Counterexamples,2011,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4411242661,Counterexample-Guided Abstraction Refinement for Generalized Graph Transformation Systems,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2141635013,"A Survey on Operational Transformation Algorithms: Challenges, Issues and Achievements",2010,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2023332431,Exceptions and counterexamples: Understanding Abel's comment on Cauchy's Theorem,2005,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2167673079,Generating counterexamples of model-based software product lines,2014,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4395042109,A Theoretical Counterexample of Solutions to Unsaturated Infiltration Equations,2024,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2098781043,"Absolute objects and counterexamples: Jones–Geroch dust, Torretti constant curvature, tetrad-spinor, and scalar density",2006,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2041041246,A note on deriving decision rules to locate export containers in container yards,2009,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2940996152,Counterexample-Driven Synthesis for Probabilistic Program Sketches,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4388878394,Counterexample Guided Neural Network Quantization Refinement,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2401666739,Automated counterexample-driven audits of authentic system records,2008,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2484439396,Analysis and Correctness of Algebraic Graph and Model Transformations,2011,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3186384157,Giant-step Semantics for the Categorisation of Counterexamples,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2110026634,Efficient optimistic concurrency control using loosely synchronized clocks,1995,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W3070996749,Efficient optimistic concurrency control using loosely synchronized clocks,1995,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7167785661,Stabilizing distributed OLTP under high contention via measurement-driven adaptive concurrency control,2026,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2887967635,Infinite Resources for Optimistic Concurrency Control,2018,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2884299639,Sundial: harmonizing concurrency control and caching in a distributed OLTP database management system,2018,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4380433276,Polaris: Enabling Transaction Priority in Optimistic Concurrency Control,2023,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2901444205,The Impact of Timestamp Granularity in Optimistic Concurrency Control,2018,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2011395086,High-performance concurrency control mechanisms for main-memory databases,2011,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2120377317,"Concurrency control: methods, performance, and analysis",1998,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2542635631,Optimistic Aborts for Geo-distributed Transactions,2016,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7214741250,PRDCC: PRedictive Deterministic Concurrency Control under High Contention,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2547283679,A Prudent-Precedence Concurrency Control Protocol for High Data Contention Database Enviornments,2016,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4287691523,Optimized Transactional Data Structure Approachto Concurrency Control for In-Memory Databases,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2095456326,Optimistic concurrency control for abstract data types,1987,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7170174898,Optimistic Deadlock Handling with Redo Log-Based Speculative Versioning under High Contention,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2559413469,FOCCX: An Optimistic Concurrency Control Protocol over XML,2015,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1571856917,Transaction Management for Mobile Objects Using Optimistic Concurrency Control,1994,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7211871559,Adaptive timestamp based concurrency control for efficient transaction processing in permissioned blockchains,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2138261070,On Optimistic Concurrency Control for Real-Time Database Systems,2006,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7139129347,Epoch-based Optimistic Concurrency Control in Geo-replicated Databases,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2066219930,Apologizing versus asking permission: optimistic concurrency control for abstract data types,1990,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W118668133,Optimistic concurrency control revisited,1994,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1599423069,Beyond the Numbers: An Analysis of Optimistic and Pessimistic Language in Earnings Press Releases,2006,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1599531407,OPTIMISTIC CONCURRENCY CONTROL FOR NESTED DISTRIBUTED TRANSACTIONS,1989,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2272267978,Drinking from both glasses: combining pessimistic and optimistic tracking of cross-thread dependences,2016,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1517904768,The response time distribution in a real-time database with optimistic concurrency control,1996,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1987692705,On being optimistic about real-time constraints,1990,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2328182310,Nested pessimistic transactions for both atomicity and synchronization in concurrent software,2011,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2048853312,Adaptable concurrency control for atomic data types,1992,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W445618,Is Pessimism Adaptive? Moderators of the relationship between Optimistic / Pessimistic Bias and Depressive Symptoms,2007,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1505485282,Mean response times for optimistic concurrency control in a multi-processor database with exponential execution times,1995,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7113173212,Improving optimistic concurrency Control in Delta Lake : Enabling safe parallel schema evolution,2025,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2147722267,The response-time distribution in a real-time database with optimistic concurrency control and exponential execution times,1997,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2137433210,Maintaining temporal consistency: pessimistic vs. optimistic concurrency control,1995,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2023486517,A concurrency control framework for collaborative systems,1996,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W167758094,ProPS: A Progressively Pessimistic Scheduler for Software Transactional Memory,2014,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3104654198,DeltaImpactFinder: Assessing Semantic Merge Conflicts with Dependency Analysis,2015,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4387686888,Detecting Semantic Conflicts using Static Analysis,2023,C07-R1,opposes,include,
+W2343906985,Models in Conflict – Towards a Semantically Enhanced Version Control System for Models,2008,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4408316313,A Lightweight Technique for Detecting Semantic Conflicts with Static Analysis,2024,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4398239277,Lightweight Semantic Conflict Detection with Static Analysis,2024,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4296534617,Semantic conflict detection with overriding assignment analysis,2022,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7234660298,Semantic conflict detection with overriding assignment analysis,2022,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4395115905,Detecting semantic conflicts with unit tests,2024,C07-R1,opposes,exclude,duplicate mechanism of included de Jesus 2023; publisher PDF not retrieved
+W169059097,Detecting Renamings in Three-Way Merging,2007,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3092603927,Merging problems in modern version control systems,2020,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4415405261,ConflictLens: an LLM-Based Method for Detecting Semantic Merge Conflicts,2025,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4403536380,Evaluation of Version Control Merge Tools,2024,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7116890637,Comparing static analyses for improved semantic conflict detection,2025,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7204521946,Symbol-Level Code Locking with Semantic Conflict Detection in Multi-Agent Software Development,2026,C07-R1,mixed,exclude,"no OA full text (SSRN, no PDF)"
+W7154570302,A Universal Textual Merge Strategy Based on Tokens for Version Control Systems,2026,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7171433023,Intelligent Version Control Conflict Resolution Using ML,2020,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1573259032,Detecting semantic conflicts between aspects,2004,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2257301655,Alleviating Merge Conflicts with Fine-grained Visual Awareness,2015,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2898225668,Conflict resolution for structured merge via version space algebra,2018,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3207402255,Deep Semantic Versioning for Evolution and Variability,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W194697996,Verification of Snapshot Isolation in Transactional Memory Java Programs,2012,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2626705819,Accelerating GPU Hardware Transactional Memory with Snapshot Isolation,2017,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4231526937,Accelerating GPU Hardware Transactional Memory with Snapshot Isolation,2017,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2082484926,Efficient Correction of Anomalies in Snapshot Isolation Transactions,2015,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1987358714,Serializable isolation for snapshot databases,2008,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2155285263,StarTM: Automatic Verification of Snapshot Isolation in Transactional Memory Java Programs,2010,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2080345113,A critique of snapshot isolation,2012,C07-R1,opposes,include,
+W4410165626,Enhancing Deadlock Management in Distributed Databases using Serializable Snapshot Isolation,2022,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2131751093,Database Replication Using Generalized Snapshot Isolation,2006,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2139285682,Serializable snapshot isolation in PostgreSQL,2012,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2964250752,On the Semantics of Snapshot Isolation,2019,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1886791787,Non-Monotonic Snapshot Isolation,2013,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2945152208,Checking Robustness Against Snapshot Isolation,2019,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4300066906,On the Semantics of Snapshot Isolation,2018,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2295961544,Transaction Chopping for Parallel Snapshot Isolation,2015,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4372258288,Viper: A Fast Snapshot Isolation Checker,2023,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W4366660507,Efficient Black-Box Checking of Snapshot Isolation in Databases,2023,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W1858528634,Generalized Snapshot Isolation and a Prefix-Consistent Implementation,2004,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W613507116,Ensuring Serializable Executions with Snapshot Isolation DBMS,2009,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2236143434,Advanced Database Systems - Snapshot Isolation,2013,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2102333161,Concurrency control performance modeling: alternatives and implications,1987,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4387869117,A Survey on Conflict Detection in IoT-based Smart Homes,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2394555589,Staring into the abyss: an evaluation of concurrency control with one thousand cores,2014,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1742849858,CRDTs: Consistency without concurrency control,2009,C07-R1,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1964641564,Real time groupware as a distributed system: concurrency control and its effect on the interface,1994,C07-R1,opposes,exclude,no OA full text (ACM bot check; author copy 404)
+W624513664,A Survey of Traditional and Practical Concurrency Control in Relational Database Management Systems,1994,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3137532316,A Survey on Multimodal Disinformation Detection,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7203953549,Position: Multi-Agent Systems Should Prioritize Concurrency Control,2026,C07-R1,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2093508352,Integrated concurrency control and recovery mechanisms: design and performance evaluation,1985,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3171259348,A Comprehensive Survey on Graph Anomaly Detection With Deep Learning,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2617064781,A Survey of Recent Trends in Testing Concurrent Software Systems,2017,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2974602222,Concurrency Control in Database Systems,2019,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W637299216,Conflict Detection in DeeDS,2005,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4390395337,A Survey of Object Detection for UAVs Based on Deep Learning,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4238872043,Parallelism and concurrency control performance in distributed database machines,1989,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4308605894,AI-Based Intrusion Detection Systems for In-Vehicle Networks: A Survey,2023,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3157982943,A conflicts’ classification for IoT-based services: a comparative survey,2021,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7118037672,Concurrency Control in Distributed Databases: A Systematic Review,2025,C07-R1,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4231912625,Performance of B-tree concurrency control algorithms,1991,C07-R1,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/compsac69091.2026.00365,MC                     <sup>3</sup>                     : Model Checking for Crash Consistency of Full-Stack File Systems,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5030923,Survey of Formal Verification for File System Crash Consistency,2024,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/nas.2014.15,sJournal: A New Design of Journaling for File Systems to Provide Crash Consistency,2014,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.31274/cc-20240624-91,A STUDY ON CONFIGURATION BUGS AND DEPENDENCIES IN FILE SYSTEMS,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/idaacs.2009.5342984,Data consistency protocol for distributed file systems,2009,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-981-99-1699-3_17,Comparative Analysis of Crash Consistency Techniques in File Systems,2023,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/sp54263.2024.00237,"Holepunch: Fast, Secure File Deletion with Crash Consistency",2024,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3538643.3539752,Cache-coherent accelerators for persistent memory crash consistency,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/ftxs49593.2019.00007,Enforcing Crash Consistency of Scientific Applications in Non-Volatile Main Memory Systems,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70675/f900dfb6ze0eez4c48z806ez0c8a2a204432,Ensuring availability and managing consistency in geo-replicated file systems,,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/pccc.2016.7820625,CrashFuzzer: Detecting input processing related crash bugs in android applications,2016,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3458817.3476144,Pinpointing crash-consistency bugs in the HPC I/O stack,2021,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/mobilesoft.2019.00024,Characterizing Android-Specific Crash Bugs,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-94141-7_10,Consensus and Interactive Consistency in Synchronous Systems Prone to Process Crash Failures,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/2954680.2872406,Specifying and Checking File System Crash-Consistency Models,2016,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.5220/0009879201150121,Intention to Online Transaction: Empirical Study on Go-Med Applications,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4842-9740-7_6,Introduction to Django’s ORM,2024,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1051/e3sconf/202132407001,"Transaction Costs on Online Transportation Partnership: An Empirical Study in Malang, Indonesia",2021,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4842-9789-6_3,Database Management and Eloquent ORM,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17504/protocols.io.rcyd2xw,Evolutionary Dynamics of Cryptocurrency Transaction Networks: An Empirical Study v1,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0001522902690272,TRANSACTION SUPPORT FOR INTERACTIVE WEB APPLICATIONS,2008,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/1874590.1874599,Mapping ORM into OWL 2,2010,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0014898600004094,An Empirical Evaluation of SystemC Transaction Data Storage Formats,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.340281,Does Transaction Velocity of Money Work on GDP? An Empirical Study,2002,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9780857930187.00013,The empirical landscape of misuse,2013,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.23977/jwsa.2017.11003,Distributed Database Integrated Transaction Processing Technology Research,2017,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17918/etd-322,Separation of use or misuse,,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4337/9780857930187.00008,Misuse and antitrust,2013,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/compsac.2019.00012,An Empirical Study on API-Misuse Bugs in Open-Source C Programs,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/2508859.2516693,An empirical study of cryptographic misuse in android applications,2013,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1987358714,Serializable isolation for snapshot databases,2008,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4400187424,Checking Transaction Isolation Violations Using Graph Queries,2024,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4413755864,VerIso: Verifiable Isolation Guarantees for Database Transactions,2025,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2190777319,A middle layer solution to support ACID properties for NoSQL databases,2015,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7139057447,Fast Verification of Strong Database Isolation,2025,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W1562784475,ACID and BASE in POSTGRESQL : Distributed database performance,2015,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4281764655,Litmus: Towards a Practical Database Management System with Verifiable ACID Properties and Transaction Correctness,2022,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7155354769,Boomslang: A Modular Framework for Database Transaction Isolation Checking,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4413349917,Boosting End-to-End Database Isolation Checking via Mini-Transactions,2025,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4313563670,Differentially Testing Database Transactions for Fun and Profit,2022,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2300207968,Database consistency in cloud databases,2013,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3192965005,Towards Testing ACID Compliance in the LDBC Social Network Benchmark,2021,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7169794799,Verifying Isolation Levels of Database Implementations for Free Using Separation Logic,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4241695819,NoSQL Database,2021,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2735472815,Testing of transactional services in NoSQL key-value databases,2017,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2209943643,Coordination avoidance in database systems,2014,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4283753781,Coo: Consistency Check for Transactional Databases,2022,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4416598200,Anomaly Pattern-guided Transaction Bug Testing in Relational Databases,2025,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2102367896,Isolation Support for Service-based Applications: A Position Paper,2006,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1557548085,Model-based stress testing for database systems,2014,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7164998039,Cordon: Semantic Transactions for Tool-Using LLM Agents,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7239762893,fork() for Agents: Agent Kernel for Non-blocking LLM Orchestration,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7140330107,The evolution of tool use in LLM agents: from single-tool call to multi-tool orchestration,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7140191254,ACRFence: Preventing Semantic Rollback Attacks in Agent Checkpoint-Restore,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7214803821,When Valid Tool Calls Change Meaning: Formation-Consistent Dispatch for LLM Agents,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7221759295,Kairos: Transactional Security Enforcement at the System Boundary for LLM Agents,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7129553351,"Atomix: Timely, Transactional Tool Use for Reliable Agentic Workflows",2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7162445151,Memory-Induced Tool-Drift in LLM Agents,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7221834125,When to Cross the Rubicon: Settlement Reliability for LLM Agent Tool Use,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7213269783,From Opaque Calls to Semantic Interfaces: A Survey of Agentic Inference Co-Design for Reliable and Efficient LLM Agents,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7236823079,Securing and Auditing Long-Horizon LLM Agents: State-transfer Auditing and Controls in the Agent Harness,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7162100984,DeltaBox: Millisecond-Scale Sandbox Checkpoint and Rollback for Stateful AI Agents,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7215084406,TomasuLLM: Out-of-Order Speculative Execution for LLM Agents,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7171623823,Hybrid Analysis for Secure MCP Tool Use in LLM Agents,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7202291452,From Faulty Memories to Corrected Actions: Dependency-Guided Rollback Repair for Memory-Augmented Agents,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7171942477,ChronoMem: Version Control and Semantic Rollback for Large Language Model Agent Memory,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7223106780,ClawMMU: Protection-Coherent Virtual Memory for Stateful LLM Agents,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7156954790,Revisable by Design: A Theory of Streaming LLM Agent Execution,2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7171510591,MemTX: Transactional Belief Commit for Stateful Agent Memory,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7153056532,"Externalization in LLM Agents: A Unified Review of Memory, Skills, Protocols and Harness Engineering",2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1412006679,All file systems are not created equal: on the complexity of crafting crash-consistent applications,2014,C07-R2,opposes,include,
+W2073742357,Using Crash Hoare logic for certifying the FSCQ file system,2015,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7220778495,Replication-aware file-system crash consistency,2024,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W3136037355,Crash Consistency: Rethinking the Fundamental Abstractions of the File System,2015,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2598487394,Certifying a crash-safe file system,2016,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W4240984609,Specifying and Checking File System Crash-Consistency Models,2016,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2761718075,Verifying a high-performance crash-safe file system using a tree specification,2017,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2599650177,Certifying a file system using crash hoare logic: correctness in the presence of crashes,2017,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2895482461,Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing,2018,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2942185437,CrashMonkey and ACE: Systematically Testing File-System Crash Consistency,2019,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2604612850,Application Crash Consistency and Performance with CCFS,2017,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4372260585,Chipmunk: Investigating Crash-Consistency in Persistent-Memory File Systems,2023,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2132156679,Evaluation of 2004 Tennessee crash data reported to the MCMIS crash file,2007,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2944513339,TxFS: Leveraging File-system Crash Consistency to Provide ACID Transactions,2019,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2982041059,"Verifying concurrent, crash-safe systems with Perennial",2019,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2122158483,EVALUATION OF 2006 IDAHO CRASH DATA REPORTED TO MCMIS CRASH FILE,2007,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4300887371,Updated Ratio of Crash Severities Reportable to the MCMIS Crash File,2008,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4299578507,Evaluation of North Carolina crash data reported to Motor Carrier Management Information System Crash File,2005,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2344606042,"Description of the SHRP 2 Naturalistic Database and the Crash, Near-Crash, and Baseline Data Sets",2016,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4414423822,SquirrelFS: Using the Rust Compiler to Check File-System Crash Consistency,2025,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W2546794094,Crash consistency validation made easy,2016,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2062754254,Simulating the Next Great Crash-on Earth,1996,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7106653718,Crash-Consistent Checkpointing for AI Training on macOS/APFS,2025,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W4403929129,"Capital violence and ethical absence in ""Snow Crash""",2024,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2619155659,The Potentialities of the Atomic Bomb,2017,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3048864331,6. American Efforts to Avoid Vulnerability,2020,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3194839260,FPGA-Augmented Secure Crash-Consistent Non-Volatile Memory,2021,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4409311226,Scalable and Accurate Application-Level Crash-Consistency Testing via Representative Testing,2025,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2211949657,Otherworld: giving applications a chance to survive OS kernel crashes,2008,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4308841859,"Fascism, Vulnerability, and the Escape from Freedom: Readings to Repair Democracy",2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7164908671,fat12-engine: a dependency-free FAT12 write layer with atomic verify-after-write + rollback,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W4410711571,VeriFix: Verifying your fix towards an atomicity violation,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2787444885,With a bloody Union Jack on top: the first generation British atomic deterrent,1995,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7113070140,Behavior Analysis for Vulnerability and Malware Detection,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2258891924,ASP: Abstraction Subspace Partitioning for Detection of Atomicity Violations with an Empirical Study,2015,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2621304065,Efficient detection and validation of atomicity violations in concurrent programs,2017,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2240825388,AtomChase: Directed search towards atomicity violations,2015,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2095593431,An empirical study of reported bugs in server software with implications for automated bug diagnosis,2010,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2905463374,An Empirical Study on Learning Bug-Fixing Patches in the Wild via Neural Machine Translation,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2904214673,AVATAR: Fixing Semantic Bugs with Fix Patterns of Static Analysis Violations,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4285586642,Precise and efficient atomicity violation detection for interrupt-driven programs via staged path pruning,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2519517933,ORCA: Ordering-free Regions for Consistency and Atomicity,2016,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4384155551,An Empirical Study on Concurrency Bugs in Interrupt-Driven Embedded Software,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2184574370,"A System for Detecting, Preventing and Exposing Atomicity Violations in Multithreaded Programs",2010,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1597481093,"Understanding, detecting and exposing concurrency bugs",2008,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4414740184,An Empirical Study of Interaction Bugs in ROS-based Software,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4212854784,On-the-Fly Repairing of Atomicity Violations in ARINC 653 Software,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4417172226,An empirical study on the capability of LLMs in decomposing bug reports,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4417227481,Automated detection of atomicity violations in large-scale systems,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2101161997,Learning from mistakes: a comprehensive study on real world concurrency bug characteristics,2008,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2888328667,An empirical investigation into learning bug-fixing patches in the wild via neural machine translation,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4417005355,AtomGraph: Tackling Atomicity Violation in Smart Contracts using Multimodal GCNs,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7171972682,From Logic to Toolchains: An Empirical Study of Bugs in the TypeScript Ecosystem,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3022678461,Effective Detection of Sleep-in-atomic-context Bugs in the Linux Kernel,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4223952714,Finding and Analyzing Crash-Consistency Bugs in Persistent-Memory File Systems,2022,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4385150511,An Analysis of Bugs In Persistent Memory Application,2023,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W3111038768,WITCHER : Detecting Crash Consistency Bugs in Non-volatile Memory Programs,2020,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2981689050,Finding semantic bugs in file systems with an extensible fuzzing framework,2019,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4295956681,Crash Consistency,2022,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4414988638,Towards Verifying Crash Consistency,2025,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W3036168767,Finding Bugs in File Systems with an Extensible Fuzzing Framework,2020,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2033223918,An algorithm for concurrency control and recovery in replicated distributed databases,1984,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2738828978,Impact and recovery process of mini flash crashes: An empirical study,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7212762893,"Guardrailed Meta-Agent Loops: Stress-Testing Policy Pinning, Budget Bounds, and Crash Recovery",2026,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2123888799,Carry Trades and Currency Crashes,2008,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3128562907,A Crash Recovery Scheme for a Hybrid Mapping FTL in NAND Flash Storage Devices,2021,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2042341789,Reliable and total order broadcast in the crash-recovery model,2005,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4327737455,Crash Recovery Techniques for Flash Storage Devices Leveraging Flash Translation Layer: A Review,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2123554030,A new look at atomic broadcast in the asynchronous crash-recovery model,2006,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2092529376,Crash Risk in Currency Markets,2009,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2296457158,"We crashed, now what?",2010,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7163908544,forrt-replication-zarr-consistency,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2767601723,Axo: Detection and Recovery for Delay and Crash Faults in Real-Time Control Systems,2017,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2609559599,Quality of Service of an Asynchronous Crash-Recovery Leader Election Algorithm,2017,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7221804974,Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Agents,2026,C07-R2,mixed,include,
+W2038502420,Creatives after the crash,2013,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4383297695,A Behavioral Theory For Crash Failures and Erlang-style Recoveries In Distributed Systems,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2794823540,Sleep deficiency and motor vehicle crash risk in the general population: a prospective cohort study,2018,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3023964855,Distributed eventual leader election in the crash-recovery and general omission failure models,2020,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3171277139,Can Applications Recover from fsync Failures?,2021,C07-R2,opposes,include,
+W3042805522,Can Applications Recover from fsync Failures,2020,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W4386794860,Sync+Sync: A Covert Channel Built on fsync with Storage,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2767090918,Designing multicore scalable filesystems with durability and crash consistency,2017,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W4402041843,When Amnesia Strikes: Understanding and Reproducing Data Loss Bugs with Fault Injection,2024,C07-R2,opposes,include,
+W4366203882,Design and Implementation of a Tool for Testing Stored Data Durability for Applications Based on File Systems,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2236989432,Storage system design for non-volatile byte-addressable memory using consistent and durable data structures,2011,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W7154240123,Resilient Write: A Six-Layer Durable Write Surface for LLM Coding Agents,2026,C07-R2,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+W3214518579,Garbage collection and data recovery for N2DB,2021,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3022932378,On Failure Diagnosis of the Storage Stack,2020,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7213617275,Durable Edge-Outbox Synchronization: Managing Relational Divergence in Intermittent Mobile Enterprise Workloads,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4221065477,Selective Power-Loss-Protection Method for Write Buffer in ZNS SSDs,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4383816132,An Efficient Order-Preserving Recovery for F2FS with ZNS SSD,2023,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7220916583,LATE COMMITS AND ZOMBIE RUNS: A STUDY OF WATERMARK DESIGNS FOR INCREMENTAL DATA LOADS,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7218459240,PFP VI: Retained Failure Evidence and Controlled Reuse,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7220797448,Towards application recoverability atop cloud-native storage,2023,C07-R2,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W7225038886,Claim Adjudication under Uncertain Binding and Shared Failures,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4390145145,Ad Hoc Transactions through the Looking Glass: An Empirical Study of Application-Level Transactions in Web Applications,2024,C07-R2,opposes,exclude,no OA full text (ACM bot check)
+W4399619591,An Empirical Study on the Characteristics of Database Access Bugs in Java Applications,2024,C07-R2,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+W2602045106,An Evaluation Model for Application Development Frameworks for Web Applications,2011,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4230269573,PATTERN-DRIVEN MAINTENANCE: A METHOD TO PREVENT UNHANDLED LATENT EXCEPTIONS IN WEB APPLICATIONS,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2109569494,An empirical study of package coupling in Java open-source,2010,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7204494020,Security Analysis of LLM-Generated Web API Backends,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W46068576,Ontology based contextualization and context constraintsmanagement in web service processes,2012,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4416421819,"The Future of Retail: Metaverse, Web 3.0, and Beyond",2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2939847142,Automated Knowledge Enrichment for Semantic Web Data,2019,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W1532518408,Physical and virtual communities and the not-for-profit web site,2001,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4226266811,Extracting LPL privacy policy purposes from annotated web service source code,2022,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W2184716321,An ontological theory of the electrocardiogram with applications,2009,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3094058409,Satisfying Increasing Performance Requirements With Caching at the Application Level,2020,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3121853384,Global Journal Prestige and Supporting Disciplines: A Scientometric Study of Information Systems Journals,2004,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7171811248,Application of Lean Management Principles in Risk Management,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7160879234,ScarfBench: A Benchmark for Cross-Framework Application Migration in Enterprise Java,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4412858301,Review of Flutter Application Safeguards Against Security Breaches,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W3108702213,Surveying applications of Strategic Options Development and Analysis (SODA) from 1989 to 2018,2020,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W4416422322,Online Reputation Management and User-Generated Content,2025,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7163026948,The Possibility of the Application of Requirements Knowledge Management Systems in accordance with standard ISO 30401:2018/ A Case Study at Middle Technical University- Technical College of Management / Baghdad,2026,C07-R2,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-11020126/v1,When Does Cross-Agent Peer Verification Detect Unfaithful Self- Reports? An Empirical Study of Real LLM Tool-Use Agent Trajectories,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.20944/preprints202611.0859.v1,Synthetic-Trained Guards Fail on Real LLM Agents: Step-Level Evidence from Tool-Use and Coding-Agent Prompt Injection,2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2139/ssrn.5258606,LLM Security and Guardrail Defense Techniques in Web Applications,2025,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0014473600004052,Agent-as-a-Graph: Knowledge Graph-Based Tool and Agent Retrieval for LLM Multi-Agent Systems,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.61424/hewtat90,Continual Red-Teaming and Guardrail Distillation for Tool-Using LLM Agents: Prompt-Injection Resistance with Utility Preservation,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6585898,A Multi-Layer Query Guardrail Framework for Stateless LLM Deployments,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7399538,"Attacks That Score, Attacks That Transfer: Guardrail Asymmetry, the Confused Deputy, and Hidden-Evaluator Reconstruction in a Multi-Step Tool-Agent Security Benchmark",2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2139/ssrn.6607420,Agent-Facing Information Design in LLM Tool Registries,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2026.findings-acl.1257,Your LLM Agent Can Leak Your Data: Data Exfiltration via Backdoored Tool Use,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0014355600004052,Tool-Augmented Disambiguation LLM Agent Utilizing UMLS for Biomedical Entity Linking,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icaici70322.2026.11780878,Time Pressure Reverses the Effect of a Guardrail on Irreversible Tool Choice in LLM Agents,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2139/ssrn.5896270,Z-SPACE: A MULTI-AGENT TOOL ORCHESTRATION FRAMEWORK FOR ENTERPRISE-GRADE LLM AUTOMATION,2025,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-10730245/v1,Did It Happen? Counterfactual Evaluation of LLM Agent Recovery from Ambiguous Tool Outcomes,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.66977/xsci.2611.0034,"Beyond the Patch: Reconstructing an Incomplete-Fix Patch Bypass in LLM Agent Frameworks with Control-Gated, Benign Probes",2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.18653/2026.realm-1.51,MCPAgentBench: A Real-world Task Benchmark for Evaluating LLM Agent MCP Tool Use,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32388/k1w9s4,"Review of: ""Star-Agents: Automatic Data Optimization with LLM Agents for Instruction Tuning""",2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6525598,Adversarial Precedent Memory: Hardening LLM Evaluators Through Mined Failure Constraints,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7488918,Agentic Shadow Governance: Authority-Boundary Failure in LLM Agents,2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.33774/coe-2026-xhg2x,FinRL-DeepSeek Risk-First Architecture Structural Constraints for LLM-Driven Trading Agents,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.32388/fzgmpf,Star-Agents: Automatic Data Optimization with LLM Agents for Instruction Tuning,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.acl-long.37,OPEx: A Component-Wise Analysis of LLM-Centric Agents in Embodied Instruction Following,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6572478,Why AI Agents Fail: A Taxonomy of Failure Modes in Autonomous LLM-Based Systems,2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.7717/peerjcs.1063/fig-11,Figure 11: The number solutions that violate the constraints generated by (A) GA; (B) ACO.,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7348298,When Do Audited Action Gates Help? The Cost and Failure Conditions of Epistemic Strictness in LLM Agents,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.52202/079017-0149,Star-Agents: Automatic Data Optimization with LLM Agents for Instruction Tuning,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.20944/preprints202609.0485.v1,Unwitnessed Agency: Why AI Agents Violate Norms Without a Collective,2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.65109/ggvb5420,Role-Based Orchestration of sLLM Agents for Korean Instruction-Following: A Comparison with SOTA,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/v1/2024.crac-1.3,Polish Coreference Corpus as an LLM Testbed: Evaluating Coreference Resolution within Instruction-Following Language Models by Instruction–Answer Alignment,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/2026.findings-emnlp.1420,Many-Tier Instruction Hierarchy in LLM Agents,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.18653/v1/2024.emnlp-main.220,Incubating Text Classifiers Following User Instruction with Nothing but LLM,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.70675/2b17c117z7e58z4926z96f9z96151ee9b851,Study of Conflicts in Collaborative Editing,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/colcom.2006.361869,Flexible Definition and Resolution of Conflicts through Multi-level Editing,2006,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/cacwd.2004.1349180,A solution to semantic conflicts in collaborative editing of design documents,,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1093/gmo/9781561592630.article.08550,Editing,2001,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/cscwd.2006.253235,Approach to Indefinite Semantic Conflicts of Words in Collaborative Editing of Design Documents,2006,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1093/gmo/9781561592630.article.o005746,Editing (opera),2002,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780203582787-5,Editing Songs and Source Music,2014,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2190/cwic12,Collaborative Editing: A Combination of Peer and Hierarchical Editing Techniques,1991,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315094687-5,From Pastoral to Prayer: Editing Italian Music for Lutheran Germany,2017,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7228/manchester/9780719095863.003.0003,"Hitchcock, music and the mathematics of editing",2017,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.12794/metadc1703311,Encrypted Collaborative Editing Software,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780203066416-12,Editing,2014,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780240522494-10,Editing,2012,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/oxfordhb/9780199687169.013.2,Making ‘Music at the Editing Table’,2017,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780080926865-11,Editing,2013,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.6642015,What happens in Triage? A Empirical Study on Complex Bugs,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/2483760.2492395,Debugging non-deadlock concurrency bugs,2013,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/esem.2013.18,An Empirical Study of Client-Side JavaScript Bugs,2013,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7346711,Characterizing Operating System Interaction Bugs in Open-source Software: An Empirical Study,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/esem64174.2025.00052,Exploring the Jupyter Ecosystem: An Empirical Study of Bugs and Vulnerabilities,2025,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s10664-024-10579-w,Towards enhancing the reproducibility of deep learning bugs: an empirical study,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/2961111.2962602,An Empirical Study on Performance Bugs for Highly Configurable Software Systems,2016,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/qrs.2015.45,An Empirical Study of Highly Impactful Bugs in Mozilla Projects,2015,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s10664-022-10153-2,Works for Me! Cannot Reproduce – A Large Scale Empirical Study of Non-reproducible Bugs,2022,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/qsic.2013.60,An Empirical Study of Bugs in Software Build Systems,2013,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.4411397,Why and How Bug Blocking Relations are Breakable: An Empirical Study on Breakable Blocking Bugs,2023,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/msr52588.2021.00026,An Empirical Study of OSS-Fuzz Bugs,2021,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3387904.3389267,An Empirical Study on Critical Blocking Bugs,2020,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icst.2012.85,A Unified Approach for Localizing Non-deadlock Concurrency Bugs,2012,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/qrs62785.2024.00037,An Empirical Study on Bugs in Rust Programming Language,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/ebk1439835036-26,Usability of Integrated Display Groupware in Collaborative Work,2010,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/503376.503458,Groupware walkthrough,2002,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/971258.971262,Collaboration usability analysis,2004,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30076724u,Laminate floor coverings � Determination of locking strength for mechanically assembled panels,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30377363,Laminate floor coverings � Determination of locking strength for mechanically assembled panels,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30294725,Laminate floor coverings. Determination of locking strength for mechanically assembled panels,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30076724,Laminate floor coverings. Determination of locking strength for mechanically assembled panels,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30413399,Tracked Changes. Laminate floor coverings. Determination of locking strength for mechanically assembled panels,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-79865-8_6,Applications and Usability Evaluation,1995,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/enabl.2001.953397,Group task analysis for groupware usability evaluations,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/274644.274713,Effects of awareness support on groupware usability,1998,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/ithet.2004.1358224,Usability evaluation of distributed groupware in distance learning,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/345190.345222,Research alerts: the effects of workspace awareness support on the usability of real-time distributed groupware,2000,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.5220/0014469100004067,Mobile Augmented Reality Indoor Navigation with DWC: Multi-Floor Deployment and Usability Evidence,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s10111-024-00759-5,Team usability testing: development and validation of a groupware usability evaluation method,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/springerreference_63867,Locking Granularity and Lock Types,,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1145/1031382.809322,A simple analysis of exclusive and shared lock contention in a database system,1984,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1007/978-1-4842-5584-1_22,Diagnosing Lock Contention,2020,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/2568088.2576762,Modelling database lock-contention in architecture-level performance simulation,2014,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2172/6297802,Increasing the granularity of parallelism and reducing contention in automatic differentiation,1990,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icmla58977.2023.00165,A Lock Contention Classifier Based on Java Lock Contention Anti-Patterns,2023,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.peva.2006.06.002,OBS contention resolution performance,2007,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.14711/thesis-b643186,Performance evaluation of contention based wireless access schemes with smart antennas,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4899-7993-3_834-2,Locking Granularity and Lock Types,2016,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.14778/2876473.2876479,Leveraging lock contention to improve OLTP application performance,2016,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1016/j.peva.2020.102132,Design and performance evaluation of contention-based transmission schemes for URLLC services,2020,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/0166-5316(94)00040-9,Performance of contention processing schemes for WDM networks with control channels,1996,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4899-7993-3_834-3,Locking Granularity and Lock Types,2017,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-0-387-39940-9_834,Locking Granularity and Lock Types,2009,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-1-4614-8265-9_834,Locking Granularity and Lock Types,2018,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icpads.2001.934808,Optional instant locking in distributed collaborative graphics editing systems,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/colcom.2006.361858,An Efficient Synchronous Collaborative Editing System Employing Dynamic Locking of Varying Granularity in Generalized Document Trees,2006,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/user.2012.6226580,Evaluating awareness information in distributed collaborative editing by software-engineers,2012,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/wise.2000.882420,Optional and responsive locking in distributed collaborative object graphics editing systems,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1145/605610.605621,Optional and responsive locking in collaborative graphics editing systems,1999,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/apchi.1998.704182,Human interaction issues for user-configurable collaborative editing components,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/cscwd.2007.4281404,P2P-based Locking in Real-Time Collaborative Editing Systems,2007,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/tencon.2005.301300,A Late Join Approach for Distributed Dynamic-locking in Real-time Collaborative Editing Systems,2005,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.32614/cran.package.paws.end.user.computing,paws.end.user.computing: 'Amazon Web Services' End User Computing Services,2021,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/csae.2011.5952503,A general collaborative editing platform based on file locking mechanism,2011,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1145/1167253.1167325,Exploring communication overheads and locking policies in a peer-to-peer synchronous collaborative editing system,2005,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/cacwd.2004.1348996,The optimistic locking concurrency controlling algorithm based on relative position and its application in real-time collaborative editing system,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1007/11568421_41,Optimistic Locking Concurrency Control Scheme for Collaborative Editing System Based on Relative Position,2005,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/hicss.2003.1173765,Using familiar single-user editors for collaborative editing,2003,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.17762/itii.v9i1.221,A NOVEL MULTI GRANULARITY LOCKING SCHEME BASED ON CONCURRENT MULTI -VERSION HIERARCHICAL STRUCTURE,2021,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.2139/ssrn.6048878,Multi-Granularity Context Guided Hierarchical Association for UAV-Platform Multi-Object Tracking,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/ipdps64566.2025.00017,CALock: Multi-Granularity Locking in Dynamic Hierarchies,2025,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.22215/etd/1998-04057,Locking granularity in shared-nothing parallel database systems.,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/tmm.2026.3732961/mm1,Multi-Granularity Decomposition and Hierarchical Semantics Learning for Domain Adaptation Retrieval_supp1-3732961.pdf,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3225058.3225141,NumLock,2018,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1142/9789814503624_0019,A MULTI-GRANULARITY LOCKING MODEL FOR CONCURRENCY CONTROL IN OBJECT-ORIENTED DATABASE SYSTEMS,1992,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-3-319-96983-1_39,Multi-granularity Locking in Hierarchies with Synergistic Hierarchical and Fine-Grained Locks,2018,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/3-540-54009-1_12,Multi-granularity locking for nested transaction systems,1991,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1016/s1383-7621(97)00004-0,Dynamic multi-granularity locking for coordinating cooperative activities,1997,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.23977/jeeem.2024.070301,Hierarchical Multi-granularity Joint Learning for Well-Overflow Detection,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1038/s41598-026-56157-6,Learning multi-granularity skeleton representations via hierarchical graph contrastive learning,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.5356313,Multi-Granularity Preference Enhancement with Hierarchical Feature Extraction For Session-Based Recommendations,2025,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s002360050038,Multi-granularity locking for nested transactions,1996,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icdcs.2009.75,Logoot: A Scalable Optimistic Replication Algorithm for Collaborative Editing on P2P Networks,2009,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/ride.1992.227397,"Real-time transaction processing: pessimistic, optimistic, and hybrid approaches",,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.4172/2327-5162.1000e105,Medicine of the Future: Pessimistic Versus Optimistic Prognosis,2013,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/wpdrts.1997.637965,Comparing two-phase locking and optimistic concurrency control protocols in multiprocessor real-time databases,,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1038/s43587-024-00722-z,Optimistic versus pessimistic scenarios for future life expectancy,2024,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9781472926623.ch-051,Optimistic or Pessimistic Character?,,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-31464-3_3,Combining Optimistic and Pessimistic Replication,2012,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1016/0306-4379(82)90003-5,Optimistic versus pessimistic concurrency control mechanisms in database management systems,1982,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.7490/f1000research.1117403.1,Testing the optimistic-pessimistic hypothesis in the Central Amazon,2019,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1002/int.21824,Application of Optimistic and Pessimistic OWA and DEA Methods in Stock Selection,2016,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31234/osf.io/bqkr2_v1,Optimistic and pessimistic assumptions in Piray’s power analysis for computational model selection,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.19911,"""Don't Leave the Task Unfinished"": Persistence-Driven Violations under Quiet Oversight",2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.05390,Who May Overrule the Agent? Evidence-Gated Authority in LLM Review Institutions,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2609.11141,Can LLMs Normalize Databases? A Benchmark and Multi-Agent Framework for Schema Normalization,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.25552,Symbolic Constraint Agents: Mining Formal Tool-Call Constraints to Prevent Agent Errors,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2610.09219,CM-DPO: Constraint-Margin Direct Preference Optimization for LLM Planning,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.04629,SiLR: Structure-Preserving Admission and Process Reward for LLM Tool Agents,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2605.23754,LLM-driven design of physics-constrained constitutive models: two agents are better than one,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2607.00011,SkillSelect-Serve: QoS-Aware Budgeted Skill Service Recommendation for LLM Agents,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2606.22528,Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents,2026,C07-R3,mixed,include,
+doi:10.48550/arxiv.2605.13044,No Attack Required: Semantic Fuzzing for Specification Violations in Agent Skills,2026,C07-R3,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2605.01562,Neuro-Symbolic Agents for Hallucination-Free Requirements Reuse,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2603.00822,ContextCov: Deriving and Enforcing Executable Constraints from Agent Instruction Files,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2603.09701,An Empirical Study of Interaction Smells in Multi-Turn Human-LLM Collaborative Code Generation,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2612.00822,"Parse, Don't Read: Grammar-Based Monitoring and Its Limits for Tracing Untrusted Instructions in AI Agent Actions",2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.33879,FORK: Co-Evolving Safe Disclosure and Decision Skills Against Attackers Who Read Every Refusal,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.10352,TripletAD: Weakly Supervised Anomaly Detection in Embedding Space with Rare Anomalies and Scarce Labels,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.25526,MATE: Mobile Agent Trustworthy Execution for Safe and Efficient Mobile Control,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.20983,GRACE: Parallel Best-of-N Multi-Agent Analysis of Closed-Form Questions over Dataframes with Guardrail Selection and Adaptive Retry,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.18128,Symbolic Temporal Supervision of LLM Agents Using Contracts,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2507.03620,Is It Time To Treat Prompts As Code? A Multi-Use Case Study For Prompt Optimization Using DSPy,2025,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.09088,When Routine Operations Break Architectural Pattern Relationships in LLM Agent Harnesses,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.06727,Airlock: Bounding the Multi-Agent Blast Radius via Selective Online Containment,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2610.28397,MAS-Guard: Unified Guardrails from Individual Agents to Multi-Agent LLM Systems,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2611.02516,Cumulative and Audited Guardrail Tool Evolution for LLM Agent Safety,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2608.27009,The Guard That Cried Wolf: How Scary Words Make Agent Guardrails Refuse Legitimate Actions,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2610.30666,Your Token Is Gone: A Token-Consumption Countermeasure for Disrupting LLM-Based Scam Systems,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.18326,Jev-Guard: Fast Routing and Auditing Agent Actions over Editable Policy Trees,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2610.12813,VEPA: Verified Evolving Formal Policy for Lifelong LLM Agent Guardrails,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2610.08082,POLAR: Ontology-Guided Risk Prevention for Tool-Calling LLM Agents,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2610.03434,Persona Guardrail: A Production-Grade Defense Framework for Agentic Systems,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.29808,Hard Stop: Kernel-Level Preemption and Containment for Rogue Agentic Execution,2026,C07-R3,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2609.35892,SaplingGuard: A Multidimensional-Profile-Aware Multi-Agent Guardrail for Developmentally Safe Adolescent-LLM Interaction,2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2609.16694,"Toward Secure AI-Powered Penetration Testing Agents: Security Threats, Guardrails, and Architectural Perspectives",2026,C07-R3,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2603.27585,Conflict Resolution Strategies for Co-manipulation of Virtual Objects Under Non-disjoint Conditions,2026,C07-R3,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.5220/0014456800004052,Sura.ai: Multi-Agent Infrastructure Recovery with LLM-Powered Autonomous Remediation,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-10730245/v1,Did It Happen? Counterfactual Evaluation of LLM Agent Recovery from Ambiguous Tool Outcomes,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.21203/rs.3.rs-10533072/v1,"Delegation-Aware Runtime Contracts for Open LLM Multi-Agent Systems: Constraint Preservation, Capability Revocation, and State Recovery",2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.23919/cnsm67658.2025.11297536,NFVAgent: A Retrieval-Augmented LLM Agent for Resilient NFV Failure Recovery,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.18653/2026.realm-1.53,What Drives Recovery in Agentic Text-to-Cypher? LAST-CQ: An LLM Agent Self-Refinement Framework,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21236/ada603322,A Recovery-Oriented Approach to Dependable Services: Repairing Past Errors with System-Wide Undo,2003,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1145/3749421.3749436,ALAS: A Stateful Multi-LLM Agent Framework for Disruption-Aware Planning,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7541520,Abstention Is Not Neutral: Ablating the LLM in an LLM Trading Agent,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/infocom59046.2026.11571400,Rollback Is Not Undo: Path-Dependent Failures in LLM-Arbitrated Network Control,2026,C07-R4,opposes,exclude,no OA full text (IEEE)
+doi:10.64388/irev8i6-1723011,Multi-Agent LLM Systems for Autonomous Supply Chain Disruption Analysis and Resilient Recovery Planning,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.inffus.2025.103865,LLM-Agent-UMF: LLM-based Agent Unified Modeling Framework for Seamless Design of Multi Active/Passive Core-Agent Architectures,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icccn69946.2026.11662660,An LLM-Based Autonomous Agent for Network Diagnosis and Recovery on a Digital Twin,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0014473600004052,Agent-as-a-Graph: Knowledge Graph-Based Tool and Agent Retrieval for LLM Multi-Agent Systems,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3749421.3749430,SocraSynth: Adversarial Multi-LLM Reasoning,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21203/rs.3.rs-10371209/v1,Agora: A Drive-Based Framework for Agent Difffferentiation in Multi-Agent LLM Systems,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9781315272061-9,Working women today: a wasted resource,2017,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4324/9780429268151-11,Contention at Work,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/sw/40.3.397,Advance Directives for Elderly People: Worthwhile Cause or Wasted Effort?,1995,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tsusc.2025.3582254,<i>WaWoR:</i>                     Wasted Work Reduction During Snapshotting in EH-WSNs,2025,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/tsusc.2025.3582254/mm1,: Wasted Work Reduction during Snapshotting in EH-WSNs_supp1-3582254.pdf,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-642-91526-0_19,"Fehlgeburt, Abort. Fieberhafter (Septischer) Abort. Künstlicher Abort",1925,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9781408186060.00000004,Wasted,1400,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1215/9780822394891-002,"Rotten Truths, Wasted Lives, Spoiled Collections",2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7765/9781847792921.00015,Social movements and cycles of contention,2013,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/s0262-4079(17)31712-8,Twisted carbon nanotubes put wasted energy to work,2017,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5040/9781350094956.00000021,Wasted,2020,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-349-16788-3_1,Introduction: Psychiatry and Social Work — Contention and Co-operation,1982,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1080/0312407x.2017.1398264,Social Work Registration: What’s the Contention?,2017,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1093/eurheartj/ehae666.051,Normal reference of myocardial work during exercise stress echocardiography and the doubt about wasted work,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1029/eo061i008p00089-03,Groundwater wasted,1980,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1201/9781003570073-8,Business Acceptance Testing for Enterprise IT Systems,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4236/wjet.2026.144053,Rejected by Code: Algorithmic Bias in AI-Driven Recruitment and the Case for HR-IT Governance Frameworks,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.17487/rfc8688,A Session Initiation Protocol (SIP) Response Code for Rejected Calls,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/bs7676,Acceptance code for gears,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/02634687u,Acceptance code for gear units,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/02634687,Acceptance code for gear units,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/tse.2026.3731966/mm1,How Developers Respond to Insecure AI Code Suggestions under Poisoning Attacks: An Empirical Study of Interface-Level Countermeasures_supp1-3731966.pdf,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/bsiso8579,Acceptance code for gear units,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3623809.3623834,Experimental Investigation of Human Acceptance of AI Suggestions with Heatmap and Pointing-based XAI,2023,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.64898/2026.11.19.26368546,The unedited acceptance rate: a review-fidelity metric for human-in-the-loop clinical AI,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.3403/00308474,Acceptance code for gears,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/00308474u,Acceptance code for gears,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/00092635u,Test code for acceptance of steam turbines,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/00092635,Test code for acceptance of steam turbines,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3403/30275844u,Turbocompressors. Performance test code. Simplified acceptance test,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr01099,Case Study of Monetary Control: 1980-1982,1996,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr01099.v1,Case Study of Monetary Control: 1980-1982,1996,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/592xg-6ch73,Version Control for Data,2021,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.59350/a7yzc-9f308,Version Control for Data,2021,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr07062.v2,"Family and Population Control Study: Puerto Rico, 1953-1954",1984,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr07062,"Family and Population Control Study: Puerto Rico, 1953-1954",1984,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.7717/peerj.2375/supp-2,Data S2: Raw data: final corrected version of results of study,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr06573.v1,"Minimal Hearing Loss in Children, 1991-1994: [Davidson County, Tennessee]",1996,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr06573,"Minimal Hearing Loss in Children, 1991-1994: [Davidson County, Tennessee]",1996,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5373/jardcs/v11/20192590,Risk Mitigation Model for Data Loss: A Case Study Approach,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr05801.v1,Arms Control Bureaucrats,1984,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr05801,Arms Control Bureaucrats,1984,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr99999.v1,CNS Test Study,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr33861,"Firearm Injury Surveillance Study, 1993-2010",2013,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.3886/icpsr09343,"National Health Interview Survey, 1987: Cancer Control Study",1990,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.21236/ada445098,Taiwan Strait Update: Crisis Deferred,2006,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-78562-2_5,Deferred Prosecution Agreements: In Practice,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-319-78562-2_4,Deferred Prosecution Agreements: Law and Policy,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/srds.2012.56,RAM-DUR: In-Memory Deferred Update Replication,2012,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/nca.2014.38,Parallel Deferred Update Replication,2014,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/dsn.2012.6263931,Scalable deferred update replication,2012,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/srdsw.2014.21,Geo-Replicated Storage with Scalable Deferred Update Replication,2014,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/ladc.2011.10,Byzantine Fault-Tolerant Deferred Update Replication,2011,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/candar.2015.43,Deferred-Update Replication Supporting Multiple Consistency Models,2015,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-3-319-78562-2_3,"Civil Recovery Orders: Law, Policy and Practice",2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/srds.2014.42,Make the Leader Work: Executive Deferred Update Replication,2014,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-3-540-77096-1_2,A Formal Analysis of the Deferred Update Technique,,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icdcs.2013.57,Safety of Deferred Update in Transactional Memory,2013,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1007/978-3-540-75142-7_44,A Formal Analysis of the Deferred Update Technique,,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1007/978-3-319-78562-2,Negotiated Justice and Corporate Crime,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.25148/etd.fidc007011,A Method and Tool for Finding Concurrency Bugs Involving Multiple Variables with Application to Modern Distributed Systems,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/springerreference_65622,Recovery in Distributed Database Systems,,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1145/3236024.3236030,An empirical study on crash recovery bugs in large-scale distributed systems,2018,C07-R4,opposes,exclude,no OA full text (ACM bot check)
+doi:10.31274/cc-20240624-91,A STUDY ON CONFIGURATION BUGS AND DEPENDENCIES IN FILE SYSTEMS,2022,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3341301.3359638,Efficient scalable thread-safety-violation detection,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icdcs.2000.840941,Atomic broadcast in asynchronous crash-recovery distributed systems,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icdcs.1994.302417,A crash recovery technique in distributed computing systems,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-0-387-39940-9_3435,Recovery in Distributed Database Systems,2009,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icdcs.1990.89282,Fast recovery in distributed shared virtual memory systems,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5220/0006574203710378,Disruption Recovery within Agent Organisations in Distributed Systems,2018,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1109/ftdcs.1988.26717,The recovery problem in distributed systems,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/asens69964.2026.11605367,An Empirical Study of Exception-Related Bugs in Distributed Systems Based on the Exception Handling Lifecycle,2026,C07-R4,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.21275/art20178852,Modified Bully Election Algorithm for Crash Recovery in Distributed Systems,2017,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icpads60453.2023.00269,A Hybrid Approach for Detecting Bugs in HPC Workloads,2023,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/reldis.1999.805099,Optimistic recovery in multi-threaded distributed systems,,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2139/ssrn.7290820,TwinGridShield: Consequence-Aware Runtime Authorization for LLM Grid-Agent Actions,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1016/j.ipm.2026.105185,RePAIR: Counterfactual local rollback for mixed-edit LLM agent harness optimization,2027,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1145/3841580.3845738,Simulating Mutual Subjectivity: An Agent-Based Framework with LLM-Generated Dual-Perspective Reports for Tethered Side-by-Side Walking,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/naps73692.2026.11800348,TwinGridShield: Consequence-Aware Runtime Authorization for LLM Grid-Agent Actions,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.2139/ssrn.5911342,A Simulation-Based Study of LLM-Augmented Feature Flag Resolution and Rollback Orchestration in Distributed Systems,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.1001/jama.1965.03080040075025,IRREVERSIBLE SIDE EFFECTS OF PHENOTHIAZINES,1965,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7694219,Framing Effects and Internal State Interventions on Collusive Behavior in a Long-Horizon LLM Agent,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/s0300-7073(05)70959-2,Some Oral Contraceptive Side Effects Irreversible,2005,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.22186/jyi.35.2.38-44,Curcumin - Breast Cancer Therapeutic Agent to Replace Allopathic Treatments with Extensive Side Effects,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.2139/ssrn.7559338,"Authorization for Self-Modifying AI Agent Populations: Conserving Authority across Replacement, Forking, and Rollback",2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1016/j.burns.2008.11.005,Preventable irreversible side effects of critical socioeconomic decisions on burn,2009,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-0348-0496-7_2,Biodisposition in Relation to Actions,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.31219/osf.io/yw62j,"Classical, Signed Configurations for Write-Ahead Logging",2023,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5373/jardcs/v11/20192578,An Efficient Method to Deconstruct Write-Ahead Logging,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/icde.1995.380378,Disk read-write optimizations and data integrity in transaction systems using write-ahead logging,,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-322-91534-4_13,The Neighbour Write-Ahead Logging Strategy,1999,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-322-93860-2_13,The Neighbour Write-Ahead Logging Strategy,1996,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4028/www.scientific.net/kem.460-461.546,Simulating Write-Ahead Logging and Virtual Machines Using HEW,2011,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.29042/2018-3557-3560,Event Driven Communication for Write- Ahead Ubiquitous Logging,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.26480/imcs.02.2018.18.20,ANALYZING WRITE-AHEAD LOGGING USING DECENTRALIZED INFORMATION,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-3-031-01857-2_15,Performance and Scalability,2016,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1109/hpca56546.2023.10071009,Multi-Granularity Shadow Paging with NVM Write Optimization for Crash-Consistent Memory-Mapped I/O,2023,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/smartcomp.2018.00018,Integration of Parallel Write Ahead Logging and Cicada Concurrency Control Method,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/978-1-4471-2386-6_176,Retraction: Exploration of Write-Ahead Logging,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1007/s13222-015-0204-3,Instant recovery with write-ahead logging,2015,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.14778/1687627.1687683,Segment-based recovery,2009,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1109/icde.1993.344058,ARIES/LHS: A concurrency control and recovery method using write-ahead logging for linear hashing with separators,,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.1145/3527927.3532789,"Understanding User Perceptions, Collaborative Experience and User Engagement in Different Human-AI Interaction Designs for Co-Creative Systems",2022,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.199,Creative Commons: a user guide,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.207,Chapter Three. Suggestions to correctly apply the licenses,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.212,"Appendix V. Books, articles and websites about Creative Commons",2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.1145/3563657.3595977,When is a Tool a Tool? User Perceptions of System Agency in Human–AI Co-Creative Drawing,2023,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.2139/ssrn.5644110,Rejection and Resentment of Generative AI in Creative Industries: A Systematic Literature Review,2025,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.4000/books.ledizioni.202,Preface,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.209,Appendix II. The page about Creative Commons on Wikipedia,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.37390/avancacinema.2021.a221,EU Horizon 2020 programme: promoting user centric co-creative projects,2021,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.204,Author’s presentation,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4135/9781526435965.n6,Co-Creation (User-Created Content; User-Generated Content),2013,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.206,Chapter Two. The licenses,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.210,Appendix III. How to publish,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.4000/books.ledizioni.211,Appendix IV. A CC REL guide,2012,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.5194/bg-2016-119-rc2,Suggestions for technical corrections or reasons for rejection,2016,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.31727,fork() for Agents: Agent Kernel for Non-blocking LLM Orchestration,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.31118,TideSand: Performance-Accurate Sandbox Multiplexing for LLM Agents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.29004,Consumer-Time Validity in Stateful AI Runtimes: Verifying Recovered State and Deferred Authority,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.26912,Self-Evolving Beyond Human-Crafted Experience for EDA Scripting,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2606.12563,Arbor: How Search Policy Shapes Agent Behavior in System Optimization,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2605.22781,DeltaBox: Millisecond-Scale Sandbox Checkpoint and Rollback for Stateful AI Agents,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2611.10542,When Experience Becomes a Backdoor: Poisoning Self-Evolving LLM Agents via Failure-Aware Task Optimization,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2605.10779,LITMUS: Benchmarking Behavioral Jailbreaks of LLM Agents in Real OS Environments,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.05036,ToolSpace: Scaling Tool-Centric Environment Synthesis for Long-Horizon Agents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.42144,Dittany: Contribution-Guided Repair Framework for MAS Applications,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.27465,Recoverability and Verifier Strength: Two Measured Preconditions for Unattended Agent Self-Improvement,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2610.01073,Safety Must Survive Self-Improvement: Why Failures Persist and How Agents Recover,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2609.35366,Planarian: Managing Agent State with Statepoints,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2609.26760,"Grow the Harness, Not the Context: From Strategy-Free Scaffolds to Reusable Specialist Agents",2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.24103,ACE: A Self-Correcting Agentic Canvas Editor for Multi-Slide Presentation Automation,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.13791,VLM- and LLM-Driven Multi-Agent System for PET Image Denoising,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.14668,BRA-Audit: Budgeted Runtime Auditing for LLM Multi-Agent Systems via Cumulative-Exposure Audit-Point Placement,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.09939,How to Dogfood Your AI Chat Agent: A Three-Layer Evaluation Framework with Goal-Directed NPC Simulation,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2607.27773,ChronoMem: Version Control and Semantic Rollback for Large Language Model Agent Memory,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2605.26275,SPEAR: Code-Augmented Agentic Prompt Optimization,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2612.02376,Self-Evolve Safely: Quantifying and Mitigating Misevolution in Multimodal Agents with Uncertainty and Intent,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.37936,Bench the Weights: Can AI Agents Debug Neural Networks?,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.35928,VideoBanana: Agentic Multi-Turn Conversational Video Editing,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.30483,"When an AI agent makes a mistake in a database, what decides the damage?",2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.28781,Where Does a Weight-Editing Agent Help? Blind Diagnosis and Repair of Deployment Faults in Vision Models,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.27090,"Exercised, Rarely Recovered: What Public Reports Say About Recovery in 50 AI Agent Harnesses and Runtimes",2026,C07-R4,opposes,include,
+doi:10.48550/arxiv.2610.37690,Cassette-Editor: Shared Timeline Semantics for Human and Agent Editing,2026,C07-R4,supports,exclude,"supports; counted in base rate, not needed as opposing evidence"
+doi:10.48550/arxiv.2611.22075,Can You Undo It? Reversibility Classes for AI Agent Actions,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.18176,ESI: An Embodied Self-Improvement Flywheel for LLM-VLA Agents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.28553,Four conditions for composing plugin-based agents without a host agents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.14960,Termination Lag: Coding Agents Solve Early but Stop Late,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.05037,SparseCraft: Agentic Hardware-Software Co-Optimization for Sparse Computing,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2611.06924,Replay Is a Family of Assertions: Fork-Safety in Event-Sourced Agent Runtimes,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2611.00758,Old Is Not False: Valid-Time Memory for Interactive Video World Models,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.34644,SlowLab: Benchmarking Autonomous AI Agents on a Year of Experiments They Cannot Undo,2026,C07-R4,opposes,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2610.29670,Energy-fed commitment: a minimal model of random selection followed by reinforcement,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.19591,L3M: A Verifiable Harness and Runtime for Self-Extending and Self-Improving Agents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2604.13536,Don't Let AI Agents YOLO Your Files: Information and Control in Agent-Native Filesystems,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2510.23324,Partnering with Generative AI: Experimental Evaluation of Human-Led and Model-Led Interaction in Human-AI Co-Creation,2025,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2602.06327,How Do Human Creators Embrace Human-AI Co-Creation? A Perspective on Human Agency of Screenwriters,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2601.12740,TreeWriter: AI-Assisted Hierarchical Planning and Writing for Long-Form Documents,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2402.07911,From Metrics to Meaning: Time to Rethink Evaluation in Human-AI Collaborative Design,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2502.16153,"Understanding Screenwriters' Practices, Attitudes, and Future Expectations in Human-AI Co-Creation",2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2311.14091,PortfolioMentor: Multimodal Generative AI Companion for Learning and Crafting Interactive Digital Art Portfolios,2023,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2208.00870,"Suggestion Lists vs. Continuous Generation: Interaction Design for Writing with Generative Models on Mobile Devices Affect Text Length, Wording and Perceived Authorship",2022,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2610.13066,Evolving Creatives with Clicks: CTR-Driven Advertising image Editing via Attribute Disentanglement and Preference Alignment,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2604.01849,From Guessing to Placeholding: A Cost-Theoretic Framework for Uncertainty-Aware Code Completion,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2510.03843,Smart Paste: Automatically Fixing Copy/Paste for Google Developers,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2604.05309,Pay Attention to Sequence Split: Uncovering the Impacts of Sub-Sequence Splitting on Sequential Recommendation Models,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2508.02473,"NES: An Instruction-Free, Low-Latency Next Edit Suggestion Framework Powered by Learned Historical Editing Trajectories",2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2511.18849,Pre-Filtering Code Suggestions using Developer Behavioral Telemetry to Optimize LLM-Assisted Programming,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2511.18842,Optimizing LLM Code Suggestions: Feedback-Driven Timing with Lightweight State Bounds,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2601.21379,Predicting Developer Acceptance of AI-Generated Code Suggestions,2026,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2510.13709,Training LLM Agents to Empower Humans,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2510.10010,"SLEAN: Simple Lightweight Ensemble Analysis Network for Multi-Provider LLM Coordination: Design, Implementation, and Vibe Coding Bug Investigation Case Study",2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2502.04835,How Do Developers Use Code Suggestions in Pull Request Reviews?,2025,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2501.13282,Experience with GitHub Copilot for Developer Productivity at Zoominfo,2025,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2412.16589,Improving FIM Code Completions via Context &amp; Curriculum Based Learning,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2402.17442,Insights from the Usage of the Ansible Lightspeed Code Completion Service,2024,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2401.15298,Together We Go Further: LLMs and IDE Static Analysis for Extract Method Refactoring,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2306.04930,When to Show a Suggestion? Integrating Human Feedback in AI-Assisted Programming,2023,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2401.09964,When Neural Code Completion Models Size up the Situation: Attaining Cheaper and Faster Completion through Dynamic Model Inference,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2311.10516,User-Centric Deployment of Automated Program Repair at Bloomberg,2023,C07-R4,mixed,exclude,"on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works"
+doi:10.48550/arxiv.2204.03685,"Read, Revise, Repeat: A System Demonstration for Human-in-the-loop Iterative Text Revision",2022,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2204.10107,An Industrial Experience Report on Retro-inspection,2022,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2606.32003,On the Comparison of Reinforcement Learning and Adaptive Control for Linear Systems under Packet Loss and Uncertainty,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2610.33096,Inverse Modeling for Laser Pulse Shape Design in Inertial Confinement Fusion,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2601.21298,Detecting Multiple Semantic Concerns in Tangled Code Commits,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2608.22038,Commutator Estimates Uniform in the Screening Parameter and Mean-Field Limits for Yukawa Interactions,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1803.06046,Robustness to incorrect system models in stochastic control,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2602.15928,A compendium of cold-nuclear matter baseline predictions in light-ion collisions,2026,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2409.14530,An Integrated Blockchain and IPFS Solution for Secure and Efficient Source Code Repository Hosting using Middleman Approach,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2003.10409,Online stochastic gradient descent on non-convex losses from high-dimensional inference,2020,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1810.00911,"Synergies between radio, optical and microwave observations at high redshift",2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2501.04804,Non-Destructive Argon Concentration Assessment within Insulating Glass Units (IGUs) using Ultrasonic Technique,2025,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2409.14565,Combating Spatial Disorientation in a Dynamic Self-Stabilization Task Using AI Assistants,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2308.13029,"Neural networks in feedback for flow analysis, sensor placement and control",2023,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1909.12881,A Data-Adaptive Targeted Learning Approach of Evaluating Viscoelastic Assay Driven Trauma Treatment Protocols,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2011.12581,Overcoming Catastrophic Forgetting via Direction-Constrained Optimization,2020,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1505.06999,Some Open Problems in Optimal AdaBoost and Decision Stumps,2015,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2203.01985,Enhanced physics-constrained deep neural networks for modeling vanadium redox flow battery,2022,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1812.04823,An Active-Passive Measurement Study of TCP Performance over LTE on High-speed Rails,2018,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.1905.12647,Controlling systematics in ground-based CMB surveys with partial boresight rotation,2019,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+doi:10.48550/arxiv.2406.12189,Energy-aware Incremental OTA Update for Flash-based Batteryless IoT Devices,2024,C07-R4,irrelevant,exclude,off-topic for the reason (title/abstract screen)
+W7222831899,Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents,2026,C07-R3,mixed,include,cross-reason include (screened under another reason)
+W7222831899,Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents,2026,C07-R4,mixed,include,cross-reason include (screened under another reason)
+W7221804974,Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Agents,2026,C07-R4,mixed,include,cross-reason include (screened under another reason)
+W2080345113,A critique of snapshot isolation,2012,C07-R4,mixed,include,cross-reason include (screened under another reason)

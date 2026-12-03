@@ -292,6 +292,8 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
+    // MG-634: the algorithmic planner follows the prompt's genre words or announces the default it used.
+    rep.presetNote = c.presetResolution.fallback ? "notice: " + c.presetResolution.announcement : "prompt preset: " + c.presetResolution.announcement;
     return planFromConstraints(c, seed);
 }
 
@@ -299,17 +301,11 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
 ConstraintSet compilePrompt(const std::string& prompt) {
     ConstraintSet c;
     std::string s = lower(prompt);
-    if (s.empty()) return c;
-    const std::vector<std::pair<std::string, std::string>> genres = {
-        {"progressive trance", "progressive_trance"}, {"progressive rock", "progressive_rock"}, {"prog rock", "progressive_rock"}, {"piano solo", "piano_solo"},
-        {"solo piano", "piano_solo"}, {"synthwave", "synthwave"}, {"retrowave", "synthwave"}, {"trance", "progressive_trance"}, {"techno", "techno"},
-        {"ambient", "ambient"}, {"orchestral", "classical"}, {"classical", "classical"}, {"cinematic", "cinematic"}, {"film score", "cinematic"},
-        {"jazz", "jazz"}, {"rock", "progressive_rock"}, {"experimental", "experimental"}};
-    std::size_t bestPos = std::string::npos;
-    for (const auto& [kw, id] : genres) {
-        auto pos = s.find(kw);
-        if (pos != std::string::npos && (bestPos == std::string::npos || pos < bestPos)) { bestPos = pos; c.genre = id; }
-    }
+    if (s.empty()) { c.presetResolution = gen::resolvePromptPreset(s); return c; }
+    // MG-634: the deterministic alias table (every preset id and name plus curated synonyms, whole words, earliest
+    // then longest wins); on no match the genre stays unset and the resolution carries the fallback announcement.
+    c.presetResolution = gen::resolvePromptPreset(s);
+    if (!c.presetResolution.fallback) c.genre = c.presetResolution.preset;
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
     if (std::regex_search(s, m, std::regex(R"((\d{2,3}(?:\.\d+)?)\s*bpm)"))) { c.tempo = std::stod(m[1]); c.explicitChoices.push_back("tempo"); }

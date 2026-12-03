@@ -1,0 +1,76 @@
+{"ts": "2026-12-03T15:34:21Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "LLM output length prediction scheduling", "hits": 1290126, "screened": 15}
+{"ts": "2026-12-03T15:34:25Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "LLM output length prediction scheduling", "hits": 14, "screened": 14}
+{"ts": "2026-12-03T15:34:25Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "token budget aware LLM reasoning", "hits": 381451, "screened": 15}
+{"ts": "2026-12-03T15:34:28Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "token budget aware LLM reasoning", "hits": 34, "screened": 15}
+{"ts": "2026-12-03T15:34:29Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "overthinking reasoning models excessive tokens", "hits": 1316828, "screened": 15}
+{"ts": "2026-12-03T15:34:31Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "overthinking reasoning models excessive tokens", "hits": 15, "screened": 15}
+{"ts": "2026-12-03T15:34:32Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "cost-efficient LLM inference routing cascade", "hits": 1531339, "screened": 15}
+{"ts": "2026-12-03T15:34:33Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "cost-efficient LLM inference routing cascade", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:34:34Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "budget forcing test-time compute truncation accuracy", "hits": 2905204, "screened": 15}
+{"ts": "2026-12-03T15:34:35Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "budget forcing test-time compute truncation accuracy", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:34:36Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "LLM API cost estimation hidden reasoning tokens billing", "hits": 1343509, "screened": 15}
+{"ts": "2026-12-03T15:34:37Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "LLM API cost estimation hidden reasoning tokens billing", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:38Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "LLM agent cost budget constraint task success", "hits": 1301536, "screened": 15}
+{"ts": "2026-12-03T15:34:39Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "LLM agent cost budget constraint task success", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:39Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "cloud cost overrun budget cap failure", "hits": 1429323, "screened": 15}
+{"ts": "2026-12-03T15:34:40Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "cloud cost overrun budget cap failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:41Z", "rp": "RP-149", "reason": "C12-R1", "source": "crossref", "query": "survey efficient reasoning large language models", "hits": 4782991, "screened": 15}
+{"ts": "2026-12-03T15:34:42Z", "rp": "RP-149", "reason": "C12-R1", "source": "datacite-arxiv", "query": "survey efficient reasoning large language models", "hits": 62, "screened": 15}
+{"ts": "2026-12-03T15:34:43Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "static partitioning versus dynamic resource sharing utilization", "hits": 2439791, "screened": 15}
+{"ts": "2026-12-03T15:34:44Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "static partitioning versus dynamic resource sharing utilization", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:44Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "fairness LLM serving multi-tenant scheduling", "hits": 1582958, "screened": 15}
+{"ts": "2026-12-03T15:34:46Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "fairness LLM serving multi-tenant scheduling", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:34:47Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "performance isolation multi-tenant interference", "hits": 4086627, "screened": 15}
+{"ts": "2026-12-03T15:34:48Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "performance isolation multi-tenant interference", "hits": 5, "screened": 5}
+{"ts": "2026-12-03T15:34:49Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "dominant resource fairness multi-resource allocation", "hits": 1963898, "screened": 15}
+{"ts": "2026-12-03T15:34:50Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "dominant resource fairness multi-resource allocation", "hits": 9, "screened": 9}
+{"ts": "2026-12-03T15:34:51Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "quota starvation scheduling fairness evaluation", "hits": 2302410, "screened": 15}
+{"ts": "2026-12-03T15:34:53Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "quota starvation scheduling fairness evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:54Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "rate limiting API quota multi-tenant", "hits": 1995871, "screened": 15}
+{"ts": "2026-12-03T15:34:54Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "rate limiting API quota multi-tenant", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:55Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "adaptive budget allocation multi-agent LLM", "hits": 2306874, "screened": 15}
+{"ts": "2026-12-03T15:34:56Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "adaptive budget allocation multi-agent LLM", "hits": 5, "screened": 5}
+{"ts": "2026-12-03T15:34:57Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "work-conserving scheduler fair queueing comparison", "hits": 2082006, "screened": 15}
+{"ts": "2026-12-03T15:34:58Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "work-conserving scheduler fair queueing comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:34:59Z", "rp": "RP-149", "reason": "C12-R2", "source": "crossref", "query": "resource isolation limitation survey cloud", "hits": 1699627, "screened": 15}
+{"ts": "2026-12-03T15:35:00Z", "rp": "RP-149", "reason": "C12-R2", "source": "datacite-arxiv", "query": "resource isolation limitation survey cloud", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:01Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "idempotency retries distributed systems", "hits": 4869004, "screened": 15}
+{"ts": "2026-12-03T15:35:01Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "idempotency retries distributed systems", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:04Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "exactly-once processing semantics", "hits": 1532988, "screened": 15}
+{"ts": "2026-12-03T15:35:04Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "exactly-once processing semantics", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:35:06Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "retry bugs distributed systems empirical study", "hits": 11627737, "screened": 15}
+{"ts": "2026-12-03T15:35:06Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "retry bugs distributed systems empirical study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:08Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "at-most-once at-least-once delivery semantics", "hits": 719942, "screened": 15}
+{"ts": "2026-12-03T15:35:09Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "at-most-once at-least-once delivery semantics", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:10Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "LLM API failures reliability empirical study", "hits": 7343109, "screened": 15}
+{"ts": "2026-12-03T15:35:11Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "LLM API failures reliability empirical study", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:35:12Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "write-ahead logging overhead", "hits": 114859, "screened": 15}
+{"ts": "2026-12-03T15:35:16Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "write-ahead logging overhead", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:35:16Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "timeout bugs cloud systems study", "hits": 11351758, "screened": 15}
+{"ts": "2026-12-03T15:35:17Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "timeout bugs cloud systems study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:18Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "durable execution workflow LLM agents fault tolerance", "hits": 929609, "screened": 15}
+{"ts": "2026-12-03T15:35:19Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "durable execution workflow LLM agents fault tolerance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:20Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "duplicate requests payment idempotency key", "hits": 520930, "screened": 15}
+{"ts": "2026-12-03T15:35:20Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "duplicate requests payment idempotency key", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:21Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "why do multi-agent LLM systems fail taxonomy", "hits": 8134476, "screened": 15}
+{"ts": "2026-12-03T15:35:23Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "why do multi-agent LLM systems fail taxonomy", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:23Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "premature termination LLM agents task completion", "hits": 730877, "screened": 15}
+{"ts": "2026-12-03T15:35:24Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "premature termination LLM agents task completion", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:35:25Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "LLM agent false success self-report unfaithful", "hits": 3603665, "screened": 15}
+{"ts": "2026-12-03T15:35:27Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "LLM agent false success self-report unfaithful", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:28Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "anytime algorithms quality of partial results", "hits": 2962984, "screened": 15}
+{"ts": "2026-12-03T15:35:28Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "anytime algorithms quality of partial results", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:29Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "alert fatigue warnings ignored", "hits": 261125, "screened": 15}
+{"ts": "2026-12-03T15:35:31Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "alert fatigue warnings ignored", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:32Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "LLM truncated output max tokens finish reason", "hits": 349557, "screened": 15}
+{"ts": "2026-12-03T15:35:33Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "LLM truncated output max tokens finish reason", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:33Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "confidence calibration large language models overconfidence", "hits": 3416250, "screened": 15}
+{"ts": "2026-12-03T15:35:35Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "confidence calibration large language models overconfidence", "hits": 45, "screened": 15}
+{"ts": "2026-12-03T15:35:36Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "automation bias reliance incomplete AI output", "hits": 1341481, "screened": 15}
+{"ts": "2026-12-03T15:35:37Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "automation bias reliance incomplete AI output", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:38Z", "rp": "RP-149", "reason": "C12-R4", "source": "crossref", "query": "agent trajectory failure analysis benchmark", "hits": 7542721, "screened": 15}
+{"ts": "2026-12-03T15:35:39Z", "rp": "RP-149", "reason": "C12-R4", "source": "datacite-arxiv", "query": "agent trajectory failure analysis benchmark", "hits": 25, "screened": 15}
+{"ts": "2026-12-03T15:48:27Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "LLM service outages incidents empirical study", "hits": 7658425, "screened": 15, "note": "supplementary (deviation, logged in redteam-C12.json)"}
+{"ts": "2026-12-03T15:48:29Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "LLM service outages incidents empirical study", "hits": 0, "screened": 0, "note": "supplementary (deviation, logged in redteam-C12.json)"}
+{"ts": "2026-12-03T15:48:30Z", "rp": "RP-149", "reason": "C12-R3", "source": "crossref", "query": "retry LLM API transient errors rate limit", "hits": 1038294, "screened": 15, "note": "supplementary (deviation, logged in redteam-C12.json)"}
+{"ts": "2026-12-03T15:48:31Z", "rp": "RP-149", "reason": "C12-R3", "source": "datacite-arxiv", "query": "retry LLM API transient errors rate limit", "hits": 0, "screened": 0, "note": "supplementary (deviation, logged in redteam-C12.json)"}
