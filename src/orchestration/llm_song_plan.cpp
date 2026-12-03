@@ -98,8 +98,9 @@ PlanProvenance provenanceFromJson(const Json& j) {
     return p;
 }
 
-// MG-625: the plan prompts live in the versioned catalogue (plan.system v1 = the MG-593 text, v2 = the kit rules).
-std::string systemPrompt(int version) { return findPrompt("plan.system", version)->text + "\n\n" + mgl::modelReference(); }
+// MG-625: the plan prompts live in the versioned catalogue (plan.system v1 = the MG-593 text, v2 = the kit rules,
+// MG-628 v3 = the kit rules plus the songwriter guide); the catalogue composes the full system prompt.
+std::string systemPrompt(int version) { return composedPlanSystemPrompt(version); }
 
 std::string render(const char* id, int version, const std::map<std::string, std::string>& values) {
     auto r = renderPrompt(*findPrompt(id, version), values);
@@ -278,7 +279,8 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
 
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
                                      const PlanPromptOptions& options, const std::string& lintText) {
-    const int version = options.version == kPlanPromptVersionMg593 ? kPlanPromptVersionMg593 : kPlanPromptVersionKit;
+    const int version =
+        options.version == kPlanPromptVersionMg593 || options.version == kPlanPromptVersionGuide ? options.version : kPlanPromptVersionKit;
     ai::StructuredRequest r;
     r.model = model;
     r.system = systemPrompt(version);
