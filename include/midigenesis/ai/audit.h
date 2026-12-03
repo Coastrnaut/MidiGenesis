@@ -65,7 +65,8 @@ struct SessionAudit {
     std::string createdUtc;
     std::string nondeterminism = kNondeterminismNote;
     bool transcriptIncluded = false;
-    // capabilities of the recorded provider chain (replay reports the same so the pipeline builds identical requests)
+    // declared capabilities of the recorded provider chain (JSON "capabilities"; declared by the adapter, never probed;
+    // replay reports the same so the pipeline builds identical requests)
     int maxOutputTokens = 0;
     bool toolUse = false, structuredOutput = false, systemPrompt = true;
     std::vector<AuditRecord> records;

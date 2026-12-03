@@ -266,7 +266,7 @@ QString describeCapabilities(const mg::ai::ProviderCapabilities& c) {
     if (c.requiresCredential) parts << QStringLiteral("needs an API key");
     if (c.requiresConsent) parts << QStringLiteral("asks for your consent before sending");
     if (c.maxOutputTokens > 0) parts << QStringLiteral("up to %1 output tokens per request").arg(c.maxOutputTokens);
-    return QString::fromStdString(mg::ai::providerKindName(c.kind)) + ": " + parts.join(", ");
+    return QString::fromStdString(mg::ai::providerKindName(c.kind)) + " (declared, not probed): " + parts.join(", ");
 }
 
 ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& net, CredentialSource credential, ConsentCheck consent) {

@@ -17,6 +17,10 @@ namespace mg::ai {
 enum class ProviderKind { Offline, LocalCompatible, Claude, Mock };
 std::string providerKindName(ProviderKind k);  // offline | local-compatible | claude | mock
 
+// Declared capabilities (fix 2026-12-03): what the adapter states for its provider kind and settings (and, for Claude,
+// what the model list and the documented capability table report). Nothing here is measured: MidiGenesis sends no
+// probe request, so a model that does not honour a declared capability fails on its first real request instead. The
+// serialized key "capabilities" (session audit, provider profile) keeps this meaning: declared, not probed.
 struct ProviderCapabilities {
     ProviderKind kind = ProviderKind::Offline;
     bool remote = false;             // contacts a host other than this machine

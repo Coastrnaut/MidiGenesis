@@ -55,7 +55,7 @@ guarded transport may create network objects (`python -I scripts/arch_check.py`,
 
 Every complete provider choice you save in the Models panel is remembered as a **provider profile**. A profile has
 an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the server origin (for example
-`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its configured capabilities. It never
+`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its declared capabilities. It never
 contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
 If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
 model and tells you to configure it or choose another provider. That work stays offline until you do.
@@ -147,6 +147,14 @@ MidiGenesis derives each value in this order:
    `capabilities`, or the context length the local server reports)
 2. a documented table of Claude model families, cited in `docs/round4/research/mg-588-automatic-provider-parameters.md`
 3. a conservative default
+
+**Declared, not probed.** Capability checks (tool use, structured output, system prompt, output limit) use the
+*declared* capabilities: what the adapter states for the provider kind and settings, the Claude model list and the
+documented model table, or the local server's flags. MidiGenesis sends no probe request to test them. A request the
+declared capabilities do not cover is refused before sending ("this provider does not declare tool use support"); a
+model that does not honour a declared capability fails on its first real request with a typed failure. The Models
+panel and Provider studio label them *Declared capabilities*; the key `capabilities` in session audits and provider
+profiles keeps its name and means declared capabilities.
 
 | Parameter | Claude default | Local default |
 |---|---|---|
