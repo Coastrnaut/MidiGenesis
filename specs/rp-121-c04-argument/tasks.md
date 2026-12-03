@@ -89,5 +89,9 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 
 ## Phase 14: Convergence
 
-- [ ] T039 Update quickstart.md step 1: it counts `\w+` tokens of the whole file (heading and Check included) while the note says they are excluded, and the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; node 270 on 2026-12-03) is the one used by the lead and trace.md; replace with the RP-002 six-field count with a dated note per SC-003 (contradicts)
-- [ ] T040 Update the Check row of contracts/node-c04.md and data-model.md ("pending (lead), see adversarial-review.md round 2") to the recorded form the node now carries after T038 ("review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))"), with a dated note per FR-001 and the umbrella contract (contradicts)
+- [X] T039 Update quickstart.md step 1: it counts `\w+` tokens of the whole file (heading and Check included) while the note says they are excluded, and the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; node 270 on 2026-12-03) is the one used by the lead and trace.md; replace with the RP-002 six-field count with a dated note per SC-003 (contradicts) — done: quickstart step 1 now runs the RP-002 six-field count (prints '6 270') with a dated note replacing the whole-file \w+ count
+- [X] T040 Update the Check row of contracts/node-c04.md and data-model.md ("pending (lead), see adversarial-review.md round 2") to the recorded form the node now carries after T038 ("review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))"), with a dated note per FR-001 and the umbrella contract (contradicts) — done: contracts/node-c04.md and data-model.md Check rows now give the recorded form (review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))) with dated notes
+
+## Phase 15: Convergence
+
+- [X] T041 Align spec.md Clarification word rule (`wc -w` on the whole file) and FR-001 ("Check: pending (lead)") with the RP-002 rule and the recorded Check form the node and contract now carry, with dated notes, per FR-001 and SC-003 (contradicts) — done: dated notes added to the Clarification and FR-001

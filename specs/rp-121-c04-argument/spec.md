@@ -72,7 +72,9 @@ Resolved autonomously with documented defaults (no owner questions asked):
   its final `lit/C04.json` wording (narrowed or replaced) or states that R4 was retired and why; all four reason IDs
   appear.
 - Q (checklist review 2026-12-03): How is "about 250 words" measured? → A: `wc -w` on the whole node file, heading and
-  Check line included, at most 275 (stricter than the quickstart count that excludes them).
+  Check line included, at most 275 (stricter than the quickstart count that excludes them). Superseded 2026-12-03
+  (convergence): the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded;
+  270), as in quickstart step 1 (T039).
 - Q (checklist review 2026-12-03): What do the edge relations mean? → A: `depends on X`: C04 as worded needs X to hold
   (e.g. C05 tool-grounded critics for R3, C07 revision-aware contracts for parallel edits in R4); `qualified by X`: X
   limits C04's scope or wording without being needed for it (C10 consent, C12 budget reservation, C13 diagnostic
@@ -142,7 +144,8 @@ qualifies) and a one-clause justification, consistent with the provisional P3 de
 
 - **FR-001**: The node MUST be written to `docs/lab/paper/argument-nodes/C04.md` as one six-field block: final wording,
   warrant, qualifiers, strongest counterargument with rebuttal or concession, bearing experiments, edges (plus a
-  "Check: pending (lead)" line as in the contract).
+  "Check: pending (lead)" line as in the contract; dated note 2026-12-03, convergence: now the recorded form
+  "- **Check:** review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))", T040).
 - **FR-002**: The warrant MUST be in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form and say why the four together
   entail the claim as worded.
 - **FR-003**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv` (`counted = True`), a

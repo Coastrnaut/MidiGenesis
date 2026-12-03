@@ -9,7 +9,7 @@
 | Strongest counterargument + Response | `counterarguments.md` §C09; research D3 |
 | Experiments | `experiments.md` X1, X4 scope; research D4 |
 | Edges | research D5; `argument-map.md` dependency structure |
-| Check | "pending adversarial check (lead)" |
+| Check | recorded form: "review-round5-C09 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))" (dated note 2026-12-03, convergence: was "pending adversarial check (lead)") |
 
 ## Edge
 `{from: C09, to: C06|C07|C19|C20, relation: supports|depends on, justification, status: proposed}`

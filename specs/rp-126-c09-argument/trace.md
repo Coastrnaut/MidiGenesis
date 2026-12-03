@@ -42,3 +42,7 @@ Claim-level redteam_response CL-01 b, CL-02 c, CL-03 b added; answer_type on all
 | Edges: shares premises with C07 (Gray, Haerder-Reuter; count once; Pillai contrary in both) | C09-R1 argument_note (Pillai contrary); review-round4-C09 (Pillai counted once as contrary); review-round5-C09 node_review.edges; argument-nodes/C07.md counterargument (Pillai conceded) | corrected |
 
 Node words: 274 (node_words.py, RP-002 rule); 252 before.
+
+Note (2026-12-03, convergence T034): the word counts above used whole-file `wc -w`, the rule of earlier rounds. The
+rule is now RP-002 (six field lines, bold labels included; heading, bullet markers and Check excluded): the node counts
+274 (297 by whole-file `wc -w`); hard limit 275.

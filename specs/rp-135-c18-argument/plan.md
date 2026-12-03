@@ -17,7 +17,8 @@ holds). A trace table goes to `specs/rp-135-c18-argument/trace.md`. The lead mer
 runs the adversarial check and aligns the manuscript.
 
 Later rounds (checklist review 2026-12-03): review rounds 3-6 (`lit/review-round3..6-C18.json`) rewrote the node; the
-spec's Clarifications record the changes (275-word hard limit by `wc -w` including heading and Check line; strongest
+spec's Clarifications record the changes (275-word hard limit, now counted by the RP-002 rule of FR-007/SC-003: six field lines, bold labels included;
+heading, bullet markers and Check excluded; dated note 2026-12-03, T050: was `wc -w` including heading and Check line; strongest
 counterargument from red team RP-155; edges C01, C03, C17, C19 proposed, C16 sibling, with C15 and C13 dropped as not
 reciprocated; RQ18 offline arms runnable, not run, after the unevaluated album layer MG-629/630).
 

@@ -135,5 +135,5 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 ## Phase 15: Convergence
 
-- [ ] T049 Amend contracts/c10-node.md item 1 ("with `## C10`") to the `### C10 (RP-127) - <short title>` heading that FR-011 and the Clarifications now name, with a dated note, per FR-011 and contracts/c10-node.md item 1 (contradicts)
-- [ ] T050 Update the C10 node Open items sentence "C09 edge (spec clarification: qualifies C09) flagged: C09 names no C10 edge": C09 Edges now list "qualified by C10 (opt-in transcripts)" and C10 Edges mark the edge reciprocated (outside the six fields), per contracts/c10-node.md item 6 (contradicts)
+- [X] T049 Amend contracts/c10-node.md item 1 ("with `## C10`") to the `### C10 (RP-127) - <short title>` heading that FR-011 and the Clarifications now name, with a dated note, per FR-011 and contracts/c10-node.md item 1 (contradicts) — done: contracts/c10-node.md item 1 now names the heading `### C10 (RP-127) - <short title>` with a dated note
+- [X] T050 Update the C10 node Open items sentence "C09 edge (spec clarification: qualifies C09) flagged: C09 names no C10 edge": C09 Edges now list "qualified by C10 (opt-in transcripts)" and C10 Edges mark the edge reciprocated (outside the six fields), per contracts/c10-node.md item 6 (contradicts) — done: C10 Open items now read "C09 edge ... reciprocated: C09 Edges list 'qualified by C10 (opt-in transcripts)'" (outside the six fields; node stays 274)

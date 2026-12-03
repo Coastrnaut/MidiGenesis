@@ -140,4 +140,8 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 ## Phase 17: Convergence
 
-- [ ] T044 Add a trace.md edge row for the node Edges status "(C18, C20 reciprocated)" (was "proposed"; C18 Edges "relates to C19", C20 Edges "related to C19 (provenance)"), per contracts/c19-node.md items 3 and 6 (partial)
+- [X] T044 Add a trace.md edge row for the node Edges status "(C18, C20 reciprocated)" (was "proposed"; C18 Edges "relates to C19", C20 Edges "related to C19 (provenance)"), per contracts/c19-node.md items 3 and 6 (partial) — done: trace.md gained edge row E1: C18 and C20 edges reciprocated, quoting C18 'relates to C19' and C20 'related to C19 (provenance)'; supersedes rows 23, 24, R10, Q12
+
+## Phase 18: Convergence
+
+- [X] T045 Update the spec Clarification and data-model Check line ("pending adversarial check (lead)") to the recorded form the node carries (review-round5-C19, pass), with dated notes, per contracts/c19-node.md item 1 (contradicts) — done: spec Clarification and data-model updated with dated notes

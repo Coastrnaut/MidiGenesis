@@ -149,3 +149,12 @@ the current edge list (depends on C01 proposed; supported by C03, C17; related t
 | Warrant | Jointly, R1-R3 give measurable counterparts for palette, motifs and order, and R4 a near-duplicate bound, so each could be checked | `lit/C18.json` revised_claim ("could state ... and check each"; "Only counterparts are measurable in real collections"); C18-R1..R3 revised_text (album spectral similarity, tune-family recurrence, order regularities against shuffles), C18-R4 revised_text ("bounds near-verbatim duplication only") |
 
 Six fields 254 -> 274 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).
+
+## Edge row refresh (convergence T050, 2026-12-03)
+
+Supersedes the C19 rows above (row "C19 | related to (proposed)" in the edge table and the data-model refresh note).
+
+| Edge | Relation (node Edges) | Source |
+|---|---|---|
+| C19 | relates to (reciprocated; non-inferential, RP-002 edge clarification) | C18.md Edges "relates to C19"; C19.md Edges "related to C13, C18 and C20 (C18, C20 reciprocated)" |
+| C16 | sibling (node wording, unchanged) | C16.md Edges now "relates to ... C18 (tempo)" (RP-133 T052); "sibling" is not an RP-002 label, so relabelling C18 to "relates to C16" is open for the C18 owner |

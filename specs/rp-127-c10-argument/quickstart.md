@@ -26,7 +26,7 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
   completion as feasibility only.
 - Edges (SC-005): qualifies C04-C06 (confirmed by the map); depends on C11 (flagged; C11's node states C11 depends on
   C10, so the lead should decide whether the pair is mutual or one direction); qualifies C12 (flagged; "related to" not
-  needed, since consistent with C12's node, which states C12 depends on C10); qualifies C09 (flagged). No circular
+  needed, since consistent with C12's node, which states C12 depends on C10); qualifies C09 (reciprocated 2026-12-03: C09 lists "qualified by C10"). No circular
   justification: each edge carries its own reason.
 - argument-map.md unchanged by this feature (step 4).
 - Status: implemented, awaiting the lead's adversarial check.
