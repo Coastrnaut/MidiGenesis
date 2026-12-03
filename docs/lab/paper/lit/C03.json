@@ -1,7 +1,7 @@
 {
  "claim": "C03",
  "claim_text": "Procedural generators complement general-purpose LLMs without requiring specialized model training.",
- "revised_claim": "Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs.",
+ "revised_claim": "Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs. The parameters with measured adherence are affect (valence/arousal) settings and one tension example; no form or length parameter has an adherence study.",
  "reasons": [
   {
    "id": "C03-R1",
@@ -265,7 +265,7 @@
   {
    "id": "C03-R4",
    "text": "Because seeded sampling enables reproducible exploration.",
-   "revised_text": "Because seed-controlled randomness is a major source of outcome variance in stochastic generation, recording the seed makes any run reproducible and sampling several seeds (rather than one fixed seed) makes comparisons fair.",
+   "revised_text": "Because seed-controlled randomness is a major source of outcome variance in stochastic generation, recording the seed is necessary (not sufficient: some pipelines stay irreproducible under full seeding, and fixed seeds do not make hosted LLMs deterministic) for reproducing a run, and sampling several seeds rather than one makes comparisons fair.",
    "status": "narrowed",
    "links": [
     {
@@ -367,5 +367,8 @@
    "revision": 2
   }
  ],
- "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies."
+ "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+ ]
 }

@@ -1,12 +1,12 @@
 {
  "claim": "C02",
  "claim_text": "Hierarchical musical plans can improve explicit long-form structural control.",
- "revised_claim": "Explicit hierarchical structure (a whole-song form or structure layer, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), all music evidence uses hierarchies copied from real songs and executed by trained models, and evidence for automatic plan checking comes from non-music planning.",
+ "revised_claim": "Explicit hierarchical structure (a whole-song form or structure layer, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), all music evidence uses hierarchies copied from real songs and executed by trained models, and evidence for automatic plan checking comes from non-music planning. Explicit labels alone, without a hierarchical generator, did not yield structure in the studies found.",
  "reasons": [
   {
    "id": "C02-R1",
    "text": "Because section hierarchy exposes global form.",
-   "revised_text": "Because an explicit top-level structure layer (form/phrase labels or a song-level structure graph) gives the generator a whole-song target, and conditioning on it is associated with better measured or rated whole-song structure.",
+   "revised_text": "Because hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better measured or rated whole-song structure than flat generation; explicit form or phrase labels alone, given to a flat generator, did not produce that structure, and one structure-graph-conditioned system (PopMNet) was rated slightly below an unconditioned baseline.",
    "status": "narrowed",
    "links": [
     {
@@ -214,7 +214,7 @@
   {
    "id": "C02-R3",
    "text": "Because harmony and meter timelines synchronize boundaries.",
-   "revised_text": "Because in real songs phrase and section boundaries are marked by cadential harmony and long notes, generators without explicit position information do not reproduce this marking, and a generator given an explicit timeline of boundary positions places boundaries and closure where designated.",
+   "revised_text": "Because in real songs phrase and section boundaries are marked by cadential harmony and long notes, generators without explicit position information do not reproduce this marking, and a generator given an explicit timeline of boundary positions marks boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.",
    "status": "narrowed",
    "links": [
     {
@@ -318,7 +318,7 @@
   {
    "id": "C02-R4",
    "text": "Because plan lint detects omissions.",
-   "revised_text": "Because LLM-written plans frequently contain errors that the LLM does not catch itself, while an external validator detects them and its feedback improves the plans.",
+   "revised_text": "Because LLM-written plans frequently contain errors that the LLM does not catch itself, while an external validator detects them and its feedback improves the plans. (On easily verifiable tasks LLM self-checking does better; the survey evidence partly restates one primary study.)",
    "status": "replaced",
    "links": [
     {
@@ -414,5 +414,8 @@
    "how_it_compares": "Review that identifies 'sub-task decomposition' (structural planning then content) as an emerging approach (Sec 4); a review, so not used as a support link."
   }
  ],
- "gaps": "No study of LLM-authored hierarchical plans; R4 is supported only by non-music planning/reasoning work; meter-boundary synchronization lacks direct evidence; Dai et al. 2024 journal version unread (publisher bot check)."
+ "gaps": "No study of LLM-authored hierarchical plans; R4 is supported only by non-music planning/reasoning work; meter-boundary synchronization lacks direct evidence; Dai et al. 2024 journal version unread (publisher bot check).",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+ ]
 }

@@ -6,7 +6,7 @@
   {
    "id": "C01-R1",
    "text": "Because explicit attributes reduce ambiguity.",
-   "revised_text": "Because explicit intermediate musical attributes give the generator checkable targets, and attribute-conditioned systems report higher attribute adherence than direct LLM note generation.",
+   "revised_text": "Because explicit intermediate musical attributes give the generator checkable targets; one preprint (MuseCoco, 21 prompts) reports higher attribute adherence for an attribute-conditioned system than for direct LLM note generation.",
    "status": "narrowed",
    "links": [
     {
@@ -198,7 +198,7 @@
   {
    "id": "C01-R3",
    "text": "Because seeded execution isolates compiler variance.",
-   "revised_text": "Because LLM outputs vary across runs in practice (hosted APIs, even at temperature 0 and fixed seed), a seeded deterministic compiler keeps the note-level realisation of a given plan repeatable. (Reproducibility property; does not bear on constraint adherence.)",
+   "revised_text": "Because LLM outputs vary across runs in practice (hosted APIs, even at temperature 0 and fixed seed); that a seeded deterministic compiler then keeps the note-level realisation of a given plan repeatable is a design property of this system (tested in X1), not a literature finding. (Reproducibility property; does not bear on constraint adherence.)",
    "status": "narrowed",
    "links": [
     {
@@ -340,5 +340,8 @@
    "how_it_compares": "Libretto (Yichen Xu, 2026; identity checked via arXiv API, full text not read): LLM agent writes a bar-level symbolic grammar, measured on structural axes and revised. Closest published analogue; abstract-level only."
   }
  ],
- "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks."
+ "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+ ]
 }

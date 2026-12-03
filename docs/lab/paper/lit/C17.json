@@ -237,7 +237,7 @@
   {
    "id": "C17-R4",
    "text": "Because duration and energy targets are separable.",
-   "revised_text": "Because tension/energy contours can be targeted while rhythm and length are held fixed by a template, so energy and duration can be specified as separate plan fields.",
+   "revised_text": "Because tonal-tension contours can be targeted while rhythm and length are held fixed by a template, so a tension target and duration can be specified as separate plan fields (the evidence concerns tonal tension, not energy in general).",
    "status": "narrowed",
    "links": [
     {
@@ -315,5 +315,8 @@
    "how_it_compares": "Imposes repeated-pattern structure and a tension curve as separate targets, analogous to section and energy fields in MGL."
   }
  ],
- "gaps": "No study measures full-song brief adherence for planned vs unplanned generation; hook-as-anchor evidence is perceptual and correlational; transition evidence comes from infilling; energy evidence is tonal tension, not loudness/density; Margulis (2014) and Neto et al. not read for this claim. Revision 2: hook evidence now rests on Dai 2020 and Van Balen 2015 only; transitions on VLI and Dai 2020 boundary statistics."
+ "gaps": "No study measures full-song brief adherence for planned vs unplanned generation; hook-as-anchor evidence is perceptual and correlational; transition evidence comes from infilling; energy evidence is tonal tension, not loudness/density; Margulis (2014) and Neto et al. not read for this claim. Revision 2: hook evidence now rests on Dai 2020 and Van Balen 2015 only; transitions on VLI and Dai 2020 boundary statistics.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+ ]
 }
