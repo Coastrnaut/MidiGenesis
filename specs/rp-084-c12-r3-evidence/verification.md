@@ -111,3 +111,17 @@ Counts: **counted 6, 2 direct** (direct for agent tool writes; 0 for billing). C
   search-log line appended.
 
 Counts (reviewer simulation): C12-R3 counted 6, direct 2; unchanged.
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+- Code read at origin/main a3408665 (git show, read-only): src/ai/keyfile.cpp:373-392 AccountFailoverProvider::send
+  resends to the next key-file account after an unusable-key failure (401/403) with a notice, at most pool size - 1
+  times; usage limits are not switched (:406-418). src/workspace/retry_policy.cpp:60-63 ServerError 0/500/502/503 is
+  Transient only if `retryable`; :72-76 timeout, 504, network and cut streams are Ambiguous -> AskPerson (:95); :94
+  RetryNow below automaticAttempts; include/midigenesis/workspace/retry_policy.h:45 kDefaultAutomaticAttempts = 3.
+  src/gui/mainwindow.cpp:1410 planWithFallback(&provider, p, 2, ...).
+- C12-R3 argument_note revision 9 (W2), redteam_response[7] (W2b, :1410), gaps (W2c) replaced verbatim; wording_log
+  entries. A 401/403 is a known refusal, so "shipped paths never auto-resend uncertain calls" stands.
+- W5: OpenAlex W4410049399 (bearer header, HTTP 200) -> 10.1145/3676151.3719372, title matches; set as `openalex` on
+  the Chu et al. contrary entry. arxiv:2512.16959 already carried W7126208952.
+- Three search-log lines appended. Counts: C12-R3 counted 6, direct 2; unchanged.

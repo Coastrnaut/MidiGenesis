@@ -96,3 +96,10 @@ Counts (reviewer simulation of integrate.py): C12-R4 counted 7, direct 5; no cou
 - verdict_proposed set to partial on The Illusion of Success (doi:10.1007/978-3-032-37682-4_29).
 
 Counts (reviewer simulation): C12-R4 counted 7, direct 5; unchanged.
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+- Reviewer re-verified Cemri et al. (MAST) as supports/indirect with the cited 12.4% and 6.2%; Illusion of Success
+  re-recorded partial (not counted); its record already names the preprint title of the cached PDF in `venue`.
+- W4 (optional, applied): C12-R4 argument_note revision 9 joins the three findings with semicolons; wording_log entry.
+- Counts: C12-R4 counted 7, direct 5; unchanged.

@@ -104,3 +104,14 @@ Never-break-counting check (integrate.py rule: revision >= 3 needs source_url an
 
 Counts (reviewer simulation): C12-R1 counted 10, direct 5; unchanged.
 - Round-5 converge follow-up: redteam_response items 0 and 10 corrected to the same readings.
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+- docs/pdf/2611.26172.pdf sha256 01804e20... re-computed (match); App. Table 7 read (pdftotext): AIME base / forcing
+  0.56% / 9.44% at a 4,216-token total cap; GPQA 4.04% / 60.27% at 4,112; GPQA base 78.28% at 64K (65,552).
+- Budget Internalization entailment (W1), C12-R1 argument_note revision 9 (W1b), redteam_response[0] (W1c, plus the
+  lead clause "recovers part of the loss, little on AIME and most on GPQA" for consistency) replaced verbatim;
+  locator adds App. Table 7; `round6_fix` recorded; wording_log entries with previous wording.
+- Never-break-counting check: every counted C12-R1 link keeps `access` "full_text"; three revision<3 links
+  (2305.05176, 2407.01502, TALE) carry no `source_url` (pre-existing; they count via the revision<3 rule).
+- Counts (integrate.py simulation with review-round6-C12): C12-R1 counted 10, direct 5; unchanged.
