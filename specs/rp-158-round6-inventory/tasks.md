@@ -60,3 +60,9 @@ MVP = US1 (rows). US2 and US3 are document passes over the same file.
 ## Phase 7: Convergence
 
 - [x] T017 Verify SC-005 reason by reason: each red-team reason with a verdict other than "stands" is reflected in its own reason row (d) or the claim-level gaps of docs/lab/round6/inventory.md, and record the count per SC-005 (partial)
+
+## Phase 8: Gate status refresh (2026-12-03, origin/main a3408665)
+
+- [x] T018 [US2] Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main a3408665 (28 of 32 pass; MG-638, MG-639, MG-643 pending; MG-642 in progress) and add a dated gate status update to docs/lab/round6/inventory.md (top bullet plus a note under each helper-note block that uses "in tree" or "merged, unrecorded"), keeping the historical text and every "not evaluated"/"unmeasured" gap unchanged
+- [x] T019 [US2] Append a dated note to the Baseline line of docs/lab/round6/round6-plan.md that "merged-not-gated" is superseded by the a3408665 gate (note only; the file is rendered by docs/lab/round6/tools/build_proposal.py, so the note must be carried into the generator before the next re-render)
+- [x] T020 Run `python -I specs/rp-158-round6-inventory/contracts/check_inventory.py docs/lab/round6/inventory.md`, `python -I docs/lab/round6/tools/validate_round6.py` and `python -I scripts/quality_gate.py scan` (all clean)

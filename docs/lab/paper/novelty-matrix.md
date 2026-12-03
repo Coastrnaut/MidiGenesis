@@ -129,7 +129,7 @@ Status words:
 | Workspace revisions, track/note locks, stale-revision refusal, transactional commits | implemented, tested-repo, **tested-X4** (240/240 fault edits refused with state unchanged; 80/80 controls accepted; single process, sequential, one CLI principal, no AI actor; see adversarial-review.md §4.1) | baseline.md §3 C07; experiments.md X4 |
 | About 110 symbolic metrics, gates and Pareto ranking | Metrics: implemented, tested-repo, **tested-X6** (construct checks; 39 of 110 reachable via CLI). Pareto: tested-repo, **tested-X7** (descriptive). MG-287 negative results | baseline.md §3 C13-C14, §4.2; experiments.md X6, X7; deviations.md 5 |
 | Offline by default; local Qwen; consent and budget | Network policy: tested-repo, no traffic capture (**deferred**). Local Qwen: observed. Budget: tested-repo, observed. All X1-X7 runs were offline | baseline.md §3 C10-C12; experiments.md §2 |
-| Album layer | **not in the pinned build**; merged on main since (MG-629/630, not yet gated), not evaluated | baseline.md §3 C18 |
+| Album layer | **not in the pinned build**; merged on main since (MG-629/630, pass at the batch gate on main a3408665, 2026-12-03), not evaluated | baseline.md §3 C18 |
 | Evaluation by listening or human study | **none** (excluded by scope) | scope.md |
 | Availability | Public GitHub repository, MIT licence (GitHub API 2026-12-03). The release tag is held (OD-4) | baseline.md §3 (Release HOLD) |
 

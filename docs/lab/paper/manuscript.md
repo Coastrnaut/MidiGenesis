@@ -460,7 +460,7 @@ rewrites same-pitch overlaps without a count.
 ### 3.9 Not implemented
 
 The pinned build has no album, setlist or collection layer. An album layer has since been merged on the main branch
-(MG-629/630, not yet gated); it is not evaluated here. There is no command-line entry point to the originality
+(MG-629/630, pass at the batch gate on main a3408665, 2026-12-03); it is not evaluated here. There is no command-line entry point to the originality
 screening and diversity fingerprints, which exist in the core.
 
 **Table 2.** Status summary.
@@ -481,7 +481,7 @@ screening and diversity fingerprints, which exist in the core.
 | 110 metrics and validity tooling | implemented, tested-repo, tested-X6 (39 reachable by CLI) |
 | Pareto ranking | implemented, tested-repo, tested-X7 |
 | Originality screening | implemented, tested-repo; no CLI entry point |
-| Album layer | not in the pinned build; merged on main since (not yet gated), not evaluated |
+| Album layer | not in the pinned build; merged on main since (MG-629/630, pass at the batch gate on main a3408665, 2026-12-03), not evaluated |
 
 ---
 
@@ -926,7 +926,7 @@ Three are deferred.
 | RQ04: role agents vs a single generalist | Blocked (provider) | A cap; budget-matched single-agent and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ideally the coordinator running more than 9 of the 20 roles |
 | RQ05: LLM tool-grounded diagnosis | Blocked (provider) | A cap; offline seeded faults (constructible now); three arms: no tools, precomputed facts, tool calls; scoring of supported vs unsupported diagnoses |
 | RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (the connect step currently selects the newest Opus, so a pin option or a served-model check is needed); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell |
-| RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged (MG-629/630, not yet gated), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD; a provider cap is needed only for an LLM-planned shared-plan arm |
+| RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged (MG-629/630, pass at the batch gate on main a3408665, 2026-12-03), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD; a provider cap is needed only for an LLM-planned shared-plan arm |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
 | RQ19: originality screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, and lawful reference material |

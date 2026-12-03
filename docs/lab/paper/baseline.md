@@ -220,6 +220,11 @@ no album layer in the product).
 > Update 2026-12-03: this baseline describes the build of its date. An album layer (`midigenesis_ws album`,
 > MG-629/630) has since been merged on `main` (not yet gated, not evaluated), so RQ18's offline arm no longer needs a
 > product change; see deviations.md item 17.
+>
+> Update 2026-12-03 (later): the "not yet gated" status above is superseded. On `origin/main` a3408665 the
+> engineering ledger records 28 of 32 Round 5 features (MG-612..643) as pass, MG-629/630 among them, at the batch gate
+> of 2026-12-03; MG-638, MG-639 and MG-643 are pending and MG-642 is in progress. Passing a gate is not an evaluation:
+> the album layer is still not evaluated here.
 
 ## 6. Open items for later RP tasks
 

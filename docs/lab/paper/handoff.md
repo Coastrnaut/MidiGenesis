@@ -55,7 +55,7 @@ provider runs (Qwen Q1-Q4, Claude C1-C2) are reported as exploratory, one run pe
 - RQ05: tool-grounded diagnosis.
 - RQ11: matched Claude vs Qwen.
 - RQ18: album plans (the offline arms no longer need a product change: an album layer was merged after the pinned
-  build, MG-629/630, not yet gated; only an LLM-planned arm needs a cap).
+  build, MG-629/630, pass at the batch gate on main a3408665, 2026-12-03, not evaluated; only an LLM-planned arm needs a cap).
 - RQ09, RQ10 and RQ19 are deferred.
 
 ## 4. Main limitations

@@ -75,3 +75,8 @@ MVP = C01 node end to end (draft, check, manuscript) as the pattern; then pillar
 ## Phase 7: Convergence
 - [ ] T032 Correct the "Known weak points" counts in argument-map.md (states 37 thin and 29 no-direct reasons; ledger baselines give 36 and 35) from the reconciled WP1 figures per FR-003 (contradicts)
 - [ ] T033 Have a reviewer other than the spec author evaluate specs/rp-002-argument-nodes/checklists/argumentation.md (CHK001-CHK018) and fold failing items into spec.md per FR-007 (missing)
+
+## Phase 8: Round 5 gate status refresh (2026-12-03, origin/main a3408665)
+- [X] T034 Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main a3408665 (28 of 32 pass; MG-629/630 pass; MG-638, MG-639, MG-642, MG-643 not) and replace every "not yet gated" statement about MG-629/630 in manuscript.md (sec. 3.9, capability table, RQ18 row), experiments.md, handoff.md and novelty-matrix.md with "pass at the batch gate on main a3408665, 2026-12-03", keeping "not evaluated"
+- [X] T035 Add a dated update note (no rewrite of history) to baseline.md after the RQ18 update and append a dated note to deviations.md item 17; confirm argument-map.md has no stale gate-status statement
+- [X] T036 Run `python -I scripts/quality_gate.py scan` (clean) and grep the paper files for "not yet gated", "merged, not gated" and "4 of 32" (0 hits outside dated historical notes)
