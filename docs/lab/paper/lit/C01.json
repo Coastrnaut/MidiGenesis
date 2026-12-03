@@ -276,7 +276,7 @@
    ],
    "contrary": [],
    "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that hosted LLMs vary across runs. Revision 2: reviewer judged R3 not to bear on constraint adherence; it is kept only as a reproducibility property and the claim text says so; recommend moving R3 to a reproducibility claim.",
-   "argument_note": "Atil et al. and Ouyang et al. show run-to-run variation of hosted LLMs at temperature 0 and fixed seed; Yuan et al. (NeurIPS 2025) supply the mechanism (floating-point non-associativity across serving configurations) and show it also affects self-hosted models. Jointly they entail that the LLM stage cannot be relied on for repeatable note-level output, so repeatability must come from a downstream seeded stage; that the compiler provides it remains a design property tested in X1. Strongest counterevidence, conceded: FP32 serving makes greedy inference near-deterministic (Yuan et al.), so the variation is controllable for local models, though not for hosted APIs."
+   "argument_note": "Atil et al. and Ouyang et al. show run-to-run variation of hosted LLMs at temperature 0 and fixed seed; Yuan et al. (NeurIPS 2025; indirect: math and code on self-hosted open models) supply the mechanism, floating-point non-associativity across serving configurations. Jointly they entail that a hosted LLM stage cannot be relied on for repeatable note-level output, so repeatability must come from a downstream seeded stage; that the compiler provides it is a design property tested in X1. Conceded: all three links are outside music, and FP32 serving makes greedy local inference near-deterministic (Yuan et al.), so for local models the variation is controllable."
   },
   {
    "id": "C01-R4",
@@ -395,6 +395,7 @@
  "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks. Evidence round 2: R3 now has a mechanism-level direct link (Yuan et al., NeurIPS 2025) but still no music-domain study of LLM run-to-run variation; R4 gained a music-domain measured infilling link (Music SketchNet), yet preservation of unaffected material is still unmeasured anywhere.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
-  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
+  "2026-12-03 lead pass: C01-R3 argument_note narrowed (hosted APIs; Yuan et al. indirect, non-music) from review-round2-C01-C02-C03-C17.json"
  ]
 }

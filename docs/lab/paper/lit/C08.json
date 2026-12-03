@@ -270,12 +270,12 @@
     }
    ],
    "note": "Narrowed to add the playback-data limitation.",
-   "argument_note": "MusPy and Partitura (direct), and music21 (indirect), parse MusicXML into measures, voices, spelling and notation markings that a MIDI file lacks, so MusicXML carries notated structure. The contrary point, from Foscarin et al.'s score-diff work, is that MusicXML encodings of the same score vary and are weak on playback data. It is conceded in the reason's last clause and handled by canonicalising before comparison (R4)."
+   "argument_note": "MusPy and Partitura (direct), and music21 (indirect), parse MusicXML into measures, voices, spelling and notation markings that a MIDI file lacks, so MusicXML carries notated structure. The recorded contrary point (Foscarin et al.) is that one score can have many MusicXML encodings; it is handled by canonicalising before comparison (R4). The reason's clause that MusicXML is weaker on playback data is not supported by any cited link here; it is stated as a format description, not as evidence."
   },
   {
    "id": "C08-R4",
    "text": "Because canonicalization makes losses measurable.",
-   "revised_text": "Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canonized MusicXML) makes the differences between two score files enumerable and countable, so representation losses can be measured; such counts only moderately track human-judged severity and depend on well-formed input. The evidence comes from optical music recognition and score-diff work, not generator roundtrips; the roundtrip itself is measured in this paper (X5).",
+   "revised_text": "Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canonized MusicXML) makes the differences between two score files enumerable and countable, so representation losses can be measured; in one study such counts agreed poorly with human-judged severity, and they depend on well-formed input. The evidence comes from optical music recognition and score-diff work, not generator roundtrips; the roundtrip itself is measured in this paper (X5).",
    "status": "narrowed",
    "links": [
     {
@@ -411,7 +411,7 @@
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
-   "argument_note": "Foscarin et al. (canonical bar trees), and Hajič jr. et al. and Mayer et al. (MusicXML canonicalised before edit-distance measures; one research group, so one independent line) show that differences between score files become countable once encodings are normalised. MV2H and mir_eval add transparent, component-wise metrics. The counterevidence is conceded: such counts only moderately track human-judged severity (Hajič jr. et al.) and need well-formed input. No generator round-trip study was found, so the round trip itself is measured in this paper."
+   "argument_note": "Foscarin et al. (canonical bar trees), and Hajič jr. et al. and Mayer et al. (MusicXML canonicalised before edit-distance measures; one research group, so one independent line) show that differences between score files become countable once encodings are normalised. MV2H and mir_eval were reviewed as partial and are not relied on. Conceded: c14n edit-distance counts agreed poorly with human judgements of severity (Hajič jr. et al.), and the measures need well-formed input. No generator round-trip study was found, so the round trip itself is measured in this paper."
   }
  ],
  "counterargument": "Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats; different tools implement the same format differently (mir_eval shows implementation differences change scores), so cross-tool inspection can surface tool artefacts rather than musical differences.",
@@ -428,6 +428,8 @@
  "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark (ISMIR 2025) were screened but not used. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
-  "2026-12-03 worker ev2-d: argument notes added (no link changes)"
+  "2026-12-03 worker ev2-d: argument notes added (no link changes)",
+  "2026-12-03 lead pass: C08-R4 revised_text reworded to match counted evidence, from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 lead pass: C08-R3 note drops the unsupported Foscarin playback attribution; C08-R4 note no longer relies on MV2H/mir_eval and reports poor agreement with human severity; from review-round2-C07-C08-C09-C20.json"
  ]
 }

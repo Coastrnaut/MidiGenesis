@@ -115,9 +115,9 @@
      "url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.3 pp. 208-210 (collisions; commands serialized through a central master score); Sec 5 pp. 222-223 (filtering of additional command lists removes commands that conflict, such as a change on a deleted symbol)",
-     "finding": "MOODS routes every edit as a command through one coordinating master copy, and when command lists are combined into a new score version its filter detects and drops commands that no longer apply, such as a change to a symbol another user has deleted.",
-     "entailment": "In a music-score editor, checking each change against the current master state catches edits invalidated by an intervening change, the lost-update case the reason names.",
+     "locator": "Sec 3.3 pp. 208-210 (commands serialized through a central master score); Sec 5 pp. 222-223 (filtering of additional command lists when a version is derived); p. 225 (command lists bound to their Neutral Version)",
+     "finding": "MOODS routes every live edit as a command through one coordinating master copy, which serialises edits and so avoids conflicts rather than detecting them; when an operator derives a new score version from command lists, a filter drops commands that no longer apply, such as a change to a deleted symbol, and each command list can only be reapplied to the Neutral Version it was created from (p. 225).",
+     "entailment": "Shows a base-version binding and a derivation-time conflict filter in a music-score editor; it does not show commit-time detection of a proposal invalidated by an intervening commit.",
      "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
      "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; conflicting commands are dropped silently during filtering rather than refused back to the proposer",
      "directness": "direct",
@@ -126,7 +126,8 @@
      "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
      "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "finding and entailment corrected: the p. 223 filter runs at version derivation and live conflicts are avoided by serialisation, not detected at commit time; p. 225 base-version binding added, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "contrary": [
@@ -172,18 +173,19 @@
     {
      "work_key": "url:zenodo.org/records/924191",
      "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)",
-     "locator": "Sec 1.4 p. 2; Sec 3",
+     "locator": "Sec 1.4 p. 2; Sec 2.2-2.3 (the single worked MEI example)",
      "finding": "The authors observe that nearly all music-notation software assumes a single user and that version control for collaborative music editing has been handled only implicitly; their own evidence is one worked MEI example.",
-     "bearing": "Direct music-domain evidence on detecting invalidated edits is thin; the R1 support rests on a few systems (MOODS, SeraEdit) plus the database analogy.",
+     "bearing": "Context rather than counterevidence: a 2017 remark (predating SeraEdit and IteraSong, not citing MOODS) that music-notation software is mostly single-user and version control is handled only implicitly. It does not contradict the reason's mechanism; it shows how thin the direct music-domain evidence is.",
      "cache_sha256": "c69d0400f41c80a4db13c4a55c16abd4c206502f94fcffcfb154eea633d91fbb",
      "cache_path": "out/paper-cache/antila2017-tenor-hierarchic-diff.pdf",
      "source_url": "https://zenodo.org/records/924191/files/21_Antila_tenor2017.pdf",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "locator corrected (worked example in Sec 2.2-2.3, not Sec 3) and bearing restated as context, not contrary, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only.",
-   "argument_note": "Kung and Robinson, and Berenson et al. establish the mechanism: validating at commit time against the state a transaction read detects writes invalidated by intervening commits. Gray adds version-based (time-domain) addressing. MOODS and SeraEdit show the same check in music editors. SeraEdit binds every proposal to a score fingerprint and refused all 20 constructed stale proposals; MOODS filters out commands that conflict with the master score. The strongest counterevidence is conceded, not answered. Detection is only as fine as the unit checked (write skew in Berenson; a whole-score fingerprint in SeraEdit). Refusal has a cost: SeraEdit wrongly refused 34/110 tasks. Merging (Ellis and Gibbs; local-first CRDTs) is a credible alternative."
+   "argument_note": "Kung and Robinson, and Berenson et al. establish the mechanism: validating at commit time against the state a transaction read detects writes invalidated by intervening commits; Gray adds version-based addressing. SeraEdit shows the check in an LLM music editor: proposals are bound to a whole-score fingerprint, and all 20 stale cases were refused, though these were constructed fingerprint mismatches, not real intervening commits. MOODS (partial) drops conflicting commands when an operator derives a version and avoids live conflicts by serialising edits, so it does not show commit-time stale detection. Music support is one single-author study on a development set. Conceded: detection is only as fine as the unit checked; refusal costs completion (SeraEdit's pipeline wrongly refused 34/110 tasks); merging (Ellis and Gibbs; CRDTs) is an alternative."
   },
   {
    "id": "C07-R2",
@@ -274,7 +276,7 @@
      "access": "full_text",
      "locator": "p. 2 'State Control' and 'Safety Control'; p. 2 'Validation' (200/200 state consistency); App. A p. 4, Table 3",
      "finding": "Each symbolic mutation is applied transactionally to the current project revision: a successful edit creates a new revision, while a failed operation leaves the previous state unchanged. Over 200 turns run through the real MCP path the authors report 100% state consistency (200/200).",
-     "entailment": "A music workspace that commits LLM-proposed edits as whole transactions recorded no partially applied edit, which supports the reason for this setting.",
+     "entailment": "The authors design each mutation as a transaction (a design statement) and report 100% 'state consistency' over 200 turns, a metric the paper does not define, with no injected mid-mutation failure or crash; the figure cannot be read as a measured absence of partially applied edits. Its 40/40 safe rejections are pre-mutation checks (C07-R4 evidence).",
      "context": "Web DAW with persistent multitrack SongProject; Qwen-Max calls MCP editing primitives; 20 ten-turn sessions (200 turns) over 5 rule-generated pop projects",
      "limitations": "Five-page demo preprint, not peer reviewed; scoring by the authors; one model; persistence and crash behaviour of revisions not described. Author Yan Gao (Central Conservatory of Music) is a different person and lab from SeraEdit's Yuan Gao (Zhejiang Conservatory); 'state consistency' is defined by the authors, and no crash or storage-fault injection was done",
      "directness": "direct",
@@ -283,7 +285,8 @@
      "cache_path": "out/paper-cache/arxiv-2611.29225.pdf",
      "source_url": "https://arxiv.org/pdf/2611.29225v1",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "entailment corrected: 'state consistency' is undefined and no mid-mutation failure was injected, per review-round2-C07-C08-C09-C20.json"
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -339,7 +342,7 @@
     }
    ],
    "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented.",
-   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo or redo that enforce it. Pillai et al. show this holds only if the storage stack honours ordering and durability, hence the reason's 'correctly implemented'. IteraSong and SeraEdit observe the property directly in music workspaces: no partially applied edit in 200/200 IteraSong turns, and all 183 SeraEdit rejections returned the original fingerprint. Both music results are in-memory and untested under crashes, so the storage-level caveat rests on Pillai et al. and is conceded, not answered."
+   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo or redo that enforce it; Pillai et al. show it holds only if the storage stack honours ordering and durability, hence 'correctly implemented'. SeraEdit observes the property in a music editor: patches are applied to a clone and committed only after checks, and all 183 rejections, including those after the patch had been applied to the clone, returned the original fingerprint. IteraSong (partial, not counted here) reports 200/200 'state consistency', a metric it does not define, with no injected mid-mutation failure. Conceded: the music result is in memory and untested under crashes, so the storage-level caveat rests on Pillai et al."
   },
   {
    "id": "C07-R3",
@@ -484,7 +487,7 @@
     }
    ],
    "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so links are indirect.",
-   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing in groupware. MOODS shows the same design in a music-score editor: per-part, per-symbol permission profiles, and an explicit discussion of which musical unit should be lockable. SeraEdit measures the protection: 0/73 outputs with changes outside the target, and 20/20 constructed protected-scope edits refused. Counterevidence is conceded: protection costs permitted edits (34/110 erroneous refusals; MOODS orchestras sometimes needed more permissive profiles). MOODS and SeraEdit protect per role or per patch rather than with persistent user locks, so transfer to track and note locks is close but not exact."
+   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing in groupware. MOODS shows the design in a score editor: per-part permission profiles and an explicit discussion of which musical unit should be lockable. SeraEdit measures protection: 0/73 produced scores with non-target changes and 20/20 constructed protected-scope edits refused. Conceded: protection costs permitted edits; in MOODS some orchestras needed more permissive profiles, and SeraEdit's 34/110 erroneous refusals belong to its whole validated pipeline, not to the scope check alone. Both protect per role or per patch, not with persistent user locks, so transfer to track and note locks is close but not exact."
   },
   {
    "id": "C07-R4",
@@ -648,10 +651,11 @@
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2026)",
      "locator": "R1 manuscript Sec 3.1 table; Sec 3.2 (controls)",
      "finding": "With one DeepSeek alias on 110 executable tasks, the validated pipeline reached 63/110 strict successes against 72/110 for full rewriting and wrongly refused 34/110 tasks; 3/20 valid constructed edits were also rejected because of MusicXML round-trip losses.",
-     "bearing": "Refusal-based preservation has a measured completion cost in music editing; the claim must keep the tradeoff explicit. Now read in full (author R1 manuscript).",
+     "bearing": "Refusal-based preservation has a measured completion cost in music editing; the claim must keep the tradeoff explicit. Now read in full (author R1 manuscript). For balance: the paired cluster bootstrap gave a strict-success difference of -8.18 points (95% CI -21.10 to 5.50), so lower strict success is not established; the robust cost is the higher refusal count (34/110 vs 5/110) and fewer produced scores (73 vs 105).",
      "revision": 3,
      "change": "upgraded from abstract-only to full text (author R1 manuscript, Zenodo 23117392); evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "access": "full_text"
+     "access": "full_text",
+     "lead_fix": "bootstrap interval added for balance, per review-round2-C07-C08-C09-C20.json"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -673,10 +677,10 @@
     }
    ],
    "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here.",
-   "argument_note": "Kung and Robinson, and Bernstein et al. (intentions lists, shadow versions), show that designs which defer writes until commit leave the committed state intact when a transaction is refused. SeraEdit and IteraSong supply direct measurements in music editing. SeraEdit: all 200 caller inputs unchanged and all 183 rejected transactions with their original fingerprints. IteraSong: 40/40 invalid requests rejected without mutation and no revision advance. The two music results are independent systems from different groups. The main counterevidence, SeraEdit's 34/110 wrongful refusals, is conceded: the reason claims preservation, not completion."
+   "argument_note": "Kung and Robinson, and Bernstein et al. (intentions lists, shadow versions), show that deferring writes until commit leaves committed state intact when a transaction is refused. SeraEdit (all 200 caller inputs unchanged; all 183 rejected transactions kept their fingerprints) and IteraSong (40/40 invalid requests rejected without mutation, revision not advanced) measure this in music editing, from independent groups. SeraEdit's figure is the same measurement used for R2, and IteraSong's rejections are pre-mutation checks, so R4 stays derivative of R1/R2, as its wording says. Conceded: SeraEdit's pipeline wrongly refused 34/110 tasks; the reason claims preservation, not completion."
   }
  ],
- "counterargument": "State preservation may come from conservatism rather than revision awareness: any system that refuses most proposals preserves state, so the relevant metric is the protection-versus-completion tradeoff (false refusals), which no full-text work found here measures (SeraEdit's abstract reports 34 erroneous refusals, abstract only). Optimistic validate-and-refuse schemes also degrade under contention (Agrawal et al. 1987; Gray 1981 'waits are aborts'), and merging approaches (OT, CRDTs; Ellis and Gibbs 1989; Kleppmann et al. 2019) preserve concurrent work without rejection, so rejection-based contracts are one option among several.",
+ "counterargument": "State preservation may come from conservatism rather than revision awareness: any system that refuses most proposals preserves state, so the relevant metric is the protection-versus-completion tradeoff (false refusals), which only one music study measures: in SeraEdit (author R1 manuscript, read in full) the validated pipeline wrongly refused 34/110 executable tasks against 5/110 for full rewriting and produced 73 vs 105 scores, although its lower strict success (-8.18 points, 95% CI -21.10 to 5.50) is not established. Optimistic validate-and-refuse schemes also degrade under contention (Agrawal et al. 1987; Gray 1981 'waits are aborts'), and merging approaches (OT, CRDTs; Ellis and Gibbs 1989; Kleppmann et al. 2019) preserve concurrent work without rejection, so rejection-based contracts are one option among several.",
  "closest_work": [
   {
    "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -691,6 +695,7 @@
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: revision-3 links and argument notes added; claim wording left to the lead (see gaps)",
-  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json"
+  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 lead pass: argument notes R1-R4 revised (MOODS partial for R1, IteraSong partial for R2, refusal cost attributed to the whole pipeline, R4 derivative); counterargument updated (SeraEdit read in full); link and contrary fixes; from review-round2-C07-C08-C09-C20.json"
  ]
 }

@@ -292,7 +292,7 @@
   {
    "id": "C03-R4",
    "text": "Because seeded sampling enables reproducible exploration.",
-   "revised_text": "Because seed-controlled randomness is a major source of outcome variance in stochastic generation, recording the seed is necessary (not sufficient: some pipelines stay irreproducible under full seeding, and fixed seeds do not make hosted LLMs deterministic) for reproducing a run, and sampling several seeds rather than one makes comparisons fair.",
+   "revised_text": "Because seed-controlled randomness is a substantial source of outcome variance for trained models (training seeds) and a smaller one when sampling from a fixed model, recording the seed is necessary (not sufficient: some pipelines stay irreproducible under full seeding, and fixed seeds do not make hosted LLMs deterministic) for reproducing a run, and sampling several seeds rather than one makes comparisons fair.",
    "status": "narrowed",
    "links": [
     {
@@ -403,14 +403,24 @@
      "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)",
      "locator": "Abstract; Sec 3.2 and Table 3 (arXiv v2 PDF pp.1, 6)",
      "finding": "With the same seed and greedy decoding, outputs changed with GPU type, GPU count and batch size (up to about 9% accuracy standard deviation in BF16).",
-     "bearing": "Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording.",
+     "bearing": "Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording. Nuance (FID Lottery SAME-SEED control, Sec 4.1): numerical non-determinism barely moved FID, so the practical effect is task-dependent (long reasoning chains vs aggregate metrics).",
      "access": "full_text",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "lead_fix": "SAME-SEED nuance added to bearing, per review-round2-C01-C02-C03-C17.json contrary_reviews"
+    },
+    {
+     "work_key": "arxiv:2606.20536",
+     "title": "The FID Lottery (Dufour, Efros, Perez 2026), SAME-SEED control",
+     "locator": "Sec 4.1, SAME-SEED control",
+     "finding": "With init, data order and training noise fixed, bitwise multi-GPU non-determinism left FID spread (0.047) below the sampling floor (0.119).",
+     "bearing": "Hardware non-determinism may matter little for aggregate metrics, which tempers the use of Yuan et al. as a limit on seeded reproducibility.",
+     "revision": 3,
+     "source": "review-round2-C01-C02-C03-C17.json"
     }
    ],
    "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result).",
-   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that seeds alone move results enough to reverse comparisons in ML training, and the FID Lottery shows the same for generative-model evaluation, recommending several seeds and error bars. Jointly they entail that seeds must be recorded and that several should be sampled. Conceded: fixed seeds do not make neural pipelines reproducible across hardware (Yuan et al., Bouthillier App. A), and for a fixed model the sampling-seed component is the smaller one, so for an untrained seeded engine reproducibility is a design property rather than a literature finding."
+   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that seeds alone move results enough to reverse comparisons in ML training, and the FID Lottery (images, indirect) shows the same for generative-model evaluation and recommends several seeds with error bars. Jointly they entail recording seeds and sampling several. Conceded: no link is from music; for a fixed model the sampling-seed spread is about a third of the training-seed spread (FID sigma 0.137 vs 0.438), so for a training-free engine reproducibility is mainly a design property. Fixed seeds do not make neural pipelines reproducible across hardware (Yuan et al.), although the FID Lottery's SAME-SEED control found numerical non-determinism negligible for FID, so that limit is task-dependent."
   }
  ],
  "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines.",
@@ -432,6 +442,7 @@
  "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
-  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
+  "2026-12-03 lead pass: C03-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json"
  ]
 }

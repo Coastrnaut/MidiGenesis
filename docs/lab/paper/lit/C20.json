@@ -224,8 +224,8 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Sec 1 pp. 1-2 (prior music models evaluated with different setups, hard to compare); Sec 3 and 3.2 pp. 7-8 (frozen encoders, constrained track with a fixed probe and limited hyper-parameter search); Sec 4 p. 9 (Music2Vec vs MusiCNN and CLMR on the same data scale); Sec 5",
-     "finding": "The authors report that music representation models had been evaluated with differing setups, which made comparison difficult. MARBLE freezes each pre-trained encoder and trains the same fixed probe on shared splits. Under this protocol a self-supervised 95M model trained on about 1k hours outperformed a supervised and a contrastive model at the same data scale, which the authors attribute to the pre-training method.",
-     "entailment": "A music benchmark that holds data, splits and the downstream probe fixed while swapping only the encoder attributes differences to that encoder, and its authors cite inconsistent setups as the confound it removes.",
+     "finding": "The authors report that music representation models had been evaluated with differing setups, which made comparison difficult (a motivating statement, not a measurement). MARBLE freezes each pre-trained encoder and trains the same fixed probe on shared splits. Under this protocol a self-supervised 95M model trained on about 1k hours outperformed much smaller supervised (8M) and contrastive (2.5M) models at the same data scale, which the authors attribute to both the pre-training method and model size.",
+     "entailment": "A music audio benchmark holds data, splits and the downstream probe fixed while swapping the encoder, but its own example varies size and architecture as well as method, so it does not show that the fixed interface isolated one component.",
      "context": "Music audio representation benchmark: 18 MIR tasks on 12 public datasets; frozen pre-trained encoders feed a fixed downstream probe in a constrained track",
      "limitations": "Music audio representation learning, not symbolic generation; some tasks use one or two metrics only; small datasets such as GTZAN remain biased (Sec 5 'Discussion')",
      "directness": "direct",
@@ -234,7 +234,8 @@
      "cache_path": "out/paper-cache/arxiv-2306.10548.pdf",
      "source_url": "https://arxiv.org/pdf/2306.10548",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "finding restores 'and model size' and marks the confound statement as motivation; entailment narrowed, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "contrary": [
@@ -247,7 +248,7 @@
     }
    ],
    "note": "Narrowed from 'allow substitution' (trivial) to the evidential claim about isolating effects.",
-   "argument_note": "mir_eval shows that a shared, open metric implementation removes implementation-dependent score differences in music evaluation. Musgrave et al. show that once metric-learning methods are compared under one fixed setup, most of the reported gains disappear. MARBLE fixes splits and the downstream probe so that differences between music models are attributed to the swapped encoder. Counterevidence is conceded: a fixed interface also fixes its datasets' biases (MARBLE Sec 5), so isolation holds only relative to that interface."
+   "argument_note": "mir_eval shows that a shared, open metric implementation removes implementation-dependent score differences in music evaluation, and Musgrave et al. show that once metric-learning methods are compared under one fixed setup most reported gains disappear; these two links carry the reason. MARBLE (partial) illustrates a fixed music benchmark interface, but its own example compares encoders that differ in size and architecture as well as pre-training method, and its statement about confounded setups is motivation, so it is not evidence of isolation. Conceded: a fixed interface also fixes its datasets' biases (MARBLE Sec 5), so isolation holds only relative to that interface."
   },
   {
    "id": "C20-R3",
@@ -433,13 +434,14 @@
      "title": "A Step Toward Quantifying Independently Reproducible Machine Learning Research (Raff; NeurIPS 2019)",
      "locator": "Sec 3.2 'Interesting Non-Significant/Negative Results'",
      "finding": "Whether a paper's authors released code had no significant relationship with whether the paper could be independently reproduced.",
-     "bearing": "Code availability by itself is not shown to make results reproducible or auditable; documented settings and answerable authors mattered more. The reason should not rest on code release alone.",
+     "bearing": "Code availability by itself is not shown to make results reproducible or auditable; documented settings and answerable authors mattered more. The reason should not rest on code release alone. Caveat: the reproducer excluded papers whose code he had looked at and did not use the authors' code (Sec 4), so this says little about code used for inspection.",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "caveat on the reproducer not using released code added, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level.",
-   "argument_note": "Pineau et al. report that code submission at NeurIPS 2019 was used by reviewers. Raji et al. show audit frameworks rely on recorded artifacts and traceability. Raff shows that documented hyper-parameters significantly raised independent reproduction across 255 papers. Together these support that code, settings and recorded trails let outsiders inspect how results were produced. The strongest counterevidence comes from Raff himself: released code did not predict independent reproduction. It is conceded, and the reason rests on code together with documented settings and derivation trails, not on code alone."
+   "argument_note": "Pineau et al. report that code submitted at NeurIPS 2019 was used by reviewers, Raji et al. show audit frameworks rely on recorded artifacts and traceability, and Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; a single reproducer). Together these support that code, settings and recorded trails let outsiders inspect how results were produced. The strongest counterevidence comes from Raff: released code was not significantly related to independent reproduction, though he avoided the authors' code, so this says little about code used for inspection. It is conceded: the reason rests on code together with documented settings and derivation trails, not on code alone."
   }
  ],
  "counterargument": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
@@ -456,6 +458,7 @@
  "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Revision 3 (evidence round 2): MARBLE (music benchmark, direct) added to R2; Raff 2019 added to R4 as support (documented settings) and as contrary (code release not significant). R1 and R3 unchanged (3 direct each); argument notes added. Still missing: a music-generation reproducibility study and peer-reviewed artifact-evaluation outcome data.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
-  "2026-12-03 worker ev2-d: revision-3 links and argument notes added"
+  "2026-12-03 worker ev2-d: revision-3 links and argument notes added",
+  "2026-12-03 lead pass: C20-R2 note no longer uses MARBLE as evidence of isolation; C20-R4 note made correlational; MARBLE finding and Raff contrary corrected; from review-round2-C07-C08-C09-C20.json"
  ]
 }

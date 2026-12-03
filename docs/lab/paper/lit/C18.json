@@ -1,7 +1,7 @@
 {
  "claim": "C18",
  "claim_text": "A shared album plan can coordinate measurable cross-track constraints while retaining diversity.",
- "revised_claim": "A shared album plan can encode and check explicit cross-track constraints (sound palette, transformed motif reuse, order/position profiles chosen by the user, duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "revised_claim": "A shared album plan can encode and check explicit cross-track constraints (sound palette, whose consistency evidence is from audio and partly production imprint; transformed motif reuse, order/position profiles chosen by the user, duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C18-R1",
@@ -89,7 +89,7 @@
      "version": "published (arXiv v2 read)",
      "access": "full_text",
      "locator": "Sec III-A (song vs album split), Sec IV-A/B, Tables IV-V (arXiv p. 6)",
-     "finding": "On artist20 (20 artists, six albums each) a CRNN reached song-level test F1 of about 0.85-0.94 when songs were split at random but about 0.57-0.69 when whole albums were held out; the authors read the gap as confirming the producer (album) effect.",
+     "finding": "On artist20 (20 artists, six albums each) a CRNN reached song-level test F1 of about 0.85-0.94 (best up to 0.966) when songs were split at random but about 0.57-0.70 across clip lengths when whole albums were held out; the authors read the gap as confirming the producer (album) effect.",
      "entailment": "An independent replication with learned spectrogram features shows that tracks within an album share audio characteristics beyond the artist's style, i.e. within-album consistency is measurable.",
      "context": "Artist20 audio (pop/rock), mel-spectrogram CRNN, 1-30 s clips, three runs.",
      "limitations": "Audio; attribution of the gap to production rather than musical content is the authors' interpretation; no symbolic analysis; artist20 overlaps with uspop2002 used by Mandel and Ellis.",
@@ -99,7 +99,8 @@
      "cache_file": "nasrullah2019-1901.04555v2.pdf",
      "cache_source_url": "https://arxiv.org/pdf/1901.04555v2",
      "revision": 3,
-     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
+     "lead_fix": "album-split range corrected from 0.57-0.69 to 0.57-0.70 (best album-split row 0.700), per review-round2-C15-C16-C18-C19.json"
     }
    ],
    "contrary": [
@@ -107,14 +108,15 @@
      "work_key": "zenodo:1415721",
      "title": "Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)",
      "locator": "Sec 1-2 and Figs. 1-2 (2-page paper; cached as kim2006-album-effect-zenodo1415722.pdf, sha256 bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44)",
-     "finding": "The authors attribute the album effect mainly to producer choices in recording, equalisation, dynamics and mastering, and show a remastered recording differing in average spectrum and dynamic range from the original.",
-     "bearing": "Much measured within-album timbral consistency is production imprint, which a MIDI plan's instrument palette does not control; palette constraints in MIDI cover only part of what the audio studies measure.",
+     "finding": "The authors hypothesise that the album effect stems mainly from producer choices in recording, equalisation, dynamics and mastering, and illustrate it with one remastered recording (one U2 album) differing in average spectrum and dynamic range from the original; they also note that instrumentation is fairly consistent within an album.",
+     "bearing": "Measured within-album timbral consistency may be largely production imprint, which a MIDI plan's instrument palette does not control; palette constraints in MIDI cover only part of what the audio studies measure.",
      "revision": 3,
-     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review.",
+     "lead_fix": "finding restated as a hypothesis illustrated by one remaster; bearing 'may be largely', per review-round2-C15-C16-C18-C19.json contrary_reviews"
     }
    ],
    "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly. Revision 3: two direct album-level studies added (Mandel and Ellis 2005; Nasrullah and Zhao 2019); Kim et al. 2006 recorded as contrary (album effect attributed to production).",
-   "argument_note": "Mandel and Ellis and, independently, Nasrullah and Zhao show that songs from the same album are measurably more alike in timbral features than songs by the same artist from other albums; Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency. The strongest counterevidence (Kim et al.: much of this is production and mastering imprint) is conceded: the evidence is audio, and for MIDI the palette analogue (programs, registers) must be measured directly."
+   "argument_note": "Mandel and Ellis and, with different features and models on partly the same data lineage, Nasrullah and Zhao show that classifiers do markedly better when test songs share albums with training songs (the album effect), which the authors attribute largely to production; the same-album conditions also change training composition. Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency. Together they show that within-collection timbral consistency is measurable in real audio, not that a shared palette causes it. Conceded: Kim et al. hypothesise, with one remastered example, that much of it is production and mastering imprint; for MIDI the palette analogue (programs, registers) must be measured directly."
   },
   {
    "id": "C18-R2",
@@ -367,7 +369,7 @@
      "version": "published (arXiv v1 read; first-page footer names ISMIR 2024)",
      "access": "full_text",
      "locator": "Sec 3.2 (forced-replication experiment), Sec 4.1-4.2 and Figs. 2-6 (arXiv p. 4)",
-     "finding": "In 120,000 synthetic 30 s clips with 5-50% exact copies from a reference song, CoverID, CLAP and Discogs-EffNet similarity rose with the copied proportion, and pairwise tests separated copies from the baseline from 5% (CoverID, three genres) or 10% copying; KL divergence detected copying but not its degree, and CLAP-based FAD failed.",
+     "finding": "In 120,000 synthetic 30 s clips with 5-50% exact copies from a reference song, CoverID, CLAP and Discogs-EffNet similarity rose with the copied proportion; pairwise tests separated copies from the baseline from 5% copying for CLAP and Discogs-EffNet in all genres, and for CoverID from 5% in three genres and 10% in the other three; KL divergence detected copying but did not grade it (heavy metal the exception), and CLAP-based FAD failed.",
      "entailment": "Similarity screening between a generated item and reference items detects duplicated material, with a measurable lower bound on the copied share it can catch.",
      "context": "Audio clips from six Spotify genres; exact replication inserted synthetically; four similarity metrics plus FAD.",
      "limitations": "Audio, not symbolic; only exact copies, not transformed duplication; corpus-to-output copying rather than within-album duplication; synthetic insertion.",
@@ -377,7 +379,8 @@
      "cache_file": "batlleroca2024-2407.14364v1.pdf",
      "cache_source_url": "https://arxiv.org/pdf/2407.14364v1",
      "revision": 3,
-     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
+     "lead_fix": "detection floors corrected (CLAP and DEfNet at 5% in all genres; CoverID 5% in three genres, 10% in three), per review-round2-C15-C16-C18-C19.json"
     }
    ],
    "contrary": [
@@ -416,6 +419,7 @@
  ],
  "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features, small effects and disagree on arc shape. Herrmann et al. 2024 and Kamehkhosh et al. not used. Volk & van Kranenburg 2012 (Musicae Scientiae) and Janssen et al. 2017 / Boot et al. 2016 (JNMR) not read: repository and publisher PDFs blocked to scripts.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json",
+  "2026-12-03 lead pass: revised_claim palette qualified as audio evidence that is partly production imprint, from review-round2-C15-C16-C18-C19.json"
  ]
 }
