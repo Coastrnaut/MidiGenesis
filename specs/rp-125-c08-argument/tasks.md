@@ -81,3 +81,11 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 - [X] T029 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C08.md (RP-002 T046): "Jointly: R1 gives readers, R2-R3 what each format carries, R4 enumerable differences." (revised_claim sentence 1; C08-R1..R4 revised_text). Trim: Response "conceded (Claim narrowed); for MidiGenesis exports, a proposal, not a result." (the dropped sentence restated the Claim's named-tool-and-metric scope; concession kept). Six fields 274 -> 274 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
 - [X] T030 Update the node heading in spec.md, contracts/node.md and data-model.md from `## C08` to `### C08 (RP-125) - <title>` and the word-count note from whole-file `wc -w` to the RP-002 rule, with dated notes (RP-002 T049)
+
+## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T031 Review the T029 joining clause and trim against lit/C08.json, FR-002 and review-round3..5-C08 — done: clause was telegraphic; now "Jointly, R1-R3 show what named tools read in each format, and R4 makes roundtrip differences enumerable." (claim: formats named tools read; differences enumerable for a named tool; no lossless claim); Response trim keeps review-round4-C08's concession and "proposal, not a result"; to make room, R4 "Canonical forms give diff tools fixed units" (listing moved to the clause). Six fields 274 by the RP-002 rule
+
+## Phase 14: Convergence
+
+- [ ] T032 Update quickstart.md step 1 and contracts/node.md item 2: step 1 counts the whole file with `split()` (290 today, over 275, while the node is 274 by the RP-002 rule that the T030 note adopted) and checks labels `Final wording` and `Counterargument`, which the node no longer uses (`Claim (final)`, `Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count over the six current labels, with a dated note, per SC-001 (contradicts)

@@ -100,4 +100,8 @@ Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275
 
 ## Phase 13: Convergence
 
-- [ ] T038 Update quickstart.md step 1: it counts the whole file with `split()` (spec SC-001 now uses the RP-002 rule) and checks labels `**Final wording` and `**Counterargument`, which the node no longer uses (`**Claim (final)`, `**Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count and the six current labels per SC-001 (contradicts)
+- [X] T038 Update quickstart.md step 1: it counts the whole file with `split()` (spec SC-001 now uses the RP-002 rule) and checks labels `**Final wording` and `**Counterargument`, which the node no longer uses (`**Claim (final)`, `**Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count and the six current labels per SC-001 (contradicts) — done: quickstart.md step 1 replaced with the RP-002 six-field count over the current labels (Claim (final), Warrant, Qualifiers, Strongest counterargument, Experiments, Edges) with a dated note; command run: prints `6 275`
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T039 Review the T036 joining clause and trims against lit/C07.json, FR-002 and review-round3..5-C07 — done: "R1-R3 make refusals change nothing" blurred which reason refuses and which keeps state; now "Jointly, refusals change nothing (R1-R3) and R4 confines region edits." (R1 stale and R3 locked refusals, R2 all-or-nothing; R4 region operations; within Claim (final)); trims keep every review-required limit (whole older scores; no AI actor, concurrency, crash, false-refusal test); to stay at 275: Qualifiers "Section locks guard only metadata at commit" (section implied by the subject). Six fields 275 by the RP-002 rule

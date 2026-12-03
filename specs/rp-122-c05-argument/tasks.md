@@ -109,4 +109,13 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 
 ## Phase 13: Convergence
 
-- [ ] T034 Refresh the stale "(delivered: 274)" length note in spec.md Clarifications (checklist review 2026-12-03) to the RP-002 rule count after T033 (275: six field lines, bold labels included, bullet markers excluded) with a dated note per FR-006 (partial)
+- [X] T034 Refresh the stale "(delivered: 274)" length note in spec.md Clarifications (checklist review 2026-12-03) to the RP-002 rule count after T033 (275: six field lines, bold labels included, bullet markers excluded) with a dated note per FR-006 (partial) — done: spec.md Clarifications length note now states the RP-002 rule and "delivered: 275 on 2026-12-03 after the RP-122 T033 warrant clause; was 274 by `wc -w` on the six field bullets, as review rounds 3-5 counted it" (2026-12-03)
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T035 Review the T033 joining clause and trims against lit/C05.json (read only), FR-002 and review-round3..6-C05 — done: clause was telegraphic; now "Jointly, they ground facts, catch rule-breaking edits and support coarse failure classification." (R1 facts; R2-R3 malformed or rule-breaking edits; R4 coarse classification; no causal or musical claim added); "C05, because" opening kept; restored "Claude 31 and 36 tool calls" (review-round3/4-C05 wording, the comma form read as one count); to stay at 275: Edges merged the two "qualified by" lists (same four edges) and Experiments "X4 (R3 system limit)". Six fields 275 by the RP-002 rule
+
+## Phase 15: Convergence
+
+- [ ] T036 State the counting rule in quickstart.md step 3 ("word count of the node body") and contracts/c05-node.md item 2 ("excluding the heading") as the RP-002 rule the spec Clarification now names (six field lines, bold labels included; heading, bullet markers and Check line excluded; 275 on 2026-12-03), with a one-line `python -I` check and a dated note per FR-006/SC-002 (partial)
+- [ ] T037 Align the Check state in contracts/c05-node.md item 1 ("adversarial check is pending") and data-model.md ("pending lead adversarial check") with the recorded state (adversarial-review.md Round 2 (node checks): review-round5-C05, revise, applied; review-round6-C05 partial), and decide with the lead whether the node Check line takes the recorded form used by C01/C04/C09, per FR-001 and the umbrella contract (contradicts)

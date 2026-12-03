@@ -81,3 +81,13 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 
 - [X] T035 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C04.md (RP-002 T046): "Jointly: R1 partitions, R2 plans, R3 checks and R4 spatially separates the work, structuring it for one agent or several." (revised_claim sentence 1; C04-R1..R4 revised_text); no trims needed; six fields 252 -> 272 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
 - [X] T036 Add trace.md rows for the joining clause and for the Edges entry "qualified by C10 (consent)" (commit e78113c6); update Edge decisions (C10 moved from not proposed to kept) and the Word count section
+
+## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T037 Review the T035 joining clause against lit/C04.json and FR-002 — done: content follows from C04-R1..R4 and stays within Claim (final); reworded to a plainer sentence: "Jointly, R1-R4 partition, plan, check and spatially separate the work, which structures it for one agent or several." Six fields 272 -> 270 (RP-002 rule); trace.md Warrant row and Word count updated
+- [X] T038 Replace the node Check line "pending (lead), see adversarial-review.md round 2" with the recorded state (RP-002 T057) — done: "review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))"; Check line is outside the word count
+
+## Phase 14: Convergence
+
+- [ ] T039 Update quickstart.md step 1: it counts `\w+` tokens of the whole file (heading and Check included) while the note says they are excluded, and the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; node 270 on 2026-12-03) is the one used by the lead and trace.md; replace with the RP-002 six-field count with a dated note per SC-003 (contradicts)
+- [ ] T040 Update the Check row of contracts/node-c04.md and data-model.md ("pending (lead), see adversarial-review.md round 2") to the recorded form the node now carries after T038 ("review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))"), with a dated note per FR-001 and the umbrella contract (contradicts)
