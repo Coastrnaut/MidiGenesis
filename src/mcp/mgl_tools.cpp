@@ -1,5 +1,6 @@
 // MG-183 read-only MGL tools: mgl.validate (parse + semantic validation) and mgl.format (canonical text or JSON); MG-619 adds
-// mgl.lint (plan lint before compile, findings with fix hints). They take
+// mgl.lint (plan lint before compile, findings with fix hints); MG-638 adds mgl.registers (whole-mix register layout
+// proposal with measured collisions; propose only). They take
 // MGL source text as an argument and never read or write files.
 #include <string>
 #include <vector>
@@ -9,6 +10,7 @@
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/semantic.h"
 
 namespace mg::mcp {
@@ -144,6 +146,67 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     return o;
 }
 
+// MG-638: whole-mix register planner. The result proposes REGISTER bands as new plan text; nothing is applied.
+Json registersInputSchema() {
+    return Json::parse(R"({"type":"object","additionalProperties":false,"required":["source"],"properties":{
+        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MGL plan as text or canonical JSON"},
+        "seeds":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"integer","minimum":0,"maximum":2147483647},
+                 "description":"compile seeds used to measure collisions, default [1,2,3]"}}})").value();
+}
+
+Json registersOutputSchema() {
+    return Json::parse(R"JSON({"type":"object","additionalProperties":false,
+        "required":["ok","parseOk","errorCode","changed","chosen","seeds","before","after","tracks","candidates","overlapsBefore",
+                    "overlapsAfter","proposedText","diagnostics","notes"],"properties":{
+        "ok":{"type":"boolean"},"parseOk":{"type":"boolean"},"errorCode":{"type":"string"},
+        "changed":{"type":"boolean","description":"true when a layout with strictly lower mean collisions is proposed"},
+        "chosen":{"type":"string","description":"current, lanes, lanes_missing, octaves, lanes_octaves or lanes_under"},
+        "seeds":{"type":"array","maxItems":3,"items":{"type":"integer"}},
+        "before":{"type":"object","additionalProperties":false,"required":["rates","mean"],"properties":{
+            "rates":{"type":"array","maxItems":3,"items":{"type":"number"}},"mean":{"type":"number"}}},
+        "after":{"type":"object","additionalProperties":false,"required":["rates","mean"],"properties":{
+            "rates":{"type":"array","maxItems":3,"items":{"type":"number"}},"mean":{"type":"number"}}},
+        "tracks":{"type":"array","maxItems":256,"items":{"type":"object","additionalProperties":false,
+            "required":["name","role","lane","current","observed","suggested","changed","fixed","fixedReason","sustained","reason"],
+            "properties":{"name":{"type":"string"},"role":{"type":"string"},"lane":{"type":"string"},"current":{"type":"string"},
+                "observed":{"type":"string"},"suggested":{"type":"string"},"changed":{"type":"boolean"},"fixed":{"type":"boolean"},
+                "fixedReason":{"type":"string"},"sustained":{"type":"boolean"},"reason":{"type":"string"}}}},
+        "candidates":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,
+            "required":["name","compiled","identicalToCurrent","mean","failure"],"properties":{"name":{"type":"string"},
+                "compiled":{"type":"boolean"},"identicalToCurrent":{"type":"boolean"},"mean":{"type":"number"},"failure":{"type":"string"}}}},
+        "overlapsBefore":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+            "required":["a","b","bandA","bandB","overlap","sections","collidingNotes","hint"],"properties":{
+            "a":{"type":"string"},"b":{"type":"string"},"bandA":{"type":"string"},"bandB":{"type":"string"},
+            "overlap":{"type":"integer","minimum":0},"sections":{"type":"array","maxItems":256,"items":{"type":"string"}},
+            "collidingNotes":{"type":"integer","minimum":0},"hint":{"type":"string"}}}},
+        "overlapsAfter":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+            "required":["a","b","bandA","bandB","overlap","sections","collidingNotes","hint"],"properties":{
+            "a":{"type":"string"},"b":{"type":"string"},"bandA":{"type":"string"},"bandB":{"type":"string"},
+            "overlap":{"type":"integer","minimum":0},"sections":{"type":"array","maxItems":256,"items":{"type":"string"}},
+            "collidingNotes":{"type":"integer","minimum":0},"hint":{"type":"string"}}}},
+        "proposedText":{"type":"string","description":"the plan with the proposed REGISTERs (the input's canonical text when unchanged)"},
+        "diagnostics":{"type":"array","maxItems":101,"items":{"type":"object","additionalProperties":false,
+            "required":["severity","code","message","path","line","column"],"properties":{
+            "severity":{"type":"string","enum":["error","warning","note"]},"code":{"type":"string"},"message":{"type":"string"},
+            "path":{"type":"string"},"line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0}}}},
+        "notes":{"type":"array","maxItems":16,"items":{"type":"string"}}}})JSON").value();
+}
+
+ToolOutcome runRegisters(const Json& args, ToolContext&) {
+    mgl::RegisterPlanOptions opt;
+    if (args["seeds"].isArray()) {
+        opt.seeds.clear();
+        for (const auto& s : args["seeds"].asArray()) opt.seeds.push_back(static_cast<std::uint64_t>(s.asInt()));
+    }
+    const std::string source = args["source"].asString();
+    const auto plan = mgl::planRegistersFromSource(source, opt);
+    ToolOutcome o;
+    o.structured = mgl::registerPlanJson(plan);
+    o.structured["parseOk"] = Json(plan.errorCode != "registers.parse");
+    o.text = mgl::formatRegisterPlan(plan, "plan");
+    return o;
+}
+
 ToolOutcome runFormat(const Json& args, ToolContext&) {
     const std::string source = args["source"].asString();
     const bool json = args["form"].asString("text") == "json";
@@ -187,6 +250,21 @@ void registerMglTools(ToolRegistry& r) {
     l.sideEffect = SideEffect::ReadOnly;
     l.handler = runLint;
     addBuiltin(r, std::move(l));
+
+    ToolSpec g;  // MG-638
+    g.name = "mgl.registers";
+    g.title = "Plan whole-mix registers for an MGL plan";
+    g.description = "Suggests a REGISTER band per pitched engine track from a whole-mix layout (bass low, harmony in the middle, "
+                    "melody above, a high layer above the melody; one sustained harmony part per band), flags overlapping parts "
+                    "that play together, and measures register collisions by compiling the plan and each candidate layout over "
+                    "fixed seeds. A changed layout is proposed only when its mean collision rate is strictly lower. Returns the "
+                    "proposed plan as text; reads no files and changes nothing.";
+    g.inputSchema = registersInputSchema();
+    g.outputSchema = registersOutputSchema();
+    g.capabilities = {"mgl.read"};
+    g.sideEffect = SideEffect::ReadOnly;
+    g.handler = runRegisters;
+    addBuiltin(r, std::move(g));
 
     ToolSpec f;
     f.name = "mgl.format";

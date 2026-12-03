@@ -1,0 +1,16 @@
+# Red phase (before the fix), base 85739b61, core-release build; workspace-service and command-contract checks run first
+$ ctest --preset windows-msvc-core-release -R '^core\.section_lock_notes$' --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc-core
+    Start 49: core.section_lock_notes
+1/1 Test #49: core.section_lock_notes ..........***Failed  Required regular expression not found. Regex=[section_lock_notes_check: OK
+]  0.10 sec
+CHECK failed: !r.ok() && r.error().code == "ws.service.locked" && r.error().message.find("section:chorus") != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-2\tests\core_standalone\section_lock_notes_check.cpp:112)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.65 sec
+
+The following tests FAILED:
+	 49 - core.section_lock_notes (Failed)
+Errors while running CTest

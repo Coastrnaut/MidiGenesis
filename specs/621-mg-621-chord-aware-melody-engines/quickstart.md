@@ -19,3 +19,9 @@ Prerequisites: slot configured (`cmake --preset windows-msvc`, `cmake --preset w
    every run's recurrence >= 0.70, snap-on mean >= snap-off mean - 0.02, max consecutive bar copies <= 1, and 0 snap-off
    differences against the pre-change binary.
 7. `ctest --preset windows-msvc-release -R core.chord_aware_engines` - floors, design check (reuse, fragments, anti-loop).
+
+## Amendment 2026-12-03, second (authored-lead snap)
+
+8. `ctest --preset windows-msvc-release -R "core.authored_leads|core.ai_song_flow|catalog\."` and the same with
+   `windows-msvc-core-release`: authored paths add `chord_snap = 1` to chord-aware lead engines only, explicit 0 kept,
+   hand-written plan text identical, catalogue fingerprints unchanged.

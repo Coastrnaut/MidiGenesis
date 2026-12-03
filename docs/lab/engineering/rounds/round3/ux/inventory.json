@@ -71,6 +71,7 @@
         "action:actionTranscriptControls",
         "action:actionGenerateExtension",
         "action:actionStorageCleanup",
+        "action:actionRegisterPlanner",
         "action:actionCommandPalette",
         "action:actionKeyboardShortcuts"
       ]
@@ -523,6 +524,18 @@
       "text": "Storage and cleanup...",
       "objectName": "actionStorageCleanup",
       "mnemonic": "S",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRegisterPlanner",
+      "menu": "menu:Tools",
+      "text": "Register planner...",
+      "objectName": "actionRegisterPlanner",
+      "mnemonic": "R",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -2443,6 +2456,25 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": []
+    },
+    {
+      "id": "dialog:RegisterPlannerDialog",
+      "kind": "live",
+      "class": "mg::gui::RegisterPlannerDialog",
+      "title": "Register planner",
+      "modal": true,
+      "entries": [
+        "action:actionRegisterPlanner"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:RegisterPlannerDialog/registerPlannerTable",
+        "control:RegisterPlannerDialog/registerPlannerOverlaps",
+        "control:RegisterPlannerDialog/registerPlannerApply",
+        "control:RegisterPlannerDialog/registerPlannerClose"
+      ]
     },
     {
       "id": "dialog:StorageDialog",
@@ -5595,6 +5627,66 @@
       "focusable": true
     },
     {
+      "id": "control:RegisterPlannerDialog/registerPlannerTable",
+      "owner": "dialog:RegisterPlannerDialog",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Register bands per track",
+      "spoken_name": "Register bands per track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:RegisterPlannerDialog/registerPlannerOverlaps",
+      "owner": "dialog:RegisterPlannerDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Overlapping parts that collide",
+      "spoken_name": "Overlapping parts that collide",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:RegisterPlannerDialog/registerPlannerApply",
+      "owner": "dialog:RegisterPlannerDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Apply proposal",
+      "tool_tip": "",
+      "accessible_name": "Apply the proposed octave moves as one undoable step",
+      "spoken_name": "Apply the proposed octave moves as one undoable step",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:RegisterPlannerDialog/registerPlannerClose",
+      "owner": "dialog:RegisterPlannerDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "Close without changing the song",
+      "spoken_name": "Close without changing the song",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:KeyboardShortcutsDialog/keymapTable",
       "owner": "dialog:KeyboardShortcutsDialog",
       "type": "QTableWidget",
@@ -6098,6 +6190,7 @@
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionStorageCleanup",
+      "action:actionRegisterPlanner",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
       "action:actionPlayExternal",
@@ -6224,9 +6317,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 78,
+    "actions": 79,
     "docks": 16,
-    "controls": 221,
-    "dialogs": 56
+    "controls": 225,
+    "dialogs": 57
   }
 }

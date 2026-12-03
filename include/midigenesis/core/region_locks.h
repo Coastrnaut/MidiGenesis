@@ -58,6 +58,10 @@ std::vector<std::string> regionLockSummaryKeys(const Composition& c);
 // with the "region:" prefix) is in `exempt`; "region:malformed#..." exempts the malformed check.
 std::vector<std::string> regionLockViolations(const Composition& before, const Composition& after,
                                               const std::vector<std::string>& exempt = {});
+// Whether the material `l` protects (by its range, tracks and kinds; id, reason and scope are not used and `l` need not
+// pass validateRegionLock) differs between two versions. MG-202 FR-006 uses it for a locked section: its bar range on
+// every track, all kinds.
+bool regionMaterialChanged(const Composition& before, const Composition& after, const RegionLock& l);
 // Comma-separated violation list for refusal messages; "region:<id>" items carry the lock's reason from `before`,
 // e.g. "track:Lead, region:rl1 (reason: approved melody)".
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations);

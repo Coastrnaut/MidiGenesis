@@ -1,0 +1,50 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 580: ux.inventory_drift
+1/5 Test #580: ux.inventory_drift .........................***Failed   10.56 sec
+DRIFT changed menu:Tools
+DRIFT added action:actionRegisterPlanner
+DRIFT added control:RegisterPlannerDialog/registerPlannerTable
+DRIFT added control:RegisterPlannerDialog/registerPlannerOverlaps
+DRIFT added control:RegisterPlannerDialog/registerPlannerApply
+DRIFT added control:RegisterPlannerDialog/registerPlannerClose
+DRIFT added dialog:RegisterPlannerDialog
+DRIFT changed counts
+DRIFT changed gaps
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering
+FAIL: 11 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+
+    Start 614: governance.round2_audit
+    Start 628: governance.ledger_extend_round5_negative
+2/5 Test #614: governance.round2_audit ....................   Passed  583.61 sec
+    Start 655: governance.ia_catalogue
+    Start 656: governance.ia_catalogue_negative
+3/5 Test #655: governance.ia_catalogue ....................   Passed    1.42 sec
+4/5 Test #656: governance.ia_catalogue_negative ...........   Passed    3.38 sec
+5/5 Test #628: governance.ledger_extend_round5_negative ...***Timeout 600.35 sec
+===== worker 1/4: 10 cases, exit 0
+test_plan_fallback_matches_extend_spec_path (test_ledger_extend_round5.BindingTest.test_plan_fallback_matches_extend_spec_path) ... ok
+test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... ok
+test_unsupported_round (test_ledger_extend_round5.ExtendCliTest.test_unsupported_round) ... ok
+test_manifest_format_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_format_drift) ... ok
+test_missing_plan_id (test_ledger_extend_round5.ExtendRefusalTest.test_missing_plan_id) ... ok
+test_prior_ledger_without_amendment (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_without_amendment) ... ok
+test_round5_record_already_in_ledger (test_ledger_extend_round5.ExtendRefusalTest.test_round5_record_already_in_ledger) ... ok
+test_evidence_index_unchanged_before_extend (test_ledger_extend_round5.ReportsTest.test_evidence_index_unchanged_before_extend) ... skipped 'repository ledger already extended'
+test_release_readiness_both_states (test_ledger_extend_round5.ReportsTest.test_release_readiness_both_states) ... ok
+test_plan_has_five_documents (test_ledger_extend_round5.ValidatorScopeTest.test_plan_has_five_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 310.603s
+
+OK (skipped=1)
+
+
+60% tests passed, 2 tests failed out of 5
+
+Total Test time (real) = 611.80 sec
+
+The following tests FAILED:
+	580 - ux.inventory_drift (Failed)
+	628 - governance.ledger_extend_round5_negative (Timeout)
+Errors while running CTest

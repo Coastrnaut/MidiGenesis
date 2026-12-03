@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 1092: core.authored_leads
+1/1 Test #1092: core.authored_leads ..............***Failed  Required regular expression not found. Regex=[authored_leads_check: OK
+]  0.04 sec
+authored_leads_check: FAIL adds.size() == 4 (line 93)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.67 sec
+
+The following tests FAILED:
+	1092 - core.authored_leads (Failed)
+Errors while running CTest
