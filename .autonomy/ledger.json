@@ -64509,11 +64509,11 @@
       "spec_path": "specs/642-mg-642-real-song-production-check",
       "scope": "Run the song stages with real Claude and local Qwen for one full song, and the album bible when the cap allows, within a new owner spend cap",
       "acceptance": "Real run evidence within the owner cap with no uncertain resend; blocked until the owner sets the cap",
-      "state": "in_progress",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "ce8d55a27057938d90426d931e3f3097e5eeb27b",
       "started_utc": "2026-12-03T18:36:50+00:00",
-      "updated_utc": "2026-12-03T18:36:50+00:00",
+      "updated_utc": "2026-12-03T19:05:12+00:00",
       "checks": [
         {
           "name": "configure",
@@ -64593,12 +64593,18 @@
       "divergence": null,
       "notes": [],
       "real_validation": {
-        "state": "pending",
+        "state": "pass",
         "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
-        "evidence": [],
-        "note": null
+        "evidence": [
+          {
+            "kind": "real-model",
+            "path": ".autonomy/evidence/MG-642/real-song/summary.json",
+            "sha256": "75a53de295f1ea65787f78970c6cd53e262a7d357491755d475dcc9320b62eeb"
+          }
+        ],
+        "note": "Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 7aedb502), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap"
       },
-      "next_action": "lead real run (dry run then --key-file) under the owner cap 91.711733; then ledger.py real MG-642 pass"
+      "next_action": "none"
     },
     {
       "id": "MG-643",
@@ -64627,7 +64633,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-03T18:37:00+00:00",
+  "updated_utc": "2026-12-03T19:05:21+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
