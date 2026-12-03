@@ -51,3 +51,11 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T019 Add the reviewed merges to the warrant (R2 MapCoder at extra inference cost, HMAS where a single central planner did better still; R3 CriticGPT), per FR-002 and review-round3 node warrant (partial)
 - [X] T020 Add the X4 caveat: the stale edits were whole older scores, so any revision check refuses them, per FR-005 and review-round3 node X4 (partial)
 - [X] T021 Keep the node at 275 words or fewer and update specs/rp-121-c04-argument/trace.md (every new sentence traced, word count recorded), per SC-002 and SC-003 (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Replace the node claim with the conceded wording adapted from redteam proposed_claim_wording: specialized agents for multitrack coordination are an untested hypothesis with contrary priors (every matched comparison found matched or favoured one agent; CooperBench about 30% lower success at matched workload; single GPT-4o above ComposerX), per redteam claim_verdict CL-01/CL-03 (contradicts)
+- [X] T023 Make CooperBench the strongest counterargument (with Tran and Kiela, Kim et al., OneFlow) and state the concession as the response, per redteam strongest_counterargument CL-02 (missing)
+- [X] T024 Align the warrant with the reconciled reasons: R1 role prompts as a partition (one agent can follow it; SPP GPT-4 only), R2 plans only when valid and adherence checked, R3 sound external signals (no other-agents arm; CriticGPT trained), R4 declared scopes against spatial conflicts only, not semantic, and avoiding conflicts did not raise success (NP-Bench 9 scripted scenarios, one author), per redteam reasons C04-R1..R4 (partial)
+- [X] T025 Record the red-team outcome in the node (verdict concede; per-finding answers in lit/C04.json redteam_response) within the six fields, per lead instruction (missing)
+- [X] T026 Keep the node at 275 words or fewer and update specs/rp-121-c04-argument/trace.md for every new sentence and the word count, per SC-002/SC-003 (partial)

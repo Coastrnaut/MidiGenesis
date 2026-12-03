@@ -51,3 +51,14 @@ MVP = verified merges plus the no-direct trail (US1); then the note (US2).
 - [X] T019 Rewrite C04-R2.argument_note (<= 4 sentences) with the MapCoder and HMAS corrections, per FR-006 and review-round3 argument_notes C04-R2 (partial)
 - [X] T020 Adopt the reviewer's C04-R2 revised_text ("at extra inference cost"; central planner did better still) and log it in wording_log, per FR-010 and review-round3 claim_wording (partial)
 - [X] T021 Add to Self-Planning's limitations that the ground-truth plans are derived from reference code, per review-round3 links (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Verify and merge into C04-R2.contrary (revision 3, merged_from "redteam-RP-141", music_domain false, sha256 checked against docs/pdf): Spark to Fire (arxiv:2603.04474; Table II, hub 100% vs leaf 9.7-15.9%), Valmeekam et al. (arxiv:2305.15771; GPT-4 about 12% executable plans), Robotouille (arxiv:2502.05227; GPT-4o ReAct 47% synchronous vs 11% asynchronous), PARTNR (arxiv:2411.00081; decentralized 3295 vs single 2519 steps); answer RT2-03, RT2-06, RT2-07, RT2-08 (c) per redteam audit R2 missed_contrary (missing)
+- [X] T023 Verify and merge AECP (arxiv:2610.06481) into C04-R2.contrary with a mixed bearing: free-form teams below a single agent; harness-verified contracts +10.6% over Single at 46% more tokens; answer RT2-05 (c) per redteam audit R2 (missing)
+- [X] T024 Add a CooperBench entry (arxiv:2601.13295, Sec 6: broken commitments, wrong expectations of partners) to C04-R2.contrary; answer RT2-04 (c) per redteam audit R2 (missing)
+- [X] T025 Reword C04-R2.revised_text so it is true (lead rule 1): a plan helps only when it is valid and its adherence is checked; LLM plans are often invalid and planner errors propagate to every consumer; no study tests a plan coordinating parallel music tracks; log in wording_log; answer RT2-01 (b) per redteam proposed_wording C04-R2 (missing)
+- [X] T026 Mark Whole-Song (arxiv:2405.09901) directness indirect with music_domain true (diffusion cascade over learned reductions, not a plan handed between LLM roles; authors' own latent metric; not melody rhythm); answer RT2-10 (b) and RT2-11 (b) per redteam audit R2 overstated_links/directness_disputes and lead rule 4 (missing)
+- [X] T027 Rewrite C04-R2.argument_note (<= 4 sentences) with the conceded plan-validity, cascade and commitment evidence and the check-as-mechanism concession; answer RT2-02 (c), RT2-09 (c), RT2-13 (c) per redteam reasons C04-R2 (missing)
+- [X] T028 Add C04-R2.redteam_response with one entry per finding RT2-01..RT2-13 (answer type and text; RT2-12 (c): HMAS's single-planner arm recorded as contrary bearing on the HMAS entry), per redteam-C04.json reasons C04-R2 (missing)
+- [X] T029 Append screening rows (claim_reason C04-R2, full_text, include, "red team RP-141; verified") for the six merged works to lit/screening-C04.csv and one search-log line for the local verification (missing)
