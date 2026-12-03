@@ -27,3 +27,6 @@ section that plays the theme) and T020 (bounded-output test):
   round4_migration_negative, handoff_negative) come from main's Round 5 ledger extension (MG-612..643) against fixtures
   that end at MG-611; this branch changes no ledger, autocreator, scripts/ or tests/scripts/ input (handoff_negative is
   a cp1252 console encoding error in the parallel runner). For the lead, not MG-619 scope.
+
+Second merge of main (MG-614 + MG-615 merged, revision in post-merge2-revision.txt): clean merge, reconfigure + build
+exit 0 with 0 warnings; post-merge2-ctest-release-targeted.log 191/191, post-merge2-ctest-core-release.log 62/62.
