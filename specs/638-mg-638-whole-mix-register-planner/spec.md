@@ -15,17 +15,21 @@ from two accompaniment parts sharing a band; a sustained pad above the lead cut 
 docs/lab/songwriter-guide.md "Arrangement and registers".
 
 **Divergence note**: the Round 5 plan names MG-637 (plan directive realization) as the conservative predecessor.
-MG-637 is not started and MG-636 is in progress in another slot; this feature touches neither the directive
-realization nor the per-section engine fallback and is built independently from main `df3281c4` (which contains
-MG-617, MG-619, MG-623 and MG-627).
+This feature was built from main `df3281c4` (which contains MG-617, MG-619, MG-623 and MG-627) while MG-637 was not
+started and MG-636 was in progress in another slot; it touches neither the directive realization nor the per-section
+engine fallback, so neither blocks it. Before merge the branch took in main with MG-637 merged (directive realization
+changes compiled notes), and the lab measurement (SC-001) was re-run on the merged build.
 
 ## Definitions
 
 - **Pitched part**: a track whose role is not Drums or Percussion and which is not on the percussion channel.
 - **Register collision** (the measured quantity, identical to the product metric
-  `arrangement.register_collisions` in src/analysis/analysis.cpp and to the lab helper docs/lab/songs2/collide.py):
+  `arrangement.register_collisions` and to the lab helper docs/lab/songs2/collide.py):
   a note of a pitched part collides when it overlaps in time a note of another pitched part whose pitch is within
   2 semitones. The collision rate is colliding notes divided by all pitched notes (0 when there are none).
+- **Sustained part**: an engine track whose engine, probed at its band (MG-619 engine probe), keeps on average at
+  least 0.75 notes sounding (the threshold the plan lint uses for `lint.band.sustained_overlap`, so the planner and
+  the lint share one threshold).
 - **Register band**: an inclusive MIDI pitch range low..high (the MGL `REGISTER low..high` clause for engine tracks; for
   a score track, the range its notes occupy).
 - **Co-sounding parts**: two pitched parts that both play (unmuted) in at least one shared section (plan) or whose
@@ -49,7 +53,7 @@ no approval invented).
   point) vs the suggested layout for that plan. A committed fixture plan covers the same claim in CTest.
 - Q: Which entry points carry the planner? → A: CLI `midigenesis mgl registers PLAN [--seeds 1,2,3] [--json]
   [--out FILE]`; MCP tool `mgl.registers` (read-only, MGL text in); studio menu Tools > "Register planner..."
-  (`actionRegisterPlanner`) opening a modal review dialog on the current song, also reachable from the command
+  opening a modal review dialog on the current song, also reachable from the command
   palette.
 - Q: What does the studio proposal change, and how is it accepted? → A: Only whole-octave shifts of unlocked pitched
   tracks; accepted with one "Apply proposal" press, committed as one approval through the existing document approval
@@ -155,7 +159,8 @@ proposal; cancelling leaves the song unchanged; applying produces one undo step 
 - More co-sounding sustained parts than free bands: the remaining overlap is flagged with a mute hint for the shared
   sections instead of a band that leaves the gate range.
 - Very large plans/songs: bounded work (fixed seeds, bounded candidate count, bounded overlap list).
-- Drum tracks: never planned, never counted.
+- Drum tracks: never planned, never counted. A drums-only or theme-only plan is reported ok and unchanged with the
+  note "no pitched parts: nothing to plan" (drums-only) or with every theme part marked fixed (theme-only).
 
 ## Requirements *(mandatory)*
 
@@ -163,23 +168,30 @@ proposal; cancelling leaves the song unchanged; applying produces one undo step 
 
 - **FR-001**: The planner MUST classify every pitched part by its role into a register layer (low, middle,
   melody, high) and suggest a band per role from a documented whole-mix lane table derived from the lab layouts.
-- **FR-002**: Suggested plan bands MUST lie inside the range the hard gate checks for the track's role and program,
+- **FR-002**: Suggested plan bands MUST lie inside the range the hard gate checks for the track's role and program
+  (the MG-618 gate range, the same one plan lint uses),
   and MUST be at least as wide as the engine's measured register minimum when one is known.
 - **FR-003**: The planner MUST give at most one sustained harmony part per band among co-sounding parts when a free
   band exists, preferring to move a sustained pad above the melody (lab lesson), and MUST otherwise flag the remaining
-  overlap with the sections where muting one part would resolve it.
+  overlap with the sections where muting one part would resolve it. "Sustained" and the band-sharing rule are the
+  ones the plan lint `lint.band.sustained_overlap` (MG-619) applies (see Definitions).
 - **FR-004**: The planner MUST list overlap flags for the current layout: pair of parts, bands, overlap in semitones,
-  shared sections and measured colliding notes per pair.
+  shared sections, measured colliding notes per pair and a short hint (which part to move or which sections to
+  mute).
 - **FR-005**: The planner MUST measure the collision rate (definition above) of the current plan and of each candidate
   layout by compiling over fixed seeds (default 1, 2, 3), and MUST only suggest a changed layout whose mean collision
-  rate is strictly lower than the current one; otherwise it MUST suggest keeping the current layout.
+  rate is strictly lower than the current one; otherwise it MUST suggest keeping the current layout. "Keep" is the
+  same on every surface: the report says `changed=no` (`"changed":false`, `chosen=current`), the proposed plan text
+  is the input's canonical text, and the studio's apply action is disabled.
 - **FR-006**: The planner MUST be deterministic: the same plan, seeds and engine catalogue give the same report.
 - **FR-007**: The planner MUST never modify its input (plan document, plan file, song or workspace). Proposed plan text
   is a separate output.
 - **FR-008**: A command-line entry MUST report the layout as text or JSON and MAY write the proposed plan to a new file
-  given explicitly; it MUST refuse a target equal to the input path.
+  given explicitly; it MUST refuse a target equal to the input path after path normalization (different spellings
+  of the same file, such as `./x.mgl` or a `..` detour, are refused too).
 - **FR-009**: An MCP tool MUST expose the plan report and proposed text, declared read-only, with input and output
-  schemas, bounded input (same limits as the other MGL tools) and no file, network or workspace access.
+  schemas, bounded input (MGL source of 1 to 262144 characters as for the other MGL tools; 1 to 3 seeds, each
+  0..2147483647) and no file, network or workspace access.
 - **FR-010**: For a song (score), the planner MUST propose per-track octave shifts (multiples of 12 semitones) that
   lower the measured collision rate, keeping every shifted note inside the gate range of its track, keeping the bass
   part lowest, and never shifting locked tracks or tracks containing locked notes.
@@ -187,18 +199,25 @@ proposal; cancelling leaves the song unchanged; applying produces one undo step 
   collisions before/after, locked/fixed parts) and MUST change the song only when the person applies it; the change
   is one approval through the song workspace (stale and lock refusals apply) and one undo step.
 - **FR-012**: The studio control MUST be keyboard reachable and named, and recorded in the studio capability map.
-- **FR-013**: All errors MUST be reported with stable codes (`registers.parse`, `registers.invalid`,
-  `registers.compile`, `registers.seeds`, `registers.same_path`) and never leave partial output files. A plan or song
-  without pitched parts is not an error: it is reported ok, unchanged, with a note.
+- **FR-013**: All errors MUST be reported with stable codes and never leave partial output files:
+  `registers.parse` (the MGL text does not parse), `registers.invalid` (semantic, timeline or arrangement validation
+  fails), `registers.compile` (the current plan fails to compile on one of the seeds), `registers.seeds` (empty seed
+  list or more than 3 seeds), `registers.same_path` (CLI `--out` names the input file). A candidate layout that fails
+  to compile is not an error: it is discarded and listed. A plan or song without pitched parts is not an error: it is
+  reported ok, unchanged, with a note.
 
 ### Non-functional requirements
 
 - **NFR-001**: The planner lives in the Qt-free core; no network, no provider calls, no Qt.
-- **NFR-002**: Bounded cost: at most 5 candidate layouts and 3 seeds per plan; score planning examines at most
-  5 octave offsets per track and stops after a bounded number of passes.
+- **NFR-002**: Bounded cost: at most 5 candidate layouts and 3 seeds per plan, so at most (1 + 5) x 3 = 18
+  compiles; score planning examines the octave offsets {0, -12, +12, -24, +24} per track, accepts a change only when it
+  strictly lowers the colliding-note count, and stops after at most 4 passes.
 - **NFR-003**: Existing MGL validate/lint/compile, MCP tools and studio behaviour are unchanged; existing fixture hashes
   are preserved (new tool entries are additive).
 - **NFR-004**: Output text is sanitized and bounded (at most 64 overlap flags).
+- **NFR-005**: The planner's collision measure MUST stay identical to the product metric
+  `arrangement.register_collisions`; the core check `core.register_planner` compares both on fixtures (score and
+  compiled plan) so they cannot drift.
 
 ### Key Entities
 
