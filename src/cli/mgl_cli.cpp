@@ -53,7 +53,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
-                 "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n";
+                 "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n"
+                 "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n";
     return code(CliExit::Usage);
 }
 
