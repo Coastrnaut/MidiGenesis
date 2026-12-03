@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "arxiv:2609.07115",
+  "title": "Ollama in the Wild: A Longitudinal Measurement of Exposed Ollama LLM Endpoints at Internet Scale",
+  "authors": "Zuyao Xu; Xiang Li; Yuqi Qiu; Lu Sun",
+  "year": 2026,
+  "venue": "IMC 2026 (doi 10.1145/3777912.3839823; read as arXiv 2609.07115)",
+  "doi": "10.1145/3777912.3839823",
+  "arxiv": "2609.07115",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2609.07115",
+  "version": "published (read as arXiv v1; ACM PDF returned 403)",
+  "access": "full_text",
+  "locator": "Abstract; Sec 1",
+  "finding": "A 365-day Internet scan found 152,137 cumulative IPs exposing the unauthenticated Ollama local-LLM API, with only 0.43-2.90% of vulnerable instances upgraded in place across five CVEs; common deployment paths bind the service to public interfaces.",
+  "entailment": "contrary: Local or offline model serving is not automatically non-disclosing: the local inference server can itself be a network exposure surface, so offline generation needing no provider request does not imply no exposure.",
+  "bearing": "Local or offline model serving is not automatically non-disclosing: the local inference server can itself be a network exposure surface, so offline generation needing no provider request does not imply no exposure.",
+  "context": "365-day Internet scan of Ollama port 11434, ~4.8M IP-day observations, 152,137 cumulative IPs.",
+  "limitations": "Ollama, not LM Studio; servers deliberately or accidentally exposed, often on cloud hosts, not desktop loopback use; measurement of exposure, not of data disclosed.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "0fd5654bdcad9239bd1e8bf7ae5399271b51d03690f5bbe2d3dcdc02c1ba201c",
+  "cache_file": "arxiv-2609.07115.pdf",
+  "source_url": "https://arxiv.org/pdf/2609.07115",
+  "target_reason": "C10-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Answer by scope: the claim concerns provider requests; MidiGenesis talks only to loopback HTTP and its offline default path uses no model at all. Concede that the local model server is outside MidiGenesis control and recommend checking that it binds to 127.0.0.1 only; state this in the threat model.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]
