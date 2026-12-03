@@ -25,7 +25,7 @@ implementation is done. Generated items are left unchecked; `/speckit-implement`
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Is the strong-beat definition the same for the snap, the warning and the acceptance measurement (fit.py)? [Consistency, Spec §FR-002/FR-006/SC-001]
+- [x] CHK011 - Is the strong-beat definition the same for the snap, the warning and the acceptance measurement (fit.py)? [Consistency, Spec §FR-002/FR-006/SC-001]
 - [x] CHK012 - Is `density_mode` as a reserved track parameter consistent with the rule that PARAM names must belong to the engine? [Consistency, Spec §FR-005, Research D4]
 - [x] CHK013 - Do the "defaults unchanged" requirement and the 3/4 bug fix agree on which fixture hashes may change (none)? [Consistency, Spec §FR-003/FR-004, SC-002]
 
@@ -60,7 +60,7 @@ implementation is done. Generated items are left unchecked; `/speckit-implement`
 - [x] CHK027 - Is the scope in which the basic idea is reused (one engine call, i.e. one track section) stated unambiguously, including direct callers without a shared theme? [Clarity, Spec §FR-014, §Clarifications 2026-12-03]
 - [x] CHK028 - Is the fragment length (first half of the basic idea) and the handling of a cadential body longer than half a unit specified? [Completeness, Spec §FR-015]
 - [x] CHK029 - Are the candidate shifts (exact range, scale requirement, scale-step range, register) and the full tie-break order specified so that the choice is deterministic? [Clarity, Spec §FR-016]
-- [ ] CHK030 - Is "the same pitches as the fragment before it" defined for fragments of different lengths, and is the fallback when no shift remains specified? [Edge Case, Spec §FR-017, §Edge Cases]
+- [x] CHK030 - Is "the same pitches as the fragment before it" defined for fragments of different lengths, and is the fallback when no shift remains specified? [Edge Case, Spec §FR-017, §Edge Cases]
 - [x] CHK031 - Are all six SC-006 thresholds stated with their aggregation (mean of 12 runs, per-song mean of seeds, every run) and measurement method? [Measurability, Spec §SC-006]
 - [x] CHK032 - Is "consecutive bar copy" defined precisely enough (pitches, onsets within the bar, durations) to be measured the same way by engineering and research? [Clarity, Spec §Clarifications 2026-12-03]
 - [x] CHK033 - Is the conflict between FR-002 (timing unchanged under snap) and the redesign (later sentences reuse the first rhythm) resolved explicitly? [Conflict, Spec §FR-002, §FR-014]
