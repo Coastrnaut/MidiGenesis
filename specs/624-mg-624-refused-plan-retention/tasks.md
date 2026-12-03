@@ -35,8 +35,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T016 Green run: Release build, targeted ctest (new + `core.llm_song_plan`, `core.ai_song_flow`, `test_ai_song_flow`, `test_workspace_archive`, workspace backup/archive checks), core release build + core tests; logs in `.autonomy/evidence/MG-624/`
-- [ ] T017 Merge main, rerun the targeted tests, commit scoped (no AI attribution)
+- [X] T016 Green run: Release build, targeted ctest (new + `core.llm_song_plan`, `core.ai_song_flow`, `test_ai_song_flow`, `test_workspace_archive`, workspace backup/archive checks), core release build + core tests; logs in `.autonomy/evidence/MG-624/`
+- [X] T017 Merge main, rerun the targeted tests, commit scoped (no AI attribution)
 
 ## Dependencies
 
