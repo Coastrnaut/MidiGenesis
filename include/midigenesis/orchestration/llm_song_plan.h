@@ -21,6 +21,12 @@
 //   (system, "prerequisites met"). Nothing is dispatched.
 // - history() folds the events: a request without a result is uncertain and is never resent automatically.
 // Raw replies are never stored (only hashes, the validated MGL and checker reasons). Part of mg_core: no Qt, no network.
+// MG-624 (refused plan retention, contract specs/624-mg-624-refused-plan-retention/contracts/refused-plan.md): a refused
+// attempt keeps the extracted MGL text of its last reply (never the raw reply) as a `draft` blob written in the same
+// transaction as its result event, which names it in `localOnlyDraft` (portable archives leave such drafts out by
+// default, ws::kLocalOnlyDraftsExclusion). repairRefused() is the person's local repair: the edited text is checked with
+// checkLlmPlanReply, stored the same way in a `plan.llm.repair` event and, when valid, becomes the attempt's proposal
+// (provenance personRepaired). Nothing here contacts a provider.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -43,6 +49,9 @@ inline constexpr const char* kLlmPlanEventSchema = "mg.plan.llm/1";
 inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
+inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+// MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
+inline constexpr const char* kLocalOnlyDraftField = "localOnlyDraft";
 inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
 inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
@@ -104,6 +113,7 @@ struct PlanProvenance {
     std::vector<std::string> requestDigests;
     std::string replyHash, mglHash, draftHash, briefHash;
     std::string fallbackReason;
+    bool personRepaired = false;  // MG-624: the person repaired a refused plan locally (serialized only when true)
     // Set by provenanceOf for an adopted plan.
     std::string attempt, plan, revisionHash;
     bool edited = false;
@@ -133,6 +143,7 @@ struct LlmPlanOutcome {
     std::vector<PlanReason> reasons;
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
+    std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
 };
 
 struct PlanStep {
@@ -152,6 +163,11 @@ struct PlanAttemptView {
     std::optional<std::string> adoptedPlan;
     std::optional<ws::SessionId> session;
     ws::UtcTime at;  // newest event of the attempt
+    // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).
+    std::string refusedMgl;
+    std::string refusedMglHash;
+    bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
+    int repairs = 0;                 // person repairs stored for this attempt
 };
 
 struct PlanAdoption {
@@ -181,6 +197,12 @@ public:
     // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.*.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
                                        const TaskActor& actor);
+    // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
+    // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
+    // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status
+    // refused (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
+    // it is returned. Never contacts a provider.
+    Result<LlmPlanOutcome> repairRefused(std::string_view attempt, std::string_view text, const PlanDraft& base, const TaskActor& actor);
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
