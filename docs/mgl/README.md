@@ -11,7 +11,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->127 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
 
 ## Commands
 

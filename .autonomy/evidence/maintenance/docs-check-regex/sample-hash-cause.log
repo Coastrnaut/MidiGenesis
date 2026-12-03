@@ -1,0 +1,33 @@
+== ambient_piano_sketch: old c0500d173edd (1058 B) new 30cc12f9f933 (1055 B)
+   track 0: notes 0->0, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels []
+   track 1: notes 92->92, same-key overlaps in old 11, changed spans ~11, v2-rule(old)==new True, non-note events identical True, channels [0]
+   track 2: notes 16->16, same-key overlaps in old 5, changed spans ~5, v2-rule(old)==new False, non-note events identical True, channels [1]
+   NOT EXPLAINED
+== folk_waltz_sketch: old ff26796f7008 (2125 B) new e9e6fdad7ae3 (2125 B)
+   track 0: notes 0->0, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels []
+   track 1: notes 119->119, same-key overlaps in old 17, changed spans ~25, v2-rule(old)==new False, non-note events identical True, channels [0]
+   track 2: notes 32->32, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels [1]
+   track 3: notes 71->71, same-key overlaps in old 2, changed spans ~2, v2-rule(old)==new True, non-note events identical True, channels [2]
+   NOT EXPLAINED
+== cool_jazz_sketch: old c5c954115841 (4823 B) new f2e891d3ddba (4823 B)
+   track 0: notes 0->0, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels []
+   track 1: notes 352->352, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels [9]
+   track 2: notes 80->80, same-key overlaps in old 22, changed spans ~22, v2-rule(old)==new True, non-note events identical True, channels [0]
+   track 3: notes 79->79, same-key overlaps in old 0, changed spans ~0, v2-rule(old)==new True, non-note events identical True, channels [1]
+   track 4: notes 48->48, same-key overlaps in old 5, changed spans ~5, v2-rule(old)==new True, non-note events identical True, channels [2]
+   EXPLAINED by SMF export v2 overlap rule
+== morning_canon: old cc0a5617bb88 (1449 B) new cc0a5617bb88 (1449 B)
+   identical
+   ambient_piano_sketch track 1: 92 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   ambient_piano_sketch track 2: 16 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+== ambient_piano_sketch: old c0500d173edd new 30cc12f9f933 -> EXPLAINED: same composition, only the SMF export v2 overlap rule differs
+   folk_waltz_sketch track 1: 119 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   folk_waltz_sketch track 2: 32 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   folk_waltz_sketch track 3: 71 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+== folk_waltz_sketch: old ff26796f7008 new e9e6fdad7ae3 -> EXPLAINED: same composition, only the SMF export v2 overlap rule differs
+   cool_jazz_sketch track 1: 352 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   cool_jazz_sketch track 2: 80 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   cool_jazz_sketch track 3: 79 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+   cool_jazz_sketch track 4: 48 project notes; old==project as v1 True; new==oracle v2 resolution True; non-note events identical True
+== cool_jazz_sketch: old c5c954115841 new f2e891d3ddba -> EXPLAINED: same composition, only the SMF export v2 overlap rule differs
+== morning_canon: not a plain generate sample, skipped
