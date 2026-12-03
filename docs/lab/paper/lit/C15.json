@@ -47,10 +47,13 @@
      "entailment": "Melody pitch statistics conditioned on the underlying chord and position are measurable and structured, supporting chord context as a basis for pitch-relation measures.",
      "context": "POP909-style Chinese pop MIDI with chord annotations; automatic repetition-based phrase/section analysis (93% agreement with human labels reported).",
      "limitations": "Single Chinese-pop corpus (POP909); workshop paper read as arXiv; descriptive statistics, no generation test; the melody-given-chord result is not significance-tested.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-     "revision": 2
+     "revision": 2,
+     "directness_note": "Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
+     "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
+     "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)"
     },
     {
      "work_key": "doi:10.1109/access.2021.3065831",
@@ -108,12 +111,12 @@
      "url": "https://doi.org/10.5334/tismir.357",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.3 (note functions and the melodic anchoring index MAI, p. 572); Sec 4 (annotation procedure, p. 573); Sec 5.4 and Figs 11-12 (p. 578); Table 6 (p. 577)",
+     "locator": "Sec 3.3 (note functions and the melodic anchoring index MAI, pp. 572-573); Sec 4 (annotation procedure, p. 573); Table 6 (p. 577); Sec 5.4 (p. 578); Figs 11-12 (pp. 580-582)",
      "finding": "Corpus of 500 Brazilian popular songs (50 each by 10 composers): each structural melody note is classified by its function relative to the supporting chord (root, third, fifth, tetradic, simple or altered tension), non-structural notes are counted as inflections, and each song is summarised by a melodic anchoring index (MAI). Inflections are on average about one fifth of melody notes across corpora; per-composer MAI values range 0.582-0.741 (Table 6), and two example songs reach 0.817 and 0.416 (Fig. 12).",
      "entailment": "Shows on real repertoire that, once chord labels exist, melody-chord relations become a computable per-note and per-song measure that separates repertoires, which is the reason's premise.",
      "context": "Symbolic annotations derived from published scores of 10 MPB composers (melodic contour, rhythm, harmony, melody-harmony); harmonic analysis annotated manually by a single expert annotator (the first author).",
-     "limitations": "Single annotator for the harmonic and note-function analysis, no inter-annotator reliability; Brazilian popular music only; per-composer note-function differences are descriptive (the authors leave statistical tests to future work); corpus analysis, no generation test.",
-     "directness": "indirect",
+     "limitations": "Single annotator for the harmonic and note-function analysis, no inter-annotator reliability; Brazilian popular music only; per-composer note-function differences are descriptive (the authors leave statistical tests to future work); corpus analysis, no generation test. Harmonic analysis and note-function encoding are manual (the authors say harmonic analysis cannot yet be reliably automated); an inflection is defined by stepwise approach to a structural note, not by pitch-class membership, so MAI is not the same quantity as a mechanical chord-tone ratio.",
+     "directness": "direct",
      "counterevidence": "Composers with jazz-influenced harmony use many tensions, so a low chord-tone share is stylistically normal rather than an error.",
      "cache_sha256": "b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363",
      "cache_file": "tismir2026-mpb-corpus.pdf",
@@ -123,7 +126,7 @@
      "scout": "theory",
      "merged_from": "scout-theory",
      "music_domain": true,
-     "directness_note": "Scout proposed direct; merged as indirect following the round-2 label for Dai et al. on C15-R1 (corpus analysis of chord-melody relations, no generation test). Re-reviewer decides.",
+     "directness_note": "Scout proposed direct; merged as indirect following the round-2 label for Dai et al. on C15-R1 (corpus analysis of chord-melody relations, no generation test). Re-reviewer decides. Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "verified": {
       "identity": "Crossref 10.5334/tismir.357 and OpenAlex W7203642724: title, authors, year 2026, TISMIR 9(1):565-587 match",
       "hash_match": true,
@@ -131,8 +134,10 @@
       "locator_read": "Sec 3.3, Sec 4, Sec 5.4, Figs 11-12, Table 6 read in docs/pdf/tismir2026-mpb-corpus.pdf; locator corrected (MAI is defined in Sec 3.3, not Sec 4) and annotation corrected to a single annotator",
       "date": "2026-12-03",
       "by": "RP-094",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review passed (round 3)"
+     },
+     "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
+     "review_status": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; locator pages corrected, single-annotator and inflection-definition caveats added)"
     },
     {
      "work_key": "doi:10.2197/ipsjjip.34.998",
@@ -147,11 +152,11 @@
      "version": "published",
      "access": "full_text",
      "locator": "Abstract; Sec 2.2-2.3 (dataset and multi-expert annotation, p. 999); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4, Table 2 (p. 1003)",
-     "finding": "Three music-theory experts annotated chord and non-chord tones (seven types) in 57 classical pieces (7,874 bars, 224,784 note events); 24,966 events (about 11.1%) are non-chord tones. Most non-chord-tone types (neighbour, passing, escape, anticipation) fall markedly less often at harmony onsets (Fig. 6), and non-chord tones other than suspensions are shorter on average than chord tones (Fig. 7). Given score and harmony, a Bayesian classifier labelled non-chord-tone types with weighted F1 0.68.",
+     "finding": "Three music-theory experts annotated chord and non-chord tones (seven types) in 57 classical pieces (7,874 bars, 224,784 note events); 24,966 events (about 11.1%) are non-chord tones. Most non-chord-tone types (neighbour, passing, escape, anticipation) fall markedly less often at harmony onsets (Fig. 6), and non-chord tones other than suspensions are shorter on average than chord tones (Fig. 7). Given score and harmony, a Bayesian classifier labelled non-chord-tone types with weighted F1 0.68. A Transformer baseline reached weighted F1 0.28 (Table 2).",
      "entailment": "Given harmonic labels, the chord-tone versus non-chord-tone status of each note, and its metric and durational profile, is an explicit, annotatable and learnable quantity, supporting the claim that chord context defines measurable pitch relations.",
      "context": "Classical piano/orchestral scores (RWC Classical), expert annotation via a web tool.",
-     "limitations": "Western classical repertoire (RWC Classical), not popular MIDI or generated music; 57 works with acknowledged selection bias; the onset and duration patterns are descriptive (no test statistic reported); corpus analysis, no generation test.",
-     "directness": "indirect",
+     "limitations": "Western classical repertoire (RWC Classical), not popular MIDI or generated music; 57 works with acknowledged selection bias; the onset and duration patterns are descriptive (no test statistic reported); corpus analysis, no generation test. Annotation covers all voices, not melody only; harmony labels come from earlier RWC work, not the three experts; the authors record multiple valid interpretations for some notes and double non-chord tones outside the theory, so expert chord-relative status is not mechanical pitch-class membership.",
+     "directness": "direct",
      "counterevidence": "Some non-chord-to-non-chord transitions fall outside textbook rules, so theory-based fit rules are incomplete.",
      "cache_sha256": "e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c",
      "cache_file": "jip2026-classical-nct.pdf",
@@ -161,7 +166,7 @@
      "scout": "theory",
      "merged_from": "scout-theory",
      "music_domain": true,
-     "directness_note": "Scout proposed direct; merged as indirect following the round-2 label for Dai et al. on C15-R1 (corpus analysis, no generation test). Re-reviewer decides.",
+     "directness_note": "Scout proposed direct; merged as indirect following the round-2 label for Dai et al. on C15-R1 (corpus analysis, no generation test). Re-reviewer decides. Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "verified": {
       "identity": "Crossref 10.2197/ipsjjip.34.998 and OpenAlex W7221828731: title, four authors, 2026, J. Inf. Process. 34:998-1006 match",
       "hash_match": true,
@@ -169,8 +174,10 @@
       "locator_read": "Abstract, Sec 2.2-3.2, Figs 5-7, Sec 4.4 read in docs/pdf/jip2026-classical-nct.pdf; finding corrected (harmony onsets, not downbeats; F1 added)",
       "date": "2026-12-03",
       "by": "RP-094",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review passed (round 3)"
+     },
+     "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
+     "review_status": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; all-voices, prior-harmony-label and multiple-reading caveats added)"
     }
    ],
    "contrary": [
@@ -208,7 +215,7 @@
      "doi": "10.30535/mto.28.2.6",
      "locator": "paras [1.1.1]-[1.2.4] (pp. 1-3 of the text PDF); [3.2.1] (selection of examples)",
      "finding": "Building on Temperley (2007) and Nobile (2015), the article catalogues a recurrent rock idiom (sub-circle motion) in which the melody implies circle-of-fifths root motion while the accompanying chords move up a minor third, so melody and harmony are deliberately stratified (melodic-harmonic divorce). It cites de Clercq and Temperley's rock corpus, where +P4 root motion (2,266 occurrences) far outnumbers +m3 (410).",
-     "bearing": "Chord-tone fit computed against the notated chord can misread idiomatic popular melodies (melodic-harmonic divorce); a chord-context metric is a defined measure, not a quality target, and genre-dependent.",
+     "bearing": "Reed shows melodies that deliberately diverge from the harmonic stratum (melodic-harmonic divorce) and argues that reading the melodic arrival as a non-harmonic tone misreads which stratum leads ([1.2.5]); so chord fit computed against a plain-triad chord label can misread idiomatic popular melodies. Our inference, not Reed's claim: Reed discusses analytic labels, not chord-tone metrics, and with his add9 labelling the note would count as a chord tone; a chord-context metric is therefore a defined, label-dependent measure, not a quality target.",
      "directness": "indirect (analytic, example-based)",
      "cache_file": "reed2022-mto-subcircle.pdf",
      "cache_sha256": "edc506d3cb401ad598e2a6c867aaeec75c99171b9c7a407e3c9140e154159637",
@@ -228,12 +235,14 @@
       "locator_read": "paras [1.1.1]-[1.2.5] and [3.2.1] read in docs/pdf/reed2022-mto-subcircle.pdf; finding corrected: 2,266 counts +P4 root motion (vs 410 for +m3), not the sub-circle progression",
       "date": "2026-12-03",
       "by": "RP-094",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review passed (round 3)"
+     },
+     "review_status": "reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; \"plain-triad chord label\" wording; metric bearing marked as our inference)",
+     "context_note": "The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand by Reed and unread here."
     }
    ],
-   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading.",
-   "argument_note": "Yeh et al. and Choi et al. define chord-relative pitch measures (chord-tone ratio, consonance) and compute them on generated melodies, and Dai et al. show that melody pitch relative to chord labels is structured in a real corpus, so the measures are well defined and computable whenever chord context is explicit. The strongest counterevidence is conceded: in Yeh et al. the methods with the highest chord fit were judged too conservative, MuseGAN's coupled tracks overshot the human tonal-distance reference, and Genchel et al. found that conditioning that improved training loss did not necessarily improve the match to data statistics on MGEval features. Reed's analysis of deliberately stratified melody and harmony in rock (pending re-review) adds that chord fit computed against the notated chord can misread idiomatic melodies. The reason therefore supports checkability only: targets must be human-referenced, style-specific ranges, not maxima."
+   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading. Round 3 (review-round3-C15): MPB Corpus and Classical NCT counted; MPB, NCT and Dai labelled direct under the C15 definition (measured on symbolic music); Reed accepted as contrary with the plain-triad wording; counts 5 counted / 5 direct (5 / 2 under a stricter generation-tested definition).",
+   "argument_note": "Yeh et al. and Choi et al. define chord-relative pitch measures (chord-tone ratio, consonance) and compute them on generated melodies, and Dai et al., the MPB Corpus and the Classical NCT corpus measure melody notes relative to chord labels in real symbolic repertoires, so the measures are well defined and computable whenever chord context is explicit. The same corpora, with Reed's analysis of rock melodies that diverge from a plain-triad chord label, show that a note's chord-relative status depends on its approach, metric position and the analysed stratum, so a mechanical chord-tone ratio is only a proxy for the analysed relation, and real repertoires sit well below 1 (about 11% non-chord tones in the classical scores; about one fifth inflections and MAI 0.58-0.74 per MPB composer). The strongest counterevidence is conceded: in Yeh et al. the methods with the highest chord fit were judged too conservative, MuseGAN's coupled tracks overshot the human tonal-distance reference, and Genchel et al. found that conditioning that improved training loss did not necessarily improve the match to data statistics on MGEval features. The reason therefore supports checkability only: targets must be human-referenced, style-specific ranges, not maxima."
   },
   {
    "id": "C15-R2",
@@ -321,9 +330,9 @@
      "finding": "Applying a Caplin-derived taxonomy to 482 main themes of Oscar-nominated scores (1930s-2015), 74% were grammatical themes (Example 36). The most frequent theme types (sentence, period, developing period, clause) restate the basic idea within the theme, which the author links to the basic idea serving as a leitmotif that must become familiar ([62], [69]).",
      "entailment": "Recurrence of a basic idea is a countable property of real themes: its restatement can be annotated and counted across a large repertoire, which supports the measurability of thematic recurrence only.",
      "context": "Manual phrase-structure analysis of film themes (one theme per film).",
-     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation.",
+     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).",
      "directness": "indirect",
-     "counterevidence": "From the 1990s discursive and motto themes without such restatement become the majority, so recurrence is a style choice, not a universal.",
+     "counterevidence": "From the 1990s discursive and motto themes become the majority ([66]); motto themes repeat a motive or ostinato throughout and never reach a responding second half ([4]), so they show recurrence without the phrase-level restatement-and-response of grammatical themes: recurrence is a style choice, and recurrence alone is not development.",
      "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
      "cache_file": "richards2016-mto-film-themes.pdf",
      "source_url": "https://www.mtosmt.org/issues/mto.16.22.1/mto.16.22.1.richards.pdf",
@@ -339,8 +348,11 @@
       "locator_read": "paras [57]-[62], [69] read in docs/pdf/richards2016-mto-film-themes.pdf; 482 themes and 74% confirmed; pages corrected to 14-15 and 17",
       "date": "2026-12-03",
       "by": "RP-095",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review: partial on R2 (round 3)"
+     },
+     "verdict": "partial (not countable for R2; context only)",
+     "review_status": "reviewed: partial, indirect, not counted for R2 (independent-review-round3-C15, 2026-12-03): shows recurrence in human film themes but tests no conditioning or development operation, so it fails the why test for R2",
+     "change": "round 3: verdict partial on R2 (context only), counterevidence corrected for motto themes, per review-round3-C15"
     }
    ],
    "contrary": [
@@ -361,12 +373,12 @@
     }
    ],
    "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property.",
-   "argument_note": "Theme Transformer and MeloForm show that explicit theme or motif conditioning measurably raises theme recurrence and form-control accuracy, and SIARCT-CFP shows transformed recurrences can be detected computationally. The counterevidence that recurrence is not development (Theme Transformer Sec VIII-C) and that inexact-pattern detection has false positives is conceded: the reason claims measurable recurrence only, and detection error must be reported. Richards' count of basic-idea restatement in 482 film themes (pending re-review) adds only that recurrence is a countable property of human-composed themes."
+   "argument_note": "Theme Transformer and MeloForm show that explicit theme or motif conditioning measurably raises theme recurrence and form-control accuracy, and SIARCT-CFP shows transformed recurrences can be detected computationally, which is what the narrowed reason claims. The counterevidence that recurrence is not development (Theme Transformer Sec VIII-C) and that inexact-pattern detection has false positives is conceded: the reason claims measurable recurrence only, and detection error must be reported. Richards' corpus of 482 film themes is context only, not counted: it shows that recurrence is a countable property of human-composed themes but tests no operation, and its motto themes, which repeat a motive throughout without a responding second half, sharpen the concession that recurrence alone is not development."
   },
   {
    "id": "C15-R3",
    "text": "Because phrase variation expresses repetition patterns.",
-   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property that the one unconstrained generator family studied (the Jazz Transformer, a Transformer-XL trained on jazz lead sheets) fell short of; whether explicit structure supplies it must be measured on the realised output, since structure tokens alone did not guarantee it.",
+   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property of real music, and the unconstrained generator measured among the links counted here (the Jazz Transformer, a Transformer-XL trained on jazz lead sheets) fell short of it; whether explicit structure supplies it must be measured on the realised output, since structure tokens alone did not guarantee it and meeting a repetition target did not by itself improve listening scores (MeloForm).",
    "status": "narrowed",
    "links": [
     {
@@ -446,12 +458,12 @@
      "version": "published",
      "access": "full_text",
      "locator": "paras [7]-[8] (theme classes defined by repetition, variation, return or contrast; AA vs AB) and paras [60]-[61], Examples 37-38 (pp. 3 and 14 of 27)",
-     "finding": "The taxonomy defines phrase-level theme classes by the operation at the start of the second half (sentence: acceleration; clause: variation; period: return; composite: contrast). Across 482 themes the period, whose return of the basic idea is a large-scale repetition, is the most common class and the composite (contrast) the least common ([60], Example 37).",
+     "finding": "The taxonomy defines phrase-level theme classes by the operation at the start of the second half (sentence: acceleration; clause: variation; period: return; composite: contrast). Among the grammatical themes (74% of the 482 themes), the period, whose return of the basic idea is a large-scale repetition, is the most common class and the composite (contrast) the least common ([59]-[60], Example 37).",
      "entailment": "Repetition versus variation versus contrast at phrase level is an explicit, countable structural property of real themes, so it can be specified and checked in generated output.",
      "context": "Manual phrase-structure analysis of film themes (one theme per film).",
-     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity.",
+     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Labels partly rest on soundtracks transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).",
      "directness": "indirect",
-     "counterevidence": "From the 1990s discursive and motto themes without such restatement become the majority, so recurrence is a style choice, not a universal.",
+     "counterevidence": "From the 1990s discursive and motto themes become the majority ([66]); motto themes repeat a motive or ostinato throughout and never reach a responding second half ([4]), so the four phrase classes do not apply to them and phrase-level repetition structure is a style choice, not a universal.",
      "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
      "cache_file": "richards2016-mto-film-themes.pdf",
      "source_url": "https://www.mtosmt.org/issues/mto.16.22.1/mto.16.22.1.richards.pdf",
@@ -467,8 +479,9 @@
       "locator_read": "paras [7]-[8], [57], [60]-[61] read in docs/pdf/richards2016-mto-film-themes.pdf; pages corrected to 3 and 14",
       "date": "2026-12-03",
       "by": "RP-096",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review passed for R3 (round 3)"
+     },
+     "review_status": "reviewed: supports, indirect, counted for R3 (independent-review-round3-C15, 2026-12-03; \"among the grammatical themes\" wording and motto-theme correction applied)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1415623",
@@ -483,8 +496,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 2.1 and 2.3 (7,762 sections), Sec 3.1-3.2 and Table 1 (regression), Sec 4-5 (validation, F = 0.52 vs 0.36) (pp. 108-112)",
-     "finding": "On 7,762 annotated sections of Billboard songs, a graphical model and regression found that chorus-like sections are louder, sharper and rougher than other sections, with slightly higher and more salient pitch. A 1-nearest-neighbour classifier on these features alone reached F = 0.52 against a 0.36 random baseline, below repetition-based chorus detectors; section position had no direct dependency on chorusness in the model.",
-     "entailment": "Section function in real songs has measurable acoustic correlates beyond repetition, while repetition remains the stronger cue, so section-level structure is a property that can be measured on realised output rather than assumed from labels.",
+     "finding": "On 7,762 annotated sections of Billboard songs, a graphical model and regression found that chorus-like sections are louder, sharper and rougher than other sections, with slightly higher and more salient pitch. A 1-nearest-neighbour classifier on these repetition-independent features reached F = 0.52 against a 0.36 random baseline; the authors state, without a comparison figure, that this is below state-of-the-art methods using repetition (Sec 5). Section position had no direct dependency on chorusness in the model.",
+     "entailment": "Context only: section function in real songs has measurable acoustic correlates independent of repetition. The study deliberately excludes repetition, so it says nothing about repetition/variation structure being measurable and does not support C15-R3.",
      "context": "Audio descriptors on Billboard dataset sections with two-annotator labels.",
      "limitations": "Audio-only: timbre, loudness and pitch-salience features from recordings, not symbolic MIDI; correlational; modest classification accuracy; no generation test.",
      "directness": "indirect",
@@ -504,8 +517,11 @@
       "locator_read": "Sec 2.1, 2.3, 3.1-3.2, 4-5 read in docs/pdf/vanbalen2013-ismir-chorus.pdf; 7,762 sections and F = 0.52 vs 0.36 confirmed",
       "date": "2026-12-03",
       "by": "RP-096",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review: partial (round 3)"
+     },
+     "verdict": "partial (not countable for R3; context for section function only)",
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C15, 2026-12-03): repetition-independent audio correlates fail the why test for R3; \"below repetition detectors\" is the authors' unquantified assertion",
+     "change": "round 3: verdict partial, finding and entailment corrected per review-round3-C15"
     }
    ],
    "contrary": [
@@ -518,8 +534,8 @@
      "revision": 2
     }
    ],
-   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured.",
-   "argument_note": "Dai et al. and MeloForm measure phrase and section repetition structure directly, and the Jazz Transformer study shows one unconstrained generator family falling short of human repetition structure, which is all the narrowed reason claims about unconstrained generators. That study's own finding that structure tokens did not raise long-range repetition is the strongest counterevidence and is built into the reason: realised structure must be measured on output, not assumed from the plan. Richards' phrase-level theme classes and van Balen et al.'s audio correlates of chorus sections (both pending re-review) add only that repetition versus contrast is a countable property of human-composed music."
+   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured. Round 3 (review-round3-C15): revised_text scoped to the evidence counted here, not to all studies; Dai, Yu and Dannenberg 2022 (arXiv 2209.00182, counted under C17-R1 and C02-R3) also reports that deep sequence generators lacked salient phrase repetition, so the shortfall is not a single-study result; it is not merged into C15-R3 here. Richards counted (indirect); van Balen et al. partial (repetition-independent audio features). Counts 4 counted / 3 direct.",
+   "argument_note": "Dai et al. (2020) and MeloForm measure phrase and section repetition structure directly in symbolic music, Richards' corpus counts phrase-level return, variation and contrast classes among grammatical film themes, and the Jazz Transformer study shows the unconstrained generator it measured falling short of human repetition structure, which is all the narrowed reason claims about unconstrained generators. That study's own finding that structure tokens did not raise long-range repetition is built into the reason: realised structure must be measured on output, not assumed from the plan. MeloForm's own POP909_lm result is conceded as well: a label-conditioned model met its phrase-repetition labels 100% of the time yet scored lower in listening than MeloForm with variation, so hitting a repetition target is not merit, which matches the claim's no-quality stance. Van Balen et al.'s chorus study is context only, not counted: its audio features are measured independently of repetition."
   },
   {
    "id": "C15-R4",
@@ -608,7 +624,7 @@
      "finding": "Polyphonic passages of 1-5 voices were rendered from 4-s MIDI excerpts of existing music with a single recorded vocal timbre. In 24 listeners, accuracy in counting voices (Exp. 1) and sensitivity in following a cued voice (Exp. 2) fell as voice count and inharmonicity rose; a 20-listener control group checked the Exp. 2 task. In an exploratory analysis, cued edge (outer) voices were followed with significantly higher d' than inner voices in all voice-count and harmonicity conditions except two.",
      "entailment": "How easily a part is heard out depends on its register position relative to the other parts (edge versus inner), a score-computable property, supporting that pitch placement of parts is a perceptually relevant quantity.",
      "context": "Psychoacoustic experiments with synthesized polyphonic vocal passages (timbre cues minimised).",
-     "limitations": "The edge-voice effect comes from an exploratory analysis; pitch separation and part crossing were not manipulated; single synthesized vocal timbre; no test that enforcing ranges in generated music improves segregation. Scout reported N = 52; the paper reports 24 main and 20 control participants (7 overlapping).",
+     "limitations": "The edge-voice effect comes from an exploratory analysis; pitch separation and part crossing were not manipulated; single synthesized vocal timbre; no test that enforcing ranges in generated music improves segregation. Scout reported N = 52; the paper reports 24 main and 20 control participants (7 overlapping). Stimulus selection excluded identical notes across voices, and voice crossings occurred in only about 10% of the selected passages (stimulus construction); the edge-versus-inner effect is register position from an exploratory post hoc analysis that the authors frame as replicating earlier edge-salience work.",
      "directness": "direct",
      "counterevidence": "Following voices stayed above chance even with severely inharmonic tones, so segregation does not hinge on one cue.",
      "cache_sha256": "d64ea5042228a98f10a65485d3645e4249ac18129b91030915ae5c87357b56f1",
@@ -628,13 +644,17 @@
       "own_finding": true,
       "date": "2026-12-03",
       "by": "RP-097",
-      "status": "merged, awaiting re-review"
-     }
+      "status": "merged; re-review: partial (round 3)"
+     },
+     "verdict": "partial (not countable for R4; register position only)",
+     "review_status": "reviewed: partial, direct, not counted (independent-review-round3-C15, 2026-12-03): exploratory register-position effect; pitch separation and part crossing not manipulated; does not lift the one-lab concession",
+     "change": "round 3: verdict partial (directness kept direct, same basis as Fischer et al.) per review-round3-C15"
     }
    ],
    "contrary": [],
-   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled).",
-   "argument_note": "DeepBach shows per-voice range constraints can be enforced during sampling, and Fischer et al. and McAdams et al. show that score-computed pitch separation and part crossing bear on perceived segregation. The counterevidence is an absence: no study shows range bounds reduce collisions in generated music, and the perceptual support is orchestral and from one lab; both are conceded in the reason's wording. A voice-following study with synthesized vocal polyphony (Bogaard et al. 2025, pending re-review) found edge voices easier to follow only in an exploratory analysis, so the one-lab concession stands until re-review."
+   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged.",
+   "argument_note": "DeepBach shows per-voice range constraints can be enforced during sampling, and Fischer et al. and McAdams et al. show that score-computed pitch separation and part crossing bear on perceived segregation. The counterevidence is an absence: no study shows range bounds reduce collisions in generated music, the enforceability half rests on DeepBach alone, and the perceptual support for separation and crossing is orchestral and from one lab; all are conceded in the reason's wording. Bogaard et al. (2025, a second lab) found edge voices easier to follow than inner voices only in an exploratory analysis of register position, with separation and crossing not manipulated, so it is not counted and the one-lab concession stands.",
+   "no_direct_search": "RP-097 (2026-12-03): searches for a study showing that per-part range bounds reduce collisions, overlaps or crossings in generated music found none: WebSearch for voice crossing/overlap metrics in generated four-part harmony (Gray & Bunescu 2020 and Fang et al. 2020 PDFs searched for range, crossing and overlap terms: voice separation only, one qualitative sentence; Bach or Mock has no crossing criterion); OpenAlex 'voice crossing frequency corpus Bach chorales register overlap' (37 results, 10 examined, no relevant corpus study); Huron 2001 'Tone and Voice' sought via WebSearch and OpenAlex (paywalled, no lawful full text, unread). Trail in search-log-C15.jsonl lines 3-5, 13 and 15."
   }
  ],
  "counterargument": "Melody-structure measures may rise simply because the plan hard-codes them (circularity): chord-tone ratio and theme recurrence are partly optimisation targets, and corpora show that stylistically good melodies depart from chords (high non-chord tones) and from literal repetition. Improvements in these measures therefore show control, not musical merit.",
@@ -651,6 +671,10 @@
  "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab.",
  "wording_log": [
   "2026-12-03 lead pass: C15-R1 note (Genchel paraphrase) and C15-R3 note (one generator family) revised; Genchel contrary bearing corrected; from review-round2-C15-C16-C18-C19.json",
-  "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per round-2 review (C15-R3 revised_text: \"unconstrained generators tend to lack\" -> \"the one unconstrained generator family studied (the Jazz Transformer ...) fell short of\")"
+  "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per round-2 review (C15-R3 revised_text: \"unconstrained generators tend to lack\" -> \"the one unconstrained generator family studied (the Jazz Transformer ...) fell short of\")",
+  "2026-12-03 RP-094 (round 3, review-round3-C15 + lead decision): C15-R1 directness definition stated (measured on symbolic music) - MPB, Classical NCT, Dai 2020 direct; Reed bearing \"against a plain-triad chord label\", metric bearing marked as our inference; argument_note names MPB and NCT, drops \"pending\", concedes chord-tone ratio is a proxy",
+  "2026-12-03 RP-095 (round 3, review-round3-C15): Richards partial on C15-R2 (context only); motto-theme counterevidence corrected (they repeat a motive, lacking a responding second half; [4], [66]); argument_note drops \"pending re-review\"",
+  "2026-12-03 RP-096 (round 3, review-round3-C15 claim_wording + lead decision): C15-R3 revised_text \"Because repetition/variation structure at phrase and section level is a measurable property that the one unconstrained generator family studied (the Jazz Transformer, a Transformer-XL trained on jazz lead sheets) fell short of; whether explicit structure supplies it must be measured on the realised output, since structure tokens alone did not guarantee it.\" -> review proposal scoped to the links counted here, adding MeloForm (meeting a repetition target did not by itself improve listening scores); no claim that only one study exists (Dai et al. 2022, arXiv 2209.00182, also reports repetition shortfalls)",
+  "2026-12-03 RP-097 (round 3, review-round3-C15): Bogaard et al. 2025 partial on C15-R4; argument_note \"pending re-review\" replaced; no_direct_search added naming the collision-gap searches"
  ]
 }

@@ -46,3 +46,9 @@ US2 depends on US1's merge decision; US3 records US1's calls.
 ## Implementation strategy
 MVP = US1 (merge decision). Then US2 note, US3 logs, polish. Writes limited to lit/C15.json,
 lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T014 Mark Richards 2016 (doi:10.30535/mto.22.1.3) in C15-R2.links of lit/C15.json as partial, context only, not counted (tests no conditioning or development operation) with review_status citing review-round3-C15 per FR-009/FR-011 (contradicts)
+- [X] T015 Correct Richards' R2 counterevidence in lit/C15.json: post-1990 motto themes repeat a motive or ostinato throughout ([4]); they lack a responding second half, not restatement per FR-011 (contradicts)
+- [X] T016 Add to Richards' R2 limitations the single-analyst categorical labels from soundtracks partly transcribed by ear (note 15) and the author's concession that others may label boundary cases differently ([58]) per FR-011 (partial)
+- [X] T017 Rewrite C15-R2.argument_note: counted Theme Transformer, MeloForm, SIARCT-CFP; Richards named as context only (recurrence in human themes; tests no operation); motto themes sharpen the concession that recurrence alone is not development; drop "pending re-review"; wording_log entry; validate JSON per FR-006/FR-012 (partial)
