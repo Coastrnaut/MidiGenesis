@@ -11,7 +11,7 @@ implementation is done. Generated unchecked.
 
 - [x] CHK001 - Are the three acceptance words ("lofi", "boom bap", "pop") each tied to a named expected preset or an explicit announced fallback? [Completeness, Spec §SC-001, §US1]
 - [x] CHK002 - Is the content of the fallback announcement specified (what it names: fallback preset, that no genre word matched)? [Completeness, Spec §FR-004, Clarifications]
-- [ ] CHK003 - Are all offline prompt entry points that must carry the resolution enumerated (command line, simple studio flow, planner fallback report, lead composer, benchmark)? [Completeness, Spec §FR-005]
+- [x] CHK003 - Are all offline prompt entry points that must carry the resolution enumerated (command line, simple studio flow, planner fallback report, lead composer, benchmark)? [Completeness, Spec §FR-005]
 - [x] CHK004 - Is "every preset has analysis weights" defined against a single authoritative preset list and count (57)? [Completeness, Spec §FR-007, §SC-003]
 - [x] CHK005 - Is the basis vocabulary (authored, derived:<profile>, neutral) fully defined, including the rule choosing the derived profile? [Completeness, Spec §FR-007, Plan research R7]
 - [x] CHK006 - Are requirements stated for listing the alias table and inspecting a resolution without generating? [Completeness, Spec §FR-006]
@@ -27,15 +27,15 @@ implementation is done. Generated unchecked.
 ## Requirement Consistency
 
 - [x] CHK012 - Is the fallback preset consistent across spec assumptions, research R5, contracts and the announcement text? [Consistency]
-- [ ] CHK013 - Are the behaviour changes ("rock" -> rock, "waltz" -> folk_waltz, "hip hop" -> boom_bap) consistent between assumptions, research and edge cases, and flagged as intended changes? [Consistency, Spec §Assumptions]
+- [x] CHK013 - Are the behaviour changes ("rock" -> rock, "waltz" -> folk_waltz, "hip hop" -> boom_bap) consistent between assumptions, research and edge cases, and flagged as intended changes? [Consistency, Spec §Assumptions]
 - [x] CHK014 - Is the requirement that authored weight profiles stay unchanged consistent with appending derived profiles and the new basis field? [Consistency, Spec §FR-008]
-- [ ] CHK015 - Does the explicit-style override in the studio flow agree with the "nothing hidden" rule for an explicit --preset on the command line? [Consistency, Spec §Edge Cases, Clarifications]
+- [x] CHK015 - Does the explicit-style override in the studio flow agree with the "nothing hidden" rule for an explicit --preset on the command line? [Consistency, Spec §Edge Cases, Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 - Can SC-002 "0 silent fallbacks" be measured on a defined prompt test set (which prompts, which outputs)? [Measurability, Spec §SC-002]
+- [x] CHK016 - Can SC-002 "0 silent fallbacks" be measured on a defined prompt test set (which prompts, which outputs)? [Measurability, Spec §SC-002]
 - [x] CHK017 - Can SC-004 (every preset reachable by its own id or name) be checked mechanically against the catalogue? [Measurability, Spec §SC-004]
-- [ ] CHK018 - Is SC-005 specific about which fixtures/hashes may change and how a change is justified? [Measurability, Spec §SC-005]
+- [x] CHK018 - Is SC-005 specific about which fixtures/hashes may change and how a change is justified? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 

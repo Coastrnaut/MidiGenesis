@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
+- [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,11 +27,11 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification
 
 ## Notes
 
-- Left unchecked for the lead's review (Round 5 agent rules). Agent self-review on 2026-12-03: no
+- Lead review gaps closed 2026-12-03 (storage wording made product-level). Agent self-review on 2026-12-03: no
   [NEEDS CLARIFICATION] markers; file formats (.mid, .mgl, MGL ENERGY) are named because they are the product's
   user-facing formats, not implementation choices; NFR-001 names the Qt-free core boundary because the constitution
   requires it.

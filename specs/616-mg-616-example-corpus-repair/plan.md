@@ -22,11 +22,13 @@ gate, lead span, stepwise ratio, interval entropy and strong-beat chord-tone sha
 **Language/Version**: C++20 (MSVC, /W4 /WX) for the test; MGL 1 for the plans; Python 3 (stdlib) for evidence only
 
 **Primary Dependencies**: existing `mg_core` (mgl parser/compiler, analysis::hardGate, midi SMF writer), QtTest harness
-used by `test_mgl_corpus` (the test is already built in the core-only configuration through `mg_test_main.h`)
+used by `test_mgl_corpus` (a Qt test program in the `mg_qt_tests` runner, built only when Qt is enabled; the Qt-free
+core build proves the corpus through the `cli.mgl_corpus_*` tests instead)
 
 **Storage**: repository fixture files (`corpus.json` pins, `.mgl` plans, `pre_repair.json`)
 
-**Testing**: `ctest -R "mgl_corpus|mgl_robustness|mgl_schema|cli.mgl_corpus"` in Release and core-release presets
+**Testing**: `ctest -R "mgl_corpus|mgl_robustness|mgl_schema|cli.mgl_corpus"` in the Release preset (runs the new
+`test_mgl_corpus` cases) and the core-release preset (runs only the Qt-free `cli.mgl_corpus_*` and robustness tests)
 
 **Target Platform**: Windows x64 (local and `windows-ci`)
 

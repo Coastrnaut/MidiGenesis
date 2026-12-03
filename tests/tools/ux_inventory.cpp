@@ -1,6 +1,6 @@
 // ux_inventory: MG-302 baseline UX inventory of the live studio window.
 //
-//   ux_inventory [--json OUT.json] [--screenshots DIR] [--models-dir DIR] [--no-triggers]
+//   ux_inventory [--json OUT.json] [--screenshots DIR] [--no-triggers]
 //
 // Builds the real mg::gui::MainWindow with isolated temporary settings, journal, library and extension folder, an
 // in-memory credential store (never Windows Credential Manager), no audio device and no autosave. The window is
@@ -282,16 +282,15 @@ MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("MidiGenesis UX inventory"));
     QApplication::setOrganizationName(QStringLiteral("MidiGenesis"));
-    QString jsonOut, shotDir, modelsDir;
+    QString jsonOut, shotDir;
     bool triggers = true;
     const QStringList args = app.arguments();
     for (int i = 1; i < args.size(); ++i) {
         const bool hasValue = i + 1 < args.size();
         if (args[i] == QStringLiteral("--json") && hasValue) jsonOut = args[++i];
         else if (args[i] == QStringLiteral("--screenshots") && hasValue) shotDir = args[++i];
-        else if (args[i] == QStringLiteral("--models-dir") && hasValue) modelsDir = args[++i];
         else if (args[i] == QStringLiteral("--no-triggers")) triggers = false;
-        else return fail(QStringLiteral("usage: ux_inventory [--json OUT] [--screenshots DIR] [--models-dir DIR] [--no-triggers]"), 2);
+        else return fail(QStringLiteral("usage: ux_inventory [--json OUT] [--screenshots DIR] [--no-triggers]"), 2);
     }
     if (jsonOut.isEmpty() && shotDir.isEmpty()) return fail(QStringLiteral("nothing to do (--json and/or --screenshots)"), 2);
     const QString platform = QGuiApplication::platformName();
@@ -308,7 +307,6 @@ MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
     o.journalPath = tmp.filePath(QStringLiteral("recovery.mgj"));
     o.libraryPath = tmp.filePath(QStringLiteral("library.sqlite"));
     o.extensionDir = tmp.filePath(QStringLiteral("extensions"));
-    if (!modelsDir.isEmpty()) o.manifestDir = modelsDir;
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.credentialStore = std::make_shared<MemoryStore>();

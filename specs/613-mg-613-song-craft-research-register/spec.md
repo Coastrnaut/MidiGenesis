@@ -112,7 +112,10 @@ fabrication phrase (for example "we listened", "listeners preferred our", "our p
 - **FR-003**: Every row MUST carry a non-empty limit and a non-empty test cell.
 - **FR-004**: New published sources MUST use IDs S1100..S1149 only, each verified by one read-only fetch, with the
   exact section read, and MUST NOT include metadata that was not seen on the fetched page (no invented DOIs, pages or
-  authors).
+  authors). "Verified by a read-only fetch" means the entry records the fetch date (`access_date`), the fetch itself
+  (`verified_via`, naming the one read-only page fetch and its date), the page section actually read (`locator`, for
+  example "Abstract") and the depth reached (`verification_level`, for example `abstract`); details beyond that
+  section are not claimed.
 - **FR-005**: Each new source MUST be cited by at least one row, and its `informs` list MUST include every Round 5
   feature whose row cites it; the feature map MUST list it for those features.
 - **FR-006**: The note MUST contain a "No listening or user research" section and no sentence claiming this project
@@ -159,7 +162,11 @@ fabrication phrase (for example "we listened", "listeners preferred our", "our p
 
 ## Assumptions
 
-- The lab documents at the current main revision are the evidence base; numbers are quoted as the lab recorded them.
+- The lab documents at the current main revision are the evidence base; numbers are quoted as the lab recorded them
+  and are not re-measured by this feature. Risk: a lab number that is wrong or later revised by the research lead is
+  carried into the note unchanged; mitigation: every row cites the lab path (so the checker fails if the document is
+  moved or removed) and keeps the lab's own caveats in its limit cell, and the note states that lab numbers are
+  symbolic guard readings, not quality judgements.
 - Owner listening mentioned in the lab (first blind ratings, 1 of 3 decisive pairs agreeing with the metrics) is cited
   as the lab's record, not as new evidence from this feature.
 - Repository records outside docs/lab (the Round 4 handoff, real-run evidence) count as lab-style evidence for

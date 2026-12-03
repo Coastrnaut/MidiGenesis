@@ -28,7 +28,7 @@ excluded). The Visual C++ runtime DLLs are added by `InstallRequiredSystemLibrar
 
 | Path | Contents |
 |---|---|
-| `bin\` | `midigenesis.exe` (command line), `midigenesis_studio.exe` (studio), Qt and VC++ runtime DLLs, `qt.conf`, `models\` (manifests only, no weights), `extensions\sample_extension\` |
+| `bin\` | `midigenesis.exe` (command line), `midigenesis_studio.exe` (studio), Qt and VC++ runtime DLLs, `qt.conf`, `extensions\sample_extension\` |
 | `plugins\` | Qt plugins deployed by windeployqt (platform, styles, image formats, multimedia, `sqldrivers\qsqlite.dll`) |
 | `share\midigenesis\` | LICENSE (MIT), README, THIRD_PARTY_NOTICES, Qt/FFmpeg license texts, Qt third-party attribution page |
 

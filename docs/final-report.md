@@ -23,7 +23,7 @@ Ledger rules enforced by the validator:
 |---|---|---|
 | MG-008 CI | Running the workflow requires pushing to GitHub; that is not authorised. `.github/workflows/windows-ci.yml` is committed but has never run | Authorise a push. Confirm the SHA pin for the install-qt action |
 | MG-102 MusicXML | Well-formedness, structural checks and fixtures pass. Formal MusicXML 4.0 XSD validation needs the W3C XSD, which is not available offline | Approve obtaining the official XSD |
-| MG-128 Hybrid composition | No LLM or neural model is approved or configured. The offline fallback is validated, and the studio LLM path is gated and tested against a local fake server | Approve one exact model, e.g. a Qwen3 instruct build in LM Studio on 127.0.0.1, and add an approved manifest entry. A real run then records model id, runtime and timings |
+| MG-128 Hybrid composition | No LLM or neural model is approved or configured. The offline fallback is validated, and the studio LLM path is gated and tested against a local fake server | Approve one exact model, e.g. a Qwen3 instruct build in LM Studio on 127.0.0.1, and configure it as the local endpoint in the Models panel (the repository model manifest was removed on 2026-12-03). A real run then records model id, runtime and timings |
 | MG-135 Release candidate | The ZIP builds and launches with Qt and the toolchain removed from PATH. Acceptance requires an install on a clean Windows machine, and tagging needs your authorisation. Distribution is on license hold | Run the ZIP on a clean Windows 11 VM, resolve the license-hold actions, authorise the `v0.1.0` tag |
 
 ## 2. Real versus mock or automated-only
@@ -111,7 +111,8 @@ All 15 steps passed from an empty build tree. Evidence: `.autonomy/evidence/MG-1
 ## 7. Exact next step
 
 Start the local LLM server in LM Studio on `127.0.0.1:1234` and provide the exact model id, quantisation,
-license and approval. Then add the approved `Local LLM endpoint` manifest entry and run
+license and approval. Then configure it as the local LLM endpoint in the Models panel (the repository model
+manifest was removed on 2026-12-03; the endpoint is gated by loopback validation, network mode and consent) and run
 `ctest --preset windows-msvc-release` plus a studio "Plan with local LLM" composition. Record MG-128
 with the model identity and timings.
 

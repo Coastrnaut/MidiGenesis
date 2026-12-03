@@ -62,7 +62,6 @@ public:
         QString settingsFile;   // empty = default QSettings location
         QString journalPath;    // empty = AppLocalData/recovery.mgj
         QString libraryPath;    // empty = AppLocalData/library.sqlite
-        QString manifestDir;    // empty = <app>/models/manifests or repo default
         QString extensionDir;   // empty = <app>/extensions
         int autosaveMs = 60000;
         bool audioDevice = true;  // false = transport logic without opening an output device (tests)

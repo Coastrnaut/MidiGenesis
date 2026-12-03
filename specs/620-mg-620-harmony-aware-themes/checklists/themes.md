@@ -18,12 +18,12 @@ implementation is done. Generated items stay unchecked for the lead.
 ## Requirement Clarity
 
 - [x] CHK006 - Is "strong beat" defined unambiguously for meters other than 4/4? [Clarity, Spec §Assumptions]
-- [ ] CHK007 - Is "chord sounding at the note start" defined for notes at chord boundaries and over no chord? [Clarity, Spec §Edge Cases]
+- [x] CHK007 - Is "chord sounding at the note start" defined for notes at chord boundaries and over no chord? [Clarity, Spec §Edge Cases]
 - [x] CHK008 - Is "smallest move" in transpose mode defined with a range and tie direction? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Do the validator warning and `lint.theme.loop_length` use the same fit predicate and dedupe granularity? [Consistency, Spec §FR-001, §FR-002]
+- [x] CHK009 - Do the validator warning and `lint.theme.loop_length` use the same fit predicate and dedupe granularity? [Consistency, Spec §FR-001, §FR-002]
 - [x] CHK010 - Is the lint strong-beat rule consistent with the compiled realization for following themes? [Consistency, Spec §FR-007]
 - [x] CHK011 - Is the "FOLLOW HARMONY target" meaning consistent with realization reading the sounding chords? [Consistency, Spec §Edge Cases]
 

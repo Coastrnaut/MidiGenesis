@@ -25,7 +25,8 @@ main theme as the motif heard in the most sections and report unknown when no no
 
 **Project Type**: desktop app + Qt-free core library
 
-**Performance Goals**: no measurable compile slowdown (O(notes) tagging, O(themes) registration)
+**Performance Goals**: bounded cost per spec NFR-003 (O(notes) tagging, O(themes) registration, metric at most
+motifs x sections x notes); existing tests pass within unchanged CTest timeouts; no wall-clock benchmark claimed
 
 **Constraints**: Qt-free and network-free core; deterministic compile; MIDI bytes unchanged
 

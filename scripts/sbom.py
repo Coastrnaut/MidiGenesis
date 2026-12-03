@@ -7,8 +7,6 @@ Usage:
 Inputs:
   * docs/licenses/dependencies.json  runtime dependencies and build tools (facts, versions, licenses)
   * the repository's own MIT source (src, include, plugins, cmake, scripts, top-level CMake files)
-  * models/manifests/*.json          model/SoundFont manifests; any bundled or file-bearing entry that is
-                                     not approved is unresolved
   * --package DIR (optional)         every shipped file, hashed (SHA-1 + SHA-256) and mapped to a license
 
 Every shipped file must match a license rule below; anything that does not (unknown DLLs, model weights,
@@ -70,8 +68,6 @@ RULES = [
     ("bin/midigenesis_mcp.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/sample_extension.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/extension.json", "midigenesis", "MIT"),
-    ("bin/models/manifests/*.json", "midigenesis", "MIT"),
-    ("bin/models/profiles/*.json", "midigenesis", "MIT"),
     ("share/midigenesis/license", "midigenesis", "MIT"),
     ("share/midigenesis/readme.md", "midigenesis", "MIT"),
     ("share/midigenesis/third_party_notices.md", "midigenesis", "MIT"),
@@ -270,15 +266,6 @@ def build(root, package_dir, created):
 
     runtime_pkg("qt")
     runtime_pkg("msvc")
-
-    # models/manifests: nothing unapproved may be bundled or carry files.
-    for mf in sorted((root / "models" / "manifests").glob("*.json")) if (root / "models" / "manifests").is_dir() else []:
-        data = json.loads(mf.read_text(encoding="utf-8"))
-        for e in data.get("entries", []) + data.get("soundfonts", []):
-            status = (e.get("approval") or {}).get("status")
-            if (e.get("bundled") or e.get("files")) and status != "approved":
-                b.unresolved.append((f"{mf.relative_to(root).as_posix()}:{e.get('name')}",
-                                     f"manifest entry is bundled/has files but approval is '{status}'"))
 
     # (c) installed package tree
     if package_dir is not None:
