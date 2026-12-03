@@ -19,8 +19,13 @@ Proves that the Round 4 activation kept the cumulative plan and ledger consisten
     reproduce, with the Round 3 audit's allowance rules for later legitimate progress, and Round 4 identity fields
     equal to the manifest and the plan);
   * the ledger validator and the Round 3 migration audit pass (unless --no-validators).
+MG-612 (Round 5 activation): the Round 4 plan moved byte-identical to docs/archive/autocreator-round4.md and the active
+autocreator.md is the Round 5 plan (audited by round5_migration_check.py). The fourth plan document read here is that
+archive when it exists (else autocreator.md, for older checkouts); ledger records after MG-611 are set aside when the
+ledger declares `round5`, and are unexpected otherwise. The ledger's `round4` block keeps `plan: autocreator.md`, a
+historical fact.
 
-Usage: python -I scripts/round4_migration_check.py check [--ledger P] [--manifest P] [--plans R1 R2 R3 ACTIVE]
+Usage: python -I scripts/round4_migration_check.py check [--ledger P] [--manifest P] [--plans R1 R2 R3 R4]
        [--round4-plan P] [--round3-source P | --round3-source-rev REV] [--baseline-ledger P] [--no-validators]
 Exit 0 OK, 1 problems found, 2 unreadable input or unavailable git revision.
 """
@@ -49,9 +54,11 @@ MANIFEST_LAST = 610  # the original 29 entries (docs/round4/ledger-append.json);
 # plan documents (after MG-610) and as one pending ledger record (`ledger.py amend-round4`); never part of the manifest.
 AMENDMENTS = {"MG-611": "2026-12-02"}
 TOTAL = MANIFEST_LAST + len(AMENDMENTS)
+ROUND4_ARCHIVE = "docs/archive/autocreator-round4.md"  # MG-612: the Round 4 plan, archived at the Round 5 activation
 DEFAULT_PLANS = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
-                 ("round3", ARCHIVE), ("active", "autocreator.md"))
-DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "active": (582, TOTAL)}
+                 ("round3", ARCHIVE),
+                 ("round4", ROUND4_ARCHIVE if (ROOT / ROUND4_ARCHIVE).is_file() else "autocreator.md"))
+DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "round4": (582, TOTAL)}
 BLOCK = {"baseline_count": HIST, "new_count": NEW, "plan": "autocreator.md", "historical_plan": ARCHIVE,
          "append_manifest": MANIFEST}
 ROW = re.compile(r"^\| (MG-\d{3}) \| (.+?) \| (\w+) \|\s*$", re.M)
@@ -109,13 +116,13 @@ def audit_plans(plans: list, owner_text: str, r: Report) -> dict:
             r.problems.append(f"{e['id']} plan: heading in {e['doc']} has no dependency/slug/scope line")
     if ok:
         r.info.append(f"ids: plans {len(entries)} contiguous (" + ", ".join(f"{d} {per_doc[d]}" for d in DOC_RANGES) + ")")
-    active = dict(plans).get("active", "")
-    r4 = [e for e in entries if e["doc"] == "active"]
+    active = dict(plans).get("round4", "")
+    r4 = [e for e in entries if e["doc"] == "round4"]
     rows = Counter(m.group(1) for m in ROW.finditer(active))
     names = {m.group(1): m.group(2) for m in ROW.finditer(active)}
     for e in r4:
         if rows[e["id"]] != 1:
-            r.problems.append(f"{e['id']} index: {rows[e['id']]} row(s) in the active plan's feature index (expected 1)")
+            r.problems.append(f"{e['id']} index: {rows[e['id']]} row(s) in the Round 4 plan's feature index (expected 1)")
         elif names[e["id"]] != e["name"]:
             r.problems.append(f"{e['id']} index: row name differs from the entry heading")
     owner_norm = normalize_owner(owner_text)
@@ -125,7 +132,7 @@ def audit_plans(plans: list, owner_text: str, r: Report) -> dict:
         if fid not in act:
             continue  # reported by the ID check
         if act[fid] != block:
-            r.problems.append(f"{fid} plan: active entry differs from the owner plan {OWNER_PLAN}")
+            r.problems.append(f"{fid} plan: Round 4 plan entry differs from the owner plan {OWNER_PLAN}")
         a = next((e for e in r4 if e["id"] == fid), None)
         if a and a.get("phase") != own_entries.get(fid, {}).get("phase"):
             r.problems.append(f"{fid} plan: phase differs from the owner plan")
@@ -180,6 +187,11 @@ def audit_manifest(manifest: dict, plan: dict, r: Report) -> list:
 def audit_ledger(ledger: dict, mf: list, plan: dict, baseline: dict | None, r: Report) -> str:
     feats = ledger.get("features", [])
     ids = [f.get("id") for f in feats]
+    later = ids[TOTAL:]
+    if (later and isinstance(ledger.get("round5"), dict) and ids[:TOTAL] == [mg(n) for n in range(1, TOTAL + 1)]
+            and all(isinstance(i, str) and re.fullmatch(r"MG-\d{3,}", i) and num(i) > TOTAL for i in later)):
+        feats, ids = feats[:TOTAL], ids[:TOTAL]  # MG-612: Round 5 records follow; round5_migration_check.py audits them
+        r.info.append(f"later rounds: {len(later)} records after MG-{TOTAL:03d} (ledger declares round5)")
     block = ledger.get("round4")
     if block is None:
         if rmc.check_ids(ids, 1, HIST, "ledger (pre-extend)", r):
@@ -274,7 +286,8 @@ def main(argv=None) -> int:
     c = sub.add_parser("check")
     c.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json"))
     c.add_argument("--manifest", default=str(ROOT / MANIFEST))
-    c.add_argument("--plans", nargs=4, default=[str(ROOT / p) for _, p in DEFAULT_PLANS])
+    c.add_argument("--plans", nargs=4, default=[str(ROOT / p) for _, p in DEFAULT_PLANS],
+                   metavar=("R1", "R2", "R3", "R4"))
     c.add_argument("--round4-plan", default=str(ROOT / OWNER_PLAN))
     c.add_argument("--round3-source", default=None, help="file holding the Round 3 plan (default: git blob)")
     c.add_argument("--round3-source-rev", default=ROUND3_SOURCE_REV)
