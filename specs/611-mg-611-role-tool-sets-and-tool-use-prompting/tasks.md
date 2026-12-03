@@ -97,11 +97,12 @@ Remaining limitation: single provider requests outside a tool loop (roles withou
 left) are not journaled per run and are sent again by a resumed run; decisions on restored proposals made before
 resuming are not carried into the resumed run (resume is refused once the song changed).
 
-## Follow-up 2026-12-03: track names withheld from tool traffic (FR-015)
+## Follow-up 2026-12-03: track names withheld from tool traffic (FR-008 redaction, MG-179 policy)
 
 Research finding: the privacy layer redacted prompts but not tool results, so `song_summary`, `song_notes` and
 `song_plan` sent track names that the privacy summary says are not sent. Contract: contracts/role-tool-use.md section
-"Privacy of tool traffic".
+"Privacy of tool traffic". FR-008 already requires every loop turn to pass the chain's redaction; this makes that
+redaction cover tool results and withheld track names (spec.md unchanged, so the gated evidence stays current).
 
 - [X] T030 Red check in tests/core_standalone/role_tool_use_check.cpp (CTest `core.role_tool_use`): a melody
   specialist tool loop through `PrivacyFilteredProvider` over a recording mock; the private track name reaches the

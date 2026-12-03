@@ -31,7 +31,7 @@ All schemas strict: every property required, `additionalProperties: false`. Resu
 `SessionConfig::tools` (`std::shared_ptr<const RoleToolPolicy>`; null = no tools). Tool proposals: author = role,
 summary `tool proposal: <reason>`, merged in the role's stage.
 
-## Privacy of tool traffic (privacy fix 2026-12-03, FR-015)
+## Privacy of tool traffic (privacy fix 2026-12-03; FR-008 redaction under the MG-179 policy)
 `include/midigenesis/ai/privacy.h` (mg_core). `StructuredRequest::songTracks` (name, alias "<role> <n>"; never sent)
 is set by `ai::SongScopedProvider`, which the coordinator puts around the provider of every role step (and the
 critique iteration and the full-song windows put around theirs). `sanitizeRequest` (the chain's

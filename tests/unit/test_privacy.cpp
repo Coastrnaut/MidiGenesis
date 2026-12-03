@@ -227,7 +227,9 @@ void TestPrivacy::toolTrafficWithholdsTrackNames() {
     req.model = "m";
     req.songTracks = tracks;
     req.system = "Tracks: Alexandra Hook and Bass.";
-    ChatTurn assistant{"assistant", "reading alexandra hook", {{"t1", "song_notes", Json::parse(R"({"track":"Alexandra Hook","from_bar":1,"to_bar":2})").value()}}, {}};
+    ChatTurn assistant{"assistant", "reading alexandra hook", {{"t1", "song_notes", Json::parse(R"({"track":"Alexandra Hook","from_bar":1,"to_bar":2})").value()},
+                                                          {"t2", "song_summary", Json::object()},
+                                                          {"t3", "song_plan", Json::object()}}, {}};
     ChatTurn results{"user", "", {}, {{"t1", R"({"notes":[{"bar":1,"pitch":62}],"track":"Alexandra Hook"})", false},
                                         {"t2", R"({"tracks":[{"name":"Alexandra Hook","role":"lead"},{"name":"Bass","role":"bass"}]})", false},
                                         {"t3", "plan: TRACK Alexandra Hook { ROLE lead } from C:/" "Users/x/p.mgl", false}}};
@@ -239,6 +241,8 @@ void TestPrivacy::toolTrafficWithholdsTrackNames() {
     ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {reply, reply});
     PrivacyFilteredProvider f(inner, PrivacyPolicy{});
     const auto got = f.send(req);
+    QVERIFY2(got.ok, got.failure.message.c_str());
+    QCOMPARE(got.toolCalls.size(), std::size_t(1));
     const auto& sent = inner.lastRequest();
     std::string wire = sent.system;
     for (const auto& t : sent.turns) {
@@ -259,7 +263,7 @@ void TestPrivacy::toolTrafficWithholdsTrackNames() {
     QCOMPARE(r2["tracks"].asArray()[1]["role"].asString(), std::string("bass"));
     QVERIFY(sent.turns[2].toolResults[2].content.find("Users") == std::string::npos);  // tool results are redacted too
     QVERIFY(sent.turns[2].toolResults[2].content.find("TRACK lead 1 {") != std::string::npos);
-    QVERIFY(f.lastReport().trackNames >= 6);
+    QVERIFY(f.lastReport().trackNames >= 6);  // system, turn text, tool input, three tool results
     QVERIFY(f.lastReport().paths >= 1);
     // The reply's aliases are the real names again for the tools and the caller; a non-track "bass 1" stays.
     QCOMPARE(got.toolCalls[0].input["track"].asString(), std::string("Alexandra Hook"));
@@ -272,6 +276,7 @@ void TestPrivacy::toolTrafficWithholdsTrackNames() {
     share.shareTrackNames = true;
     PrivacyFilteredProvider g(inner, share);
     const auto got2 = g.send(req);
+    QVERIFY(got2.ok && got2.toolCalls.size() == 1);
     QVERIFY(inner.lastRequest().turns[2].toolResults[0].content.find("Alexandra Hook") != std::string::npos);
     QCOMPARE(got2.toolCalls[0].input["track"].asString(), std::string("lead 1"));
 }
