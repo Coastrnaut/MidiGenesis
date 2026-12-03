@@ -77,3 +77,17 @@ a guess.
 - [X] T021 Correct countable records: restore the RARR Sec 5.3 clause (up to 13% absolute attribution gain while changing only 10-20% of the text); PDB finding scope (>76% unit tests and <45% precision are GPT-5.1-Codex and DeepSeek-V3.2-Thinking; Claude Sonnet 4.5 and Gemini 2.5 Pro exceed 71% precision); Snell finding ("naive approach", train/test distribution shift) per review links C06-R2 (partial)
 - [X] T022 Adopt the reviewer's C06-R2 `revised_text` ("changes or damages ... correctly identified location ...") and log it in `wording_log` per review claim_wording r2_revised_text (partial)
 - [X] T023 Rewrite C06-R2 `argument_note` (<= 4 sentences): add Liu; Snell's distribution shift; PDB "unnecessary edits"; no counted music study supports R2; "when the check localizes the fault" per review argument_notes C06-R2 (partial)
+
+## Phase 9: Convergence (red team RP-143, `lit/redteam-C06.json` C06-R2)
+
+- [X] T024 Verify (DataCite identity, sha256, Sec 5.3 p. 9 read) and merge The Patchwork Problem (arxiv:2607.08981) into C06-R2 `contrary` with `merged_from` "redteam-RP-143", `revision` 3, "awaiting re-review" per redteam R2 missed_contrary/must_answer (missing)
+- [X] T025 Verify (DataCite, sha256, Abstract and p. 8 read) and merge Fernandes et al. 2026 (arxiv:2609.34994, prompted scoped ABC edits admitted 29.37%) into C06-R2 `contrary` (music_domain true, direct) and correct the R2 `note`/`no_direct_search` that no music study exists per redteam R2 missed_contrary/directness_disputes (missing)
+- [X] T026 Qualify Tyen et al. and Liu et al. links as oracle-location arms (Tyen locates at best 52.87%) per redteam R2 cherry_picking (partial)
+- [X] T027 Mark MusiChat preservation as by design and Snell's 38% flips as distribution-shift-attributed in their R2 entries per redteam R2 overstated_links (partial)
+- [X] T028 Record ControlScope (W7214774476) as screened, not verified (OpenAlex budget exhausted, no Crossref/DataCite identity found) in `screening-C06.csv` and the redteam_response per redteam R2 missed_contrary (partial) [implemented: identity found via Crossref/DataCite as arXiv 2609.34313, so verified and merged instead]
+- [X] T029 Narrow C06-R2 `revised_text` (wording_log), rewrite the argument_note (<= 4 sentences) and add `redteam_response` answering every R2 audit item, verdict, must_answer and base rate (10:1) per redteam R2 verdict/proposed_wording (missing)
+- [X] T030 Keep BeatEdit (doi:10.1145/3767308.3835589) marked "awaiting re-review" and log the merges in `search-log-C06.jsonl` per FR-010 (partial)
+
+## Phase 10: Convergence
+
+- [X] T031 Set `halves` on the three red-team contrary merges under C06-R2 (Patchwork "confined", Fernandes "confined", ControlScope "both") per data-model `halves` / quickstart step 3 (partial)
