@@ -108,3 +108,18 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 15: Convergence
 
 - [ ] T049 Lead: independent re-review of the round-6 C03-R3 narrowing (surface constraints only), the eight revision-3 contrary entries merged from redteam-RP-140-R3, the Vasileva 2026 link (revision 3) and redteam_response R3S-01..R3S-23, then rerun integrate.py per redteam-C03-R3.json and the merge rule (missing; owned by the lead)
+
+## Phase 16: Convergence
+
+- [X] T050 Correct the Liu-Tang variety reading in the C03-R3 contrary finding/bearing, revised_text cost clause and argument_note with review-round7 wording_proposals (liu_tang_contrary_variety; r3_revised_text_cost_clause: corpus gap present in the untrained base 0.276; D.21 entropy 2.06 -> 2.15; Table 54 0.449 -> 0.381) and re-answer R3S-15 per review-round7-C03.json liu_tang_contrary_review (contradicts)
+- [X] T051 Restrict the Liu-Tang link entailment to surface families (wording_proposals liu_tang_link_entailment) per review-round7-C03.json redteam_response_review R3S-16 (partial)
+- [X] T052 Update the C03-R3 no_direct_search conclusion (four links incl. Vasileva; Prismriver a design demonstration; verifiers validated at code level; red team's 14 preregistered + 11 supplementary queries as the source of the eight merged contraries) and R3S-17/R3S-18 per review-round7-C03.json no_direct_search_review (partial)
+- [X] T053 Add the in-source remedies to Yoon et al. (CALIF) and Moya et al. (audit-based selective control); mark the key/chords/sections and relative-key-tolerance mappings in Moya and V et al. entailments as red-team inference/analogy; update R3S-08..R3S-10 per review-round7-C03.json contrary_reviews and contrary_bearing_comment (partial)
+- [X] T054 Fix Masada-Bunescu (full-chord 70.1-83.2%, previous best 77.2, root only 79.3-88.9%; venue TISMIR 2019 doi:10.5334/tismir.18, arXiv v2 read), Chen-Su (eight recognisers; locator Sec 4 Discussion PDF pp.8-9) and SymPAC (indirect for the 'reliably' point) per review-round7-C03.json contrary_reviews (contradicts)
+- [X] T055 Vasileva link: 41%/5.7% as 15-model averages (Fig. 1 p.6) with the Sec 5 caveat (wording_proposals vasileva_finding); argument_note 'averaged over 15 LLMs' and 'non-peer-reviewed' per review-round7-C03.json argument_notes (partial)
+- [X] T056 Update the stale top-level C03-R3 redteam_response.response ('checkable realisers' clause) per review-round7-C03.json reason_wording_review (contradicts)
+- [X] T057 Clear review_status 'awaiting re-review', 'Unreviewed until the lead re-review' verification text and 'pending re-review' markers on all C03-R3 entries reviewed in rounds 5-7; record SymPAC directness change only as set by the reviewer per review-round7-C03.json structural_check (partial)
+
+## Phase 17: Convergence
+
+- [ ] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead)

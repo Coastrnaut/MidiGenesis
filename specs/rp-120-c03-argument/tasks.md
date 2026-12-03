@@ -99,3 +99,13 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 14: Convergence
 
 - [ ] T044 Lead: independent re-review of the round-6 revision-3 merges (M6(GPT)3 closest_work; Vasileva R3 link; 8 R3 red-team contraries) and of the narrowed revised_claim and node, then clear review_status per FR-004 and redteam-C03-R3.json/review-round6-C03.json (partial; lead-owned, not implementable by the worker)
+
+## Phase 15: Convergence
+
+- [X] T045 Replace the node's M6(GPT)3/Text2Score Final-wording sentence with the FR-005-compliant "Complementarity is unmeasured: ..." sentence, drop "costing variety" and write "R3's music evidence is one preprint" (proposed node scratchpad/rr7-c03/C03-node-proposed.md, <=275 words) per FR-005, FR-003 and review-round7-C03.json fr005_decision/node_review (contradicts)
+- [X] T046 Correct the counterargument field's verifier-cost sentence (text RLVR quality cost avoidable with a calibrated reward; music variety gap pre-exists training) and re-answer CL-06 per FR-004 and review-round7-C03.json claim_wording/liu_tang_contrary_review (contradicts)
+- [X] T047 Clear review_status/'Unreviewed' markers on the M6(GPT)3 closest_work entry (reviewed round 7) and add a claim-level review-round7 redteam_response item set with answer_type per review-round7-C03.json closest_work_review/structural_check (partial)
+
+## Phase 16: Convergence
+
+- [ ] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
