@@ -72,7 +72,7 @@ private slots:
     void backoffMatchesOracle();
     void policyValidation();
     void decideRetryMatrix();
-    void resilientPolicyRetriesTransientFailures();
+    void uncertainOutcomesAreNeverResent();
     void retriesAreBounded();
     void nonRetryableKindsAreNotRetried();
     void defaultPolicyKeepsMg176Behaviour();
@@ -230,6 +230,14 @@ void TestResilience::policyValidation() {
     p = resilientRetryPolicy();
     p.maxDelayMs = 100;
     QVERIFY(!validateRetryPolicy(p).ok());
+    // Owner rule: only rate limits may be resent automatically; a policy listing any other kind is refused.
+    for (auto k : {FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout, FailureKind::Network}) {
+        p = resilientRetryPolicy();
+        p.retryOn.push_back(k);
+        const auto v = validateRetryPolicy(p);
+        QVERIFY2(!v.ok() && v.error().code == "retry.invalid_policy", failureKindName(k).c_str());
+    }
+    QCOMPARE(resilientRetryPolicy().retryOn, std::vector<FailureKind>{FailureKind::RateLimited});
     // an invalid policy refuses before sending
     ScriptedModelProvider inner("scripted", localCaps(), {ok()});
     BudgetedProvider b(inner, {}, {});
@@ -242,43 +250,62 @@ void TestResilience::policyValidation() {
 
 void TestResilience::decideRetryMatrix() {
     const auto p = resilientRetryPolicy();
-    QVERIFY(decideRetry(p, makeFailure(FailureKind::Overloaded, "c", "m", 529), 0).retry);
-    QCOMPARE(decideRetry(p, makeFailure(FailureKind::Overloaded, "c", "m", 529), 1).waitMs, backoffDelayMs(p, 1));
+    QVERIFY(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 0).retry);
+    QCOMPARE(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 1).waitMs, backoffDelayMs(p, 1));
+    for (auto k : {FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout, FailureKind::Network})
+        QVERIFY2(!decideRetry(p, makeFailure(k, "c", "m", 500), 0).retry, failureKindName(k).c_str());
     QCOMPARE(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429, 2000), 0).waitMs, std::int64_t(2000));  // retry-after wins
     for (auto k : {FailureKind::Authentication, FailureKind::Permission, FailureKind::InvalidRequest, FailureKind::Refusal,
                    FailureKind::MalformedResponse, FailureKind::ContextExhausted, FailureKind::SpendLimit, FailureKind::NotFound})
         QVERIFY2(!decideRetry(p, makeFailure(k, "c", "m", 400), 0).retry, failureKindName(k).c_str());
-    auto told = makeFailure(FailureKind::ServerError, "c", "m", 500);
+    auto told = makeFailure(FailureKind::RateLimited, "c", "m", 429);
     told.retryable = false;  // x-should-retry: false
     const auto d = decideRetry(p, told, 0);
     QVERIFY(!d.retry);
     QVERIFY(QString::fromStdString(d.note).contains("said not to retry"));
-    QVERIFY(!decideRetry(p, makeFailure(FailureKind::ServerError, "c", "m", 500), 2).retry);  // bound reached
-    QVERIFY(QString::fromStdString(decideRetry(p, makeFailure(FailureKind::ServerError, "c", "m", 500), 2).note).contains("retries: 2 of max 2"));
+    QVERIFY(!decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 2).retry);  // bound reached
+    QVERIFY(QString::fromStdString(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 2).note).contains("rate-limit retries: 2 of max 2"));
     QVERIFY(!decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429, 120000), 0).retry);  // above maximum wait
 }
 
-void TestResilience::resilientPolicyRetriesTransientFailures() {
+void TestResilience::uncertainOutcomesAreNeverResent() {
+    // Owner rule: a 5xx, timeout or dropped connection after sending may have been processed (and charged); overload
+    // is not a rate limit. None of them is sent again by itself: one send, the failure goes back to the caller.
+    for (auto [k, status] : {std::pair{FailureKind::ServerError, 500}, std::pair{FailureKind::ServerError, 502},
+                             std::pair{FailureKind::ServerError, 503}, std::pair{FailureKind::Timeout, 504},
+                             std::pair{FailureKind::Timeout, 408}, std::pair{FailureKind::Network, 0},
+                             std::pair{FailureKind::Overloaded, 529}}) {
+        FakeClock clock;
+        ScriptedModelProvider inner("scripted", localCaps(), {fail(k, status), ok()});
+        BudgetedProvider b(inner, {}, {}, {}, &clock);
+        b.setRetryPolicy(resilientRetryPolicy());
+        const auto r = b.send(req());
+        QVERIFY2(!r.ok && r.failure.kind == k, failureKindName(k).c_str());
+        QCOMPARE(inner.calls(), 1);
+        QVERIFY(clock.sleeps.empty());
+        QCOMPARE(b.ledger().totals().attempts, 1);
+    }
+    // Rate limits are the one automatic resend: bounded, budget-checked and visible in the ledger.
     FakeClock clock;
-    ScriptedModelProvider inner("scripted", localCaps(), {fail(FailureKind::Overloaded, 529), fail(FailureKind::ServerError, 503), ok()});
+    ScriptedModelProvider inner("scripted", localCaps(), {fail(FailureKind::RateLimited, 429), fail(FailureKind::RateLimited, 429), ok()});
     BudgetedProvider b(inner, {}, {}, {}, &clock);
     b.setRetryPolicy(resilientRetryPolicy());
     QVERIFY(b.send(req()).ok);
     QCOMPARE(inner.calls(), 3);
     const auto p = resilientRetryPolicy();
     QCOMPARE(clock.sleeps, (std::vector<std::int64_t>{backoffDelayMs(p, 0), backoffDelayMs(p, 1)}));
-    QCOMPARE(b.ledger().totals().attempts, 3);  // every retry visible and budget-checked
+    QCOMPARE(b.ledger().totals().attempts, 3);
 }
 
 void TestResilience::retriesAreBounded() {
     FakeClock clock;
-    ScriptedModelProvider inner("scripted", localCaps(), {fail(FailureKind::Overloaded, 529)});
+    ScriptedModelProvider inner("scripted", localCaps(), {fail(FailureKind::RateLimited, 429)});
     BudgetedProvider b(inner, {}, {}, {}, &clock);
     b.setRetryPolicy(resilientRetryPolicy());
     const auto r = b.send(req());
-    QCOMPARE(r.failure.kind, FailureKind::Overloaded);
+    QCOMPARE(r.failure.kind, FailureKind::RateLimited);
     QCOMPARE(inner.calls(), 3);
-    QVERIFY(QString::fromStdString(r.failure.message).contains("retries: 2 of max 2"));
+    QVERIFY(QString::fromStdString(r.failure.message).contains("rate-limit retries: 2 of max 2"));
 }
 
 void TestResilience::nonRetryableKindsAreNotRetried() {

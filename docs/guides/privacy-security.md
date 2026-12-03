@@ -29,6 +29,10 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+  Automatic resend happens only after a rate limit (HTTP 429 that is not a spend limit), which the provider refuses
+  before processing. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
+  sending and streams that ended early may already have been processed and charged: the request is held as *outcome
+  unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
 The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
 studio, by `python -I scripts/offline_probe.py pre-acceptance --studio <midigenesis_studio.exe>`, which launches the

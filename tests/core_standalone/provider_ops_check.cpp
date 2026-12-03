@@ -77,7 +77,18 @@ int resilienceStep() {
     const auto p = resilientRetryPolicy();
     for (int n = 0; n <= 5; ++n) CHECK(backoffDelayMs(p, n) <= p.maxDelayMs);
     CHECK(!decideRetry(p, makeFailure(FailureKind::Authentication, "c", "m", 401), 0).retry);
-    CHECK(decideRetry(p, makeFailure(FailureKind::Overloaded, "c", "m", 529), 0).retry);
+    // Owner rule: only rate limits are resent automatically; uncertain outcomes (5xx, timeouts, dropped connections)
+    // and overload are held for the person, even when a policy lists them.
+    CHECK(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 0).retry);
+    for (auto k : {FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout, FailureKind::Network}) {
+        CHECK(!decideRetry(p, makeFailure(k, "c", "m", 500), 0).retry);
+        CHECK(!isAutoResendable(k));
+        RetryPolicy wide = p;
+        wide.retryOn.push_back(k);
+        CHECK(!validateRetryPolicy(wide).ok());
+        CHECK(!decideRetry(wide, makeFailure(k, "c", "m", 500), 0).retry);
+    }
+    CHECK(isAutoResendable(FailureKind::RateLimited));
     ScriptedModelProvider primary("local", localCompatibleCapabilities(false), {ok()});
     ScriptedModelProvider remote("remote", localCompatibleCapabilities(true), {ok()});
     const auto r = sendWithVisibleFallback(primary, &remote, request());

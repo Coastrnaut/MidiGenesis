@@ -300,19 +300,27 @@ never contains keys or prompt text:
 | 404 model or endpoint missing | `not_found` | no |
 | 400 / 413 bad request | `invalid_request` | no |
 | 400 "You have reached your specified ... API usage limits", 402, spend-cap 429 | `spend_limit` | never |
-| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` |
-| 500/502/503 | `server_error` | yes, unless `x-should-retry: false` |
-| 504 / timeout | `timeout` | yes |
-| 529 / `overloaded_error` | `overloaded` | yes |
+| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` (the only automatic resend) |
+| 500/502/503 | `server_error` | never: the outcome is uncertain; held for your decision |
+| 408 / 504 / client timeout / dropped connection | `timeout`, `network` | never: the outcome is uncertain; held for your decision |
+| 529 / `overloaded_error` | `overloaded` | never: you choose to wait and retry, continue offline or switch |
 | model declined | `refusal` | no |
 | answer not JSON, truncated or wrong shape | `malformed_response` | no |
 | request too long, or answer cut off because the context window filled | `context_exhausted` | no: shorten the request or score context |
 
-Retries happen in the single budget loop described above, so each one is budget-checked and shown
-in the ledger. The default policy retries only rate limits (MG-176). `resilientRetryPolicy()` also
-retries overload, server errors, timeouts and dropped connections: at most 2 retries, waiting the
-provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)` reduced by up to 20 percent
-deterministic jitter. Cancelling stops at once.
+**Automatic resend rule.** MidiGenesis resends a request by itself only after a rate limit (HTTP 429 that is not a
+spend limit), which the API refuses before processing. A request whose outcome is uncertain is never resent
+automatically: a server error (500/502/503) may arrive after the request body was processed and charged, and the same
+holds for timeouts (408, 504, client timeouts), connections dropped after sending and streams that ended early. Such a
+request is held: it is recorded as *outcome unknown* and listed for your decision, and it is sent again only when you
+choose retry and confirm the possible duplicate charge (MG-341/MG-372). Overload (529) pauses for your choice. The one
+other automatic repeat is a host name that could not be looked up: nothing left this computer, so nothing is resent.
+
+Rate-limit retries happen in the single budget loop described above, so each one is budget-checked and shown in the
+ledger. The default policy is `rateLimitOnlyPolicy` (MG-176). `resilientRetryPolicy()` also retries rate limits only,
+with backoff: at most 2 retries, waiting the provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)`
+reduced by up to 20 percent deterministic jitter. A policy that lists any other kind is refused before sending
+(`retry.invalid_policy`). Cancelling stops at once.
 
 **No silent remote fallback.** A fallback may only be the offline engine or a local provider. A remote
 provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";

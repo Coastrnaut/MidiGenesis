@@ -24,11 +24,17 @@ static_assert(kDefaultAutomaticAttempts <= kDefaultMaxAttempts, "automatic maxim
 FailureClass cls(const ai::ProviderFailure& f) { return classifyFailure(f).cls; }
 
 int checkClassification() {
-    // Transient: 500, 502, 503, 408, unresolvable host name before sending.
-    for (int s : {500, 502, 503, 408}) CHECK(cls(http(s)) == FailureClass::Transient);
+    // Transient: only an unresolvable host name before sending (proven unsent, nothing is resent).
     auto dns = classifyFailure(kind(ai::FailureKind::PolicyRefused, "net.dns_failed"));
     CHECK(dns.cls == FailureClass::Transient && dns.provenUnsent);
-    CHECK(!classifyFailure(http(503)).provenUnsent);
+    // Owner rule (fix 2026-12-03, paper item 2): a server error or a timeout after sending may have been processed, so
+    // its outcome is uncertain and it is held for the person (MG-341), never resent automatically.
+    for (int s : {500, 502, 503, 408}) {
+        const auto c = classifyFailure(http(s));
+        CHECK(c.cls == FailureClass::Ambiguous && !c.provenUnsent && !c.incomplete);
+        CHECK(decideRetryAction(c.cls, 1, RetryLimits{}) == RetryAction::AskPerson);
+    }
+    CHECK(cls(kind(ai::FailureKind::ServerError, "http.500")) == FailureClass::Ambiguous);  // status unknown
     // A provider "do not retry" hint makes a server error permanent.
     auto noRetry = http(500);
     noRetry.retryable = false;
@@ -104,7 +110,7 @@ int checkSessionIntegration() {
     policy.setKeepTaskStatus(true);
     {
         auto t = retry_scenario::newTask(store, "melody");
-        retry_scenario::ScriptedProvider p({http(503)});
+        retry_scenario::ScriptedProvider p({retry_scenario::dns()});
         auto run = runWithRetryPolicy(policy, p, retry_scenario::request(), retry_scenario::intentFor(t));
         CHECK(run.ok() && p.sends == 3 && run->steps.back().action == RetryAction::Exhausted);
         CHECK(retry_scenario::taskStatus(store, t.task) == TaskStatus::Running);  // left as the journal dispatch set it: the session owns tasks.status
@@ -119,7 +125,7 @@ int checkSessionIntegration() {
     {
         // A pause after the first send: the granted retry is recorded but not dispatched.
         auto t = retry_scenario::newTask(store, "drums");
-        retry_scenario::ScriptedProvider p({http(503)});
+        retry_scenario::ScriptedProvider p({retry_scenario::dns()});
         int admitted = 0;
         RetryRunOptions o;
         o.admit = [&admitted]() -> mg::Status {
@@ -133,7 +139,7 @@ int checkSessionIntegration() {
     {
         // Cancellation: no further request after the stop.
         auto t = retry_scenario::newTask(store, "pads");
-        retry_scenario::ScriptedProvider p({http(503)});
+        retry_scenario::ScriptedProvider p({retry_scenario::dns()});
         std::stop_source source;
         struct StopAfterSend final : ai::ModelProvider {
             ai::ModelProvider* inner = nullptr;

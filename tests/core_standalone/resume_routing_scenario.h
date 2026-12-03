@@ -562,7 +562,7 @@ inline std::string retryChainLinked(const std::function<WorkspaceStore&()>& open
     req.turns = {{"user", "eight bars", {}, {}}};
     req.maxTokens = 200;
     FlakyProvider mock;
-    mock.failures = {ai::makeFailure(ai::FailureKind::ServerError, "http.503", "unavailable", 503)};
+    mock.failures = {ai::makeFailure(ai::FailureKind::PolicyRefused, "net.dns_failed", "host name not found")};  // proven unsent: the only automatic retry
     PersistentBudgetProvider layer(mock, port, BudgetBinding{kLabel, "melody", "pp_00112233aabbccdd", "mock-model"}, prices());
     RetryRunOptions o;
     o.ledger = RetryRunOptions::LedgerLink{&port, layer.reservationFor(req), [&](const ProviderAttemptId& id) { return layer.adoptReservation(id); }};
