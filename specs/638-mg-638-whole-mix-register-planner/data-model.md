@@ -32,7 +32,7 @@ shift 0; `changed` iff some shift != 0 and after.collidingNotes < before.collidi
 - **PlanTrackBand** `{size_t track; string name; TrackRole role; string lane; optional<Band> current (REGISTER);
   Band observed (compiled seed 1 notes, empty when no notes); optional<Band> suggested; bool fixed;
   string fixedReason ("theme track" | "drums" | "engine refuses lane"); bool sustained; string reason; bool changed}`.
-- **PlanCandidate** `{string name ("lanes" | "lanes_missing" | "octaves"); map<size_t, Band> bands;
+- **PlanCandidate** `{string name ("lanes" | "lanes_missing" | "octaves" | "lanes_octaves" | "lanes_under"); map<size_t, Band> bands;
   vector<double> rates (per seed); double meanRate; bool compiled; string failure; bool identicalToCurrent}`.
 - **RegisterPlan** `{vector<PlanTrackBand> tracks; vector<uint64_t> seeds; vector<double> beforeRates;
   double beforeMean; vector<double> afterRates; double afterMean; vector<PlanCandidate> candidates;
@@ -41,5 +41,6 @@ shift 0; `changed` iff some shift != 0 and after.collidingNotes < before.collidi
 - `ok()` iff errorCode empty. When `changed` is false, `proposed` equals the input and `proposedText` is its
   canonical text.
 
-Error codes: `registers.parse`, `registers.invalid`, `registers.compile`, `registers.no_pitched` (note-level:
-reported as ok with no changes and a note), `registers.same_path` (CLI only), `registers.seeds` (bad seed list).
+Error codes (conditions in spec FR-013): `registers.parse`, `registers.invalid`, `registers.compile`,
+`registers.same_path` (CLI only), `registers.seeds` (bad seed list). A plan without pitched parts is not an error: ok,
+unchanged, note "no pitched parts: nothing to plan".
