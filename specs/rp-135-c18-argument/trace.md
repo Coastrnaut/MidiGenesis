@@ -87,3 +87,19 @@ Node rewritten to 275 words including the heading and the Check line (whitespace
 Untraced statements: 0. Perceived-coherence or quality claims: none. The red team's "RQ19 blocked" is kept as "RQ19 deferred" per preregistration.json (CL-03). Write scope: this task also edited lit/C18.json (claim-level redteam_response, revised_claim, counterargument, wording_log) under the lead's reconcile brief, which overrides FR-008 for these fields. The checklist `checklists/argumentation.md` is still open for the reviewer.
 
 Counting-field check (T026): C18.json parses; 19 links, all `access == "full_text"` with a sha256. Three revision-3 links had only `cache_source_url` (Mandel 2005, Nasrullah IJCNN 2019, Batlle-Roca arxiv:2407.14364), so `source_url` was set to that same URL. Ten links below revision 3 have no `source_url`; integrate.py accepts them, and they are reported to the lead: ismir:2013-210, ismir:2007-341, doi:10.1007/978-3-031-34732-0_24, doi:10.5334/tismir.116, ismir:2015-janssen, doi:10.1080/09298215.2024.2423610, ismir:2017-bittner, doi:10.1371/journal.pone.0316963, doi:10.1007/s42979-022-01220-y, arxiv:2509.13658. All nine redteam-RP-155 merges have `source_url` and `cache_sha256`.
+
+## Round 4 revision (review-round4-C18, 2026-12-03)
+
+| Node sentence (changed) | Source |
+|---|---|
+| Warrant R1: within-album spectral similarity exceeds a same-artist baseline in audio | C18-R1 revised_text (round 4); links Mandel, Nasrullah, Flexer and Schnitzer 2009, Flexer 2007 (counted) |
+| Warrant R2: "(Janssen; Savage; weaker: Meredith; Krause on opera audio)" | review-round4 node_review; C18-R2 links (Janssen, Savage direct; Meredith, Krause indirect) |
+| Warrant R3: Neto 2024/2025 and Schweiger against shuffles; Bittner a checkable transition objective | review-round4 node_review; C18-R3 links |
+| Warrant R4: Yin, Choi, Batlle-Roca catch near-verbatim copies (Sturm moved to Qualifiers) | C18-R4 links; review-round4 links Sturm note |
+| Qualifier: R1 motivates, does not support, a palette constraint; no symbolic counterpart found | C18-R1 argument_note and no_direct_search (round 4 search, 11 queries) |
+| Qualifier: transformed copies largely evaded expert screening (Sturm) | C18-R4 Sturm entailment (3745 by no judge, Sec 4.1; 98 only after rating, Table 2 caption) |
+| Qualifier: Daikoku 2020, cross-cultural traditional songs | C18-R4 contrary doi:10.31234/osf.io/76fmq (reviewed round 4) |
+| Edges: C15 and C13 dropped | review-round4 node_review: not reciprocated in C15.md or C13.md (other nodes not edited) |
+
+Word count after revision: 274 (wc -w, heading included). Counted links (integrate.py logic run on a scratch copy): R1 5/3, R2 4/2, R3 4/0, R4 5/4.
+Counting-field check: all 9 revision-3 links have source_url, access full_text and cache_sha256. 10 older links (revision < 3) have `url`, access full_text and cache_sha256 but no `source_url`; integrate.py counts them (provenance rule applies to revision >= 3 only). Reported to the lead, not changed.
