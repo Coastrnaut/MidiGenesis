@@ -49,3 +49,12 @@ MVP: US1.
 - [X] T018 Relabel Oore et al. (C16-R3 link) directness "direct" with lead_fix "directness per C16 rule (round-3 review)", per lead decision 1 (missing)
 - [X] T019 Revise C16-R3.argument_note: drop "pending re-review"; Nelias's gain required moving the rhythm-section offbeats too, its groove ratings moved much less than swing; Datseris and Nelias are one group; keep the closing sentence, per review-round3-C16 argument_notes C16-R3 (partial)
 - [X] T020 Record round-3 counts (R3 4 counted, 4 direct after Oore relabel) in specs/rp-100-c16-r3-evidence/research.md, per review-round3-C16 reasons C16-R3 (missing)
+
+## Phase 8: Convergence
+- [X] T021 Verify Cancino-Chacon et al. 2018 Sec 4.1.3 (velocity-to-loudness mapping not standardized, non-linear, instrument-dependent) and add it as a C16-R3 contrary entry (merged_from "redteam-RP-153", revision 3, awaiting re-review); answer which renderer the MidiGenesis velocity and energy measurements assume (X3 measures MIDI velocity numbers; no renderer), per redteam-C16 R3 missed_contrary/cherry_picking/must_answer (missing)
+- [X] T022 Verify Pop Music Transformer Sec 4 (finer 32nd/64th grid for swing and microtiming gave fragmented output) and add it as a C16-R3 contrary entry, per redteam-C16 R3 missed_contrary (missing)
+- [X] T023 Adopt a conceded C16-R3 revised_text (velocity and onset timing are the standard measurable parameters; velocity has no standard loudness mapping across renderers; performed microtiming rated no better than quantized; supports measurement and control of the parameters, not their perceived effect) and log it citing RP-153, per redteam-C16 R3 verdict concede (missing)
+- [X] T024 Relabel the Cancino-Chacon link indirect (review, descriptive) with lead_fix, and add to Nelias limitations that directness holds for the MIDI timing manipulation while the outcome is listener ratings of rendered audio, per redteam-C16 R3 directness_disputes (partial)
+- [X] T025 Add to the Oore link limitations that its R3 support is design rationale (10 ms steps, 32 velocity bins), not a test of control, per redteam-C16 R3 overstated_links (partial)
+- [X] T026 Record C16-R3 redteam_response (each audit item, including the paywalled Davies 2013 and Fruhauf 2013 left unread, verdict, must_answer, base rate) and rewrite the argument_note, per reconcile brief (missing)
+- [X] T027 Record the red-team answers, verification and counts (R3 4 counted, 3 direct) in specs/rp-100-c16-r3-evidence/research.md, per FR trace (missing)

@@ -56,3 +56,10 @@ T013 → T014 → T015 → T016. MVP: US1.
 
 ## Phase 9: Convergence
 - [X] T023 Restrict the Makris et al. 2022 verdict_rule in lit/C16.json C16-R2 to the Grooviness listener rating (groove consistency is fidelity to the reference, not cross-part), consistent with T017, per FR-013 (contradicts)
+
+## Phase 10: Convergence
+- [X] T024 Verify MuseGAN's shuffled-pairing check (real vs shuffled TD 1.57 vs 1.59 ... 1.02 vs 1.12) and add it as a C16-R2 contrary entry (merged_from "redteam-RP-153", revision 3, awaiting re-review); answer the must_answer with the size of PopMAG and JukeDrummer differences, per redteam-C16 R2 missed_contrary/must_answer (missing)
+- [X] T025 Verify and merge the Multitrack Music Transformer (arXiv 2207.06983, Table 3 groove consistency 91.90-92.90 vs 93.05; Sec 4.3 reference closeness vs listening) as C16-R2 contrary with screening row and search-log entry, per redteam-C16 R2 missed_contrary (missing)
+- [X] T026 Adopt a conceded C16-R2 revised_text (harmonic agreement symbolic, beat alignment with a reference part audio, one listener rating of fit; symbolic cross-part metrics separate real from re-paired tracks weakly, coupling can overshoot; no study of onset alignment between generated symbolic parts or of rule-based role rhythms) and log it citing RP-153, per redteam-C16 R2 verdict concede (missing)
+- [X] T027 Record C16-R2 redteam_response (each audit item including the paywalled doi:10.2307/843786 left unverified, the node's "R2 extends it across parts", verdict, must_answer, base rate) and rewrite the argument_note, per reconcile brief (missing)
+- [X] T028 Record the red-team answers, verification and counts in specs/rp-099-c16-r2-evidence/research.md, per FR trace (missing)

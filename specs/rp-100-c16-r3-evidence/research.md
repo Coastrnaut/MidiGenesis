@@ -56,3 +56,16 @@
 - argument_note revised (no "pending"; Nelias needs the rhythm-section offbeats moved and moved groove much less).
 - Round-3 counts for C16-R3: 4 counted (Gillick, Cancino-Chacón, Oore, Nelias), 4 direct. Contrary (accurate, not
   counted): Cancino-Chacón generalisation remark, Datseris 2019, Senn 2016.
+
+## Red team RP-153 (redteam-C16.json) answered
+
+- Verdict concede accepted: C16-R3 `revised_text` conceded (standard measurable parameters; velocity has no standard
+  loudness mapping; performed or random microtiming rated no better than quantized); logged; status narrowed.
+- Verified merges (contrary, `merged_from` "redteam-RP-153", revision 3, awaiting re-review):
+  - Cancino-Chacón et al. 2018 Sec 4.1.3: Crossref match; docs/pdf/cancino2018.pdf sha256 9eae0baf...; read.
+  - Pop Music Transformer Sec 4 finer grid: docs/pdf/2002.00212.pdf sha256 fc12c621...; read.
+- Davies et al. 2013 and Frühauf et al. 2013: paywalled, not read; screening rows record them as not merged.
+- Directness: Cancino-Chacón link relabelled indirect (review); Nelias kept direct with the outcome type stated.
+- must_answer: X3 measures MIDI velocity numbers in 8-bar previews; no renderer or soundfont; perceived dynamics are
+  not measured.
+- Counts: C16-R3 4 counted, 3 direct (was 4 direct); contrary 3 + 2 merged pending re-review.

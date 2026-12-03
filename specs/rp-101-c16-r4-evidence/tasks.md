@@ -47,3 +47,12 @@ Run after RP-100's writes to lit/C16.json (shared file). MVP: US1.
 - [X] T017 Correct the London, Polak and Jacoby finding to "15 performances of three pieces" (about 42,297 onsets) and state that the Western accent-onset contrast is a literature comparison; add lead_fix, per review-round3-C16 R4 London (partial)
 - [X] T018 Revise C16-R4.argument_note: drop "pending re-review"; Nelias as tempo conditioning within one genre (trend unchanged across jazz sub-genres), not genre conditioning; no "far wider than Western defaults"; keep the soft, non-monotone answer, per review-round3-C16 argument_notes C16-R4 (partial)
 - [X] T019 Record round-3 counts (R4 6 counted after rewording: ballroom pair, Yang and Lerch, Srinivasamurthy, London et al., Nelias; 2 direct) in specs/rp-101-c16-r4-evidence/research.md, per review-round3-C16 reasons C16-R4 (missing)
+
+## Phase 8: Convergence
+- [X] T020 Verify and merge Sturm 2013 (arXiv 1306.1461; 93 mislabelings, Sec 2.4; accuracy down 22 points, Sec 4.2) as C16-R4 contrary (merged_from "redteam-RP-153", revision 3, awaiting re-review) with screening row and search-log entries, per redteam-C16 R4 missed_contrary (missing)
+- [X] T021 Add the Multitrack Music Transformer (reference closeness ranked systems unlike listeners; groove consistency within 1.2 points) as a C16-R4 contrary entry, verified, per redteam-C16 R4 missed_contrary (missing)
+- [X] T022 Verify and merge Loughran and O'Neill 2017 (doi:10.5920/jcms.2017.12; style-referenced evaluation assumes human-made music is the target) as C16-R4 contrary with screening row, per redteam-C16 R4 missed_contrary (missing)
+- [X] T023 Narrow C16-R4 revised_text (soft defaults; labels can be noisy; closeness reported as fidelity to a reference, not quality) and log it citing RP-153; answer must_answer on how MidiGenesis ranges are sourced (hand-set general-practice presets, out-of-range allowed with a note, no corpus labels) and label noise, per redteam-C16 R4 verdict narrow/must_answer (missing)
+- [X] T024 Narrow the Yang and Lerch entailment to reference-relative evaluation (not evidence that conditioned ranges improve control), per redteam-C16 R4 overstated_links (partial)
+- [X] T025 Record C16-R4 redteam_response (each audit item including the Nelias directness dispute, verdict, must_answer, base rate) and rewrite the argument_note, per reconcile brief (missing)
+- [X] T026 Record the red-team answers, verification and counts in specs/rp-101-c16-r4-evidence/research.md, per FR trace (missing)
