@@ -65,7 +65,7 @@ bool isStrongBeat(const Context& ctx, Tick t) {
     return k == 0 || (num == 4 && k == 2) || (num == 6 && k == 3);
 }
 
-void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high) {
+void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high, const std::vector<bool>* frozen) {
     if (notes.empty() || ctx.chords.empty()) return;
     low = std::clamp(low, 0, 127);
     high = std::clamp(high, 0, 127);
@@ -88,7 +88,8 @@ void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, i
     for (std::size_t pos = 0; pos < order.size(); ++pos) {
         Note& n = notes[order[pos]];
         const ChordEvent* ch = ctx.chordAt(n.start);
-        if (isStrongBeat(ctx, n.start) && ch && !ch->pitchClasses.empty() && !isChordTone(ch, n.pitch)) {
+        const bool keep = frozen && order[pos] < frozen->size() && (*frozen)[order[pos]];  // statement notes placed by the engine
+        if (!keep && isStrongBeat(ctx, n.start) && ch && !ch->pitchClasses.empty() && !isChordTone(ch, n.pitch)) {
             const int next = pos + 1 < order.size() ? notes[order[pos + 1]].pitch : -1;
             int best = -1;
             long bestScore = 0;
@@ -110,6 +111,41 @@ void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, i
         if (auto g = gramEndingWith(n.pitch); !g.empty()) ++grams[g];
         out.push_back(n.pitch);
     }
+}
+
+std::vector<Note> chooseChordStatement(const std::function<std::vector<Note>(int)>& place, const Context& ctx, int low, int high, Tick end,
+                                       std::map<std::vector<int>, int>& used) {
+    auto pattern = [&](const std::vector<Note>& v) {
+        std::vector<int> iv;
+        for (std::size_t i = 1; i < v.size(); ++i)
+            if (v[i].start < end) iv.push_back(v[i].pitch - v[i - 1].pitch);
+        return iv;
+    };
+    auto inRange = [&](const std::vector<Note>& v) {
+        for (const auto& n : v) if (n.start < end && (n.pitch < low || n.pitch > high)) return false;
+        return true;
+    };
+    auto chordTones = [&](const std::vector<Note>& v) {
+        int k = 0;
+        for (const auto& n : v)
+            if (n.start < end && isStrongBeat(ctx, n.start) && isChordTone(ctx.chordAt(n.start), n.pitch)) ++k;
+        return k;
+    };
+    std::vector<Note> best = place(0);
+    if (ctx.chords.empty()) return best;  // nothing to fit: the statement stays as the engine wrote it
+    const bool needRange = inRange(best);
+    int bestCt = chordTones(best);
+    bool bestUsed = used.count(pattern(best)) > 0;
+    for (int m = 1; m <= 3; ++m)
+        for (int k : {-m, m}) {
+            std::vector<Note> v = place(k);
+            if (needRange && !inRange(v)) continue;
+            const int ct = chordTones(v);
+            const bool u = used.count(pattern(v)) > 0;
+            if (ct > bestCt || (ct == bestCt && u && !bestUsed)) { best = std::move(v); bestCt = ct; bestUsed = u; }
+        }
+    ++used[pattern(best)];
+    return best;
 }
 
 StrategyFn withChordSnap(StrategyFn fn) {

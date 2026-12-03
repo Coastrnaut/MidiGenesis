@@ -68,3 +68,26 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
   phrase_sentence (0.286) stay below 0.7; at `length = 3` and `unit_bars = 4` they reach 0.725 and 0.730. A real fix
   needs the snap inside the engines (snap the source motif against each target chord before it is repeated), which is
   a per-engine change left as a follow-up proposal.
+
+## D8 - Statement snap inside the engines (lead follow-up: all five at defaults)
+- **Change**: the snap moved into the two engines' repetition logic (contracts/engine-parameters.md, "Statement snap").
+  Classic motif_* engines: each motif statement takes an extra diatonic shift (k in -3..3) chosen for strong-beat chord
+  tones, preferring an interval pattern already stated; no note snap afterwards. phrase_* engines: per material one
+  shift plus per-note changes shared by all its statements (the basic idea and its repetition stay identical in
+  intervals), then the note snap for the free notes only (approach lines, cadences).
+- **Measured** (lab songs, 4 x seeds 1-3, defaults, snap on: strong-beat chord tones / motif recurrence):
+  antecedent_consequent 1.000/0.956; motif_interpolation 1.000/0.923; motif_interval_contraction 1.000/0.904;
+  motif_sequence_up 0.881/0.707 (was 1.000/0.615); phrase_sentence 0.884/0.481 (was 1.000/0.286). With
+  `length = 3`: 0.958/0.713; with `unit_bars = 4`: 0.985/0.651 (was 0.730). Snap off unchanged (0.563/0.907,
+  0.499/0.702); catalogue fixtures byte-identical.
+- **Intermediate variants for phrase_sentence** (same songs): per-material shift only + free-note snap 0.760/0.545
+  (fails CT); shift + per-note changes without the free-note snap 0.795/0.491 (fails CT); shift + per-note changes +
+  free-note snap 0.884/0.471; with the step-keeping tie-break 0.884/0.481 (kept).
+- **Result**: motif_sequence_up meets the acceptance at defaults (>= 0.85 and >= 0.7). phrase_sentence does not: 0.481.
+- **Reason**: the sentence draws new random material for every 8-bar sentence, so most of its unsnapped recurrence
+  (0.702) comes from chance repeats of small scale steps (the material moves by one or two degrees) across the song,
+  not from repeated cells; only the basic idea and its exact repetition (a quarter of the notes) repeat by design.
+  Putting about 85% of the strong beats on chord tones replaces many steps with thirds and fourths, widening the
+  interval vocabulary, so those chance repeats disappear; keeping the basic idea and repetition identical (done) is not
+  enough. Reaching 0.7 would need the sentence to reuse material across sentences or to repeat its continuation
+  pattern, which changes the engine's musical design (proposal, not done here).

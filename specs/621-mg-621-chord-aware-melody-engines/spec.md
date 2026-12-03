@@ -197,7 +197,11 @@ without `span = 7`; compare stepwise ratio.
 - **FR-002**: With `chord_snap = 1`, each generated note that starts exactly on a strong beat and is not a tone of the
   chord sounding there MUST move to a pitch within a fourth, inside the track register, whose pitch class belongs to
   that chord, chosen by the rule in Clarifications (repeated interval pattern first, then nearest). Other notes,
-  durations, onsets and velocities MUST NOT change.
+  durations, onsets and velocities MUST NOT change. Exception (statement snap, lead follow-up): the classic motif_*
+  engines move each motif statement as a whole by an extra diatonic shift (at most three scale steps), and the phrase_*
+  engines move every statement of one material by the same per-note changes plus the note snap for the free notes, so
+  repeated cells keep their intervals; there off-beat notes of a statement may move with it, onsets, durations and
+  velocities stay unchanged, and the strong-beat chord-tone share is at least 0.85 rather than complete.
 - **FR-003**: With `chord_snap = 0` or absent, every engine's output MUST be byte-identical to the output before this
   feature (all catalogue fixture fingerprints and all existing fixture hashes unchanged).
 - **FR-004**: `search_cadence_target` MUST succeed in 3/4 with `phrase_bars = 3` on spans whose last phrase would be a
@@ -264,7 +268,9 @@ without `span = 7`; compare stepwise ratio.
 - **SC-001**: With `chord_snap = 1`, each of the five chord-blind lead engines reaches a mean strong-beat chord-tone
   share of at least 0.85 over the four lab songs (seeds 1-3) and a mean motif recurrence of at least 0.7, at the
   acceptance parameters of Clarifications (defaults; `motif_sequence_up` `length = 3`; `phrase_sentence`
-  `unit_bars = 4`); the default-parameter rows of those two engines are reported, not hidden.
+  `unit_bars = 4`); the default-parameter rows of those two engines are reported, not hidden. Lead follow-up: the
+  target is all five at defaults; motif_sequence_up meets it with the statement snap, phrase_sentence does not (see
+  research.md D8 for the measured values and the reason).
 - **SC-002**: 0 catalogue fixture fingerprints and 0 existing fixture hashes change with the new options off.
 - **SC-003**: The lab folk song compiles with `search_cadence_target` and `phrase_bars = 3` for seeds 1-3 (0 failures,
   against 27 of 27 before).

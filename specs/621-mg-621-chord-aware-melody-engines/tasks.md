@@ -103,3 +103,11 @@ MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (
 - [X] T028 Merge main (MG-615/616/618/619/622 and fixture fixes) into the branch; re-run CMake (new sources); regenerate the MCP interop fixtures tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl and resources_2026-07-28.expected.jsonl from the server's actual output (only the engine-catalog resource size changes, 42623 -> 44550, from the new parameters; version kept as @VERSION@)
 - [X] T029 Re-count `mgl.compile.density_strong_beats` notes on the repaired corpus (ambient_tidal_glass 4, house_night_signal 5; 2 of 9 songs; 0 on the 8 lint songs)
 - [X] T030 Try one per-motif-instance snap design (whole-bar chromatic cell shift before the note snap), re-measure the five engines at defaults, keep the best (the gram-aware note snap) and record the values and reason in research.md D7
+
+## Phase 12: Convergence (lead follow-up: statement snap at defaults)
+
+- [X] T031 Merge main (MG-624, MG-626, MG-629) into the branch; keep both test registrations in tests/CMakeLists.txt; re-run CMake per SC-002 (partial)
+- [X] T032 Add `chooseChordStatement` (include/midigenesis/generators/math.h, src/generators/melody.cpp) and use it for every motif statement in the classic motif_* engines (src/generators/catalog.cpp), without a note snap afterwards, per SC-001 (partial)
+- [X] T033 Choose one shift and shared per-note changes per material in the phrase_* realiser, freeze the statement notes and note-snap only the free notes (src/generators/phrase_architecture.cpp, include/midigenesis/generators/phrase_architecture.h) per SC-001 (partial)
+- [X] T034 Regression tests: the core check runs all five engines at defaults with per-engine floors and requires the statement-snap engines to recur more than a plain note snap; test_phrase_architecture expects the chord_snap parameter per FR-013 (missing)
+- [X] T035 Re-measure the five engines at defaults (measure_snap.txt), record D8 in research.md, update FR-002, SC-001 and the contract per SC-001 (partial)
