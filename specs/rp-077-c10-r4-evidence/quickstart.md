@@ -60,3 +60,15 @@ Run 2026-12-03 (RP-077 implement):
   (src/gui/transcript_controls.cpp); uptake is not measured.
 - `redteam_response` RT4-01..RT4-11. Counted: 4 links, 4 direct (unchanged); note 4 sentences,
   `argument_note_revision` 6; 3 screening rows and 1 log line tagged RP-077.
+
+## Results (round 4, review-round4-C10.json, 2026-12-03)
+
+- Brandimarte, Acquisti and Loewenstein 2013 verified (Crossref; OpenAlex W2143953012; author-hosted copy from
+  cmu.edu cached as docs/pdf/brandimarte2013-control-paradox.pdf, sha256 2b0a0adf..., equal to the reviewer's copy;
+  Abstract, Study 1 and Study 3 read) and merged as an indirect C10-R4 contrary entry, awaiting re-review; RT4-06
+  reworked (c); screening row added.
+- revised_text: "defaults steered such choices (Grassl et al.: odds ... about doubled in one experiment, no default
+  effect in the other)" (wording_log); RT4-01 recoded b. Grassl locator adds Sec 3.2.1 p. 20 (OR 0.47).
+- Mireshghallah et al. and Zhang et al. settled indirect to match their counting reviewers; count unchanged: 4
+  countable, 2 direct (Tran et al., ACL 2025 memory study).
+- argument_note rev 7, 4 sentences, control-paradox concession added; 1 log line and 1 screening row tagged RP-077.
