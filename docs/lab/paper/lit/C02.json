@@ -1,13 +1,13 @@
 {
  "claim": "C02",
  "claim_text": "Hierarchical musical plans can improve explicit long-form structural control.",
- "revised_claim": "Explicit hierarchical structure (form/section labels, named themes or motifs, harmonic frames) is associated in symbolic-generation studies with better measured structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens added to a strong sparse-attention model did not help) and evidence for automatic plan checking comes from non-music planning.",
+ "revised_claim": "Explicit hierarchical structure (a whole-song form or structure layer, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), all music evidence uses hierarchies copied from real songs and executed by trained models, and evidence for automatic plan checking comes from non-music planning.",
  "reasons": [
   {
    "id": "C02-R1",
    "text": "Because section hierarchy exposes global form.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because an explicit top-level structure layer (form/phrase labels or a song-level structure graph) gives the generator a whole-song target, and conditioning on it is associated with better measured or rated whole-song structure.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "arxiv:2405.09901",
@@ -25,55 +25,48 @@
      "finding": "A four-level language with a top 'Form' level (keys and phrase labels such as verse/chorus) conditions cascaded generation; the model significantly outperformed phrase-level baselines on an inter-phrase latent similarity metric for chord and accompaniment, indicating preserved whole-song structure.",
      "entailment": "Making form an explicit top layer let the generator realize section-level repetition and contrast measurably better.",
      "context": "Pop lead sheet + accompaniment generation (POP909), 128 generated songs.",
-     "limitations": "Diffusion models trained on POP909; ILS is the authors' own metric; melody-level ILS advantage not claimed in the same sentence.",
-     "directness": "direct",
-     "counterevidence": "none found in this work",
-     "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823"
+     "limitations": "Diffusion models trained on POP909; ILS is the authors' own metric; melody-level ILS advantage not claimed in the same sentence. Both phrase-level baselines are also given phrase labels ('+ ph.l.'), so the comparison isolates the cascaded multi-level hierarchy rather than the presence of explicit form labels.",
+     "directness": "indirect",
+     "counterevidence": "Baselines also receive phrase labels; the advantage is for the cascaded hierarchy, not for labels as such.",
+     "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+     "revision": 2,
+     "change": "caveat added (baselines also get phrase labels); relabelled indirect per review"
     },
     {
-     "work_key": "doi:10.5281/zenodo.5574609",
-     "title": "Controllable deep melody generation via hierarchical music structure representation",
-     "authors": "Shuqi Dai; Zeyu Jin; Celso Gomes; Roger B. Dannenberg",
-     "year": 2021,
-     "venue": "Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021)",
-     "doi": "10.5281/zenodo.5574609",
-     "arxiv": "2109.00663",
-     "openalex": "W3196954682",
-     "url": "https://arxiv.org/abs/2109.00663",
+     "work_key": "doi:10.1109/icassp43922.2022.9747802",
+     "title": "MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph",
+     "authors": "Yi Zou; Pei Zou; Yi Zhao; Kaixiang Zhang; Ran Zhang; Xiaorui Wang",
+     "year": 2022,
+     "venue": "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing, pp.191-195",
+     "doi": "10.1109/ICASSP43922.2022.9747802",
+     "arxiv": "2110.05020",
+     "openalex": "",
+     "url": "https://doi.org/10.1109/ICASSP43922.2022.9747802",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.1 (PDF p.3); Sec 4.2 (PDF p.5); Sec 4.3.2 and Fig. 9 (PDF pp.5-6)",
-     "finding": "Songs are represented with section and phrase repetition structure plus per-phrase basic melody and rhythm form; with this hierarchy, generated tonic rates at phrase and section ends (48.28%, 87.63%) matched the data (49.01%, 86.57%), and listeners preferred framework-guided over unguided generation.",
-     "entailment": "Explicit section/phrase hierarchy yielded section-level behaviours (e.g., stronger closure at section ends) that resemble the corpus.",
-     "context": "Pop melody generation (POP909).",
-     "limitations": "Hierarchy copied from existing songs; trained generators.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892"
-    },
-    {
-     "work_key": "doi:10.5281/zenodo.4245389",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
-     "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
-     "year": 2020,
-     "venue": "Proceedings of ISMIR 2020 (Zenodo DOI per OpenAlex W3173531154)",
-     "doi": "10.5281/zenodo.4245389",
-     "arxiv": "2008.01307",
-     "openalex": "W3173531154",
-     "url": "https://arxiv.org/abs/2008.01307",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 3.2 (PDF p.3, PART/REPETITION events); Sec 6 and Table 2 (PDF p.6)",
-     "finding": "Adding structure-related events (form part and repetition markers) to a Transformer-XL improved most objective metrics over a model without them, but long-term structureness (SI15 about 0.11-0.14) stayed far below real pieces (0.35).",
-     "entailment": "Explicit form markers help but implicit learning alone leaves global form weak, consistent with needing explicit section structure.",
-     "context": "Jazz lead-sheet generation (WJazzD, 431 solos).",
-     "limitations": "Small dataset; structure markers are tokens in a learned model, not a plan executed by engines.",
-     "directness": "direct",
-     "counterevidence": "Same table shows structure tokens did not close the gap to human long-term structure.",
-     "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
+     "locator": "Sec 2.1-2.2 and Table 1 (bar-level structure graph); Sec 4.1 (relation accuracy); Sec 4.2, Table 3 and Fig. 4 (listening test) (arXiv v3 PDF)",
+     "finding": "Melodies generated from an explicit song-level structure graph (eight bar-relation types, given or generated) were rated by 12 music professionals higher on 'clear structure' than an unconditioned CP-Transformer (about 3.5 vs 2.4 of 5; p < 1e-6 after Holm-Bonferroni), and the richer graph beat the simpler repetition/sequence graph within the same model (about 3.5 vs 2.8); 77-93% of bars realised the requested relation.",
+     "entailment": "Giving a generator an explicit whole-song structure layer is associated with better rated global structure, and a richer explicit layer helps more.",
+     "context": "Pop melody generation; transformer structure and melody networks; 10 motifs, 80 samples rated.",
+     "limitations": "Arxiv copy read (ICASSP version identity via Crossref); structure is a bar-relation graph, not section labels; trained models; small listening test; the comparison with CP-Transformer also changes the architecture; table cells were read from a two-column text extraction.",
+     "directness": "indirect",
+     "counterevidence": "Large remaining gap to human melodies (about 4.5 for structure).",
+     "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
+     "revision": 2,
+     "change": "new supporting link for narrowed C02-R1"
     }
    ],
    "contrary": [
+    {
+     "work_key": "doi:10.5281/zenodo.4245389",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
+     "locator": "Sec 3.2 (PART/REPETITION events); Sec 6 and Table 2 (PDF p.6)",
+     "finding": "Adding form-part and repetition events improved pitch, groove and chord metrics, but on the long-term structureness indicator SI15 the model without structure events scored 0.14 versus 0.12 with them at the same loss; both stayed far below real pieces (0.35).",
+     "bearing": "Explicit structure tokens in a learned model did not improve global-form measures; contrary to R1 rather than support.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "moved from support to contrary per review (SI15 not improved)"
+    },
     {
      "work_key": "doi:10.60588/d7ck-vb39",
      "title": "Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation",
@@ -86,10 +79,42 @@
      "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "locator": "Sec 6, hypothesis #2 (PDF p.24, journal p.1808)",
      "finding": "Listeners rated repetitive structure equally for Music Transformer (learned) and MAIA Markov (explicitly imposed template structure).",
-     "bearing": "Learned models can match explicit structure imposition on perceived repetition, weakening the necessity of explicit hierarchy."
+     "bearing": "Learned models can match explicit structure imposition on perceived repetition, weakening the necessity of explicit hierarchy. The authors limit this parity to 30 s spans; whether it holds beyond 30 s 'remains to be seen' (Sec 6, PDF p.24).",
+     "revision": 2,
+     "change": "30 s span limit added per review"
+    },
+    {
+     "work_key": "arxiv:2210.10349",
+     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)",
+     "locator": "Sec 3.3 (structure-related bar selection); Sec 4.2, Tables 1-3 (arXiv v2 PDF pp.7-8)",
+     "finding": "Without section plans, an attention architecture that attends finely to bars 1, 2, 4, 8... back (chosen from corpus similarity statistics) generated full-song multi-track music with the lowest similarity-distribution error and the highest listener long-term structure scores among five long-sequence Transformers (10 raters).",
+     "bearing": "An implicit architectural prior can improve global repetition structure without an explicit form layer; note the bar-selection prior is itself a fixed structural assumption.",
+     "access": "full_text",
+     "cache_sha256": "e2d7292d42c5a0631040d32775e2e96aa8dfdd9b14906c64689af334c0510e9a",
+     "revision": 2,
+     "change": "added missed contrary named by review"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.7316611",
+     "title": "Pop Music Generation with Controllable Phrase Lengths",
+     "locator": "Sec 4.6 Discussion (p.130)",
+     "finding": "Designating the same phrase label in the input (e.g. A4 B4 A4) did not make the two A phrases alike; the model generated completely different phrases.",
+     "bearing": "Section labels alone, in a learned model, do not realise repetition; the form layer must be backed by explicit content reuse.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "new contrary found while reading for C02-R3"
     }
    ],
-   "note": ""
+   "note": "Revision 2: narrowed from 'section hierarchy exposes global form' to association of an explicit whole-song structure layer with better structure. Jazz Transformer moved to contrary (SI15 not improved); Dai et al. 2021 dropped (no hierarchy ablation); MELONS added. Yin et al. (2023) parity holds only over 30 s spans (Sec 6, PDF p.24), which limits it as contrary evidence for full songs.",
+   "dropped_links": [
+    {
+     "work_key": "doi:10.5281/zenodo.5574609",
+     "title": "Controllable deep melody generation via hierarchical music structure representation",
+     "locator": "Sec 3.1 (PDF p.3); Sec 4.2 (PDF p.5); Sec 4.3.2 and Fig. 9 (PDF pp.5-6)",
+     "reason_dropped": "Weak (review): tonic-at-boundary rates have no ablation and the listener comparison removes the melody/rhythm framework, not the section/phrase hierarchy; does not isolate the reason.",
+     "revision": 2
+    }
+   ]
   },
   {
    "id": "C02-R2",
@@ -134,10 +159,12 @@
      "finding": "An expert system develops given motifs into phrases and sections according to a specified form (e.g., A(a1,a1)B(b1,b2)) and achieved 97.79% musical-form control accuracy; removing the expert system's development strategies reduced listener preference.",
      "entailment": "A symbolic plan that names motifs and their placement yields precise recurrence, the property the reason claims.",
      "context": "Pop melody generation; expert system plus neural refinement.",
-     "limitations": "Form accuracy is the authors' own measure; refinement network is trained.",
+     "limitations": "Form accuracy is the authors' own measure of similarity among same-labelled phrases, so copying would also score high; subjective test has 10 listeners; the full system includes a trained refinement network.",
      "directness": "direct",
      "counterevidence": "Authors note expert-system output alone can be musically monotonous (Sec 1).",
-     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9"
+     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+     "revision": 2,
+     "change": "caveats from review added (form-accuracy definition, 10 listeners, trained refinement network)"
     },
     {
      "work_key": "doi:10.1109/taffc.2017.2737984",
@@ -165,9 +192,21 @@
     {
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
-     "locator": "Sec 5.2.2 and Table 5 (PDF p.8)",
-     "finding": "76% of ChatMusician's ABC outputs contained repeat signs vs 70.2% for GPT-4, i.e., end-to-end models also produce repetition.",
-     "bearing": "Recurrence can emerge without named motifs, though repeat signs are a crude proxy."
+     "locator": "Sec 5.2.1 and Table 4 (ACL p.6259)",
+     "finding": "76.0% of ChatMusician's ABC outputs contained repeat signs vs 70.2% for GPT-4 and 32.2% for GPT-3.5, i.e. end-to-end models also produce repetition.",
+     "bearing": "Recurrence can emerge without named motifs, though repeat signs are a crude proxy.",
+     "revision": 2,
+     "change": "locator moved to the ACL Anthology version (arXiv Table 5 = ACL Table 4)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.7316611",
+     "title": "Pop Music Generation with Controllable Phrase Lengths",
+     "locator": "Sec 4.6 Discussion (p.130)",
+     "finding": "Repeating a phrase label in the input did not yield similar phrases in the generated music.",
+     "bearing": "Naming a section or phrase is not enough for recurrence in a learned generator; recurrence needs the material itself to be specified, as in MorpheuS or MeloForm.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "new contrary"
     }
    ],
    "note": "'Named' motifs as such are not studied; narrowed to explicitly specified themes/motifs."
@@ -175,7 +214,7 @@
   {
    "id": "C02-R3",
    "text": "Because harmony and meter timelines synchronize boundaries.",
-   "revised_text": "Because phrase and section boundaries co-vary with harmonic (cadential) and rhythmic events, so an explicit harmonic/metrical frame can place boundary-marking events where the form needs them.",
+   "revised_text": "Because in real songs phrase and section boundaries are marked by cadential harmony and long notes, generators without explicit position information do not reproduce this marking, and a generator given an explicit timeline of boundary positions places boundaries and closure where designated.",
    "status": "narrowed",
    "links": [
     {
@@ -200,50 +239,81 @@
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
     },
     {
-     "work_key": "doi:10.5281/zenodo.5574609",
-     "title": "Controllable deep melody generation via hierarchical music structure representation",
-     "authors": "Shuqi Dai; Zeyu Jin; Celso Gomes; Roger B. Dannenberg",
-     "year": 2021,
-     "venue": "Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021)",
-     "doi": "10.5281/zenodo.5574609",
-     "arxiv": "2109.00663",
-     "openalex": "W3196954682",
-     "url": "https://arxiv.org/abs/2109.00663",
+     "work_key": "doi:10.5281/zenodo.7316611",
+     "title": "Pop Music Generation with Controllable Phrase Lengths",
+     "authors": "Daiki Naruse; Tomoyuki Takahata; Yusuke Mukuta; Tatsuya Harada",
+     "year": 2022,
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), Bengaluru, pp.125-131",
+     "doi": "10.5281/zenodo.7316611",
+     "arxiv": "",
+     "openalex": "W4308860650",
+     "url": "https://doi.org/10.5281/zenodo.7316611",
      "version": "published",
      "access": "full_text",
+     "cache_sha256": "b68f0aa9e94185833b86704e6905d6e340bb464c64e2199c1071145764012fc2",
+     "revision": 2,
+     "locator": "Sec 3.3-3.4 (PHRASE and BAR COUNTDOWN events); Sec 4.2-4.5, Tables 2-3 (pp.128-130)",
+     "finding": "Adding a per-bar countdown to the designated phrase end (and a phrase event) let a Transformer place phrase boundaries where the user specified: listeners located them far above chance (0.130) and significantly better than ablations lacking either event, and pieces ended naturally at the designated length (closure about 3.0-3.3 of 4, vs 1.29 for cut-off pieces).",
+     "entailment": "An explicit metrical timeline relative to designated boundaries lets a generator mark boundaries and closure where the form needs them.",
+     "context": "Pop piano (POP909) with REMI and CP representations; Mechanical Turk listeners screened by qualification tests.",
+     "limitations": "Trained generator; boundary placement judged by listeners (no objective metric available, as the authors note); meter/position only, no harmony frame; table values read from a two-column text extraction.",
+     "directness": "indirect",
+     "counterevidence": "Boundary detection stayed significantly below the real POP909 pieces; repeated labels did not yield repeated phrases (Sec 4.6).",
+     "change": "new generation-side counterfactual evidence (ablation of explicit position events)"
+    },
+    {
+     "work_key": "arxiv:2209.00182",
+     "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
+     "authors": "Shuqi Dai; Huiran Yu; Roger B. Dannenberg",
+     "year": 2022,
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment",
+     "doi": "",
+     "arxiv": "2209.00182",
+     "openalex": "W4294534055",
+     "url": "https://arxiv.org/abs/2209.00182",
+     "version": "published",
+     "access": "full_text",
+     "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+     "directness": "indirect",
+     "revision": 2,
+     "locator": "Sec 3.2 (PDF pp.4-5); Sec 4.1.1 and Fig. 8 (PDF p.5)",
+     "finding": "In POP909 the tonic appears at phrase ends about 35% of the time versus about 20% elsewhere, but in 4- and 8-bar phrases from a VAE generator the tonic rate was 20-21% at every position, and pitch-distribution entropy did not differ between phrase start, middle and end, unlike real phrases.",
+     "entailment": "A generator that learns implicitly does not reproduce boundary-marking harmony, which is why boundary positions need to be explicit.",
+     "context": "Corpus analysis (POP909, American pop) and analysis of VAE and Music Transformer outputs.",
+     "limitations": "One VAE model analysed for this point; phrase-level only; generators trained by the authors.",
+     "counterevidence": "Sec 3.2 also argues that structure interacts with melody, rhythm and harmony, so simply pasting phrases into a template cannot reproduce real songs.",
+     "change": "new link: learned generator without boundary information fails to mark phrase ends"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2209.00182",
+     "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
+     "locator": "Sec 1 and Sec 3.2 (PDF pp.1, 4)",
+     "finding": "Structure interacts with melody, rhythm and harmony, so generating phrases and pasting them into a repetition template cannot reproduce characteristics of real songs.",
+     "bearing": "A timeline alone does not guarantee idiomatic boundaries; the content generators must also respond to position.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "new contrary"
+    }
+   ],
+   "note": "Original phrasing ('synchronize boundaries') is a design mechanism. Revision 2: Dai et al. 2021 and Chen et al. 2019 dropped (review); added Naruse et al. 2022 (ablation of explicit boundary-position events) and Dai, Yu and Dannenberg 2022 (learned VAE does not mark phrase ends). Harmony-frame causation is still untested; Zhang et al. 2022 (HAT, ACM MM) read and excluded (harmony tokens as structure indicators, not boundary placement; garbled table).",
+   "dropped_links": [
+    {
+     "work_key": "doi:10.5281/zenodo.5574609",
+     "title": "Controllable deep melody generation via hierarchical music structure representation",
      "locator": "Sec 4.2 (PDF p.5)",
-     "finding": "With chords and phrase/section positions as explicit inputs, generated melodies ended on the tonic at rates matching the corpus at phrase ends (48.28% vs 49.01%) and section ends (87.63% vs 86.57%).",
-     "entailment": "Providing the harmonic frame and boundary positions lets a generator align closure with boundaries.",
-     "context": "Pop melody generation (POP909).",
-     "limitations": "Trained models; chords copied from source songs.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892"
+     "reason_dropped": "Weak (review): no condition without the harmonic frame is reported and chords are copied from the source songs, so matching corpus closure rates does not show that the frame causes the alignment.",
+     "revision": 2
     },
     {
      "work_key": "arxiv:1811.08380",
      "title": "The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation",
-     "authors": "Ke Chen; Weilin Zhang; Shlomo Dubnov; Gus Xia; Wei Li",
-     "year": 2019,
-     "venue": "2019 International Workshop on Multilayer Music Representation and Processing (MMRP), IEEE, pp. 77-84 (per arXiv journal-ref and citing review)",
-     "doi": "",
-     "arxiv": "1811.08380",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/1811.08380",
-     "version": "published",
-     "access": "full_text",
      "locator": "Sec III (PDF pp.2-4); Sec IV, Table I (PDF p.5); Sec V and Fig. 10 (PDF pp.6-7)",
-     "finding": "In a 106-person survey grading interactivity, complexity and structure as one score, the model that embeds the whole chord progression (including future chords) was rated best, with all pairwise differences p<0.05, and its outputs showed more repetition patterns in VMO analysis than past-only models.",
-     "entailment": "A global harmonic timeline acts as a structural restriction that organizes the melody.",
-     "context": "Melody generation with LSTM/WaveNet-style models; listener survey and VMO pattern analysis.",
-     "limitations": "Workshop paper; small study; listener results are context only.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "004a66ce6b259f641548be1e0ca3bf778507f0e9b2bb9353c7f42903a424d6dc"
+     "reason_dropped": "Fails the because test (review): the study does not examine phrase or section boundaries; it shows only that seeing future chords raises a composite rating and VMO repetition.",
+     "revision": 2
     }
-   ],
-   "contrary": [],
-   "note": "Original phrasing ('synchronize boundaries') is a design mechanism; evidence is that boundaries correlate with harmony/rhythm and that harmonic frames aid structure. Meter-specific evidence is limited to note-duration patterns."
+   ]
   },
   {
    "id": "C02-R4",
@@ -292,13 +362,48 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761"
+    },
+    {
+     "work_key": "doi:10.1162/tacl_a_00713",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
+     "authors": "Ryo Kamoi; Yusen Zhang; Nan Zhang; Jiawei Han; Rui Zhang",
+     "year": 2024,
+     "venue": "Transactions of the Association for Computational Linguistics 12:1417-1440",
+     "doi": "10.1162/tacl_a_00713",
+     "arxiv": "2406.01297",
+     "openalex": "",
+     "url": "https://doi.org/10.1162/tacl_a_00713",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 4 (feedback generation as bottleneck); Sec 5.1 'Self-Correction with External Tools or Knowledge' and Table 5 (arXiv v3 PDF)",
+     "finding": "Across the surveyed work, no study shows successful self-correction with feedback from prompted LLMs except on tasks exceptionally suited to it, whereas self-correction works well when reliable external feedback (code interpreters, symbolic reasoners, verifiable constraints) is available.",
+     "entailment": "External, reliable checkers are what make LLM revision work; an LLM's own critique is not a dependable detector of its omissions.",
+     "context": "Critical survey of self-correction research (reasoning, code, QA, generation tasks).",
+     "limitations": "Secondary survey; not music; the 'reliable feedback' condition must hold for a musical lint to help.",
+     "directness": "indirect",
+     "counterevidence": "Large-scale fine-tuning can enable self-correction (Sec 5.2).",
+     "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+     "revision": 2,
+     "change": "new supporting link (found when screening Self-Refine, which review named)"
     }
    ],
-   "contrary": [],
-   "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read."
+   "contrary": [
+    {
+     "work_key": "arxiv:2303.17651",
+     "title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)",
+     "locator": "Sec 3.3 and Table 1 (PDF pp.5-6); Appendix H.1",
+     "finding": "One LLM giving itself feedback improved outputs on 7 tasks, with one of the largest gains on constrained generation (covering up to 30 given concepts, i.e. fixing omissions); math reasoning did not improve because feedback mostly said 'everything looks good' unless an external source flagged the error.",
+     "bearing": "Intrinsic self-feedback can catch omissions on easily checked generation tasks, weakening 'the LLM does not catch its own errors'; Kamoi et al. (2024) note that Self-Refine's tasks used weak initial prompts and that its constrained task is verifiable.",
+     "access": "full_text",
+     "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+     "revision": 2,
+     "change": "added missed contrary named by review"
+    }
+   ],
+   "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans."
   }
  ],
- "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned.",
+ "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned. The Jazz Transformer's own Table 2 shows structure events did not raise long-term structureness, and Museformer improves long-term structure with an attention prior instead of a plan.",
  "closest_work": [
   {
    "work_key": "arxiv:2405.09901",

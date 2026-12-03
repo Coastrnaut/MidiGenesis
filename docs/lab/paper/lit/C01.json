@@ -1,7 +1,7 @@
 {
  "claim": "C01",
  "claim_text": "A structured planning and deterministic compilation pipeline can improve constraint adherence over direct note generation.",
- "revised_claim": "A structured intermediate representation (explicit musical attributes, typed/grammar-checked output) is associated in the literature with higher constraint/attribute adherence than direct text-to-notes generation by general LLMs, and makes invalid output detectable; the literature does not test a deterministic compiler specifically, and fine-tuned end-to-end models can match or beat two-stage systems.",
+ "revised_claim": "A structured intermediate representation (explicit musical attributes, typed/grammar-checked output) is associated in the literature with higher constraint/attribute adherence than direct text-to-notes generation by general LLMs, and makes malformed output detectable; only one preprint (MuseCoco: 21 prompts, manual GPT-4 web UI) compares an explicit attribute layer with direct LLM note writing, the literature does not test a deterministic compiler, fine-tuned end-to-end models can match or beat two-stage systems, and strict output formats can cost LLM reasoning quality. R3 (seeded execution) and R4 (localized edits) do not bear on adherence: they support a separate reproducibility/edit-locality property at the mechanism level and should move to such a claim.",
  "reasons": [
   {
    "id": "C01-R1",
@@ -46,10 +46,12 @@
      "finding": "Conditioning on a hand-crafted, human-interpretable bar-level description (instruments, chords, time signature, note density, pitch, velocity, duration) produced samples that adhere closely to the description and outperformed prior controllable baselines on description-fidelity metrics.",
      "entailment": "Shows that an explicit, interpretable per-bar attribute plan acts as a strong inductive bias that the generator follows, which is the mechanism the reason relies on.",
      "context": "Multi-track symbolic generation on LakhMIDI; style-transfer setting with descriptions extracted from test pieces.",
-     "limitations": "Generator is a trained seq2seq model; descriptions are extracted from real music, not written by an LLM from a brief.",
-     "directness": "direct",
+     "limitations": "Generator is a trained seq2seq model; descriptions are extracted from real music, not written by an LLM from a brief. Compared only with other trained controllable baselines (FIGARO) or with/without the framework (Dai), not with direct LLM note generation; supports only the first half of the revised reason (explicit attributes are followed).",
+     "directness": "indirect",
      "counterevidence": "Sec 3.2 notes the expert description is non-injective (many sequences map to one description), so attributes alone leave ambiguity that the learned description had to fill.",
-     "cache_sha256": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2"
+     "cache_sha256": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
+     "revision": 2,
+     "change": "relabelled indirect per review: no comparison with direct LLM note writing"
     },
     {
      "work_key": "doi:10.5281/zenodo.5574609",
@@ -67,10 +69,12 @@
      "finding": "When generation was guided by an explicit 'music framework' (basic melody, basic rhythm form, chords), analysed outputs matched the target basic melodies with 92.27% accuracy and rhythm-similarity labels with 94.63%; listeners rated melodies generated with the framework higher than without it.",
      "entailment": "An explicit intermediate plan made specific musical targets measurably controllable.",
      "context": "Pop melody generation (POP909); 196 listeners, 1212 rating pairs.",
-     "limitations": "Generator networks are trained; plan derived from existing songs rather than from an LLM; listening results are human preference, used here only as context.",
-     "directness": "direct",
+     "limitations": "Generator networks are trained; plan derived from existing songs rather than from an LLM; listening results are human preference, used here only as context. Compared only with other trained controllable baselines (FIGARO) or with/without the framework (Dai), not with direct LLM note generation; supports only the first half of the revised reason (explicit attributes are followed).",
+     "directness": "indirect",
      "counterevidence": "none found in this work",
-     "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892"
+     "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892",
+     "revision": 2,
+     "change": "relabelled indirect per review: no comparison with direct LLM note writing"
     }
    ],
    "contrary": [
@@ -82,7 +86,7 @@
      "bearing": "Explicit two-stage attribute pipelines are not necessarily more adherent than a well-trained end-to-end model; the advantage in MuseCoco is relative to prompted general LLMs only."
     }
    ],
-   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler."
+   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect."
   },
   {
    "id": "C01-R2",
@@ -93,23 +97,26 @@
     {
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
-     "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Ziyang Ma; Liumeng Xue; Ziyu Wang; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Pengfei Li; Jingcheng Wu; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Emmanouil Benetos; Jie Fu; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
+     "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
      "year": 2024,
-     "venue": "Findings of the Association for Computational Linguistics: ACL 2024",
+     "venue": "Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand)",
      "doi": "10.18653/v1/2024.findings-acl.373",
      "arxiv": "2402.16153",
      "openalex": "W4402670276",
      "url": "https://aclanthology.org/2024.findings-acl.373",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 5.2.3 'Format Correctness Evaluation' and Table 6 (PDF p.9); Fig. 8 caption and text (PDF p.9)",
-     "finding": "On 500 sampled generation prompts, ABC output parsed successfully for 94.6% of GPT-4 and 65.4% of GPT-3.5 responses; most GPT-4 samples on the form-and-motif-conditioned task contained malformed ABC.",
+     "locator": "Sec 5.2.2 'Format Correctness Evaluation' and Table 5 (p.6259); Sec 5.2.2 'Task-wise Metrics', Fig. 7 caption and text (pp.6259-6260)",
+     "finding": "On 500 sampled generation prompts, ABC output parsed successfully for 99.6% of ChatMusician, 94.6% of GPT-4 and 65.4% of GPT-3.5 responses; GPT-4's low score on the form-and-motif-conditioned task is attributed to mostly malformed ABC.",
      "entailment": "Direct note writing by general LLMs yields a measurable fraction of invalid output that only a parser detects; a typed/validated layer makes these failures visible.",
      "context": "Text-to-ABC generation; ChatMusician (fine-tuned LLaMA2-7B) vs GPT-3.5/GPT-4.",
-     "limitations": "ABC text rather than MIDI events; validity = parseability, not musical constraint satisfaction.",
+     "limitations": "ABC text rather than MIDI events; validity = parseability, not musical constraint satisfaction; the GPT-4 invalid rate is only 5.4%, so the size of the problem for strong LLMs is modest.",
      "directness": "direct",
      "counterevidence": "The fine-tuned ChatMusician reached 99.6% parse success, so validity can also be raised by training rather than by a typed intermediate layer.",
-     "cache_sha256": "af3e134c2c701d8564284760c3b3fd1f65edbc57bf840b930f6f943fe764b754"
+     "cache_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
+     "note_versions": "Read first in the arXiv v1 PDF (sha af3e134c...); the ACL Anthology PDF (cached as acl-2024.findings-acl.373.pdf) has identical values; table numbering differs (arXiv Table 6 = ACL Table 5).",
+     "revision": 2,
+     "change": "author list (32), pages and venue taken from the ACL Anthology record; locator and sha now refer to the ACL PDF"
     },
     {
      "work_key": "arxiv:2201.11227",
@@ -124,13 +131,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3 (PDF pp.4-6); Sec 4.1 'Results' (PDF p.7)",
-     "finding": "Constrained Semantic Decoding restricts LLM sampling to programs valid under grammar and context-sensitive (scope/type) constraints; for SQL it raised GPT-3 13B validity from 43% to 72%, and for Vega-Lite and SMCalFlow it eliminated invalid outputs.",
-     "entailment": "Typed/grammar constraints both detect and prevent invalid outputs from general LLMs, the core of the reason.",
+     "finding": "Constrained Semantic Decoding restricts LLM sampling to programs valid under grammar and context-sensitive constraints; for SQL it raised GPT-3 13B validity from 43% to 72%, it eliminated all invalid Vega-Lite charts for GPT-3 13B (55% valid without it), and in SMCalFlow all models produced well-typed programs at least 97% of the time with it.",
+     "entailment": "Grammar/type constraints applied during decoding prevent most invalid outputs from general LLMs; detection by a checker is the precondition of that prevention.",
      "context": "Code generation (SQL, Vega-Lite, SMCalFlow) with GPT-3 and Codex.",
-     "limitations": "Not music; constraints applied during decoding rather than by compiling an LLM-written plan.",
+     "limitations": "Not music; constraints applied during decoding rather than by compiling an LLM-written plan. Prevention acts during decoding; MidiGenesis validates after generation, so only the detection half transfers directly.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "4827153776e49b328c65938fabd12939064ba791979a0e0136ef500add1f50e7"
+     "cache_sha256": "4827153776e49b328c65938fabd12939064ba791979a0e0136ef500add1f50e7",
+     "revision": 2,
+     "change": "finding reworded per review: SMCalFlow >=97% well-typed, not 'eliminated'; Vega-Lite elimination stated for GPT-3 13B"
     },
     {
      "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
@@ -144,14 +153,16 @@
      "url": "https://aclanthology.org/2021.emnlp-main.779",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3 'Experiments' (PDF p.4) and Table 1",
-     "finding": "Incremental parsing with schema guards rejected inadmissible tokens during decoding; for T5-3B on Spider, SQL predictions causing execution errors fell from 12% to 2%.",
+     "locator": "Sec 3 'Experiments', results text (PDF p.4) and Table 1",
+     "finding": "Incremental parsing with schema guards rejected inadmissible tokens during decoding; 12% of T5-3B's Spider predictions caused execution errors without it, whereas with it only 2% of predictions were unusable (beam search found no valid query).",
      "entailment": "Formal-language checks reliably expose and remove invalid events produced by language models.",
      "context": "Text-to-SQL (Spider, CoSQL), fine-tuned T5 models.",
      "limitations": "Not music; fine-tuned seq2seq models rather than prompted general LLMs.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "3621f5c372562ce2dc264578ee9fb4bc1b75671d266bfd9ef1e79fa548b0ffd4"
+     "cache_sha256": "3621f5c372562ce2dc264578ee9fb4bc1b75671d266bfd9ef1e79fa548b0ffd4",
+     "revision": 2,
+     "change": "finding wording tightened: the 2% are unusable outputs, not execution errors"
     }
    ],
    "contrary": [
@@ -168,14 +179,26 @@
      "locator": "Sec 3.2 (PDF p.4)",
      "finding": "Authors report that models trained on plain multi-track ABC struggle with bar alignment across tracks and introduce a synchronized notation to fix it.",
      "bearing": "Supports the reason's premise (structural misalignment in raw text output) but shows a representation change, not a validator, as the remedy; preprint."
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+     "arxiv": "2408.02442",
+     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., EMNLP 2024 Industry Track, pp.1218-1236)",
+     "locator": "Abstract; Sec 4.1 and Fig. 2; Sec 5.1 and Table 1; Sec 5.3 and Table 3; Sec 7 (arXiv v3 PDF)",
+     "finding": "Strict format restrictions (JSON-mode, schema-constrained prompts) lowered LLM accuracy on reasoning tasks such as GSM8K and Last Letter, while helping classification; parsing errors were not the main cause of the gap.",
+     "bearing": "Forcing an LLM to write a typed DSL may cost plan quality even as it raises validity; a competing effect to the reason. Tasks are text reasoning/classification, not music planning.",
+     "access": "full_text",
+     "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75",
+     "revision": 2,
+     "change": "added missed contrary named by review"
     }
    ],
-   "note": "Original reason is about 'typed constraints'; evidence on validity comes partly from code generation (indirect). Narrowed to detection/removal of malformed output; whether MGL types catch musically invalid events is untested in the literature."
+   "note": "Original reason is about 'typed constraints'; evidence on validity comes partly from code generation (indirect). Narrowed to detection/removal of malformed output; whether MGL types catch musically invalid events is untested in the literature. Revision 2: the literature supports the prevention half through decoding-time constraints (Synchromesh, PICARD); the detection half is true by construction. Tam et al. 2024 added as contrary."
   },
   {
    "id": "C01-R3",
    "text": "Because seeded execution isolates compiler variance.",
-   "revised_text": "Because LLM outputs vary across runs even under nominally deterministic settings, so a seeded, deterministic note-generation stage keeps run-to-run variance attributable to the planning model.",
+   "revised_text": "Because LLM outputs vary across runs in practice (hosted APIs, even at temperature 0 and fixed seed), a seeded deterministic compiler keeps the note-level realisation of a given plan repeatable. (Reproducibility property; does not bear on constraint adherence.)",
    "status": "narrowed",
    "links": [
     {
@@ -192,12 +215,14 @@
      "access": "full_text",
      "locator": "Abstract; Sec 5 'Methods' (PDF p.3); Sec 7 'Results', Fig. 1-2 and Table 2 (PDF pp.2,4-5)",
      "finding": "Five LLMs run 10 times at temperature 0, top-p 1 and fixed seed on eight tasks showed accuracy variation of up to 15% across runs and best-to-worst gaps up to 70%; none gave consistently repeatable accuracy, let alone identical strings.",
-     "entailment": "If the LLM stage is irreducibly nondeterministic, only a separate deterministic stage can be held fixed, so variance can be localized.",
+     "entailment": "Shows that the LLM stage varies across runs in practice, which motivates holding the downstream stage fixed so that observed variation is attributable to the planner; it does not show that LLM output is irreducibly nondeterministic (both studies used hosted APIs; local greedy decoding may be repeatable).",
      "context": "Multiple-choice reasoning benchmarks (BBH, MMLU subsets), API models incl. GPT-4o and Llama-3-70b.",
      "limitations": "Preprint; text QA rather than music; isolation of compiler variance is an inference, not tested.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056"
+     "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
+     "revision": 2,
+     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed"
     },
     {
      "work_key": "doi:10.1145/3697010",
@@ -213,21 +238,23 @@
      "access": "full_text",
      "locator": "Sec 4.1 RQ1.1, Table 2 (PDF pp.8-10); 'Answer to RQ2' (PDF p.13)",
      "finding": "Across five requests per task, ChatGPT produced code with no equal test outputs for 75.76%, 51.00% and 47.56% of tasks (CodeContests, APPS, HumanEval); temperature 0 reduced but did not eliminate non-determinism.",
-     "entailment": "Corroborates that the generative LLM step cannot be made fully repeatable, motivating a deterministic seeded downstream stage for reproducible comparison.",
+     "entailment": "Shows that the LLM stage varies across runs in practice, which motivates holding the downstream stage fixed so that observed variation is attributable to the planner; it does not show that LLM output is irreducibly nondeterministic (both studies used hosted APIs; local greedy decoding may be repeatable).",
      "context": "LLM code generation (ChatGPT), three benchmarks.",
      "limitations": "Code, not music; does not test a hybrid pipeline.",
      "directness": "indirect",
      "counterevidence": "Temperature 0 brings more determinism than temperature 1 (RQ2), so variance is reducible though not removable.",
-     "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f"
+     "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f",
+     "revision": 2,
+     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed"
     }
    ],
    "contrary": [],
-   "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that the LLM stage is nondeterministic. Only 2 works; a third was not found that is distinct from those used for C03-R4."
+   "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that hosted LLMs vary across runs. Revision 2: reviewer judged R3 not to bear on constraint adherence; it is kept only as a reproducibility property and the claim text says so; recommend moving R3 to a reproducibility claim."
   },
   {
    "id": "C01-R4",
    "text": "Because localized edits preserve unaffected material.",
-   "revised_text": "Because region-scoped regeneration (inpainting/infilling with fixed context) changes a selected span while conditioning on, and leaving in place, the surrounding material.",
+   "revised_text": "Because region-scoped regeneration (inpainting/infilling with fixed context) changes a selected span while conditioning on, and leaving in place, the surrounding material. (Edit-locality mechanism; does not bear on constraint adherence.)",
    "status": "narrowed",
    "links": [
     {
@@ -295,10 +322,10 @@
     }
    ],
    "contrary": [],
-   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). No study was found that measures preservation of unaffected material, so the reason is narrowed to the mechanism."
+   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). No study was found that measures preservation of unaffected material, so the reason is narrowed to the mechanism. Revision 2: reviewer judged R4 not to bear on constraint adherence; claim text now separates it; recommend moving R4 to an editing/locality claim."
   }
  ],
- "counterargument": "The strongest alternative is that adherence gains come from domain training rather than from planning/compilation: fine-tuned end-to-end models (ChatMusician 99.6% parseable; Text2midi beating two-stage MuseCoco on tempo/key adherence) reach high validity and adherence without an intermediate plan. Also, comparisons in MuseCoco are against prompted GPT-4 on few prompts. MidiGenesis's own advantage (a deterministic compiler) has no direct published test.",
+ "counterargument": "The strongest alternative is that adherence gains come from domain training rather than from planning/compilation: fine-tuned end-to-end models (ChatMusician 99.6% parseable; Text2midi beating two-stage MuseCoco on tempo/key adherence) reach high validity and adherence without an intermediate plan. Also, comparisons in MuseCoco are against prompted GPT-4 on few prompts. MidiGenesis's own advantage (a deterministic compiler) has no direct published test. Format restrictions can also degrade LLM reasoning (Tam et al. 2024), so a typed plan may trade quality for validity.",
  "closest_work": [
   {
    "work_key": "arxiv:2306.00110",
@@ -313,5 +340,5 @@
    "how_it_compares": "Libretto (Yichen Xu, 2026; identity checked via arXiv API, full text not read): LLM agent writes a bar-level symbolic grammar, measured on structural axes and revised. Closest published analogue; abstract-level only."
   }
  ],
- "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read."
+ "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks."
 }

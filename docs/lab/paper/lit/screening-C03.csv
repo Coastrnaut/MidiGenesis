@@ -11,3 +11,11 @@ arxiv:1612.01010,DeepBach: a Steerable Model for Bach Chorales Generation,2017,f
 arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,exclude,"reproducibility is a motivation, no empirical reproducibility finding",C03-R4
 doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation (book),2019,title,exclude,book not read; arXiv survey version used,C03-R3
 doi:10.1007/s00521-020-05399-0,"From artificial neural networks to deep learning for music generation: history, concepts and trends",2020,title,exclude,not read,C03-R3
+doi:10.5281/zenodo.849860,A Rule-based Generative Music System Controlled by Desired Valence and Arousal,2011,full_text,include,"revision 2: training-free rule system, measured parameter-perception correlation",C03-R2
+doi:10.3389/fpsyg.2023.1158172,AffectMachine-Classical: a novel system for generating affective classical music,2023,full_text,include,"revision 2: hand-built rule system, R2 0.90/0.96",C03-R2
+arxiv:2506.08200,AffectMachine-Pop: A controllable expert system for real-time pop music generation,2025,full_text,exclude,same research line as AffectMachine-Classical; preprint,C03-R2
+doi:10.24963/ijcai.2025/1116,Algorithmic Composition Using Narrative Structure and Tension,2025,full_text,include,"revision 2: closest work (LLM leitmotifs + grammar + NSGA-II); no adherence measurement, so not a support link",C03
+doi:10.1162/comj.2010.34.1.41,Changing Musical Emotion: A Computational Rule System for Modifying Score and Performance,2010,title,exclude,"paywalled, no lawful full text found",C03-R2
+doi:10.1609/aaai.v27i1.8661,Enforcing Meter in Finite-Length Markov Sequences,2013,abstract,exclude,"corpus-trained Markov model, not training-free",C03-R2
+arxiv:2002.06305,"Fine-Tuning Pretrained Language Models: Weight Initializations, Data Orders, and Early Stopping",2020,full_text,include,revision 2: seeds alone change outcomes,C03-R4
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,revision 2: dropped from C03-R3 per review (fails why test); claim-level context only,C03-R3

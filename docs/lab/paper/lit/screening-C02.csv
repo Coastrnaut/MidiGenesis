@@ -19,3 +19,14 @@ arxiv:2403.07995,"Motifs, Phrases, and Beyond: The Modelling of Structure in Sym
 doi:10.1177/20592043241234758,"The Interconnections of Music Structure, Harmony, Melody, Rhythm, and Predictivity",2024,abstract,exclude,full text blocked by publisher bot check; not bypassed,C02-R3
 arxiv:2512.11348,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,title,exclude,not read,C02-R1
 doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,title,exclude,not read,C02-R1
+doi:10.1109/icassp43922.2022.9747802,MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph,2022,full_text,include,revision 2: explicit song-level structure graph improves rated structure,C02-R1
+doi:10.5281/zenodo.7316611,Pop Music Generation with Controllable Phrase Lengths,2022,full_text,include,revision 2: ablation of explicit boundary-position events,C02-R3
+arxiv:2209.00182,What is missing in deep music generation? A study of repetition and structure in popular music,2022,full_text,include,revision 2: learned VAE does not mark phrase ends,C02-R3
+doi:10.1145/3503161.3548084,Structure-Enhanced Pop Music Generation via Harmony-Aware Learning,2022,full_text,exclude,"harmony tokens as structure indicators, no boundary-placement test; objective table garbled in extraction",C02-R3
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,revision 2: self-correction works with reliable external feedback,C02-R4
+arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,revision 2: contrary (intrinsic feedback fixes omissions on constrained generation),C02-R4
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,full_text,include,revision 2: contrary (architectural alternative),C02-R1
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line,2020,full_text,include,revision 2: moved from support to contrary (SI15 not improved),C02-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,revision 2: dropped per review (no hierarchy ablation),C02-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,"revision 2: dropped per review (no frame ablation, chords copied)",C02-R3
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,exclude,revision 2: dropped per review (no boundary analysis),C02-R3
