@@ -1,0 +1,218 @@
+{
+ "reviewer": "independent-review-round4-C11",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C11 (RP-078..RP-081, RP-128), commit 347e1610 (the round-3 fixes): the new R3 merges Lumer et al. (arXiv 2601.06007) and Gu et al. (arXiv 2502.07776), on which the R3 revised_text now rests for latency; HAL merged into R4 (Sec 4.2 finding 7, App. A3 hurdle 5); the HAL R1 finding/locator fix; Verma range and caveat; the directness relabels; revised_claim (HAL as closest work, CoIn 'argued'); all four argument_notes; argument-nodes/C11.md; and whether every fix requested in lit/review-round3-C11.json was applied. File name sorts after review-round3-C11.json (glob order in tools/integrate.py: 'round3' < 'round4'), so its verdicts override round 3 for the same reason+work_key. Links not listed here keep their round-3 (or earlier) verdicts.",
+ "method": "Identity: OpenAlex with bearer header worked today (Lumer W7123254368, 7 authors, arXiv 2026; Gu W4407425893, 5 authors, locations ICML + arXiv), plus DataCite (10.48550/arXiv.2601.06007 v2, 7 creators, 2026; 10.48550/arXiv.2502.07776 v2, 5 creators, 2025). Gu has no Crossref DOI (PMLR 267); the PDF header names Proceedings of the 42nd ICML, PMLR 267. sha256 recomputed in docs/pdf for arxiv-2601.06007, arxiv-2502.07776, arxiv-2510.11977 and arxiv-2610.33949: all four match the records. Text extracted with pdftotext -layout and every new locator read by the reviewer (Lumer Abstract, Sec 1, Sec 3.3-3.4, Sec 4.1-4.3, Table 1-2, Sec 5.3, Sec 6; Gu Abstract, Sec 1-2.1, Sec 3.1-3.2, Sec 4.1-4.2, Tables 1-2; HAL Sec 4.1 findings 4-7 pp. 7-8, Sec 4.2 finding 7 p. 9, App. A3 hurdles 1-9 pp. 20-21; Verma Sec 4.1 Table 2 and the matched-basis paragraph; CoIn Abstract). Directness for C11 = mechanism tested in LLM agents or applications (provider APIs). The matrix (claim-evidence-matrix.csv, last written bf370120) predates round-3 integration, so its C11 counts are stale; counts below are what integrate.py yields with this file.",
+ "links": [
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2510.11977",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (OpenAlex W4415257516 per round 3; sha256 f224b5ef... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: Sec 4.1 findings 4-7 (pp. 7-8), App. A3 hurdles 8-9 (p. 21) re-read",
+   "notes": "Round-3 fixes applied correctly: same-model scaffold effect now cited from finding 7 (9 of 12 CORE-Bench Hard, 11 of 12 SWE-bench Verified Mini); 21 of 36 (finding 5) and Opus 4.1 token vs cost frontier (finding 4) correct; hurdles 8-9 paraphrased accurately. Small record fixes: the verified.locator_read field still says 'Sec 4 findings 5-6 ... Appendix practical lessons 8-9' (stale); hurdles 8-9 are both on p. 21, not pp. 20-21. Also note finding 7 adds that generalist scaffolds cost less in 20 of 24 comparisons, i.e. the scaffold effect is a cost-accuracy trade-off, not only an accuracy confound."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2610.33949",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (round 3; sha256 a14799a5... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: Table 2 rows (66.1% Haiku 4.5; 3.5% lowest) and the cross-model paragraph of Sec 4.1 re-read",
+   "notes": "Range 3.5%-66.1% and the unmatched-sampling caveat are now correct. One precision fix: the author does 'not attribute them to model capability alone' (the record drops 'alone'); and the paper names a matched subset (HotpotQA, medium tier, same 50 questions, Table A1) that is comparable across models. Neither changes the verdict."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2601.06007",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (OpenAlex W7123254368: title, 7 authors, 2026, arXiv only; DataCite 10.48550/arXiv.2601.06007 v2, 7 creators; PDF v2 dated 31 Jan 2026, PricewaterhouseCoopers authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (one numeric caveat)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2601.06007.pdf sha256 a8906ab6... matches; Abstract, Sec 1 findings, Sec 3.3-3.4 (n = 40 per condition, independent t-tests), Sec 4.1 Table 1, Sec 4.2-4.3, Table 2, Sec 5.3, Sec 6.1-6.3 read",
+   "notes": "Confirmed: cost cut 41-80%; GPT-4o full-context TTFT -8.8% (Table 2); 'the cache strategy that maximizes cost savings does not always maximize latency improvement' (Sec 1); TTFT variance attributed by the authors to server load, network and provider infrastructure (Sec 4.3, 5.3); ablation TTFT regressions of 10-18% below the caching threshold read as server variance (Sec 6.1). Numeric caveat: the paper is internally inconsistent on TTFT gains: Abstract and Sec 1 say 13-31%, Sec 4.1 and Table 1 say 6-31% (Gemini 6.1%); the record's 'about 6-31%' follows Table 1 and should say so. Scope limits the record must carry into the reason wording: (1) the cost-latency trade-off it shows is between cache strategies within each model, with provider-specific differences, not between models or providers; it measures no task quality; (2) load/network effects are the authors' attribution, not measured; (3) one benchmark (DeepResearch Bench), one 10k-token prompt setting, n = 40 unpaired sessions per condition, industry preprint. Counted, but the R3 latency clause rests on this one preprint."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2502.07776",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (OpenAlex W4407425893: title, 5 authors, 2025, locations International Conference on Machine Learning + arXiv; DataCite 10.48550/arXiv.2502.07776 v2, 5 creators; PDF header: Proceedings of the 42nd ICML, PMLR 267; no Crossref DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2502.07776.pdf sha256 2212495b... matches; Abstract, Sec 1, Sec 2.1, Sec 3.1-3.2, Sec 4.1-4.2, Tables 1-2 read",
+   "notes": "Finding accurate: KS-test audits of TTFT for cache-hit vs cache-miss procedures detected caching in 8 of 17 providers and global sharing in 7 (Sep-early Oct 2024, California clients); Sec 2.1 treats TTFT as random because of network latency and server load. Not countable for R3: it fails the why test for the reason's main clause. It shows that latency depends on provider cache state (the reason's caveat clause), not that cost or latency records expose cost-latency or cost-quality trade-offs between models or providers. Its prompts are random letters with 1 response token, a probe design, not workload latency; at least five providers changed policies after disclosure (Sec 1), so the snapshot is dated. Keep it as the cited source of the qualifier 'latency depends on provider cache state' (like Zhu et al. under R1), and as C10 material (timing side channel). Record fix: fill openalex W4407425893."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "arxiv:2510.11977",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (OpenAlex W4415257516 per round 3; sha256 f224b5ef... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: Sec 4.2 rubric description (p. 8), finding 7 and Fig. 4e (p. 9), App. A3 hurdle 5 (p. 21) re-read",
+   "notes": "Locators and numbers correct (environmental barrier in roughly 40% of failed tasks on AssistantBench, CORE-Bench, SciCode; hurdle 5 silent rate-limit failures marked as incorrect answers). Two limits the record should add: (1) finding 7 counts failed tasks in which an agent ENCOUNTERED at least one barrier; it does not show the barrier caused the failure, so the entailment 'are counted as task failures' holds for hurdle 5 but only suggestively for finding 7; (2) hurdle 5 is a practitioner experience report, not a measured rate, and 'environmental barrier' in the rubric includes CAPTCHAs and scaffold design, broader than provider transport. Verdict supports (with StableToolBench and Chen et al. the reason is entailed independently)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C11-R3",
+   "work_key": "doi:10.18653/2026.findings-emnlp.363",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (round 3)",
+   "locator_checked": "yes (Abstract; 94.7% confirmed)",
+   "accurate": "partly (finding fixed; limitations field not)",
+   "notes": "Finding, entailment and bearing now say 'argued, not shown' correctly. The limitations field still reads 'shows that inflation would be undetectable', which contradicts the round-3 fix. Replace with: 'argues that clients cannot inspect hidden tokens; builds an auditor tested on simulated inflation; does not show that real providers inflate counts; detection needs a trusted third party.'"
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (round 3)",
+   "locator_checked": "yes (record re-read against round-3 notes)",
+   "accurate": "yes",
+   "notes": "Bearing reworded as a qualifier exactly as requested in round 3. Fixed."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2504.04715",
+   "reviewer": "independent-review-round4-C11",
+   "identity": "ok (round 3)",
+   "locator_checked": "yes (record only)",
+   "accurate": "yes",
+   "notes": "Kept under R1 as the client-side concession, as round 3 allowed. Optional: its entailment/bearing 'unverifiable serving differences' should read 'serving differences not verifiable from text outputs' to stay consistent with Gao et al. (statistically auditable against open weights)."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C11-R1",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "HELM (direct), HAL (direct), Biderman et al. (indirect), OLMES (indirect), all per round 3; Zhu et al. and Kapoor et al. 2024 partial. Unchanged by this round. Matrix (stale, pre-round-3 integration) shows 3 countable, 3 direct; it will show 4/2 after re-integration."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "JSONSchemaBench, Chen et al., Gao et al., Verma (all direct); Tran and Kiela partial; ReasonIF removed. Matrix (stale) shows 3 countable, 1 direct."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "FrugalGPT (direct), Kapoor et al. 2024 (direct), Hybrid LLM (indirect), Lumer et al. (direct, new, preprint). Gu et al. partial (supports the cache-state caveat only). The cost half is well supported; the latency half rests on ONE industry preprint whose trade-off is between cache strategies within a model, not between models or providers. Matrix (stale) shows 3 countable, 2 direct."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "StableToolBench, Chen et al., Tam et al. (direct per round 3) and HAL (direct, new). Matrix (stale) shows 3 countable, 1 direct."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C11-R1",
+   "verdict": "follows; all round-3 fixes applied",
+   "comment": "Reward code removed from the 'relative standing' list; Zhu kept as 'partial' for 'the shared code must itself be validated'; 'remove this confound' replaced by 'hold fixed and report'; HAL-as-configuration concession and Cai client-side concession present; pending markers gone. Only remaining risk is name collision: the R3 note's 'Kapoor et al.' is a different paper (2024) from HAL (Kapoor et al. 2026); write 'Kapoor et al. 2024' wherever it means arXiv 2407.01502."
+  },
+  {
+   "reason": "C11-R2",
+   "verdict": "follows",
+   "comment": "Verma described as unmatched, 'not a ranking'; ReasonIF dropped; concessions intact. No change needed."
+  },
+  {
+   "reason": "C11-R3",
+   "verdict": "cost half follows; latency half overstated and the latency counterevidence is not answered",
+   "comment": "(1) 'together they entail that per-call cost and latency records are needed to see these trade-offs' leans on Gu, which shows only that latency depends on cache state; the trade-off evidence is Lumer alone (one preprint, strategies within a model). (2) The reason and note say trade-offs 'between models and providers'; Lumer's cost-latency divergence is between cache strategies, with provider-specific magnitudes. (3) The answer to the latency confound, 'records are normalised per task', answers the tokenizer point, not load or caching. Proposed note sentence: 'Lumer et al. (preprint, one benchmark) recorded cost and time to first token per call and found that the cache strategy that saved most cost did not always save most latency, with provider-specific gains; Gu et al. show provider response times depend on cache state. Latency is therefore recorded with the provider-reported cache read/write counts and compared only over interleaved repeated runs; server load cannot be observed by the client, so single-run latency differences stay descriptive.' Keep the CoIn 'argue' concession (fixed correctly)."
+  },
+  {
+   "reason": "C11-R4",
+   "verdict": "follows; one precision fix",
+   "comment": "'HAL found environmental barriers in roughly 40% of failed agent tasks' is accurate, but the entailment that they 'are misread as model quality' needs 'encountered' (finding 7 does not show the barrier caused the failure); the rate-limit point is an experience report ('reports', not 'found'). StableToolBench and Chen et al. carry the entailment independently. Concessions (Atil, Cemri) fair."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C11-R3",
+   "verdict": "withdrawn correctly",
+   "comment": "The falsified latency no_direct_search is gone (field null), the R3 note records the withdrawal, and search-log-C11.jsonl has the round-3 trail: DataCite lookups for both works, the arXiv PDF fetch, a worker note recording the per-page-15 and no-chaining defects, and the HAL local read. The DataCite/OpenAlex fallback is recorded ('OpenAlex not used (daily budget per lead)'); OpenAlex answered today, so fill openalex W7123254368 (Lumer) and W4407425893 (Gu). No other C11 reason carries a no_direct_search string."
+  }
+ ],
+ "round3_fix_audit": [
+  {"fix": "HAL R1: cite finding 7 for same-model scaffold effect; locator App. A3 hurdles 8-9", "applied": "yes (verified.locator_read stale)"},
+  {"fix": "Zhu et al. partial; drop 'reward code' from note", "applied": "yes"},
+  {"fix": "Kapoor et al. 2024 R1 directness direct, Table A7 caveat in limitations", "applied": "yes"},
+  {"fix": "OLMES and Biderman indirect", "applied": "yes (lead_fix)"},
+  {"fix": "OLMES and Gao et al. music_domain false", "applied": "no (field absent on both; cosmetic, not used by integrate.py)"},
+  {"fix": "Verma range 3.5%-66.1% and unmatched-sampling caveat", "applied": "yes"},
+  {"fix": "ReasonIF dropped from R2 (counterevidence RIF 0.11 -> 0.27)", "applied": "yes (screening row exclude)"},
+  {"fix": "Chen et al. R2 and Gao et al. R2 direct; StableToolBench and Tam direct", "applied": "yes"},
+  {"fix": "ToolBeHonest bearing as qualifier", "applied": "yes"},
+  {"fix": "CoIn reworded 'argued, not shown'", "applied": "partly (finding/bearing yes; limitations field still says 'shows ... undetectable')"},
+  {"fix": "R1 note: hold fixed and report; pending markers", "applied": "yes"},
+  {"fix": "R2 note: Verma range, not a ranking", "applied": "yes"},
+  {"fix": "R3: false latency no_direct_search withdrawn; Lumer and Gu verified and cached; CoIn 'argue'", "applied": "yes (option a chosen; see R3 note verdict)"},
+  {"fix": "R4: HAL finding 7 and hurdle 5", "applied": "yes"},
+  {"fix": "Node: Gao misattribution", "applied": "yes ('auditable only statistically and only against open weights')"},
+  {"fix": "Node: latency qualifier reworded", "applied": "yes, but 'recorded with ... load' is not observable by a client (see node_review)"},
+  {"fix": "Node: HAL in R1 warrant; Hybrid LLM as routing trade-off; HAL named as closest work; open items updated", "applied": "yes"},
+  {"fix": "Edges: C10 qualifies C11 (both 'depends' removed); C20 supports C11-R1 added; C04 and C13 marked proposed", "applied": "yes (C10.md reciprocates)"},
+  {"fix": "revised_claim: HAL closest work; CoIn point added", "applied": "yes, but the CoIn clause was spliced so that 'so its budget is documented as a guide' now follows from CoIn (non sequitur)"}
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C11.md",
+  "word_count": "275 words in the six fields (Claim to Edges), exactly at the 275 limit; 342 with header, open items and check line. Any addition must be offset.",
+  "experiments_match": "yes: 'no network and no provider for any X experiment' (experiments.md Setup); X1 72 of 72 and 60 of 60 (experiments.md X1); RQ11 blocked; P1a exploratory",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Warrant R3 cites only cost links, yet the Claim names 'cost and latency records'. After this review add Lumer et al. (preprint) for the latency half; Gu et al. is partial and belongs in Qualifiers only. Suggested R3 warrant: 'cost differs widely at similar accuracy (FrugalGPT; Kapoor et al. 2024), routing trades cost against quality (Hybrid LLM), and the cheapest cache setting is not always the fastest (Lumer et al., preprint)'.",
+   "Warrant R4 omits HAL, now counted; add it (it is also R4's only provider-side example).",
+   "'Kapoor et al.' in Warrant R3 collides with HAL (also Kapoor et al.); write 'Kapoor et al. 2024'.",
+   "Qualifier 'latency is recorded with cache state and load': a client cannot observe provider load, and cache state only through provider-reported cached-token counts. Suggested: 'latency depends on provider cache state and load (Gu et al.; Lumer et al.), so it is recorded with reported cache counts and stays descriptive'.",
+   "Edge 'supports C12 (per-call spend records; confirmed)': C12.md lists 'depends on C11 (shared caps)' and marks all its edges proposed; the mechanisms differ (records vs caps) and 'confirmed' is not reciprocated. Mark proposed or align the reason with C12.md.",
+   "Edges to C20: no argument-nodes/C20.md exists, so both C20 edges are unreciprocated; 'proposed' is correct.",
+   "Open items: update after this review: Lumer counted (R3), HAL counted (R4), Gu partial (qualifier), CoIn limitations fix pending."
+  ],
+  "counterargument": "Honest: Gao now stated correctly; Cai cited as preprint; one-template bias conceded. It does not mention the latency confound (cache state, load), which is the strongest counterevidence to the new latency clause; the Qualifier rewrite above covers it within the word limit.",
+  "edges": {
+   "C10_C11": "justified and reciprocated (C10.md: 'qualifies C11 (bounds remote calls; no cycle)')",
+   "C20_C11_R1": "plausible (shared fixed interface isolates the swapped component); proposed; no C20 node to reciprocate",
+   "C20_C11": "justified as qualifier (Atil et al.; Cai et al.); proposed",
+   "C11_C12": "content mismatch with C12.md ('shared caps' vs 'per-call spend records') and status mismatch ('confirmed' vs 'All proposed')",
+   "C11_C04": "proposed; C04.md does not list it; fine as proposed",
+   "C13_C11": "proposed; fine"
+  }
+ },
+ "claim_wording": {
+  "claim": "C11",
+  "revised_claim_issue": "(1) 'hidden reasoning tokens are billed but cannot be inspected by the client (argued by CoIn), so its budget is documented as a guide rather than a cap' is a non sequitur: the budget-as-guide statement comes from provider documentation quoted by Tran and Kiela App. G, not from CoIn. (2) 'latency recorded with provider cache state and load': load is not observable client-side. (3) 'HAL (Kapoor et al., ICLR 2026)' is fine; keep the year so it is not confused with Kapoor et al. 2024.",
+  "proposed_revised_claim_tail": "... but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable); one provider documents its thinking budget as a guide rather than a cap and reports thought-token counts above its visible summarised output (Tran and Kiela), and hidden reasoning tokens are billed but not inspectable by the client (argued by CoIn), so cost records state that token counts come from the provider; token counts are not comparable across tokenizers; latency depends on provider cache state and load, so it is recorded with reported cache counts and kept descriptive; and conclusions stay scoped to pinned model versions.",
+  "r3_revised_text_proposal": "Because per-call cost records expose cost-quality trade-offs between models and providers, and per-call latency records show that the cheapest configuration is not always the fastest (one preprint); latency depends on provider cache state and load, so it is recorded with the provider-reported cache counts.",
+  "counterargument_field": "Optionally add: 'and measured latency reflects provider cache state and load as well as the model (Gu et al. 2025; Lumer et al. 2026)'."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C11",
+   "comment": "Round 4: Lumer et al. counts for R3 (direct, preprint; TTFT range is 6-31% in Table 1 but 13-31% in the Abstract); Gu et al. partial (supports the cache-state caveat, not the trade-off); HAL counts for R4. Counts R1 4/2, R2 4/4, R3 4/3, R4 4/4 (matrix stale). Round-3 fixes applied except CoIn limitations and two cosmetic music_domain fields. Wording: revised_claim's CoIn-to-budget non sequitur; 'load' is unobservable; R3 'between models and providers' overstates Lumer; R3 note's latency answer ('normalised per task') does not address load or caching; node at exactly 275 words lacks Lumer (R3) and HAL (R4) in the warrant; C11->C12 edge status mismatch."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 4,
+  "partial": 1,
+  "contrary_entries_reviewed": 3,
+  "directness_changed": []
+ }
+}
