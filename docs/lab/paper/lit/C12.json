@@ -73,6 +73,56 @@
      "cache_sha256": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
      "revision": 2,
      "change": "limitation added (reviewer): the API max_tokens parameter does bound output per call"
+    },
+    {
+     "work_key": "arxiv:2503.04697",
+     "title": "L1: Controlling How Long A Reasoning Model Thinks With Reinforcement Learning",
+     "authors": "Pranjal Aggarwal; Sean Welleck",
+     "year": 2025,
+     "venue": "COLM 2025 (arXiv v2 header and comment; OpenAlex W4416365805 lists arXiv only)",
+     "doi": "",
+     "arxiv": "2503.04697",
+     "openalex": "W4416365805",
+     "url": "https://arxiv.org/abs/2503.04697",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (p. 1); Sec 4 baselines (p. 5); App. A, Table 2 and hard-violation discussion (p. 16)",
+     "finding": "Reasoning models' chain-of-thought length is not controllable, sometimes running to tens of thousands of tokens; even a model trained specifically to obey a prompt-stated length still exceeded hard budgets in about 9% of cases on average and had length errors of about 20-40% out of distribution.",
+     "entailment": "Shows that the model itself does not reliably bound its own token use, even when trained to, so a hard cap has to be enforced by the caller.",
+     "context": "Math reasoning (AIME, MATH, AMC) and out-of-distribution logic/MMLU tasks; 1.5B DeepScaleR-based models.",
+     "limitations": "Small open model; output length rather than billed cost; provider max_tokens already caps a single call.",
+     "directness": "direct",
+     "counterevidence": "Training reduced soft violations below 3% (App. A), so model-side length control is improving.",
+     "cache_sha256": "fd9b3d1c0503e505f06a26ea1461fe2ca0ee1cb0a1d841d9dec9190361dd3e3e",
+     "cache_file": "out/paper-cache/arxiv-2503.04697.pdf",
+     "source_url": "https://arxiv.org/pdf/2503.04697",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
+    },
+    {
+     "work_key": "arxiv:2511.17006",
+     "title": "Budget-Aware Tool Use Enables Effective Agent Scaling",
+     "authors": "Tengxiao Liu; Zifeng Wang; Jin Miao; I-Hung Hsu; Jun Yan; Jiefeng Chen; Rujun Han; Fangyuan Xu; Yanfei Chen; Ke Jiang; Samira Daruki; Yi Liang; William Yang Wang; Tomas Pfister; Chen-Yu Lee",
+     "year": 2025,
+     "venue": "arXiv preprint 2511.17006 (v2 comment: accepted to COLM 2026; OpenAlex W4416595443 lists arXiv only)",
+     "doi": "",
+     "arxiv": "2511.17006",
+     "openalex": "W4416595443",
+     "url": "https://arxiv.org/abs/2511.17006",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 3.3, Tables 1-2 (pp. 5-6); App. C.1, Table 5 (p. 19)",
+     "finding": "Agents given more tool-call budget hit a performance ceiling because they lack budget awareness; a caller-side budget tracker that reports remaining budget after each tool call matched accuracy at a tenth of the budget with 40.4% fewer search calls and 31.3% lower total cost, and two models of one family differed about twofold in search calls for the same tasks.",
+     "entailment": "Measures in LLM agents that spend is heterogeneous across models and that explicit, caller-maintained budget accounting with hard stops controls cost better than leaving it to the model.",
+     "context": "Web-search agents (Gemini 2.5 Pro/Flash, Claude Sonnet 4) on BrowseComp, BrowseComp-ZH and HLE-Search; unified token-plus-tool cost metric.",
+     "limitations": "Preprint; tool-call budgets for search agents, not provider-dollar reservation; budget signal is shown to the model as well as enforced.",
+     "directness": "direct",
+     "counterevidence": "With a 100-call budget only 0.8% of Gemini 2.5 Pro runs exhausted the budget (App. C.1), so hard caps rarely bind for a strong model.",
+     "cache_sha256": "33de6a06ad58c90e5b3c526af1b750c1fae16a38b9dd2fc3cc4f23bbdb340333",
+     "cache_file": "out/paper-cache/arxiv-2511.17006.pdf",
+     "source_url": "https://arxiv.org/pdf/2511.17006",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -82,9 +132,19 @@
      "locator": "Sec 4, Table 3",
      "finding": "Routing to cheaper models saved 50-98% cost at matched accuracy.",
      "bearing": "Cost control can come from model selection rather than reservation; reservation is one of several mechanisms."
+    },
+    {
+     "work_key": "arxiv:2511.17006",
+     "title": "Budget-Aware Tool Use Enables Effective Agent Scaling",
+     "locator": "App. C.1, Table 5 (p. 19)",
+     "finding": "With a 100-call budget only 0.8% of Gemini 2.5 Pro runs exhausted it.",
+     "bearing": "For strong models a hard cap rarely binds; its value is in the tail and with weaker or looping models.",
+     "revision": 3
     }
    ],
-   "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output."
+   "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output. Evidence round 2: L1 and BATS added as direct LLM evidence (models do not bound own length; caller-side budget tracking cuts cost).",
+   "argument_note": "FrugalGPT and Kapoor et al. show costs are large and heterogeneous; Han et al. and L1 show models ignore or only approximately follow budgets stated in the prompt (L1: about 9% hard violations even after training for it); BATS shows a caller-maintained budget with hard stops cut cost by 31% at equal accuracy. Together they entail that spend must be accounted and capped by the caller before dispatch. Conceded: provider max_tokens already bounds one call's output, strong models rarely hit a generous cap (BATS App. C.1), and routing (FrugalGPT) is an alternative cost control, so reservation is one mechanism among several.",
+   "argument_note_revision": 3
   },
   {
    "id": "C12-R2",
@@ -135,6 +195,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "af3cdbe26be2aa057bffbab2084e8f921cde03f83682f97a4a5b3fbcdeeaebc1"
+    },
+    {
+     "work_key": "arxiv:2411.15997",
+     "title": "Ensuring Fair LLM Serving Amid Diverse Applications",
+     "authors": "Redwan Ibne Seraj Khan; Kunal Jain; Haiying Shen; Ankur Mallick; Anjaly Parayil; Anoop Kulkarni; Steve Kofsky; Pankhuri Choudhary; Renee St. Amant; Rujia Wang; Yue Cheng; Ali R. Butt; Victor Ruhle; Chetan Bansal; Saravan Rajmohan",
+     "year": 2024,
+     "venue": "arXiv preprint 2411.15997 (v1); OpenAlex W4404987014 lists arXiv only",
+     "doi": "",
+     "arxiv": "2411.15997",
+     "openalex": "W4404987014",
+     "url": "https://arxiv.org/abs/2411.15997",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 3.4 and Takeaway 4 (pp. 5-6); Sec 5.1, Fig. 8 (p. 9)",
+     "finding": "In traces of millions of requests from a multi-tenant LLM platform, some users flooded the service and degraded it for others; per-user and per-application limits combined with weighted least-served scheduling curbed abusive users while serving benign ones.",
+     "entailment": "Direct LLM-serving evidence that per-consumer shares and limits insulate consumers from one another's overuse, the mechanism per-role budgets apply inside one application.",
+     "context": "Microsoft Copilot traces (34 applications); simulator built on S-LoRA with continuous batching; over a thousand users.",
+     "limitations": "Preprint; serving-side GPU capacity rather than a client's dollar budget; roles inside one session are not tenants.",
+     "directness": "direct",
+     "counterevidence": "Request-level throttling in the middle of a multi-call interaction wasted tokens and left users with no response; 26.8% of requests were multi-call (Sec 3.4, Takeaway 4).",
+     "cache_sha256": "446640cc26a15ba72ae5afc7e7f7e8406cedc2d0a3ccedd92ee6fead9268cdde",
+     "cache_file": "out/paper-cache/arxiv-2411.15997.pdf",
+     "source_url": "https://arxiv.org/pdf/2411.15997",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -144,9 +229,19 @@
      "locator": "Sec 2.2 (RPM limits), Fig. 13",
      "finding": "Fixed per-client rate limits leave capacity idle and hurt client experience when demand is low.",
      "bearing": "Fixed per-role caps can waste budget a busy role could use; work-conserving shares may be preferable."
+    },
+    {
+     "work_key": "arxiv:2411.15997",
+     "title": "Ensuring Fair LLM Serving Amid Diverse Applications",
+     "locator": "Sec 3.4, Takeaway 4 (pp. 5-6); Sec 5.1 (p. 9)",
+     "finding": "Fixed per-user request limits throttled multi-call interactions midway, wasting tokens and leaving users without a response; interaction-aware throttling throttled 21 times fewer interactions.",
+     "bearing": "A per-role cap that stops a role mid-plan can waste the spend already made; shares should be checked before a multi-call step starts.",
+     "revision": 3
     }
    ],
-   "note": "'Starvation' narrowed to insulation; only two verified works; a third (Demers et al. 1989 fair queueing) not read."
+   "note": "'Starvation' narrowed to insulation; only two verified works; a third (Demers et al. 1989 fair queueing) not read. Evidence round 2: FairServe (preprint) added as direct LLM-serving evidence; Demers et al. still not read.",
+   "argument_note": "Waldspurger and Weihl show ticket currencies insulate groups of tasks from each other's load, Sheng et al. show a fair LLM scheduler protects well-behaved clients from a flooding one, and FairServe shows per-user and per-application limits curb heavy users on a production multi-tenant LLM platform. Together they entail that per-consumer shares insulate consumers. The strongest counterevidence (Sheng et al. Sec 2.2; FairServe Takeaway 4) is partly conceded: fixed caps can idle capacity and, if hit mid-interaction, waste tokens and leave no result, so shares should be checked before a multi-call step starts.",
+   "argument_note_revision": 3
   },
   {
    "id": "C12-R3",
@@ -220,6 +315,31 @@
      "cache_sha256": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b",
      "revision": 2,
      "change": "entailment clarified (reviewer): \"LLM calls are not idempotent\" is our premise, not the paper's finding"
+    },
+    {
+     "work_key": "arxiv:2611.23307",
+     "title": "Checking Retry Transparency in Agent Tools",
+     "authors": "Jiapeng Li",
+     "year": 2026,
+     "venue": "arXiv preprint 2611.23307 (v1, single author, Microsoft)",
+     "doi": "",
+     "arxiv": "2611.23307",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2611.23307",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1 (pp. 1-2); Sec 5.6 and Table 5 (pp. 9-10)",
+     "finding": "When a backend write completed but its reply was lost, idempotence-only retry of MCP agent tools completed all nine workflows but three of them wrongly (acknowledged goals violated), while waiting on the in-flight attempt completed none; a contract-based rule completed six correctly and reported the other three as ambiguous.",
+     "entailment": "Shows for LLM-agent tool calls that after an uncertain failure the caller cannot tell from the reply whether the effect happened, and that blind resend produces wrong duplicate effects; reporting ambiguity instead of resending avoids them.",
+     "context": "Six MCP components from four repositories (file, graph, Git index, documents, browser); fault-injected missing replies.",
+     "limitations": "Preprint by one author; mechanism-selected tests, not prevalence; tool side effects rather than billable LLM requests.",
+     "directness": "direct",
+     "counterevidence": "Refusing to resend cost progress: strict waiting completed none of the nine workflows (Table 5).",
+     "cache_sha256": "ccac2bdaab667d797bec7c9ccb0d8e9942a09689c1e8d210fe7a536c150dea93",
+     "cache_file": "out/paper-cache/arxiv-2611.23307.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.23307",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -229,9 +349,19 @@
      "locator": "Sec 1-3",
      "finding": "Idempotent retries tolerate process failures without coordination.",
      "bearing": "If providers offered idempotency keys, automatic resend could be safe; no-resend trades availability for spend safety."
+    },
+    {
+     "work_key": "arxiv:2611.23307",
+     "title": "Checking Retry Transparency in Agent Tools",
+     "locator": "Sec 5.6, Table 5 (pp. 9-10)",
+     "finding": "Waiting on the uncertain original attempt instead of resending completed none of nine workflows.",
+     "bearing": "No-resend trades availability for safety; it is justified for billable LLM calls only because a manual resend remains possible.",
+     "revision": 3
     }
    ],
-   "note": "Narrowed from 'checkpoints prevent' to the at-most-once rationale."
+   "note": "Narrowed from 'checkpoints prevent' to the at-most-once rationale. Evidence round 2: Li 2026 (preprint) adds direct agent-tool evidence that blind retry after a lost reply duplicates effects.",
+   "argument_note": "Birrell and Nelson state that after an exception a remote call ran once or not at all and the caller cannot tell which; Elnozahy et al. give the output-commit rule for effects that cannot be rolled back; Ramalingam and Vaswani show retries create duplicates unless services are idempotent; Li (2026) shows for MCP agent tools that blind retry after a lost reply produced wrong duplicate effects in 3 of 9 workflows. Together they entail that recording before dispatch and refusing automatic resend prevents silent duplicate execution. Conceded: idempotent retry is a valid alternative where providers support it, and refusing resend costs progress (Li Table 5), which MidiGenesis answers by leaving resend to the user.",
+   "argument_note_revision": 3
   },
   {
    "id": "C12-R4",
@@ -301,6 +431,56 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
+    },
+    {
+     "work_key": "doi:10.52202/085713-0793",
+     "title": "Optimizing Anytime Reasoning via Budget Relative Policy Optimization",
+     "authors": "Penghui Qi; Zichen Liu; Tianyu Pang; Chao Du; Wee Sun Lee; Min Lin",
+     "year": 2025,
+     "venue": "Advances in Neural Information Processing Systems 38, pp. 26613-26635 (Crossref); arXiv v4 read",
+     "doi": "10.52202/085713-0793",
+     "arxiv": "2505.13438",
+     "openalex": "W4417298402",
+     "url": "https://arxiv.org/abs/2505.13438",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1 (p. 2); Sec 2 (p. 3); App. D.1, Tables 1-2 (p. 16)",
+     "finding": "Prior LLM training treated reasoning that hit the generation limit as a failed sample; when thinking is cut at budgets from 250 to 8,000 tokens and the model summarizes, accuracy averaged over budgets (39.8% for the base 1.5B model) is clearly below accuracy at the full budget (45.6%).",
+     "entailment": "Shows that interrupted LLM computations return usable partial results whose quality depends on the budget reached, so the stop point must be reported with the result.",
+     "context": "Math reasoning benchmarks (AMC, AIME, MATH500, Minerva, OlympiadBench); DeepSeek-R1-distilled 1.5B and 7B models.",
+     "limitations": "Math tasks with verifiable answers; truncation of reasoning tokens, not of multi-step music generation.",
+     "directness": "direct",
+     "counterevidence": "Training can make truncated answers much better (Table 2), so partial results are not necessarily poor; the reason is about reporting, not discarding.",
+     "cache_sha256": "cc57bd1d3ceaf7abbe28ae198ef28dc2df1086ed28cbd8cfec57cb0eb4710cf9",
+     "cache_file": "out/paper-cache/arxiv-2505.13438.pdf",
+     "source_url": "https://arxiv.org/pdf/2505.13438",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
+    },
+    {
+     "work_key": "arxiv:2308.03688",
+     "title": "AgentBench: Evaluating LLMs as Agents",
+     "authors": "Xiao Liu; Hao Yu; Hanchen Zhang; Yifan Xu; Xuanyu Lei; Hanyu Lai; Yu Gu; Hangliang Ding; Kaiwen Men; Kejuan Yang; Shudan Zhang; Xiang Deng; Aohan Zeng; Zhengxiao Du; Chenhui Zhang; Sheng Shen; Tianjun Zhang; Yu Su; Huan Sun; Minlie Huang; Yuxiao Dong; Jie Tang",
+     "year": 2024,
+     "venue": "ICLR 2024 (arXiv header; OpenAlex W4385682136)",
+     "doi": "",
+     "arxiv": "2308.03688",
+     "openalex": "W4385682136",
+     "url": "https://arxiv.org/abs/2308.03688",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 \"Typical Types of Finish Reasons\" (pp. 3-4); Sec 4.3 and Table 4 (p. 8)",
+     "finding": "The benchmark labels every agent run with a finish reason (complete, context limit exceeded, invalid format, invalid action, task limit exceeded); task limit exceeded, i.e. reaching the round limit without solving or looping on repeated output, was the predominant failure cause across tasks.",
+     "entailment": "Shows in LLM agents both that bounded runs frequently end without a recognised completion and that explicit stop reasons make that incompleteness visible and distinguishable from format or action errors.",
+     "context": "Eight environments (OS, database, knowledge graph, games, web), 27 API and open models.",
+     "limitations": "Benchmark agents with fixed round limits, not a music workflow; categories are assigned by the harness.",
+     "directness": "direct",
+     "counterevidence": "The authors read task-limit failures as weak model reasoning (Sec 4.3), so stop reasons expose incompleteness but do not diagnose its cause.",
+     "cache_sha256": "9c780e35fc0b2de6c2e21e0572f6aaaadcf7ecdd56d63cfaae2b415bc0dc83c3",
+     "cache_file": "out/paper-cache/arxiv-2308.03688.pdf",
+     "source_url": "https://arxiv.org/pdf/2308.03688",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -312,7 +492,9 @@
      "bearing": "Fixing the budget in advance (contract) can matter more than reporting stop reasons."
     }
    ],
-   "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications."
+   "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications. Evidence round 2: AnytimeReasoner (NeurIPS 2025) and AgentBench (ICLR 2024, finish-reason categories) added as direct LLM evidence; still no test of stop-reason reporting in an LLM music tool.",
+   "argument_note": "Dean and Boddy (partial) and Zilberstein define anytime computations whose interrupted results have a quality that should be measurable at run time; AnytimeReasoner shows LLM reasoning cut at a budget yields usable answers whose accuracy depends on the budget reached; Cemri et al. and AgentBench show unrecognised completion, premature termination and round-limit exhaustion are frequent in LLM agents, and AgentBench's finish-reason labels make them visible. Together they entail that bounded runs return partial results whose stop reason must be reported. Conceded: contract algorithms with a fixed budget are a valid alternative (Zilberstein), and stop reasons expose incompleteness without diagnosing its cause.",
+   "argument_note_revision": 3
   }
  ],
  "counterargument": "Predictability may come mostly from provider-side limits (max_tokens, rate limits) and from choosing cheaper models (FrugalGPT), not from client-side reservation; strict caps and no-resend can also reduce completion and availability, so predictability is bought with lower throughput. Ramalingam and Vaswani (POPL 2013) show that idempotent retry gives fault tolerance without coordination; refusing automatic resend is one design choice, trading availability for spend safety, not the only safe one.",

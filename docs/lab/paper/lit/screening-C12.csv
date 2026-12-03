@@ -13,3 +13,10 @@ doi:10.52202/085713-4082,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,inc
 arxiv:2406.18665,RouteLLM,2024,title,exclude,"Cost routing, does not address reservation or caps",C12-R1
 title:Demers-Keshav-Shenker-1989-fair-queueing,Analysis and simulation of a fair queueing algorithm,1989,title,exclude,Full text not retrieved; Sheng et al. cover fair queueing for LLMs,C12-R2
 arxiv:2401.00588,Fairness in Serving Large Language Models (OSDI 2024),2024,full_text,include,revision 2: published venue recorded,C12-R2
+arxiv:2503.04697,L1: Controlling How Long A Reasoning Model Thinks,2025,full_text,include,ev2 revision 3: models do not bound own length,C12-R1
+arxiv:2511.17006,Budget-Aware Tool Use Enables Effective Agent Scaling,2025,full_text,include,ev2 revision 3: caller-side budget tracking cuts cost,C12-R1
+arxiv:2411.15997,Ensuring Fair LLM Serving Amid Diverse Applications,2024,full_text,include,ev2 revision 3: per-user/app limits insulate tenants,C12-R2
+arxiv:2611.23307,Checking Retry Transparency in Agent Tools,2026,full_text,include,ev2 revision 3: blind retry after lost reply duplicates effects,C12-R3
+doi:10.52202/085713-0793,Optimizing Anytime Reasoning via Budget Relative Policy Optimization,2025,full_text,include,ev2 revision 3: truncated LLM reasoning quality depends on budget,C12-R4
+arxiv:2308.03688,AgentBench: Evaluating LLMs as Agents,2024,full_text,include,ev2 revision 3: finish-reason categories; task limit exceeded predominant,C12-R4
+doi:10.5281/zenodo.24166026,Do LLM Agents Act Exactly Once? Measuring Idempotency Violations Under Retries,2026,title,exclude,Zenodo metadata not retrievable; not read,C12-R3

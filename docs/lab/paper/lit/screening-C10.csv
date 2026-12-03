@@ -12,3 +12,10 @@ arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_t
 title:Gurses-Troncoso-Diaz-2011-engineering-privacy-by-design,Engineering privacy by design (CPDP 2011),2011,title,exclude,Not retrieved in time; cited within Hoepman,C10-R2
 arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,exclude,"revision 2: provider training data, not local transcripts",C10-R4
 doi:10.1145/3613904.3642385,"It's a Fair Game, or Is It? (Sec 3.2.1)",2024,full_text,include,revision 2: content analysis of transcripts supports narrowed reason,C10-R4
+doi:10.18653/v1/2025.naacl-long.173,PAPILLON,2025,full_text,include,ev2 revision 3: measured leakage to remote LLM vs local processing,C10-R1
+doi:10.18653/v1/2025.findings-acl.1343,Protecting Users From Themselves,2025,full_text,include,ev2 revision 3: prevalence of task-unnecessary sensitive content in prompts,C10-R2
+arxiv:2504.11703,Progent: Securing AI Agents with Privilege Control,2025,full_text,include,ev2 revision 3: default-deny tool policies cut exfiltration,C10-R3
+doi:10.1609/aies.v8i3.36735,Understanding Privacy Norms Around LLM-Based Chatbots,2025,full_text,include,ev2 revision 3: survey prevalence of sensitive chatbot content,C10-R4
+arxiv:2510.03662,Operationalizing Data Minimization for Privacy-Preserving LLM Prompting,2025,abstract,exclude,shares author (Tianshi Li) with Zhang et al. already on C10-R2; same-lab duplicate,C10-R2
+doi:10.1145/3706598.3713701,Rescriber,2025,title,exclude,same lab as Zhang et al.,C10-R2
+arxiv:2305.15008,Are Chatbots Ready for Privacy-Sensitive Applications?,2023,title,exclude,"regurgitation, not transcript content",C10-R4

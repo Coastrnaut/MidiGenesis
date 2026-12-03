@@ -52,6 +52,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0"
+    },
+    {
+     "work_key": "arxiv:2410.06084",
+     "title": "Diversity-Rewarded CFG Distillation",
+     "authors": "Geoffrey Cideron; Andrea Agostinelli; Johan Ferret; Sertan Girgin; Romuald Elie; Olivier Bachem; Sarah Perrin; Alexandre Rame",
+     "year": 2025,
+     "venue": "ICLR 2025 (OpenAlex W4403344572); arXiv v1 read",
+     "doi": "",
+     "arxiv": "2410.06084",
+     "openalex": "W4403344572",
+     "url": "https://arxiv.org/abs/2410.06084",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1 \"Quality-diversity trade-off\" and Fig. 1 right (p. 2)",
+     "finding": "In MusicLM text-to-music generation, raising classifier-free guidance improved quality but reduced diversity, and raising the diversity-reward weight gave more diverse but slightly lower-quality music, so the models trace a quality-diversity front rather than a single best point.",
+     "entailment": "Measures on real music generations that two musically relevant objectives (quality and diversity) conflict, which is what the reason needs beyond constructed objectives.",
+     "context": "MusicLM audio text-to-music model; quality from a learned reward and human raters, diversity from embedding similarity.",
+     "limitations": "Audio generation with learned metrics, not symbolic MIDI metrics; conflict between two objectives only.",
+     "directness": "direct",
+     "counterevidence": "Their method shifted the whole front so that some models beat CFG on both objectives (Fig. 1), so how sharp the conflict is depends on the method.",
+     "cache_sha256": "dfc055e04bc72cf12682cea919a4d33ff7240e8f4a6ecb637d9d4e6c8e25c61b",
+     "cache_file": "out/paper-cache/arxiv-2410.06084.pdf",
+     "source_url": "https://arxiv.org/pdf/2410.06084",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -69,9 +94,17 @@
      "finding": "Simple baselines dominated costly state-of-the-art agents on accuracy and cost, and the plotted frontier is a convex hull.",
      "bearing": "Objectives that look competing often fail to conflict in practice; conflict must be checked on real candidates.",
      "revision": 2
+    },
+    {
+     "work_key": "arxiv:2410.06084",
+     "title": "Diversity-Rewarded CFG Distillation",
+     "locator": "Fig. 1 right (p. 2)",
+     "finding": "The proposed models improved on CFG in both quality and diversity at some settings.",
+     "bearing": "Observed conflict depends on the generator; conflict must be measured on the candidates actually ranked.",
+     "revision": 3
     }
    ],
-   "note": "Revision 2: narrowed (reviewer: Kapoor weak; music evidence is constructed or across training methods). Original reason: 'Because objectives can conflict.'",
+   "note": "Revision 2: narrowed (reviewer: Kapoor weak; music evidence is constructed or across training methods). Original reason: 'Because objectives can conflict.' Evidence round 2: Cideron et al. (ICLR 2025) add a measured quality-diversity conflict on real MusicLM generations.",
    "removed_links": [
     {
      "work_key": "arxiv:2407.01502",
@@ -80,7 +113,9 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: the headline finding is that simple baselines dominate costly agents (little genuine conflict) and the frontier is convexified; moved to contrary."
     }
-   ]
+   ],
+   "argument_note": "Freitas and Guimaraes construct harmonization objectives that conflict, Jaques et al. show a trade-off between data likelihood and music-theory reward, and Cideron et al. measure a quality-diversity trade-off on real MusicLM generations. Together they show musically relevant objectives can conflict, which is what makes keeping more than one candidate worthwhile. The strongest counterevidence is conceded: objectives with a joint optimum give a one-point front (Akhter et al.), apparent conflict depends on the generator (Cideron Fig. 1), and whether MidiGenesis metrics conflict on real candidates is untested.",
+   "argument_note_revision": 3
   },
   {
    "id": "C14-R2",
@@ -179,7 +214,9 @@
      "revision": 2,
      "change": "removed: reviewer found that \"scale poorly with higher dimensions\" refers to decision/parameter dimensions, not the number of objectives"
     }
-   ]
+   ],
+   "argument_note": "Akhter et al. give the result that a weighted sum cannot reach non-convex Pareto points, Freitas and Guimaraes show a multiobjective harmonizer returns a set of trade-off harmonies for the user to choose from, and Kapoor et al. show a single-metric ranking hides cheaper agents on the cost-accuracy front. Jointly they entail that nondominated selection returns a set where a weighted score returns one point per weighting. The paper's own X7 fits the reason but does not show a benefit: 0.68 of nondominated candidates fell outside the composite's top three, the same as a random ranking (0.70), so the composite carries no dominance information; this shows what a single score discards, not that Pareto retention yields better music. Conceded: other scalarizations reach non-convex points, and with many objectives nearly all candidates become nondominated (Allmendinger et al.).",
+   "argument_note_revision": 3
   },
   {
    "id": "C14-R3",
@@ -228,6 +265,56 @@
      "directness": "indirect",
      "counterevidence": "Unaligned behaviour characterizations slowed discovery of good solutions, so a poor similarity measure can hurt.",
      "cache_sha256": "958a7bc41660a4613152d40b20da12e53343f01da0cc035d02b603793199d0d2"
+    },
+    {
+     "work_key": "arxiv:2310.13032",
+     "title": "Quality-Diversity through AI Feedback",
+     "authors": "Herbie Bradley; Andrew Dai; Hannah Teufel; Jenny Zhang; Koen Oostermeijer; Marco Bellagente; Jeff Clune; Kenneth Stanley; Gregory Schott; Joel Lehman",
+     "year": 2024,
+     "venue": "ICLR 2024 (OpenAlex W4387891162); arXiv v4 read",
+     "doi": "",
+     "arxiv": "2310.13032",
+     "openalex": "W4387891162",
+     "url": "https://arxiv.org/abs/2310.13032",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Fig. 1 caption (p. 2); Sec 4.2 \"Comparisons between QDAIF and baselines\", Fig. 3 and Table 1 (pp. 6-7)",
+     "finding": "A MAP-Elites search that keeps the best LLM-generated text per bin of an LLM-judged feature space (e.g. genre and ending of stories) filled more bins with high-quality texts than quality-only and few-shot baselines; the authors conclude that single-objective optimization alone did not find diverse high-quality texts.",
+     "entailment": "Direct creative-generation evidence that keeping one elite per region returns a spread of distinct alternatives where a single-objective search returns similar outputs.",
+     "context": "Creative writing (opinions, stories, poems); LLMs as mutation operators and as judges; human evaluation of a subset.",
+     "limitations": "Text, not music; feature space defined by LLM judges. Senior authors Clune and Stanley also co-authored Mouret and Clune 2015 and Pugh et al. 2016 links of this reason, so this is not fully lab-independent of them.",
+     "directness": "direct",
+     "counterevidence": "Fixed-few-shot baselines had higher average perceived quality per text (Sec 4.2), so diversity came with some quality cost.",
+     "cache_sha256": "c7f46dcdc00ebadc71f8a96c9a85bd325e2233693b05dc2d03cd6c629bd46fc8",
+     "cache_file": "out/paper-cache/arxiv-2310.13032.pdf",
+     "source_url": "https://arxiv.org/pdf/2310.13032",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
+    },
+    {
+     "work_key": "arxiv:2606.09780",
+     "title": "Quality-Diversity Search in Sound Generation: Investigating Innovation Engines for Audio Exploration",
+     "authors": "Bjorn Thor Jonsson; Cagri Erdem; Stefano Fasciani; Kyrre Glette",
+     "year": 2026,
+     "venue": "arXiv preprint 2606.09780 (v1); OpenAlex W7164029129 lists arXiv only",
+     "doi": "",
+     "arxiv": "2606.09780",
+     "openalex": "W7164029129",
+     "url": "https://arxiv.org/abs/2606.09780",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 3.1.2 \"Behaviour Space Coverage\" (p. 8); Sec 3.5 \"Abandoning Diversity\", Fig. 8 (p. 15)",
+     "finding": "MAP-Elites with a sound classifier as judge produced a wide variety of synthetic sounds across hundreds of sound classes and several durations, each cell holding its best sound; single-class runs reached higher scores for their one class but with higher variance and far more complex genomes.",
+     "entailment": "Independent audio/music evidence that one-elite-per-niche search returns many distinct candidates across the behaviour space rather than variants of one optimum.",
+     "context": "CPPN and DSP-graph sound synthesis; YAMNet classes as niches; University of Oslo music technology group.",
+     "limitations": "Preprint; sound synthesis rather than symbolic composition; diversity measured by classifier niches.",
+     "directness": "direct",
+     "counterevidence": "Single-objective runs scored higher on their target class (Sec 3.5), so niche-keeping trades peak quality for coverage.",
+     "cache_sha256": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f",
+     "cache_file": "out/paper-cache/arxiv-2606.09780.pdf",
+     "source_url": "https://arxiv.org/pdf/2606.09780",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [
@@ -237,9 +324,19 @@
      "locator": "Sec 1 (p. 3)",
      "finding": "Some diversity characterizations make finding the best solutions harder.",
      "bearing": "Near-duplicate suppression depends on a valid musical similarity measure."
+    },
+    {
+     "work_key": "arxiv:2606.09780",
+     "title": "Quality-Diversity Search in Sound Generation",
+     "locator": "Sec 3.5, Fig. 8 (p. 15)",
+     "finding": "Single-objective runs reached higher scores for their target class than the niche-keeping runs.",
+     "bearing": "Niche-keeping buys coverage at some cost in peak quality.",
+     "revision": 3
     }
    ],
-   "note": "Two works; NSGA-II crowding distance (Deb et al. 2002) not read in a lawful full-text copy."
+   "note": "Two works; NSGA-II crowding distance (Deb et al. 2002) not read in a lawful full-text copy. Evidence round 2: QDAIF (shares senior authors with the two earlier links) and Jonsson et al. (independent, preprint) added.",
+   "argument_note": "Mouret and Clune define keeping the best solution per feature-space cell, Pugh et al. frame quality-diversity as returning a diverse set of good solutions, QDAIF shows this returned more distinct high-quality creative texts than quality-only search (shares senior authors with the first two), and Jonsson et al. show it across many sound classes in audio. Together they entail that one elite per region yields diverse alternatives rather than near-copies of one optimum. Conceded: diversity depends on a valid similarity or behaviour measure (Pugh et al.), niche-keeping costs some peak quality (Jonsson Sec 3.5), and X7 tested Pareto versus a single score, not the near-duplicate filter.",
+   "argument_note_revision": 3
   },
   {
    "id": "C14-R4",
@@ -288,10 +385,37 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03"
+    },
+    {
+     "work_key": "arxiv:1403.5607",
+     "title": "Bayesian Optimization with Unknown Constraints",
+     "authors": "Michael A. Gelbart; Jasper Snoek; Ryan P. Adams",
+     "year": 2014,
+     "venue": "arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here)",
+     "doi": "",
+     "arxiv": "1403.5607",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1403.5607",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 1.4 (p. 4); Sec 4.1, Fig. 2a (p. 10); Sec 4.3, Fig. 2b (pp. 10-11)",
+     "finding": "When neural-network training diverged the objective could not be measured; recording such failures as a large or worst-case objective value performed worse than modelling them explicitly as a separate (binary) constraint, because the imputed values create discontinuities the surrogate model cannot fit.",
+     "entailment": "Shows that substituting an arbitrary value for an unknown evaluation distorts optimization, whereas explicit treatment of the missing value does not, which is the reason's point.",
+     "context": "Bayesian optimization of online LDA, an MNIST network and Hamiltonian Monte Carlo with Gaussian-process surrogates.",
+     "limitations": "Gaussian-process Bayesian optimization, not Pareto ranking of music candidates; continuous hyperparameters.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "081d31c2f676ec6f7c60213f3451cb4e3acbb684b07f2cadc0ddf2a1e05a3310",
+     "cache_file": "out/paper-cache/arxiv-1403.5607.pdf",
+     "source_url": "https://arxiv.org/pdf/1403.5607",
+     "revision": 3,
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
     }
    ],
    "contrary": [],
-   "note": "Two works; Forrester et al. 2006 'Optimization with missing data' identified but repository PDF did not download."
+   "note": "Two works; Forrester et al. 2006 'Optimization with missing data' identified but repository PDF did not download. Evidence round 2: Gelbart et al. 2014 added (explicit modelling of failed evaluations beats worst-value imputation); Forrester et al. 2006 still not read.",
+   "argument_note": "Le Digabel and Wild classify objectives that fail to return a value as hidden constraints needing their own treatment, Sterne et al. show complete-case analysis is biased unless data are missing completely at random, and Gelbart et al. show that substituting a worst-case value for a failed evaluation degraded optimization compared with modelling the failure explicitly. Together they entail that unknown metric values need explicit treatment rather than silent imputation or deletion. No contrary evidence was found; the limit is transfer, since none of the works ranks music candidates.",
+   "argument_note_revision": 3
   }
  ],
  "counterargument": "A carefully chosen weighted or lexicographic score with stated weights may be adequate and more interpretable, and Chebyshev or epsilon-constraint scalarizations reach non-convex points with a single score. With ~100 metrics almost every candidate is nondominated (Allmendinger et al. 2022), so Pareto retention degenerates unless objectives are few; and diversity filters depend on unvalidated similarity measures.",
@@ -305,5 +429,5 @@
    "how_it_compares": "Illumination over a feature grid; MidiGenesis uses nondominated ranking plus similarity filtering rather than a fixed grid."
   }
  ],
- "gaps": "NSGA-II (Deb et al. 2002), Das and Dennis 1997, Scirea et al. MetaCompose, Ishibuchi et al. 2008 and Purshouse and Fleming 2007 not read in lawful full text; no study compares Pareto vs scalar ranking for symbolic music candidates; no evidence that MidiGenesis metrics conflict on real candidates. Many-objective degradation now cited to Allmendinger et al. 2022 (read), not Akhter et al."
+ "gaps": "NSGA-II (Deb et al. 2002), Das and Dennis 1997, Scirea et al. MetaCompose, Ishibuchi et al. 2008 and Purshouse and Fleming 2007 not read in lawful full text; no study compares Pareto vs scalar ranking for symbolic music candidates; no evidence that MidiGenesis metrics conflict on real candidates. Many-objective degradation now cited to Allmendinger et al. 2022 (read), not Akhter et al. Evidence round 2: X7 (composite no better than a random ranking at keeping nondominated candidates in its top three) is now addressed in the C14-R2 and C14-R3 argument notes; it shows what a single score discards, not that Pareto retention improves music."
 }

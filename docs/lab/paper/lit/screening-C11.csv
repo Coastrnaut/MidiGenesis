@@ -17,3 +17,6 @@ W7238670041,The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to A
 arxiv:2607.13080,Inference Economics of Enterprise Coding Agents: A Case Study of Cloud vs. On-Premise LLMs,2026,title,exclude,not read; flagged as lead for local-vs-cloud cost,C11-R3
 doi:10.1162/tacl_a_00681,State of What Art? A Call for Multi-Prompt LLM Evaluation,2024,full_text,include,contrary: single template brittle,C11-R1 (contrary)
 doi:10.52202/075280-1608,Language Model Tokenizers Introduce Unfairness Between Languages,2023,full_text,include,contrary: token counts tokenizer-dependent,C11-R3 (contrary)
+doi:10.18653/v1/2025.findings-naacl.282,OLMES: A Standard for Language Model Evaluations,2025,full_text,include,ev2 revision 3: setup differences change scores and rankings,C11-R1
+arxiv:2410.20247,Model Equality Testing: Which Model Is This API Serving?,2025,full_text,include,ev2 revision 3: providers serve different models under one name,C11-R2
+doi:10.1145/3830454.3846660,"Real Money, Fake Models: Deceptive Model Claims in Shadow APIs",2026,title,exclude,not read in this round; candidate for C11-R2,C11-R2
