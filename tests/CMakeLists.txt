@@ -73,6 +73,18 @@ mg_apply_flags(mcp_core_check)
 add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
+# MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
+mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
+target_link_libraries(melody_guards_check PRIVATE mg_mcp)
+target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(melody_guards_check)
+add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
+set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
+mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
+target_link_libraries(melody_guard_sweep PRIVATE mg_core)
+mg_apply_flags(melody_guard_sweep)
+
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
 target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
