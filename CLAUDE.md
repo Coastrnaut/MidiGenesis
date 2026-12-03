@@ -50,6 +50,13 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   (`-j 16`); scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
   Owner 2026-12-01: agents build and test the Qt-free core with the `windows-msvc-core-release` presets (a Debug core
   build is ~25 GB per worktree); the lead gate and CI keep the Debug core build.
+- **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
+  (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
+  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch> [-Core]`, spawns the agent without worktree isolation and
+  tells it to work only in that slot's absolute path. After merging, the lead runs `agent_slot.ps1 -Slot N -Release`
+  and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
+  is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
+  CMake file (the gate, CI and `agent_slot.ps1` configure explicitly).
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
