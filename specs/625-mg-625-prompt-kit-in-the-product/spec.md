@@ -17,6 +17,13 @@ fixed this), docs/round5/research/song-craft-register.md (MG-625 row: S1101, S11
 report used in the repair turn; MG-614 (specialist stage) and MG-611 (tool-use prompting) provide the role prompts that
 this feature upgrades. Divergence note: Round 5 records are not in the ledger yet (the lead records them).
 
+**Audience**: this is a developer- and agent-facing feature. Its "users" are the person who asks the AI for a plan,
+the models that read the prompts, and the engineers and research lead who audit which prompt produced which request.
+In plain words: the product now gives the AI the same written craft rules that worked in the lab, tells it exactly what
+was wrong when its plan fails, and keeps every prompt version on record so results can be compared fairly. Prompt
+identifiers, diagnostic codes and the provider request fields named below are the observable surface of this feature
+(what a request carries and what the payload preview shows), not internal design.
+
 ## Clarifications
 
 ### Session 2026-12-03
@@ -199,6 +206,9 @@ metrics list, the no-claim statement and that the prompt hashes named in it matc
 - Lint itself skipped rules (invalid timeline): the skipped rules are listed so the model knows the report is partial.
 - Rendering a prompt with a value that contains `{{`: values are inserted literally, never re-expanded.
 - A provider ignores the reasoning field: behaviour is as before (documented limitation; not verified against LM Studio).
+- A provider rejects the reasoning field (an error reply): the plan request fails like any rejected provider request
+  (MG-593 provider failure; the offline fallback is announced, never silent). The request is not resent automatically,
+  with or without the field. As built, the studio has no control to change the setting (GUI changes are a non-goal).
 - Critic diff for a statement that is locked or names a locked track: rejected.
 - Judge reply malformed: counts as a tie (judge caller, MG-631); this feature provides the format repair text only.
 
@@ -215,7 +225,15 @@ metrics list, the no-claim statement and that the prompt hashes named in it matc
   section type), a BASS track, a harmony part and a LEAD, ROLE and REGISTER on every track, section length 8-16 bars
   and a multiple of 4 (4 only for INTRO or OUTRO), loop length dividing section length, theme length equal to its loop,
   the whole-mix register layout (bass at or above E1, accompaniment width at least 24 semitones, no two sustained parts
-  in one band), the engine and construct avoid list, and original music only.
+  in one band), the engine and construct avoid list, and original music only. The avoid list is, in full: the engines
+  `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`, `cnf_fugal_exposition` and `expect_phrase_arch`
+  (the lab kit's global avoid list, `docs/lab/prompt-kit/03-s0-song-spec.md`, from the engine cookbook), and the
+  constructs FOLLOW, VARIATION, DEVELOPMENT, VOICING and `ENERGY ... TO`, which MGL records but does not realise. The
+  section-length rule follows the lab kit (`docs/lab/prompt-kit/03-s0-song-spec.md`: at least 8 bars, 4 allowed only for
+  INTRO or OUTRO; `02-tracklist-arc.md`: multiples of 4) with the 16-bar upper bound from pilot P1 (F-P1-4,
+  `docs/lab/p1/RESULTS.md`: 8-16-bar sections rather than one long pad). It is stricter than, and does not change, the
+  MG-593 validation limits (1 to 64 sections, every section at least 1 bar): a plan within those limits that breaks the
+  kit length rule is still proposed with a `plan.kit.section_length` advisory unless kit enforcement is on (FR-006).
 - **FR-004**: The v1 plan prompt MUST remain selectable and produce the MG-593 request unchanged.
 - **FR-005**: The repair turn (v2) MUST list every reason as `code | where | message | required: hint` and include the
   lint report of the rejected plan when it loaded (at most 20 findings, with the counts and skipped rules).
@@ -247,6 +265,10 @@ metrics list, the no-claim statement and that the prompt hashes named in it matc
 - **NFR-002**: No provider call in tests (scripted providers only); mocks are labelled mock.
 - **NFR-003**: Prompt texts contain no artist names, URLs, paths or credentials.
 - **NFR-004**: The repair turn stays below 16 KiB of added text.
+- **NFR-005**: Human control is preserved: critic diffs are only reported, never applied (applying is EP-7, a later
+  feature); every plan, from either prompt version, with or without kit enforcement and after any repair turn, is only
+  proposed and still needs the person's review and approval (MG-593 adoption) before it changes the song; kit checks
+  report or refuse but never edit a plan.
 
 ### Non-goals
 
@@ -267,11 +289,14 @@ Prompt texts are project-authored (lab kit, MIT); request records stay as in MG-
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 100% of catalogue entries have a pinned hash checked by a test.
-- **SC-002**: In the mocked repair scenario, the repair request contains the lint report and every lint error's message
-  and hint (test).
-- **SC-003**: With the v1 option, the plan request digest equals the digest of the MG-593 request (test).
-- **SC-004**: Existing MG-593/MG-624/MG-614 tests pass unchanged.
+- **SC-001**: Every prompt the product can send is traceable: 100% of catalogue entries have a recorded fingerprint that
+  matches their text, so any recorded request can be tied to the exact prompt version that produced it.
+- **SC-002**: When a plan fails, the model's second (repair) request shows it every failed check with its message and
+  required fix, plus the lint report (demonstrated with a scripted provider).
+- **SC-003**: Choosing the historical prompt reproduces the earlier plan request exactly (same request fingerprint as
+  MG-593).
+- **SC-004**: Earlier behaviour of AI planning, refused-plan repair and the specialist roles is unchanged (their existing
+  MG-593, MG-624 and MG-614 checks pass unchanged).
 - **SC-005**: The A/B protocol checker passes and confirms 6 briefs, 2 prompt arms, 3 seeds and the no-claim rule.
 
 ## Assumptions
