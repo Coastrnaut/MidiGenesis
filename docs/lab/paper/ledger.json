@@ -1197,7 +1197,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+    "speckit": "round-3 fixes applied; awaiting red team RP-145 and integrate"
    },
    "spec": "specs/rp-066-c08-r1-evidence"
   },
@@ -1225,7 +1225,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+    "speckit": "round-3 fixes applied; awaiting red team RP-145 and integrate"
    },
    "spec": "specs/rp-067-c08-r2-evidence"
   },
@@ -1253,7 +1253,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+    "speckit": "round-3 fixes applied; awaiting red team RP-145 and integrate"
    },
    "spec": "specs/rp-068-c08-r3-evidence"
   },
@@ -1281,7 +1281,7 @@
      "claim-evidence-matrix.csv",
      "lit/C08.json"
     ],
-    "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+    "speckit": "round-3 fixes applied; awaiting red team RP-145 and integrate"
    },
    "spec": "specs/rp-069-c08-r4-evidence"
   },
@@ -2754,7 +2754,7 @@
    ],
    "spec": "specs/rp-125-c08-argument",
    "progress": {
-    "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
+    "speckit": "round-3 fixes applied; awaiting red team RP-145 and integrate"
    }
   },
   {
@@ -3345,6 +3345,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-148: in_progress - red team launched (blind phase first)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-066,RP-067,RP-068,RP-069,RP-125: implemented_awaiting_rereview - round-3 fixes applied; awaiting red team RP-145 and integrate"
   }
  ]
 }
