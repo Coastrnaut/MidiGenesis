@@ -1,7 +1,8 @@
 #pragma once
 // Session audit and replay (MG-180). Pure C++20 in the composition core (no Qt, no network, no I/O). A recording
 // wrapper keeps one audit record per provider exchange: provider and model identity, a hash of the request schema
-// (tools and output schema), tool names, request and response hashes, usage, stop reason and failure code. With
+// (tools and output schema), tool names, request and response hashes, usage, stop reason (normalized and the provider's
+// own text), the measured latency of the call (format 2) and failure code. With
 // transcripts enabled it also keeps the MG-179-redacted request and response so a replay provider can feed the
 // recorded answers back, offline and in order, to the deterministic pipeline: the accepted score is reproduced
 // byte-for-byte. Network model output itself is nondeterministic; re-sending a request is not a replay.

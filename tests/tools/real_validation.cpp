@@ -103,6 +103,7 @@
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/provider_pause.h"
@@ -380,7 +381,7 @@ Json wireLogTotals(const QString& path) {
     Json j = Json::object();
     QFile f(path);
     std::int64_t dispatched = 0, results = 0, ok = 0, input = 0, output = 0, cacheWrite = 0, cacheRead = 0, reasoning = 0, wallMs = 0, toolCalls = 0,
-                 refused = 0, uncertain = 0;
+                 refused = 0, uncertain = 0, replayRefused = 0;
     double charged = 0;
     std::set<std::string> resulted, dispatchedIds;
     if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -410,6 +411,8 @@ Json wireLogTotals(const QString& path) {
                 ++refused;
             } else if (ev == "uncertain_not_resent") {
                 ++uncertain;
+            } else if (ev == "replay_refused") {
+                ++replayRefused;
             }
         }
     }
@@ -429,6 +432,7 @@ Json wireLogTotals(const QString& path) {
     j["charged_usd"] = charged;
     j["refused_by_cap"] = refused;
     j["uncertain_not_resent"] = uncertain;
+    j["replay_refused"] = replayRefused;
     return j;
 }
 
@@ -500,9 +504,10 @@ struct Checkpoint {
     QString path;
     std::mutex m;
     std::map<std::string, Json> saved;  // key#ordinal -> answer
+    std::map<std::string, std::string> savedHash;  // key#ordinal -> request hash the answer belongs to ("" = not recorded)
     std::set<std::string> dispatched;   // key#ordinal dispatched in an earlier process
     std::map<std::string, int> ordinals;
-    int replayed = 0, uncertain = 0;
+    int replayed = 0, uncertain = 0, refused = 0;
     void load() {
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
@@ -514,7 +519,10 @@ struct Checkpoint {
             const auto& o = p.value();
             const std::string ev = o["event"].asString();
             if (ev == "dispatch") dispatched.insert(o["key"].asString());
-            else if (ev == "answer") saved[o["key"].asString()] = o["response"];
+            else if (ev == "answer") {
+                saved[o["key"].asString()] = o["response"];
+                savedHash[o["key"].asString()] = o["request_hash"].asString();
+            }
             // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
             // outcome is known and nothing was answered, so it is not an uncertain request
             else if (ev == "failed" && (o["before_sending"].asBool() || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
@@ -525,6 +533,9 @@ struct Checkpoint {
 
 // Outermost decorator (outside the chain): replays saved answers, records every new one, refuses to resend an
 // uncertain request. keyOf names the logical request (window key or benchmark cell); the n-th send per key is keyed n.
+// A saved answer is served only to the request it answered: its recorded request hash (ai::requestHash) must equal the
+// incoming request's. A different or unrecorded hash (a checkpoint written before this check) is refused with
+// real.replay_diverged: nothing is served and nothing is resent.
 class ReplayProvider : public ai::ModelProvider {
 public:
     ReplayProvider(ai::ModelProvider& inner, std::shared_ptr<Checkpoint> cp, std::shared_ptr<WireState> wire,
@@ -541,6 +552,22 @@ public:
             const std::string base = keyOf_(req);
             key = base + "#" + std::to_string(++cp_->ordinals[base]);
             if (auto it = cp_->saved.find(key); it != cp_->saved.end()) {
+                const std::string want = cp_->savedHash[key];
+                const std::string got = ai::requestHash(req);
+                if (want != got) {
+                    ++cp_->refused;
+                    Json n = Json::object();
+                    n["event"] = "replay_refused";
+                    n["key"] = key;
+                    n["reason"] = want.empty() ? "no_request_hash" : "request_hash_mismatch";
+                    n["utc"] = nowUtc();
+                    appendLine(wire_->wireLog, n);
+                    return ai::failedResponse(
+                        *this, ai::makeFailure(ai::FailureKind::InvalidRequest, "real.replay_diverged",
+                                               want.empty() ? "the saved answer for " + key + " records no request hash; not served and not resent"
+                                                            : "the request differs from the one the saved answer for " + key +
+                                                                  " belongs to (request hash mismatch); not served and not resent"));
+                }
                 ++cp_->replayed;
                 return responseFromJson(it->second);
             }
@@ -559,6 +586,7 @@ public:
             Json d = Json::object();
             d["event"] = "dispatch";
             d["key"] = key;
+            d["request_hash"] = ai::requestHash(req);
             d["utc"] = nowUtc();
             appendLine(cp_->path, d);
         }
@@ -568,6 +596,7 @@ public:
             Json a = Json::object();
             a["event"] = "answer";
             a["key"] = key;
+            a["request_hash"] = ai::requestHash(req);
             a["response"] = responseToJson(r);
             appendLine(cp_->path, a);
         } else {
@@ -1341,6 +1370,7 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
         j["answers_saved_before_this_process"] = static_cast<std::int64_t>(cp->saved.size());
         j["replayed_this_process"] = cp->replayed;
         j["uncertain_not_resent_this_process"] = cp->uncertain;
+        j["replay_refused_this_process"] = cp->refused;
     }
     return j;
 }
