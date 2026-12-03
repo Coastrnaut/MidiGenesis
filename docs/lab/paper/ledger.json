@@ -525,7 +525,7 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ],
-    "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+    "speckit": "round-3 fixes applied; awaiting red team RP-139 reconciliation"
    },
    "spec": "specs/rp-042-c02-r1-evidence"
   },
@@ -553,7 +553,7 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ],
-    "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+    "speckit": "round-3 fixes applied; awaiting red team RP-139 reconciliation"
    },
    "spec": "specs/rp-043-c02-r2-evidence"
   },
@@ -581,7 +581,7 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ],
-    "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+    "speckit": "round-3 fixes applied; awaiting red team RP-139 reconciliation"
    },
    "spec": "specs/rp-044-c02-r3-evidence"
   },
@@ -609,7 +609,7 @@
      "claim-evidence-matrix.csv",
      "lit/C02.json"
     ],
-    "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+    "speckit": "round-3 fixes applied; awaiting red team RP-139 reconciliation"
    },
    "spec": "specs/rp-045-c02-r4-evidence"
   },
@@ -2658,7 +2658,7 @@
    ],
    "spec": "specs/rp-119-c02-argument",
    "progress": {
-    "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
+    "speckit": "round-3 fixes applied; awaiting red team RP-139 reconciliation"
    }
   },
   {
@@ -3386,6 +3386,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-151: in_progress - red team launched (blind phase first)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-042,RP-043,RP-044,RP-045,RP-119: implemented_awaiting_rereview - round-3 fixes applied; awaiting red team RP-139 reconciliation"
   }
  ]
 }
