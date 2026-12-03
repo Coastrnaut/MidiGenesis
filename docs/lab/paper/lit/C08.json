@@ -77,6 +77,33 @@
      "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
      "revision": 2,
      "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version"
+    },
+    {
+     "work_key": "doi:10.1017/S1355771806001543",
+     "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
+     "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
+     "year": 2006,
+     "venue": "Organised Sound 11(3), pp. 229-242",
+     "doi": "10.1017/S1355771806001543",
+     "arxiv": "",
+     "openalex": "W2168280064",
+     "url": "https://uhra.herts.ac.uk/id/eprint/453/",
+     "version": "published (repository copy)",
+     "access": "full_text",
+     "locator": "Sec. 2, p. 231 (also p. 241)",
+     "finding": "When the original program or computer is obsolete, stored sequencer and device data may only be loadable on a contemporaneous machine unless stored in a generic format such as a MIDI file.",
+     "entailment": "Practitioner evidence that standard MIDI files outlive proprietary formats and remain readable across tool generations, supporting MIDI as an interchange and preservation format.",
+     "context": "Survey of works with live electronics in a publisher archive (Faber Music) and detailed study of thirty Jonathan Harvey works; authors' re-realisation experience.",
+     "limitations": "One sentence-level observation within a case study; no systematic measurement of MIDI readability.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "e6eb5a0186e1ad800a2f1f51a9ee557afacec3cf5754abf39af3159fe5c412fb",
+     "cache_file": "repro-timetorewire-os2006.pdf",
+     "source_url": "https://uhra.herts.ac.uk/id/eprint/453/1/900233.pdf",
+     "verdict_proposed": "include",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro"
     }
    ],
    "contrary": [
@@ -89,7 +116,7 @@
     }
    ],
    "note": "Narrowed: MIDI supports exchange of note/timing events; metadata exchange is unreliable.",
-   "argument_note": "Raffel and Ellis document a corpus of 178,561 unique MIDI files, so MIDI is pervasive. MusPy and Partitura show that common toolkits read it, and MusPy writes it, which makes cross-tool inspection practical. The same MIDIfesto measurements are the main counterevidence: key, meter and track metadata are often missing, defaulted or inconsistent. The reason is narrowed to the event layer and does not answer this."
+   "argument_note": "Raffel and Ellis document a corpus of 178,561 unique MIDI files, so MIDI is pervasive. MusPy and Partitura show that common toolkits read it, and MusPy writes it, which makes cross-tool inspection practical; Polfreman et al. (unreviewed, indirect) add from live-electronics practice that generic MIDI files stay loadable after the proprietary software that wrote them is obsolete. The same MIDIfesto measurements are the main counterevidence: key, meter and track metadata are often missing, defaulted or inconsistent, and the reason is narrowed to the event layer and does not answer this."
   },
   {
    "id": "C08-R2",
@@ -163,6 +190,33 @@
      "cache_sha256": "9ba1e23cb34a27e248b0324d71f8057f9d7ab44bab2e7cb50ad9726a354083be",
      "revision": 2,
      "change": "published ISMIR 2023 version recorded (Zenodo ISMIR record 10265229, PDF read: TimeShift vs Bar+Position and downsampling text confirmed); arXiv:2310.08497 kept as preprint ID"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.3527749",
+     "title": "mirdata: Software for Reproducible Usage of Datasets",
+     "authors": "Rachel M. Bittner; Magdalena Fuentes; David Rubinstein; Andreas Jansson; Keunwoo Choi; Thor Kell",
+     "year": 2019,
+     "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019), Delft, pp. 99-106",
+     "doi": "10.5281/zenodo.3527749",
+     "arxiv": "",
+     "openalex": "W2991509031",
+     "url": "https://zenodo.org/record/3527750",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec. 4.2 (pp. 101-102), Figs. 3-5",
+     "finding": "iKala f0 annotations lack time stamps; public code infers them in five different ways (three hop sizes, two alignments), none of which matched the likely correct one, and the choices changed melody metrics significantly.",
+     "entailment": "Shows by analogy why explicit, stored timing matters: when time positions are implicit, loaders disagree and downstream measurements change.",
+     "context": "Audio MIR datasets (Beatles, iKala, Salami); checksum comparison of four researchers' copies, GitHub survey of annotation loaders, re-evaluation with mir_eval.",
+     "limitations": "Audio annotation files, not MIDI; the evidence is about missing timing rather than MIDI tick encoding. Identity: DOI 10.5281/zenodo.3527749 is the Zenodo concept DOI; version DOI 10.5281/zenodo.3527750 (DataCite HasVersion).",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
+     "cache_file": "repro-mirdata-ismir2019.pdf",
+     "source_url": "https://zenodo.org/record/3527750/files/ismir2019_paper_000009.pdf",
+     "verdict_proposed": "include",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro"
     }
    ],
    "contrary": [
@@ -184,12 +238,12 @@
     }
    ],
    "note": "Original claim (order preservation) is trivially true for absolute timing; literature supports the narrower point that the timing encoding governs what metrical information survives.",
-   "argument_note": "Raffel and Ellis show that the required tempo and tick fields make onsets and beat positions computable, while the intended metrical level is only conventional. Huang and Yang, and Fradet et al. show that the chosen timing encoding (time-shift vs bar/position, quantisation) decides which metrical information is explicit or lost. The counterevidence (tempo at double, half or a third of the intended level; a first-tick meter that is only a convention) is built into the narrowed reason rather than answered."
+   "argument_note": "Raffel and Ellis show that MIDI's required tempo and tick fields make onsets and beat positions computable, while the intended metrical level is only conventional. Huang and Yang, and Fradet et al. show that the chosen timing encoding (time-shift vs bar/position, quantisation) decides which metrical information is explicit or lost. Bittner et al. (mirdata; unreviewed, an audio-annotation analogy rather than MIDI evidence) show why stored timing matters: when iKala's time stamps had to be inferred, every public loader the authors found used a hop size or alignment other than the likely intended one, and the choice changed melody metrics. The counterevidence (tempo at double, half or a third of the intended level; a first-tick meter that is only a convention) is built into the narrowed reason rather than answered."
   },
   {
    "id": "C08-R3",
    "text": "Because musicXML captures notated structure.",
-   "revised_text": "Because MusicXML captures notated structure (measures, voices, spelling, notation markings) that MIDI lacks, though it is weaker on playback data.",
+   "revised_text": "Because MusicXML captures notated structure (measures, voices, spelling, notation markings) that MIDI lacks.",
    "status": "narrowed",
    "links": [
     {
@@ -267,10 +321,38 @@
      "locator": "Sec 1",
      "finding": "In XML formats one score can have many encodings that render identically (e.g. beaming nesting, element order).",
      "bearing": "MusicXML captures structure but non-canonically, so byte-level roundtrip comparison is meaningless without normalization."
+    },
+    {
+     "work_key": "doi:10.1145/3273024.3273027",
+     "title": "Encoding Matters",
+     "authors": "Néstor Nápoles; Gabriel Vigliensoni; Ichiro Fujinaga",
+     "year": 2018,
+     "venue": "Proceedings of the 5th International Conference on Digital Libraries for Musicology (DLfM 2018), Paris, pp. 69-73",
+     "doi": "10.1145/3273024.3273027",
+     "arxiv": "",
+     "openalex": "W2912914588",
+     "url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+     "version": "published (author copy)",
+     "access": "full_text",
+     "locator": "Sec. 3.2-3.3 (p. 71-72), Figs. 3-8",
+     "finding": "MusicXML files of the same movement exported from three notation programs differ in ways invisible in rendering: unclosed ties interpreted differently by parsers, incomplete or overrun measures, slurs used for ties, and repeated notes, trills and grace notes encoded differently.",
+     "entailment": "Qualifies the reason: MusicXML can carry notated structure, but whether a given file does so faithfully depends on the exporting software and encoder.",
+     "context": "One Beethoven string quartet movement (Op. 18 No. 1, mvt 1) in three human encodings (Finale, MuseScore, Sibelius) exported to MusicXML, each translated to MEI (Verovio 2.0.0) and Humdrum **kern (humlib musicxml2hum); note/rest onsets compared with music21/VIS.",
+     "limitations": "One movement, three encodings; MusicXML 2018-era exporters.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "51515783620a9609d21ee2f86ce03cc0f061a035f4d8e0740c4651ac0c731365",
+     "cache_file": "repro-napoles-encodingmatters-dlfm2018.pdf",
+     "source_url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+     "verdict_proposed": "contrary/qualifier",
+     "revision": 3,
+     "scout": "repro",
+     "bearing": "MusicXML can carry notated structure, but whether a file does so faithfully depends on the exporter",
+     "merged_from": "scout-repro"
     }
    ],
-   "note": "Narrowed to add the playback-data limitation.",
-   "argument_note": "MusPy and Partitura (direct), and music21 (indirect), parse MusicXML into measures, voices, spelling and notation markings that a MIDI file lacks, so MusicXML carries notated structure. The recorded contrary point (Foscarin et al.) is that one score can have many MusicXML encodings; it is handled by canonicalising before comparison (R4). The reason's clause that MusicXML is weaker on playback data is not supported by any cited link here; it is stated as a format description, not as evidence."
+   "note": "Narrowed to the notated structure that MusicXML carries and MIDI lacks; the earlier playback-data clause was dropped (no counted source). Exporter dependence (Encoding Matters, revision 3) is recorded as contrary.",
+   "argument_note": "MusPy and Partitura (direct), and music21 (indirect), parse MusicXML into measures, voices, spelling and notation markings that a MIDI file lacks, so MusicXML can carry notated structure. Conceded: Nápoles et al. (Encoding Matters; unreviewed, direct) found that MusicXML exports of one movement from three notation programs differed in ways invisible in the rendered score (unclosed ties, overrun measures, slurs for ties), so whether a file carries that structure faithfully depends on the exporter and encoder. Foscarin et al.'s point that one score has many MusicXML encodings is handled by canonicalising before comparison (R4). An earlier clause that MusicXML is weaker on playback data was dropped because no counted work supports it."
   },
   {
    "id": "C08-R4",
@@ -388,6 +470,87 @@
      "cache_sha256": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
      "change": "new supporting work for thin reason C08-R4",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.1145/3273024.3273027",
+     "title": "Encoding Matters",
+     "authors": "Néstor Nápoles; Gabriel Vigliensoni; Ichiro Fujinaga",
+     "year": 2018,
+     "venue": "Proceedings of the 5th International Conference on Digital Libraries for Musicology (DLfM 2018), Paris, pp. 69-73",
+     "doi": "10.1145/3273024.3273027",
+     "arxiv": "",
+     "openalex": "W2912914588",
+     "url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+     "version": "published (author copy)",
+     "access": "full_text",
+     "locator": "Sec. 4 and Table 1 (p. 72)",
+     "finding": "Aligning note/rest onsets and comparing attributes with music21 quantified translation losses: in one target format every onset stayed synchronized but about 5% of attributes changed (mainly grace-note durations); in the other, 45-76% of onsets were desynchronized because errors such as overrun measures propagated.",
+     "entailment": "Direct symbolic-music evidence that a canonical event-level comparison makes format-conversion losses countable per category, and that losses differ by conversion path.",
+     "context": "One Beethoven string quartet movement (Op. 18 No. 1, mvt 1) in three human encodings (Finale, MuseScore, Sibelius) exported to MusicXML, each translated to MEI (Verovio 2.0.0) and Humdrum **kern (humlib musicxml2hum); note/rest onsets compared with music21/VIS.",
+     "limitations": "Single piece, three encodings, two translators (anonymised); onset matching depends on music21 parsing.",
+     "directness": "direct",
+     "counterevidence": "Same results are contrary to assuming lossless conversion between standard formats.",
+     "cache_sha256": "51515783620a9609d21ee2f86ce03cc0f061a035f4d8e0740c4651ac0c731365",
+     "cache_file": "repro-napoles-encodingmatters-dlfm2018.pdf",
+     "source_url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+     "verdict_proposed": "include",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro"
+    },
+    {
+     "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/napoles-lopez-translation",
+     "title": "The effects of translation between symbolic music formats: A case study with Humdrum, Lilypond, MEI, and MusicXML",
+     "authors": "Néstor Nápoles López; Gabriel Vigliensoni; Ichiro Fujinaga",
+     "year": 2019,
+     "venue": "Music Encoding Conference 2019, Vienna (extended abstract)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+     "version": "published (conference abstract)",
+     "access": "full_text",
+     "locator": "Sec. 3 Survey (pp. 1-2), Sec. 5 Results (pp. 2-3)",
+     "finding": "Translation between symbolic formats is usually asymmetric; across four 100-file collections, every tested translation path introduced discrepancies (note durations, articulations, onset offsets), and some files could not be translated or parsed after conversion. In the worst case reported, close to 30% of notes in a translated file changed offset and close to 5% lost articulation and ornament properties (Sec. 5, p. 3).",
+     "entailment": "Supports measuring roundtrip losses per path after canonicalization rather than assuming them away.",
+     "context": "Four 100-file collections (humdrum-data, Mutopia Lilypond, MEI collections, Gutenberg MusicXML) translated along every available tool path; original vs translated note/rest events compared.",
+     "limitations": "Extended abstract (3 pages) at the Music Encoding Conference; peer-review level uncertain; only worst-case figures are reported, not per-path counts. Identity confirmed against the official MEC 2019 program page (music-encoding.org/conference/2019/program/), whose linked abstract PDF has the same sha256; no DOI and no OpenAlex record found. Same group as Encoding Matters (2018), so not an independent line.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "d265c91b326d250c1014e9d9c6026753e6c65e9d02eae8993ca84f5c0fd00a33",
+     "cache_file": "repro-napoles-translation-mec2019.pdf",
+     "source_url": "https://music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+     "verdict_proposed": "include as supplementary (abstract-length)",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro"
+    },
+    {
+     "work_key": "doi:10.1038/s41597-025-04976-z",
+     "title": "A corpus and a modular infrastructure for the empirical study of (an)notated music",
+     "authors": "Johannes Hentschel; Yannis Rammos; Markus Neuwirth; Martin Rohrmeier",
+     "year": 2025,
+     "venue": "Scientific Data 12",
+     "doi": "10.1038/s41597-025-04976-z",
+     "arxiv": "",
+     "openalex": "W4409781970",
+     "url": "https://www.nature.com/articles/s41597-025-04976-z",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Methods, p. 3",
+     "finding": "Curators report that mistakes abound in automatic conversions between formats and that some conversion errors are invisible in the rendered score (a slur masquerading as a tie), so creating scores directly in the target format is preferable.",
+     "entailment": "Practitioner evidence that conversion losses exist and must be checked at the encoding level, not visually.",
+     "context": "Distant Listening Corpus: 1283 annotated MuseScore scores in 40 git-versioned sub-corpora with automated releases (Frictionless data packages) archived on Zenodo.",
+     "limitations": "Experience statement citing Nápoles López et al.; not a measurement. The statement cites Nápoles López et al. 2019 (its ref. 30), so it does not add an independent line.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "b3125c90b99ab7f459269514df1683138c54e632271c69e18539e14d28e76ce5",
+     "cache_file": "repro-annotated-corpus-scidata2025.pdf",
+     "source_url": "https://www.nature.com/articles/s41597-025-04976-z.pdf",
+     "verdict_proposed": "include (weak, corroborating)",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro"
     }
    ],
    "contrary": [
@@ -411,7 +574,7 @@
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
-   "argument_note": "Foscarin et al. (canonical bar trees), and Hajič jr. et al. and Mayer et al. (MusicXML canonicalised before edit-distance measures; one research group, so one independent line) show that differences between score files become countable once encodings are normalised. MV2H and mir_eval were reviewed as partial and are not relied on. Conceded: c14n edit-distance counts agreed poorly with human judgements of severity (Hajič jr. et al.), and the measures need well-formed input. No generator round-trip study was found, so the round trip itself is measured in this paper."
+   "argument_note": "Foscarin et al. (canonical bar trees), and Hajič jr. et al. and Mayer et al. (MusicXML canonicalised before edit-distance measures; one research group, so one line) show that differences between score files become countable once encodings are normalised; MV2H and mir_eval were reviewed as partial and are not relied on. Nápoles et al. 2018 and Nápoles López et al. 2019 (unreviewed; one group, so one line) matched note and rest events to count format-translation losses on symbolic scores and found that they differ by conversion path (in 2018, about 5% of attributes changed on one path and 45-76% of onsets were desynchronised on the other). Conceded: c14n edit-distance counts agreed poorly with human judgements of severity (Hajič jr. et al.), and the measures need well-formed input. No generator round-trip study was found, so the round trip itself is measured in this paper (X5)."
   }
  ],
  "counterargument": "Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats; different tools implement the same format differently (mir_eval shows implementation differences change scores), so cross-tool inspection can surface tool artefacts rather than musical differences.",
@@ -430,6 +593,7 @@
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: argument notes added (no link changes)",
   "2026-12-03 lead pass: C08-R4 revised_text reworded to match counted evidence, from review-round2-C07-C08-C09-C20.json",
-  "2026-12-03 lead pass: C08-R3 note drops the unsupported Foscarin playback attribution; C08-R4 note no longer relies on MV2H/mir_eval and reports poor agreement with human severity; from review-round2-C07-C08-C09-C20.json"
+  "2026-12-03 lead pass: C08-R3 note drops the unsupported Foscarin playback attribution; C08-R4 note no longer relies on MV2H/mir_eval and reports poor agreement with human severity; from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 RP-068 (lead decision): C08-R3 revised_text drops the clause 'though it is weaker on playback data'; reason: no counted source"
  ]
 }
