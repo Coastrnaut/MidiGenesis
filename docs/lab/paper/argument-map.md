@@ -5,16 +5,20 @@ Status: skeleton, 2026-12-03. Each claim node is filled by its argument task onc
 own experiments (X1-X7). Nothing here is a quality or listening claim.
 
 ## Combined thesis
-An LLM-assisted symbolic composition system is more **controllable, checkable, re-executable (on its deterministic path) and safe to edit** when
-the LLM plans and a typed, deterministic, transactional substrate realises, verifies and records the music. The
-substrate makes the following measurable:
-- plan adherence;
-- structure;
-- edit safety;
-- provenance;
-- cost and privacy boundaries.
+**Draft until C13 closes (T029).** Replaced 2026-12-03 (RP-002 T060a) from the draft in
+`manuscript-node-audit.md`; the earlier comparative wording ("more controllable ... safe to edit") was stronger than
+every node. Checked against the 20 nodes' Claim (final): no comparative claim beyond the nodes, scoped to the
+deterministic offline path.
 
-The thesis does **not** claim better music. Musical quality stays outside what the substrate's metrics can establish.
+MidiGenesis places a typed, deterministic, transactional substrate between a general-purpose language-model planner
+and the notes. On its deterministic offline path this substrate can make explicit musical targets checkable outside
+the generator (plan fields; section, motif and harmony targets; timing, density and velocity parameters), can refuse
+edits that are stale or touch locked units at the granularity it checks, can re-execute a realisation from a recorded
+plan and seed on one machine and build, and can make cost and network boundaries explicit by design. Each property
+rests on literature by analogy or on design rationale, plus seven offline tests that include no language model.
+Whether LLM-written plans beat direct note writing, whether roles or tools help, and how models compare remain
+untested; LLM outputs are recorded, not reproducible. Symbolic metrics serve as diagnostics of selected constructs
+(C13, open), so the thesis claims no better music, quality or listening benefit.
 
 The thesis is the conjunction of five pillars. Each pillar rests on its claims, and the pillars depend on each other
 as shown.
