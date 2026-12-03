@@ -1418,9 +1418,10 @@
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
      "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La",
      "stance": null,
-     "review_status": null,
+     "review_status": "reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corrections applied; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)",
      "reviewed_by": [
-      "review-round3-C05.json"
+      "review-round3-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1441,10 +1442,11 @@
      "work_key": "doi:10.52202/079017-1053",
      "title": "ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidenc",
      "stance": "mixed",
-     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03)",
+     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)",
      "reviewed_by": [
       "review-round4-C05.json",
-      "review-round5-C05.json"
+      "review-round5-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1592,7 +1594,8 @@
      "stance": "mixed",
      "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
      "reviewed_by": [
-      "review-round7-C05.json"
+      "review-round7-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1610,9 +1613,10 @@
      "work_key": "doi:10.1145/3654777.3676450",
      "title": "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P",
      "stance": null,
-     "review_status": null,
+     "review_status": "reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-checked in review-round8-C05; contrary entry, never counted)",
      "reviewed_by": [
-      "review-round3-C05.json"
+      "review-round3-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1621,9 +1625,10 @@
      "work_key": "arxiv:2406.12045",
      "title": "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
      "stance": null,
-     "review_status": null,
+     "review_status": "reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)",
      "reviewed_by": [
-      "review-round3-C05.json"
+      "review-round3-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1680,10 +1685,11 @@
      "work_key": "arxiv:2607.18261",
      "title": "When JSON Is Not Enough: Semantic Reliability of Schema-Constrained LLM Ordering Agents",
      "stance": "mixed",
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)",
      "reviewed_by": [
       "review-round4-C05.json",
-      "review-round6-C05.json"
+      "review-round6-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1713,10 +1719,11 @@
      "work_key": "doi:10.18653/2026.emnlp-main.925",
      "title": "AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents",
      "stance": null,
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)",
      "reviewed_by": [
       "review-round4-C05.json",
-      "review-round6-C05.json"
+      "review-round6-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1737,10 +1744,11 @@
      "work_key": "doi:10.52202/075280-3275",
      "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thou",
      "stance": "mixed",
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)",
      "reviewed_by": [
       "review-round4-C05.json",
-      "review-round6-C05.json"
+      "review-round6-C05.json",
+      "review-round8-C05.json"
      ]
     },
     {
@@ -1767,13 +1775,13 @@
     "items": 47
    },
    "review": {
-    "a": 0,
-    "b": 3,
+    "a": 1,
+    "b": 9,
     "c": 14,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 17
+    "items": 24
    },
    "claim_level_CL": {
     "a": 0,
@@ -1785,7 +1793,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 78,
+   "wording_log": 103,
    "unknown_shapes": []
   },
   {

@@ -55,6 +55,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 | T054, T055 stale edge notes C12, C17, C20 | - | - | done | verified in argument-nodes C12, C17, C20 (2026-12-03 working tree) |
 | T056 word recount | all | - | done | spec rule: max 275 (C02 263); with bullet markers counted 281 max (not the rule) |
 | T043-T045 Phase 10 convergence | all | - | done | C05/C13 labels; status.md |
+| T062-T067 Phase 17 edge label reconciliation | all | - | done | inverse labels in both nodes; "relates to" only for non-inferential links; map tables match nodes (mechanical parse); C01 250; max 275 |
 | T060 T026 audit follow-ups | all | - | partly done | (a), (b), (d), (e) done 2026-12-03; (c) waits for C13 (T061); see "Manuscript alignment (T026)" |
 
 ## Trace audit (T030, SC-002), 2026-12-03

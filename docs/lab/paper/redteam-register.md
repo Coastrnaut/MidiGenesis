@@ -163,16 +163,16 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 - Contrary entries: 31 (claim 0, reason 31, displaced 0); named in a review file: 27; removed_contrary: 0
 - Red-team answers (47 items): a 3, b 17, c 26, d 1; no answer_type 0
-- Review-response answers (17 items): a 0, b 3, c 14, d 0; no answer_type 0
+- Review-response answers (24 items): a 1, b 9, c 14, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 78
+- wording_log entries: 103
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C05-R1 | ReAct: Synergizing Reasoning and Acting in Language Models (arxiv:2210.03629) | - | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R1 | ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La (doi:10.18653/v1/2024.emnlp-main.637) | - | - | review-round3-C05.json |
+| reason | C05-R1 | ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La (doi:10.18653/v1/2024.emnlp-main.637) | - | reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corre | review-round3-C05.json, review-round8-C05.json |
 | reason | C05-R1 | Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Lan (arxiv:2410.19385) | mixed | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R1 | ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidenc (doi:10.52202/079017-1053) | mixed | reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-1 | review-round4-C05.json, review-round5-C05.json |
+| reason | C05-R1 | ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidenc (doi:10.52202/079017-1053) | mixed | reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-1 | review-round4-C05.json, review-round5-C05.json, review-round8-C05.json |
 | reason | C05-R1 | Large Language Models Can Be Easily Distracted by Irrelevant Context (arxiv:2302.00093) | - | reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026 | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R1 | Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli (arxiv:2609.23665) | mixed | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R1 | ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instructi (doi:10.1109/icassp55912.2026.11463289) | mixed | reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026 | review-round4-C05.json, review-round5-C05.json |
@@ -185,20 +185,20 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C05-R2 | SWE-Bench+: Enhanced Coding Benchmark for LLMs (arxiv:2410.06992) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues (arxiv:2605.12270) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | Characterizing Multi-Hunk Patches: Divergence, Proximity, and LLM Repair Challenges (doi:10.1109/ase63991.2025.00137) | mixed | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (doi:10.48550/arxiv.2609.34994) | mixed | reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted) | review-round7-C05.json |
+| reason | C05-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (doi:10.48550/arxiv.2609.34994) | mixed | reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted) | review-round7-C05.json, review-round8-C05.json |
 | reason | C05-R3 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | - | none |
-| reason | C05-R3 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | - | review-round3-C05.json |
-| reason | C05-R3 | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arxiv:2406.12045) | - | - | review-round3-C05.json |
+| reason | C05-R3 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-c | review-round3-C05.json, review-round8-C05.json |
+| reason | C05-R3 | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arxiv:2406.12045) | - | reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded  | review-round3-C05.json, review-round8-C05.json |
 | reason | C05-R3 | Is Self-Repair a Silver Bullet for Code Generation? (arxiv:2306.09896) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R3 | SWE-Bench+: Enhanced Coding Benchmark for LLMs (arxiv:2410.06992) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R3 | Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues (arxiv:2605.12270) | - | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R3 | Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli (arxiv:2609.23665) | mixed | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R3 | When JSON Is Not Enough: Semantic Reliability of Schema-Constrained LLM Ordering Agents (arxiv:2607.18261) | mixed | reviewed (review-round6-C05) | review-round4-C05.json, review-round6-C05.json |
+| reason | C05-R3 | When JSON Is Not Enough: Semantic Reliability of Schema-Constrained LLM Ordering Agents (arxiv:2607.18261) | mixed | reviewed (review-round6-C05; range and stance separated in review-round8-C05: ac | review-round4-C05.json, review-round6-C05.json, review-round8-C05.json |
 | reason | C05-R4 | Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A (arxiv:2505.00212) | - | - | none |
 | reason | C05-R4 | AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems? (arxiv:2509.03312) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R4 | AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents (doi:10.18653/2026.emnlp-main.925) | - | reviewed (review-round6-C05) | review-round4-C05.json, review-round6-C05.json |
+| reason | C05-R4 | AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents (doi:10.18653/2026.emnlp-main.925) | - | reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accura | review-round4-C05.json, review-round6-C05.json, review-round8-C05.json |
 | reason | C05-R4 | How Well Do Agent Failure Taxonomies Travel? A Cross-Dataset Empirical Analysis of Failure (doi:10.5281/zenodo.23072657) | - | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
-| reason | C05-R4 | Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thou (doi:10.52202/075280-3275) | mixed | reviewed (review-round6-C05) | review-round4-C05.json, review-round6-C05.json |
+| reason | C05-R4 | Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thou (doi:10.52202/075280-3275) | mixed | reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split | review-round4-C05.json, review-round6-C05.json, review-round8-C05.json |
 | reason | C05-R4 | Correctness is not Faithfulness in Retrieval Augmented Generation Attributions (doi:10.1145/3731120.3744592) | mixed | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 
 ## C06
