@@ -15,13 +15,13 @@ if(TARGET midigenesis)
     set(_mg_listen_out "${CMAKE_CURRENT_BINARY_DIR}/mg632_listen_cli")
     add_test(NAME cli.listening_loop_rank_blank COMMAND midigenesis listen rank --key "${_mg_listen}/key.json" --sheet "${_mg_listen}/sheet-blank.csv" --text)
     set_tests_properties(cli.listening_loop_rank_blank PROPERTIES PASS_REGULAR_EXPRESSION
-        "package lp-5e7a1c0de0000632 provenance=none owner_listening=no rated=0/8\n[^\n]*no data[^\n]*\nconsistency: unknown \(0 of 0 repeated pairs\)\nside_a_share: unknown \(0 of 0 decisive choices\)\n1\. v1 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0\n2\. v2 weight=unknown")
+        "package lp-5e7a1c0de0000632 provenance=none owner_listening=no rated=0/8\n[^\n]*no data[^\n]*\nconsistency: unknown [(]0 of 0 repeated pairs[)]\nside_a_share: unknown [(]0 of 0 decisive choices[)]\n1[.] v1 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0\n2[.] v2 weight=unknown")
     add_test(NAME cli.listening_loop_rank_synthetic COMMAND midigenesis listen rank --key "${_mg_listen}/key.json" --sheet "${_mg_listen}/sheet-synthetic.csv" --text)
     set_tests_properties(cli.listening_loop_rank_synthetic PROPERTIES PASS_REGULAR_EXPRESSION
-        "package lp-5e7a1c0de0000632 provenance=synthetic-test owner_listening=no rated=8/8\n[^\n]*synthetic fixture only[^\n]*\nconsistency: 0\.500 \(1 of 2 repeated pairs\)\nside_a_share: 0\.500 \(4 of 8 decisive choices\)\n1\. v1 weight=[0-9.]+ preferred_over_average=[0-9.]+ strength=[0-9.]+ comparisons=4\n2\. v3 weight=.*note: synthetic-test ratings are a labelled fixture, not owner listening")
+        "package lp-5e7a1c0de0000632 provenance=synthetic-test owner_listening=no rated=8/8\n[^\n]*synthetic fixture only[^\n]*\nconsistency: 0[.]500 [(]1 of 2 repeated pairs[)]\nside_a_share: 0[.]500 [(]4 of 8 decisive choices[)]\n1[.] v1 weight=[0-9.]+ preferred_over_average=[0-9.]+ strength=[0-9.]+ comparisons=4\n2[.] v3 weight=.*note: synthetic-test ratings are a labelled fixture, not owner listening")
     add_test(NAME cli.listening_loop_rank_json COMMAND midigenesis listen rank --key "${_mg_listen}/key.json" --sheet "${_mg_listen}/sheet-synthetic.csv")
     set_tests_properties(cli.listening_loop_rank_json PROPERTIES PASS_REGULAR_EXPRESSION
-        "\"consistencyRate\":0\.5,.*\"ownerListening\":false,.*\"schema\":\"mg\.listening\.rank/1\",.*\"synthetic\":true")
+        "\"consistencyRate\":0[.]5,.*\"ownerListening\":false,.*\"schema\":\"mg[.]listening[.]rank/1\",.*\"synthetic\":true")
     add_test(NAME cli.listening_loop_rank_bad_provenance COMMAND midigenesis listen rank --key "${_mg_listen}/key.json" --sheet "${_mg_listen}/sheet-bad-provenance.csv")
     set_tests_properties(cli.listening_loop_rank_bad_provenance PROPERTIES WILL_FAIL TRUE)
     add_test(NAME cli.listening_loop_rank_other_package COMMAND midigenesis listen rank --key "${_mg_listen}/key.json" --sheet "${_mg_listen}/sheet-other-package.csv")
