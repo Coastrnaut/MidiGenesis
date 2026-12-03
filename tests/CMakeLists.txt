@@ -29,6 +29,12 @@ target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
 mg_apply_flags(chord_aware_engines_check)
 add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
 set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+# MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
+mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
+target_link_libraries(album_check PRIVATE mg_core)
+mg_apply_flags(album_check)
+add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
@@ -1909,6 +1915,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
 # Round 4 AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
+# Round 5 refused plan retention (MG-624).
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

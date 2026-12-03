@@ -1,0 +1,214 @@
+// MG-626 MCP authoring (research EP-7, MCP trial P3; specs/626-mg-626-mcp-authoring-and-keeping-work/contracts/
+// mcp-authoring.md). mgl.compile_candidate turns MGL text into a candidate with the existing compiler:
+//  - session target (session_id [+ project_id]): a temporary in-memory session candidate; over an opened project its
+//    locked tracks, notes, chords and sections are kept by the compiler and audited with orch::lockViolations; without a
+//    project a session-only project (no file) is created;
+//  - song target (base_revision): the assistant's candidate on a new draft branch of the bound song workspace, prepared
+//    against the token (MG-328 compile path, MG-331 staging path). Only the person approves it in the studio.
+// No argument names a path, a file, an actor or a branch; nothing is written to disk and the main branch never changes.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+#include "tool_support.h"
+
+namespace mg::mcp {
+
+const char* transactionOpsDoc() {
+    return "MGL patch JSON {\"mgl_patch\":1,\"base_revision\":\"r1-...\",\"ops\":[...]} with 1..256 operations, each an "
+           "object with \"op\" and only its own fields: replace_motif {theme, motif:[pitch names or \"r\"] or "
+           "intervals:{start, steps:[-127..127 or \"r\"]}, rhythm:[durations like \"1/4\"]}; revise_chord {harmony, bar "
+           "(1-based over the expanded progression), chords:[symbols]}; regenerate_phrase {track, seed, section or "
+           "from/to (MGL bars)}; adjust_track {track and at least one of program 0..127, channel 1..16, engine (strategy "
+           "id, \"\" clears), mute, transpose -127..127, velocity_offset -126..126}. There is no note-level velocity "
+           "operation: use adjust_track velocity_offset, or evolve.refine_keep for note-level changes.";
+}
+
+namespace {
+
+using namespace support;
+
+constexpr const char* kSongTokenSchema =
+    R"J({"type":"string","minLength":5,"maxLength":160,"pattern":"^w1-[0-9]+-[0-9a-f]{64}$","description":"song target: revision token from song.read; the candidate is stored on a draft branch for the person's approval"})J";
+
+struct FirstError {
+    bool locked = false;
+    std::string text;
+};
+
+FirstError firstError(const std::vector<mgl::Diagnostic>& ds) {
+    FirstError f{false, "the plan did not compile"};
+    for (const auto& d : ds) {
+        if (d.severity != mgl::Severity::Error) continue;
+        f.locked = d.code.find("locked") != std::string::npos;
+        f.text = clip(d.code + " at line " + std::to_string(d.location.line) + ": " + d.message, 1024);
+        break;
+    }
+    return f;
+}
+
+std::int64_t warnings(const std::vector<mgl::Diagnostic>& ds) {
+    std::int64_t n = 0;
+    for (const auto& d : ds) n += d.severity == mgl::Severity::Warning;
+    return n;
+}
+
+ToolOutcome compileRefusal(const std::vector<mgl::Diagnostic>& ds) {
+    const auto f = firstError(ds);
+    return fail(f.locked ? "mcp.compile.locked" : "mcp.compile.invalid", f.text + " (nothing was stored)");
+}
+
+std::int64_t noteCount(const Composition& c) {
+    std::int64_t n = 0;
+    for (const auto& t : c.tracks) n += static_cast<std::int64_t>(t.notes.size());
+    return n;
+}
+
+ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& source, std::uint64_t seed) {
+    if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
+    const std::string sid = a["session_id"].asString();
+    Session* s = ctx.workspace->session(sid);
+    if (!s) return fail("mcp.workspace.unknown_session", "unknown or closed session");
+    std::string pid = a["project_id"].asString("");
+    const Composition* base = nullptr;
+    if (!pid.empty()) {
+        if (!s->projects.count(pid)) return fail("mcp.workspace.unknown_project", "unknown project id in this session; list projects first");
+        auto op = s->open.find(pid);
+        if (op == s->open.end()) return fail("mcp.inspect.not_open", "open the project with workspace.open_project first");
+        base = &op->second.project.score;
+    }
+    auto parsed = mgl::parseAny(source);
+    if (!parsed.ok()) return compileRefusal(parsed.diagnostics);
+    mgl::CompileOptions co;
+    co.seed = seed;
+    co.base = base;  // the compiler keeps the base's locked material or refuses
+    co.limits.maxNotes = ctx.workspace->limits().maxCompiledNotes;
+    auto compiled = mgl::compile(*parsed.document, co);
+    if (!compiled.ok()) return compileRefusal(compiled.diagnostics);
+    if (base) {  // independent lock audit (fail closed)
+        if (auto v = orch::lockViolations(*base, *compiled.composition); !v.empty())
+            return fail("mcp.compile.locked", "the plan would change locked material (" + clip(v.front(), 128) + "); nothing was stored");
+    }
+    bool sessionProject = false;
+    if (pid.empty()) {
+        auto pe = ctx.workspace->createSessionProject(sid, parsed.document->title.value_or(""));
+        if (!pe.ok()) return fail(pe.error());
+        pid = pe.value()->id;
+        sessionProject = true;
+    }
+    mgl::Project result{std::move(*parsed.document), std::move(*compiled.composition)};
+    const std::int64_t tracks = static_cast<std::int64_t>(result.score.tracks.size());
+    const std::int64_t sections = static_cast<std::int64_t>(result.score.sections.size());
+    const std::int64_t notes = noteCount(result.score);
+    auto c = ctx.workspace->storeCandidate(sid, pid, std::move(result), "", "mgl_compile", "seed=" + std::to_string(seed));
+    if (!c.ok()) {
+        if (sessionProject) {  // nothing stays behind
+            s->open.erase(pid);
+            s->projects.erase(pid);
+        }
+        return fail(c.error());
+    }
+    Json r = Json::object();
+    r["target"] = Json("session");
+    r["candidate_id"] = Json(c.value()->id);
+    r["project_id"] = Json(pid);
+    r["session_project"] = Json(sessionProject);
+    r["base_revision"] = Json(c.value()->baseRevision);
+    r["revision"] = Json(c.value()->revision);
+    r["tracks"] = Json(tracks);
+    r["sections"] = Json(sections);
+    r["notes"] = Json(notes);
+    r["warnings"] = Json(warnings(compiled.diagnostics));
+    r["project_changed"] = Json(false);
+    return ok(std::move(r));
+}
+
+ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& source, std::uint64_t seed) {
+    if (!ctx.songWorkspace) return fail("mcp.song.unavailable", "no song workspace is bound to this server");
+    auto& svc = *ctx.songWorkspace;
+    if (svc.readOnly()) return fail("ws.service.read_only", "the song workspace is open read-only");
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return fail(head.error());
+    const std::string base = a["base_revision"].asString();
+    if (base != head->token.str())
+        return fail("ws.service.stale", "the song changed since " + base + "; read it again and compile against " + head->token.str());
+    auto loaded = orch::wb::loadPlan(source, seed, &head->envelope.score);  // existing compiler; locks kept or refused
+    if (!loaded.ok()) return compileRefusal(loaded.diagnostics);
+    auto st = orch::wb::planState(*loaded.composition);
+    if (!st.project) return fail("mcp.compile.invalid", "the compiled plan could not be read back");
+    const std::string reason = clip("assistant MGL compile: " + a["reason"].asString("compile MGL plan"), ws::kMaxReasonBytes);
+    auto env = ws::compiledEnvelope(head->envelope, st.project->plan, *loaded.composition);
+    if (!env.ok()) return fail(env.error());
+    auto saved = ws::saveCandidate(svc, head.value(), "assistant/mgl", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
+                                   "mcp mgl.compile_candidate", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});
+    if (!saved.ok()) {
+        const auto& e = saved.error();
+        if (e.code == "ws.service.locked") return fail("mcp.compile.locked", e.message + " (nothing was stored)");
+        return fail(e);
+    }
+    Json r = Json::object();
+    r["target"] = Json("song");
+    r["candidate_revision"] = Json(saved->revision.str());
+    r["candidate_hash"] = Json(saved->hash);
+    r["candidate_branch"] = Json(saved->branch);
+    r["origin_branch"] = Json(saved->origin.str());
+    r["base_revision"] = Json(base);
+    r["approval"] = Json("pending");
+    r["warnings"] = Json(warnings(loaded.diagnostics));
+    r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
+    return ok(std::move(r));
+}
+
+ToolOutcome compileCandidate(const Json& a, ToolContext& ctx) {
+    const bool session = a.contains("session_id"), song = a.contains("base_revision");
+    if (session == song)
+        return fail("mcp.compile.target", "give exactly one target: session_id (optionally with project_id) or base_revision (song workspace)");
+    if (a.contains("project_id") && !session) return fail("mcp.compile.target", "project_id needs session_id");
+    if (a.contains("reason") && !song) return fail("mcp.compile.target", "reason is only used with base_revision");
+    const std::string source = a["source"].asString();
+    const auto seed = static_cast<std::uint64_t>(a["seed"].asInt(1));
+    return session ? compileSession(a, ctx, source, seed) : compileSong(a, ctx, source, seed);
+}
+
+}  // namespace
+
+void registerAuthoringTools(ToolRegistry& r) {
+    Json sid = parse(kSessionIdSchema), pid = parse(kProjectIdSchema);
+    sid["description"] = Json("session target: opaque session id from workspace.open_session");
+    pid["description"] = Json("optional with session_id: an opened project whose locks the compiled plan must keep; absent = a new session-only project");
+    Json in = objectSchema({{"source", stringSchema(1, 262144, "MGL plan as text or canonical JSON")},
+                            {"seed", intSchema(1, 2147483647, "compile seed (default 1); the same text, seed and base give the same revision")},
+                            {"session_id", sid},
+                            {"project_id", pid},
+                            {"base_revision", parse(kSongTokenSchema)},
+                            {"reason", stringSchema(1, 500, "song target: one line describing the change")}},
+                           {"source"});
+    Json out = parse(R"({"type":"object","required":["target"],"properties":{
+        "target":{"type":"string","enum":["session","song"]},
+        "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"session_project":{"type":"boolean"},
+        "base_revision":{"type":"string"},"revision":{"type":"string"},"tracks":{"type":"integer","minimum":0},
+        "sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
+        "project_changed":{"type":"boolean","enum":[false]},
+        "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},
+        "origin_branch":{"type":"string"},"approval":{"type":"string","enum":["pending"]},"note":{"type":"string"}}})");
+    addTool(r, "mgl.compile_candidate", "Compile MGL text into a candidate",
+            "Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a "
+            "temporary session candidate; an opened project's locked tracks, notes, chords and sections must stay unchanged; "
+            "without project_id a session-only project is created. Song target (base_revision from song.read, song-workspace "
+            "servers only): the assistant's candidate on a new draft branch for the person's approval in the studio; stale "
+            "tokens, locked material and lock changes are refused. Refusals store nothing. Takes no path and writes no file; "
+            "the project, its file and the song's main branch never change.",
+            std::move(in), std::move(out), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, compileCandidate);
+}
+
+}  // namespace mg::mcp

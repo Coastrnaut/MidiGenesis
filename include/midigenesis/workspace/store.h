@@ -557,7 +557,8 @@ public:
         return r;
     }
     // MG-347: writes a consistent snapshot of the committed state into the new file `path` (never by copying the live
-    // file), then removes the rows of `scrubTables` (only names from workspaceExportExclusions()) from the copy alone.
+    // file), then removes the rows of `scrubTables` (only names from workspaceExportExclusions(), plus the MG-624
+    // kLocalOnlyDraftsExclusion "local_only_drafts") from the copy alone.
     // Outside any transaction on this store. Stores without a file format report ws.store.not_supported (default).
     virtual Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
         (void)path;

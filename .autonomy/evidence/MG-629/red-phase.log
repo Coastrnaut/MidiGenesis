@@ -1,0 +1,76 @@
+﻿MG-629 red phase (tests written before the implementation; album.cpp/album_store.cpp were stubs returning ws.album.unimplemented, no album CLI command)
+source revision: a64555f61f6db969dc527c62c64c33161557832e (plus uncommitted test files)
+
+== ctest --preset windows-msvc-core-release -R ^core\.album$ ==
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+    Start 4: core.album
+1/1 Test #4: core.album .......................***Failed  Required regular expression not found. Regex=[album_check: OK
+]  0.20 sec
+running checkSchema
+CHECK failed: a.ok() [not implemented] (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\album_check.cpp:63)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.81 sec
+
+The following tests FAILED:
+	  4 - core.album (Failed)
+ctest : Errors while running CTest
+At line:1 char:424
++ ... | Out-Null; ctest --preset windows-msvc-core-release -R "^core\.album ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+== ctest --preset windows-msvc-release -R ^workspace\.album_cli$ ==
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 376: workspace.album_cli
+1/1 Test #376: workspace.album_cli ..............***Failed  Required regular expression not found. Regex=[album_cli_check: OK
+]  0.67 sec
+FAIL show on an empty workspace: rc=2 error: unknown command 'album'
+midigenesis_ws 0.1.0 - song workspace command line (offline; the legacy midigenesis CLI is unchanged)
+usage:
+  midigenesis_ws --version
+  midigenesis_ws create DIR --title TEXT [--json]
+  midigenesis_ws info DIR [--json]
+  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]
+  midigenesis_ws validate DIR [--json]
+  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]
+  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)
+  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]
+  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)
+  midigenesis_ws health DIR [--min-free-mb N] [--json]
+exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)
+
+FAIL set: rc=2 error: unknown command 'album'
+midigenesis_ws 0.1.0 - song workspace command line (offline; the legacy midigenesis CLI is unchanged)
+usage:
+  midigenesis_ws --version
+  midigenesis_ws create DIR --title TEXT [--json]
+  midigenesis_ws info DIR [--json]
+  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]
+  midigenesis_ws validate DIR [--json]
+  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]
+  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)
+  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]
+  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)
+  midigenesis_ws health DIR [--min-free-mb N] [--json]
+exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.89 sec
+
+The following tests FAILED:
+	376 - workspace.album_cli (Failed)
+ctest : Errors while running CTest
+At line:1 char:481
++ ... 5tb.output; ctest --preset windows-msvc-release -R "^workspace\.album ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
