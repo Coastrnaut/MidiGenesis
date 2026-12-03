@@ -150,5 +150,6 @@ Six field bodies: 275 words (whitespace split, labels and **Response:** excluded
 | C16.json revised_claim: head, Salem clause, tempo clause (staged, not applied), 'with overlapping intervals' | review-round7 wording_proposals revised_claim_head, revised_claim_salem, revised_claim_tempo; claim_wording issue 1; Makris 2022 Table 4 |
 | C16.json gaps anchor sentence: MuseGAN and Salem et al. 2025 are symbolic works with shuffled or ground-truth anchors | review-round7 wording_proposals.gaps_anchor_sentence |
 | C16.json counterargument: 'FAD (CLAP)'; 'fail to separate unconditioned output from real music' | review-round7 fixes_needed 3 and 6; COCOLA (ICASSP 2025, doi 10.1109/ICASSP49660.2025.10888146) |
+| Node Warrant joining clause (RP-002 FR-002): 'Jointly, R3 gives measurement, R1-R2 responsiveness, R4 relative targets; none gives quality'; node words 282 -> 275 (node_words.py) | C16-R1..R4 revised_text; revised_claim ('settable and measurable', 'style- and tempo-relative', 'not quality') |
 
 Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275. Counts unchanged: 18 counted, 11 direct.
