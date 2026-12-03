@@ -1,0 +1,48 @@
+# Tasks: Evidence C15-R2 (RP-095)
+
+**Input**: specs/rp-095-c15-r2-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C15.json; RP-094/096/097 write the same files).
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+
+## Phase 1: Setup
+- [ ] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
+
+## Phase 2: Foundational
+- [ ] T002 Re-read lit/C15.json after "proceed" and save C15-R2's current links, contrary keys and argument_note as a pre-merge snapshot in the scratch dir; confirm 3 counted / 3 direct against claim-evidence-matrix.csv
+
+## Phase 3: User Story 1 - The scout candidate is verified and merged or dropped (P1)
+Goal: Richards 2016 merged into C15-R2.links as indirect, measurability only, or dropped with a logged reason.
+Independent test: quickstart.md steps 1-2.
+- [ ] T003 [P] [US1] Resolve identity of doi:10.30535/mto.22.1.3 via Crossref (plain User-Agent `MidiGenesis-research/0.1`) and OpenAlex by DOI (bearer header from openalex_key, never printed); compare with lit/candidates/scout-theory/C15-R2.json; registry values win; log each call to lit/search-log-C15.jsonl with notes starting "RP-095"
+- [ ] T004 [P] [US1] Recompute sha256 of docs/pdf/richards2016-mto-film-themes.pdf (expect df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd)
+- [ ] T005 [P] [US1] Extract its text to the scratch dir and read paras [58]-[62] and [69], Examples 36-38 (pp. 13-15 of 27); check the 482-theme and 74% figures and correct the paraphrase if needed (quotes < 15 words)
+- [ ] T006 [US1] Duplicate check: work_key and DOI against all C15-R2 links and contrary items in lit/C15.json (the C15-R3 entry of the same work is separate and not a duplicate)
+- [ ] T007 [US1] If T003-T006 pass, append to C15-R2.links in lit/C15.json keeping every candidate field, setting "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect", entailment limited to "recurrence of a basic idea is a countable property of real themes", limitations stating it tests no conditioning or development operation, and "verified" {identity, hash_match, locator_read, date}
+- [ ] T008 [US1] If any check fails, do not merge; record the reason for the T010 screening row (decision=exclude)
+
+## Phase 4: User Story 2 - The argument note stays sound (P1)
+Goal: C15-R2.argument_note, at most 4 sentences, entailment from Theme Transformer, MeloForm, SIARCT-CFP.
+Independent test: quickstart.md step 3.
+- [ ] T009 [US2] Re-check C15-R2.argument_note in lit/C15.json: keep entailment and concessions (recurrence, not development; inexact-pattern false positives); add Richards only as "(pending re-review)" for measurability if it fits in 4 sentences, else leave unchanged and note why in specs/rp-095-c15-r2-evidence/tasks.md
+
+## Phase 5: User Story 3 - Searches and decisions logged (P2)
+Independent test: quickstart.md step 4.
+- [ ] T010 [US3] Append one screening row for doi:10.30535/mto.22.1.3 to lit/screening-C15.csv (stage=full_text, decision include|exclude, reason, claim_reason=C15-R2)
+- [ ] T011 [US3] Confirm every T003 registry call has a search-log line tagged RP-095 in lit/search-log-C15.jsonl
+
+## Phase 6: Polish
+- [ ] T012 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [ ] T013 Validate lit/C15.json parses and C15-R2 still has 3 counted links and 3 direct (unchanged); status for the lead: "implemented, awaiting re-review"
+
+## Dependencies
+T001 → T002 → T003..T005 (parallel) → T006 → T007/T008 → T009 → T010 → T011 → T012 → T013.
+US2 depends on US1's merge decision; US3 records US1's calls.
+
+## Parallel opportunities
+- T003 [registry], T004 [hash], T005 [read] can run together; T004/T005 results can be shared with RP-096 (same PDF), but each feature records its own verification.
+- Across features: RP-094..RP-097 serialize their writes to the three lit files.
+
+## Implementation strategy
+MVP = US1 (merge decision). Then US2 note, US3 logs, polish. Writes limited to lit/C15.json,
+lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/feature.json` untouched.
