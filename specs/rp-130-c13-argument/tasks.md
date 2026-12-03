@@ -41,3 +41,15 @@ T002 and T003 read different sources and can run together.
 
 ## Implementation strategy
 MVP = US1 (node with five fields traced); then edges (US2); polish closes the feature.
+
+## Phase 6: Convergence
+- [X] T014 Cut argument-nodes/C13.md to <= 275 words (target 250): drop the "X1-X5 do not bear on C13" sentence, compress Edges, remove the stale "Revision-3 merges await re-review" line per review-round3-C13 node_review issues 1 and 3 and FR-001 (contradicts)
+- [X] T015 Replace the Skalse qualifier with: selection from small pools limits optimisation pressure (Beirami et al., KL at most log n) but large pools ranked by an imperfect score can still be exploited (Huang et al. 2025), both counterargument/qualifier entries, not counted links per review-round3-C13 node_review issue 2 and FR-004 (contradicts)
+- [X] T016 Update the warrant with the reviewed round-3 links (Huang et al. 2025 R1, audio; Kumar and Sarmento R2; Wu et al. 2026 R3, the direct symbolic RL case; Yin et al. 2023 R4); do not cite Beirami, Madaan or McFee as support per review-round3-C13 node_review issue 3 and FR-003 (partial)
+- [X] T017 Rewrite the strongest counterargument to lead with Huang et al.'s MAD (tau 0.62 with listener preference, p 0.07, 7 audio systems) and NotaGen (proxy optimisation raised listener-preferred musicality), answered: directional, narrow, reference-matched, moderate pressure, NotaGen untested for significance per review-round3-C13 node_review issue 4 and FR-005 (partial)
+- [X] T018 Correct the X7 edge: five objectives nearly uncorrelated (median |rho| <= 0.22) and the composite's top 3 kept non-dominated candidates at the random-ranking rate (0.68 vs 0.70), so no evidence the composite discards trade-offs per review-round3-C13 node_review issue 5 and FR-006 (contradicts)
+- [X] T019 Update lit/C13.json claim-level fields: revised_claim adds Huang et al. 2025 directional agreement; counterargument replaces '(Skalse et al. Sec 5.2)' with the Beirami/Huang 2025 wording; gaps drops 'two works each' and 'Theis not read'; wording_log entry. Deviation from FR-008 recorded: the ledger acceptance of RP-130 requires answers in lit/C13.json per review-round3-C13 claim_wording (partial)
+- [X] T020 Update trace.md to map every new node statement to its source (counted link, counterargument entry, experiment) with the new word count per FR-007 (partial)
+
+## Phase 7: Convergence
+- [X] T021 Restore a minimal statement that X1-X5 do not bear on C13 in the Experiments field of argument-nodes/C13.md, keeping the file at <= 275 words per FR-006 (partial)

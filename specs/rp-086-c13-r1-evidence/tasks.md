@@ -47,3 +47,11 @@ T003, T004 and T005 touch different sources (Crossref, OpenAlex, local hashes) a
 
 ## Implementation strategy
 MVP = US1 (verified merges); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T016 Update the Huang et al. 2025 C13-R1 link (limitations, music_domain, counterevidence): audio text-to-music, distribution-level embedding metrics, 7 systems so tau is fragile (FAD 0.14 p 0.77, MAD 0.62 p 0.07 although the authors call it significant), ties (19-25%) discarded; directness stays direct under the C13 rule per review-round3-C13 Huang link (partial)
+- [X] T017 Set Yin et al. 2023 C13-R1 link directness to indirect (reasoned position in Sect. 1/3, not a measurement; music_domain symbolic music generation) per review-round3-C13 Yin link (contradicts)
+- [X] T018 Set Urbano et al. 2013 C13-R1 link directness to indirect (survey drawing on Text IR) and fix the locator/finding: Sec. 4.1 holds the measure-agreement and user-noticeability points, Sec. 4.4 holds construct validity (little system/user-measure correlation) per review-round3-C13 Urbano 2013 link (contradicts)
+- [X] T019 Rewrite C13-R1.argument_note: drop "awaiting re-review"; say Huang et al. rank seven audio systems with distribution-level metrics (FAD p 0.77, MAD p 0.07) and are not symbolic; Yin et al. state a position; lead the counterevidence with Huang's MAD tau 0.62, then Jazz Transformer and Sequence Tutor per review-round3-C13 argument_notes C13-R1 (partial)
+- [X] T020 Replace the stale C13-R1 note ("Two direct works; Sturm ... not read") with the current counted/direct state per review-round3-C13 claim_wording.stale_fields (partial)
+- [X] T021 Record the C13 directness rule on the reason (direct = finding measured on symbolic music or on music generation; Huang 2025 direct, Urbano 2013 and 2011 indirect, applied consistently with RP-089) per review-round3-C13 Urbano 2011 note (missing)

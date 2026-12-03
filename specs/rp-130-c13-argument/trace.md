@@ -43,3 +43,30 @@ both R1 and R4) that are not counted until re-review; the node cites none of the
 | C14 | supports in part | no single score stands for quality (R1); X7 found weak trade-offs, as C14's revised claim states | lit/C14.json revised_claim (X7 sentence); argument-map.md line 36 | kept, qualified |
 | C19 | joint (P5) | both set what may not be concluded | argument-map.md lines 28 and 37; lit/C19.json revised_claim (no perceived-quality claim) | kept |
 | C02, C03, C08, C11 | qualified by C13 (incoming) | stated in those nodes' own Edges fields | nodes C02, C03, C08, C11 | not repeated in the C13 node (length limit); noted for the lead |
+
+## Round 3 revision (2026-12-03, review-round3-C13; supersedes the rows above where they differ)
+
+Node: 273 words by `wc -w` on the whole file, 257 without heading and Check line (limit 275). Counts after the
+round-3 review (counted once integrate.py reruns): R1 6/3, R2 4/3, R3 5/2, R4 5/1 countable/direct; Madaan et al.
+countable (indirect) after rewording, pending re-review. Directness rule recorded on every reason (`directness_rule`).
+Not cited as support: Beirami et al. (qualifier, contrary list), Madaan et al. (pending), McFee et al. 2016 (context).
+
+| field | statement | source type | source id | locator |
+|---|---|---|---|---|
+| Claim | unchanged distillation; directional agreement includes Huang et al. 2025 | revised claim | lit/C13.json `revised_claim` | - |
+| Warrant | audio FAD barely tracked listener preference | counted link | C13-R1 arxiv:2503.16669 (Huang et al. 2025, direct, audio) | Table 2 p. 8 |
+| Warrant | values differ by corpus | counted link | C13-R2 arxiv:2304.08953 (Kumar and Sarmento) | Tables 2-4 'Real' |
+| Warrant | proxy up, unmeasured quality down (symbolic) | counted link | C13-R3 arxiv:2511.17879 (Wu et al. 2026, direct) | Table 1 p. 15 |
+| Warrant | uncertainty changes interpretation | counted link | C13-R4 arxiv:2108.13264 (Agarwal); doi:10.1007/s10994-023-06309-w (Yin, direct) | Sec 1; pp. 1807-1808 |
+| Qualifiers | small pools limit pressure; large imperfectly scored pools exploitable | counterargument entry | C13-R3 contrary arxiv:2401.01879 (Beirami, qualifier); arxiv:2503.21878 (Huang et al. 2025 best-of-N) | Eq. 4; Fig. 1 |
+| Qualifiers | missingness evidence non-music | reason wording | C13-R4 revised_text and missingness_gap | lit/C13.json |
+| Counterargument | MAD tau 0.62, p 0.07, seven audio systems | counted link (same-work counterevidence) | C13-R1 arxiv:2503.16669 counterevidence field | Table 2 |
+| Counterargument | NotaGen proxy optimisation raised preferred musicality | counterargument entry | C13-R3 contrary doi:10.24963/ijcai.2025/1134 | Sec. 4.2, Fig. 3 |
+| Response | moderate pressure, no significance test | counterargument entry | NotaGen limitations (round 3) | Sec. 4.2, Table 2 |
+| Experiments | X7: objectives nearly uncorrelated; composite matched random ranking (0.68 vs 0.70) | experiment result | experiments.md X7 | correlations line; post hoc references; interpretation |
+| Edges | C14: X7 gives no evidence the composite discards trade-offs | experiment result | experiments.md X7 interpretation | replaces "X7 found weak trade-offs" |
+
+Shortened in the node: "X1-X5 do not bear on C13" to "X1-X5: none." (T021, FR-006). Removed: "39 of 110 metrics
+reported" (length), "Revision-3 merges await re-review" (stale), the Skalse qualifier (overstated; Skalse stays a
+qualifier entry in the C13-R3 contrary list), "Listener agreement is directional and style-bound" (now carried by the
+counterargument response).
