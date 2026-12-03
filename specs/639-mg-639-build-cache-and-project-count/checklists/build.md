@@ -14,54 +14,57 @@ keyboard access).
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all five cache statuses and the condition leading to each specified? [Completeness, Spec §FR-002, §FR-004]
-- [ ] CHK002 - Is the set of timing steps (configure, clean, no-op, two incremental, listing, suite) fully enumerated? [Completeness, Spec §FR-009]
-- [ ] CHK003 - Are both presets (full and Qt-free core) required to be measured before and after? [Completeness, Spec §FR-010]
-- [ ] CHK004 - Is the documentation content (option, statuses, generator limit, debug format, rerun) specified? [Completeness, Spec §FR-011]
-- [ ] CHK005 - Are the programs that must keep code generation identified by rule rather than by list? [Completeness, Spec §FR-005]
+- [x] CHK001 - Are all five cache statuses and the condition leading to each specified? [Completeness, Spec §FR-002, §FR-004]
+- [x] CHK002 - Is the set of timing steps (configure, clean, no-op, two incremental, listing, suite) fully enumerated? [Completeness, Spec §FR-009]
+- [x] CHK003 - Are both presets (full and Qt-free core) required to be measured before and after? [Completeness, Spec §FR-010]
+- [x] CHK004 - Is the documentation content (option, statuses, generator limit, debug format, rerun) specified? [Completeness, Spec §FR-011]
+- [x] CHK005 - Are the programs that must keep code generation identified by rule rather than by list? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is "fewer projects" quantified with a threshold and a counting method? [Clarity, Spec §SC-001]
-- [ ] CHK007 - Is "no behaviour change" defined by observable equality (test names and count, runner program lists)? [Clarity, Spec §FR-008, §SC-002]
-- [ ] CHK008 - Is "installed" defined (search path or explicit developer path) so that download is unambiguous excluded? [Clarity, Spec §FR-001]
-- [ ] CHK009 - Is the debug-information change limited to configurations with debug information and to the active cache? [Clarity, Spec §FR-003]
+- [x] CHK006 - Is "fewer projects" quantified with a threshold and a counting method? [Clarity, Spec §SC-001]
+- [x] CHK007 - Is "no behaviour change" defined by observable equality (test names and count, runner program lists)? [Clarity, Spec §FR-008, §SC-002]
+- [x] CHK008 - Is "installed" defined (search path or explicit developer path) so that download is unambiguous excluded? [Clarity, Spec §FR-001]
+- [x] CHK009 - Is the debug-information change limited to configurations with debug information and to the active cache? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Is the rejection of grouped projects consistent between Clarifications, Non-goals and FR-007? [Consistency]
-- [ ] CHK011 - Do the Visual Studio generator statements agree across Background, User Story 2 and Clarifications? [Consistency]
-- [ ] CHK012 - Is the "unchanged helper signature" requirement consistent with the new guard failing configuration? [Consistency, Spec §FR-006, §FR-007]
+- [x] CHK010 - Is the rejection of grouped projects consistent between Clarifications, Non-goals and FR-007? [Consistency]
+- [x] CHK011 - Do the Visual Studio generator statements agree across Background, User Story 2 and Clarifications? [Consistency]
+- [x] CHK012 - Is the "unchanged helper signature" requirement consistent with the new guard failing configuration? [Consistency, Spec §FR-006, §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Can SC-003 distinguish a failure caused by this feature from a pre-existing or host-load failure? [Measurability, Spec §SC-003]
-- [ ] CHK014 - Are timing results required to carry host load and concurrency so that before/after pairs are comparable? [Measurability, Spec §FR-013]
-- [ ] CHK015 - Is the 500 s baseline comparison stated as open rather than claimed when only loaded-host numbers exist? [Acceptance Criteria, Spec §FR-013]
+- [x] CHK013 - Can SC-003 distinguish a failure caused by this feature from a pre-existing or host-load failure? [Measurability, Spec §SC-003]
+- [x] CHK014 - Are timing results required to carry host load and concurrency so that before/after pairs are comparable? [Measurability, Spec §FR-013]
+- [x] CHK015 - Is the 500 s baseline comparison stated as open rather than claimed when only loaded-host numbers exist? [Acceptance Criteria, Spec §FR-013]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 - Is the case of a program that needs code generation but did not request it covered with a defined outcome? [Edge Case, Spec §FR-006]
-- [ ] CHK017 - Are the user-set launcher and user-set debug format cases covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK018 - Is the stub-only verification of the cache-present path required to be labelled as such? [Coverage, Assumption]
-- [ ] CHK019 - Is behaviour on CI (VS 2022 generator, no cache) specified? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 - Is the measuring script's refusal of the presets' own build trees and non-fresh directories specified? [Edge Case, Spec §User Story 3]
+- [x] CHK016 - Is the case of a program that needs code generation but did not request it covered with a defined outcome? [Edge Case, Spec §FR-006]
+- [x] CHK017 - Are the user-set launcher and user-set debug format cases covered? [Coverage, Spec §Edge Cases]
+- [x] CHK018 - Is the stub-only verification of the cache-present path required to be labelled as such? [Coverage, Assumption]
+- [x] CHK019 - Is behaviour on CI (VS 2022 generator, no cache) specified? [Coverage, Spec §Edge Cases]
+- [x] CHK020 - Is the measuring script's refusal of the presets' own build trees and non-fresh directories specified? [Edge Case, Spec §User Story 3]
 
 ## Non-Functional Requirements (user-named invariants)
 
-- [ ] CHK021 - Is it stated that locks, revisions, durability, checkpoints, consent and budgets are unaffected? [Coverage, Spec §FR-012]
-- [ ] CHK022 - Is "no unintended network" covered for the build (no download, no execution of the found program at configure time)? [Security, Spec §FR-001, §FR-012]
-- [ ] CHK023 - Is it stated that privacy, keyboard access and UI behaviour are unaffected and how that is evidenced? [Coverage, Spec §FR-012]
-- [ ] CHK024 - Is the Qt-free boundary of the core preserved by requirement (no Qt in the core tree)? [Consistency, Spec §FR-005]
+- [x] CHK021 - Is it stated that locks, revisions, durability, checkpoints, consent and budgets are unaffected? [Coverage, Spec §FR-012]
+- [x] CHK022 - Is "no unintended network" covered for the build (no download, no execution of the found program at configure time)? [Security, Spec §FR-001, §FR-012]
+- [x] CHK023 - Is it stated that privacy, keyboard access and UI behaviour are unaffected and how that is evidenced? [Coverage, Spec §FR-012]
+- [x] CHK024 - Is the Qt-free boundary of the core preserved by requirement (no Qt in the core tree)? [Consistency, Spec §FR-005]
 
 ## Dependencies, Assumptions and Evidence
 
-- [ ] CHK025 - Is the predecessor divergence (MG-638 not started) recorded with the reason it does not block? [Dependency, Spec §Background]
-- [ ] CHK026 - Are the cited sources (S1123-S1125) and the generator limitation they document traceable from the spec? [Traceability]
-- [ ] CHK027 - Is the evidence location and retention (raw logs, JSON, source revision) specified? [Completeness, Spec §FR-010, §FR-013]
+- [x] CHK025 - Is the predecessor divergence (MG-638 not started) recorded with the reason it does not block? [Dependency, Spec §Background]
+- [x] CHK026 - Are the cited sources (S1123-S1125) and the generator limitation they document traceable from the spec? [Traceability]
+- [x] CHK027 - Is the evidence location and retention (raw logs, JSON, source revision) specified? [Completeness, Spec §FR-010, §FR-013]
 
 ## Notes
 
 - Gaps resolved while generating: FR-012 (runtime invariants, no execution or network at configure time) and FR-013
   (raw evidence and stated load) were added to the spec.
-- `/speckit-implement` reads checklist state but does not modify markers; items stay unchecked for the lead.
+- Reviewed 2026-12-03 (agent as reviewer). Gaps fixed in the spec before ticking: CHK002 (FR-009 now enumerates the
+  steps incl. the touched ast.h header), CHK006 (SC-001 counting method), CHK019 (CI edge case and assumption cover
+  FR-014 parallel compile on VS 2022), CHK020 (refusal of non-fresh directories in FR-009 and US3), CHK024 (FR-016
+  keeps the core tree Qt-free), CHK007 (FR-008/SC-002 count the three new `build.*` checks).

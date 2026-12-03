@@ -53,7 +53,8 @@ claimed and none is needed (no spend, no publication, no destructive operation).
   A: It is not used; the status reads unsupported-generator and the configure output says the cache works with the
   Ninja or Makefile generators (S1124). No unverified tool-path substitution for MSBuild is attempted.
 - Q: How are timings measured fairly on a host shared with other agents? → A: Fresh build directories per label,
-  the same preset, -j 16, the same steps in the same order; every step records CPU load (mean, max) and concurrent
+  the same preset, the same job count (-j 16 at first, superseded by the lead's -j 8 below-normal policy in the
+  session above), the same steps in the same order; every step records CPU load (mean, max) and concurrent
   cl/link/MSBuild process counts sampled every 10 s; the report states the load and leaves the idle-machine
   comparison with the 500 s baseline to the lead.
 - Q: Which incremental builds are measured? → A: A no-op rebuild, a touched test source (one program recompiles, one
@@ -80,7 +81,7 @@ Qt-free core suite on the after tree.
 
 1. **Given** the source tree before and after this feature, **When** both are configured with the same preset,
    **Then** the after tree has fewer build projects and the list of registered tests (names and count) is identical
-   apart from the two new `build.*` checks.
+   apart from the feature's new `build.*` checks.
 2. **Given** the after tree, **When** the Release suite and the Qt-free core Release suite run, **Then** they pass
    with the same tests as before (any failure is shown to be pre-existing or host load, never caused by this feature).
 3. **Given** a test program that needs Qt meta-object code generation, **When** it is built after this feature,
@@ -132,7 +133,8 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
 
 1. **Given** a fresh build directory, **When** the measuring script runs, **Then** it records configure, clean build,
    no-op build, two incremental builds, test listing and full test time with host conditions per step.
-2. **Given** the script is pointed at a preset's own build tree, **When** it starts, **Then** it refuses.
+2. **Given** the script is pointed at a preset's own build tree, or its configure step at a directory that already
+   holds a configured tree, **When** it starts, **Then** it refuses.
 3. **Given** the recorded timings were taken on a loaded host, **When** they are reported, **Then** the report says so
    and leaves the idle-machine comparison with the 500 s baseline to the lead.
 
@@ -144,7 +146,9 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
 - The cache program exists but is not executable or is a stub: detection only locates it; it never runs it at
   configure time.
 - The user sets their own compiler launcher or debug-information format: the project keeps the user's values.
-- CI runs the Visual Studio 2022 generator without the cache: identical to before.
+- CI runs the Visual Studio 2022 generator without the cache: no launcher and no debug-format change; the only
+  difference is parallel compile within projects (FR-014), which the VS 2022 MSBuild supports, and which changes no
+  compiler option.
 - Other branches add test registrations with the same helper calls: their registrations keep working unchanged.
 
 ## Requirements *(mandatory)*
@@ -167,10 +171,13 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
   follow-up per-program calls) MUST stay unchanged, and each program's compile definitions, options and code
   generation MUST stay scoped to that program.
 - **FR-008**: The set of registered tests (names and count) and each runner's program list MUST be identical before
-  and after the change, apart from the feature's own two new checks (`build.compiler_cache`, `build.autogen_guard`);
+  and after the change, apart from the feature's own new checks (`build.compiler_cache`, `build.autogen_guard`, and with the Visual Studio
+  generators `build.parallel_compile`);
   the produced product programs MUST behave identically.
-- **FR-009**: A measuring script MUST time configure, clean build, no-op build, incremental builds and the test run of
-  a preset in a fresh build directory and record host load and concurrent compiler processes with every timing.
+- **FR-009**: A measuring script MUST time configure, clean build, no-op build, incremental builds (a touched test
+  source, a touched core source, a touched `include/midigenesis/mgl/ast.h`), the test listing and the test run of a
+  preset in a fresh build directory at below-normal priority, refuse a preset's own build tree or a directory that
+  already holds a configured tree, and record host load and concurrent compiler processes with every timing.
 - **FR-010**: Before and after timings and project counts for the full and the Qt-free core presets MUST be recorded
   under the feature's evidence directory, with the source revision and the stated limitations.
 - **FR-011**: The developer documentation MUST describe the cache option, its statuses, the generator limitation, the
@@ -193,6 +200,8 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
   Debug core build anywhere outside CI, so the cold Debug measurement is replaced by the Release `mg_core` critical
   path and left to CI/the lead.
 - **FR-016**: Targets that link no Qt anywhere in the tree (not only test programs) MUST NOT get Qt code generation.
+  The Qt-free core tree stays Qt-free: the new build checks are CMake scripts that need no Qt and run in the core
+  presets too.
 
 ### Non-goals
 
@@ -212,10 +221,11 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
 
 ### Measurable Outcomes
 
-- **SC-001**: The full build tree has at least 20% fewer projects than before, and the Qt-free core tree has no more
+- **SC-001**: The full build tree has at least 20% fewer projects than before (counted as the `.vcxproj` entries of the
+  generated solution file), and the Qt-free core tree has no more
   projects than before.
 - **SC-002**: The runner program lists are byte-identical before and after, and the registered test list is identical
-  once the two new `build.*` checks are removed from the after list.
+  once the feature's new `build.*` checks are removed from the after list.
 - **SC-003**: The full Release suite and the Qt-free core Release suite pass on the after tree (or every failure is
   shown to be pre-existing or host load).
 - **SC-004**: Clean, no-op and incremental build times and the Release suite time are recorded before and after for
@@ -227,5 +237,5 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
 - The machine is shared with about six concurrent agent builds; timings are comparable only as before/after pairs
   taken under similar recorded load, and the idle-machine comparison with the 500 s baseline remains for the lead.
 - No compiler cache is installed on this host; the present path is tested with a clearly labelled stub only.
-- CI keeps green because nothing changes there without a cache and the code generation decisions are identical for
-  every program that needs them.
+- CI keeps green because nothing changes there without a cache except the MSBuild scheduling of FR-014, and the code
+  generation decisions are identical for every program that needs them.
