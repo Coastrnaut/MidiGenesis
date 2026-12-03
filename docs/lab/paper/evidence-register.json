@@ -1,0 +1,18 @@
+{
+  "schema": "midigenesis.paper.evidence.v1",
+  "status": "empty-awaiting-verification",
+  "works": [],
+  "links": [],
+  "target": {
+    "claims": 20,
+    "reasonsPerClaim": [
+      3,
+      5
+    ],
+    "worksPerReason": [
+      2,
+      3
+    ]
+  },
+  "verifiedLinks": 0
+}
