@@ -58,7 +58,7 @@
   {
    "id": "C18-R2",
    "text": "Because transformed motifs link tracks.",
-   "revised_text": "Because transformed motif recurrence across separate pieces is a recognised compositional link that can be detected computationally, with nontrivial error.",
+   "revised_text": "Because transformed motif recurrence across separate pieces is a recognised musical link (tune-family variants, leitmotifs) that can be detected computationally, with nontrivial error.",
    "status": "narrowed",
    "links": [
     {
@@ -149,7 +149,7 @@
   {
    "id": "C18-R3",
    "text": "Because sequence constraints define contrast.",
-   "revised_text": "Because track order shows measurable position and transition regularities, so order constraints can be stated and checked as user-chosen settings; the reported arc shapes disagree between studies and pairwise contrast norms are weak.",
+   "revised_text": "Because track order shows measurable position regularities (and, in one playlist study, transition regularities that another study did not find for consecutive-track dissimilarity), so order constraints can be stated and checked as user-chosen settings; the reported arc shapes disagree between studies.",
    "status": "narrowed",
    "links": [
     {
@@ -316,5 +316,8 @@
    "how_it_compares": "Constraint/objective-based playlist sequencing over features; MidiGenesis applies sequence constraints to generated tracks."
   }
  ],
- "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features, small effects and disagree on arc shape. Herrmann et al. 2024 and Kamehkhosh et al. not used. Volk & van Kranenburg 2012 (Musicae Scientiae) and Janssen et al. 2017 / Boot et al. 2016 (JNMR) not read: repository and publisher PDFs blocked to scripts."
+ "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features, small effects and disagree on arc shape. Herrmann et al. 2024 and Kamehkhosh et al. not used. Volk & van Kranenburg 2012 (Musicae Scientiae) and Janssen et al. 2017 / Boot et al. 2016 (JNMR) not read: repository and publisher PDFs blocked to scripts.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json"
+ ]
 }
