@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: "prompts/R6-NNN.md: one agent brief per feature, ready for engineering: goal, files and area, the paper claim it serves, preregistered hypothesis and analysis, acceptance tests (ctest -R ...), data and fixtures, what counts as a null result, and the rule to run all eight Spec Kit skills." Owner 2026-12-03: "the planning documents should have speckit prompts for all 8 skills for each feature."
+**Input**: "prompts/R6-NNN.md (owner 2026-12-03: one combined file `prompts.md` instead): one agent brief per feature, ready for engineering: goal, files and area, the paper claim it serves, preregistered hypothesis and analysis, acceptance tests (ctest -R ...), data and fixtures, what counts as a null result, and the rule to run all eight Spec Kit skills." Owner 2026-12-03: "the planning documents should have speckit prompts for all 8 skills for each feature."
 
 ## Clarifications
 
@@ -14,14 +14,15 @@
 
 Resolved autonomously with documented defaults.
 
-- Q: How are the eight prompts formatted? → A: One '### N. /speckit-<skill>' heading per skill (the anchor the ledger points to), each followed by one fenced text block starting with the skill command and the R6 ID.
-- Q: Who drafts the files? → A: Helpers draft from the ledger proposal, inventory and preregistration; the lead validates structure with a script and spot-reads content.
+- Q: How are the eight prompts formatted? → A: Inside each feature's `## R6-NNN - Name` section (whose anchor the ledger points to), a `### Spec Kit prompts` heading and one '#### N. /speckit-<skill>' heading per skill, each followed by one fenced text block starting with the skill command and the R6 ID.
+- Q: Who drafts the files? → A: The lead renders them from the feature and experiment table in `docs/lab/round6/tools/build_proposal.py` (the same source as the ledger proposal and preregistration), validates structure with a script and spot-reads content.
+- Q: One file per feature or one file? → A: One file, `docs/lab/round6/prompts.md` (owner 2026-12-03: "there shouldnt be 52 separate prompt files, all the speckit prompts should be in one big file"), with one `## R6-NNN - Name` section per feature; the ledger points at the section anchor.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A feature agent starts work from one file (Priority: P1)
 
-An engineering agent opens `prompts/R6-NNN.md`, reads the brief and pastes eight prompts in order: /speckit-specify,
+An engineering agent opens its section `## R6-NNN` in `prompts.md`, reads the brief and pastes eight prompts in order: /speckit-specify,
 /speckit-clarify, /speckit-plan, /speckit-checklist, /speckit-tasks, /speckit-analyze, /speckit-implement,
 /speckit-converge.
 
@@ -52,7 +53,7 @@ result, matching the experiment's entry in `experiments-r6.md`.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: One file per ledger-proposal feature, named by its R6 ID.
+- **FR-001**: One file `docs/lab/round6/prompts.md` with exactly one `## R6-NNN - Name` section per ledger-proposal feature, in R6 order.
 - **FR-002**: Brief sections: Goal; Paper claims served; Files and area; Preregistered hypothesis and analysis (or
   acceptance behaviour); Acceptance tests (`ctest -R` names); Data and fixtures; Null result; Constraints.
 - **FR-003**: Eight prompts in order with the content the owner listed per skill (specify: goal, claim, scope, users,
@@ -67,11 +68,11 @@ result, matching the experiment's entry in `experiments-r6.md`.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: a validator reports N files for N features, each with 8 prompts in order and all brief sections.
+- **SC-001**: a validator reports N sections for N features in one file, each with 8 prompts in order and all brief sections.
 - **SC-002**: quality-gate scan clean.
 
 ## Assumptions
 
 - Research writes the prompts only; engineering runs them after the owner starts Round 6.
 
-- Prompts are drafted by helpers from the ledger proposal and inventory and checked by the lead's validator.
+- Prompts are rendered from the feature table and checked by the lead's validator and a spot-read.

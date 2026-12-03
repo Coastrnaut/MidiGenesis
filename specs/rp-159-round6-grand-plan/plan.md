@@ -2,6 +2,8 @@
 
 **Branch**: `claude/research-round6-plan-582249` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
+**Implementation note (2026-12-03)**: the single table is split into `docs/lab/round6/tools/r6_features.py`, `r6_experiments.py` and `r6_themes.py`; `build_proposal.py` renders ledger-proposal.json, experiments-r6.md, prompts.md (one file, owner 2026-12-03) and round6-plan.md from it; `validate_round6.py` checks all four.
+
 ## Summary
 
 Deliverable `docs/lab/round6/round6-plan.md`. Write the decision document: 14 themes (T1..T14 from the inventory, refined), each with claims/reasons, hypothesis, falsifier, baselines and ablations, cost class, why worth building, features, experiments and results-back-to-paper lines; a coverage table mapping all 79 gapped reasons; owner-gated items; honest limits; phase order and critical path.
@@ -38,7 +40,7 @@ Post-design re-check: unchanged, all pass.
 docs/lab/round6/
 ├── round6-plan.md          # RP-159
 ├── ledger-proposal.json    # RP-160
-├── prompts/R6-NNN.md       # RP-161
+├── prompts.md              # RP-161 (one file, one section per feature)
 ├── experiments-r6.md       # RP-162
 └── tools/
     ├── build_proposal.py   # feature table -> ledger-proposal.json

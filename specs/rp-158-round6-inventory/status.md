@@ -8,4 +8,4 @@
 - SC-005: 72 of 72 non-"stands" red-team reasons reflected (6 rows completed in the convergence pass, T017).
 - Quality gate scan: 0 wording hits, 0 secret hits. No diff under src/, CMake files, tests/ or .autonomy/ vs 089194fa.
 - Checklists: requirements 16/16, audit 23/23.
-- Status: implemented, awaiting research-lead review. Phase 2 (RP-159..RP-162) on hold until Round 5 reaches about 75%.
+- Status: implemented, awaiting research-lead review. Phase 2 (RP-159..RP-162) started 2026-12-03 (owner: Round 5 at 75%) and implemented.
