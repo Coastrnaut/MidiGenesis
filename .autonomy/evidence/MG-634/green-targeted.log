@@ -1,0 +1,39 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start 746: cli.aliases_resolve_mixed
+      Start 751: cli.analyze_profile_setup
+      Start  18: core.preset_aliases
+      Start 740: cli.aliases
+      Start 742: cli.aliases_resolve_lofi
+      Start 743: cli.aliases_resolve_boom_bap
+      Start 748: cli.prompt_preset_lofi
+      Start 741: cli.aliases_rejects_arguments
+      Start 745: cli.aliases_resolve_fallback
+      Start 744: cli.aliases_resolve_pop
+      Start 750: cli.prompt_preset_override
+      Start 749: cli.prompt_preset_fallback
+      Start 747: cli.aliases_resolve_mixed_announced
+ 1/17 Test #746: cli.aliases_resolve_mixed ..............   Passed    0.09 sec
+ 2/17 Test #751: cli.analyze_profile_setup ..............   Passed    0.08 sec
+ 3/17 Test  #18: core.preset_aliases ....................   Passed    0.07 sec
+ 4/17 Test #740: cli.aliases ............................   Passed    0.06 sec
+ 5/17 Test #742: cli.aliases_resolve_lofi ...............   Passed    0.06 sec
+ 6/17 Test #743: cli.aliases_resolve_boom_bap ...........   Passed    0.05 sec
+ 7/17 Test #748: cli.prompt_preset_lofi .................   Passed    0.05 sec
+ 8/17 Test #741: cli.aliases_rejects_arguments ..........   Passed    0.04 sec
+ 9/17 Test #745: cli.aliases_resolve_fallback ...........   Passed    0.04 sec
+10/17 Test #744: cli.aliases_resolve_pop ................   Passed    0.03 sec
+      Start 752: cli.analyze_profile_project
+      Start 753: cli.analyze_profile_explicit_derived
+      Start 754: cli.analyze_profile_unknown
+      Start 755: cli.analyze_profile_default
+11/17 Test #750: cli.prompt_preset_override .............   Passed    0.05 sec
+12/17 Test #747: cli.aliases_resolve_mixed_announced ....   Passed    0.03 sec
+13/17 Test #749: cli.prompt_preset_fallback .............   Passed    0.04 sec
+14/17 Test #752: cli.analyze_profile_project ............   Passed    0.02 sec
+15/17 Test #753: cli.analyze_profile_explicit_derived ...   Passed    0.02 sec
+16/17 Test #754: cli.analyze_profile_unknown ............   Passed    0.02 sec
+17/17 Test #755: cli.analyze_profile_default ............   Passed    0.02 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   0.25 sec
