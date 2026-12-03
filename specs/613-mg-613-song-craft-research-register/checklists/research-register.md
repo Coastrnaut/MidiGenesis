@@ -19,7 +19,7 @@ done. Generated items are left unchecked; `/speckit-implement` reads but never c
 ## Requirement Clarity
 
 - [x] CHK006 - Is "lab measurement" defined precisely enough to decide whether a cited path qualifies (which roots, files vs directories)? [Clarity, Spec Clarifications]
-- [ ] CHK007 - Is "verified by a read-only fetch" defined with what must be recorded (date, page, exact section)? [Clarity, Spec §FR-004]
+- [x] CHK007 - Is "verified by a read-only fetch" defined with what must be recorded (date, page, exact section)? [Clarity, Spec §FR-004]
 - [x] CHK008 - Is "fabricated listening or user research" defined by an explicit phrase set rather than judgement? [Clarity, Spec Clarifications]
 - [x] CHK009 - Is the rule for details visible in the lab review but absent from the fetched page (omit and say so) unambiguous? [Clarity, Spec §US2 scenario 2]
 
@@ -48,7 +48,7 @@ done. Generated items are left unchecked; `/speckit-implement` reads but never c
 
 ## Dependencies and Assumptions
 
-- [ ] CHK021 - Is the assumption that lab numbers are quoted as recorded (not re-measured) documented with its risk? [Assumption, Spec Assumptions]
+- [x] CHK021 - Is the assumption that lab numbers are quoted as recorded (not re-measured) documented with its risk? [Assumption, Spec Assumptions]
 - [x] CHK022 - Is the owner listening recorded in the lab (1 of 3 decisive pairs) framed as the lab's record rather than this feature's evidence? [Assumption, Spec Assumptions]
 - [x] CHK023 - Is prior regression coverage (existing `governance.*`/`docs.*` suite and `research_check.py` outputs unchanged) required? [Coverage, Gap]
 
