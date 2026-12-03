@@ -1,4 +1,4 @@
-// MGL plan directive realization (MG-637). Contract: specs/637-mg-637-plan-directive-realization/contracts/directives.md.
+// MGL plan directive realization (MG-637; section TENSION and harmony CADENCE: research mismatch item 14). Contract: specs/637-mg-637-plan-directive-realization/contracts/directives.md.
 #include "midigenesis/mgl/directives.h"
 
 #include <algorithm>
@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <numeric>
+#include <optional>
 #include <string>
 
 #include "midigenesis/theory/theory.h"
@@ -181,9 +182,179 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
     return out;
 }
 
-void applyTension(std::vector<Note>&, double, TrackRole, const std::vector<ChordEvent>&, const KeySignature&, int, int, RandomStream) {}
-std::vector<CadencePoint> cadencePoints(const Document&, const std::vector<ChordSpan>&) { return {}; }
-void applyCadence(std::vector<Note>&, const CadencePoint&, TrackRole, int, int) {}
+namespace {
+
+int pcOf(int p) { return ((p % 12) + 12) % 12; }
+
+bool has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+
+bool pitched(TrackRole r) { return r != TrackRole::Drums && r != TrackRole::Percussion; }
+
+bool takenAt(const std::vector<Note>& notes, const Note& self, int q) {
+    return std::any_of(notes.begin(), notes.end(), [&](const Note& o) { return &o != &self && o.start == self.start && o.pitch == q; });
+}
+
+// Nearest pitch to `from` (downward first on ties) whose pitch class is in `pcs`, inside [low, high] and not already
+// starting at the note's tick; nullopt when none within an octave.
+std::optional<int> nearestOf(const std::vector<Note>& notes, const Note& self, const std::vector<int>& pcs, int low, int high) {
+    low = std::max(0, low);
+    high = std::min(127, high);
+    for (int d = 0; d <= 11; ++d)
+        for (int q : {self.pitch - d, self.pitch + d}) {
+            if (q < low || q > high || !has(pcs, pcOf(q))) continue;
+            if (q != self.pitch && takenAt(notes, self, q)) continue;
+            return q;
+        }
+    return std::nullopt;
+}
+
+void moveTo(std::vector<Note>& notes, Note& n, const std::vector<int>& pcs, int low, int high) {
+    if (auto q = nearestOf(notes, n, pcs, low, high)) n.pitch = *q;
+}
+
+}  // namespace
+
+void applyTension(std::vector<Note>& notes, double tension, TrackRole role, const std::vector<ChordEvent>& chords, const KeySignature& key, int low, int high,
+                  RandomStream rng) {
+    if (notes.empty() || !(tension >= 0.0 || tension < 0.0)) return;  // empty, NaN
+    const double d = std::clamp(tension, 0.0, 1.0) - 0.5;
+    if (d == 0.0) return;
+    const double gain = 1.0 + 0.3 * d;
+    for (auto& n : notes) n.velocity = static_cast<int>(std::clamp<long>(std::lround(double(n.velocity) * gain), 1, 127));
+    if (!pitched(role)) return;
+    theory::Scale holder;
+    const std::vector<int>* iv = scaleOf(key, holder);
+    const int tonic = pcOf(key.tonic);
+    const int third = iv && has(*iv, 3) && !has(*iv, 4) ? 3 : 4;
+    const std::vector<int> triad = {tonic, pcOf(tonic + third), pcOf(tonic + 7)};
+    const auto inScale = [&](int p) { return !iv || has(*iv, pcOf(p - tonic)); };
+    const auto target = [&](const Note& n, int q) {
+        const int p = pcOf(q);
+        const ChordEvent* c = chordAt(chords, n.start);
+        const bool chord = c && !c->pitchClasses.empty();
+        if (d > 0) return inScale(p) && !has(triad, p) && !(chord && has(c->pitchClasses, p));
+        if (!chord) return has(triad, p);
+        const bool anyStable = std::any_of(c->pitchClasses.begin(), c->pitchClasses.end(), [&](int x) { return has(triad, pcOf(x)); });
+        return has(c->pitchClasses, p) && (!anyStable || has(triad, p));
+    };
+    std::vector<std::size_t> eligible;
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        const Note& n = notes[i];
+        if (target(n, n.pitch)) continue;
+        if (role == TrackRole::Bass && std::any_of(chords.begin(), chords.end(), [&](const ChordEvent& c) { return c.start == n.start; })) continue;
+        eligible.push_back(i);
+    }
+    const auto k = static_cast<std::size_t>(std::lround(0.5 * 2.0 * std::abs(d) * double(eligible.size())));
+    if (k == 0) return;
+    rng.shuffle(eligible);
+    const int lo = std::max(0, low), hi = std::min(127, high);
+    const int maxStep = d > 0 ? 2 : 5;  // a step to a tension tone; up to a fourth to a stable tone
+    for (std::size_t m = 0; m < k && m < eligible.size(); ++m) {
+        Note& n = notes[eligible[m]];
+        const int pref = rng.chance(0.5) ? 1 : -1;
+        bool done = false;
+        for (int step = 1; step <= maxStep && !done; ++step)
+            for (int s : {pref, -pref}) {
+                const int q = n.pitch + s * step;
+                if (q < lo || q > hi || !target(n, q) || takenAt(notes, n, q)) continue;
+                n.pitch = q;
+                done = true;
+                break;
+            }
+    }
+}
+
+std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<ChordSpan>& spans) {
+    std::vector<CadencePoint> out;
+    for (const auto& h : doc.harmonies) {
+        if (h.cadences.empty()) continue;
+        const int n = static_cast<int>(expandHarmonyBars(h).size());
+        for (const auto& g : h.cadences) {
+            const int bar = g.bar.value_or(n);
+            if (bar < 1 || bar > n) continue;  // reported by checkHarmony
+            for (std::size_t i = 0; i < spans.size(); ++i) {
+                const ChordSpan& s = spans[i];
+                if (s.harmony != h.name || s.harmonyBar != bar) continue;
+                if (i + 1 < spans.size() && spans[i + 1].bar == s.bar) continue;  // not the last chord of the bar
+                if (std::any_of(out.begin(), out.end(), [&](const CadencePoint& p) { return p.start == s.start; })) continue;  // first goal wins
+                CadencePoint p;
+                p.type = g.type;
+                p.harmony = h.name;
+                p.start = s.start;
+                p.end = s.end;
+                p.root = pcOf(s.root);
+                p.pitchClasses = s.pitchClasses;
+                if (i > 0 && spans[i - 1].end == s.start) {
+                    p.prevStart = spans[i - 1].start;
+                    p.prevRoot = pcOf(spans[i - 1].root);
+                }
+                out.push_back(std::move(p));
+            }
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const CadencePoint& a, const CadencePoint& b) { return a.start < b.start; });
+    return out;
+}
+
+void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high) {
+    if (notes.empty() || !pitched(role) || cp.end <= cp.start) return;
+    std::vector<int> targets = {cp.root};
+    bool tonicArrival = cp.type == "authentic" || cp.type == "plagal";
+    if (cp.type == "half") targets.push_back(pcOf(cp.root + 7));
+    else if (cp.type == "deceptive") {
+        const int tonic = cp.prevRoot >= 0 ? pcOf(cp.prevRoot + 5) : -1;
+        tonicArrival = tonic >= 0 && has(cp.pitchClasses, tonic);
+        if (tonicArrival) targets = {tonic};
+    }
+    const bool stepApproach = tonicArrival && (cp.type == "authentic" || cp.type == "deceptive");
+    const auto inChord = [&](const Note& n) { return n.start >= cp.start && n.start < cp.end; };
+    if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass) {
+        Note* last = nullptr;
+        for (auto& n : notes)
+            if (inChord(n) && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
+        if (!last) return;
+        moveTo(notes, *last, targets, low, high);
+        if (last->end() < cp.end) last->duration = cp.end - last->start;
+        if (!stepApproach) return;
+        const Tick from = cp.prevStart >= 0 ? cp.prevStart : cp.start;
+        Note* before = nullptr;
+        for (auto& n : notes)
+            if (n.start >= from && n.start < last->start && (!before || n.start > before->start || (n.start == before->start && n.pitch > before->pitch))) before = &n;
+        if (!before) return;
+        const int a = last->pitch;
+        std::optional<int> best;
+        for (int q : {a - 1, a + 2}) {
+            if (q < std::max(0, low) || q > std::min(127, high) || (q != before->pitch && takenAt(notes, *before, q))) continue;
+            if (!best || std::abs(q - before->pitch) < std::abs(*best - before->pitch)) best = q;
+        }
+        if (best) before->pitch = *best;
+        return;
+    }
+    const auto firstIn = [&](Tick s0, Tick s1) {
+        Note* f = nullptr;
+        for (auto& n : notes)
+            if (n.start >= s0 && n.start < s1 && (!f || n.start < f->start || (n.start == f->start && n.pitch < f->pitch))) f = &n;
+        return f;
+    };
+    if (role == TrackRole::Bass) {
+        if (Note* f = firstIn(cp.start, cp.end)) moveTo(notes, *f, {cp.root}, low, high);
+        if (cp.type != "half" && cp.prevStart >= 0 && cp.prevRoot >= 0)
+            if (Note* f = firstIn(cp.prevStart, cp.start)) moveTo(notes, *f, {cp.prevRoot}, low, high);
+        return;
+    }
+    // chord, pad, piano and other pitched parts: the attack of the cadence chord, target on top and root at the bottom
+    std::vector<Note*> attack;
+    for (auto& n : notes)
+        if (n.start == cp.start) attack.push_back(&n);
+    if (attack.empty()) return;
+    const auto byPitch = [](const Note* a, const Note* b) { return a->pitch < b->pitch; };
+    Note* top = *std::max_element(attack.begin(), attack.end(), byPitch);
+    moveTo(notes, *top, targets, low, high);
+    if (attack.size() >= 2) {
+        Note* bottom = *std::min_element(attack.begin(), attack.end(), byPitch);
+        if (bottom != top) moveTo(notes, *bottom, {cp.root}, low, high);
+    }
+}
 
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> ds;
@@ -259,16 +430,31 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
             warn(ds, "theme " + th.name + ": DEVELOPMENT has no effect (every section that plays it holds only one statement)", p, th.loc,
                  "lengthen the section or shorten the theme so a second, developed statement fits");
     }
-    // VOICING and CADENCE are never generated
+    // VOICING is never generated; CADENCE acts where a pitched ENGINE cell plays a goal bar
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
         const HarmonyStmt& h = doc.harmonies[i];
         const std::string label = h.name.empty() ? std::string("harmony") : "harmony " + h.name;
         if (h.voicing)
             warn(ds, label + ": VOICING has no effect (engines voice the chords; chord events keep pitch classes only)", idx("harmonies", i) + "/voicing", h.loc,
                  "remove VOICING, or choose a chord or pad engine whose voicing you want");
-        if (!h.cadences.empty())
-            warn(ds, label + ": CADENCE is checked against the chords but does not change the notes", idx("harmonies", i) + "/cadences", h.loc,
-                 "write the cadence in the HARMONY bars (AUTHENTIC: V-I, HALF: ends on V, PLAGAL: IV-I, DECEPTIVE: V-vi)");
+        if (h.cadences.empty()) continue;
+        const int n = static_cast<int>(expandHarmonyBars(h).size());
+        bool acts = false;
+        for (const auto& c : a.cells) {
+            if (acts) break;
+            if (c.muted || c.engine.empty() || c.section >= a.sections.size() || c.track >= a.tracks.size()) continue;
+            if (a.tracks[c.track].role == TrackRole::Drums || a.tracks[c.track].role == TrackRole::Percussion) continue;
+            const ArrangementSection& sec = a.sections[c.section];
+            if (sec.harmony.value_or("main") != h.name) continue;
+            for (const auto& g : h.cadences) {
+                const int bar = g.bar.value_or(n);
+                if (bar >= 1 && bar <= n && bar <= sec.bars) acts = true;
+            }
+        }
+        if (!acts)
+            warn(ds, label + ": CADENCE has no effect on the notes (no section playing the harmony reaches the cadence bar with a pitched ENGINE track)",
+                 idx("harmonies", i) + "/cadences", h.loc,
+                 "play the harmony in a section at least as long as the cadence bar with an ENGINE track, or write the cadence notes in a THEME");
     }
     return ds;
 }
