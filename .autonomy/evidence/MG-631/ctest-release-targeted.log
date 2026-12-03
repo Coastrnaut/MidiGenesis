@@ -1,0 +1,20 @@
+# source: 924c01fb8e0c42b99d774d374024244c42f0d043 + MG-631 tree
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start  329: test_pairwise_judge_chain
+    Start 1063: core.pairwise_judge
+    Start 1065: cli.judge_flip_mock_json
+    Start 1067: cli.judge_flip_bad_set
+    Start 1064: cli.judge_flip_mock
+    Start 1068: cli.judge_flip_usage
+    Start 1066: cli.judge_flip_recorded
+1/7 Test  #329: test_pairwise_judge_chain ........   Passed    0.75 sec
+2/7 Test #1064: cli.judge_flip_mock ..............   Passed    0.14 sec
+3/7 Test #1067: cli.judge_flip_bad_set ...........   Passed    0.15 sec
+4/7 Test #1065: cli.judge_flip_mock_json .........   Passed    0.37 sec
+5/7 Test #1068: cli.judge_flip_usage .............   Passed    0.17 sec
+6/7 Test #1066: cli.judge_flip_recorded ..........   Passed    0.17 sec
+7/7 Test #1063: core.pairwise_judge ..............   Passed    0.92 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.57 sec

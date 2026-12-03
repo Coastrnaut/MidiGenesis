@@ -48,6 +48,7 @@ enum class ProviderEntryPoint {
     ModelsConnectionTest,
     SmokeTool,             // MG-181 developer tool (tests/tools)
     HybridRunTool,         // MG-128 developer tool (tests/tools)
+    PairwiseJudge,         // MG-631 two-order pairwise judge (orch::PairwiseJudge receives this chain)
     Test,
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable

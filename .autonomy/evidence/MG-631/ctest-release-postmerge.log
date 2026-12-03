@@ -1,0 +1,28 @@
+# post-merge (main merged) 67cb4d8b
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+      Start  521: test_shell_parity
+ 1/11 Test  #521: test_shell_parity ................   Passed    2.61 sec
+      Start  492: test_provider_entrypoints
+      Start 1069: core.pairwise_judge
+      Start  330: test_pairwise_judge_chain
+      Start 1071: cli.judge_flip_mock_json
+      Start  335: test_provider_factory
+      Start 1070: cli.judge_flip_mock
+      Start 1065: core.llm_song_plan
+      Start 1073: cli.judge_flip_bad_set
+      Start 1072: cli.judge_flip_recorded
+      Start 1074: cli.judge_flip_usage
+ 2/11 Test  #330: test_pairwise_judge_chain ........   Passed    0.17 sec
+ 3/11 Test #1070: cli.judge_flip_mock ..............   Passed    0.04 sec
+ 4/11 Test #1073: cli.judge_flip_bad_set ...........   Passed    0.03 sec
+ 5/11 Test #1065: core.llm_song_plan ...............   Passed    0.04 sec
+ 6/11 Test #1072: cli.judge_flip_recorded ..........   Passed    0.02 sec
+ 7/11 Test #1071: cli.judge_flip_mock_json .........   Passed    0.10 sec
+ 8/11 Test #1074: cli.judge_flip_usage .............   Passed    0.01 sec
+ 9/11 Test  #335: test_provider_factory ............   Passed    0.08 sec
+10/11 Test #1069: core.pairwise_judge ..............   Passed    0.32 sec
+11/11 Test  #492: test_provider_entrypoints ........   Passed    1.30 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   4.09 sec

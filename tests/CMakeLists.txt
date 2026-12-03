@@ -1914,6 +1914,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
 # Round 5 refused plan retention (MG-624).
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
 
+# Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
+
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
 

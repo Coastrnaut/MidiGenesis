@@ -1,0 +1,27 @@
+# MG-631 CLI demo (mock judges and synthetic recorded verdicts only; no model contacted)
+$ midigenesis judge flip --set tests/fixtures/judge/fixed-set.json --mock all --text
+set mg631-fixed-set-v1 synthetic=true pairs=8 policy=tie threshold=0.300
+mock-judge-consistent mock=true pairs=8 valid=8 flips=0 ties=0 escalations=0 winners=8 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.000 first_position_rate=0.500 usable=true
+mock-judge-first_position mock=true pairs=8 valid=8 flips=8 ties=8 escalations=0 winners=0 invalid=0 provider_failed=0 uncertain=0 flip_rate=1.000 first_position_rate=1.000 usable=false
+mock-judge-second_position mock=true pairs=8 valid=8 flips=8 ties=8 escalations=0 winners=0 invalid=0 provider_failed=0 uncertain=0 flip_rate=1.000 first_position_rate=0.000 usable=false
+mock-judge-mixed mock=true pairs=8 valid=8 flips=4 ties=4 escalations=0 winners=4 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.500 first_position_rate=0.750 usable=false
+mock-judge-malformed mock=true pairs=8 valid=0 flips=0 ties=8 escalations=0 winners=0 invalid=8 provider_failed=0 uncertain=0 flip_rate=unknown first_position_rate=unknown usable=false
+note: mock rows are deterministic test judges, not model results; real flip rates need an owner-approved cap
+exit 0
+
+$ midigenesis judge flip --set tests/fixtures/judge/fixed-set.json --mock first_position --policy escalate --text
+set mg631-fixed-set-v1 synthetic=true pairs=8 policy=escalate threshold=0.300
+mock-judge-first_position mock=true pairs=8 valid=8 flips=8 ties=0 escalations=8 winners=0 invalid=0 provider_failed=0 uncertain=0 flip_rate=1.000 first_position_rate=1.000 usable=false
+note: mock rows are deterministic test judges, not model results; real flip rates need an owner-approved cap
+exit 0
+
+$ midigenesis judge flip --set tests/fixtures/judge/fixed-set.json --verdicts tests/fixtures/judge/recorded-verdicts.jsonl --text
+set mg631-fixed-set-v1 synthetic=true pairs=8 policy=tie threshold=0.300
+recorded-fixture-steady mock=true pairs=8 valid=8 flips=0 ties=0 escalations=0 winners=8 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.000 first_position_rate=0.500 usable=true
+recorded-fixture-wobbly mock=true pairs=8 valid=7 flips=2 ties=3 escalations=0 winners=5 invalid=1 provider_failed=0 uncertain=0 flip_rate=0.286 first_position_rate=0.600 usable=true
+note: mock rows are deterministic test judges, not model results; real flip rates need an owner-approved cap
+exit 0
+
+$ midigenesis judge flip --set tests/fixtures/judge/recorded-verdicts.jsonl --mock all
+error: [orch.judge.set.parse] unexpected trailing characters at offset 364
+exit 4

@@ -1,0 +1,20 @@
+# post-merge core-release 67cb4d8b
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc-core
+    Start 569: core.pairwise_judge
+    Start 566: core.llm_song_plan
+    Start 570: cli.judge_flip_mock
+    Start 573: cli.judge_flip_bad_set
+    Start 572: cli.judge_flip_recorded
+    Start 571: cli.judge_flip_mock_json
+    Start 574: cli.judge_flip_usage
+1/7 Test #566: core.llm_song_plan ...............   Passed    0.09 sec
+2/7 Test #573: cli.judge_flip_bad_set ...........   Passed    0.03 sec
+3/7 Test #572: cli.judge_flip_recorded ..........   Passed    0.02 sec
+4/7 Test #574: cli.judge_flip_usage .............   Passed    0.04 sec
+5/7 Test #570: cli.judge_flip_mock ..............   Passed    0.10 sec
+6/7 Test #571: cli.judge_flip_mock_json .........   Passed    0.05 sec
+7/7 Test #569: core.pairwise_judge ..............   Passed    0.36 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.99 sec
