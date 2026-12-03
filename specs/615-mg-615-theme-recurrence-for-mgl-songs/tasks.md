@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [X] T013 Save green logs (.autonomy/evidence/MG-615/green-*.log) and a CLI spot check (compile pop song + analyze) to .autonomy/evidence/MG-615/cli-spot-check.txt
-- [ ] T014 Commit scoped on feat/mg-615-theme-recurrence (no ledger, no CLAUDE.md, no attribution)
+- [X] T014 Commit scoped on feat/mg-615-theme-recurrence (no ledger, no CLAUDE.md, no attribution)
 
 ## Dependencies
 
