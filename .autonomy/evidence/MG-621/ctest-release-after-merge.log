@@ -1,0 +1,555 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+        Start  810: cli.mgl_compile_a
+        Start  811: cli.mgl_compile_b
+        Start  829: cli.mgl_gate_e1_compile
+        Start  841: cli.mgl_coverage_out
+        Start  845: cli.mgl_corpus_song_a
+        Start  827: cli.mgl_gate_d1_compile
+        Start  846: cli.mgl_corpus_song_b
+        Start  833: cli.mgl_schema_out
+  1/270 Test  #810: cli.mgl_compile_a ...............................   Passed    0.96 sec
+  2/270 Test  #811: cli.mgl_compile_b ...............................   Passed    0.77 sec
+  3/270 Test  #829: cli.mgl_gate_e1_compile .........................   Passed    0.67 sec
+        Start  808: cli.mgl_format_out
+        Start  815: cli.mgl_decompile_midi
+        Start  834: cli.mgl_examples_out
+  4/270 Test  #841: cli.mgl_coverage_out ............................   Passed    0.81 sec
+  5/270 Test  #845: cli.mgl_corpus_song_a ...........................   Passed    0.70 sec
+  6/270 Test  #827: cli.mgl_gate_d1_compile .........................   Passed    0.59 sec
+        Start  598: governance.baseline_negative
+        Start  875: governance.quality_gate
+        Start  659: governance.final_reconcile_round4_negative
+  7/270 Test  #846: cli.mgl_corpus_song_b ...........................   Passed    1.11 sec
+  8/270 Test  #833: cli.mgl_schema_out ..............................   Passed    0.96 sec
+  9/270 Test  #808: cli.mgl_format_out ..............................   Passed    0.89 sec
+        Start  595: governance.sbom
+        Start  612: governance.architecture
+        Start  626: governance.round3_migration
+ 10/270 Test  #815: cli.mgl_decompile_midi ..........................   Passed    1.36 sec
+ 11/270 Test  #834: cli.mgl_examples_out ............................   Passed    1.27 sec
+        Start  628: governance.round4_migration
+        Start  631: governance.round5_migration
+ 12/270 Test  #612: governance.architecture .........................   Passed   47.09 sec
+        Start  596: governance.distribution
+ 13/270 Test  #595: governance.sbom .................................   Passed   49.44 sec
+        Start  674: docs.check
+ 14/270 Test  #626: governance.round3_migration .....................   Passed   65.47 sec
+        Start  617: governance.protocol_negative
+ 15/270 Test  #628: governance.round4_migration .....................   Passed   68.15 sec
+        Start  615: governance.threat_model_negative
+ 16/270 Test  #631: governance.round5_migration .....................   Passed   68.81 sec
+        Start  616: governance.threat_model
+ 17/270 Test  #674: docs.check ......................................***Failed  Required regular expression not found. Regex=[docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects
+] 29.13 sec
+DRIFT docs/guides/song-and-album.md:76 documented output not found (in order): ok samples/morning_canon.mgl warnings=0 notes=0
+DRIFT docs/mgl/README.md:47 documented output not found (in order): ok samples/morning_canon.mgl warnings=0 notes=0
+DRIFT docs/samples/README.md:42 documented output not found (in order): ok samples/morning_canon.mgl warnings=0 notes=0
+docs check: 25 blocks/51 commands verified, 13 count markers, 3 generated pages, 4 samples, 1689 links; 3 defects
+
+        Start  683: docs.round3_guides_negative
+ 18/270 Test  #659: governance.final_reconcile_round4_negative ......   Passed   83.90 sec
+        Start  634: governance.research_register
+ 19/270 Test  #617: governance.protocol_negative ....................   Passed   21.46 sec
+        Start  601: governance.active_scope
+ 20/270 Test  #616: governance.threat_model .........................   Passed   18.56 sec
+        Start  611: governance.architecture_negative
+ 21/270 Test  #596: governance.distribution .........................   Passed   43.56 sec
+        Start  607: governance.qt_forward_decl
+ 22/270 Test  #601: governance.active_scope .........................   Passed    6.18 sec
+        Start  647: governance.evaluation_protocol_negative
+ 23/270 Test  #615: governance.threat_model_negative ................   Passed   25.07 sec
+        Start  623: governance.owner_scripts
+ 24/270 Test  #683: docs.round3_guides_negative .....................   Passed   20.54 sec
+        Start  657: governance.final_reconcile
+ 25/270 Test  #634: governance.research_register ....................   Passed   16.62 sec
+        Start  195: test_mcp_fuzz
+ 26/270 Test  #607: governance.qt_forward_decl ......................   Passed    9.68 sec
+        Start  927: core.mcp_usability_standalone
+ 27/270 Test  #647: governance.evaluation_protocol_negative .........   Passed    7.28 sec
+        Start  665: governance.handoff_negative
+ 28/270 Test  #623: governance.owner_scripts ........................   Passed    7.00 sec
+        Start  655: governance.provider_privacy_negative
+ 29/270 Test  #611: governance.architecture_negative ................   Passed   13.53 sec
+        Start  707: docs.guide_facts_negative
+ 30/270 Test  #195: test_mcp_fuzz ...................................   Passed    3.30 sec
+        Start   21: core.mcp_standalone
+ 31/270 Test  #927: core.mcp_usability_standalone ...................   Passed    4.72 sec
+        Start  650: governance.accessibility_claims
+ 32/270 Test  #665: governance.handoff_negative .....................   Passed    5.43 sec
+        Start  709: docs.round4_research_negative
+ 33/270 Test   #21: core.mcp_standalone .............................   Passed    2.69 sec
+        Start  597: governance.qt_attribution
+ 34/270 Test  #655: governance.provider_privacy_negative ............   Passed    5.83 sec
+        Start  684: docs.check_negative
+ 35/270 Test  #657: governance.final_reconcile ......................   Passed    8.15 sec
+        Start  704: docs.guide_ai_composer
+ 36/270 Test  #707: docs.guide_facts_negative .......................   Passed    6.63 sec
+        Start  878: governance.offline_probe_negative
+ 37/270 Test  #650: governance.accessibility_claims .................   Passed    3.21 sec
+        Start  638: governance.research_backlog_negative
+ 38/270 Test  #709: docs.round4_research_negative ...................   Passed    5.23 sec
+        Start  705: docs.guide_privacy_security
+ 39/270 Test  #684: docs.check_negative .............................   Passed    4.87 sec
+        Start  706: docs.guide_developer_architecture
+ 40/270 Test  #597: governance.qt_attribution .......................   Passed    5.18 sec
+        Start   25: mcp.export_musicxml_xsd
+ 41/270 Test  #704: docs.guide_ai_composer ..........................   Passed    5.70 sec
+        Start  879: governance.evidence_map_negative
+ 42/270 Test  #638: governance.research_backlog_negative ............   Passed    4.83 sec
+        Start  610: governance.gate_evidence_negative
+ 43/270 Test  #878: governance.offline_probe_negative ...............   Passed    5.57 sec
+        Start  582: governance.screenshot_inventory_selftest
+ 44/270 Test   #25: mcp.export_musicxml_xsd .........................   Passed    2.80 sec
+        Start  373: governance.workspace_fault_oracle
+ 45/270 Test  #610: governance.gate_evidence_negative ...............   Passed    3.34 sec
+        Start  667: governance.release_docs_negative
+ 46/270 Test  #879: governance.evidence_map_negative ................   Passed    3.91 sec
+        Start  852: cli.mgl_patch_flow
+ 47/270 Test  #705: docs.guide_privacy_security .....................   Passed    5.62 sec
+        Start  244: test_mgl_robustness
+ 48/270 Test  #706: docs.guide_developer_architecture ...............   Passed    5.80 sec
+        Start  661: governance.ia_catalogue_negative
+ 49/270 Test  #373: governance.workspace_fault_oracle ...............   Passed    3.02 sec
+        Start  203: test_mcp_quotas
+ 50/270 Test  #582: governance.screenshot_inventory_selftest ........   Passed    3.77 sec
+        Start  660: governance.ia_catalogue
+ 51/270 Test  #203: test_mcp_quotas .................................   Passed    0.44 sec
+        Start  199: test_mcp_inspection
+ 52/270 Test  #852: cli.mgl_patch_flow ..............................   Passed    0.97 sec
+        Start  194: test_mcp_export
+ 53/270 Test  #660: governance.ia_catalogue .........................   Passed    0.63 sec
+        Start  210: test_mcp_workspace
+ 54/270 Test  #194: test_mcp_export .................................   Passed    0.52 sec
+        Start  193: test_mcp_evolution
+ 55/270 Test  #199: test_mcp_inspection .............................   Passed    0.68 sec
+        Start  201: test_mcp_permissions
+ 56/270 Test  #210: test_mcp_workspace ..............................   Passed    0.28 sec
+        Start  613: governance.edit_paths_negative
+ 57/270 Test  #201: test_mcp_permissions ............................   Passed    0.28 sec
+        Start  233: test_mgl_corpus
+ 58/270 Test  #661: governance.ia_catalogue_negative ................   Passed    1.72 sec
+        Start  877: governance.offline_probe_selftest
+ 59/270 Test  #244: test_mgl_robustness .............................   Passed    2.16 sec
+        Start  600: governance.active_scope_negative
+ 60/270 Test  #193: test_mcp_evolution ..............................   Passed    0.97 sec
+        Start  192: test_mcp_evaluation
+ 61/270 Test  #233: test_mgl_corpus .................................   Passed    0.75 sec
+        Start  206: test_mcp_rhythm
+ 62/270 Test  #613: governance.edit_paths_negative ..................   Passed    0.91 sec
+        Start  602: governance.ci_evidence
+ 63/270 Test  #667: governance.release_docs_negative ................   Passed    3.12 sec
+        Start    3: core.mgl_lint
+ 64/270 Test  #192: test_mcp_evaluation .............................   Passed    0.47 sec
+        Start  197: test_mcp_harmony
+ 65/270 Test  #206: test_mcp_rhythm .................................   Passed    0.30 sec
+        Start  232: test_mgl_compiler
+ 66/270 Test    #3: core.mgl_lint ...................................   Passed    0.33 sec
+        Start  235: test_mgl_decompiler
+ 67/270 Test  #197: test_mcp_harmony ................................   Passed    0.30 sec
+        Start  240: test_mgl_motif
+ 68/270 Test  #877: governance.offline_probe_selftest ...............   Passed    1.42 sec
+        Start  423: test_composer_session
+ 69/270 Test  #240: test_mgl_motif ..................................   Passed    0.42 sec
+ 70/270 Test  #232: test_mgl_compiler ...............................   Passed    0.71 sec
+        Start  242: test_mgl_patch
+        Start  189: test_mcp_arrangement
+ 71/270 Test  #189: test_mcp_arrangement ............................   Passed    0.21 sec
+        Start  676: docs.round3_guide_mg573
+ 72/270 Test  #600: governance.active_scope_negative ................   Passed    1.68 sec
+        Start  205: test_mcp_resources
+ 73/270 Test  #235: test_mgl_decompiler .............................   Passed    0.82 sec
+        Start  581: governance.screenshot_inventory
+ 74/270 Test  #602: governance.ci_evidence ..........................   Passed    1.51 sec
+        Start  209: test_mcp_server
+ 75/270 Test  #205: test_mcp_resources ..............................   Passed    0.31 sec
+        Start  191: test_mcp_edit
+ 76/270 Test  #242: test_mgl_patch ..................................   Passed    0.61 sec
+        Start  477: test_mgl_editor
+ 77/270 Test  #209: test_mcp_server .................................   Passed    0.22 sec
+        Start  208: test_mcp_role_tools
+ 78/270 Test  #191: test_mcp_edit ...................................   Passed    0.21 sec
+        Start  200: test_mcp_melody
+ 79/270 Test  #581: governance.screenshot_inventory .................   Passed    0.39 sec
+        Start  682: docs.round4_guide_mg604
+ 80/270 Test  #208: test_mcp_role_tools .............................   Passed    0.14 sec
+        Start  204: test_mcp_registry
+ 81/270 Test  #204: test_mcp_registry ...............................   Passed    0.08 sec
+        Start    2: core.mgl_standalone
+ 82/270 Test  #200: test_mcp_melody .................................   Passed    0.26 sec
+        Start  599: governance.baseline_integrity
+ 83/270 Test  #676: docs.round3_guide_mg573 .........................   Passed    0.95 sec
+        Start  824: cli.mgl_inspect
+ 84/270 Test  #824: cli.mgl_inspect .................................   Passed    0.04 sec
+        Start  618: governance.protocol
+ 85/270 Test  #599: governance.baseline_integrity ...................   Passed    0.39 sec
+        Start  229: test_mgl_arrangement
+ 86/270 Test  #682: docs.round4_guide_mg604 .........................   Passed    0.72 sec
+        Start  679: docs.panel_reference_negative
+ 87/270 Test    #2: core.mgl_standalone .............................   Passed    0.77 sec
+        Start  621: governance.daw_reaper_reports
+ 88/270 Test  #229: test_mgl_arrangement ............................   Passed    0.46 sec
+        Start  677: docs.round3_guide_mg574
+ 89/270 Test  #477: test_mgl_editor .................................   Passed    1.30 sec
+        Start  198: test_mcp_host_config
+ 90/270 Test  #198: test_mcp_host_config ............................   Passed    0.12 sec
+        Start  243: test_mgl_preview
+ 91/270 Test  #423: test_composer_session ...........................   Passed    2.21 sec
+        Start  476: test_mgl_advanced_panel
+ 92/270 Test  #618: governance.protocol .............................   Passed    0.92 sec
+        Start  675: docs.round3_guide_mg572
+ 93/270 Test  #679: docs.panel_reference_negative ...................   Passed    0.60 sec
+        Start  196: test_mcp_generators
+ 94/270 Test  #621: governance.daw_reaper_reports ...................   Passed    0.73 sec
+        Start  649: governance.accessibility_review_negative
+ 95/270 Test  #243: test_mgl_preview ................................   Passed    0.46 sec
+        Start  207: test_mcp_role_ingestion
+ 96/270 Test  #207: test_mcp_role_ingestion .........................   Passed    0.13 sec
+        Start  828: cli.mgl_gate_d1_analyze
+ 97/270 Test  #196: test_mcp_generators .............................   Passed    0.46 sec
+        Start  248: test_mgl_transaction
+ 98/270 Test  #828: cli.mgl_gate_d1_analyze .........................   Passed    0.12 sec
+        Start   34: mcp.end_to_end
+ 99/270 Test  #677: docs.round3_guide_mg574 .........................   Passed    0.95 sec
+        Start  664: governance.handoff
+100/270 Test  #248: test_mgl_transaction ............................   Passed    0.26 sec
+        Start  831: cli.mgl_inspect_with_base
+101/270 Test  #476: test_mgl_advanced_panel .........................   Passed    0.90 sec
+        Start  663: governance.release_readiness
+102/270 Test  #831: cli.mgl_inspect_with_base .......................   Passed    0.08 sec
+        Start   39: mcp.print_config_refused
+103/270 Test  #649: governance.accessibility_review_negative ........   Passed    0.55 sec
+        Start  637: governance.research_backlog
+104/270 Test  #664: governance.handoff ..............................   Passed    0.21 sec
+        Start   26: mcp.stdio_bad_grant
+105/270 Test   #39: mcp.print_config_refused ........................   Passed    0.07 sec
+        Start  237: test_mgl_format
+106/270 Test  #675: docs.round3_guide_mg572 .........................   Passed    0.95 sec
+        Start  245: test_mgl_schema
+107/270 Test   #26: mcp.stdio_bad_grant .............................   Passed    0.08 sec
+        Start  843: cli.mgl_coverage_usage
+108/270 Test  #245: test_mgl_schema .................................   Passed    0.12 sec
+        Start  641: governance.workspace_schema_oracle
+109/270 Test  #843: cli.mgl_coverage_usage ..........................   Passed    0.10 sec
+        Start  832: cli.mgl_revision_missing_project
+110/270 Test   #34: mcp.end_to_end ..................................   Passed    0.53 sec
+        Start  793: cli.mgl_lint_json
+111/270 Test  #832: cli.mgl_revision_missing_project ................   Passed    0.05 sec
+        Start  643: governance.workspace_access
+112/270 Test  #637: governance.research_backlog .....................   Passed    0.28 sec
+        Start  234: test_mgl_coverage
+113/270 Test  #793: cli.mgl_lint_json ...............................   Passed    0.04 sec
+        Start  794: cli.mgl_lint_invalid_plan
+114/270 Test  #794: cli.mgl_lint_invalid_plan .......................   Passed    0.11 sec
+        Start  241: test_mgl_parser
+115/270 Test  #234: test_mgl_coverage ...............................   Passed    0.14 sec
+        Start  823: cli.mgl_compile_unwritable
+116/270 Test  #663: governance.release_readiness ....................   Passed    0.47 sec
+        Start  231: test_mgl_cli
+117/270 Test  #823: cli.mgl_compile_unwritable ......................   Passed    0.05 sec
+        Start  609: governance.gate_evidence
+118/270 Test  #231: test_mgl_cli ....................................   Passed    0.04 sec
+        Start  830: cli.mgl_gate_e1_analyze
+119/270 Test  #830: cli.mgl_gate_e1_analyze .........................   Passed    0.05 sec
+        Start  795: cli.mgl_lint_off_unchanged
+120/270 Test  #237: test_mgl_format .................................   Passed    0.49 sec
+        Start  825: cli.mgl_inspect_semantic_error
+121/270 Test  #641: governance.workspace_schema_oracle ..............   Passed    0.42 sec
+        Start  642: governance.workspace_envelope_oracle
+122/270 Test  #241: test_mgl_parser .................................   Passed    1.67 sec
+        Start  798: cli.mgl_validate_parse_error
+123/270 Test  #825: cli.mgl_inspect_semantic_error ..................   Passed    1.54 sec
+124/270 Test  #795: cli.mgl_lint_off_unchanged ......................   Passed    1.55 sec
+125/270 Test  #609: governance.gate_evidence ........................   Passed    1.61 sec
+126/270 Test  #643: governance.workspace_access .....................   Passed    1.83 sec
+        Start  619: governance.round2_audit
+127/270 Test  #798: cli.mgl_validate_parse_error ....................   Passed    0.10 sec
+        Start  421: test_composer_resume_run
+128/270 Test  #642: governance.workspace_envelope_oracle ............   Passed    0.17 sec
+        Start   31: mcp.stdio_noise
+129/270 Test   #31: mcp.stdio_noise .................................   Passed    0.30 sec
+        Start  606: governance.owner_walkthrough_negative
+130/270 Test  #421: test_composer_resume_run ........................   Passed    0.82 sec
+        Start  604: governance.keyboard_journey_negative
+131/270 Test  #606: governance.owner_walkthrough_negative ...........   Passed    0.53 sec
+        Start  826: cli.mgl_compile_with_base
+132/270 Test  #826: cli.mgl_compile_with_base .......................   Passed    0.08 sec
+        Start  802: cli.mgl_usage_unknown_subcommand
+133/270 Test  #802: cli.mgl_usage_unknown_subcommand ................   Passed    0.07 sec
+        Start  478: test_mgl_workspace
+134/270 Test  #604: governance.keyboard_journey_negative ............   Passed    0.46 sec
+        Start  230: test_mgl_ast
+135/270 Test  #230: test_mgl_ast ....................................   Passed    0.07 sec
+        Start  851: cli.mgl_fuzz_missing_input
+136/270 Test  #851: cli.mgl_fuzz_missing_input ......................   Passed    0.17 sec
+        Start  800: cli.mgl_validate_missing_file
+137/270 Test  #478: test_mgl_workspace ..............................   Passed    0.51 sec
+        Start  880: governance.evidence_map
+138/270 Test  #800: cli.mgl_validate_missing_file ...................   Passed    0.13 sec
+        Start  246: test_mgl_semantic
+139/270 Test  #246: test_mgl_semantic ...............................   Passed    0.12 sec
+        Start  926: core.mcp_authoring_standalone
+140/270 Test  #880: governance.evidence_map .........................   Passed    0.34 sec
+        Start  799: cli.mgl_validate_semantic_error
+141/270 Test  #926: core.mcp_authoring_standalone ...................   Passed    0.20 sec
+        Start  801: cli.mgl_usage_no_subcommand
+142/270 Test  #801: cli.mgl_usage_no_subcommand .....................   Passed    0.09 sec
+        Start    4: core.mgl_theme_follow
+143/270 Test  #799: cli.mgl_validate_semantic_error .................   Passed    0.19 sec
+        Start   41: mcp.tool_catalog_current
+144/270 Test   #41: mcp.tool_catalog_current ........................   Passed    0.08 sec
+        Start   28: mcp.stdio_grant_project_mutate
+145/270 Test    #4: core.mgl_theme_follow ...........................   Passed    0.13 sec
+        Start  238: test_mgl_harmony
+146/270 Test   #28: mcp.stdio_grant_project_mutate ..................   Passed    0.11 sec
+        Start   33: mcp.stdio_interactive
+147/270 Test  #238: test_mgl_harmony ................................   Passed    0.29 sec
+        Start  822: cli.mgl_compile_refused_score
+148/270 Test   #33: mcp.stdio_interactive ...........................   Passed    0.32 sec
+        Start   30: mcp.stdio_modern
+149/270 Test  #822: cli.mgl_compile_refused_score ...................   Passed    0.28 sec
+        Start  422: test_composer_role_tools
+150/270 Test   #30: mcp.stdio_modern ................................   Passed    0.45 sec
+        Start  840: cli.mgl_examples_unwritable
+151/270 Test  #840: cli.mgl_examples_unwritable .....................   Passed    0.26 sec
+        Start  239: test_mgl_lexer
+152/270 Test  #422: test_composer_role_tools ........................   Passed    0.80 sec
+        Start  247: test_mgl_time
+153/270 Test  #247: test_mgl_time ...................................   Passed    0.15 sec
+        Start  848: cli.mgl_fuzz_corpus
+154/270 Test  #239: test_mgl_lexer ..................................   Passed    0.53 sec
+        Start  789: cli.mgl_validate_json_ok
+155/270 Test  #789: cli.mgl_validate_json_ok ........................   Passed    0.06 sec
+        Start  640: governance.workspace_adr_negative
+156/270 Test  #848: cli.mgl_fuzz_corpus .............................   Passed    0.15 sec
+        Start  639: governance.workspace_adr
+157/270 Test  #640: governance.workspace_adr_negative ...............   Passed    0.16 sec
+        Start  791: cli.mgl_lint_p0_final
+158/270 Test  #639: governance.workspace_adr ........................   Passed    0.16 sec
+        Start  790: cli.mgl_lint_p0_round0
+159/270 Test  #791: cli.mgl_lint_p0_final ...........................   Passed    0.06 sec
+        Start 1038: docs.artwork
+160/270 Test  #790: cli.mgl_lint_p0_round0 ..........................   Passed    0.10 sec
+        Start  651: governance.accessibility_claims_negative
+161/270 Test #1038: docs.artwork ....................................   Passed    0.20 sec
+        Start  849: cli.mgl_fuzz_usage
+162/270 Test  #651: governance.accessibility_claims_negative ........   Passed    0.31 sec
+        Start  803: cli.mgl_usage_unknown_option
+163/270 Test  #849: cli.mgl_fuzz_usage ..............................   Passed    0.32 sec
+        Start  678: docs.panel_reference
+164/270 Test  #803: cli.mgl_usage_unknown_option ....................   Passed    0.25 sec
+        Start  836: cli.mgl_examples_drift
+165/270 Test  #836: cli.mgl_examples_drift ..........................   Passed    0.13 sec
+        Start  646: governance.evaluation_protocol
+166/270 Test  #678: docs.panel_reference ............................   Passed    0.37 sec
+        Start  804: cli.mgl_format_check_canonical
+167/270 Test  #646: governance.evaluation_protocol ..................   Passed    0.31 sec
+        Start  202: test_mcp_protocol
+168/270 Test  #804: cli.mgl_format_check_canonical ..................   Passed    0.21 sec
+        Start  614: governance.edit_paths
+169/270 Test  #202: test_mcp_protocol ...............................   Passed    0.14 sec
+        Start  620: governance.owner_review
+170/270 Test  #614: governance.edit_paths ...........................   Passed    0.26 sec
+        Start  844: cli.mgl_corpus_validate_song
+171/270 Test  #844: cli.mgl_corpus_validate_song ....................   Passed    0.21 sec
+172/270 Test  #620: governance.owner_review .........................   Passed    0.38 sec
+        Start  837: cli.mgl_schema_stdout
+        Start  839: cli.mgl_examples_flag_usage
+173/270 Test  #837: cli.mgl_schema_stdout ...........................   Passed    0.15 sec
+        Start  807: cli.mgl_format_parse_error
+174/270 Test  #839: cli.mgl_examples_flag_usage .....................   Passed    0.16 sec
+        Start  681: docs.round4_scripted_journeys_negative
+175/270 Test  #807: cli.mgl_format_parse_error ......................   Passed    0.12 sec
+        Start  711: docs.round5_research_negative
+176/270 Test  #681: docs.round4_scripted_journeys_negative ..........   Passed    0.17 sec
+        Start  653: governance.round4_accessibility_gate_negative
+177/270 Test  #711: docs.round5_research_negative ...................   Passed    0.27 sec
+        Start   38: mcp.print_config
+178/270 Test   #38: mcp.print_config ................................   Passed    0.11 sec
+        Start  390: governance.workspace_sqlite_oracle
+179/270 Test  #653: governance.round4_accessibility_gate_negative ...   Passed    0.40 sec
+        Start  809: cli.mgl_format_check_written
+180/270 Test  #809: cli.mgl_format_check_written ....................   Passed    0.12 sec
+        Start  710: docs.round5_research_mg613
+181/270 Test  #390: governance.workspace_sqlite_oracle ..............   Passed    0.31 sec
+        Start  819: cli.mgl_compile_bad_seed
+182/270 Test  #710: docs.round5_research_mg613 ......................   Passed    0.16 sec
+        Start  788: cli.mgl_validate_ok
+183/270 Test  #819: cli.mgl_compile_bad_seed ........................   Passed    0.08 sec
+        Start  820: cli.mgl_compile_missing_out
+184/270 Test  #820: cli.mgl_compile_missing_out .....................   Passed    0.10 sec
+        Start  666: governance.release_docs
+185/270 Test  #788: cli.mgl_validate_ok .............................   Passed    0.18 sec
+        Start  624: governance.owner_scripts_selftest
+186/270 Test  #624: governance.owner_scripts_selftest ...............   Passed    0.17 sec
+        Start  625: governance.baseline_report
+187/270 Test  #666: governance.release_docs .........................   Passed    0.37 sec
+        Start  847: cli.mgl_corpus_reproduce
+188/270 Test  #847: cli.mgl_corpus_reproduce ........................   Passed    0.12 sec
+        Start  838: cli.mgl_schema_usage
+189/270 Test  #625: governance.baseline_report ......................   Passed    0.39 sec
+        Start  190: test_mcp_catalog
+190/270 Test  #838: cli.mgl_schema_usage ............................   Passed    0.37 sec
+        Start  821: cli.mgl_compile_semantic_error
+191/270 Test  #190: test_mcp_catalog ................................   Passed    0.40 sec
+        Start   40: mcp.print_config_bad_host
+192/270 Test  #821: cli.mgl_compile_semantic_error ..................   Passed    0.16 sec
+        Start  806: cli.mgl_format_json
+193/270 Test   #40: mcp.print_config_bad_host .......................   Passed    0.14 sec
+        Start  818: cli.mgl_decompile_bad_midi
+194/270 Test  #806: cli.mgl_format_json .............................   Passed    0.17 sec
+        Start  817: cli.mgl_validate_decompiled
+195/270 Test  #817: cli.mgl_validate_decompiled .....................   Passed    0.15 sec
+        Start  925: core.mcp_song_workspace_standalone
+196/270 Test  #818: cli.mgl_decompile_bad_midi ......................   Passed    0.27 sec
+        Start  622: governance.daw_ableton_reports
+197/270 Test  #925: core.mcp_song_workspace_standalone ..............   Passed    0.15 sec
+        Start  654: governance.provider_privacy
+198/270 Test  #622: governance.daw_ableton_reports ..................   Passed    0.17 sec
+        Start  814: cli.mgl_compile_validates_midi
+199/270 Test  #654: governance.provider_privacy .....................   Passed    0.19 sec
+        Start  680: docs.round4_scripted_journeys
+200/270 Test  #814: cli.mgl_compile_validates_midi ..................   Passed    0.15 sec
+        Start  265: test_orch_lead_composer
+201/270 Test  #680: docs.round4_scripted_journeys ...................   Passed    0.18 sec
+        Start  648: governance.accessibility_review
+202/270 Test  #265: test_orch_lead_composer .........................   Passed    0.28 sec
+        Start  813: cli.mgl_compile_deterministic_project
+203/270 Test  #648: governance.accessibility_review .................   Passed    0.26 sec
+        Start  842: cli.mgl_coverage_drift
+204/270 Test  #813: cli.mgl_compile_deterministic_project ...........   Passed    0.33 sec
+        Start  645: governance.workspace_access_negative_sql
+205/270 Test  #842: cli.mgl_coverage_drift ..........................   Passed    0.14 sec
+        Start  805: cli.mgl_format_check_loose
+206/270 Test  #645: governance.workspace_access_negative_sql ........   Passed    0.24 sec
+        Start  652: governance.round4_accessibility_gate
+207/270 Test  #805: cli.mgl_format_check_loose ......................   Passed    0.27 sec
+        Start   35: mcp.stdio_purity_negative
+208/270 Test  #652: governance.round4_accessibility_gate ............   Passed    0.26 sec
+        Start  850: cli.mgl_fuzz_bad_iterations
+209/270 Test   #35: mcp.stdio_purity_negative .......................   Passed    0.22 sec
+        Start   37: mcp.stdio_usage
+210/270 Test  #850: cli.mgl_fuzz_bad_iterations .....................   Passed    0.13 sec
+        Start  816: cli.mgl_decompile_project
+211/270 Test   #37: mcp.stdio_usage .................................   Passed    0.24 sec
+        Start  708: docs.round4_research_mg583
+212/270 Test  #816: cli.mgl_decompile_project .......................   Passed    0.32 sec
+        Start  644: governance.workspace_access_negative
+213/270 Test  #708: docs.round4_research_mg583 ......................   Passed    0.29 sec
+        Start 1143: docs.online_offer_policy
+214/270 Test  #644: governance.workspace_access_negative ............   Passed    0.24 sec
+        Start 1053: core.mgl_compile_guard
+215/270 Test #1053: core.mgl_compile_guard ..........................   Passed    0.10 sec
+        Start  605: governance.owner_walkthrough
+216/270 Test #1143: docs.online_offer_policy ........................   Passed    0.27 sec
+        Start  835: cli.mgl_schema_drift
+217/270 Test  #835: cli.mgl_schema_drift ............................   Passed    0.05 sec
+        Start  603: governance.keyboard_journey
+218/270 Test  #605: governance.owner_walkthrough ....................   Passed    0.20 sec
+        Start 1107: docs.songwriter_guide_ab_mg628
+219/270 Test  #603: governance.keyboard_journey .....................   Passed    0.19 sec
+        Start 1099: core.authored_leads
+220/270 Test #1107: docs.songwriter_guide_ab_mg628 ..................   Passed    0.18 sec
+        Start   36: mcp.stdio_bad_root
+221/270 Test #1099: core.authored_leads .............................   Passed    0.10 sec
+        Start  812: cli.mgl_compile_deterministic_midi
+222/270 Test  #812: cli.mgl_compile_deterministic_midi ..............   Passed    0.04 sec
+        Start  608: governance.qt_forward_decl_negative
+223/270 Test   #36: mcp.stdio_bad_root ..............................   Passed    0.08 sec
+        Start  236: test_mgl_editor_support
+224/270 Test  #236: test_mgl_editor_support .........................   Passed    0.04 sec
+        Start 1092: core.composer_quickstart
+225/270 Test #1092: core.composer_quickstart ........................   Passed    0.07 sec
+        Start 1105: docs.prompt_kit_ab_negative
+226/270 Test  #608: governance.qt_forward_decl_negative .............   Passed    0.14 sec
+        Start 1104: docs.prompt_kit_ab_mg625
+227/270 Test #1105: docs.prompt_kit_ab_negative .....................   Passed    0.19 sec
+        Start 1108: docs.songwriter_guide_ab_negative
+228/270 Test #1104: docs.prompt_kit_ab_mg625 ........................   Passed    0.19 sec
+        Start 1098: core.ai_song_flow
+229/270 Test #1098: core.ai_song_flow ...............................   Passed    0.06 sec
+        Start  792: cli.mgl_lint_warnings_only
+230/270 Test  #792: cli.mgl_lint_warnings_only ......................   Passed    0.10 sec
+        Start  155: test_composer_workbench_core
+231/270 Test #1108: docs.songwriter_guide_ab_negative ...............   Passed    0.22 sec
+        Start 1095: core.composer_plan_card
+232/270 Test #1095: core.composer_plan_card .........................   Passed    0.07 sec
+        Start    6: core.chord_aware_engines
+233/270 Test  #155: test_composer_workbench_core ....................   Passed    0.15 sec
+        Start 1093: core.composer_templates
+234/270 Test #1093: core.composer_templates .........................   Passed    0.02 sec
+        Start 1094: core.composer_history
+235/270 Test    #6: core.chord_aware_engines ........................   Passed    0.09 sec
+        Start   43: core.composer_workbench_standalone
+236/270 Test #1094: core.composer_history ...........................   Passed    0.02 sec
+        Start 1091: core.composer_brief
+237/270 Test   #43: core.composer_workbench_standalone ..............   Passed    0.03 sec
+        Start 1054: core.composer_access
+238/270 Test #1091: core.composer_brief .............................   Passed    0.03 sec
+        Start    5: core.mgl_directives
+239/270 Test #1054: core.composer_access ............................   Passed    0.03 sec
+        Start   27: mcp.stdio_resources
+240/270 Test    #5: core.mgl_directives .............................   Passed    0.10 sec
+        Start   29: mcp.stdio_legacy
+241/270 Test   #27: mcp.stdio_resources .............................   Passed    0.20 sec
+        Start  796: cli.mgl_directive_no_effect
+242/270 Test   #29: mcp.stdio_legacy ................................   Passed    0.18 sec
+        Start  797: cli.mgl_directive_no_effect_lint
+243/270 Test  #796: cli.mgl_directive_no_effect .....................   Passed    0.25 sec
+        Start 1106: core.songwriter_guide
+244/270 Test  #797: cli.mgl_directive_no_effect_lint ................   Passed    0.06 sec
+        Start 1126: governance.lab_bin_drop
+245/270 Test #1106: core.songwriter_guide ...........................   Passed    0.64 sec
+        Start 1127: docs.song_album_guide_mg640
+246/270 Test #1127: docs.song_album_guide_mg640 .....................   Passed    1.03 sec
+        Start 1128: docs.song_album_guide_negative
+247/270 Test #1128: docs.song_album_guide_negative ..................   Passed    2.19 sec
+        Start 1130: docs.round5_journey_oracles
+248/270 Test #1130: docs.round5_journey_oracles .....................   Passed    0.18 sec
+        Start 1131: docs.round5_journey_oracles_negative
+249/270 Test #1131: docs.round5_journey_oracles_negative ............   Passed    0.29 sec
+        Start 1133: docs.round5_handoff
+250/270 Test #1133: docs.round5_handoff .............................   Passed    0.66 sec
+        Start 1134: docs.round5_handoff_negative
+251/270 Test  #598: governance.baseline_negative ....................   Passed  144.27 sec
+        Start  594: governance.ledger_validator
+252/270 Test #1134: docs.round5_handoff_negative ....................   Passed    2.31 sec
+        Start 1135: governance.final_reconcile_round5_negative
+253/270 Test #1126: governance.lab_bin_drop .........................   Passed   14.16 sec
+254/270 Test  #594: governance.ledger_validator .....................   Passed   10.58 sec
+255/270 Test  #875: governance.quality_gate .........................   Passed  170.92 sec
+256/270 Test #1135: governance.final_reconcile_round5_negative ......   Passed   61.63 sec
+        Start  630: governance.ledger_extend_negative
+257/270 Test  #619: governance.round2_audit .........................   Passed  125.58 sec
+        Start  633: governance.ledger_extend_round5_negative
+258/270 Test  #630: governance.ledger_extend_negative ...............   Passed  158.10 sec
+        Start  629: governance.round4_migration_negative
+259/270 Test  #633: governance.ledger_extend_round5_negative ........   Passed  151.30 sec
+        Start  876: governance.quality_gate_negative
+260/270 Test  #629: governance.round4_migration_negative ............   Passed   74.52 sec
+        Start  658: governance.final_reconcile_round3_negative
+261/270 Test  #876: governance.quality_gate_negative ................   Passed   95.08 sec
+        Start  632: governance.round5_migration_negative
+262/270 Test  #658: governance.final_reconcile_round3_negative ......   Passed   75.72 sec
+        Start  656: governance.final_reconcile_negative
+263/270 Test  #632: governance.round5_migration_negative ............   Passed   52.18 sec
+        Start  662: governance.release_readiness_negative
+264/270 Test  #662: governance.release_readiness_negative ...........   Passed   12.02 sec
+        Start  627: governance.round3_migration_negative
+265/270 Test  #627: governance.round3_migration_negative ............   Passed    8.80 sec
+266/270 Test  #656: governance.final_reconcile_negative .............   Passed   59.53 sec
+        Start  420: test_composer_journey
+267/270 Test  #420: test_composer_journey ...........................   Passed    6.05 sec
+        Start  405: test_ai_song_flow
+268/270 Test  #405: test_ai_song_flow ...............................   Passed    1.78 sec
+        Start  424: test_composer_workbench
+269/270 Test  #424: test_composer_workbench .........................   Passed    1.43 sec
+        Start  419: test_composer_accessibility
+270/270 Test  #419: test_composer_accessibility .....................   Passed    1.34 sec
+
+99% tests passed, 1 tests failed out of 270
+
+Total Test time (real) = 587.78 sec
+
+The following tests FAILED:
+	674 - docs.check (Failed)
+Errors while running CTest
