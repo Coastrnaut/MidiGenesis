@@ -124,8 +124,8 @@ failing searches name the gene; harmony shows roman numerals; compact output is 
    region.
 3. **Given** chords without stored roman numerals, **Then** `score.harmony` derives them from the key in force at
    the chord and says so (`roman_source`).
-4. **Given** `compact: true`, **Then** metrics omit explanations and directions and the search omits the per-individual
-   lineage (reporting how many were omitted); without it the output is unchanged.
+4. **Given** `compact: true`, **Then** metrics keep only id, value, confidence, unknown and the fit, and the search omits
+   the per-individual lineage (reporting how many were omitted); without it the output is unchanged.
 
 ### User Story 5 - Degenerate calibrated bands do not mislead (Priority: P3)
 
@@ -141,8 +141,8 @@ degenerate and the fit falls back to the advisory range, so an agent is not push
 
 ### Edge Cases
 
-- Track names repeated in a score: the first track with the name is used (same rule as other tools) and its index is
-  reported.
+- Track names repeated in a score: the metric scope uses the first track with the name and reports its index (existing
+  tools such as `score.notes` keep their own rule; compiled MGL scores have unique track names).
 - A section with zero bars or a track without notes: empty activity lists, not errors.
 - Chords whose quality is unknown or whose root lies outside the key: roman stays empty with
   `roman_source: none`; never an invented numeral.
@@ -166,7 +166,7 @@ degenerate and the fit falls back to the advisory range, so an agent is not push
   the refusal can be attributed to a gene; search individuals MUST carry `rejected_gene` when attributable; genome
   entries MUST carry their region (`section` or `from_bar`/`to_bar`).
 - **FR-004** A read-only `metrics.styles` tool MUST list every style `evaluate.metrics` accepts, with `calibrated`
-  (bool), `calibrated_metrics` and `degenerate_bands` counts; the unknown-style refusal MUST name the tool.
+  (bool), `calibrated_metrics`, `degenerate_bands` (with `degenerate_metric_ids`) and `advisory_metrics`; the unknown-style refusal MUST name the tool.
 - **FR-005** `evaluate.diagnose` flagged slices MUST add `track_name` and keep `track` as the 0-based index used by
   `score.summary` (`-1` for non-track slices), documented as such.
 - **FR-006** `evaluate.metrics` MUST accept an optional scope: `track` (name), and either `section` (label) or
@@ -174,7 +174,9 @@ degenerate and the fit falls back to the advisory range, so an agent is not push
   `mcp.evaluate.unknown_track`, `mcp.evaluate.unknown_section`, `mcp.evaluate.scope` (section and bars together, or
   reversed bars). Without a scope the output is unchanged except for `scope` stating the whole song.
 - **FR-007** `evaluate.metrics` and `evolve.search` MUST accept optional `compact` (default false). Compact metrics
-  omit `explanation` and `direction`; compact search returns an empty `individuals` list and `individuals_omitted`.
+  keep `id`, `value`, `confidence`, `unknown` and the style fit (`fit`, `fit_source`, band fields; the advisory range only
+  when no style is given) and omit the descriptors and prose (`family`, `kind`, `version`, `raw`, `units`, `explanation`,
+  `direction`); compact search returns an empty `individuals` list and `individuals_omitted`.
   The result states `compact`.
 - **FR-008** Objective entries in `evolve.rank` (`values`) and `evolve.search` (`objectives`) MUST add `score` and
   `metric_value`; `evaluate.compare` objectives MUST add `a_score`, `b_score`, `a_value`, `b_value`. Existing fields

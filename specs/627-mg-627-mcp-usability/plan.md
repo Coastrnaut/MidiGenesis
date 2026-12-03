@@ -63,12 +63,12 @@ localization, theory chord/scale helpers, mgl transactions). No new dependency.
   `b`/`#` prefix; upper case for major-family, lower case for `m*` (not `maj*`), `dim` → `o`; suffix kept
   (`m7` → `i7`, `maj7` → `Imaj7`, `m7b5` → `ii7b5` as plain text). Not derivable → `""` + `none`.
 - `metrics.styles` (new, `catalog.read`, read only): input `{}`; output
-  `{styles:[{name, calibrated:bool, calibrated_metrics:int, degenerate_bands:int, advisory_metrics:int}], schema_version}`.
+  `{styles:[{name, calibrated:bool, calibrated_metrics:int, degenerate_bands:int, degenerate_metric_ids:string[], advisory_metrics:int}], schema_version, note}`.
   Names = union of `analysis::styleNames()` and calibration profile styles, sorted.
 - `evaluate.metrics` input: `+track` (string 1..64), `+section` (string 1..64), `+from_bar`/`+to_bar` (1..100000),
   `+compact` (bool). Output: `+scope {track, track_index, section, from_bar, to_bar, notes, whole_song:bool}`
   (required), `+compact` (required), item `+band_degenerate` (with style + calibrated band); `explanation` and
-  `direction` move from required to optional (present unless compact). Errors: `mcp.evaluate.unknown_track`
+  `direction` and the other descriptors (`family`, `kind`, `version`, `units`, `raw`; advisory range when a style is given) become optional (present unless compact; only `id`, `confidence`, `unknown` stay required). Errors: `mcp.evaluate.unknown_track`
   (`/track`), `mcp.evaluate.unknown_section` (`/section`), `mcp.evaluate.scope` (section with bars or from > to).
   Unknown style message: `... ; see metrics.styles for valid names`.
 - `evaluate.diagnose` flagged item: `+track_name` (required, `""` for non-track slices).
