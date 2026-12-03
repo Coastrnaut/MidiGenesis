@@ -1,0 +1,4 @@
+  1>Automatic MOC and UIC for target test_ranking
+  test_ranking.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_ranking.cpp(222,9): error C2065: 'kRankingOrder': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ranking.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_ranking.cpp(223,9): error C2065: 'kRankingOrder': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ranking.vcxproj]

@@ -4,6 +4,8 @@
 // states its explicit style targets: tempo range, metre, key mode, harmonic rhythm, required roles, the profile's
 // strategy per role, and the documented advisory metric ranges of the matching metric style (MG-261/264/265). Each
 // target is reported as met, missed, excepted or unknown, linked to bars and tracks where it can be localized.
+// Ranges are soft: a tempo or harmonic rhythm outside its range is missed with a graded penalty proportional to its
+// distance (see GenreTarget::penalty), never rejected.
 // Exceptions are transparent: every exception names its target, reason and owner, comes from the request or from a
 // hard intent constraint, and is reported; nothing is silently waived. Adapts the plan to the profile by minimal,
 // lock-respecting proposals (tempo clamped into the range by a plan revision; a track switched to the profile's
@@ -49,6 +51,13 @@ struct GenreTarget {
     std::vector<int> bars;           // 1-based bars the target is localized to (empty = whole piece)
     std::vector<std::string> tracks;
     std::string exception;  // reason when excepted
+    // Soft ranges (research mismatch item 5): for range targets (tempo, harmonic rhythm) `deviation` is the relative
+    // distance outside the range (gen::rangeDeviation; the largest over all tempos) and `penalty` = gen::softRangePenalty
+    // (0..1). Categorical targets (meter, key mode, roles) have penalty 1 when missed. A missed range target is never a
+    // rejection: it costs `penalty` of one target in the score and is an info finding up to gen::kSoftRangeWarnDeviation,
+    // a warning beyond.
+    double deviation = 0.0;
+    double penalty = 0.0;
 };
 
 struct GenreFinding {
@@ -63,7 +72,9 @@ struct GenreFinding {
 struct GenreMatch {
     std::string profile;
     std::string family;
-    double score = 0;  // met / (met + missed) over the core targets (tempo, meter, key mode, harmonic rhythm, roles)
+    // (met + sum over missed of (1 - penalty)) / (met + missed) over the core targets (tempo, meter, key mode, harmonic
+    // rhythm, roles): a range target just outside its range keeps most of its credit (soft ranges).
+    double score = 0;
     int met = 0, missed = 0, unknown = 0;
 };
 
