@@ -1,0 +1,31 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start 123: test_analysis
+      Start 791: cli.mgl_corpus_song_a
+      Start 792: cli.mgl_corpus_song_b
+      Start   2: core.mgl_standalone
+      Start 219: test_mgl_compiler
+      Start 220: test_mgl_corpus
+      Start 665: oracle.metric_families
+      Start 666: oracle.metric_calibration
+ 1/13 Test #792: cli.mgl_corpus_song_b ............   Passed    0.36 sec
+ 2/13 Test #791: cli.mgl_corpus_song_a ............   Passed    0.37 sec
+      Start 700: core.metric_baseline
+      Start 701: core.metric_freeze_refuses
+ 3/13 Test #701: core.metric_freeze_refuses .......   Passed    0.08 sec
+      Start 702: core.metric_catalog_target
+ 4/13 Test #123: test_analysis ....................   Passed    0.71 sec
+ 5/13 Test #700: core.metric_baseline .............   Passed    0.18 sec
+      Start 790: cli.mgl_corpus_validate_song
+      Start 793: cli.mgl_corpus_reproduce
+ 6/13 Test #793: cli.mgl_corpus_reproduce .........   Passed    0.13 sec
+ 7/13 Test #666: oracle.metric_calibration ........   Passed    0.58 sec
+ 8/13 Test #790: cli.mgl_corpus_validate_song .....   Passed    0.17 sec
+ 9/13 Test #219: test_mgl_compiler ................   Passed    0.81 sec
+10/13 Test   #2: core.mgl_standalone ..............   Passed    0.91 sec
+11/13 Test #220: test_mgl_corpus ..................   Passed    0.99 sec
+12/13 Test #702: core.metric_catalog_target .......   Passed    2.25 sec
+13/13 Test #665: oracle.metric_families ...........   Passed   37.59 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =  38.67 sec
