@@ -329,7 +329,7 @@ def main(argv=None):
         print("HOLD DISTRIBUTION: resolve every item above (owner review, notice entry, license rule) or remove it from the package.")
         return 1
     print("No unresolved items: every inventoried file maps to a license rule. License facts only; "
-          "this does not clear notice/source-offer obligations (see docs/licenses/review-register.md).")
+          "this does not clear notice/source-offer obligations (see docs/lab/engineering/licenses-review/review-register.md).")
     return 0
 
 

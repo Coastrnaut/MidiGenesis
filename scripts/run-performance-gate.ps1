@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  MG-551 performance gate: runs every benchmark of docs/round3/performance/gate-manifest.json from the Release build
+  MG-551 performance gate: runs every benchmark of docs/lab/engineering/rounds/round3/performance/gate-manifest.json from the Release build
   into a new run folder, then compares the run with the recorded baselines (scripts/performance_gate.py run).
 .PARAMETER Quick
   Reduced counts for a fast reproduction check; the folder name and commands.txt say "quick" and the values are not
@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
-$manifest = Get-Content -Raw -Encoding UTF8 "docs/round3/performance/gate-manifest.json" | ConvertFrom-Json
+$manifest = Get-Content -Raw -Encoding UTF8 "docs/lab/engineering/rounds/round3/performance/gate-manifest.json" | ConvertFrom-Json
 $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $name = if ($Quick) { "run-$stamp-quick" } else { "run-$stamp" }
 $dir = Join-Path $Out $name

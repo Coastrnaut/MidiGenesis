@@ -1,6 +1,6 @@
 #pragma once
 // Round 4 information-architecture catalogue (MG-584 data, read by MG-598 command palette and MG-599 panel help).
-// Qt-free, network-free (mg_core). The single source is docs/round4/ux/ia-catalogue.json, embedded in mg_core at
+// Qt-free, network-free (mg_core). The single source is docs/lab/engineering/rounds/round4/ux/ia-catalogue.json, embedded in mg_core at
 // configure time (src/CMakeLists.txt); nothing here duplicates its text.
 // Contract: specs/598-mg-598-command-palette/contracts/palette-catalogue-contract.md.
 #include <string>

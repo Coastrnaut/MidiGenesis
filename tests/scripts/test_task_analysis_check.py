@@ -1,6 +1,6 @@
 """MG-303: negative tests for scripts/task_analysis_check.py (written before the checker and the document).
 
-Each test mutates a copy of docs/round3/ux/task-analysis.md and expects a named ERROR; the committed document
+Each test mutates a copy of docs/lab/engineering/rounds/round3/ux/task-analysis.md and expects a named ERROR; the committed document
 must pass against the committed MG-302 inventory. No Qt, no network.
 """
 import re
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "task_analysis_check.py"
-DOC = ROOT / "docs" / "round3" / "ux" / "task-analysis.md"
+DOC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "task-analysis.md"
 
 
 class TaskAnalysisCheckTest(unittest.TestCase):

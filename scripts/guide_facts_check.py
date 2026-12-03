@@ -46,7 +46,7 @@ GUIDES = {
 }
 
 # ---- MG-576: privacy and security guide (threat model alignment, retention promises) ----
-REGISTER = "docs/security/threat-register.json"
+REGISTER = "docs/lab/engineering/security/threat-register.json"
 THREAT_HEADER = ["Threat", "What could go wrong", "Tests"]
 REQUIRED_OLD_THREATS = ("T09", "T10", "T11", "T25")
 ROUND3_FIRST_THREAT = 26
@@ -357,7 +357,7 @@ def check_guide(name: str, text: str, repo: Repo, blanket) -> list:
                     if ttext is None or anchor not in headings(ttext):
                         err(i, "link", f"anchor '#{anchor}' not found in {rel}")
         for r3, num in ADR_RE.findall(ln):
-            d = repo.root / ("docs/round3/adr" if r3 else "docs/architecture/adr")
+            d = repo.root / ("docs/lab/engineering/rounds/round3/adr" if r3 else "docs/architecture/adr")
             if not list(d.glob(f"{num}-*.md")):
                 err(i, "adr", f"ADR {r3}{num} has no file in {d.relative_to(repo.root).as_posix()}")
         for phrase in blanket:
@@ -380,7 +380,7 @@ RULES_FILE = "docs/architecture/dependency-rules.json"
 RULE_KINDS = {"include_rules": "include", "link_rules": "link", "construct_rules": "construct"}
 DEP_HEADER = ["Rule", "Kind", "ADR", "What it forbids"]
 ADR_HEADER = ["ADR", "Decision"]
-ADR_DIRS = ("docs/architecture/adr", "docs/round3/adr")
+ADR_DIRS = ("docs/architecture/adr", "docs/lab/engineering/rounds/round3/adr")
 ARCH_REQUIRED_NAMES = ("core-no-qt", "core-links-no-qt", "workspace-writes-service-only", "workspace-open-hosts-only",
                        "governance.architecture", "governance.edit_paths")
 

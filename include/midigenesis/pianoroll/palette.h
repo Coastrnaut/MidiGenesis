@@ -1,6 +1,6 @@
 #pragma once
 // Layered piano roll: accessible track palette from the MG-312 design tokens (MG-410). Qt-free, part of mg_core.
-// The colour values live only in docs/round3/design/tokens.json; the build embeds that file and this module parses it.
+// The colour values live only in docs/lab/engineering/rounds/round3/design/tokens.json; the build embeds that file and this module parses it.
 // Rule (tokens.trackPalette.rule): colour index = track ID mod 12, pattern index = (ID div 12) mod 4, label = ID.
 // Contrast: WCAG 2.2 relative luminance and ratio. Colour vision: Machado et al. (2009) severity 1.0 on linearised
 // sRGB, CIELAB D65, delta E 1976 - the same formulas as scripts/design_tokens.py (the reference checker).
@@ -38,7 +38,7 @@ public:
     // Errors: pianoroll.tokens_malformed (missing/short palettes, bad hex, missing canvas or theme colours, bad patterns).
     static Result<TrackPalette> fromTokens(const Json& tokens);
     static const TrackPalette& builtin();         // parsed once from the embedded token file (throws only if the build embedded a broken file)
-    static std::string_view embeddedTokens();     // raw bytes of docs/round3/design/tokens.json as built
+    static std::string_view embeddedTokens();     // raw bytes of docs/lab/engineering/rounds/round3/design/tokens.json as built
 
     const std::vector<Rgba>& colors(Theme t) const;  // 12 colours; high contrast uses the palette named by tokens
     const std::vector<FillPattern>& patterns() const { return patterns_; }

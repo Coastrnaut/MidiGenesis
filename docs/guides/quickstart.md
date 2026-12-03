@@ -7,7 +7,7 @@ covered here.
 
 Every step names commands as they appear in the current studio. CTest `docs.round4_guide_mg604` (and
 `docs.round3_guide_mg573` for the same file) checks every menu name and key below against the studio's command map
-([keyboard map](../round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
+([keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
 cited test against the registered tests, the order of the eleven steps, that no retired command is named, and every
 picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending until
 the native re-capture (MG-609).
@@ -16,7 +16,7 @@ Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt o
 [build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
 **Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command or panel by name, and **Help > Guided tour...**
 shows an optional seven-step tour of the same path (it only explains and changes nothing). Every panel starts with a
-help line saying what it is for; the [panel reference](../round4/panel-reference.md) describes every panel and where
+help line saying what it is for; the [panel reference](../lab/engineering/rounds/round4/panel-reference.md) describes every panel and where
 it lives.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
@@ -113,9 +113,9 @@ cost. Every tool change is only a proposal that waits for your approval in step 
 are refused. To switch tools off for one role, open **View > Roles > Role settings**, untick "Offer the role's curated
 musical tools (propose only)" and choose "Save for this song". In the older Composer session panel (the Create
 page, <kbd>Ctrl+1</kbd>, or the Panels tab, group "Create and AI composer"; see the
-[panel reference](../round4/panel-reference.md#composer-session)) the "Let the AI use musical tools" box,
+[panel reference](../lab/engineering/rounds/round4/panel-reference.md#composer-session)) the "Let the AI use musical tools" box,
 ticked by default, switches them off for that session.
-Which tools each role gets is listed in [role tool sets](../round4/role-toolsets.md).
+Which tools each role gets is listed in [role tool sets](../lab/engineering/rounds/round4/role-toolsets.md).
 
 Tested by `test_ai_song_flow`, `test_ai_activity_view`, `core.ai_activity`, `test_composer_role_tools` and
 `core.role_tool_use`.

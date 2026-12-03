@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-608: offline check of the Round 4 accessibility gate report (docs/round4/accessibility-gate.md).
+"""MG-608: offline check of the Round 4 accessibility gate report (docs/lab/engineering/rounds/round4/accessibility-gate.md).
 
 Usage: python -I scripts/round4_accessibility_gate_check.py [--root DIR]
        python -I scripts/round4_accessibility_gate_check.py --self-test
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEST = Path("tests/gui/test_round4_accessibility_gate.cpp")
-DOC = Path("docs/round4/accessibility-gate.md")
+DOC = Path("docs/lab/engineering/rounds/round4/accessibility-gate.md")
 OWNER_ROWS = ("NR-R4", "HC-R4", "AX-R4")
 _spec = importlib.util.spec_from_file_location("mg_a11y_review", Path(__file__).resolve().parent / "accessibility_review_check.py")
 _review = importlib.util.module_from_spec(_spec)

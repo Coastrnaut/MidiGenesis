@@ -1,6 +1,6 @@
 #pragma once
 // MGL bridge (MG-328). Contract: specs/328-mg-328-mgl-bridge/contracts/plan-bridge.md; decision:
-// docs/round3/adr/0001-workspace.md ("Commit path": manual edits not representable by the plan mark it detached; the
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Commit path": manual edits not representable by the plan mark it detached; the
 // unsaved source draft is separate from the accepted plan; no new compiler).
 // One plan authority in a workspace: the revision envelope (plan state none | attached | detached, plus the plan AST).
 // The score metadata key "mgl.plan" (MG-293 workbench) is a derived mirror that exists only while the plan is attached

@@ -20,7 +20,7 @@
     }
   ],
   "historical": {
-    "archived_plan": "docs/archive/autocreator-round1.md",
+    "archived_plan": "docs/lab/engineering/rounds/archive/autocreator-round1.md",
     "by_state": {
       "blocked": 2,
       "pass": 134

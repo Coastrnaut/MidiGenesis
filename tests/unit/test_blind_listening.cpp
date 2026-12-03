@@ -1,7 +1,7 @@
 // MG-284 blind listening protocol tooling (written before the implementation). No study is run and no
 // participant exists: rater slots are placeholders, and the only ratings in this test are synthetic test values
 // labelled "synthetic-test", which the export marks as not human evidence. Oracles: the preregistered scales are
-// read from docs/protocol/preregistration-v1.json; loudness is checked against the RMS definition; schedules are
+// read from docs/lab/engineering/protocol/preregistration-v1.json; loudness is checked against the RMS definition; schedules are
 // checked for completeness and for no consecutive shared prompts.
 #include "mg_test_main.h"
 #include <QtTest>
@@ -18,7 +18,7 @@ using namespace mg;
 using namespace mg::blind;
 
 namespace {
-std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / rel); }
+std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / "lab" / "engineering" / rel); }
 
 Composition piece(int velocity, int basePitch) {
     Composition c;

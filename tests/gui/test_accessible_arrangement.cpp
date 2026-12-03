@@ -3,7 +3,7 @@
 // compared (focused section, active and selected tracks, range, viewport/follow for navigation, last notification).
 // The spoken status names the active track and section with the stored AI work of that cell; Ctrl+L gives the whole
 // arrangement as text; the agent overlay panel speaks each cell with its track and section and a keyboard cell change
-// lists the same ids as a click; docs/round3/ux/keyboard.md lists exactly the parity table; Tab leaves the view.
+// lists the same ids as a click; docs/lab/engineering/rounds/round3/ux/keyboard.md lists exactly the parity table; Tab leaves the view.
 #include "mg_test_main.h"
 #include <QFile>
 #include <QSignalSpy>
@@ -290,7 +290,7 @@ private slots:
     }
 
     void referenceEqualsParityTable() {
-        QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/round3/ux/keyboard.md");
+        QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/lab/engineering/rounds/round3/ux/keyboard.md");
         QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
         const QString doc = QString::fromUtf8(f.readAll());
         const int start = doc.indexOf("## Arrangement timeline keys (MG-531)");

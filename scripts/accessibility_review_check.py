@@ -4,7 +4,7 @@
 Usage: python -I scripts/accessibility_review_check.py [--root DIR]
        python -I scripts/accessibility_review_check.py --self-test
 
-Reads docs/round3/evaluation/accessibility-review.md and every docs/round3/evaluation/records/NR*.md / HC*.md.
+Reads docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md and every docs/lab/engineering/rounds/round3/evaluation/records/NR*.md / HC*.md.
 Rejects:
   * missing sections, scripts NR1..NR5 / HC1..HC3, script fields, or a script class other than owner-walkthrough;
   * a script status other than `pending`, `not performed (reason)` or `performed (see records/<ID>-YYYY-MM-DD.md)`,
@@ -28,8 +28,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = Path("docs/round3/evaluation/accessibility-review.md")
-REC_DIR = Path("docs/round3/evaluation/records")
+DOC = Path("docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md")
+REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
 SCRIPTS = ("NR1", "NR2", "NR3", "NR4", "NR5", "HC1", "HC2", "HC3")
 SECTIONS = ("## How to start", "## Narrator scripts", "## High-contrast scripts", "## Expected announcements",
             "## Automated evidence relied on", "## Record form", "## Remaining limitations", "## Forbidden claims",

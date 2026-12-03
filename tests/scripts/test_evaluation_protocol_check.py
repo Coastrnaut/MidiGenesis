@@ -13,9 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = ROOT / "scripts" / "evaluation_protocol_check.py"
-PROTO = Path("docs/round3/evaluation/protocol.md")
-REG = Path("docs/research/sources.json")
-REC_DIR = Path("docs/round3/evaluation/records")
+PROTO = Path("docs/lab/engineering/rounds/round3/evaluation/protocol.md")
+REG = Path("docs/lab/engineering/research/sources.json")
+REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
 
 GOOD_RECORD = """# W1 owner walkthrough record
 

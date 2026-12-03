@@ -111,7 +111,7 @@ class BaselineCheckTest(unittest.TestCase):
         tool = [sys.executable, "-I", str(TOOL), "report", "--root", str(self.root)]
         self.assertEqual(subprocess.run(tool, cwd=ROOT, capture_output=True).returncode, 0)
         self.assertEqual(subprocess.run(tool + ["--check-stale"], cwd=ROOT, capture_output=True).returncode, 0)
-        md = self.root / "docs" / "round2-baseline.md"
+        md = self.root / "docs" / "lab" / "engineering" / "rounds" / "round2" / "baseline.md"
         md.write_text(md.read_text(encoding="utf-8") + "edited by test", encoding="utf-8")
         r = subprocess.run(tool + ["--check-stale"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 1, r.stdout)

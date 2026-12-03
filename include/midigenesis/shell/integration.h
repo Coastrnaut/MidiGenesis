@@ -2,7 +2,7 @@
 // Studio 2.0 shell integration (MG-406). Qt-free, part of mg_core.
 // - the startup shell choice: --shell=<name> or --shell <name> (last wins, case-insensitive); without the flag the
 //   default shell, which is Studio 2.0 only because the parity gate passed (kStudio2IsDefault, recorded in
-//   docs/round3/ux/shell-parity.md). Windows built in code keep the classic studio unless they ask for Studio 2.0;
+//   docs/lab/engineering/rounds/round3/ux/shell-parity.md). Windows built in code keep the classic studio unless they ask for Studio 2.0;
 // - the per-user preference table: which settings both shells share and which each shell keeps for itself;
 // - the parity report: every classic menu command and panel and how the Studio 2.0 window reaches it.
 #include <cstddef>

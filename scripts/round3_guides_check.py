@@ -13,7 +13,7 @@ Facts verified (sections depend on the feature, see GUIDES):
            `table.column` for ALTER TABLE ... ADD COLUMN); PRAGMA user_version equals the file number; the sentence
            "current schema version is **N**" names the newest migration.
   menus    every menu path is written in bold (`**View > Panels > Tracks**`) and exists as a command (or a submenu prefix)
-           in docs/round3/ux/keyboard.md or docs/round3/ux/inventory.json; an unbolded `Menu > ` outside code is a defect.
+           in docs/lab/engineering/rounds/round3/ux/keyboard.md or docs/lab/engineering/rounds/round3/ux/inventory.json; an unbolded `Menu > ` outside code is a defect.
   keys     a key written right after a bold path (`**File > Save** (<kbd>Ctrl+S</kbd>)`) equals that command's default key;
            every other <kbd>KEY</kbd> appears in keyboard.md.
   tests    every code span that names a CTest test (`test_x`, `core.x`, `docs.x`, ...) is registered (from
@@ -21,13 +21,13 @@ Facts verified (sections depend on the feature, see GUIDES):
            the CMake files and test sources).
   trace    every `### ` workflow section cites at least one registered test.
   shots    every image is an existing PNG captured natively (file name native-*.png under .autonomy/evidence/MG-302/ or
-           docs/round3/ux/screenshots/); "Screenshot pending" placeholders are counted and reported.
+           docs/lab/engineering/rounds/round3/ux/screenshots/); "Screenshot pending" placeholders are counted and reported.
   links    relative links and #anchors resolve.
   flow     (MG-604) the eleven AI-first steps as `### Step N: <name>` headings, N = 1..11 in order, each once, each
            name containing its keyword (open, compose with ai, accept, connect, brief, plan, generate, approve, edit,
            review, export); plus an `## Offline` section that cites a registered test, and the consent and billing
            sentences ("nothing connects ... until you ... agree", "billed to your"), each reported as CONSENT when missing.
-  obsolete (MG-604) no bold menu path equals or starts with a retired catalogue menu (docs/round4/ux/ia-catalogue.json,
+  obsolete (MG-604) no bold menu path equals or starts with a retired catalogue menu (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json,
            home "retire", kind "menu") or a listed obsolete first-run path (OBSOLETE_PATHS, with the reason).
 
 Output: `<CLASS> <file>:<line> <detail>` per defect, then one summary line
@@ -49,7 +49,7 @@ GUIDES = {
     "MG-574": ("docs/guides/professional.md", ["menus", "keys", "tests", "trace", "links"]),
     "MG-604": ("docs/guides/quickstart.md", ["menus", "keys", "tests", "trace", "shots", "links", "flow", "obsolete"]),
 }
-CATALOGUE = "docs/round4/ux/ia-catalogue.json"
+CATALOGUE = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"
 FLOW_STEPS = ["open", "compose with ai", "accept", "connect", "brief", "plan", "generate", "approve", "edit", "review",
               "export"]
 STEP_RE = re.compile(r"^### Step (\d+): (.+)$")
@@ -58,9 +58,9 @@ OBSOLETE_PATHS = {
     "View > Composer workbench": "Round 3 first-run step; proposals are reviewed in the AI composer Approvals tab (MG-592)",
 }
 SCHEMA_DIR = "src/workspace/schema"
-KEYBOARD = "docs/round3/ux/keyboard.md"
-INVENTORY = "docs/round3/ux/inventory.json"
-SHOT_DIRS = (".autonomy/evidence/MG-302/", "docs/round3/ux/screenshots/")
+KEYBOARD = "docs/lab/engineering/rounds/round3/ux/keyboard.md"
+INVENTORY = "docs/lab/engineering/rounds/round3/ux/inventory.json"
+SHOT_DIRS = (".autonomy/evidence/MG-302/", "docs/lab/engineering/rounds/round3/ux/screenshots/")
 FILE_SUFFIXES = (".sqlite", ".lock", ".json", ".md", ".sql", ".mid", ".midi", ".mgproj", ".mgarchive", ".mgl", ".cpp",
                  ".h", ".py", ".png", ".txt", ".log", ".exe", ".mgj")
 

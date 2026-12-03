@@ -6,7 +6,7 @@
 //   nothing); protocol evidence only, never a real model run;
 // - end to end in Studio 2.0 on a song workspace: compose offline, edit (one undo step), Arrange, Analyze, History,
 //   undo, reopen.
-// Prints the parity summary (recorded in docs/round3/ux/shell-parity.md).
+// Prints the parity summary (recorded in docs/lab/engineering/rounds/round3/ux/shell-parity.md).
 #include "mg_test_main.h"
 #include <QAction>
 #include <QCheckBox>
@@ -230,7 +230,7 @@ void TestShellParity::everyClassicCommandAndPanelIsReachable() {
             }
         } else if (const QString view = StudioShell::reviewViewFor(name); !view.isEmpty() && studio.studioShell()->reviewHub() &&
                    studio.studioShell()->reviewHub()->viewHere(view) && studio.studioShell()->reviewHub()->isVisible()) {
-            // MG-596 x MG-600 (intended difference, docs/round3/ux/shell-parity.md): the panel's content lives in the
+            // MG-596 x MG-600 (intended difference, docs/lab/engineering/rounds/round3/ux/shell-parity.md): the panel's content lives in the
             // Review page's hub; showing the panel opens Review at that view.
             row.reach = Reach::MergedDock;
             row.route = "Review > " + view.toStdString();

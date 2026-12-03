@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "research_check.py"
-REGISTER = ROOT / "docs" / "research" / "sources.json"
+REGISTER = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
 
 
 class ResearchCheckTest(unittest.TestCase):
@@ -230,25 +230,25 @@ class ResearchCheckTest(unittest.TestCase):
                               cwd=ROOT, capture_output=True, text=True, timeout=60)
 
     def test_register_markdown_in_sync(self):
-        md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md").read_text(encoding="utf-8")
         r = self.run_register(md)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_register_markdown_missing_source(self):
-        md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md").read_text(encoding="utf-8")
         sid = self.src(10)["id"]
         r = self.run_register(md.replace(f"**{sid}**", "**removed**"))
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn(f"register.md: source {sid} missing", r.stdout)
 
     def test_register_markdown_unknown_source(self):
-        md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md").read_text(encoding="utf-8")
         r = self.run_register(md + "\n**S9998** invented entry\n")  # MG-583: S998 is now registered
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("S9998", r.stdout)
 
     def test_register_markdown_missing_feature(self):
-        md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md").read_text(encoding="utf-8")
         r = self.run_register(md.replace("| MG-250 |", "| removed |"))
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("MG-250", r.stdout)
