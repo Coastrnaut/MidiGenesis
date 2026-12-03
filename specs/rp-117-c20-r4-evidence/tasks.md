@@ -89,3 +89,10 @@ MVP: US1. Then US2 and US3. Stop at "implemented, awaiting re-review".
 - [X] T031 Add issue and pages to the Liang et al. 2024 venue (Nature Machine Intelligence 6(7):744-753), per FR-004 and review-round3-C20 contrary C20-R4 (partial)
 - [X] T032 Set count_status "not counted: partial (design description)" on the Hentschel et al. 2025 link, per FR-010 and review-round3-C20 links C20-R4 (partial)
 - [X] T033 Add reasons[C20-R4].round3_review_response and a wording_log entry; validate C20.json (parses; R1-R3 unchanged by this feature; every R4 link has source_url, access full_text, cache_sha256 where revision>=3), CSV 7 columns; append results to quickstart.md and verification.md, per SC-006 (missing)
+
+## Phase 9: Convergence
+
+- [X] T034 In the C20-R4 argument_note mark Simmhan "(partial, not counted)" and replace "likewise found only later" in the 329-paper clause with "were found only later, mostly from the papers themselves (a lower bound)", add that model info sheets detected the civil-war leakage in each case, per FR-008 and review-round4-C20 argument_notes C20-R4 (partial)
+- [X] T035 Add to the Kapoor and Narayanan contrary bearing/entailment that model info sheets detected the leakage in every civil-war case (Sec 4, App. C) and that the 329 papers are a lower bound mostly found from paper content (Sec 2), per FR-003 and review-round4-C20 contrary C20-R4 (partial)
+- [X] T036 Set music_domain false on the Raff 2019 link and contrary entries and on the Gundersen and Kjensmo contrary entry; make its finding say 325 empirical papers of 400 surveyed, per FR-004 and review-round4-C20 (missing)
+- [X] T037 Add round4_review_response to C20-R4 and a wording_log entry; validate (parses; R1-R3 unchanged by this feature; counting fields intact; note at most 4 sentences) and append results to quickstart.md, per SC-006 (missing)

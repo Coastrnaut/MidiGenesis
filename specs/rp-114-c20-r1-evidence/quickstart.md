@@ -56,3 +56,4 @@ indirect). Excluded: Six et al. (off-reason). Skipped: Trisovic (duplicate). Imp
   Pimentel, Samuel) have no source_url field (pre-existing; integrate.py does not require it below revision 3).
 - Checklist gate: checklists/evidence.md has 20 unchecked reviewer items; continued under the lead's standing proceed.
 - Phase 9 (T036): mirdata R1 contrary 'five' loading variants corrected to 'several'.
+- Phase 10 (T037, review-round4-C20): Rahman change field records the directness_note.

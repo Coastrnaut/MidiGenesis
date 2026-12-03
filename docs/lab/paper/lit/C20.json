@@ -358,7 +358,7 @@
       "date": "2026-12-03",
       "by": "RP-114"
      },
-     "change": "2026-12-03 RP-114: merged from red team RP-157 after independent verification; needs lead re-review",
+     "change": "2026-12-03 RP-114: merged from red team RP-157 after independent verification; needs lead re-review; 2026-12-03 RP-114 round-3 fix (review-round3-C20): directness_note added (direct, consistent with Chen et al. ICSE 2022); change field updated per review-round4-C20",
      "directness_note": "Direct under the C20 rule (re-executed seeded training code), same label as Chen et al. ICSE 2022; weight illustrative (single-author preprint)."
     },
     {
@@ -667,9 +667,10 @@
      "cache_path": "out/paper-cache/arxiv-2306.10548.pdf",
      "source_url": "https://arxiv.org/pdf/2306.10548",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-115 round-3 fix (review-round3-C20): directness direct -> indirect; doi added",
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-115 round-3 fix (review-round3-C20): directness direct -> indirect; doi added; 2026-12-03 RP-115 round-4 fix (review-round4-C20): music_domain true (music audio benchmark)",
      "lead_fix": "finding restores 'and model size' and marks the confound statement as motivation; entailment narrowed, per review-round2-C07-C08-C09-C20.json",
-     "directness_note": "Indirect under the C20 rule: MARBLE builds a fixed evaluation interface and benchmarks models; it does not test reproducibility or documentation (no re-run, re-implementation or replication measured). DOI identity checked via DataCite (Yuan et al., 25 creators, 2023). Review round 3 supersedes FR-012's 'unchanged' for directness and doi only; verdict stays partial."
+     "directness_note": "Indirect under the C20 rule: MARBLE builds a fixed evaluation interface and benchmarks models; it does not test reproducibility or documentation (no re-run, re-implementation or replication measured). DOI identity checked via DataCite (Yuan et al., 25 creators, 2023). Review round 3 supersedes FR-012's 'unchanged' for directness and doi only; verdict stays partial.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.3527749",
@@ -1655,7 +1656,8 @@
      "cache_path": "out/paper-cache/arxiv-1909.06674.pdf",
      "source_url": "https://arxiv.org/pdf/1909.06674",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-117 round-4 fix (review-round4-C20): music_domain false",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.5334/tismir.4",
@@ -1830,7 +1832,7 @@
      "finding": "Whether a paper's authors released code had no significant relationship with whether the paper could be independently reproduced.",
      "bearing": "Code availability by itself is not shown to make results reproducible or auditable; documented settings and answerable authors mattered more. The reason should not rest on code release alone. Caveat: the reproducer excluded papers whose code he had looked at and did not use the authors' code (Sec 4), so this says little about code used for inspection.",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): provenance fields copied from the C20-R4 link entry",
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): provenance fields copied from the C20-R4 link entry; 2026-12-03 RP-117 round-4 fix (review-round4-C20): music_domain false",
      "lead_fix": "caveat on the reproducer not using released code added, per review-round2-C07-C08-C09-C20.json",
      "authors": "Edward Raff",
      "year": 2019,
@@ -1844,7 +1846,8 @@
      "cache_path": "out/paper-cache/arxiv-1909.06674.pdf",
      "source_url": "https://arxiv.org/pdf/1909.06674",
      "cache_file": "arxiv-1909.06674.pdf",
-     "directness": "indirect"
+     "directness": "indirect",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1038/s42256-024-00857-z",
@@ -1901,8 +1904,8 @@
      "access": "full_text",
      "locator": "Abstract (p. 1); Sec 1 scope and definitions (p. 1); model info sheets (abstract; p. 8)",
      "finding": "A survey found leakage errors reported in 17 fields affecting 329 papers, found by later re-examination; in a reproduction of civil-war prediction papers whose code and data were available, every paper claiming complex ML beat logistic regression failed to reproduce once leakage was fixed, and the authors state none of those errors could have been caught by reading the papers. They distinguish computational reproducibility from correct analysis.",
-     "entailment": "contrary: Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers (supports recorded artifacts), yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found by re-examination; and a computationally reproducible pipeline can reproduce wrong results.",
-     "bearing": "Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers (supports recorded artifacts), yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found by re-examination; and a computationally reproducible pipeline can reproduce wrong results.",
+     "entailment": "contrary: Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
+     "bearing": "Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.",
      "context": "Survey of leakage reports across fields plus a reproduction study of civil-war-prediction papers using their own code and data.",
      "limitations": "ML-based science; detection depended on a dedicated outside effort.",
      "directness": "direct",
@@ -1926,7 +1929,7 @@
       "date": "2026-12-03",
       "by": "RP-117"
      },
-     "change": "2026-12-03 RP-117: merged from red team RP-157 after independent verification; needs lead re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): 'artifacts available' and 'not catchable by reading' scoped to the civil-war reproductions (verified Sec 4, arXiv p. 4-5)"
+     "change": "2026-12-03 RP-117: merged from red team RP-157 after independent verification; needs lead re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): 'artifacts available' and 'not catchable by reading' scoped to the civil-war reproductions (verified Sec 4, arXiv p. 4-5); 2026-12-03 RP-117 round-4 fix (review-round4-C20): model info sheets (Sec 4, App. C) and Sec 2 lower bound added (verified in arxiv-2207.07048.pdf text)"
     },
     {
      "work_key": "doi:10.1609/aaai.v32i1.11503",
@@ -1941,7 +1944,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Results and Conclusion, pp.1649-1650, Table 2",
-     "finding": "In 325 empirical IJCAI/AAAI papers only 20-30% of variables needed for reproducibility were documented and no paper documented all.",
+     "finding": "In 325 empirical IJCAI/AAAI papers (of 400 surveyed) only 20-30% of variables needed for reproducibility were documented and no paper documented all.",
      "entailment": "contrary (qualifying): documentation gap; most variables needed to inspect or reproduce a result were not recorded, so recording cannot be assumed; says nothing on whether recorded settings lead to audit.",
      "context": "Survey of AI conference papers",
      "limitations": "Measures documentation, not actual replication attempts",
@@ -1951,7 +1954,7 @@
      "moved_from": "C20-R1",
      "revision": 3,
      "review_status": "awaiting re-review",
-     "change": "2026-12-03 RP-114: moved from C20-R1 (where it does not bear on dependency failures) to C20-R4 as a documentation-gap finding, per red team RP-157 (R1 overstated_links); not counted until re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): moved from C20-R4 links to C20-R4 contrary; source_url, cache_source_url and cache_file added (sha256 re-verified)",
+     "change": "2026-12-03 RP-114: moved from C20-R1 (where it does not bear on dependency failures) to C20-R4 as a documentation-gap finding, per red team RP-157 (R1 overstated_links); not counted until re-review; 2026-12-03 RP-117 round-3 fix (review-round3-C20): moved from C20-R4 links to C20-R4 contrary; source_url, cache_source_url and cache_file added (sha256 re-verified); 2026-12-03 RP-117 round-4 fix (review-round4-C20): music_domain false; finding states 325 empirical of 400 surveyed",
      "source_url": "https://ojs.aaai.org/index.php/AAAI/article/download/11503/11362",
      "cache_source_url": "https://ojs.aaai.org/index.php/AAAI/article/download/11503/11362",
      "cache_file": "gundersen2018.pdf",
@@ -1965,12 +1968,13 @@
       "notes": "Source URL found on the OJS article page; the downloaded PDF's sha256 equals docs/pdf/gundersen2018.pdf (e846152c...). Moved from C20-R4 links to C20-R4 contrary: substantively a documentation-gap (qualifying) finding.",
       "date": "2026-12-03",
       "by": "RP-117"
-     }
+     },
+     "music_domain": false
     }
    ],
    "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level.",
-   "argument_note": "Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination, and leakage errors in 329 papers across 17 fields were likewise found only later (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.",
-   "argument_note_revision": 5,
+   "argument_note": "Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.",
+   "argument_note_revision": 6,
    "revised_text_previous": "Because available code, documented settings and recorded derivation trails let reviewers and auditors inspect how results were produced.",
    "redteam_response": [
     {
@@ -2109,10 +2113,32 @@
      "response": "redteam_response item corrected: six commands (briefs generator plus five run and analysis commands, X4 pending).",
      "action": "redteam_response item 14"
     }
+   ],
+   "round4_review_response": [
+    {
+     "finding": "R4 note: Simmhan sits in the support sentence but is partial, not counted",
+     "response": "Marked '(partial, not counted)'.",
+     "action": "argument_note revision 6"
+    },
+    {
+     "finding": "R4 note: 'likewise' for the 329 papers suggests the same route",
+     "response": "Replaced with 'were found only later, mostly from the papers themselves (a lower bound)'; model info sheets detecting the civil-war leakage added.",
+     "action": "argument_note revision 6"
+    },
+    {
+     "finding": "Kapoor bearing omits model info sheets (Sec 4, App. C) and Sec 2 lower bound",
+     "response": "Both added (Sec 2 text read: most reviews look only at paper content; results a lower bound).",
+     "action": "contrary entailment and bearing"
+    },
+    {
+     "finding": "music_domain missing on Raff 2019 and Gundersen and Kjensmo; finding should keep 'of 400 surveyed'",
+     "response": "music_domain false set on the Raff link and contrary and on Gundersen and Kjensmo; finding amended.",
+     "action": "fields"
+    }
    ]
   }
  ],
- "counterargument": "Strongest counterargument (red team RP-157): the platform is reproducible exactly where nothing of research interest happens. The questions it serves concern what LLMs write as plans, and those outputs cannot be re-run: temperature 0 does not give identical outputs (Ouyang et al. 2025: no equal test output across five requests in 75.76% of CodeContests tasks; Atil et al., preprint: accuracy varied up to 15% across runs), and hosted versions drift (Chen, Zaharia and Zou 2024: 84% to 51% on one task within three months). What remains reproducible is the deterministic path, whose repeatability has been measured only on one machine and one build (X1), and computational reproducibility does not make a result correct (Kapoor and Narayanan 2023). Response: conceded in scope, not rebutted. The claim is narrowed to a recording and re-execution facility for the deterministic path; LLM results are recorded, not reproducible; cross-machine repeatability is a proposed experiment; and re-execution is not presented as correctness or robustness. What the claim still asserts is that the deterministic half (engines, compiler, metrics) on which LLM plans are realised and scored can be re-run and inspected, so that, on one machine and one build (X1), differences between LLM runs are not confounded with differences in realisation; X1 realised research-authored fixtures and prose briefs, not recorded LLM plans, and no cross-machine test exists.",
+ "counterargument": "Strongest counterargument (red team RP-157): the platform is reproducible exactly where nothing of research interest happens. The questions it serves concern what LLMs write as plans, and those outputs cannot be re-run: temperature 0 does not give identical outputs (Ouyang et al. 2025: no equal test output across five requests in 75.76% of CodeContests tasks; Atil et al., preprint: accuracy varied up to 15% across runs), and hosted versions drift (Chen, Zaharia and Zou 2024: 84% to 51% on one task within three months). What remains reproducible is the deterministic path, whose repeatability has been measured only on one machine and one build (X1), and computational reproducibility does not make a result correct (Kapoor and Narayanan 2023). Response: conceded in scope, not rebutted. The claim is narrowed to a recording and re-execution facility for the deterministic path; LLM results are recorded, not reproducible; cross-machine repeatability is a proposed experiment; and re-execution is not presented as correctness or robustness. What the claim still asserts is that the deterministic half (engines, compiler, metrics) on which LLM plans are realised and scored can be re-run and inspected, so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans); no cross-machine test exists.",
  "closest_work": [
   {
    "work_key": "arxiv:2008.01951",
@@ -2137,7 +2163,9 @@
   "2026-12-03 RP-115 round 3: C20-R2 argument_note revision 5 (four counted links; MARBLE partial, indirect; provisional markers removed), MARBLE and Dehghani relabelled indirect, per review-round3-C20.json",
   "2026-12-03 RP-116 round 3: C20-R3 argument_note revision 4 (stale provisional markers removed), Clark not counted, Bouthillier note fixed, per review-round3-C20.json",
   "2026-12-03 RP-117 round 3: C20-R4 argument_note revision 5 (Raff caveat restored; Raff and Farris removed; Kapoor scoped to the civil-war reproductions; Hentschel partial; provisional markers removed); Gundersen and Kjensmo moved to contrary with source URL; Raff and Farris dropped; per review-round3-C20.json",
-  "2026-12-03 RP-137 round 3: counterargument scoped to one machine and one build (X1); gaps rewritten with round-3 counts; node warrant, qualifiers, response and edges per review-round3-C20.json"
+  "2026-12-03 RP-137 round 3: counterargument scoped to one machine and one build (X1); gaps rewritten with round-3 counts; node warrant, qualifiers, response and edges per review-round3-C20.json",
+  "2026-12-03 RP-117 round 4: C20-R4 argument_note revision 6 (Simmhan partial, not counted; 329 papers a lower bound found mostly from paper content; model info sheets in the civil-war case), Kapoor bearing, music_domain fields, per review-round4-C20.json",
+  "2026-12-03 RP-137 round 4: counterargument last sentence tightened (separable only to the extent plans take the deterministic path X1 tested), per review-round4-C20.json"
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
@@ -2223,6 +2251,23 @@
   {
    "finding": "argument-map.md line 32 'pinned artifacts (C20) make outputs ... reproducible' contradicts the narrowed C20",
    "response": "Not edited (outside this feature's write scope); flagged for the lead in trace.md and the final report.",
+   "action": "flag to lead"
+  }
+ ],
+ "round4_review_response": [
+  {
+   "finding": "counterargument: still asserts 'not confounded' while conceding the premise was not tested on LLM plans",
+   "response": "Tightened to the reviewer's wording ('can be separated ... to the extent the plans take the deterministic path X1 tested').",
+   "action": "counterargument"
+  },
+  {
+   "finding": "node: stale Check line; 'Chen 2022' ambiguous with Chen-Zaharia-Zou",
+   "response": "Check line replaced; 'Chen et al. 2022'.",
+   "action": "argument-nodes/C20.md"
+  },
+  {
+   "finding": "argument-map.md lines 27, 32-33, 69 lack the narrowed C20 scope",
+   "response": "Not edited (lead action); flagged in trace.md.",
    "action": "flag to lead"
   }
  ]

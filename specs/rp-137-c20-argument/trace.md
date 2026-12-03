@@ -138,3 +138,13 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
   and conflict with the narrowed C20 (deterministic offline path only, measured on one machine and one build; LLM
   outputs recorded, not reproducible; repetition is not replication).
 - Counts after review: R1 4/3, R2 4/4, R3 4/4, R4 6/2 (counted/direct).
+
+## Round-4 re-review (review-round4-C20) changes
+
+- Qualifiers: "Chen 2022" -> "Chen et al. 2022" (distinct from Chen-Zaharia-Zou); Check line replaced. Node: 269 words
+  by this file's count (limit 275).
+- lit/C20.json counterargument: LLM-run differences "can be separated from realisation, to the extent the plans take the
+  deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans)".
+- Flagged for the lead (not edited): argument-map.md line 27 ("keep accepted work intact and reproducible"), lines 32-33
+  ("pinned artifacts (C20) make outputs repeatable for a fixed plan and seed") lack the deterministic-path and
+  one-machine/one-build scope, and line 69 still shows C20's original claim text as pending.
