@@ -52,6 +52,42 @@ std::vector<GenreProfile> historicalProfiles() {
     return out;
 }
 
+// MG-635 calibrated metric bands for the popular-song profiles: the range the profile's own songs (default request,
+// seeds 1..8) fall in, widened by 0.05 and clamped to 0..1; synthetic engine output, not a corpus, and not a quality
+// target. Measurement: .autonomy/evidence/MG-635/calibration.log; re-checked by CTest core.genre_presets.
+void attachPopularSongBands(std::vector<GenreProfile>& v) {
+    static const std::vector<std::pair<std::string, std::vector<GenreBand>>> bands = {
+        {"pop", {{"harmony.chord_tone_ratio", 0.81, 0.97, "seeds 1..8 of the default request, observed 0.8655..0.9198 widened by 0.05"},
+                 {"melody.stepwise_ratio", 0.36, 0.68, "seeds 1..8 of the default request, observed 0.4195..0.6236 widened by 0.05"},
+                 {"melody.motif_recurrence", 0.77, 0.95, "seeds 1..8 of the default request, observed 0.8277..0.8918 widened by 0.05; hook repetition, general practice convention"},
+                 {"rhythm.groove_consistency", 0.71, 0.85, "seeds 1..8 of the default request, observed 0.7693..0.7961 widened by 0.05"},
+                 {"arrangement.section_contrast", 0.11, 0.25, "seeds 1..8 of the default request, observed 0.1682..0.1907 widened by 0.05; chorus contrast, S1257"}}},
+        {"rock", {{"harmony.chord_tone_ratio", 0.76, 0.95, "seeds 1..8 of the default request, observed 0.8113..0.8917 widened by 0.05; melody may leave the chord, S1120"},
+                 {"melody.stepwise_ratio", 0.19, 0.69, "seeds 1..8 of the default request, observed 0.2475..0.6327 widened by 0.05"},
+                 {"melody.motif_recurrence", 0.87, 1.00, "seeds 1..8 of the default request, observed 0.9286..0.9519 widened by 0.05"},
+                 {"rhythm.groove_consistency", 0.75, 0.91, "seeds 1..8 of the default request, observed 0.8030..0.8563 widened by 0.05"},
+                 {"rhythm.accent_alignment", 0.58, 0.71, "seeds 1..8 of the default request, observed 0.6306..0.6508 widened by 0.05"}}},
+        {"lofi_hiphop", {{"harmony.chord_tone_ratio", 0.92, 1.00, "seeds 1..8 of the default request, observed 0.9783..1.0000 widened by 0.05"},
+                 {"melody.stepwise_ratio", 0.43, 0.61, "seeds 1..8 of the default request, observed 0.4824..0.5515 widened by 0.05"},
+                 {"expression.microtiming", 0.95, 1.00, "seeds 1..8 of the default request, observed 1.0000..1.0000 widened by 0.05; relaxed placement, S1253"},
+                 {"rhythm.syncopation", 0.69, 0.80, "seeds 1..8 of the default request, observed 0.7434..0.7487 widened by 0.05; light 16th swing, S1252"},
+                 {"longform.repetition_balance", 0.08, 0.22, "seeds 1..8 of the default request, observed 0.1341..0.1680 widened by 0.05; loop form, S1250"}}},
+        {"rnb", {{"harmony.chord_tone_ratio", 0.90, 1.00, "seeds 1..8 of the default request, observed 0.9510..1.0000 widened by 0.05"},
+                 {"melody.stepwise_ratio", 0.67, 0.84, "seeds 1..8 of the default request, observed 0.7208..0.7803 widened by 0.05"},
+                 {"expression.microtiming", 0.95, 1.00, "seeds 1..8 of the default request, observed 1.0000..1.0000 widened by 0.05; laid-back placement, S1253"},
+                 {"rhythm.syncopation", 0.81, 0.93, "seeds 1..8 of the default request, observed 0.8692..0.8770 widened by 0.05"},
+                 {"harmony.chromaticism", 0.15, 0.25, "seeds 1..8 of the default request, observed 0.2000..0.2000 widened by 0.05; extended chords, S1256"}}},
+        {"trap", {{"harmony.chord_tone_ratio", 0.75, 0.90, "seeds 1..8 of the default request, observed 0.8047..0.8435 widened by 0.05"},
+                 {"melody.stepwise_ratio", 0.25, 0.40, "seeds 1..8 of the default request, observed 0.3000..0.3460 widened by 0.05"},
+                 {"rhythm.groove_consistency", 0.66, 0.80, "seeds 1..8 of the default request, observed 0.7138..0.7411 widened by 0.05; near-quantized grid, S1253"},
+                 {"longform.repetition_balance", 0.58, 0.73, "seeds 1..8 of the default request, observed 0.6310..0.6776 widened by 0.05; static loop, S1255"},
+                 {"rhythm.syncopation", 0.32, 0.43, "seeds 1..8 of the default request, observed 0.3731..0.3785 widened by 0.05"}}},
+    };
+    for (auto& g : v)
+        for (const auto& [id, b] : bands)
+            if (g.preset.id == id) g.bands = b;
+}
+
 std::vector<GenreProfile> newProfiles() {
     std::vector<GenreProfile> v;
     // ------------------------------------------------------------------ electronic
@@ -307,6 +343,58 @@ std::vector<GenreProfile> newProfiles() {
                        {T::Piano, "comp_block", "electric_piano", 0.0}, {T::Lead, "motif_repetition", "flute", 0.5}},
                       "mpc_58", 0.75, {0.3, 0.4, 0.2, 10, 0.3}, {"tempo 84-96 BPM", "heavy MPC-style swing", "looped minor seventh chords"}},
                      "popular", 4, 4, "strong MPC-style 16th swing, kick and snare backbeat", "minor seventh chords from the jazz grammar, two bars per chord", kGP));
+    // ------------------------------------------------------------------ MG-635 popular-song presets
+    // Conventions cite the research register (docs/round5/research/genre-presets.md maps each one to its locator).
+    // Bands are attached by attachPopularSongBands() from the calibration recorded in .autonomy/evidence/MG-635/.
+    v.push_back(make({"pop", "Pop", "Verse-prechorus-chorus song: backbeat drums, root-fifth bass, broken piano chords, a pad that thickens the choruses and a repeated hook melody.",
+                      96, 124, 112, {0, "major"}, "intro:4,verse1:16,prechorus1:8,chorus1:16,verse2:16,prechorus2:8,chorus2:16,bridge:8,chorus3:16,outro:4", "pop", 1,
+                      {{T::Drums, "drums_rock", "", 0.3}, {T::Bass, "bass_root_fifth", "electric_bass", 0.0},
+                       {T::Piano, "comp_broken", "acoustic_piano", 0.0}, {T::Pad, "pad_voice_led", "synth_pad", 0.45},
+                       {T::Lead, "motif_repetition", "synth_lead", 0.0}},
+                      "straight", 0.0, {0.3, 0.4, 0.2, 10, 0.5},
+                      {"tempo 96-124 BPM", "verse, prechorus, chorus and bridge; the chorus is thicker and higher (S1257)",
+                       "diatonic major with frequent IV, one chord per bar (S1258)", "a short hook motif repeated in every chorus"}},
+                     "popular", 4, 4, "straight backbeat, snare on two and four, eighth-note bass", "diatonic major grammar, IV and vi colour, one chord per bar",
+                     "S1257; S1258"));
+    v.push_back(make({"rock", "Rock", "Guitar-band song: straight rock backbeat, an octave bass under a repeated guitar chord figure, a call-and-response lead and a solo section.",
+                      100, 140, 120, {4, "major"}, "intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:16,chorus3:16,outro:8", "pop", 1,
+                      {{T::Drums, "drums_rock", "", 0.0}, {T::Bass, "bass_octave", "electric_bass", 0.0},
+                       {T::Guitar, "comp_ostinato", "clean_guitar", 0.0}, {T::Lead, "call_response", "clean_guitar", 0.3}},
+                      "straight", 0.0, {0.4, 0.5, 0.2, 12, 0.5},
+                      {"tempo 100-140 BPM", "verse-chorus form with a solo before the last chorus (S1257)",
+                       "major-key grammar where IV most often precedes the tonic (S1258, S1121)", "the lead may stand apart from the chords in verses (S1120)"}},
+                     "popular", 4, 4, "straight backbeat played as a live band, bass following the kick", "diatonic major with strong IV-I motion, one chord per bar",
+                     "S1258; S1121; S1120; S1257"));
+    v.push_back(make({"lofi_hiphop", "Lo-fi hip-hop", "Slow, sparse loop-based beat: lightly swung breakbeat drums, a laid-back bass, a seventh-chord electric piano loop and a sparse falling melody.",
+                      60, 84, 74, {5, "major"}, "intro:4,loop1:16,loop2:16,break:8,loop3:16,outro:4", "jazz", 1,
+                      {{T::Drums, "drums_breakbeat", "", 0.3}, {T::Bass, "gv_laid_back_bass", "electric_bass", 0.0},
+                       {T::Piano, "comp_comping", "electric_piano", 0.0}, {T::Lead, "contour_descending", "clean_guitar", 0.5}},
+                      "swing_16th", 0.25, {0.5, 0.5, 0.3, 15, 0.6},
+                      {"tempo 60-84 BPM with sparse drums (S1250)", "light sixteenth swing near 1.2:1 (S1252)",
+                       "relaxed, off-grid placement (S1253)", "a short seventh-chord loop, one chord per bar"}},
+                     "popular", 4, 4, "slow breakbeat with light sixteenth swing and relaxed placement", "seventh chords from the jazz grammar in a short repeating loop",
+                     "S1250; S1251; S1252; S1253"));
+    v.push_back(make({"rnb", "R&B", "Slow groove song: laid-back drums, ghost-note electric piano, an anticipating bass, extended-chord loops, strings in the choruses and an ornamented lead.",
+                      60, 100, 80, {3, "major"}, "intro:4,verse1:16,chorus1:16,verse2:16,chorus2:16,bridge:8,chorus3:16,outro:8", "jazz", 1,
+                      {{T::Drums, "drums_broken_beat", "", 0.0}, {T::Bass, "bi_syncopated_anticipation", "electric_bass", 0.0},
+                       {T::Piano, "gv_ghost_variation", "electric_piano", 0.0}, {T::Strings, "pad_voice_led", "strings", 0.45},
+                       {T::Lead, "ornamented_phrase", "synth_lead", 0.0}},
+                      "laid_back", 0.25, {0.5, 0.5, 0.3, 14, 0.6},
+                      {"tempo 60-100 BPM", "short loops of extended chords over an independent bass (S1256)",
+                       "elastic, laid-back placement (S1253)", "strings thicken the choruses"}},
+                     "popular", 4, 4, "laid-back groove with ghost notes and an anticipating bass", "seventh and extended chords from the jazz grammar, one chord per bar",
+                     "S1256; S1253"));
+    v.push_back(make({"trap", "Trap", "Sparse half-time beat at a doubled tempo: snare on beat three, a triplet percussion layer, long sub-bass notes, a dark minor ostinato and a short lead.",
+                      130, 160, 140, {1, "minor"}, "intro:8,hook1:16,verse1:16,hook2:16,verse2:16,hook3:16,outro:8", "pop", 2,
+                      {{T::Drums, "drums_half_time", "", 0.0}, {T::Percussion, "rg_hemiola", "", 0.3},
+                       {T::Bass, "bass_pedal", "synth_bass", 0.0}, {T::Chords, "comp_ostinato", "electric_piano", 0.0},
+                       {T::Lead, "contour_inverted_arch", "synth_lead", 0.4}},
+                      "straight", 0.0, {0.1, 0.2, 0.1, 4, 0.2},
+                      {"programmed 130-160 BPM, felt at half speed with the snare on beat three (S1254)", "triplet figures over the grid, no swing (S1254, S1255)",
+                       "close to quantized timing (S1253)", "sparse, slow-feeling beat (S1255)"}},
+                     "popular", 4, 4, "half-time snare at a doubled tempo, straight grid with triplet figures", "natural minor, two bars per chord, dark static loop",
+                     "S1254; S1255; S1253"));
+    attachPopularSongBands(v);
     return v;
 }
 

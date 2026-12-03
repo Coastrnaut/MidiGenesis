@@ -1,0 +1,38 @@
+# MG-635 fixtures through the CLI (Release build): mgl validate --lint, then mgl compile (prints 'gate: fail' with reasons if the hard gate fails)
+== tests/fixtures/mgl/genres/lofi_hiphop.mgl sha256 c85a1ca9198a428f
+tests/fixtures/mgl/genres/lofi_hiphop.mgl: 18:1: warning mgl.sem.role_mismatch: engine 'gv_laid_back_bass' is not designed for role 'bass' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+lint tests/fixtures/mgl/genres/lofi_hiphop.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/genres/lofi_hiphop.mgl warnings=1 notes=0
+tests/fixtures/mgl/genres/lofi_hiphop.mgl: 18:1: warning mgl.sem.role_mismatch: engine 'gv_laid_back_bass' is not designed for role 'bass' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+wrote out/mg635/lofi_hiphop.mid tracks=5 notes=1721 bars=36 seed=1
+exit=0 midi sha256 c13aace945b4713e
+== tests/fixtures/mgl/genres/pop.mgl sha256 4741217f44f252b6
+lint tests/fixtures/mgl/genres/pop.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/genres/pop.mgl warnings=0 notes=0
+wrote out/mg635/pop.mid tracks=6 notes=1865 bars=64 seed=1
+exit=0 midi sha256 b011f09c21326cd1
+== tests/fixtures/mgl/genres/rnb.mgl sha256 6315ddfc8086a3ad
+tests/fixtures/mgl/genres/rnb.mgl: 23:1: warning mgl.sem.role_mismatch: engine 'pad_voice_led' is not designed for role 'strings' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+lint tests/fixtures/mgl/genres/rnb.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/genres/rnb.mgl warnings=1 notes=0
+tests/fixtures/mgl/genres/rnb.mgl: 23:1: warning mgl.sem.role_mismatch: engine 'pad_voice_led' is not designed for role 'strings' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+wrote out/mg635/rnb.mid tracks=6 notes=1979 bars=52 seed=1
+exit=0 midi sha256 3b0045feb3834f2a
+== tests/fixtures/mgl/genres/rock.mgl sha256 e64228edc946af2f
+tests/fixtures/mgl/genres/rock.mgl: 22:1: warning mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+lint tests/fixtures/mgl/genres/rock.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/genres/rock.mgl warnings=1 notes=0
+tests/fixtures/mgl/genres/rock.mgl: 22:1: warning mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar' (hint: the engine will still run; pick an engine listed for this role for idiomatic output)
+wrote out/mg635/rock.mid tracks=5 notes=1729 bars=56 seed=1
+exit=0 midi sha256 6ce78917bd3cc1e3
+== tests/fixtures/mgl/genres/trap.mgl sha256 53fc5cbdf81a99b6
+lint tests/fixtures/mgl/genres/trap.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/genres/trap.mgl warnings=0 notes=0
+wrote out/mg635/trap.mid tracks=5 notes=1460 bars=48 seed=1
+exit=0 midi sha256 706731204d493bb2
+pop	popular	4/4	112	Pop
+rock	popular	4/4	120	Rock
+lofi_hiphop	popular	4/4	74	Lo-fi hip-hop
+rnb	popular	4/4	80	R&B
+trap	popular	4/4	140	Trap
+57 presets
