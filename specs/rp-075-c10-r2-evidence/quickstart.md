@@ -47,3 +47,16 @@ Run 2026-12-03 (RP-075 implement):
   supports, indirect.
 - Status per the review: 6 countable links, 3 direct (Ngong, IMC, Zhang after the relabel); note 4 sentences,
   `argument_note_revision` 5; 1 log line tagged RP-075 (round 3).
+
+## Results (red team RP-147, 2026-12-03)
+
+- Verdict concede accepted. `revised_text` now says minimization limits the volume and categories sent, not what can
+  be inferred or reconstructed (Ganesh; Xin; Staab), qualifies Ngong's 25.2% as LLM-judged on a judge-filtered
+  subset, and states the MidiGenesis plan payload content is unmeasured (wording_log entry).
+- Merged as contrary after own verification (Crossref identity, sha256, locator), `merged_from` "redteam-RP-147",
+  awaiting re-review: Ganesh et al. FAccT 2025 (18.75% kept, reconstructable, overlap at most 25.51%) and Xin et al.
+  SaTML 2026 (74% recoverable after commercial PII removal). Xin is labelled indirect by the C10 rule (red team:
+  direct), recorded in RT2-04.
+- `redteam_response` RT2-01..RT2-10 answers every audit item, the verdict and must_answer.
+- Counted: 6 links, 3 direct (unchanged); note 4 sentences, `argument_note_revision` 6; 2 screening rows and 1 log
+  line tagged RP-075.

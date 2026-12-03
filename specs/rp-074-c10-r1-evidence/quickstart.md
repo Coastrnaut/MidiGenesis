@@ -43,3 +43,17 @@ Run 2026-12-03 (RP-074 implement):
   bearing; POMACS four versus five authors; 2606.10173 Google LLC authors; PoPETs p. 273.
 - Status per the review: 6 countable links, 3 direct (PAPILLON, PoPETs, LLM-Redactor); all five merged entries carry
   `reviewed: ...` review_status; note 4 sentences, `argument_note_revision` 5; 1 log line tagged RP-074 (round 3).
+
+## Results (red team RP-147, 2026-12-03)
+
+- Verdict narrow accepted. `revised_text` now covers the offline generation path only; whole-application egress is
+  stated as unmeasured (RQ10 traffic capture deferred) and loopback binding is a condition (wording_log entry).
+- Merged as contrary, `merged_from` "redteam-RP-147", revision 3, awaiting re-review, after own verification
+  (Crossref identity, sha256 equal to the red-team hash, locator read): Kollnig et al. FAccT 2022 (IDFA 26.0% to 0%,
+  pre-interaction tracker domains 4.0 to 4.7, Sec 4.3.1-4.3.2) and Kollnig et al. PoPETs 2022 (tracking without
+  consent widespread, Abstract); both indirect by the C10 rule.
+- `redteam_response` RT1-01..RT1-09 answers the opposing argument, must_answer (conceded: unverified), both missed
+  contrary items, cherry-picking (architectural links are rationale only), PAPILLON (hybrid), LLM-Redactor (fixed in
+  round 3), PoPETs directness (kept direct, scope limited) and the base rate.
+- Counted: 6 links, 3 direct (unchanged); note 4 sentences, `argument_note_revision` 6; 2 screening rows and 1 log
+  line tagged RP-074.
