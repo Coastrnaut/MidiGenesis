@@ -1,1330 +1,407 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
-        Start  630: governance.ledger_extend_negative
         Start  633: governance.ledger_extend_round5_negative
-  1/201 Test  #633: governance.ledger_extend_round5_negative ........***Failed   99.46 sec
-===== worker 1/4: 10 cases, exit 1
-test_plan_fallback_matches_extend_spec_path (test_ledger_extend_round5.BindingTest.test_plan_fallback_matches_extend_spec_path) ... FAIL
-test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... FAIL
-test_unsupported_round (test_ledger_extend_round5.ExtendCliTest.test_unsupported_round) ... ok
-test_manifest_format_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_format_drift) ... ok
-test_missing_plan_id (test_ledger_extend_round5.ExtendRefusalTest.test_missing_plan_id) ... ok
-test_prior_ledger_without_amendment (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_without_amendment) ... ok
-test_round5_record_already_in_ledger (test_ledger_extend_round5.ExtendRefusalTest.test_round5_record_already_in_ledger) ... ok
-test_evidence_index_unchanged_before_extend (test_ledger_extend_round5.ReportsTest.test_evidence_index_unchanged_before_extend) ... FAIL
-test_release_readiness_both_states (test_ledger_extend_round5.ReportsTest.test_release_readiness_both_states) ... FAIL
-test_plan_has_five_documents (test_ledger_extend_round5.ValidatorScopeTest.test_plan_has_five_documents) ... FAIL
-
-======================================================================
-FAIL: test_plan_fallback_matches_extend_spec_path (test_ledger_extend_round5.BindingTest.test_plan_fallback_matches_extend_spec_path)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 357, in test_plan_fallback_matches_extend_spec_path
-    pre, post = Fixture.get()
-                ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 139, in test_extend_twice_is_refused_and_writes_nothing
-    self.assertEqual(self.extend().returncode, 0)
-AssertionError: 1 != 0
-
-======================================================================
-FAIL: test_evidence_index_unchanged_before_extend (test_ledger_extend_round5.ReportsTest.test_evidence_index_unchanged_before_extend)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_release_readiness_both_states (test_ledger_extend_round5.ReportsTest.test_release_readiness_both_states)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_plan_has_five_documents (test_ledger_extend_round5.ValidatorScopeTest.test_plan_has_five_documents)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 98.731s
-
-FAILED (failures=5)
-===== worker 2/4: 10 cases, exit 1
-test_amend_round4_refused_after_round5 (test_ledger_extend_round5.ExtendCliTest.test_amend_round4_refused_after_round5) ... FAIL
-test_manifest_check_and_write (test_ledger_extend_round5.ExtendCliTest.test_manifest_check_and_write) ... ok
-test_duplicate_plan_id (test_ledger_extend_round5.ExtendRefusalTest.test_duplicate_plan_id) ... ok
-test_manifest_header_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_header_drift) ... ok
-test_out_of_order_plan_ids (test_ledger_extend_round5.ExtendRefusalTest.test_out_of_order_plan_ids) ... ok
-test_round4_extend_still_builds_29_records (test_ledger_extend_round5.ExtendRefusalTest.test_round4_extend_still_builds_29_records) ... ok
-test_simulated_extend_ok (test_ledger_extend_round5.ExtendRefusalTest.test_simulated_extend_ok) ... FAIL
-test_final_reconciliation_both_states (test_ledger_extend_round5.ReportsTest.test_final_reconciliation_both_states) ... FAIL
-test_appended_without_declaration (test_ledger_extend_round5.ValidatorScopeTest.test_appended_without_declaration) ... FAIL
-test_pre_extend_valid_with_round5_planned (test_ledger_extend_round5.ValidatorScopeTest.test_pre_extend_valid_with_round5_planned) ... FAIL
-
-======================================================================
-FAIL: test_amend_round4_refused_after_round5 (test_ledger_extend_round5.ExtendCliTest.test_amend_round4_refused_after_round5)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 190, in test_amend_round4_refused_after_round5
-    self.assertEqual(self.extend().returncode, 0)
-AssertionError: 1 != 0
-
-======================================================================
-FAIL: test_simulated_extend_ok (test_ledger_extend_round5.ExtendRefusalTest.test_simulated_extend_ok)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 222, in test_simulated_extend_ok
-    self.assertEqual(errs, [])
-AssertionError: Lists differ: ['validator: MG-611: stale evidence: spec/[106 chars]md)'] != []
-
-First list contains 1 additional elements.
-First extra element 0:
-'validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)'
-
-+ []
-- ['validator: MG-611: stale evidence: spec/plan changed after gated revision '
--  'b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)']
-
-======================================================================
-FAIL: test_final_reconciliation_both_states (test_ledger_extend_round5.ReportsTest.test_final_reconciliation_both_states)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_appended_without_declaration (test_ledger_extend_round5.ValidatorScopeTest.test_appended_without_declaration)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_valid_with_round5_planned (test_ledger_extend_round5.ValidatorScopeTest.test_pre_extend_valid_with_round5_planned)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 99.116s
-
-FAILED (failures=5)
-===== worker 3/4: 10 cases, exit 1
-test_dry_run_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_dry_run_writes_nothing) ... FAIL
-test_refusal_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_refusal_writes_nothing) ... ok
-test_extend_never_changes_existing_records (test_ledger_extend_round5.ExtendRefusalTest.test_extend_never_changes_existing_records) ... FAIL
-test_manifest_record_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_record_drift) ... ok
-test_prior_ledger_incomplete (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_incomplete) ... ok
-test_round4_not_declared (test_ledger_extend_round5.ExtendRefusalTest.test_round4_not_declared) ... ok
-test_unknown_predecessor (test_ledger_extend_round5.ExtendRefusalTest.test_unknown_predecessor) ... ok
-test_handoff_both_states (test_ledger_extend_round5.ReportsTest.test_handoff_both_states) ... FAIL
-test_declared_beyond_plan (test_ledger_extend_round5.ValidatorScopeTest.test_declared_beyond_plan) ... FAIL
-test_round5_declared_but_not_appended (test_ledger_extend_round5.ValidatorScopeTest.test_round5_declared_but_not_appended) ... FAIL
-
-======================================================================
-FAIL: test_dry_run_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_dry_run_writes_nothing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 149, in test_dry_run_writes_nothing
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : REFUSED validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-extend refused (1 problem(s)); nothing written
-
-
-======================================================================
-FAIL: test_extend_never_changes_existing_records (test_ledger_extend_round5.ExtendRefusalTest.test_extend_never_changes_existing_records)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 306, in test_extend_never_changes_existing_records
-    self.assertEqual(errs, [])
-AssertionError: Lists differ: ['validator: MG-611: stale evidence: spec/[106 chars]md)'] != []
-
-First list contains 1 additional elements.
-First extra element 0:
-'validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)'
-
-+ []
-- ['validator: MG-611: stale evidence: spec/plan changed after gated revision '
--  'b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)']
-
-======================================================================
-FAIL: test_handoff_both_states (test_ledger_extend_round5.ReportsTest.test_handoff_both_states)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_declared_beyond_plan (test_ledger_extend_round5.ValidatorScopeTest.test_declared_beyond_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_round5_declared_but_not_appended (test_ledger_extend_round5.ValidatorScopeTest.test_round5_declared_but_not_appended)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 99.064s
-
-FAILED (failures=5)
-===== worker 4/4: 10 cases, exit 1
-test_extend_appends_32_pending_and_keeps_prior_records (test_ledger_extend_round5.ExtendCliTest.test_extend_appends_32_pending_and_keeps_prior_records) ... FAIL
-test_round4_extend_on_extended_ledger_refused (test_ledger_extend_round5.ExtendCliTest.test_round4_extend_on_extended_ledger_refused) ... ok
-test_later_predecessor (test_ledger_extend_round5.ExtendRefusalTest.test_later_predecessor) ... ok
-test_missing_dependency_line (test_ledger_extend_round5.ExtendRefusalTest.test_missing_dependency_line) ... ok
-test_prior_ledger_out_of_order (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ok
-test_round5_block_present (test_ledger_extend_round5.ExtendRefusalTest.test_round5_block_present) ... ok
-test_evidence_index_rounds (test_ledger_extend_round5.ReportsTest.test_evidence_index_rounds) ... FAIL
-test_owner_review_title_follows_declared_round (test_ledger_extend_round5.ReportsTest.test_owner_review_title_follows_declared_round) ... FAIL
-test_extended_valid (test_ledger_extend_round5.ValidatorScopeTest.test_extended_valid) ... FAIL
-test_round5_record_predecessor_drift (test_ledger_extend_round5.ValidatorScopeTest.test_round5_record_predecessor_drift) ... FAIL
-
-======================================================================
-FAIL: test_extend_appends_32_pending_and_keeps_prior_records (test_ledger_extend_round5.ExtendCliTest.test_extend_appends_32_pending_and_keeps_prior_records)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 101, in test_extend_appends_32_pending_and_keeps_prior_records
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : REFUSED validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-extend refused (1 problem(s)); nothing written
-
-
-======================================================================
-FAIL: test_evidence_index_rounds (test_ledger_extend_round5.ReportsTest.test_evidence_index_rounds)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_owner_review_title_follows_declared_round (test_ledger_extend_round5.ReportsTest.test_owner_review_title_follows_declared_round)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 373, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_valid (test_ledger_extend_round5.ValidatorScopeTest.test_extended_valid)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_round5_record_predecessor_drift (test_ledger_extend_round5.ValidatorScopeTest.test_round5_record_predecessor_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 318, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_ledger_extend_round5.py", line 80, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 98.704s
-
-FAILED (failures=5)
-mg_unittest_parallel: test_ledger_extend_round5.py: 40 cases in 4 workers, 99.3 s: FAILED (4 of 4 workers)
-
+        Start  630: governance.ledger_extend_negative
+  1/201 Test  #630: governance.ledger_extend_negative ...............   Passed  148.06 sec
+        Start  619: governance.round2_audit
+  2/201 Test  #633: governance.ledger_extend_round5_negative ........   Passed  157.50 sec
+        Start  629: governance.round4_migration_negative
+  3/201 Test  #629: governance.round4_migration_negative ............   Passed  199.26 sec
         Start 1134: governance.final_reconcile_round5_negative
         Start  598: governance.baseline_negative
         Start  875: governance.quality_gate
         Start  659: governance.final_reconcile_round4_negative
-  2/201 Test  #630: governance.ledger_extend_negative ...............   Passed  100.40 sec
-        Start  619: governance.round2_audit
-  3/201 Test  #875: governance.quality_gate .........................   Passed   14.71 sec
-        Start 1125: governance.lab_bin_drop
-  4/201 Test #1125: governance.lab_bin_drop .........................   Passed   10.87 sec
-        Start  628: governance.round4_migration
-  5/201 Test  #628: governance.round4_migration .....................***Failed  Required regular expression not found. Regex=[round4 migration: OK
-] 16.35 sec
-archive: byte-identical to autocreator.md at 04ae2f5 (1012707 committed bytes)
-ids: plans 611 contiguous (round1 136, round2 165, round3 280, round4 30)
-later rounds: 32 records after MG-611 (ledger declares round5)
-state: extended (611 records MG-001..MG-611)
-historical: 581 records, 579 unchanged, 2 allowed, 0 not accepted
-round4: 29 records match the manifest and the plan, 1 owner amendment(s) match the plan (identity fields; progress allowed)
-validators: ledger validate FAILED; round3 migration ok
-allowed: MG-286 re-gated pass: newer gate at c3ea15399f descends from 2b960d1189, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
-allowed: MG-375 re-gated pass: newer gate at c3ea15399f descends from 7198360f28, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
-FAIL: validator ledger validate: exit 1: 1 violation(s)
-round4 migration: FAILED (1 problem)
-
-        Start  631: governance.round5_migration
-  6/201 Test  #659: governance.final_reconcile_round4_negative ......   Passed   43.18 sec
-        Start  626: governance.round3_migration
-  7/201 Test #1134: governance.final_reconcile_round5_negative ......   Passed   51.12 sec
-        Start  612: governance.architecture
-  8/201 Test  #631: governance.round5_migration .....................***Failed  Required regular expression not found. Regex=[round5 migration: OK
-] 20.26 sec
-archive: byte-identical to autocreator.md at 9c03341 (131888 committed bytes)
-ids: plans 643 contiguous (round1 136, round2 165, round3 280, round4 30, active 32)
-state: extended (643 records MG-001..MG-643)
-historical: 611 records, 611 unchanged, 0 allowed, 0 not accepted
-round5: 32 records match the manifest and the plan (identity fields; progress allowed)
-validators: ledger validate FAILED; round4 migration ok; round3 migration ok
-FAIL: validator ledger validate: exit 1: 1 violation(s)
-round5 migration: FAILED (1 problem)
-
-        Start  595: governance.sbom
-  9/201 Test  #626: governance.round3_migration .....................***Failed  Required regular expression not found. Regex=[round3 migration: OK
-] 19.30 sec
-later rounds: 62 records after MG-581 (ledger declares round4)
-ids: ledger 581 MG-001..MG-581 contiguous
-ids: plans 581 contiguous (round1 136, round2 165, round3 280)
-historical: 301 records, 294 unchanged, 7 allowed, 0 not accepted
-round3: 8 documented manifest wording edit(s) since activation
-round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
-validators: baseline_check ok; ledger validate FAILED
-allowed: MG-104 owner-authorized re-freeze: owner 2026-12-01 "Re-freeze and update" (REAPER 7.86 import) (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
-allowed: MG-142 re-gated pass: newer gate at a1aa918261 descends from a1aa918261, all checks exit 0 (changed: real_validation)
-allowed: MG-286 re-gated pass: newer gate at c3ea15399f descends from 2b960d1189, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
-allowed: MG-295 re-gated pass: newer gate at 2e3b6dd10f descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
-allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, real_validation, source_revision, updated_utc)
-allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
-allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
-allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
-allowed: MG-361 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-362 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-373 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-374 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-375 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
-FAIL: validator ledger validate: exit 1: 1 violation(s)
-round3 migration: FAILED (1 problem)
-
-        Start  596: governance.distribution
- 10/201 Test  #612: governance.architecture .........................   Passed   18.99 sec
-        Start  674: docs.check
- 11/201 Test  #619: governance.round2_audit .........................***Failed   72.31 sec
-===== worker 1/4: 5 cases, exit 1
-test_01_check_not_in_manifest (test_round2_audit.Round2AuditTest.test_01_check_not_in_manifest) ... ok
-test_05_stale_spec (test_round2_audit.Round2AuditTest.test_05_stale_spec) ... ok
-test_09_open_clarification (test_round2_audit.Round2AuditTest.test_09_open_clarification) ... ok
-test_13_blocked_real_validation_without_note (test_round2_audit.Round2AuditTest.test_13_blocked_real_validation_without_note) ... ok
-test_scratch_copy_valid (test_round2_audit.Round2AuditTest.test_scratch_copy_valid) ... FAIL
-
-======================================================================
-FAIL: test_scratch_copy_valid (test_round2_audit.Round2AuditTest.test_scratch_copy_valid)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round2_audit.py", line 75, in test_scratch_copy_valid
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : ERROR MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-1 violation(s)
-
-
-----------------------------------------------------------------------
-Ran 5 tests in 72.051s
-
-FAILED (failures=1)
-===== worker 2/4: 4 cases, exit 0
-test_02_manifest_revision_mismatch (test_round2_audit.Round2AuditTest.test_02_manifest_revision_mismatch) ... ok
-test_06_missing_plan (test_round2_audit.Round2AuditTest.test_06_missing_plan) ... ok
-test_10_unknown_predecessor (test_round2_audit.Round2AuditTest.test_10_unknown_predecessor) ... ok
-test_owner_review_check_and_stale (test_round2_audit.Round2AuditTest.test_owner_review_check_and_stale) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 45.962s
-
-OK
-===== worker 3/4: 4 cases, exit 1
-test_03_dirty_manifest (test_round2_audit.Round2AuditTest.test_03_dirty_manifest) ... ok
-test_07_unchecked_task (test_round2_audit.Round2AuditTest.test_07_unchecked_task) ... ok
-test_11_later_predecessor (test_round2_audit.Round2AuditTest.test_11_later_predecessor) ... ok
-test_real_ledger_valid (test_round2_audit.Round2AuditTest.test_real_ledger_valid) ... FAIL
-
-======================================================================
-FAIL: test_real_ledger_valid (test_round2_audit.Round2AuditTest.test_real_ledger_valid)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round2_audit.py", line 71, in test_real_ledger_valid
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : ERROR MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-1 violation(s)
-
-
-----------------------------------------------------------------------
-Ran 4 tests in 63.690s
-
-FAILED (failures=1)
-===== worker 4/4: 4 cases, exit 0
-test_04_missing_manifest (test_round2_audit.Round2AuditTest.test_04_missing_manifest) ... ok
-test_08_unchecked_checklist_item (test_round2_audit.Round2AuditTest.test_08_unchecked_checklist_item) ... ok
-test_12_predecessor_differs_from_plan (test_round2_audit.Round2AuditTest.test_12_predecessor_differs_from_plan) ... ok
-test_removed_id (test_round2_audit.Round2AuditTest.test_removed_id) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 63.692s
-
-OK
-mg_unittest_parallel: test_round2_audit.py: 17 cases in 4 workers, 72.2 s: FAILED (2 of 4 workers)
-
-        Start  629: governance.round4_migration_negative
- 12/201 Test  #595: governance.sbom .................................   Passed   20.02 sec
-        Start  615: governance.threat_model_negative
- 13/201 Test  #596: governance.distribution .........................   Passed   24.25 sec
-        Start  683: docs.round3_guides_negative
- 14/201 Test  #674: docs.check ......................................   Passed   18.53 sec
-        Start  657: governance.final_reconcile
- 15/201 Test  #615: governance.threat_model_negative ................   Passed   10.66 sec
-        Start  617: governance.protocol_negative
- 16/201 Test  #657: governance.final_reconcile ......................   Passed    6.16 sec
-        Start  634: governance.research_register
- 17/201 Test  #683: docs.round3_guides_negative .....................   Passed    9.76 sec
-        Start  611: governance.architecture_negative
- 18/201 Test  #617: governance.protocol_negative ....................   Passed    9.50 sec
-        Start   66: core.full_song_standalone
- 19/201 Test  #634: governance.research_register ....................   Passed    8.55 sec
-        Start  616: governance.threat_model
- 20/201 Test  #611: governance.architecture_negative ................   Passed    7.35 sec
-        Start  623: governance.owner_scripts
- 21/201 Test  #623: governance.owner_scripts ........................   Passed    4.92 sec
-        Start  684: docs.check_negative
- 22/201 Test   #66: core.full_song_standalone .......................   Passed    7.47 sec
-        Start  607: governance.qt_forward_decl
- 23/201 Test  #616: governance.threat_model .........................   Passed    8.36 sec
-        Start  647: governance.evaluation_protocol_negative
- 24/201 Test  #684: docs.check_negative .............................   Passed    4.62 sec
-        Start  638: governance.research_backlog_negative
- 25/201 Test  #607: governance.qt_forward_decl ......................   Passed    5.73 sec
-        Start  655: governance.provider_privacy_negative
- 26/201 Test  #647: governance.evaluation_protocol_negative .........   Passed    5.28 sec
-        Start  709: docs.round4_research_negative
- 27/201 Test  #638: governance.research_backlog_negative ............   Passed    3.63 sec
-        Start  665: governance.handoff_negative
- 28/201 Test  #655: governance.provider_privacy_negative ............   Passed    4.13 sec
-        Start  597: governance.qt_attribution
- 29/201 Test  #709: docs.round4_research_negative ...................   Passed    3.69 sec
-        Start  610: governance.gate_evidence_negative
- 30/201 Test  #665: governance.handoff_negative .....................   Passed    5.58 sec
-        Start  878: governance.offline_probe_negative
- 31/201 Test  #610: governance.gate_evidence_negative ...............   Passed    2.28 sec
-        Start  707: docs.guide_facts_negative
- 32/201 Test  #597: governance.qt_attribution .......................   Passed    3.97 sec
-        Start  927: core.mcp_usability_standalone
- 33/201 Test  #629: governance.round4_migration_negative ............   Passed   50.94 sec
+  4/201 Test  #619: governance.round2_audit .........................   Passed  242.23 sec
         Start  876: governance.quality_gate_negative
- 34/201 Test  #707: docs.guide_facts_negative .......................   Passed    3.28 sec
-        Start  582: governance.screenshot_inventory_selftest
- 35/201 Test  #927: core.mcp_usability_standalone ...................   Passed    2.41 sec
-        Start  705: docs.guide_privacy_security
- 36/201 Test  #878: governance.offline_probe_negative ...............   Passed    4.20 sec
-        Start  706: docs.guide_developer_architecture
- 37/201 Test  #705: docs.guide_privacy_security .....................   Passed    3.33 sec
-        Start   65: core.durable_critique_standalone
- 38/201 Test  #706: docs.guide_developer_architecture ...............   Passed    3.20 sec
-        Start  879: governance.evidence_map_negative
- 39/201 Test  #582: governance.screenshot_inventory_selftest ........   Passed    5.38 sec
-        Start  704: docs.guide_ai_composer
- 40/201 Test  #879: governance.evidence_map_negative ................   Passed    4.37 sec
-        Start  256: test_orch_context
- 41/201 Test   #65: core.durable_critique_standalone ................   Passed    5.13 sec
-        Start  195: test_mcp_fuzz
- 42/201 Test  #256: test_orch_context ...............................   Passed    2.23 sec
-        Start  667: governance.release_docs_negative
- 43/201 Test  #704: docs.guide_ai_composer ..........................   Passed    5.53 sec
-        Start  600: governance.active_scope_negative
- 44/201 Test  #195: test_mcp_fuzz ...................................   Passed    3.64 sec
-        Start  373: governance.workspace_fault_oracle
- 45/201 Test  #600: governance.active_scope_negative ................   Passed    2.19 sec
-        Start   21: core.mcp_standalone
- 46/201 Test  #667: governance.release_docs_negative ................   Passed    4.74 sec
-        Start 1133: docs.round5_handoff_negative
- 47/201 Test   #21: core.mcp_standalone .............................   Passed    2.94 sec
-        Start   25: mcp.export_musicxml_xsd
- 48/201 Test #1133: docs.round5_handoff_negative ....................   Passed    2.05 sec
-        Start  601: governance.active_scope
- 49/201 Test   #25: mcp.export_musicxml_xsd .........................   Passed    1.94 sec
-        Start   64: core.parallel_roles_standalone
- 50/201 Test  #601: governance.active_scope .........................   Passed    1.25 sec
-        Start  602: governance.ci_evidence
- 51/201 Test   #64: core.parallel_roles_standalone ..................   Passed    1.57 sec
-        Start  650: governance.accessibility_claims
- 52/201 Test  #602: governance.ci_evidence ..........................   Passed    1.26 sec
-        Start  661: governance.ia_catalogue_negative
- 53/201 Test  #373: governance.workspace_fault_oracle ...............   Passed    7.80 sec
-        Start  613: governance.edit_paths_negative
- 54/201 Test  #598: governance.baseline_negative ....................   Passed  147.16 sec
-        Start  594: governance.ledger_validator
- 55/201 Test  #661: governance.ia_catalogue_negative ................   Passed    1.55 sec
-        Start   42: core.orchestration_standalone
- 56/201 Test  #613: governance.edit_paths_negative ..................   Passed    1.50 sec
-        Start  877: governance.offline_probe_selftest
- 57/201 Test  #650: governance.accessibility_claims .................   Passed    2.25 sec
-        Start  423: test_composer_session
- 58/201 Test  #877: governance.offline_probe_selftest ...............   Passed    1.37 sec
-        Start  199: test_mcp_inspection
- 59/201 Test   #42: core.orchestration_standalone ...................   Passed    1.87 sec
-        Start 1127: docs.song_album_guide_negative
- 60/201 Test  #423: test_composer_session ...........................   Passed    1.76 sec
-        Start  321: test_cloud_regression
- 61/201 Test  #199: test_mcp_inspection .............................   Passed    0.52 sec
-        Start 1126: docs.song_album_guide_mg640
- 62/201 Test  #321: test_cloud_regression ...........................   Passed    0.68 sec
-        Start 1106: docs.songwriter_guide_ab_mg628
- 63/201 Test #1106: docs.songwriter_guide_ab_mg628 ..................   Passed    0.16 sec
-        Start  926: core.mcp_authoring_standalone
- 64/201 Test  #926: core.mcp_authoring_standalone ...................   Passed    0.13 sec
-        Start   32: core.role_toolsets_doc
- 65/201 Test #1126: docs.song_album_guide_mg640 .....................   Passed    1.09 sec
-        Start  676: docs.round3_guide_mg573
- 66/201 Test #1127: docs.song_album_guide_negative ..................   Passed    1.53 sec
-        Start  675: docs.round3_guide_mg572
- 67/201 Test   #32: core.role_toolsets_doc ..........................   Passed    0.18 sec
-        Start  193: test_mcp_evolution
- 68/201 Test  #675: docs.round3_guide_mg572 .........................   Passed    0.96 sec
- 69/201 Test  #676: docs.round3_guide_mg573 .........................   Passed    0.97 sec
-        Start  677: docs.round3_guide_mg574
-        Start  390: governance.workspace_sqlite_oracle
- 70/201 Test  #193: test_mcp_evolution ..............................   Passed    1.15 sec
-        Start  618: governance.protocol
- 71/201 Test  #390: governance.workspace_sqlite_oracle ..............   Passed    0.27 sec
-        Start  643: governance.workspace_access
- 72/201 Test  #643: governance.workspace_access .....................   Passed    0.62 sec
-        Start  609: governance.gate_evidence
- 73/201 Test  #677: docs.round3_guide_mg574 .........................   Passed    1.12 sec
-        Start  682: docs.round4_guide_mg604
- 74/201 Test  #618: governance.protocol .............................   Passed    1.32 sec
-        Start  663: governance.release_readiness
- 75/201 Test  #609: governance.gate_evidence ........................   Passed    0.87 sec
-        Start  679: docs.panel_reference_negative
- 76/201 Test  #663: governance.release_readiness ....................   Passed    0.78 sec
-        Start  649: governance.accessibility_review_negative
- 77/201 Test  #682: docs.round4_guide_mg604 .........................   Passed    1.52 sec
-        Start  637: governance.research_backlog
- 78/201 Test  #679: docs.panel_reference_negative ...................   Passed    0.96 sec
-        Start   34: mcp.end_to_end
- 79/201 Test  #637: governance.research_backlog .....................   Passed    0.40 sec
-        Start  606: governance.owner_walkthrough_negative
- 80/201 Test  #649: governance.accessibility_review_negative ........   Passed    0.58 sec
-        Start  310: test_tool_loop
- 81/201 Test  #310: test_tool_loop ..................................   Passed    0.04 sec
-        Start  421: test_composer_resume_run
- 82/201 Test   #34: mcp.end_to_end ..................................   Passed    0.58 sec
-        Start  660: governance.ia_catalogue
- 83/201 Test  #606: governance.owner_walkthrough_negative ...........   Passed    0.50 sec
-        Start  621: governance.daw_reaper_reports
- 84/201 Test  #421: test_composer_resume_run ........................   Passed    0.89 sec
-        Start  599: governance.baseline_integrity
- 85/201 Test  #621: governance.daw_reaper_reports ...................   Passed    0.71 sec
-        Start  265: test_orch_lead_composer
- 86/201 Test  #660: governance.ia_catalogue .........................   Passed    1.00 sec
-        Start  604: governance.keyboard_journey_negative
- 87/201 Test  #599: governance.baseline_integrity ...................   Passed    0.48 sec
-        Start 1132: docs.round5_handoff
- 88/201 Test  #265: test_orch_lead_composer .........................   Passed    0.43 sec
-        Start  422: test_composer_role_tools
- 89/201 Test #1132: docs.round5_handoff .............................   Passed    0.33 sec
-        Start  491: test_payload_inspector_dialog
- 90/201 Test  #604: governance.keyboard_journey_negative ............   Passed    0.55 sec
-        Start  194: test_mcp_export
- 91/201 Test  #594: governance.ledger_validator .....................   Passed    9.81 sec
-        Start  203: test_mcp_quotas
- 92/201 Test  #422: test_composer_role_tools ........................   Passed    0.53 sec
-        Start  344: test_provider_factory
- 93/201 Test  #194: test_mcp_export .................................   Passed    0.33 sec
-        Start  209: test_mcp_server
- 94/201 Test  #344: test_provider_factory ...........................   Passed    0.10 sec
-        Start  641: governance.workspace_schema_oracle
- 95/201 Test  #491: test_payload_inspector_dialog ...................   Passed    0.48 sec
-        Start  158: test_context_minimization
- 96/201 Test  #203: test_mcp_quotas .................................   Passed    0.34 sec
-        Start  341: test_privacy_payload
- 97/201 Test  #209: test_mcp_server .................................   Passed    0.21 sec
-        Start  317: test_audit_replay
- 98/201 Test  #158: test_context_minimization .......................   Passed    0.12 sec
-        Start  652: governance.round4_accessibility_gate
- 99/201 Test  #317: test_audit_replay ...............................   Passed    0.10 sec
-        Start   19: core.role_tool_loop_resume
-100/201 Test  #652: governance.round4_accessibility_gate ............   Passed    0.14 sec
-        Start  711: docs.round5_research_negative
-101/201 Test  #341: test_privacy_payload ............................   Passed    0.23 sec
-        Start   38: mcp.print_config
-102/201 Test   #19: core.role_tool_loop_resume ......................   Passed    0.10 sec
-        Start  880: governance.evidence_map
-103/201 Test  #641: governance.workspace_schema_oracle ..............   Passed    0.38 sec
-        Start  581: governance.screenshot_inventory
-104/201 Test   #38: mcp.print_config ................................   Passed    0.14 sec
-        Start  680: docs.round4_scripted_journeys
-105/201 Test  #711: docs.round5_research_negative ...................   Passed    0.38 sec
-106/201 Test  #680: docs.round4_scripted_journeys ...................   Passed    0.21 sec
-        Start  192: test_mcp_evaluation
-        Start  189: test_mcp_arrangement
-107/201 Test  #581: governance.screenshot_inventory .................   Passed    0.50 sec
-108/201 Test  #880: governance.evidence_map .........................   Passed    0.54 sec
-        Start  664: governance.handoff
-        Start  191: test_mcp_edit
-109/201 Test  #189: test_mcp_arrangement ............................   Passed    0.25 sec
-        Start  190: test_mcp_catalog
-110/201 Test  #191: test_mcp_edit ...................................   Passed    0.22 sec
-        Start  197: test_mcp_harmony
-111/201 Test  #664: governance.handoff ..............................   Passed    0.25 sec
-        Start  196: test_mcp_generators
-112/201 Test  #190: test_mcp_catalog ................................   Passed    0.16 sec
-        Start  708: docs.round4_research_mg583
-113/201 Test  #192: test_mcp_evaluation .............................   Passed    0.49 sec
-        Start  648: governance.accessibility_review
-114/201 Test  #708: docs.round4_research_mg583 ......................   Passed    0.14 sec
-        Start  642: governance.workspace_envelope_oracle
-115/201 Test  #648: governance.accessibility_review .................   Passed    0.14 sec
-        Start 1092: core.composer_quickstart
-116/201 Test  #197: test_mcp_harmony ................................   Passed    0.26 sec
-        Start  666: governance.release_docs
-117/201 Test #1092: core.composer_quickstart ........................   Passed    0.07 sec
-        Start 1107: docs.songwriter_guide_ab_negative
-118/201 Test  #642: governance.workspace_envelope_oracle ............   Passed    0.17 sec
-        Start   33: mcp.stdio_interactive
-119/201 Test #1107: docs.songwriter_guide_ab_negative ...............   Passed    0.13 sec
-        Start  210: test_mcp_workspace
-120/201 Test  #196: test_mcp_generators .............................   Passed    0.40 sec
-        Start  651: governance.accessibility_claims_negative
-121/201 Test  #666: governance.release_docs .........................   Passed    0.26 sec
-        Start 1038: docs.artwork
-122/201 Test   #33: mcp.stdio_interactive ...........................   Passed    0.23 sec
-        Start  681: docs.round4_scripted_journeys_negative
-123/201 Test  #651: governance.accessibility_claims_negative ........   Passed    0.29 sec
-        Start 1091: core.composer_brief
-124/201 Test  #210: test_mcp_workspace ..............................   Passed    0.34 sec
-        Start  625: governance.baseline_report
-125/201 Test #1038: docs.artwork ....................................   Passed    0.23 sec
-126/201 Test  #681: docs.round4_scripted_journeys_negative ..........   Passed    0.20 sec
-        Start  622: governance.daw_ableton_reports
-        Start  201: test_mcp_permissions
-127/201 Test #1091: core.composer_brief .............................   Passed    0.07 sec
-        Start  639: governance.workspace_adr
-128/201 Test  #622: governance.daw_ableton_reports ..................   Passed    0.13 sec
-        Start  324: test_context_chain
-129/201 Test  #639: governance.workspace_adr ........................   Passed    0.14 sec
-        Start  646: governance.evaluation_protocol
-130/201 Test  #324: test_context_chain ..............................   Passed    0.06 sec
-        Start  206: test_mcp_rhythm
-131/201 Test  #625: governance.baseline_report ......................   Passed    0.21 sec
-        Start  200: test_mcp_melody
-132/201 Test  #201: test_mcp_permissions ............................   Passed    0.28 sec
-        Start   39: mcp.print_config_refused
-133/201 Test  #646: governance.evaluation_protocol ..................   Passed    0.18 sec
-        Start  339: test_payload_inspector
-134/201 Test   #39: mcp.print_config_refused ........................   Passed    0.06 sec
-        Start  644: governance.workspace_access_negative
-135/201 Test  #339: test_payload_inspector ..........................   Passed    0.07 sec
-        Start  208: test_mcp_role_tools
-136/201 Test  #200: test_mcp_melody .................................   Passed    0.25 sec
-137/201 Test  #206: test_mcp_rhythm .................................   Passed    0.26 sec
-        Start  207: test_mcp_role_ingestion
-        Start   30: mcp.stdio_modern
-138/201 Test  #644: governance.workspace_access_negative ............   Passed    0.13 sec
-        Start  155: test_composer_workbench_core
-139/201 Test  #207: test_mcp_role_ingestion .........................   Passed    0.08 sec
-        Start 1104: docs.prompt_kit_ab_negative
-140/201 Test  #208: test_mcp_role_tools .............................   Passed    0.14 sec
-        Start   29: mcp.stdio_legacy
-141/201 Test   #30: mcp.stdio_modern ................................   Passed    0.11 sec
-        Start  345: test_provider_factory_outcome
-142/201 Test  #155: test_composer_workbench_core ....................   Passed    0.10 sec
-        Start  653: governance.round4_accessibility_gate_negative
-143/201 Test  #345: test_provider_factory_outcome ...................   Passed    0.03 sec
-        Start  428: test_context_ai_actions
-144/201 Test #1104: docs.prompt_kit_ab_negative .....................   Passed    0.11 sec
-        Start  614: governance.edit_paths
-145/201 Test   #29: mcp.stdio_legacy ................................   Passed    0.10 sec
-        Start   31: mcp.stdio_noise
-146/201 Test  #428: test_context_ai_actions .........................   Passed    0.08 sec
-        Start  710: docs.round5_research_mg613
-147/201 Test  #614: governance.edit_paths ...........................   Passed    0.12 sec
-        Start  654: governance.provider_privacy
-148/201 Test   #31: mcp.stdio_noise .................................   Passed    0.14 sec
-        Start  645: governance.workspace_access_negative_sql
-149/201 Test  #653: governance.round4_accessibility_gate_negative ...   Passed    0.25 sec
-        Start  605: governance.owner_walkthrough
-150/201 Test  #710: docs.round5_research_mg613 ......................   Passed    0.15 sec
-        Start  620: governance.owner_review
-151/201 Test  #654: governance.provider_privacy .....................   Passed    0.16 sec
-        Start  640: governance.workspace_adr_negative
-152/201 Test  #645: governance.workspace_access_negative_sql ........   Passed    0.14 sec
-        Start   17: core.role_tool_use
-153/201 Test  #605: governance.owner_walkthrough ....................   Passed    0.16 sec
-        Start  608: governance.qt_forward_decl_negative
-154/201 Test   #17: core.role_tool_use ..............................   Passed    0.07 sec
-        Start  603: governance.keyboard_journey
-155/201 Test  #620: governance.owner_review .........................   Passed    0.20 sec
-        Start  280: test_privacy
-156/201 Test  #640: governance.workspace_adr_negative ...............   Passed    0.15 sec
-        Start   43: core.composer_workbench_standalone
-157/201 Test  #608: governance.qt_forward_decl_negative .............   Passed    0.15 sec
-        Start   41: mcp.tool_catalog_current
-158/201 Test  #603: governance.keyboard_journey .....................   Passed    0.15 sec
-        Start  198: test_mcp_host_config
-159/201 Test   #43: core.composer_workbench_standalone ..............   Passed    0.16 sec
-        Start   37: mcp.stdio_usage
-160/201 Test  #280: test_privacy ....................................***Exception: SegFault  0.20 sec
-A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_qt_tests.exe.
-While testing toolTrafficWithholdsTrackNames
-Function time: 0ms Total time: 4ms
-
-Exception address: 0x00007FF76F588464
-Exception code   : 0xc0000005
-
-Stack:
-#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD3DCA9F50
-#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
-#  3: strncpy() - 0x00007FFD8237C790
-#  4: _C_specific_handler() - 0x00007FFD823376A0
-#  5: _chkstk() - 0x00007FFD8237AAA0
-#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
-#  7: KiUserExceptionDispatcher() - 0x00007FFD8237A450
-#  8: Unable to obtain symbol
-#  9: QMetaMethodInvoker::invokeImpl() - 0x00007FFCC9FC70E0
-# 10: QMetaMethod::invokeImpl() - 0x00007FFCC9FC6EC0
-# 11: QTest::ignoreMessage() - 0x00007FFD3DC861D0
-# 12: QTest::ignoreMessage() - 0x00007FFD3DC861D0
-# 13: QTest::ignoreMessage() - 0x00007FFD3DC861D0
-# 14: QTest::ignoreMessage() - 0x00007FFD3DC861D0
-# 15: QTest::qRun() - 0x00007FFD3DC8B5B0
-# 16: QTest::qExec() - 0x00007FFD3DC88B60
-# 17: Unable to obtain symbol
-# 18: Unable to obtain symbol
-# 19: Unable to obtain symbol
-# 20: BaseThreadInitThunk() - 0x00007FFD8006DD90
-# 21: RtlUserThreadStart() - 0x00007FFD822D9C30
-
-
-        Start  205: test_mcp_resources
-161/201 Test   #41: mcp.tool_catalog_current ........................   Passed    0.13 sec
-        Start  274: test_orchestration_textures
-162/201 Test   #37: mcp.stdio_usage .................................   Passed    0.04 sec
-        Start  292: test_role_context
-163/201 Test  #198: test_mcp_host_config ............................   Passed    0.15 sec
-        Start  678: docs.panel_reference
-164/201 Test  #292: test_role_context ...............................   Passed    0.04 sec
-        Start   40: mcp.print_config_bad_host
-165/201 Test   #40: mcp.print_config_bad_host .......................   Passed    0.04 sec
-        Start   28: mcp.stdio_grant_project_mutate
-166/201 Test  #205: test_mcp_resources ..............................   Passed    0.12 sec
-        Start  624: governance.owner_scripts_selftest
-167/201 Test   #28: mcp.stdio_grant_project_mutate ..................   Passed    0.04 sec
-        Start   72: core.cloud_regression
-168/201 Test  #274: test_orchestration_textures .....................   Passed    0.15 sec
-        Start 1103: docs.prompt_kit_ab_mg625
-169/201 Test  #678: docs.panel_reference ............................   Passed    0.13 sec
-        Start   16: core.role_tools
-170/201 Test   #72: core.cloud_regression ...........................   Passed    0.10 sec
-171/201 Test  #624: governance.owner_scripts_selftest ...............   Passed    0.13 sec
-        Start   36: mcp.stdio_bad_root
-        Start   26: mcp.stdio_bad_grant
-172/201 Test #1103: docs.prompt_kit_ab_mg625 ........................   Passed    0.09 sec
-        Start 1142: docs.online_offer_policy
-173/201 Test   #16: core.role_tools .................................   Passed    0.09 sec
-        Start 1145: core.contextual_actions
-174/201 Test   #36: mcp.stdio_bad_root ..............................   Passed    0.05 sec
-        Start  204: test_mcp_registry
-175/201 Test   #26: mcp.stdio_bad_grant .............................   Passed    0.05 sec
-        Start 1093: core.composer_templates
-176/201 Test #1093: core.composer_templates .........................   Passed    0.02 sec
-        Start   20: core.orchestration_headers
-177/201 Test   #20: core.orchestration_headers ......................   Passed    0.01 sec
-        Start 1095: core.composer_plan_card
-178/201 Test #1145: core.contextual_actions .........................   Passed    0.08 sec
-        Start  132: core.privacy_summary
-179/201 Test #1142: docs.online_offer_policy ........................   Passed    0.11 sec
-        Start   27: mcp.stdio_resources
-180/201 Test #1095: core.composer_plan_card .........................   Passed    0.10 sec
-        Start 1094: core.composer_history
-181/201 Test  #204: test_mcp_registry ...............................   Passed    0.14 sec
-        Start  202: test_mcp_protocol
-182/201 Test  #132: core.privacy_summary ............................   Passed    0.09 sec
-        Start 1129: docs.round5_journey_oracles
-183/201 Test #1094: core.composer_history ...........................   Passed    0.02 sec
-        Start   35: mcp.stdio_purity_negative
-184/201 Test  #202: test_mcp_protocol ...............................   Passed    0.04 sec
-        Start 1130: docs.round5_journey_oracles_negative
-185/201 Test   #27: mcp.stdio_resources .............................   Passed    0.15 sec
-        Start  925: core.mcp_song_workspace_standalone
-186/201 Test   #35: mcp.stdio_purity_negative .......................   Passed    0.16 sec
-        Start   15: core.orchestration_tasks
-187/201 Test #1129: docs.round5_journey_oracles .....................   Passed    0.19 sec
-        Start 1054: core.composer_access
-188/201 Test  #925: core.mcp_song_workspace_standalone ..............   Passed    0.14 sec
-189/201 Test #1054: core.composer_access ............................   Passed    0.05 sec
-190/201 Test   #15: core.orchestration_tasks ........................   Passed    0.07 sec
-191/201 Test #1130: docs.round5_journey_oracles_negative ............   Passed    0.23 sec
+  5/201 Test  #875: governance.quality_gate .........................   Passed   64.51 sec
+        Start  628: governance.round4_migration
+  6/201 Test  #659: governance.final_reconcile_round4_negative ......   Passed   86.86 sec
+        Start  631: governance.round5_migration
+  7/201 Test #1134: governance.final_reconcile_round5_negative ......   Passed   93.46 sec
+        Start  626: governance.round3_migration
+  8/201 Test  #628: governance.round4_migration .....................   Passed   61.07 sec
+        Start  612: governance.architecture
+  9/201 Test  #631: governance.round5_migration .....................   Passed   69.43 sec
+        Start 1125: governance.lab_bin_drop
+ 10/201 Test  #626: governance.round3_migration .....................   Passed   66.77 sec
+        Start  595: governance.sbom
+ 11/201 Test  #612: governance.architecture .........................   Passed   64.29 sec
+        Start  596: governance.distribution
+ 12/201 Test #1125: governance.lab_bin_drop .........................   Passed   35.14 sec
+        Start  674: docs.check
+ 13/201 Test  #876: governance.quality_gate_negative ................   Passed  183.15 sec
         Start  658: governance.final_reconcile_round3_negative
-192/201 Test  #876: governance.quality_gate_negative ................   Passed   81.21 sec
+ 14/201 Test  #595: governance.sbom .................................   Passed   58.29 sec
+        Start  615: governance.threat_model_negative
+ 15/201 Test  #674: docs.check ......................................   Passed   27.03 sec
+        Start  683: docs.round3_guides_negative
+ 16/201 Test  #596: governance.distribution .........................   Passed   37.73 sec
+        Start  657: governance.final_reconcile
+ 17/201 Test  #683: docs.round3_guides_negative .....................   Passed   11.63 sec
+        Start  617: governance.protocol_negative
+ 18/201 Test  #615: governance.threat_model_negative ................   Passed   12.36 sec
+        Start  634: governance.research_register
+ 19/201 Test  #657: governance.final_reconcile ......................   Passed    6.79 sec
+        Start  611: governance.architecture_negative
+ 20/201 Test  #634: governance.research_register ....................   Passed   13.47 sec
+        Start  616: governance.threat_model
+ 21/201 Test  #617: governance.protocol_negative ....................   Passed   16.24 sec
+        Start   66: core.full_song_standalone
+ 22/201 Test  #611: governance.architecture_negative ................   Passed   13.15 sec
+        Start  623: governance.owner_scripts
+ 23/201 Test  #598: governance.baseline_negative ....................   Passed  254.70 sec
+        Start  594: governance.ledger_validator
+ 24/201 Test  #623: governance.owner_scripts ........................   Passed    6.73 sec
+        Start  607: governance.qt_forward_decl
+ 25/201 Test   #66: core.full_song_standalone .......................   Passed   11.52 sec
+        Start  647: governance.evaluation_protocol_negative
+ 26/201 Test  #616: governance.threat_model .........................   Passed   15.13 sec
+        Start  684: docs.check_negative
+ 27/201 Test  #607: governance.qt_forward_decl ......................   Passed    8.97 sec
+        Start  638: governance.research_backlog_negative
+ 28/201 Test  #594: governance.ledger_validator .....................   Passed   11.54 sec
+        Start  655: governance.provider_privacy_negative
+ 29/201 Test  #684: docs.check_negative .............................   Passed    6.81 sec
+        Start  709: docs.round4_research_negative
+ 30/201 Test  #647: governance.evaluation_protocol_negative .........   Passed    9.01 sec
+        Start  665: governance.handoff_negative
+ 31/201 Test  #638: governance.research_backlog_negative ............   Passed    4.57 sec
+        Start  597: governance.qt_attribution
+ 32/201 Test  #709: docs.round4_research_negative ...................   Passed    5.16 sec
+        Start  610: governance.gate_evidence_negative
+ 33/201 Test  #655: governance.provider_privacy_negative ............   Passed    5.74 sec
+        Start  878: governance.offline_probe_negative
+ 34/201 Test  #665: governance.handoff_negative .....................   Passed    6.37 sec
+        Start  707: docs.guide_facts_negative
+ 35/201 Test  #597: governance.qt_attribution .......................   Passed    5.33 sec
+        Start  582: governance.screenshot_inventory_selftest
+ 36/201 Test  #610: governance.gate_evidence_negative ...............   Passed    2.99 sec
+        Start  705: docs.guide_privacy_security
+ 37/201 Test  #582: governance.screenshot_inventory_selftest ........   Passed    3.18 sec
+        Start   65: core.durable_critique_standalone
+ 38/201 Test  #878: governance.offline_probe_negative ...............   Passed    5.50 sec
+        Start  706: docs.guide_developer_architecture
+ 39/201 Test  #705: docs.guide_privacy_security .....................   Passed    5.75 sec
+        Start  879: governance.evidence_map_negative
+ 40/201 Test  #707: docs.guide_facts_negative .......................   Passed    7.72 sec
+        Start  704: docs.guide_ai_composer
+ 41/201 Test   #65: core.durable_critique_standalone ................   Passed    5.21 sec
+        Start  927: core.mcp_usability_standalone
+ 42/201 Test  #706: docs.guide_developer_architecture ...............   Passed    6.26 sec
+        Start  195: test_mcp_fuzz
+ 43/201 Test  #879: governance.evidence_map_negative ................   Passed    3.64 sec
+        Start  373: governance.workspace_fault_oracle
+ 44/201 Test  #927: core.mcp_usability_standalone ...................   Passed    4.41 sec
+        Start  667: governance.release_docs_negative
+ 45/201 Test  #704: docs.guide_ai_composer ..........................   Passed    5.96 sec
+        Start  256: test_orch_context
+ 46/201 Test  #195: test_mcp_fuzz ...................................   Passed    3.39 sec
+        Start  600: governance.active_scope_negative
+ 47/201 Test  #373: governance.workspace_fault_oracle ...............   Passed    3.68 sec
+        Start   21: core.mcp_standalone
+ 48/201 Test  #600: governance.active_scope_negative ................   Passed    1.45 sec
+        Start   25: mcp.export_musicxml_xsd
+ 49/201 Test  #256: test_orch_context ...............................   Passed    2.28 sec
+        Start  601: governance.active_scope
+ 50/201 Test  #667: governance.release_docs_negative ................   Passed    2.91 sec
+        Start  650: governance.accessibility_claims
+ 51/201 Test   #21: core.mcp_standalone .............................   Passed    2.75 sec
+        Start 1133: docs.round5_handoff_negative
+ 52/201 Test   #25: mcp.export_musicxml_xsd .........................   Passed    1.71 sec
+        Start  602: governance.ci_evidence
+ 53/201 Test  #601: governance.active_scope .........................   Passed    1.21 sec
+        Start  661: governance.ia_catalogue_negative
+ 54/201 Test #1133: docs.round5_handoff_negative ....................   Passed    1.02 sec
+        Start   64: core.parallel_roles_standalone
+ 55/201 Test  #602: governance.ci_evidence ..........................   Passed    1.21 sec
+        Start  613: governance.edit_paths_negative
+ 56/201 Test  #650: governance.accessibility_claims .................   Passed    2.11 sec
+        Start   42: core.orchestration_standalone
+ 57/201 Test  #661: governance.ia_catalogue_negative ................   Passed    1.27 sec
+        Start  877: governance.offline_probe_selftest
+ 58/201 Test  #613: governance.edit_paths_negative ..................   Passed    0.93 sec
+        Start  423: test_composer_session
+ 59/201 Test  #658: governance.final_reconcile_round3_negative ......   Passed   75.92 sec
         Start  632: governance.round5_migration_negative
-193/201 Test  #658: governance.final_reconcile_round3_negative ......   Passed   55.39 sec
+ 60/201 Test   #64: core.parallel_roles_standalone ..................   Passed    1.57 sec
+        Start  199: test_mcp_inspection
+ 61/201 Test   #42: core.orchestration_standalone ...................   Passed    1.40 sec
+        Start 1127: docs.song_album_guide_negative
+ 62/201 Test  #877: governance.offline_probe_selftest ...............   Passed    1.32 sec
+        Start  321: test_cloud_regression
+ 63/201 Test  #199: test_mcp_inspection .............................   Passed    0.47 sec
+        Start 1126: docs.song_album_guide_mg640
+ 64/201 Test  #321: test_cloud_regression ...........................   Passed    0.44 sec
+        Start  676: docs.round3_guide_mg573
+ 65/201 Test  #423: test_composer_session ...........................   Passed    1.62 sec
+        Start  675: docs.round3_guide_mg572
+ 66/201 Test #1126: docs.song_album_guide_mg640 .....................   Passed    0.87 sec
+        Start   32: core.role_toolsets_doc
+ 67/201 Test #1127: docs.song_album_guide_negative ..................   Passed    1.06 sec
+        Start  193: test_mcp_evolution
+ 68/201 Test   #32: core.role_toolsets_doc ..........................   Passed    0.25 sec
+        Start  677: docs.round3_guide_mg574
+ 69/201 Test  #676: docs.round3_guide_mg573 .........................   Passed    0.88 sec
+        Start  618: governance.protocol
+ 70/201 Test  #675: docs.round3_guide_mg572 .........................   Passed    1.03 sec
+        Start  682: docs.round4_guide_mg604
+ 71/201 Test  #677: docs.round3_guide_mg574 .........................   Passed    1.55 sec
+        Start  609: governance.gate_evidence
+ 72/201 Test  #193: test_mcp_evolution ..............................   Passed    1.84 sec
+        Start  390: governance.workspace_sqlite_oracle
+ 73/201 Test  #618: governance.protocol .............................   Passed    1.70 sec
+        Start  643: governance.workspace_access
+ 74/201 Test  #390: governance.workspace_sqlite_oracle ..............   Passed    0.60 sec
+        Start 1106: docs.songwriter_guide_ab_mg628
+ 75/201 Test #1106: docs.songwriter_guide_ab_mg628 ..................   Passed    0.14 sec
+        Start  926: core.mcp_authoring_standalone
+ 76/201 Test  #926: core.mcp_authoring_standalone ...................   Passed    0.17 sec
+        Start  679: docs.panel_reference_negative
+ 77/201 Test  #609: governance.gate_evidence ........................   Passed    1.02 sec
+        Start  663: governance.release_readiness
+ 78/201 Test  #643: governance.workspace_access .....................   Passed    0.81 sec
+        Start  649: governance.accessibility_review_negative
+ 79/201 Test  #682: docs.round4_guide_mg604 .........................   Passed    1.97 sec
+        Start  637: governance.research_backlog
+ 80/201 Test  #679: docs.panel_reference_negative ...................   Passed    0.54 sec
+        Start   34: mcp.end_to_end
+ 81/201 Test  #637: governance.research_backlog .....................   Passed    0.46 sec
+        Start  606: governance.owner_walkthrough_negative
+ 82/201 Test  #649: governance.accessibility_review_negative ........   Passed    0.54 sec
+        Start  660: governance.ia_catalogue
+ 83/201 Test  #663: governance.release_readiness ....................   Passed    0.64 sec
+        Start  421: test_composer_resume_run
+ 84/201 Test  #606: governance.owner_walkthrough_negative ...........   Passed    0.48 sec
+        Start  621: governance.daw_reaper_reports
+ 85/201 Test   #34: mcp.end_to_end ..................................   Passed    0.60 sec
+        Start  599: governance.baseline_integrity
+ 86/201 Test  #660: governance.ia_catalogue .........................   Passed    0.57 sec
+        Start  604: governance.keyboard_journey_negative
+ 87/201 Test  #421: test_composer_resume_run ........................   Passed    0.57 sec
+        Start  422: test_composer_role_tools
+ 88/201 Test  #621: governance.daw_reaper_reports ...................   Passed    0.49 sec
+        Start  265: test_orch_lead_composer
+ 89/201 Test  #604: governance.keyboard_journey_negative ............   Passed    0.41 sec
+        Start  194: test_mcp_export
+ 90/201 Test  #599: governance.baseline_integrity ...................   Passed    0.52 sec
+        Start  310: test_tool_loop
+ 91/201 Test  #310: test_tool_loop ..................................   Passed    0.04 sec
+        Start  491: test_payload_inspector_dialog
+ 92/201 Test  #422: test_composer_role_tools ........................   Passed    0.47 sec
+        Start  203: test_mcp_quotas
+ 93/201 Test  #265: test_orch_lead_composer .........................   Passed    0.26 sec
+        Start  641: governance.workspace_schema_oracle
+ 94/201 Test  #203: test_mcp_quotas .................................   Passed    0.23 sec
+        Start  880: governance.evidence_map
+ 95/201 Test  #194: test_mcp_export .................................   Passed    0.33 sec
+        Start  711: docs.round5_research_negative
+ 96/201 Test  #491: test_payload_inspector_dialog ...................   Passed    0.44 sec
+        Start  209: test_mcp_server
+ 97/201 Test  #711: docs.round5_research_negative ...................   Passed    0.35 sec
+        Start 1132: docs.round5_handoff
+ 98/201 Test  #641: governance.workspace_schema_oracle ..............   Passed    0.52 sec
+        Start  652: governance.round4_accessibility_gate
+ 99/201 Test  #880: governance.evidence_map .........................   Passed    0.41 sec
+        Start  581: governance.screenshot_inventory
+100/201 Test  #209: test_mcp_server .................................   Passed    0.27 sec
+        Start  192: test_mcp_evaluation
+101/201 Test  #652: governance.round4_accessibility_gate ............   Passed    0.15 sec
+        Start  680: docs.round4_scripted_journeys
+102/201 Test #1132: docs.round5_handoff .............................   Passed    0.31 sec
+        Start   19: core.role_tool_loop_resume
+103/201 Test  #680: docs.round4_scripted_journeys ...................   Passed    0.19 sec
+        Start   38: mcp.print_config
+104/201 Test  #581: governance.screenshot_inventory .................   Passed    0.34 sec
+        Start  664: governance.handoff
+105/201 Test   #19: core.role_tool_loop_resume ......................   Passed    0.11 sec
+        Start  189: test_mcp_arrangement
+106/201 Test   #38: mcp.print_config ................................   Passed    0.07 sec
+        Start  196: test_mcp_generators
+107/201 Test  #192: test_mcp_evaluation .............................   Passed    0.43 sec
+        Start  344: test_provider_factory
+108/201 Test  #664: governance.handoff ..............................   Passed    0.23 sec
+        Start  341: test_privacy_payload
+109/201 Test  #189: test_mcp_arrangement ............................   Passed    0.18 sec
+        Start  666: governance.release_docs
+110/201 Test  #344: test_provider_factory ...........................   Passed    0.16 sec
+        Start  651: governance.accessibility_claims_negative
+111/201 Test  #341: test_privacy_payload ............................   Passed    0.20 sec
+        Start  708: docs.round4_research_mg583
+112/201 Test  #666: governance.release_docs .........................   Passed    0.23 sec
+        Start  648: governance.accessibility_review
+113/201 Test  #196: test_mcp_generators .............................   Passed    0.46 sec
+        Start  210: test_mcp_workspace
+114/201 Test  #651: governance.accessibility_claims_negative ........   Passed    0.25 sec
+        Start  642: governance.workspace_envelope_oracle
+115/201 Test  #708: docs.round4_research_mg583 ......................   Passed    0.16 sec
+        Start  197: test_mcp_harmony
+116/201 Test  #648: governance.accessibility_review .................   Passed    0.13 sec
+        Start   33: mcp.stdio_interactive
+117/201 Test  #642: governance.workspace_envelope_oracle ............   Passed    0.18 sec
+        Start 1038: docs.artwork
+118/201 Test  #197: test_mcp_harmony ................................   Passed    0.21 sec
+        Start  158: test_context_minimization
+119/201 Test  #210: test_mcp_workspace ..............................   Passed    0.29 sec
+        Start  191: test_mcp_edit
+120/201 Test   #33: mcp.stdio_interactive ...........................   Passed    0.23 sec
+        Start  190: test_mcp_catalog
+121/201 Test #1038: docs.artwork ....................................   Passed    0.16 sec
+        Start  681: docs.round4_scripted_journeys_negative
+122/201 Test  #158: test_context_minimization .......................   Passed    0.15 sec
+123/201 Test  #190: test_mcp_catalog ................................   Passed    0.11 sec
+        Start  625: governance.baseline_report
+        Start  317: test_audit_replay
+124/201 Test  #191: test_mcp_edit ...................................   Passed    0.18 sec
+        Start  639: governance.workspace_adr
+125/201 Test  #317: test_audit_replay ...............................   Passed    0.11 sec
+        Start  646: governance.evaluation_protocol
+126/201 Test  #681: docs.round4_scripted_journeys_negative ..........   Passed    0.19 sec
+        Start  622: governance.daw_ableton_reports
+127/201 Test  #625: governance.baseline_report ......................   Passed    0.18 sec
+        Start  201: test_mcp_permissions
+128/201 Test  #639: governance.workspace_adr ........................   Passed    0.20 sec
+        Start  206: test_mcp_rhythm
+129/201 Test  #646: governance.evaluation_protocol ..................   Passed    0.12 sec
+        Start  200: test_mcp_melody
+130/201 Test  #622: governance.daw_ableton_reports ..................   Passed    0.11 sec
+        Start  644: governance.workspace_access_negative
+131/201 Test  #644: governance.workspace_access_negative ............   Passed    0.11 sec
+        Start  653: governance.round4_accessibility_gate_negative
+132/201 Test  #200: test_mcp_melody .................................   Passed    0.19 sec
+        Start 1092: core.composer_quickstart
+133/201 Test  #206: test_mcp_rhythm .................................   Passed    0.27 sec
+134/201 Test  #201: test_mcp_permissions ............................   Passed    0.33 sec
+        Start   30: mcp.stdio_modern
+        Start  208: test_mcp_role_tools
+135/201 Test #1092: core.composer_quickstart ........................   Passed    0.08 sec
+        Start   39: mcp.print_config_refused
+136/201 Test   #39: mcp.print_config_refused ........................   Passed    0.07 sec
+        Start   29: mcp.stdio_legacy
+137/201 Test  #653: governance.round4_accessibility_gate_negative ...   Passed    0.24 sec
+        Start  614: governance.edit_paths
+138/201 Test   #30: mcp.stdio_modern ................................   Passed    0.11 sec
+        Start   31: mcp.stdio_noise
+139/201 Test  #208: test_mcp_role_tools .............................   Passed    0.12 sec
+        Start 1107: docs.songwriter_guide_ab_negative
+140/201 Test  #614: governance.edit_paths ...........................   Passed    0.10 sec
+        Start 1091: core.composer_brief
+141/201 Test #1091: core.composer_brief .............................   Passed    0.02 sec
+        Start  710: docs.round5_research_mg613
+142/201 Test   #29: mcp.stdio_legacy ................................   Passed    0.17 sec
+        Start  654: governance.provider_privacy
+143/201 Test   #31: mcp.stdio_noise .................................   Passed    0.17 sec
+        Start  645: governance.workspace_access_negative_sql
+144/201 Test #1107: docs.songwriter_guide_ab_negative ...............   Passed    0.23 sec
+        Start  207: test_mcp_role_ingestion
+145/201 Test  #710: docs.round5_research_mg613 ......................   Passed    0.13 sec
+        Start  620: governance.owner_review
+146/201 Test  #654: governance.provider_privacy .....................   Passed    0.12 sec
+        Start  640: governance.workspace_adr_negative
+147/201 Test  #207: test_mcp_role_ingestion .........................   Passed    0.08 sec
+        Start  605: governance.owner_walkthrough
+148/201 Test  #645: governance.workspace_access_negative_sql ........   Passed    0.17 sec
+        Start  608: governance.qt_forward_decl_negative
+149/201 Test  #640: governance.workspace_adr_negative ...............   Passed    0.14 sec
+        Start 1104: docs.prompt_kit_ab_negative
+150/201 Test  #620: governance.owner_review .........................   Passed    0.17 sec
+        Start  603: governance.keyboard_journey
+151/201 Test  #605: governance.owner_walkthrough ....................   Passed    0.13 sec
+        Start  324: test_context_chain
+152/201 Test  #324: test_context_chain ..............................   Passed    0.03 sec
+        Start   41: mcp.tool_catalog_current
+153/201 Test  #608: governance.qt_forward_decl_negative .............   Passed    0.23 sec
+154/201 Test #1104: docs.prompt_kit_ab_negative .....................   Passed    0.16 sec
+155/201 Test  #603: governance.keyboard_journey .....................   Passed    0.15 sec
+        Start   17: core.role_tool_use
+        Start  339: test_payload_inspector
+        Start  155: test_composer_workbench_core
+156/201 Test   #17: core.role_tool_use ..............................   Passed    0.07 sec
+        Start   43: core.composer_workbench_standalone
+157/201 Test   #41: mcp.tool_catalog_current ........................   Passed    0.15 sec
+        Start  198: test_mcp_host_config
+158/201 Test  #339: test_payload_inspector ..........................   Passed    0.15 sec
+159/201 Test  #155: test_composer_workbench_core ....................   Passed    0.14 sec
+        Start   37: mcp.stdio_usage
+        Start  678: docs.panel_reference
+160/201 Test   #43: core.composer_workbench_standalone ..............   Passed    0.10 sec
+        Start  428: test_context_ai_actions
+161/201 Test   #37: mcp.stdio_usage .................................   Passed    0.06 sec
+        Start  205: test_mcp_resources
+162/201 Test  #198: test_mcp_host_config ............................   Passed    0.15 sec
+        Start  345: test_provider_factory_outcome
+163/201 Test  #428: test_context_ai_actions .........................   Passed    0.10 sec
+        Start  280: test_privacy
+164/201 Test  #345: test_provider_factory_outcome ...................   Passed    0.10 sec
+165/201 Test  #205: test_mcp_resources ..............................   Passed    0.12 sec
+        Start  624: governance.owner_scripts_selftest
+        Start   28: mcp.stdio_grant_project_mutate
+166/201 Test  #678: docs.panel_reference ............................   Passed    0.19 sec
+        Start  274: test_orchestration_textures
+167/201 Test  #280: test_privacy ....................................   Passed    0.10 sec
+        Start   40: mcp.print_config_bad_host
+168/201 Test   #28: mcp.stdio_grant_project_mutate ..................   Passed    0.06 sec
+        Start 1142: docs.online_offer_policy
+169/201 Test   #40: mcp.print_config_bad_host .......................   Passed    0.06 sec
+        Start   36: mcp.stdio_bad_root
+170/201 Test  #624: governance.owner_scripts_selftest ...............   Passed    0.17 sec
+        Start   16: core.role_tools
+171/201 Test #1142: docs.online_offer_policy ........................   Passed    0.10 sec
+        Start   26: mcp.stdio_bad_grant
+172/201 Test   #16: core.role_tools .................................   Passed    0.05 sec
+        Start   72: core.cloud_regression
+173/201 Test   #36: mcp.stdio_bad_root ..............................   Passed    0.14 sec
+        Start 1103: docs.prompt_kit_ab_mg625
+174/201 Test   #26: mcp.stdio_bad_grant .............................   Passed    0.07 sec
+        Start  292: test_role_context
+175/201 Test  #274: test_orchestration_textures .....................   Passed    0.24 sec
+        Start  204: test_mcp_registry
+176/201 Test   #72: core.cloud_regression ...........................   Passed    0.06 sec
+        Start   27: mcp.stdio_resources
+177/201 Test  #292: test_role_context ...............................   Passed    0.06 sec
+        Start 1145: core.contextual_actions
+178/201 Test #1103: docs.prompt_kit_ab_mg625 ........................   Passed    0.12 sec
+        Start 1130: docs.round5_journey_oracles_negative
+179/201 Test  #204: test_mcp_registry ...............................   Passed    0.14 sec
+        Start 1095: core.composer_plan_card
+180/201 Test   #27: mcp.stdio_resources .............................   Passed    0.13 sec
+181/201 Test #1145: core.contextual_actions .........................   Passed    0.11 sec
+        Start  132: core.privacy_summary
+        Start 1093: core.composer_templates
+182/201 Test  #132: core.privacy_summary ............................   Passed    0.02 sec
+        Start 1129: docs.round5_journey_oracles
+183/201 Test #1093: core.composer_templates .........................   Passed    0.02 sec
+        Start   20: core.orchestration_headers
+184/201 Test #1095: core.composer_plan_card .........................   Passed    0.05 sec
+        Start   35: mcp.stdio_purity_negative
+185/201 Test   #20: core.orchestration_headers ......................   Passed    0.02 sec
+        Start  202: test_mcp_protocol
+186/201 Test  #202: test_mcp_protocol ...............................   Passed    0.04 sec
+        Start 1094: core.composer_history
+187/201 Test   #35: mcp.stdio_purity_negative .......................   Passed    0.10 sec
+        Start  925: core.mcp_song_workspace_standalone
+188/201 Test #1129: docs.round5_journey_oracles .....................   Passed    0.14 sec
+189/201 Test #1130: docs.round5_journey_oracles_negative ............   Passed    0.22 sec
+        Start   15: core.orchestration_tasks
+        Start 1054: core.composer_access
+190/201 Test #1094: core.composer_history ...........................   Passed    0.08 sec
+191/201 Test   #15: core.orchestration_tasks ........................   Passed    0.05 sec
+192/201 Test #1054: core.composer_access ............................   Passed    0.04 sec
+193/201 Test  #925: core.mcp_song_workspace_standalone ..............   Passed    0.05 sec
         Start  656: governance.final_reconcile_negative
-194/201 Test  #656: governance.final_reconcile_negative .............   Passed   41.11 sec
+194/201 Test  #632: governance.round5_migration_negative ............   Passed   35.39 sec
         Start  662: governance.release_readiness_negative
-195/201 Test  #662: governance.release_readiness_negative ...........   Passed    7.88 sec
+195/201 Test  #662: governance.release_readiness_negative ...........   Passed    5.91 sec
         Start  627: governance.round3_migration_negative
-196/201 Test  #627: governance.round3_migration_negative ............   Passed    9.87 sec
-197/201 Test  #632: governance.round5_migration_negative ............***Failed  187.23 sec
-===== worker 1/4: 10 cases, exit 1
-test_active_entry_drift_from_owner_plan (test_round5_migration.AuditTest.test_active_entry_drift_from_owner_plan) ... FAIL
-test_archive_checkout_line_endings_accepted (test_round5_migration.AuditTest.test_archive_checkout_line_endings_accepted) ... FAIL
-test_extended_count_mismatch (test_round5_migration.AuditTest.test_extended_count_mismatch) ... FAIL
-test_extended_round5_block_fields (test_round5_migration.AuditTest.test_extended_round5_block_fields) ... FAIL
-test_extended_tampered_historical_record (test_round5_migration.AuditTest.test_extended_tampered_historical_record) ... FAIL
-test_manifest_drift (test_round5_migration.AuditTest.test_manifest_drift) ... FAIL
-test_pre_extend_missing_record_fails (test_round5_migration.AuditTest.test_pre_extend_missing_record_fails) ... FAIL
-test_pre_extend_without_round4_fails (test_round5_migration.AuditTest.test_pre_extend_without_round4_fails) ... FAIL
-test_cli_bad_source_revision_exits_2 (test_round5_migration.CliTest.test_cli_bad_source_revision_exits_2) ... FAIL
-test_cli_unreadable_exits_2 (test_round5_migration.CliTest.test_cli_unreadable_exits_2) ... FAIL
-
-======================================================================
-FAIL: test_active_entry_drift_from_owner_plan (test_round5_migration.AuditTest.test_active_entry_drift_from_owner_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_archive_checkout_line_endings_accepted (test_round5_migration.AuditTest.test_archive_checkout_line_endings_accepted)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_count_mismatch (test_round5_migration.AuditTest.test_extended_count_mismatch)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_round5_block_fields (test_round5_migration.AuditTest.test_extended_round5_block_fields)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_tampered_historical_record (test_round5_migration.AuditTest.test_extended_tampered_historical_record)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_manifest_drift (test_round5_migration.AuditTest.test_manifest_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_missing_record_fails (test_round5_migration.AuditTest.test_pre_extend_missing_record_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_without_round4_fails (test_round5_migration.AuditTest.test_pre_extend_without_round4_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_cli_bad_source_revision_exits_2 (test_round5_migration.CliTest.test_cli_bad_source_revision_exits_2)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_cli_unreadable_exits_2 (test_round5_migration.CliTest.test_cli_unreadable_exits_2)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 181.399s
-
-FAILED (failures=10)
-===== worker 2/4: 10 cases, exit 1
-test_active_phase_drift (test_round5_migration.AuditTest.test_active_phase_drift) ... FAIL
-test_archive_single_character_drift (test_round5_migration.AuditTest.test_archive_single_character_drift) ... FAIL
-test_extended_digest_mismatch (test_round5_migration.AuditTest.test_extended_digest_mismatch) ... FAIL
-test_extended_round5_identity_drift (test_round5_migration.AuditTest.test_extended_round5_identity_drift) ... FAIL
-test_extended_without_baseline_fails (test_round5_migration.AuditTest.test_extended_without_baseline_fails) ... FAIL
-test_manifest_header (test_round5_migration.AuditTest.test_manifest_header) ... FAIL
-test_pre_extend_passes (test_round5_migration.AuditTest.test_pre_extend_passes) ... FAIL
-test_round4_entry_in_active_plan (test_round5_migration.AuditTest.test_round4_entry_in_active_plan) ... FAIL
-test_cli_extended_ok_with_baseline_file (test_round5_migration.CliTest.test_cli_extended_ok_with_baseline_file) ... FAIL
-test_live_repository_passes (test_round5_migration.CliTest.test_live_repository_passes) ... FAIL
-
-======================================================================
-FAIL: test_active_phase_drift (test_round5_migration.AuditTest.test_active_phase_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_archive_single_character_drift (test_round5_migration.AuditTest.test_archive_single_character_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_digest_mismatch (test_round5_migration.AuditTest.test_extended_digest_mismatch)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_round5_identity_drift (test_round5_migration.AuditTest.test_extended_round5_identity_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_without_baseline_fails (test_round5_migration.AuditTest.test_extended_without_baseline_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_manifest_header (test_round5_migration.AuditTest.test_manifest_header)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_passes (test_round5_migration.AuditTest.test_pre_extend_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_round4_entry_in_active_plan (test_round5_migration.AuditTest.test_round4_entry_in_active_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_cli_extended_ok_with_baseline_file (test_round5_migration.CliTest.test_cli_extended_ok_with_baseline_file)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_live_repository_passes (test_round5_migration.CliTest.test_live_repository_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 10 tests in 186.725s
-
-FAILED (failures=10)
-===== worker 3/4: 9 cases, exit 1
-test_active_prompt_block_drift (test_round5_migration.AuditTest.test_active_prompt_block_drift) ... FAIL
-test_extended_annotation_allowed (test_round5_migration.AuditTest.test_extended_annotation_allowed) ... FAIL
-test_extended_passes (test_round5_migration.AuditTest.test_extended_passes) ... FAIL
-test_extended_round5_progress_allowed (test_round5_migration.AuditTest.test_extended_round5_progress_allowed) ... FAIL
-test_feature_index_row_missing (test_round5_migration.AuditTest.test_feature_index_row_missing) ... FAIL
-test_manifest_record_not_pending (test_round5_migration.AuditTest.test_manifest_record_not_pending) ... FAIL
-test_pre_extend_with_partial_append_fails (test_round5_migration.AuditTest.test_pre_extend_with_partial_append_fails) ... FAIL
-test_round5_id_duplicated (test_round5_migration.AuditTest.test_round5_id_duplicated) ... FAIL
-test_cli_pre_extend_ok (test_round5_migration.CliTest.test_cli_pre_extend_ok) ... FAIL
-
-======================================================================
-FAIL: test_active_prompt_block_drift (test_round5_migration.AuditTest.test_active_prompt_block_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_annotation_allowed (test_round5_migration.AuditTest.test_extended_annotation_allowed)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_passes (test_round5_migration.AuditTest.test_extended_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_round5_progress_allowed (test_round5_migration.AuditTest.test_extended_round5_progress_allowed)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_feature_index_row_missing (test_round5_migration.AuditTest.test_feature_index_row_missing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_manifest_record_not_pending (test_round5_migration.AuditTest.test_manifest_record_not_pending)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_with_partial_append_fails (test_round5_migration.AuditTest.test_pre_extend_with_partial_append_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_round5_id_duplicated (test_round5_migration.AuditTest.test_round5_id_duplicated)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_cli_pre_extend_ok (test_round5_migration.CliTest.test_cli_pre_extend_ok)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 9 tests in 171.740s
-
-FAILED (failures=9)
-===== worker 4/4: 9 cases, exit 1
-test_archive_byte_drift (test_round5_migration.AuditTest.test_archive_byte_drift) ... FAIL
-test_extended_bad_revision (test_round5_migration.AuditTest.test_extended_bad_revision) ... FAIL
-test_extended_reappended (test_round5_migration.AuditTest.test_extended_reappended) ... FAIL
-test_extended_status_reset (test_round5_migration.AuditTest.test_extended_status_reset) ... FAIL
-test_feature_index_row_name_drift (test_round5_migration.AuditTest.test_feature_index_row_name_drift) ... FAIL
-test_owner_plan_entry_missing (test_round5_migration.AuditTest.test_owner_plan_entry_missing) ... FAIL
-test_pre_extend_with_round5_block_fails (test_round5_migration.AuditTest.test_pre_extend_with_round5_block_fails) ... FAIL
-test_round5_id_missing_from_active_plan (test_round5_migration.AuditTest.test_round5_id_missing_from_active_plan) ... FAIL
-test_cli_tampered_exits_1 (test_round5_migration.CliTest.test_cli_tampered_exits_1) ... FAIL
-
-======================================================================
-FAIL: test_archive_byte_drift (test_round5_migration.AuditTest.test_archive_byte_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_bad_revision (test_round5_migration.AuditTest.test_extended_bad_revision)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_reappended (test_round5_migration.AuditTest.test_extended_reappended)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_extended_status_reset (test_round5_migration.AuditTest.test_extended_status_reset)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_feature_index_row_name_drift (test_round5_migration.AuditTest.test_feature_index_row_name_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_owner_plan_entry_missing (test_round5_migration.AuditTest.test_owner_plan_entry_missing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_pre_extend_with_round5_block_fails (test_round5_migration.AuditTest.test_pre_extend_with_round5_block_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_round5_id_missing_from_active_plan (test_round5_migration.AuditTest.test_round5_id_missing_from_active_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 63, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-======================================================================
-FAIL: test_cli_tampered_exits_1 (test_round5_migration.CliTest.test_cli_tampered_exits_1)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 262, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round5_migration.py", line 51, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: MG-611: stale evidence: spec/plan changed after gated revision b804a949ad (specs/611-mg-611-role-tool-sets-and-tool-use-prompting/spec.md)
-
-----------------------------------------------------------------------
-Ran 9 tests in 172.468s
-
-FAILED (failures=9)
-mg_unittest_parallel: test_round5_migration.py: 38 cases in 4 workers, 187.0 s: FAILED (4 of 4 workers)
-
+196/201 Test  #656: governance.final_reconcile_negative .............   Passed   31.66 sec
+197/201 Test  #627: governance.round3_migration_negative ............   Passed    4.56 sec
         Start  420: test_composer_journey
-198/201 Test  #420: test_composer_journey ...........................   Passed    6.84 sec
+198/201 Test  #420: test_composer_journey ...........................   Passed    6.11 sec
         Start  429: test_context_inspector
-199/201 Test  #429: test_context_inspector ..........................   Passed    3.36 sec
+199/201 Test  #429: test_context_inspector ..........................   Passed    4.88 sec
         Start  424: test_composer_workbench
-200/201 Test  #424: test_composer_workbench .........................   Passed    1.59 sec
+200/201 Test  #424: test_composer_workbench .........................   Passed    1.26 sec
         Start  419: test_composer_accessibility
-201/201 Test  #419: test_composer_accessibility .....................   Passed    1.01 sec
+201/201 Test  #419: test_composer_accessibility .....................   Passed    3.49 sec
 
-97% tests passed, 7 tests failed out of 201
+100% tests passed out of 201
 
-Total Test time (real) = 505.07 sec
-
-The following tests FAILED:
-	280 - test_privacy (SEGFAULT)
-	619 - governance.round2_audit (Failed)
-	626 - governance.round3_migration (Failed)
-	628 - governance.round4_migration (Failed)
-	631 - governance.round5_migration (Failed)
-	632 - governance.round5_migration_negative (Failed)
-	633 - governance.ledger_extend_round5_negative (Failed)
-Errors while running CTest
+Total Test time (real) = 711.31 sec
