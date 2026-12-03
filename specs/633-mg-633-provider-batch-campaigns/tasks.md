@@ -61,3 +61,8 @@ Single header/source pair: little parallelism. T002 [cmake] and T003 [fixture] t
 ## Implementation strategy
 
 MVP = US1 (forward run within budget). Then US2 (resume safety, the acceptance core), then US3 (visibility).
+
+## Phase 7: Convergence
+
+- [X] T019 Add persistence-fault tests in tests/core_standalone/batch_campaign_check.cpp: a failed request-event write releases the reservation (failed_unsent, no charge) and sends nothing; a failed result-event write stops the run and the step is uncertain on resume, never resent, per Spec Edge Cases / FR-003 / FR-005 (partial)
+- [X] T020 Release on resume every never-dispatched reservation of the campaign budget that no request event names (a crash between the reservation and the write-ahead event), with a `campaign.step.released` event, and test it in tests/core_standalone/batch_campaign_check.cpp per plan: thread/transaction boundaries / FR-006 (missing)
