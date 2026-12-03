@@ -104,6 +104,7 @@ Batch examples: [examples/](examples/README.md).
 
 | Guide | Contents |
 |---|---|
+| [Documentation index](docs/README.md) | What docs/ holds; plans, round records, release and security records are in docs/lab/engineering |
 | [Build and install](docs/guides/build.md) | Fresh Windows 11 setup, presets, tests, install, ZIP package |
 | [Release and packaging](docs/lab/engineering/release/packaging.md) | Package contents, Qt modules, legal holds, owner-only clean-VM and device checks |
 | [Tutorial](docs/guides/tutorial.md) | Your first song with the command line and in the studio |
