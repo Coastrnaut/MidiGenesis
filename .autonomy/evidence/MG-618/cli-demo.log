@@ -1,0 +1,29 @@
+$ midigenesis mgl compile tests/fixtures/mgl/gate/bass_d1.mgl --out d1.mid --project d1.mgproj
+wrote mg618-d1.mid tracks=1 notes=8 bars=2 seed=1
+gate: fail (2 reasons)
+  [gate.range] track BASS: note D1 (26) at bar 1 is below synth_bass range E1..G4 (28..67, from PROGRAM 38); REGISTER D1..D3
+  [gate.range] track BASS: note D1 (26) at bar 2 is below synth_bass range E1..G4 (28..67, from PROGRAM 38); REGISTER D1..D3
+$ midigenesis analyze d1.mgproj (gate part)
+ "hardGatePassed": false,
+ "hardGateReasons": [
+  {
+   "code": "gate.range",
+   "message": "track BASS: note D1 (26) at bar 1 is below synth_bass range E1..G4 (28..67, from PROGRAM 38)",
+   "tick": 0,
+   "track": "BASS"
+  },
+  {
+   "code": "gate.range",
+   "message": "track BASS: note D1 (26) at bar 2 is below synth_bass range E1..G4 (28..67, from PROGRAM 38)",
+   "tick": 1920,
+   "track": "BASS"
+  }
+ ],
+ "metrics": {
+  "arrangement.density_balance": {
+   "confidence": 0.16666666666666666,
+   "explanation": "note-count coefficient of variation across tracks 0.00",
+   "unknown": false,
+   "value": 1.0
+$ midigenesis mgl compile tests/fixtures/mgl/gate/bass_e1.mgl --out e1.mid
+wrote mg618-e1.mid tracks=1 notes=8 bars=2 seed=1

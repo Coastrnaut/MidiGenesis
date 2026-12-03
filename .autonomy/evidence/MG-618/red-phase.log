@@ -1,0 +1,29 @@
+# MG-618 red phase 2026-12-03T05:46:49Z source 37ce05756ad2656601812a5c8419afeebb8bbf7d + uncommitted tests
+## build: gate_reasons_check fails to compile (API missing)
+gate_reasons_check.cpp(125,13): error C2039: 'declaredRegisters': is not a member of 'mg::analysis::GateConfig'
+gate_reasons_check.cpp(125,41): error C2065: 'DeclaredRegister': undeclared identifier
+gate_reasons_check.cpp(130,16): error C2039: 'declaredRegisters': is not a member of 'mg::analysis::GateConfig'
+gate_reasons_check.cpp(130,44): error C2065: 'DeclaredRegister': undeclared identifier
+gate_reasons_check.cpp(133,18): error C2039: 'declaredRegisters': is not a member of 'mg::analysis::GateConfig'
+gate_reasons_check.cpp(133,46): error C2065: 'DeclaredRegister': undeclared identifier
+gate_reasons_check.cpp(175,15): error C2039: 'maxRangeReasonsPerTrack': is not a member of 'mg::analysis::GateConfig'
+gate_reasons_check.cpp(200,18): error C3861: 'gateReasonsJson': identifier not found
+gate_reasons_check.cpp(210,15): error C3861: 'gateReasonsJson': identifier not found
+gate_reasons_check.cpp(66,26): error C2039: 'instrumentForTrack': is not a member of 'mg::theory'
+gate_reasons_check.cpp(66,26): error C3861: 'instrumentForTrack': identifier not found
+gate_reasons_check.cpp(67,83): error C3083: 'RangeSource': the symbol to the left of a '::' must be a type
+gate_reasons_check.cpp(67,96): error C2039: 'Program': is not a member of 'mg::theory'
+gate_reasons_check.cpp(67,96): error C2065: 'Program': undeclared identifier
+gate_reasons_check.cpp(68,30): error C2039: 'instrumentForTrack': is not a member of 'mg::theory'
+## ctest (CLI and Qt runner built without the new core check)
+1/6 Test   #6: core.gate_reasons ................***Not Run   0.00 sec
+2/6 Test #180: test_mcp_evaluation ..............***Not Run   0.00 sec
+3/6 Test #778: cli.mgl_gate_d1_compile ..........***Failed    0.79 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/cli/mgl_expect.cmake:9 (message):
+  output does not match 'gate: fail .[0-9]+ reasons?.*gate.range.*BASS: note
+4/6 Test #780: cli.mgl_gate_e1_compile ..........   Passed    0.73 sec
+5/6 Test #779: cli.mgl_gate_d1_analyze ..........***Not Run   0.00 sec
+6/6 Test #781: cli.mgl_gate_e1_analyze ..........   Passed    0.63 sec
+33% tests passed, 4 tests failed out of 6
+The following tests FAILED:
+Errors while running CTest

@@ -189,7 +189,14 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
             const auto t0 = std::chrono::steady_clock::now();
             const auto r = lintPlan(*d);
             const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
-            CHECK_MSG(r.findings.empty() && r.rulesSkipped.empty(), name + " should be clean:\n" + dump(r));
+            if (name == "cinematic_first_light_H.mgl") {
+                // MG-618: the gate now honours PROGRAM. HORNS declares PROGRAM 60 (french_horn, 34..77) and its HERO theme
+                // peaks at A5 (81), so gate and lint both report it; before MG-618 the role default (brass_section 34..84) hid it.
+                CHECK_MSG(r.findings.size() == 1 && hasFinding(r, "lint.range.role_gate", "HORNS", Severity::Error) && r.rulesSkipped.empty(),
+                          name + " should report only the HORNS range:\n" + dump(r));
+            } else {
+                CHECK_MSG(r.findings.empty() && r.rulesSkipped.empty(), name + " should be clean:\n" + dump(r));
+            }
             CHECK_MSG(ms < 1000, name + " took " + std::to_string(ms) + " ms");  // SC-006
             ++clean;
         }
