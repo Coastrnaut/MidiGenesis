@@ -116,6 +116,10 @@ pre-repair copy compiles to the old pop fingerprint.
   inspecting stepwise ratio, interval entropy and pitch count together, not one metric.
 - The pre-repair copy must not be picked up by the corpus manifest completeness check or the originality guard that
   compares corpus themes with other fixtures.
+- The pop HOOK theme is kept as written, and this is consistent with the two-octave rule: it is played by the
+  lead-role track HOOK_LINE and spans 7 semitones (D5..A5), so it meets FR-002 without change. MG-620 measures its
+  harmony-following option on the pinned pre-repair copy, whose HOOK and HOOK_LINE are byte-identical to the repaired
+  song's (only REGISTER, ENGINE and engine-parameter lines of other tracks change), so the pin stays a valid baseline.
 
 ## Requirements *(mandatory)*
 
@@ -149,9 +153,10 @@ pre-repair copy compiles to the old pop fingerprint.
 
 ### Non-functional requirements
 
-- **NFR-001**: The new test runs in the Release suite (the corpus QtTest program is not part of the Qt-free core
-  build, where the `cli.mgl_corpus_*` tests keep compiling a corpus song), and completes within the existing
-  corpus test time budget (nine five-minute songs, a few seconds).
+- **NFR-001**: The new test runs in the Release suite (`windows-msvc-release`; the lead gate builds Debug as a compile check only). The corpus QtTest program `test_mgl_corpus` is built only when Qt is
+  enabled, so it is not part of the Qt-free core build (`windows-msvc-core-release`), where the `cli.mgl_corpus_*`
+  tests (validate, compile twice at seed 1, byte-compare) keep proving that a corpus song compiles without Qt. The new
+  test completes within the existing corpus test time budget (nine five-minute songs, a few seconds).
 - **NFR-002**: Compilation stays deterministic: two compiles of each repaired song give identical bytes.
 - **NFR-003**: No network, provider or model use; no listening is claimed; metrics are guards, not quality judgements.
 - **NFR-004**: Not applicable by scope, stated so reviewers need not look for them: workspace locks and revisions,
