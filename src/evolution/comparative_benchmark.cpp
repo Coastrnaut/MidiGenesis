@@ -111,6 +111,7 @@ Result<Composition> viaMgl(const ai::SongPlan& plan, std::uint64_t seed) {
     if (!doc.ok()) return R::fail("bench.generation_failed", "MGL load failed" + (doc.diagnostics.empty() ? std::string() : ": " + doc.diagnostics.front().message));
     mgl::CompileOptions opt;
     opt.seed = seed;
+    opt.engineFallback = false;  // MG-636: the benchmark measures raw plan validity, so an engine refusal still fails the cell
     auto res = mgl::compile(*doc.document, opt);
     if (!res.ok()) return R::fail("bench.generation_failed", "MGL compile failed" + (res.diagnostics.empty() ? std::string() : ": " + res.diagnostics.front().message));
     return *res.composition;
@@ -327,6 +328,7 @@ PlanCheck checkPlan(const std::string& text, std::uint64_t seed) {
     }
     mgl::CompileOptions opt;
     opt.seed = seed;
+    opt.engineFallback = false;  // MG-636: the benchmark measures raw plan validity, so an engine refusal still fails the cell
     try {
         auto res = mgl::compile(*parsed.document, opt);
         if (!res.ok()) {

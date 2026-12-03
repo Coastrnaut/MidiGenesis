@@ -23,6 +23,7 @@
 
 #include "midigenesis/export/visual.h"
 #include "midigenesis/export/visual_feed.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
@@ -155,8 +156,10 @@ int cmdGenerate(const Args& a) {
     if (!a.has("out")) return fail(2, "--out is required");
     auto req = requestFrom(a);
     if (!req) return fail(5, req.error().message);
-    auto c = gen::composeSong(req.value());
+    gen::ComposeReport report;
+    auto c = gen::composeSong(req.value(), &report);
     if (!c) return fail(6, c.error().message);
+    for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
     if (!st) return fail(3, st.error().message);
     if (a.has("project")) {
@@ -449,6 +452,10 @@ int cmdCatalog(const Args& a) {
               << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
     if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
+    // MG-636: measured limits on the catalog fixture (docs/catalog/engine-limits.md describes the probe).
+    const auto lim = gen::measureEngineLimits(reg, s);
+    std::cout << "min_section_bars=" << (lim.minBars > 0 ? std::to_string(lim.minBars) : "none")
+              << "\nmin_register_span=" << (lim.minSpan > 0 ? std::to_string(lim.minSpan) : "none") << "\n";
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";

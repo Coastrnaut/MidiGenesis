@@ -1,0 +1,11 @@
+MGL 1
+// MG-636 fixture (original): a full-song plan whose 2-bar INTRO is shorter than the algorithmic form engine needs.
+// With the per-section fallback the song compiles and the INTRO of LEAD is announced as written by a fallback engine.
+KEY D_MINOR
+TEMPO 120
+SECTION INTRO 2 BARS
+SECTION VERSE 8 BARS
+SECTION CHORUS 8 BARS
+HARMONY { i | VI | III | VII }
+TRACK LEAD { ENGINE af_rondo; ROLE lead }
+TRACK BASS { ENGINE bass_root_fifth; ROLE bass }

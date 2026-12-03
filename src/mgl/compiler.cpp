@@ -15,6 +15,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/harmony.h"
@@ -359,15 +360,28 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
                 for (const auto& p : info.value().params)
                     if (p.name == "energy" && !in.params.count("energy")) in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
-            auto notes = reg.run(cell.engine, in, root.substream("mgl/" + at.name + "/" + sec.name));
-            if (!notes.ok()) {
-                error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
-                                                           notes.error().code + "] " + notes.error().message,
-                      tpath, ts.loc, "check the engine parameters and register");
-                return fail();
+            // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
+            const RandomStream cellStream = root.substream("mgl/" + at.name + "/" + sec.name);
+            gen::SectionRun run;
+            if (options.engineFallback) run = gen::runWithFallback(reg, cell.engine, in, cellStream);
+            else {
+                auto notes = reg.run(cell.engine, in, cellStream);
+                if (!notes.ok()) {
+                    error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
+                                                               notes.error().code + "] " + notes.error().message,
+                          tpath, ts.loc, "check the engine parameters and register");
+                    return fail();
+                }
+                run.notes = notes.value();
             }
             out1.origin = cell.engine;
-            for (Note n : notes.value()) {
+            if (run.fallback) {
+                note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
+                     gen::fallbackHint(reg, cell.engine, sec.bars, in.high - in.low));
+                ds.back().severity = Severity::Warning;
+                if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
+            }
+            for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
                 if (n.end() > s1) { n.duration = s1 - n.start; ++clipped; }
                 n.id = 0;
