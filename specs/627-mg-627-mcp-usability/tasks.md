@@ -125,3 +125,7 @@ description: "Task list for MG-627 MCP usability"
 
 MVP = US1 with the minimum of US2-US5 it needs (activity map, scope, compact, labels); then the remaining contract
 items; verify; regenerate fixtures; document.
+
+## Phase 9: Convergence
+
+- [X] T029 Record include/midigenesis/mcp/harmony_view.h (romanNumeralOf, public so the key-change case is contract-tested; MCP layer only) in the Project Structure of specs/627-mg-627-mcp-usability/plan.md per plan: Project Structure (unrequested)

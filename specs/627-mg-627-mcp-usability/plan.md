@@ -147,6 +147,7 @@ this feature keeps its edits inside the handlers and registrations of the tools 
 
 ```text
 specs/627-mg-627-mcp-usability/   spec, plan, research, data-model, contracts/mcp-usability.md, quickstart, tasks, checklists
+include/midigenesis/mcp/harmony_view.h  romanNumeralOf (new, MCP layer; public so the key-change case, unreachable through MGL, is contract-tested)
 src/mcp/inspection_tools.cpp       summary/sections activity map, harmony roman numerals
 src/mcp/evaluation_tools.cpp       metrics scope/compact/degenerate bands, metrics.styles, diagnose track_name, compare labels
 src/mcp/evolution_tools.cpp        search gene attribution/regions/compact, rank/search objective labels
