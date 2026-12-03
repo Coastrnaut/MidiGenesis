@@ -1116,7 +1116,10 @@ void StudioShell::applyLayout(bool force) {
     }
     auto s = settings();
     const QByteArray saved = s->value(QString::fromStdString(shell::layoutSettingKey(ws, lv))).toByteArray();
-    if (!saved.isEmpty()) (void)w_->restoreState(saved, shell::kLayoutVersion);
+    if (!saved.isEmpty()) {
+        (void)w_->restoreState(saved, shell::kLayoutVersion);
+        w_->dropRetiredDockTabBars();  // every tab group was rebuilt; the old strips must not stay on the page
+    }
     // MG-399: the consolidated docks are never shown in this shell (a saved arrangement cannot bring them back).
     for (const auto& c : shell::consolidatedDocks())
         if (auto* old = w_->findChild<QDockWidget*>(QString::fromUtf8(c.oldDock.data(), int(c.oldDock.size())))) old->hide();
