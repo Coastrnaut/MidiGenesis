@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "arxiv:1810.02904",
+  "title": "Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing",
+  "authors": "Jayashree Mohan; Ashlie Martinez; Soujanya Ponnapalli; Pandian Raju; Vijay Chidambaram",
+  "year": 2018,
+  "venue": "arXiv preprint of the OSDI 2018 paper (USENIX OSDI 18)",
+  "doi": "10.48550/arXiv.1810.02904",
+  "arxiv": "1810.02904",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/1810.02904",
+  "version": "preprint",
+  "access": "full_text",
+  "locator": "Abstract and Sec. 1 (p. 1-2); bug study Sec. 3",
+  "finding": "Bounded black-box crash testing reproduced 24 of 26 crash-consistency bugs reported over five years and found 10 new ones in mature Linux file systems (e.g. non-atomic rename, files lost after fsync) plus one in the verified FSCQ. Most reported bugs needed three or fewer operations and a crash right after a persistence point.",
+  "entailment": "Supports the reason's proviso: an application protocol that relies on rename atomicity and fsync is only safe if the file system honours those guarantees, which mature file systems sometimes do not; hence recoverability must be checked by crash injection rather than assumed.",
+  "context": "Linux file systems (ext4, xfs, btrfs, F2FS) and the verified FSCQ; study of 26 reported crash-consistency bugs, then CrashMonkey/ACE bounded workload generation with simulated power loss after persistence points.",
+  "limitations": "File-system level (Linux), not an application or a music/creative tool; Windows NTFS not studied. Supports the qualification more than the positive claim.",
+  "directness": "indirect",
+  "counterevidence": "The study itself is evidence against assuming durability: even a formally verified file system had a crash bug.",
+  "cache_sha256": "b1010a175576611e01e60a33a32004f0082a7d806c4ba5eb694d9fa32f27230c",
+  "cache_file": "repro-crashmonkey-1810.02904.pdf",
+  "source_url": "https://arxiv.org/pdf/1810.02904",
+  "verdict_proposed": "include (qualifier/contrary to unconditional recovery)",
+  "revision": 3,
+  "scout": "repro"
+ }
+]
