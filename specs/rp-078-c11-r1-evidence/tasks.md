@@ -51,3 +51,11 @@ RP-081, which serialise their writes to lit/C11.json in that order.
 ## Implementation strategy
 MVP = US1 (merge decisions). Then US2 note, US3 logs, polish. Writes limited to lit/C11.json,
 lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T019 Set Zhu et al. (C11-R1) to verdict partial (validated, not common, evaluation code) and remove "reward code ... changes relative standing" from the C11-R1 argument_note, per lit/review-round3-C11.json links Zhu (partial)
+- [X] T020 Mark Kapoor et al. in C11-R1 as partial with directness direct and add the App. E Table A7 locator and its confounds (run variance, API drift) to its limitations; leave its C11-R3 use unchanged, per review-round3 Kapoor (partial)
+- [X] T021 Correct HAL in C11-R1: cite Sec 4.1 finding 7 (same-model scaffold effect, 9/12 and 11/12) instead of finding 6, and set the provider-lessons locator to "App. A3 hurdles 8-9 (pp. 20-21)", per review-round3 HAL (partial)
+- [X] T022 Rewrite the C11-R1 argument_note to "hold fixed and report" instead of "remove this confound" and drop stale "pending re-review" markers (HAL counted), per review-round3 argument_notes C11-R1 (contradicts)
+- [X] T023 Apply review directness labels in C11-R1 (Biderman et al. and OLMES indirect; keep the old value in directness_worker) with lead_fix "directness per C11 rule (round-3 review)", per review-round3 totals.directness_changed (contradicts)
+- [X] T024 Log the round-3 fixes for C11-R1 in lit/search-log-C11.jsonl tagged RP-078 (sources used for identity: none new; OpenAlex not called), per lead message 2026-12-03 (missing)

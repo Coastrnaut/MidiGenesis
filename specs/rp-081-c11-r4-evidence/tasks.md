@@ -41,3 +41,8 @@ RP-080 done → T001 → T002 → T003 → T004 → T006; T005 [P] after T002; T
 ## Implementation strategy
 MVP = US1 (labels). Then US2 note check, US3 log, polish. Writes limited to lit/C11.json, lit/search-log-C11.jsonl,
 lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T012 Apply the round-3 review labels in C11-R4 (StableToolBench and Tam et al. direct; keep the prior value in directness_worker) with lead_fix "directness per C11 rule (round-3 review)", superseding the RP-081 round-2 relabel, per lit/review-round3-C11.json totals.directness_changed (contradicts)
+- [X] T013 Verify HAL Sec 4.2 finding 7 (environmental barriers in about 40% of failed tasks) and App. A3 hurdle 5 (silent rate-limit errors scored as wrong answers) in docs/pdf/arxiv-2510.11977.pdf; if they hold, add HAL to C11-R4.links as revision 3 with merged_from "rereview-RP-081", direct, verified, per review-round3 claim_wording.r4_candidate (missing)
+- [X] T014 Update the C11-R4 argument_note only if HAL is merged (add it as a provider-side example, <= 4 sentences), and log the round-3 fixes in lit/search-log-C11.jsonl and screening-C11.csv tagged RP-081, per review-round3 argument_notes C11-R4 (partial)

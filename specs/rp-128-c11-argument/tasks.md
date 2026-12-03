@@ -44,3 +44,10 @@ T002-T005 read different sources and can run together.
 ## Implementation strategy
 MVP = US1 (claim, warrant, qualifiers, experiments), then US2 counterargument, US3 edges, then the word and trace
 checks. One file written; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T016 Replace the Response's Gao attribution with "auditable only statistically and only against open weights (Gao), which a closed model lacks; text checks fail (Cai, preprint)", per lit/review-round3-C11.json node_review issue 1 (contradicts)
+- [X] T017 Add HAL to the R1 warrant and name HAL as the closest work in the Claim (a cross-provider harness with cost logging and failure rubrics that does not test interpretability), per node_review issues 3-4 (missing)
+- [X] T018 Update the latency qualifier to match RP-080's outcome (option a: latency recorded with cache state and load; option b: recorded, not compared) and refresh Open items (HAL and Verma counted; Zhu partial; ReasonIF dropped; Cai, ToolBeHonest, CoIn as qualifiers), per node_review issues 2 and 5 (partial)
+- [X] T019 Replace the C10 depends-on edge with "C10 qualifies C11" (payload parity: consented runs only, same minimised payload to both arms), add "C20 supports C11-R1" (proposed; fixed shared interface isolates the swapped component), and mark C04 and C13 edges proposed, per node_review.edges (contradicts)
+- [X] T020 Recount the six field bodies (<= 275 words, target 250) and re-run the trace and wording greps, per spec word limit (partial)
