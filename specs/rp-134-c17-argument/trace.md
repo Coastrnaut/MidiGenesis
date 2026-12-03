@@ -22,3 +22,10 @@
 | Experiments: X6 motif_recurrence fell in 24/24 shuffles | experiments.md X6 table | experiment |
 | Experiments: X1 72/72, 60/60 | experiments.md X1; C01 node | experiment |
 | Edges: C01, C03 (MorpheuS shared), C02 (shared Dai 2022, Museformer, Yin et al.), C15, C13, C18, C16 | C01.md, C02.md, C03.md, C15.md nodes; lit/C02.json work keys; research D6 | proposed |
+| Round 3 Claim: recurrence (local generation does not reliably produce) + boundary and tonal-tension targets; "section order" dropped | C17-R1 counted links (Jazz Transformer, Dai 2022, Theme Transformer, StructureNet); R3, R4 counted links; lit/C17.json revised_claim aligned | review-round3-C17.json node_review 1 |
+| Round 3 Warrant: phrase-scale restore (StructureNet); repetition correlates with recognisability (Van Balen 2015); tonal and harmonic conventions (Dai 2020/2021, Temperley, Nobile) | lit/C17.json R1-R4 argument_notes | review-round3-C17.json |
+| Round 3 Qualifiers: repeats up to 4 bars; a quarter of boundaries disputed (de Clercq citing Smith 0.769); Pati et al.'s inpainting not preferred; partial links named | StructureNet limitations; de Clercq contrary; Pati link; partial verdicts | node_review 2 |
+| Round 3 Counterargument: NotaGen 41.7% vs 50.0%, no test, coherence not separate; Museformer engineered structural prior; LLM rebuttal argued | NotaGen contrary (C17-R1); Museformer contrary; review argument_notes R1 | node_review 3 |
+| Round 3 Experiments: X2 structured-arm duration unscored; prose arm within ±10% in 72/72; X1 dropped for length | experiments.md X2 lines 48, 58-59 | node_review 4 |
+| Round 3 Edges: justified by logical relation; shared sources listed as dependence, not support | C02/C03 nodes; lit/C02.json work keys | node_review 5 |
+| Round 3 word count: six fields 269 (labels included; heading, Open items, Check excluded) | node file | SC-003 |

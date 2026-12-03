@@ -12,3 +12,12 @@
 | C17-R1 / no_direct_search | (absent) | one-line string added | research D6; search-log RP-102 |
 | screening-C17.csv | - | 2 include rows (merges), 3 defer rows (TOMI, M6(GPT)3, Compose & Embellish), 4 exclude rows | RP-102 |
 | search-log-C17.jsonl | - | 9 no-direct queries + 1 identity record tagged RP-102 | RP-102 |
+| doi:10.5281/zenodo.4245389 / directness | indirect | direct | lead decision 1, review-round3-C17.json (C17 rule) |
+| doi:10.1109/tmm.2022.3161851 / directness | indirect | direct | lead decision 1, review-round3-C17.json (C17 rule) |
+| arxiv:2209.00182 / directness | indirect | direct | lead decision 1, review-round3-C17.json (C17 rule) |
+| doi:10.1109/taslp.2022.3178203 / directness | indirect | direct (partial, not counted) | C17 rule applied consistently |
+| doi:10.5281/zenodo.1492519 / entailment, limitations, review_status | pending | phrase-scale only (<= 16 crotchets), no test; reviewed, counted | review-round3-C17.json |
+| doi:10.24963/ijcai.2025/1134 / bearing, finding, directness | "approach human-rated coherence" | 41.7 vs 50.0 vote share, no test, coherence not separate; direct | review-round3-C17.json |
+| C17-R1 / no_direct_search | "no counted direct link" | what was not found; closure provisional (TOMI, M6(GPT)3) | review-round3-C17.json |
+| C17-R1 / argument_note | "gap persists" at full-song spans; NotaGen near-human | Museformer structural prior; vote shares; no pending markers | review-round3-C17.json |
+| C17 reason note | revision-3 text | round-3 sentence appended | review-round3-C17.json |
