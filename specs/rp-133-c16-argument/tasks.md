@@ -79,3 +79,10 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T
 - [X] T041 Add claim-level redteam_response items CL-04..CL-07 (claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording) with round redteam-RP-153-R2 and answer_type, per redteam-C16-R2 (missing)
 - [X] T042 Update C16.json gaps (BandCondiNet counted; both chord links are part-to-condition; no counted link is part-to-part) and counterargument (supplementary red team's strongest counterargument with the answer), per review-round6 claim_wording (3) and redteam-C16-R2 strongest_counterargument (partial)
 - [X] T043 Add round-6 rows and the word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)
+
+## Phase 13: Convergence
+- [X] T044 Apply the reviewer's revised_claim_head, revised_claim_salem and revised_claim_tempo proposals, add 'with overlapping intervals' to the Makris above-real rating, and log it in wording_log, per review-round7-C16 fixes_needed 3 and 5 (contradicts)
+- [X] T045 Replace the gaps anchor sentence with the reviewer's gaps_anchor_sentence (MuseGAN and Salem are symbolic works with shuffled or ground-truth anchors), per review-round7-C16 fixes_needed 2 (contradicts)
+- [X] T046 Write 'FAD (CLAP)' in the C16.json counterargument, per review-round7-C16 fixes_needed 6 (partial)
+- [X] T047 Add the tempo exception path to the node Claim and set Open items to '5 contrary entries merged and reviewed in round 7' (with the 11 earlier merges reviewed), keeping the six field bodies <= 275 words, per review-round7-C16 fixes_needed 8 and 9 (partial)
+- [X] T048 Add round-7 rows and the word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)

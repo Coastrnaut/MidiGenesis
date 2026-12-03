@@ -108,3 +108,13 @@
 - T037: R4 revised_text no longer calls the ranges soft throughout; it states the per-component behaviour. Logged in wording_log.
 - T038: the argument_note and red-team response item 9 were made component-specific in the same way. Item 8 already stated the hard check.
 - Counts unchanged (R4 6/2).
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T040.** argument_note: the duplicated tempo clause is removed, so the tempo behaviour is stated once. Code citations are now exact at main 9f61236b:
+  - genre_specialist.cpp:56-71 (met/missed at 0.01 BPM);
+  - genre_specialist.cpp:497-545 (staged clamp candidate, only when the status is 'missed');
+  - ai.cpp:345-347;
+  - the exception path, genre_specialist.cpp:181-200 and 327-343: a hard user tempo or a stated exception is recorded as 'excepted'.
+- **T041.** revised_text and the must_answer red-team item now carry the exception path and 'staged, not applied'. wording_log entry added.
+- **T042.** Three R4 red-team contrary entries (Sturm, MMT, Loughran and O'Neill) now read 'reviewed (review rounds 4-5)'. Counts unchanged: R4 6/2.

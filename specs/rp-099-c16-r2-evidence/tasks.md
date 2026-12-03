@@ -93,3 +93,12 @@ T013 → T014 → T015 → T016. MVP: US1.
 - [X] T050 Label PopMAG entailment part-to-condition and add the above-real ratings to the Makris 2022 link, per redteam-C16-R2 overstated_links, directness_disputes and cherry_picking (3) (partial)
 - [X] T051 Update the BandCondiNet screening row to reviewed round 6, counted; add screening rows and search-log lines for the verification of the five merged works, per review-round6-C16 fixes_needed (6) and FR trace (partial)
 - [X] T052 Record the round-6 and supplementary red-team changes in specs/rp-099-c16-r2-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 14: Convergence
+- [X] T053 Correct the Salem et al. 2025 contrary finding to the reviewer's salem_finding (only No Chord, Chord Ind. and Mel-1st not significantly different on Unique PC Ratio; Bass-1st and Co-Gen differ; PCS means, no test between models) and fix the Salem redteam_response item and the R2 argument_note, per review-round7-C16 fixes_needed 1 (contradicts)
+- [X] T054 Correct the base_rate redteam_response: MuseGAN (symbolic, real and shuffled TD) and Salem et al. (symbolic, ground truth) also use anchors, so the red team's 'only audio works' count is wrong; recode answer_type, per review-round7-C16 fixes_needed 2 (contradicts)
+- [X] T055 Replace the R2 revised_text head with the reviewer's r2_revised_text_head and add 'with overlapping intervals' to the Makris above-real rating; log in wording_log, per review-round7-C16 fixes_needed 5 and 3 (partial)
+- [X] T056 Record the COCOLA published DOI 10.1109/ICASSP49660.2025.10888146 (keep the arXiv DOI as doi_arxiv) and write 'FAD (CLAP)' in the R2 argument_note, per review-round7-C16 fixes_needed 6 (partial)
+- [X] T057 Add to the Makris 2022 limitations that generated drums were rated slightly below real on Rhythm (3.56 vs 3.59) and Pitch Correctness (3.39 vs 3.42), per review-round7-C16 fixes_needed 7 (partial)
+- [X] T058 Set review_status of the five redteam-RP-153-R2 contrary entries to reviewed (review-round7-C16) and of the two round-5-reviewed R2 red-team contrary entries to reviewed, per review-round7-C16 fixes_needed 8 (partial)
+- [X] T059 Record the round-7 changes in specs/rp-099-c16-r2-evidence/research.md, per FR trace requirement (missing)

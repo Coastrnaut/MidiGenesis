@@ -146,3 +146,16 @@ counts Makris et al. 2022 as a supporting symbolic link.
 - **Makris 2022** Table 4 verified: generated drums rated above real drums on Naturalness 3.34 vs 3.13, Grooviness 3.31 vs 3.17 and Coherence 3.39 vs 3.32 (intervals overlap).
 - The PopMAG entailment is now labelled part-to-condition and the JukeDrummer entailment part-to-reference.
 - 25 red-team items were answered with round tag redteam-RP-153-R2 (answer_type: 23 c, 2 b). The four claim-level items are answered in RP-133.
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T053 (Salem et al. 2025).** I re-checked Table 1 bold cells by reading the font switches in the decompressed page stream; pdftohtml is not installed here.
+  - In the Unique PC Ratio row, the second (bold) font covers only No Chord 0.853, Chord Ind. 0.836 and Mel-1st 0.839. Bass-1st 0.840, Co-Gen 0.864 and ground truth 0.820 are regular.
+  - For PCS only Chord Ind. 0.360 is bold.
+  - The finding (reviewer's wording), bearing, red-team item and argument_note are corrected. PCS is marked as means, with no test between models.
+- **T054 (base_rate response).** Recoded c -> a: MuseGAN (real and shuffled TD) and Salem et al. (held-out ground truth) are symbolic works with anchors, so the red team's 'only audio' count is wrong.
+- **T055 (R2 revised_text).** The head is now the reviewer's r2_revised_text_head; 'with overlapping intervals' added to the Makris rating; wording_log entry.
+- **T056 (COCOLA).** Published DOI 10.1109/ICASSP49660.2025.10888146 recorded; arXiv DOI kept as doi_arxiv. The argument_note says 'FAD (CLAP)'.
+- **T057 (Makris 2022).** Limitations now note the two Correctness ratings where generated drums were slightly below real: 3.56 vs 3.59 and 3.39 vs 3.42.
+- **T058 (review_status).** Five merged entries set to reviewed (review-round7-C16); the MuseGAN shuffle and MMT merges set to reviewed (review rounds 4-5).
+- Counts unchanged: R2 4/3.

@@ -1,7 +1,7 @@
 {
  "claim": "C16",
  "claim_text": "Explicit rhythmic and expressive parameters can improve control of measurable performance attributes.",
- "revised_claim": "Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction, and so does alignment between its parts, so a cross-part metric on MidiGenesis output checks rule conformance, not coordination. In learned generators, explicit metre information measurably changes timing statistics, and relations between parts are computable on generated output; such metrics respond to the generation setup (chord agreement with the conditioning chords across representations and with or without cross-track attention, symbolic, part-to-condition; beat alignment against a reference drum part with and without beat conditioning, audio, part-to-reference; one listener rating of rhythmic fit, symbolic, with no unconditioned control and generated drums rated above real ones), but responsiveness is not validity: some move past human values or do not move at all, so each is reported against a shuffled-pairing and a real-music reference; none of the counted measures is taken between two generated parts, and none moves reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative, hand-set reference ranges reported as fidelity, not quality; they are soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%), but the genre specialist checks tempo as a hard range (met or missed at 0.01 BPM tolerance) and proposes clamping into it. Listening results of cited works do not transfer to MidiGenesis.",
+ "revised_claim": "Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction, and so does alignment between its parts, so a cross-part metric on MidiGenesis output checks rule conformance, not coordination. In learned generators, explicit metre information measurably changes timing statistics, and cross-part measures (agreement with a shared condition, alignment with a reference part, listener ratings of fit) are computable on generated output; such metrics respond to the generation setup (chord agreement with the conditioning chords across representations and with or without cross-track attention, symbolic, part-to-condition; beat alignment against a reference drum part with and without beat conditioning, audio, part-to-reference; one listener rating of rhythmic fit, symbolic, with no unconditioned control and generated drums rated above real ones, with overlapping intervals), but responsiveness is not validity: some move past human values or fail to separate unconditioned output from real music, so each is reported against a shuffled-pairing and a real-music reference; none of the counted measures is taken between two generated parts, and none moves reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative, hand-set reference ranges reported as fidelity, not quality; they are soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%), but the genre specialist checks tempo as a hard range (met or missed at 0.01 BPM tolerance) unless a hard user tempo or a stated exception applies, and proposes clamping into it (a staged proposal, not applied). Listening results of cited works do not transfer to MidiGenesis.",
  "reasons": [
   {
    "id": "C16-R1",
@@ -166,7 +166,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2002.00212",
      "review_fix": "review round 4: grid has no effect (Baseline 2 = Baseline 3); over-regularising REMI row; source_url"
     },
@@ -197,7 +197,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2310.08497",
      "review_fix": "review round 4: 'cannot produce' (by construction), POP909, classification gaps; source_url"
     },
@@ -228,7 +228,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2008.01307"
     },
     {
@@ -256,7 +256,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1808.03715",
      "finding_note": "Sec 3.1 also states that a grid cannot represent melody staggered from accompaniment (review round 4)."
     }
@@ -267,7 +267,7 @@
     {
      "finding": "missed_contrary: Fradet et al. 2023 (Bar+Position time errors 0.113-0.127)",
      "response": "Verified (OpenAlex W4387635857, sha256 303791d2..., Table 2) and conceded: Bar/Position tokens allowed invalid backward positions (11-13% of predicted tokens), an error time-shift tokens cannot produce (POP909).",
-     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed",
+     "action": "merged as contrary (redteam-RP-153; reviewed in review rounds 4-5); revised_text narrowed",
      "answer_type": "c"
     },
     {
@@ -341,7 +341,7 @@
   {
    "id": "C16-R2",
    "text": "Because role rhythms coordinate tracks.",
-   "revised_text": "Because relations between parts can be computed on generated output, but a metric that moves with the generation setup is responsive, not shown valid. The counted measures are part-to-condition, part-to-reference or listener ratings, none measured between two generated parts: chord agreement with the conditioning chords ranged from 0.181 to 0.647 across representations, and removing cross-track attention lowered it slightly in another model (symbolic); beat F1 against a reference drum part rose with beat conditioning from 0.11 to 0.34 (audio); and listeners rated one conditioned model's rhythmic fit above another by a small margin while rating its drums above the real ones (symbolic). A symbolic cross-part tonal distance barely separated real from shuffled pairings, and a melody-bass pitch-class ratio did not separate unconditioned output from ground truth, so each cross-part metric is reported with a shuffled-pairing and a real-music reference in the target style. For MidiGenesis's deterministic role rhythms, alignment between parts holds by construction, so such a metric checks rule conformance, not coordination. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+   "revised_text": "Because a generated part's agreement with a shared condition, its alignment with a reference part and listeners' ratings of its fit to the other parts can be computed on generated output, but a metric that moves with the generation setup is responsive, not shown valid. The counted measures are part-to-condition, part-to-reference or listener ratings, none measured between two generated parts: chord agreement with the conditioning chords ranged from 0.181 to 0.647 across representations, and removing cross-track attention lowered it slightly in another model (symbolic); beat F1 against a reference drum part rose with beat conditioning from 0.11 to 0.34 (audio); and listeners rated one conditioned model's rhythmic fit above another by a small margin while rating its drums above the real ones, with overlapping intervals (symbolic). A symbolic cross-part tonal distance barely separated real from shuffled pairings, and a melody-bass pitch-class ratio did not separate unconditioned output from ground truth, so each cross-part metric is reported with a shuffled-pairing and a real-music reference in the target style. For MidiGenesis's deterministic role rhythms, alignment between parts holds by construction, so such a metric checks rule conformance, not coordination. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
    "status": "replaced",
    "links": [
     {
@@ -459,7 +459,7 @@
      "finding": "A symbolic drum generator conditioned on bass and guitar tracks came closest to the ground truth on the high-level features of Table 3, including groove consistency, reported as normalised distance to the ground-truth value (1.36 vs CNSL 1.91, MT-CP 2.01, CNSL-Seq 2.12, MuseGAN 5.12); 41 listeners (615 votes) rated how well the drums groove with the given guitar and bass at 3.31±0.15 vs 3.01±0.15 for CNSL-Seq and 3.17±0.16 for the real drums (Table 4).",
      "entailment": "In a symbolic conditioned generator, the perceived rhythmic fit of a generated part to the other parts is measurable by a listener rating, and it differs between conditioned models. Only the Grooviness rating is a cross-part measure; groove consistency is a fidelity measure (distance to the reference value), not an alignment measure.",
      "context": "Rock/metal subset of Lakh MIDI; BiLSTM encoder plus transformer decoder; online listening test (615 votes).",
-     "limitations": "Only the Grooviness listener rating is cross-part; groove consistency is defined in one sentence, its formula is not specified, and it is reported as distance to the reference value (fidelity, not alignment); all compared systems are conditioned, with no unconditioned or shuffled-accompaniment control; the Grooviness intervals of the model and CNSL-Seq just touch and overlap the real drums; 10 samples per system; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; same research group as Makris et al. 2019 (C16-R2 contrary); preprint read. The same listeners rated the generated drums above the real drums on Naturalness (3.34 vs 3.13), Grooviness (3.31 vs 3.17) and Coherence (3.39 vs 3.32; Table 4, intervals overlap), so a higher Grooviness rating is not evidence of better fit (redteam-RP-153-R2).",
+     "limitations": "Only the Grooviness listener rating is cross-part; groove consistency is defined in one sentence, its formula is not specified, and it is reported as distance to the reference value (fidelity, not alignment); all compared systems are conditioned, with no unconditioned or shuffled-accompaniment control; the Grooviness intervals of the model and CNSL-Seq just touch and overlap the real drums; 10 samples per system; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; same research group as Makris et al. 2019 (C16-R2 contrary); preprint read. The same listeners rated the generated drums above the real drums on Naturalness (3.34 vs 3.13), Grooviness (3.31 vs 3.17) and Coherence (3.39 vs 3.32; Table 4, intervals overlap), so a higher Grooviness rating is not evidence of better fit (redteam-RP-153-R2). On Rhythm and Pitch Correctness the generated drums were rated slightly below the real ones (3.56 vs 3.59; 3.39 vs 3.42; Table 4).",
      "directness": "direct",
      "counterevidence": "Earlier screening (round 2) excluded this work as single-part metrics only; the Grooviness question contradicts that reading for the listener rating, but the objective groove-consistency measure is fidelity to the reference, not cross-part alignment (round-3 review). Table 4: generated drums rated above real drums on Naturalness, Grooviness and Coherence.",
      "cache_sha256": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
@@ -574,7 +574,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1709.06298",
      "review_fix": "review round 4: system-vs-data gap added; source_url; review round 5: composer and hybrid models; jamming at the training value; authors' reading"
     },
@@ -605,7 +605,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "doi_arxiv": "10.48550/arXiv.2207.06983",
      "source_url": "https://arxiv.org/pdf/2207.06983",
      "review_fix": "review round 4: groove order agrees with listeners; published DOI; source_url"
@@ -621,8 +621,8 @@
      "openalex": "W4416235016",
      "locator": "Sec 2 (metrics; Unique PC Ratio and PCS computed between melody and bass); Table 1 and Sec 3 Results",
      "directness": "direct",
-     "finding": "Five Transformer variants for melody and bass in the TAVERN Classical style (N=164 held-out phrases; Wilcoxon signed-rank vs ground truth, alpha 0.008): the No Chord model was the most different from ground truth, yet its melody-bass Unique PC Ratio (0.853) was not significantly different from ground truth (0.820), as for the chord-conditioned models (0.836-0.864); the other melody-bass measure, PCS, did move with chord conditioning (No Chord 0.248; conditioned 0.261-0.360; ground truth 0.402).",
-     "bearing": "One symbolic cross-part metric did not separate unconditioned output from ground truth, while another moved with chord conditioning toward the ground-truth value: responsiveness is metric-specific, so each cross-part metric needs its own real-music reference (and a shuffled pairing) before it is read as a relation between parts.",
+     "finding": "Five Transformer variants for melody and bass in the TAVERN Classical style (N=164 held-out phrases; Wilcoxon signed-rank vs ground truth, alpha 0.008): the No Chord model was the most different from ground truth, yet its melody-bass Unique PC Ratio (0.853) was not significantly different from ground truth (0.820), as for Chord Ind. (0.836) and Mel-1st (0.839), while Bass-1st (0.840) and Co-Gen (0.864) did differ significantly; the other melody-bass measure, PCS, rose with chord conditioning (means: No Chord 0.248; conditioned 0.261-0.360; ground truth 0.402; only Chord Ind. not significantly different from ground truth; no test between models).",
+     "bearing": "A symbolic cross-part metric did not separate unconditioned output from ground truth while it did separate two chord-conditioned models (including the best overall, Bass-1st) from it, and another moved toward the ground-truth value with chord conditioning (means only): responsiveness is metric-specific, so each cross-part metric needs its own real-music reference (and a shuffled pairing) before it is read as a relation between parts.",
      "limitations": "Workshop paper; harmonic, not rhythmic; one Classical style; not-significant is not equivalence; no spread reported in Table 1; part-to-part metrics but on learned output, not rule-based role rhythms.",
      "access": "full_text",
      "cache_file": "arxiv-2511.08755.pdf",
@@ -639,15 +639,16 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round7-C16)",
+     "review_fix": "review round 7: which models match ground truth on Unique PC Ratio corrected from the Table 1 bold cells (font switch in the page stream re-checked by RP-099); PCS comparison marked as means, no test between models"
     },
     {
      "work_key": "arxiv:2404.16969",
      "title": "COCOLA: Coherence-Oriented Contrastive Learning of Musical Audio Representations",
      "authors": "Ruben Ciranni; Giorgio Mariani; Michele Mancusi; Emilian Postolache; Giorgio Fabbro; Emanuele Rodola; Luca Cosmo",
      "year": 2025,
-     "venue": "ICASSP 2025 (OpenAlex); arXiv 2404.16969v4 read",
-     "doi": "10.48550/arXiv.2404.16969",
+     "venue": "ICASSP 2025, pp. 1-5 (doi 10.1109/ICASSP49660.2025.10888146); arXiv 2404.16969v4 read",
+     "doi": "10.1109/ICASSP49660.2025.10888146",
      "arxiv": "2404.16969",
      "openalex": "W4408345573",
      "locator": "Sec V-B and Table III (MoisesDB, MUSDB18-HQ); Sec V-C and Fig. 3 (MOS vs COCOLA score)",
@@ -670,7 +671,9 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round7-C16)",
+     "doi_arxiv": "10.48550/arXiv.2404.16969",
+     "review_fix": "review round 7: published DOI recorded; arXiv DOI kept as doi_arxiv"
     },
     {
      "work_key": "doi:10.1098/rstb.2020.0331",
@@ -701,7 +704,7 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round7-C16)"
     },
     {
      "work_key": "arxiv:2503.06346",
@@ -732,7 +735,7 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round7-C16)"
     },
     {
      "work_key": "arxiv:2509.00051",
@@ -763,16 +766,16 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round7-C16)"
     }
    ],
    "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16). Revision 4 (review round 4, red team RP-153 'concede'): status replaced. Original reason: 'Because role rhythms coordinate tracks.' It is abandoned: no work tests rule-based role rhythms, and the evidence supports only that cross-part relations are measurable with metrics that discriminate, not that MidiGenesis role rhythms coordinate parts. The replacement gives why cross-part relations are measurable (discriminating metrics with baselines), not a restatement of the claim's effect sentence. Revision 5 (supplementary red team redteam-RP-153-R2, verdict narrow; review round 6): the reason is narrowed from 'metrics that move with how the parts are generated' to computability with responsiveness, not validity; counted measures are part-to-condition (PopMAG, BandCondiNet), part-to-reference (JukeDrummer) or ratings (Makris 2022), none part-to-part; five verified opposing works merged as contrary entries (Salem et al. 2025, COCOLA, Jacoby-Polak-London 2021, APA, Kader-Karmaker); deterministic role-rhythm alignment conceded as rule conformance.",
-   "argument_note": "No counted link measures a relation between two generated parts: PopMAG and BandCondiNet measure each generated part's adherence to a supplied chord condition (symbolic), JukeDrummer measures generated drums against a human reference drum part (audio, indirect), and Makris et al. 2022 is a listener rating (symbolic). So R2 supports that such metrics are computable and responsive, not that they validly measure coordination. PopMAG's chord agreement separated representations of one chord-conditioned model by more than 20 times its reported spread (0.647 vs 0.181, +-0.013-0.020; not a conditioning effect). BandCondiNet is the one symbolic with/without cross-track ablation found: removing its cross-track module lowered chord accuracy against the reference chords, which are also its chord condition, from 0.495 to 0.484 (32 bars) and 0.402 to 0.386 (64 bars), a small change with no spread reported and no correction across 8 metrics x 3 ablations. JukeDrummer's beat conditioning raised beat F1 from 0.11 to 0.34 (no spread reported). Makris et al. 2022's Grooviness rating separated two conditioned systems by a small margin (95% intervals touch), and the same listeners rated the generated drums above the real drums on Naturalness, Grooviness and Coherence (intervals overlap), so a higher rating is not evidence of better fit. Responsiveness is not validity, and it is metric-specific: MuseGAN's tonal distance moved only 1-10% between real and randomly re-paired tracks while its composer and hybrid models ended below the real-data value (the authors read smaller as better); Salem et al. 2025's melody-bass Unique PC Ratio did not separate unconditioned output from ground truth (N=164), although their other melody-bass measure (PCS) did move with chord conditioning; in audio, FAD favoured random stem pairings and one generator scored below random on a coherence metric (COCOLA). Hence each cross-part metric is judged on its own spread and reported with a shuffled-pairing and a real-music reference in the target style, as APA does in audio; real music is not fully aligned (SyncTrack's ground-truth synchronisation 0.57, a partial link, not counted). MMT's groove consistency put all systems within 1.2 points of the reference (its order matched listeners, with MMM and MMT within overlapping intervals), and its pitch-metric closeness disagreed with listeners for two of three systems. The human reference for alignment between parts is role- and style-relative and never zero (pairwise asynchrony 15.6-50 ms across traditions, Jacoby, Polak and London 2021), and cross-part metrical conflict can be idiomatic (red-team item doi:10.2307/843786, not read), so alignment between parts is not a universal target. For MidiGenesis's deterministic role rhythms, alignment between parts holds by construction, so a cross-part metric there checks rule conformance, not coordination. The rest of the counterevidence is conceded: Makris et al. 2019 found metre alone did as well, and Lattner and Grachten (partial, not counted) only regenerate a reference kick track. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms, so this reason gives MidiGenesis's role rhythms no literature support; it supports reporting cross-part metrics against anchors, not coordinating parts.",
+   "argument_note": "No counted link measures a relation between two generated parts: PopMAG and BandCondiNet measure each generated part's adherence to a supplied chord condition (symbolic), JukeDrummer measures generated drums against a human reference drum part (audio, indirect), and Makris et al. 2022 is a listener rating (symbolic). So R2 supports that such metrics are computable and responsive, not that they validly measure coordination. PopMAG's chord agreement separated representations of one chord-conditioned model by more than 20 times its reported spread (0.647 vs 0.181, +-0.013-0.020; not a conditioning effect). BandCondiNet is the one symbolic with/without cross-track ablation found: removing its cross-track module lowered chord accuracy against the reference chords, which are also its chord condition, from 0.495 to 0.484 (32 bars) and 0.402 to 0.386 (64 bars), a small change with no spread reported and no correction across 8 metrics x 3 ablations. JukeDrummer's beat conditioning raised beat F1 from 0.11 to 0.34 (no spread reported). Makris et al. 2022's Grooviness rating separated two conditioned systems by a small margin (95% intervals touch), and the same listeners rated the generated drums above the real drums on Naturalness, Grooviness and Coherence (intervals overlap), so a higher rating is not evidence of better fit. Responsiveness is not validity, and it is metric-specific: MuseGAN's tonal distance moved only 1-10% between real and randomly re-paired tracks while its composer and hybrid models ended below the real-data value (the authors read smaller as better); Salem et al. 2025's melody-bass Unique PC Ratio did not separate unconditioned output from ground truth (N=164) while it did separate two chord-conditioned models (Bass-1st, Co-Gen) from it, and their other melody-bass measure (PCS) rose with chord conditioning (means; no test between models); in audio, FAD (CLAP) favoured random stem pairings and one generator scored below random on a coherence metric (COCOLA). Hence each cross-part metric is judged on its own spread and reported with a shuffled-pairing and a real-music reference in the target style, as APA does in audio; real music is not fully aligned (SyncTrack's ground-truth synchronisation 0.57, a partial link, not counted). MMT's groove consistency put all systems within 1.2 points of the reference (its order matched listeners, with MMM and MMT within overlapping intervals), and its pitch-metric closeness disagreed with listeners for two of three systems. The human reference for alignment between parts is role- and style-relative and never zero (pairwise asynchrony 15.6-50 ms across traditions, Jacoby, Polak and London 2021), and cross-part metrical conflict can be idiomatic (red-team item doi:10.2307/843786, not read), so alignment between parts is not a universal target. For MidiGenesis's deterministic role rhythms, alignment between parts holds by construction, so a cross-part metric there checks rule conformance, not coordination. The rest of the counterevidence is conceded: Makris et al. 2019 found metre alone did as well, and Lattner and Grachten (partial, not counted) only regenerate a reference kick track. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms, so this reason gives MidiGenesis's role rhythms no literature support; it supports reporting cross-part metrics against anchors, not coordinating parts.",
    "redteam_response": [
     {
      "finding": "missed_contrary: MuseGAN shuffled-pairing TD check",
      "response": "Verified (Crossref; sha256 78d6c79b...; train vs train (shuffled) rows) and conceded: TD separates real from random pairings by 0.01-0.10.",
-     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded",
+     "action": "contrary entry added (redteam-RP-153; reviewed in review rounds 4-5); revised_text conceded",
      "answer_type": "c"
     },
     {
@@ -845,14 +848,14 @@
     {
      "round": "redteam-RP-153-R2",
      "finding": "evidence: Salem et al. 2025 melody-bass Unique PC Ratio indistinguishable from ground truth without chord conditioning (N=164)",
-     "response": "Verified (OpenAlex W4416235016; sha256 d634bfbf...; Sec 2, Table 1 in pdftotext -raw, Sec 3) and conceded for Unique PC Ratio (No Chord 0.853 vs ground truth 0.820, not significant). Narrowed rather than generalised: the paper's other melody-bass measure, PCS, did move with chord conditioning (0.248 without chords, 0.261-0.360 with, ground truth 0.402), so responsiveness is metric-specific and each metric needs its own references.",
-     "action": "contrary entry merged (redteam-RP-153-R2, awaiting re-review); revised_text and argument_note",
+     "response": "Verified (OpenAlex W4416235016; sha256 d634bfbf...; Sec 2, Table 1, Sec 3) and conceded for Unique PC Ratio: No Chord (0.853) was not significantly different from ground truth (0.820), like Chord Ind. and Mel-1st, while Bass-1st and Co-Gen differed (Table 1 bold cells; corrected in review round 7), which strengthens the red team's point. Narrowed rather than generalised: the paper's other melody-bass measure, PCS, rose with chord conditioning (means 0.248 without chords, 0.261-0.360 with, ground truth 0.402; no test between models), so responsiveness is metric-specific and each metric needs its own references.",
+     "action": "contrary entry merged and corrected (review round 7); revised_text and argument_note",
      "answer_type": "b"
     },
     {
      "round": "redteam-RP-153-R2",
      "finding": "evidence: COCOLA - FAD favoured random stem pairings; GMSDI below random; MOS r = 0.54",
-     "response": "Verified (OpenAlex W4408345573; sha256 b3b961cb...; Table III, Sec V-C) and conceded. Precision: GMSDI is below Random only on MoisesDB (above it on MUSDB18-HQ); audio, so indirect.",
+     "response": "Verified (OpenAlex W4408345573; sha256 b3b961cb...; Table III, Sec V-C) and conceded. Precision: GMSDI is below Random only on MoisesDB (above it on MUSDB18-HQ); audio, so indirect. Published version: ICASSP 2025, doi 10.1109/ICASSP49660.2025.10888146. 'FAD' means FAD (CLAP); with EnCodec embeddings Diff-A-Riff, not Random, scored best on MoisesDB.",
      "action": "contrary entry merged; argument_note",
      "answer_type": "c"
     },
@@ -985,9 +988,9 @@
     {
      "round": "redteam-RP-153-R2",
      "finding": "base_rate_comment: 372 screened, 42 on-topic (5 opposes, 19 supports, 18 mixed); only APA, COCOLA and SyncTrack (audio) test a cross-part metric against random or human anchors",
-     "response": "Accepted: the support side is generator papers reporting their own metrics, which is why R2 is narrowed to responsiveness with per-metric anchors.",
-     "action": "revised_text",
-     "answer_type": "c"
+     "response": "Accepted that the support side is mostly generator papers reporting their own metrics, which is why R2 is narrowed to responsiveness with per-metric anchors. Rebutted on one count (review round 7): the claim that only APA, COCOLA and SyncTrack (audio) test a cross-part metric against random or human anchors is wrong for the record, since MuseGAN (symbolic, contrary entry) reports training data and randomly re-paired training data for tonal distance, and Salem et al. 2025 (symbolic, contrary entry) test melody-bass metrics against held-out ground truth.",
+     "action": "revised_text; gaps (RP-133)",
+     "answer_type": "a"
     },
     {
      "round": "redteam-RP-153-R2",
@@ -1006,7 +1009,7 @@
     {
      "round": "redteam-RP-153-R2",
      "finding": "must_answer: why does a cross-part metric moving with the generation setup show that it measures a relation between parts?",
-     "response": "It does not, and R2 no longer says so. Movement shows responsiveness only: MuseGAN TD barely separated shuffled pairs, Salem et al.'s melody-bass Unique PC Ratio did not move when chords were removed (their PCS did), FAD preferred random stem pairings, none of the counted links is part-to-part, and for a rule engine alignment between parts holds by construction. R2 now supports only that cross-part relations are computable and that each metric must be reported against a shuffled-pairing and a real-music reference; for MidiGenesis such a metric checks rule conformance, not coordination.",
+     "response": "It does not, and R2 no longer says so. Movement shows responsiveness only: MuseGAN TD barely separated shuffled pairs, Salem et al.'s melody-bass Unique PC Ratio did not separate unconditioned output from ground truth (their PCS rose with chord conditioning, means only), FAD preferred random stem pairings, none of the counted links is part-to-part, and for a rule engine alignment between parts holds by construction. R2 now supports only that cross-part relations are computable and that each metric must be reported against a shuffled-pairing and a real-music reference; for MidiGenesis such a metric checks rule conformance, not coordination.",
      "action": "revised_text; argument_note",
      "answer_type": "c"
     }
@@ -1231,7 +1234,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
     },
     {
@@ -1259,7 +1262,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2002.00212"
     }
    ],
@@ -1269,7 +1272,7 @@
     {
      "finding": "missed_contrary: Cancino-Chacón et al. 2018 Sec 4.1.3 (velocity mapping not standardized)",
      "response": "Verified (Crossref; sha256 9eae0baf...; Sec 4.1.3 and Sec 4.3.1 read) and conceded.",
-     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded",
+     "action": "contrary entry added (redteam-RP-153; reviewed in review rounds 4-5); revised_text conceded",
      "answer_type": "c"
     },
     {
@@ -1343,7 +1346,7 @@
   {
    "id": "C16-R4",
    "text": "Because genre-conditioned ranges avoid universal thresholds.",
-   "revised_text": "Because tempo and rhythm statistics differ by style and tempo, style- and tempo-conditioned reference ranges avoid one universal threshold; the ranges are hand-set defaults whose labels can be noisy, soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%) but a hard check in the genre specialist (tempo met or missed at 0.01 BPM tolerance, with a proposal to clamp into the range), and closeness to them is reported as fidelity to a reference, not as quality.",
+   "revised_text": "Because tempo and rhythm statistics differ by style and tempo, style- and tempo-conditioned reference ranges avoid one universal threshold; the ranges are hand-set defaults whose labels can be noisy, soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%) but a hard check in the genre specialist (tempo met or missed at 0.01 BPM tolerance unless a hard user tempo or a stated exception applies, with a staged proposal, not applied, to clamp into the range), and closeness to them is reported as fidelity to a reference, not as quality.",
    "status": "narrowed",
    "links": [
     {
@@ -1574,7 +1577,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1306.1461",
      "review_fix": "review round 4: 22-point drop attributed to artist filtering and repetitions; unverified JNMR journal-version claim dropped; source_url"
     },
@@ -1605,7 +1608,7 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "doi_arxiv": "10.48550/arXiv.2207.06983",
      "source_url": "https://arxiv.org/pdf/2207.06983",
      "review_fix": "review round 4: bearing reworded; published DOI; source_url"
@@ -1636,18 +1639,18 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://www.jcms.org.uk/article/521/galley/44/download/",
      "byline_note": "Crossref and OpenAlex list O'Neill first; the PDF byline is Loughran and O'Neill (kept)."
     }
    ],
    "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch). Revision 4 (review round 4): 6 links in 5 independent lines (the two ballroom papers are one), 2 direct (Yang and Lerch; Nelias, tempo half only).",
-   "argument_note": "Timing statistics differ by style and tempo: one ballroom corpus (Gouyon and Dixon; Dixon et al., one line), Hindustani lay classes with overlapping boundaries (Srinivasamurthy et al.), Malian onset statistics that do not mirror metrical accent (London, Polak and Jacoby, a literature comparison) and tempo-dependent swing within jazz (Nelias et al., the tempo half only), while Yang and Lerch show that generated-music features are judged against a reference distribution; R4 has 6 links in 5 independent lines, 2 direct, and the four corpus lines do not test generated MIDI. This supports conditioning reference ranges on style and tempo instead of one universal threshold, not that being inside a range is good: MMT's closeness to the reference did not reliably track listener ratings, Loughran and O'Neill note that style-referenced targets assume human-made music is best, and Sturm shows that genre labels behind corpus-derived ranges can be wrong. Ranges are therefore defaults reported as fidelity, soft in song generation and the AI layer but a hard met/missed check with a clamping proposal in the genre specialist; counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) argues for ranges rather than maxima and for tolerance. MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method, composer-writing or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:55-70, 495-510), so one component treats the ranges as hard targets. No corpus label noise enters these ranges, but they are not validated against any corpus either.",
+   "argument_note": "Timing statistics differ by style and tempo: one ballroom corpus (Gouyon and Dixon; Dixon et al., one line), Hindustani lay classes with overlapping boundaries (Srinivasamurthy et al.), Malian onset statistics that do not mirror metrical accent (London, Polak and Jacoby, a literature comparison) and tempo-dependent swing within jazz (Nelias et al., the tempo half only), while Yang and Lerch show that generated-music features are judged against a reference distribution; R4 has 6 links in 5 independent lines, 2 direct, and the four corpus lines do not test generated MIDI. This supports conditioning reference ranges on style and tempo instead of one universal threshold, not that being inside a range is good: MMT's closeness to the reference did not reliably track listener ratings, Loughran and O'Neill note that style-referenced targets assume human-made music is best, and Sturm shows that genre labels behind corpus-derived ranges can be wrong. Ranges are therefore defaults reported as fidelity; counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) argues for ranges rather than maxima and for tolerance. MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method, composer-writing or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345-347), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:56-71, 497-545; a hard user tempo or a stated exception is honoured instead, 181-200 and 327-343, and the clamp is a staged plan-revision candidate, not applied), so one component treats the ranges as hard targets. No corpus label noise enters these ranges, but they are not validated against any corpus either.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Sturm 2013 GTZAN label faults",
      "response": "Verified (OpenAlex W3102568015; sha256 ce8c32d8...; Sec 2.4 and Sec 4.2 read) and conceded: GTZAN has 93 mislabelings, so corpus-derived ranges inherit label error; the 22-point SRCAM drop comes from artist filtering and removing repetitions, not from the mislabelings (review round 4). MidiGenesis ranges are not corpus-derived.",
-     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed",
+     "action": "merged as contrary (redteam-RP-153; reviewed in review rounds 4-5); revised_text narrowed",
      "answer_type": "c"
     },
     {
@@ -1694,7 +1697,7 @@
     },
     {
      "finding": "must_answer: how MidiGenesis style ranges are sourced and how label noise is handled; say that being inside a range is conformity",
-     "response": "MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method, composer-writing or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:55-70, 495-510), so one component treats the ranges as hard targets. Being inside a range is conformity (fidelity), not quality; the soft-range wording applies to song generation and the AI layer, while the genre specialist's met/missed scoring and clamping proposal are stated as they are (review round 4 correction).",
+     "response": "MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method, composer-writing or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345-347), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:56-71, 497-545), so one component treats the ranges as hard targets, unless a hard user tempo or a stated exception applies, which is recorded as 'excepted' (genre_specialist.cpp:181-200, 327-343); the clamp is a staged plan-revision candidate, not applied (review round 7). Being inside a range is conformity (fidelity), not quality; the soft-range wording applies to song generation and the AI layer, while the genre specialist's met/missed scoring and clamping proposal are stated as they are (review round 4 correction).",
      "action": "argument_note; node Qualifiers (review round 4)",
      "answer_type": "c"
     },
@@ -1707,7 +1710,7 @@
    ]
   }
  ],
- "counterargument": "Red team RP-153: for a deterministic engine the claim is true by construction, so the literature adds little; meter-aware tokens add no beat-STD gain over a time-shift baseline and can allow invalid positions; some cross-part metrics barely separate real from shuffled pairings; velocity is a renderer-dependent proxy; performed microtiming was not rated above quantized timing. Answer: conceded and narrowed to 'settable and measurable'; measurement is still informative (X3: density levels 0.4 and 0.6 truncated to identical output; drum-strategy energy did not control mean velocity, rho >= 0.8 in 0 of 6). Earlier counterargument (rounds 1-3): measured adherence reflects the compiler, grid constraints can over-regularise, and MuseGAN coupling overshoots human values; all kept as conceded. Supplementary red team on the replaced R2 (redteam-RP-153-R2, verdict narrow): movement is not validity, since cross-part metrics move past human values (MuseGAN), fail to move where they should (Salem et al. 2025) or prefer random pairings (FAD in COCOLA); none of the counted links measures a relation between two generated parts; and for a deterministic rule engine cross-part alignment is fixed by construction. Answer: conceded; R2 and the claim now say cross-part metrics are computable and responsive, reported against shuffled-pairing and real-music references, with counted measures labelled part-to-condition, part-to-reference or rating, and alignment in MidiGenesis is a rule-conformance check.",
+ "counterargument": "Red team RP-153: for a deterministic engine the claim is true by construction, so the literature adds little; meter-aware tokens add no beat-STD gain over a time-shift baseline and can allow invalid positions; some cross-part metrics barely separate real from shuffled pairings; velocity is a renderer-dependent proxy; performed microtiming was not rated above quantized timing. Answer: conceded and narrowed to 'settable and measurable'; measurement is still informative (X3: density levels 0.4 and 0.6 truncated to identical output; drum-strategy energy did not control mean velocity, rho >= 0.8 in 0 of 6). Earlier counterargument (rounds 1-3): measured adherence reflects the compiler, grid constraints can over-regularise, and MuseGAN coupling overshoots human values; all kept as conceded. Supplementary red team on the replaced R2 (redteam-RP-153-R2, verdict narrow): movement is not validity, since cross-part metrics move past human values (MuseGAN), fail to separate unconditioned output from real music (Salem et al. 2025) or prefer random pairings (FAD (CLAP) in COCOLA); none of the counted links measures a relation between two generated parts; and for a deterministic rule engine cross-part alignment is fixed by construction. Answer: conceded; R2 and the claim now say cross-part metrics are computable and responsive, reported against shuffled-pairing and real-music references, with counted measures labelled part-to-condition, part-to-reference or rating, and alignment in MidiGenesis is a rule-conformance check.",
  "closest_work": [
   {
    "work_key": "arxiv:1905.06118",
@@ -1718,7 +1721,7 @@
    "how_it_compares": "Conditions drums on metre and accompaniment; MidiGenesis uses rule-based role rhythms."
   }
  ],
- "gaps": "No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. No counted link measures a relation between two generated parts: the symbolic chord links (PopMAG; BandCondiNet, counted in review round 6) measure adherence to a supplied chord condition (BandCondiNet's cross-track ablation lowered it by 0.010-0.017, no spread reported), JukeDrummer measures generated drums against a reference drum part (audio), and Makris et al. 2022 is a listener rating that also put generated drums above real ones. No counted symbolic link reports a shuffled-pairing or real-music reference for its cross-part metric; the only screened works that do are audio (APA, COCOLA; SyncTrack partial). Cross-part rhythmic alignment evidence is audio (JukeDrummer; Lattner and Grachten and SyncTrack, not counted). R4 rests on 5 independent lines, 4 of them audio or literature corpora, 2 direct. Groove perception (Witek et al. 2014) is an R4 contrary entry (moderate syncopation maximises groove), not support. Three paywalled red-team items were not read (doi:10.2307/843786; Davies et al. 2013; Fruhauf et al. 2013); the 843786 point now has verified support in Jacoby, Polak and London 2021 (role-relative asynchrony).",
+ "gaps": "No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. No counted link measures a relation between two generated parts: the symbolic chord links (PopMAG; BandCondiNet, counted in review round 6) measure adherence to a supplied chord condition (BandCondiNet's cross-track ablation lowered it by 0.010-0.017, no spread reported), JukeDrummer measures generated drums against a reference drum part (audio), and Makris et al. 2022 is a listener rating that also put generated drums above real ones. No counted link reports a shuffled-pairing or real-music reference for its cross-part metric; screened works that do are MuseGAN (real and shuffled pairings, symbolic) and Salem et al. 2025 (ground truth, symbolic), both contrary, and APA and COCOLA (random and real anchors with listeners, audio); SyncTrack partial. Cross-part rhythmic alignment evidence is audio (JukeDrummer; Lattner and Grachten and SyncTrack, not counted). R4 rests on 5 independent lines, 4 of them audio or literature corpora, 2 direct. Groove perception (Witek et al. 2014) is an R4 contrary entry (moderate syncopation maximises groove), not support. Three paywalled red-team items were not read (doi:10.2307/843786; Davies et al. 2013; Fruhauf et al. 2013); the 843786 point now has verified support in Jacoby, Polak and London 2021 (role-relative asynchrony).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json",
   "2026-12-03 lead pass: C16-R1, C16-R2, C16-R4 notes revised (FIGARO removes all meta tokens; Lattner and Grachten reconstruction, not counted; 79% cited from another paper); FIGARO finding and Gouyon contrary corrected; claim wording unchanged per review-round2-C15-C16-C18-C19.json",
@@ -1740,7 +1743,10 @@
   "2026-12-03 RP-133 (review round 5): revised_claim sentence 2 replaced by review-round5 wording_proposals.revised_claim_sentence_2; it no longer credits shared-context conditioning with the symbolic chord-agreement change (PopMAG is a representation contrast under identical chord conditioning; only JukeDrummer, audio and indirect, shows a conditioning effect). Previous: In learned generators, explicit metre information and shared-context conditioning measurably change timing regularity and relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
   "2026-12-03 RP-099 (redteam-RP-153-R2 verdict narrow; review round 6): C16-R2 revised_text rewritten from the red team's proposed_wording with three changes: BandCondiNet (counted in review round 6) added as a part-to-condition ablation; the Makris 2022 above-real rating added; the SyncTrack sentence moved to the argument_note because SyncTrack is a partial link, not counted. Previous: Because relations between generated parts can be measured with metrics that move with how the parts are generated: under identical chord conditioning, chord agreement ranged from 0.181 to 0.647 across representations (symbolic), beat conditioning raised beat F1 against a reference drum part from 0.11 to 0.34 (audio), and listeners rated one conditioned model's rhythmic fit above another by a small margin (symbolic, no unconditioned control); some symbolic cross-part metrics barely separate real from randomly re-paired tracks, so each metric must be checked against a shuffled or unconditioned baseline. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
   "2026-12-03 RP-101 (lead paper-vs-code audit, main 9f61236b): C16-R4 revised_text no longer calls the ranges soft throughout; genre_specialist.cpp:55-70 scores tempo met/missed at 0.01 BPM tolerance and 495-545 proposes clamping into the range, while song.cpp:105 keeps out-of-range tempos with a note and ai.cpp:345-347 warns only beyond +-10%. Previous: Because tempo and rhythm statistics differ by style and tempo, style- and tempo-conditioned reference ranges avoid one universal threshold; the ranges are soft defaults whose labels can be noisy, and closeness to them is reported as fidelity to a reference, not as quality.",
-  "2026-12-03 RP-133 (redteam-RP-153-R2 claim level; review round 6; lead paper-vs-code audit at main 9f61236b): revised_claim sentence 1 extends the by-construction concession to cross-part alignment (rule conformance); sentence 2 drops 'move with the generation setup' as a warrant and qualifies it as responsiveness checked against shuffled-pairing and real-music references, labels the counted measures part-to-condition, part-to-reference or rating, and adds the cross-track ablation (review round 6 revised_claim_parenthesis); the 'soft reference ranges' sentence now states that the genre specialist checks tempo as a hard range (genre_specialist.cpp:55-70, 495-545) while song generation (song.cpp:105) and the AI layer (ai.cpp:345-347) treat it as soft. Previous: Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction. In learned generators, explicit metre information measurably changes timing statistics, and relations between parts are measurable and move with the generation setup (chord agreement across representations under identical chord conditioning, symbolic; beat alignment with and without beat conditioning, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative soft reference ranges reported as fidelity, not quality. Listening results of cited works do not transfer to MidiGenesis."
+  "2026-12-03 RP-133 (redteam-RP-153-R2 claim level; review round 6; lead paper-vs-code audit at main 9f61236b): revised_claim sentence 1 extends the by-construction concession to cross-part alignment (rule conformance); sentence 2 drops 'move with the generation setup' as a warrant and qualifies it as responsiveness checked against shuffled-pairing and real-music references, labels the counted measures part-to-condition, part-to-reference or rating, and adds the cross-track ablation (review round 6 revised_claim_parenthesis); the 'soft reference ranges' sentence now states that the genre specialist checks tempo as a hard range (genre_specialist.cpp:55-70, 495-545) while song generation (song.cpp:105) and the AI layer (ai.cpp:345-347) treat it as soft. Previous: Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction. In learned generators, explicit metre information measurably changes timing statistics, and relations between parts are measurable and move with the generation setup (chord agreement across representations under identical chord conditioning, symbolic; beat alignment with and without beat conditioning, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative soft reference ranges reported as fidelity, not quality. Listening results of cited works do not transfer to MidiGenesis.",
+  "2026-12-03 RP-099 (review round 7): C16-R2 revised_text head replaced by wording_proposals.r2_revised_text_head (the counted links compute part-to-condition agreement, part-to-reference alignment and listener ratings, not relations between generated parts) and 'with overlapping intervals' added to the Makris 2022 above-real rating. Previous: Because relations between parts can be computed on generated output, but a metric that moves with the generation setup is responsive, not shown valid. The counted measures are part-to-condition, part-to-reference or listener ratings, none measured between two generated parts: chord agreement with the conditioning chords ranged from 0.181 to 0.647 across representations, and removing cross-track attention lowered it slightly in another model (symbolic); beat F1 against a reference drum part rose with beat conditioning from 0.11 to 0.34 (audio); and listeners rated one conditioned model's rhythmic fit above another by a small margin while rating its drums above the real ones (symbolic). A symbolic cross-part tonal distance barely separated real from shuffled pairings, and a melody-bass pitch-class ratio did not separate unconditioned output from ground truth, so each cross-part metric is reported with a shuffled-pairing and a real-music reference in the target style. For MidiGenesis's deterministic role rhythms, alignment between parts holds by construction, so such a metric checks rule conformance, not coordination. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+  "2026-12-03 RP-101 (review round 7): C16-R4 argument_note de-duplicated (tempo clause stated once) with exact line ranges genre_specialist.cpp:56-71, 497-545 and ai.cpp:345-347; the exception path (hard user tempo or stated exception -> 'excepted', 181-200, 327-343) and 'staged, not applied' added to argument_note, revised_text and the red-team must_answer item. Previous revised_text: Because tempo and rhythm statistics differ by style and tempo, style- and tempo-conditioned reference ranges avoid one universal threshold; the ranges are hand-set defaults whose labels can be noisy, soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%) but a hard check in the genre specialist (tempo met or missed at 0.01 BPM tolerance, with a proposal to clamp into the range), and closeness to them is reported as fidelity to a reference, not as quality.",
+  "2026-12-03 RP-133 (review round 7): revised_claim head, Salem clause and tempo clause replaced by wording_proposals (revised_claim_head, revised_claim_salem, revised_claim_tempo; clamp marked staged, not applied), 'with overlapping intervals' added to the Makris rating; gaps anchor sentence replaced (MuseGAN and Salem are symbolic works with shuffled or ground-truth anchors); counterargument says 'FAD (CLAP)' and 'fail to separate'. Previous revised_claim: Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction, and so does alignment between its parts, so a cross-part metric on MidiGenesis output checks rule conformance, not coordination. In learned generators, explicit metre information measurably changes timing statistics, and relations between parts are computable on generated output; such metrics respond to the generation setup (chord agreement with the conditioning chords across representations and with or without cross-track attention, symbolic, part-to-condition; beat alignment against a reference drum part with and without beat conditioning, audio, part-to-reference; one listener rating of rhythmic fit, symbolic, with no unconditioned control and generated drums rated above real ones), but responsiveness is not validity: some move past human values or do not move at all, so each is reported against a shuffled-pairing and a real-music reference; none of the counted measures is taken between two generated parts, and none moves reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative, hand-set reference ranges reported as fidelity, not quality; they are soft in song generation (an out-of-range tempo is kept with a note) and the AI layer (a warning only beyond +-10%), but the genre specialist checks tempo as a hard range (met or missed at 0.01 BPM tolerance) and proposes clamping into it. Listening results of cited works do not transfer to MidiGenesis."
  ],
  "redteam_response": [
   {
