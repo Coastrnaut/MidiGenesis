@@ -3,7 +3,9 @@ master artifacts. A link counts only if its reviewer recorded identity ok, locat
 verdict 'supports'. Unreviewed links never count.
 
 Writes (under docs/lab/paper/): evidence-register.json, claim-evidence-matrix.csv, bibliography.bib,
-search-log.jsonl, screening.csv, counterarguments.md, validation-report.md, assertionoutline.md (regenerated).
+search-log.jsonl, screening.csv, counterarguments.md, validation-report.md, assertionoutline.md (regenerated),
+redteam-register.md and redteam-register.json (red-team side per claim: contrary entries, a/b/c/d answer tallies,
+unanswered findings, wording_log counts; report only, it never changes what counts).
 usage: python -I tools/integrate.py   (run from docs/lab/paper)
 """
 import csv
@@ -38,6 +40,234 @@ def load_reviews():
                 cid = (m.get("claim") or m.get("reason") or "")[:3]
             missed[cid].append(m)
     return rev, claims, missed
+
+
+# --- Red-team side (RP-120 T050): report only; never feeds the counting rule or the matrix. ---------------------
+CODE_RE = re.compile(r"^\s*([abcd](?:\s*\+\s*[abcd])*)\s*$")
+LEAD_CODE_RE = re.compile(r"^\s*([abcd])\s+-\s")  # e.g. "c - conceded (...)" in a claim-level summary string
+REASON_PTR_RE = re.compile(r"^(C\d\d-)?R\d+$")
+SCOPE_RE = re.compile(r"(C\d\d-R\d+)")
+RESPONSE_KEY_RE = re.compile(r"^(redteam_response|review_response|round\d+_review_response)$")
+META_STR = {"source", "rp", "verdict", "claim_verdict", "applied_by", "date", "merged", "response", "answer",
+            "previous_response", "must_answer", "revised_in", "round", "action", "id", "evidence", "superseded_response",
+            "round4", "round4_completion", "round5", "round6", "round7", "round8", "finding", "answer_type", "question",
+            "review", "proposed_claim_wording_note"}
+LEGEND_KEYS = {"answer_codes"}
+LEAD_KEYS = {"unread_leads", "evidence"}  # lists of plain strings (leads, evidence ids); not response items
+POINTER_KEYS = {"per_reason"}
+
+
+def load_contrary_reviews():
+    """(scope, work_key) -> sorted review files whose contrary_reviews/contrary_review entries name that contrary entry.
+    scope is a reason id (C03-R2) or '<claim>:claim' for claim-level entries."""
+    out = defaultdict(set)
+    for f in sorted(glob.glob("lit/review-*.json")):
+        try:
+            d = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        base = os.path.basename(f)
+        file_claims = re.findall(r"C\d\d", base)
+        for key in ("contrary_reviews", "contrary_review"):
+            items = d.get(key) or []
+            if not isinstance(items, list):
+                continue
+            for x in items:
+                if not isinstance(x, dict):
+                    continue
+                wk = norm_key(x.get("work_key"))
+                reason = str(x.get("reason") or "")
+                m = SCOPE_RE.search(reason)
+                if m:
+                    out[(m.group(1), wk)].add(base)
+                    continue
+                cl = str(x.get("claim") or "")
+                cids = re.findall(r"C\d\d", cl) or (file_claims if len(file_claims) == 1 else [])
+                for cid in cids:
+                    out[(f"{cid}:claim", wk)].add(base)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def code_letters(x):
+    """Answer type letters of a response item, or (None, raw) when absent/unparsable."""
+    for k in ("answer_type", "answer"):
+        v = x.get(k)
+        if isinstance(v, str) and CODE_RE.match(v):
+            return sorted(set(re.findall(r"[abcd]", v))), v.strip()
+    raw = x.get("answer_type")
+    return None, (raw if raw is not None else None)
+
+
+def collect_responses(node, ctx, items, unknown, path):
+    """Walk one red-team or review response structure; append response items and list shapes it does not know."""
+    if isinstance(node, dict):
+        if any(k in node for k in ("finding", "answer_type", "question")) or (
+                isinstance(node.get("answer"), str) and CODE_RE.match(node["answer"])):
+            letters, raw = code_letters(node)
+            if letters is None and raw is not None:
+                unknown.append(f"{path}: answer_type value {str(raw)[:40]!r}")
+            items.append({**ctx, "id": str(node.get("id") or path.rsplit(".", 1)[-1]),
+                          "finding": str(node.get("finding") or node.get("question") or node.get("response") or "")[:160],
+                          "letters": letters, "raw": raw})
+        for k, v in node.items():
+            p = f"{path}.{k}"
+            if k in LEGEND_KEYS or k in LEAD_KEYS or k in POINTER_KEYS or REASON_PTR_RE.match(k):
+                continue
+            if isinstance(v, (list, dict)):
+                collect_responses(v, ctx, items, unknown, p)
+            elif isinstance(v, str):
+                if k in META_STR:
+                    continue
+                m = LEAD_CODE_RE.match(v)
+                if m:
+                    items.append({**ctx, "id": k, "finding": v[:160], "letters": [m.group(1)], "raw": m.group(1)})
+                else:
+                    unknown.append(f"{p}: string {v[:50]!r}")
+            elif v is not None and not isinstance(v, (bool, int, float)):
+                unknown.append(f"{p}: {type(v).__name__}")
+    elif isinstance(node, list):
+        for i, x in enumerate(node):
+            if isinstance(x, (dict, list)):
+                collect_responses(x, ctx, items, unknown, f"{path}[{i}]")
+            else:
+                unknown.append(f"{path}[{i}]: {type(x).__name__} {str(x)[:50]!r}")
+    elif node is not None:
+        unknown.append(f"{path}: {type(node).__name__} {str(node)[:50]!r}")
+
+
+def redteam_side(cid, d, crev):
+    """Per-claim red-team summary: contrary entries, answer tallies, unanswered findings, wording_log count."""
+    contrary, items, unknown = [], [], []
+
+    def add_contrary(level, scope, x, review_scope):
+        if not isinstance(x, dict):
+            unknown.append(f"{scope} contrary entry: {type(x).__name__}")
+            return
+        wk = norm_key(x.get("work_key"))
+        contrary.append({"level": level, "scope": scope, "work_key": wk,
+                         "title": str(x.get("title") or x.get("work_key") or "")[:90],
+                         "stance": x.get("stance"), "review_status": x.get("review_status"),
+                         "reviewed_by": crev.get((review_scope, wk), [])})
+
+    cc = d.get("claim_contrary")
+    if cc is not None and not isinstance(cc, list):
+        unknown.append(f"claim_contrary: {type(cc).__name__}")
+    for x in cc if isinstance(cc, list) else []:
+        add_contrary("claim", cid, x, f"{cid}:claim")
+    if "contrary" in d:  # claim-level 'contrary' (not seen so far; handled if it appears)
+        for x in d["contrary"] if isinstance(d["contrary"], list) else []:
+            add_contrary("claim", cid, x, f"{cid}:claim")
+    removed = 0
+    for group, level in (("reasons", "reason"), ("displaced_reasons", "displaced")):
+        for i, r in enumerate(d.get(group) or []):
+            if not isinstance(r, dict):
+                unknown.append(f"{group}[{i}]: {type(r).__name__}")
+                continue
+            rid = str(r.get("id") or f"{cid}-{group}[{i}]")
+            scope_m = SCOPE_RE.search(rid)
+            rscope = scope_m.group(1) if scope_m else rid
+            con = r.get("contrary") or []
+            if not isinstance(con, list):
+                unknown.append(f"{rid} contrary: {type(con).__name__}")
+                con = []
+            for x in con:
+                add_contrary(level, rid, x, rscope)
+            rc = r.get("removed_contrary")
+            removed += len(rc) if isinstance(rc, list) else 0
+            for k, v in r.items():
+                if RESPONSE_KEY_RE.match(k):
+                    kind = "redteam" if k == "redteam_response" else "review"
+                    collect_responses(v, {"level": level, "scope": rid, "kind": kind, "source": k}, items, unknown,
+                                      f"{rid}.{k}")
+    for k, v in d.items():
+        if RESPONSE_KEY_RE.match(k):
+            kind = "redteam" if k == "redteam_response" else "review"
+            collect_responses(v, {"level": "claim", "scope": cid, "kind": kind, "source": k}, items, unknown,
+                              f"{cid}.{k}")
+
+    def tally(sel):
+        t = {"a": 0, "b": 0, "c": 0, "d": 0, "combined": 0, "none": 0, "items": 0}
+        for it in sel:
+            t["items"] += 1
+            if not it["letters"]:
+                t["none"] += 1
+                continue
+            if len(it["letters"]) > 1:
+                t["combined"] += 1
+            for ch in it["letters"]:
+                t[ch] += 1
+        return t
+
+    wl = d.get("wording_log")
+    wording = len(wl) if isinstance(wl, list) else 0
+    if wl is not None and not isinstance(wl, list):
+        unknown.append(f"wording_log: {type(wl).__name__}")
+    for r in d.get("reasons") or []:
+        if isinstance(r, dict) and isinstance(r.get("wording_log"), list):
+            wording += len(r["wording_log"])
+    return {"claim": cid, "contrary": contrary, "removed_contrary": removed,
+            "redteam": tally([i for i in items if i["kind"] == "redteam"]),
+            "review": tally([i for i in items if i["kind"] == "review"]),
+            "claim_level_CL": tally([i for i in items if i["id"].startswith("CL-")]),
+            "unanswered": [i for i in items if not i["letters"]],
+            "wording_log": wording, "unknown_shapes": unknown}
+
+
+def write_redteam_outputs(sides):
+    """redteam-register.md (full per-claim detail), redteam-register.json, and the text of the summary section
+    appended to counterarguments.md."""
+    def fmt(t):
+        return (f"a {t['a']}, b {t['b']}, c {t['c']}, d {t['d']}" + (f" (combined {t['combined']})" if t["combined"]
+                                                                    else "") + f"; no answer_type {t['none']}")
+    md = ["# Red-team register (generated by tools/integrate.py; report only, never counted)", "",
+          "Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reasons[].contrary) with stance, "
+          "review_status and the review files whose contrary_reviews name the entry; answer-type tallies "
+          "(a rebuttal with verified evidence, b narrower wording, c stated concession, d drop or replace) over "
+          "redteam_response and review-response structures, claim-level CL- items separately; findings without an "
+          "answer type; wording_log entries; and any response shape the tool does not recognise.", ""]
+    summary = ["", "## Red-team side (per claim; generated, report only, see redteam-register.md)", "",
+               "| Claim | Contrary (claim/reason/displaced) | Reviewed by a review file | Red-team a/b/c/d/none "
+               "| Review a/b/c/d/none | CL- a/b/c/d/none | Wording log |",
+               "|---|---|---|---|---|---|---|"]
+    for s in sides:
+        con = s["contrary"]
+        lv = defaultdict(int)
+        for x in con:
+            lv[x["level"]] += 1
+        rv = sum(1 for x in con if x["reviewed_by"])
+
+        def abcd(t):
+            return f"{t['a']}/{t['b']}/{t['c']}/{t['d']}/{t['none']}"
+        summary.append(f"| {s['claim']} | {len(con)} ({lv['claim']}/{lv['reason']}/{lv['displaced']}) | {rv} "
+                       f"| {abcd(s['redteam'])} | {abcd(s['review'])} | {abcd(s['claim_level_CL'])} "
+                       f"| {s['wording_log']} |")
+        md += [f"## {s['claim']}", "",
+               f"- Contrary entries: {len(con)} (claim {lv['claim']}, reason {lv['reason']}, displaced "
+               f"{lv['displaced']}); named in a review file: {rv}; removed_contrary: {s['removed_contrary']}",
+               f"- Red-team answers ({s['redteam']['items']} items): {fmt(s['redteam'])}",
+               f"- Review-response answers ({s['review']['items']} items): {fmt(s['review'])}",
+               f"- Claim-level CL- items ({s['claim_level_CL']['items']}): {fmt(s['claim_level_CL'])}",
+               f"- wording_log entries: {s['wording_log']}", ""]
+        if con:
+            md += ["| Level | Scope | Work | Stance | review_status | Reviewed by |", "|---|---|---|---|---|---|"]
+            for x in con:
+                md.append(f"| {x['level']} | {x['scope']} | {x['title'].replace('|', '/')} ({x['work_key']}) "
+                          f"| {x['stance'] or '-'} | {str(x['review_status'] or '-').replace('|', '/')[:80]} "
+                          f"| {', '.join(x['reviewed_by']) or 'none'} |")
+            md.append("")
+        if s["unanswered"]:
+            md.append("Findings without an answer type:")
+            for u in s["unanswered"]:
+                md.append(f"- {u['source']} {u['scope']} {u['id']}: {u['finding'].replace(chr(10), ' ')}")
+            md.append("")
+        if s["unknown_shapes"]:
+            md.append("Unrecognised shapes (listed, not counted):")
+            md += [f"- {u}" for u in s["unknown_shapes"]]
+            md.append("")
+    open("redteam-register.md", "w", encoding="utf-8").write("\n".join(md))
+    json.dump({"schema": "midigenesis.paper.redteam.v1", "note": "report only; not part of the counting rule",
+               "claims": sides}, open("redteam-register.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    return summary
 
 
 def countable(r):
@@ -84,6 +314,8 @@ def bibtex(w, key):
 
 def main():
     rev, rclaims, missed = load_reviews()
+    crev = load_contrary_reviews()
+    sides = []
     works, links, reasons_out, claims_out = {}, [], [], []
     for cid in CLAIMS:
         f = f"lit/{cid}.json"
@@ -91,6 +323,7 @@ def main():
             claims_out.append({"id": cid, "missing": True})
             continue
         d = json.load(open(f, encoding="utf-8"))
+        sides.append(redteam_side(cid, d, crev))
         c = {"id": cid, "claim_text": d.get("claim_text"), "revised_claim": d.get("revised_claim"),
              "counterargument": d.get("counterargument"), "closest_work": d.get("closest_work", []),
              "gaps": d.get("gaps"), "review_comment": rclaims.get(cid, ""), "reasons": []}
@@ -188,6 +421,7 @@ def main():
         for m in missed.get(c["id"], []):
             lines.append(f"- Missed by worker (reviewer): {json.dumps(m, ensure_ascii=False)[:400]}")
         lines.append("")
+    lines += write_redteam_outputs(sides)
     open("counterarguments.md", "w", encoding="utf-8").write("\n".join(lines))
 
     # Regenerated assertion outline
