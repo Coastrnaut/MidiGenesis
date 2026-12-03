@@ -34,5 +34,8 @@ $ midigenesis analyze samples/cool_jazz_sketch.mid --weights jazz
 "harmony.scale_alignment": {
 ```
 
-The remaining registry metrics are computed by the analysis library and documented in
-[metric-catalog.md](metric-catalog.md) and [round2-families.md](round2-families.md).
+By default `analyze` reports the 39 baseline metrics. `midigenesis analyze FILE --all` reports every metric of the
+registry instead (one entry per catalogue metric, same entry shape: value, unknown, confidence, explanation; keys in
+sorted order) and adds `metricCount`, the number of entries; the composite, song blocks and hard gate are the same as
+without `--all`. The metrics are documented in [metric-catalog.md](metric-catalog.md) and
+[round2-families.md](round2-families.md).
