@@ -323,6 +323,10 @@ def main() -> int:
     # ---- M5 stated attributes
     by_cell = {(r["arm"], r["prompt"], r["seed"]): r for r in rows}
     prox = {(p["arm"], p["prompt"], p["seed"]): p for p in proxies}
+    keys = [(c["provider"], c["arm"], c["prompt"], c["seed"]) for c in rec_cells]
+    if len(keys) != len(set(keys)):
+        raise SystemExit("duplicate recorded LLM cell keys")
+    res["recorded_llm_cell_keys_unique"] = {"cells": len(keys), "unique": len(set(keys))}
     llm_scores = {}
     for c in rec_cells:
         r = by_cell.get((c["arm"], c["prompt"], c["seed"]))

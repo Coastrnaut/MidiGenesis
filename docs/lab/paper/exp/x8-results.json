@@ -2831,7 +2831,7 @@
    "common.py": "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
    "stats.py": "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
    "x8-plan.md": "f121287d88e127070b1d1a06a7320ac5d7242d245eed0a8ec8d2005eb677b87c",
-   "x8_analyze.py": "f57667c0bbc16ff629aad6e235216ce71a078a6e40f06cdd3a90950c220d3c56",
+   "x8_analyze.py": "07af12309c6bab0eece50f3283f330e4d951c3c99dc78a7a07ef754a83972cdd",
    "x8_run.py": "d666df97e016464ae31da83a9fbba36287c23f2b78be659a22200df085122cb1"
   },
   "usd": 0
@@ -2845,5 +2845,9 @@
   "McNemar p values are exploratory (no correction, no intervals); deterministic measures 1-4 are counts.",
   "Claude and Qwen cells are never contrasted with each other."
  ],
+ "recorded_llm_cell_keys_unique": {
+  "cells": 229,
+  "unique": 229
+ },
  "schema": "midigenesis.paper.x8.v1"
 }
