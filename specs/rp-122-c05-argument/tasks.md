@@ -76,3 +76,12 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 - [X] T016 Add the X4 caveats (one command-line principal, no AI actor, false refusals under locks untested, cluster Wilson 0.68-1.00, harness committed after the run) and say "exit codes 5 and 7" in docs/lab/paper/argument-nodes/C05.md per FR-005 (partial)
 - [X] T017 Update the final wording with the reviewer's revised-claim tail, remove the stale "(pending re-review)" markers and open items, keep the body <= 275 words in docs/lab/paper/argument-nodes/C05.md per FR-010/FR-011/SC-002 (partial)
 - [X] T018 Re-run quickstart checks 1-7 and the trace table; record in SCRATCH/verify-node.md per SC-003 (partial)
+
+## Phase 8: Convergence
+
+- [X] T019 Update the claim level of docs/lab/paper/lit/C05.json: revised_claim per the red team's proposed_claim_wording (adapted to verified numbers), counterargument with the red team's strongest counterargument and the honest answer, gaps, a claim-level redteam_response for claim_verdict narrow and strongest_counterargument, and a wording_log entry per redteam-C05 claim_verdict (contradicts)
+- [X] T020 Rewrite "Claim (final)" in docs/lab/paper/argument-nodes/C05.md (<= 60 words, no stronger than revised_claim) per FR-011 and redteam-C05 proposed_claim_wording (contradicts)
+- [X] T021 Rewrite "Warrant" in docs/lab/paper/argument-nodes/C05.md from counted links only (R1 fact grounding; R2 mechanical application; R3 explicit rules, both error directions; R4 coarse classification) per FR-002/FR-003 (contradicts)
+- [X] T022 Rewrite "Qualifiers" with counted links per reason and the pending items (Done Is Not Correct, StruSpec, red-team merges) marked "(pending re-review)" per FR-010 (partial)
+- [X] T023 Replace "Strongest counterargument" with the red team's strongest counterargument (unmeasured endpoint; ABC-Eval error detection; Olausson; key analyzer error; Barkley for the Qwen arm; own runs) and the honest answer (concession, narrowed claim) per FR-004 and RP-122 acceptance (contradicts)
+- [X] T024 Keep Experiments and Edges, set Check to pending lead re-review of the RP-142 reconciliation, trim body to <= 275 words (target 250) and count words per SC-002 (partial) — body 271 words (incl. markup), claim 45 words

@@ -42,3 +42,26 @@ doi:10.1145/3491102.3517582,AI Chains: Transparent and Controllable Human-AI Int
 doi:10.1145/3706598.3713581,Interactive Debugging and Steering of Multi-Agent AI Systems,2025,full_text,include,"RP-057 revision 3, round 3: mixed, moved from contrary to links (inspection localizes errors but is slow; 2 of 8 is steering)",C05-R4
 doi:10.1145/3613904.3641895,The HaLLMark Effect: Supporting Provenance and Transparent Use of Large Language Models in Writing with Interactive Visualization,2024,full_text,exclude,"RP-057: attributes authorship, not failures (OpenAlex W4396827151)",C05-R4
 openalex:W7213331075,ScorePrompts: Natural-Language Exploration of Symbolic Music Scores through Analysis,2026,title,exclude,"RP-054 round 3: lead candidate, not merged (possible LLM plus score-analysis tool study; title only)",C05-R1
+arxiv:2410.19385,Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Language Models,2024,full_text,include,"RP-054 red team RP-142: contrary, tools raised hallucination for an 8B model (Table 4)",C05-R1
+doi:10.52202/079017-1053,ClashEval: Quantifying the tug-of-war between an LLM internal prior and external evidence,2024,full_text,include,"RP-054 red team RP-142: contrary (mixed), adoption of wrong context",C05-R1
+arxiv:2302.00093,Large Language Models Can Be Easily Distracted by Irrelevant Context,2023,full_text,include,RP-054 red team RP-142: contrary (indirect),C05-R1
+arxiv:2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,full_text,include,"RP-054 red team RP-142: music contrary, key analyzer 0.750 agreement",C05-R1
+doi:10.1109/icassp55912.2026.11463289,ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following,2026,full_text,include,"RP-054 red team RP-142: music contrary, error detection F1<=27.2",C05-R1
+arxiv:2407.21531,Can LLMs Reason in Music? An Evaluation of LLMs Capability of Music Understanding and Generation,2024,full_text,include,RP-054 red team RP-142: music contrary (indirect),C05-R1
+arxiv:2410.06992,SWE-Bench+: Enhanced Coding Benchmark for LLMs,2024,full_text,include,"RP-055 red team RP-142: contrary, leakage and weak tests",C05-R2
+arxiv:2605.12270,Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues,2026,full_text,include,"RP-055 red team RP-142: contrary, edit-step failures 1.6%",C05-R2
+arxiv:2609.38257,How Should Diffusion Language Models Edit Code?,2026,full_text,include,RP-055 red team RP-142: contrary (mixed),C05-R2
+doi:10.1109/ase63991.2025.00137,"Characterizing Multi-Hunk Patches: Divergence, Proximity, and LLM Repair Challenges",2025,full_text,include,RP-055 red team RP-142: contrary (mixed),C05-R2
+arxiv:2610.35328,Constrained Decoding: Harmful or Beneficial? Revisiting Its Impact on LLM Performance,2026,full_text,include,RP-055 red team RP-142: context link against Tam et al.,C05-R2
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,include,"RP-056 red team RP-142: contrary, matched-budget repair",C05-R3
+arxiv:2410.06992,SWE-Bench+: Enhanced Coding Benchmark for LLMs,2024,full_text,include,"RP-056 red team RP-142: contrary, weak tests (also C05-R2)",C05-R3
+arxiv:2605.12270,Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues,2026,full_text,include,"RP-056 red team RP-142: contrary, false rejections 16.5% (also C05-R2)",C05-R3
+arxiv:2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,full_text,include,"RP-056 red team RP-142: music contrary, key verifier error (also C05-R1)",C05-R3
+arxiv:2607.18261,When JSON Is Not Enough: Semantic Reliability of Schema-Constrained LLM Ordering Agents,2026,full_text,include,RP-056 red team RP-142: contrary (weak),C05-R3
+arxiv:2611.10063,Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM Agents Take CAD Actions,2026,full_text,include,"RP-056 red team RP-142 missed_supporting: link, awaiting re-review",C05-R3
+arxiv:2509.03312,AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems?,2026,full_text,include,"RP-057 red team RP-142: contrary, step attribution (Table 1 raw)",C05-R4
+doi:10.18653/2026.emnlp-main.925,AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents,2026,full_text,include,"RP-057 red team RP-142: contrary, tool-use step localization 11.6%",C05-R4
+doi:10.5281/zenodo.23072657,How Well Do Agent Failure Taxonomies Travel?,2026,full_text,include,"RP-057 red team RP-142: contrary, label noise (unreviewed)",C05-R4
+doi:10.52202/075280-3275,Language Models Dont Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting,2023,full_text,include,RP-057 red team RP-142: contrary (mixed),C05-R4
+doi:10.1145/3731120.3744592,Correctness is not Faithfulness in Retrieval Augmented Generation Attributions,2025,full_text,include,RP-057 red team RP-142: contrary (mixed),C05-R4
+arxiv:2608.25920,Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems,2026,full_text,include,RP-057 red team RP-142: mixed,C05-R4
