@@ -25,6 +25,7 @@ midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FIL
 midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
 ```
 
 Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
@@ -35,6 +36,16 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
+low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among
+parts that play together), flags overlapping parts with their colliding notes, and measures
+`arrangement.register_collisions` by compiling the plan and each candidate layout over the seeds (default 1,2,3). A
+changed layout is suggested only when its mean collision rate is strictly lower; otherwise the plan is kept. `--out`
+writes the proposed plan to a new file (the input path is refused with `registers.same_path`); the plan itself is never
+changed. The MCP tool `mgl.registers` returns the same report and proposed text, and the studio offers octave moves
+for the song on screen under Tools > Register planner. Contract:
+`specs/638-mg-638-whole-mix-register-planner/contracts/register-planner.md`.
 
 ## A plan from start to finish
 
