@@ -1,7 +1,7 @@
 {
  "claim": "C05",
  "claim_text": "Executable musical tools can reduce unsupported revision diagnoses.",
- "revised_claim": "In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests, and step-level attribution from traces is unreliable for models and only moderately consistent between people.",
+ "revised_claim": "In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.",
  "reasons": [
   {
    "id": "C05-R1",
@@ -120,7 +120,8 @@
      "redteam_note": "RP-142 cherry_picking: lower EM now reported next to the hallucination share.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: added FEVER (ReAct 60.9 vs CoT 56.3) and ReAct+CoT-SC 35.1 so the accuracy caveat is not one-sided."
-     ]
+     ],
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
@@ -176,7 +177,7 @@
      "source_url": "https://arxiv.org/abs/2410.19385",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.19385): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -213,7 +214,7 @@
      "source_url": "https://arxiv.org/abs/2404.10198",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/079017-1053): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -221,7 +222,7 @@
       "date": "2026-12-03",
       "by": "RP-054 (red-team reconciliation)"
      },
-     "bearing": "Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (GPT-4o 0.61; Claude Opus 0.16).",
+     "bearing": "Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).",
      "stance": "mixed",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: replaced the flat 'over 60%' with the per-model range (GPT-4o 0.61, GPT-3.5 0.63, Claude Opus 15.7% in Sec 4.1)."
@@ -239,7 +240,7 @@
      "url": "https://arxiv.org/abs/2302.00093",
      "access": "full_text",
      "locator": "Sec 1 contributions item 1 (p2); Sec 4 results (p5)",
-     "finding": "Macro accuracy (the share of base problems solved under every distractor variant) was at most 18% for problems solved without distractors and below 30% after adding distractors, while micro accuracy (per variant) stayed 54-93% (Table 3); least-to-most with self-consistency reached 45% macro.",
+     "finding": "Macro accuracy (the share of base problems solved under every distractor variant) was at most 18% for problems solved without distractors and below 30% after adding distractors, while micro accuracy (per variant) stayed 29-93% (54-93% without zero-shot CoT; Table 3); least-to-most with self-consistency reached 45% macro.",
      "entailment": "contrary (indirect): irrelevant context lowers consistency; verbose tool output (note dumps) contains facts irrelevant to a given diagnosis.",
      "context": "GSM-IC: 58,052 GSM8K variants with one irrelevant sentence added; code-davinci-002 and text-davinci-003 with CoT, 0-CoT, least-to-most and program prompting.",
      "limitations": "Injected text, not tool observations; 2022-era models; mitigations (self-consistency, ignore-instruction) partly recover. Indirect: bears on verbose tool output that includes facts irrelevant to the diagnosis.",
@@ -250,7 +251,7 @@
      "source_url": "https://arxiv.org/abs/2302.00093",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2302.00093): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -258,7 +259,7 @@
       "date": "2026-12-03",
       "by": "RP-054 (red-team reconciliation)"
      },
-     "bearing": "Irrelevant added context broke all-variants consistency (macro accuracy below 30%, micro 54-93%).",
+     "bearing": "Irrelevant added context broke all-variants consistency (macro accuracy below 30%, micro 29-93%).",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: stated that 18%/30% are macro (all-variants) accuracy; micro 54-93%; LTM+SC 45% macro (Table 3)."
      ]
@@ -286,7 +287,7 @@
      "source_url": "https://arxiv.org/abs/2609.23665",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.23665): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -312,7 +313,7 @@
      "url": "https://arxiv.org/abs/2509.23350",
      "access": "full_text",
      "locator": "Abstract; Sec 3 (Error Detection task construction, five injected error types); Sec 4.2 Table 3",
-     "finding": "Basic syntax tasks exceeded 90% for five of seven models (one at 65.00), but Error Detection macro-F1 was 6.3-27.2 across all seven models (segment-level averages 28.5-44.7; overall 40.2-55.0). The injected errors are rule-checkable (invalid metadata, invalid tokens, wrong bar durations, leaps over 10 degrees, accidentals outside the key; Sec 3), inserted at random into 22 expert-selected scores (220 items).",
+     "finding": "Basic syntax tasks exceeded 90% for five of seven models (the other two at 65.00 and 82.17), but Error Detection macro-F1 was 6.3-27.2 across all seven models (segment-level averages 28.5-44.7; overall 40.2-55.0). The injected errors are rule-checkable (invalid metadata, invalid tokens, wrong bar durations, leaps over 10 degrees, accidentals outside the key; Sec 3), inserted at random into 22 expert-selected scores (220 items).",
      "entailment": "mixed (music, indirect): no tool condition; unaided LLMs miss exactly the errors a deterministic checker finds. Against LLM-only diagnosis of scores; for handing rule checks to tools (C05-R3). It does not measure diagnosis after a tool has returned note facts.",
      "context": "1,086 ABC-notation items in 10 sub-tasks; seven LLMs (DeepSeek, Gemini 2.5, GPT-5 family), temperature 0, no CoT.",
      "limitations": "No tool condition; 4-page ICASSP paper; 22 source scores. Errors are synthetic and rule-checkable, so it measures unaided detection, not the diagnosis an agent makes from tool facts.",
@@ -323,7 +324,7 @@
      "source_url": "https://arxiv.org/abs/2509.23350",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1109/icassp55912.2026.11463289): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -360,7 +361,7 @@
      "source_url": "https://arxiv.org/abs/2407.21531",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2407.21531): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -388,7 +389,7 @@
      "cache_file": "docs/pdf/arxiv-2405.15793.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "same work as the C05-R2/R3 link arxiv:2405.15793",
       "hash_match": true,
@@ -403,7 +404,7 @@
     }
    ],
    "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested. Revision 3 (red team RP-142, verdict concede): reason limited to fact grounding; fewer unsupported diagnoses is not claimed, and the sign for small local models is not established.",
-   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (GPT-4o 0.61, Claude Opus 0.16; ClashEval); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
+   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "concede",
@@ -423,7 +424,7 @@
      {
       "id": "RT1-02",
       "finding": "missed_contrary: ClashEval (>60% adoption of incorrect context).",
-      "response": "Verified (Sec 4.1, Table 2). Conceded as scope: grounding transmits tool errors, so the reason depends on the analyzer being right. The '>60%' is model-dependent: GPT-4o 0.61 and GPT-3.5 0.63 chose wrong context over a correct prior, Claude Opus 15.7% (Sec 4.1).",
+      "response": "Verified (Sec 4.1, Table 2). Conceded as scope: grounding transmits tool errors, so the reason depends on the analyzer being right. The '>60%' is model-dependent: GPT-4o 0.61 and GPT-3.5 0.63 chose wrong context over a correct prior, Claude Opus 0.313 on the same Table 2 statistic (15.7% overall context bias, Sec 4.1).",
       "action": "merged as contrary (mixed)",
       "evidence": [
        "doi:10.52202/079017-1053"
@@ -540,7 +541,7 @@
   {
    "id": "C05-R2",
    "text": "Because structured patches make edits executable.",
-   "revised_text": "Because range- or diff-bounded edit actions make a malformed or misplaced edit fail visibly when applied instead of silently rewriting the whole artifact; in two 2023-24 SWE-bench studies and one controlled interface comparison they resolved more tasks than whole-file rewrites (10.3% to 15.0% on 300 instances in one run; 2.2% to 4.8% for one model; 11.4% to 23.3% for diffusion code models on CanItEdit), but that benchmark's passes are inflated by leakage and weak tests, frontier models editing with plain shell commands now rarely fail at the edit step, and the advantage depends on locating every region, so no task-resolution benefit is claimed for scores.",
+   "revised_text": "Because range- or diff-bounded edit actions make a malformed or misplaced edit fail visibly when applied instead of silently rewriting the whole artifact; in two 2023-24 SWE-bench studies and one interface comparison with unmatched fine-tuning recipes they resolved more tasks than whole-file rewrites (10.3% to 15.0% on 300 instances in one run; 2.2% to 4.8% for one model; 11.4% to 23.3% for diffusion code models on CanItEdit), but that benchmark's passes are inflated by leakage and weak tests, frontier models editing with plain shell commands now rarely fail at the edit step, and the advantage depends on locating every region, so no task-resolution benefit is claimed for scores.",
    "status": "narrowed (mechanical application; no task-resolution claim for scores)",
    "links": [
     {
@@ -640,8 +641,8 @@
      "url": "https://arxiv.org/abs/2609.38257",
      "access": "full_text",
      "locator": "Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",
-     "finding": "Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%.",
-     "entailment": "Mixed, mostly supporting: the only controlled interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.",
+     "finding": "Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%. Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors.",
+     "entailment": "Mixed, mostly supporting: the only head-to-head interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.",
      "context": "Masked diffusion code models on CanItEdit with four interfaces: whole-file rewrite, search-and-replace, locate-then-infill, token-level editing; oracle and corruption controls.",
      "limitations": "Diffusion LMs, not autoregressive chat LLMs; 210 instances; preprint; rows are operating points (different recipes). Supports bounded edits in its own setting; benefit conditional on correct localization.",
      "directness": "indirect",
@@ -651,7 +652,7 @@
      "source_url": "https://arxiv.org/abs/2609.38257",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: supports, indirect; counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.38257): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -703,7 +704,7 @@
       "source_url": "https://arxiv.org/abs/2610.35328",
       "revision": 3,
       "merged_from": "redteam-RP-142",
-      "review_status": "awaiting re-review",
+      "review_status": "reviewed (review-round5-C05: accurate yes, context only)",
       "verified": {
        "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2610.35328): title and year match; title checked on the PDF first page",
        "hash_match": true,
@@ -759,7 +760,7 @@
      "source_url": "https://arxiv.org/abs/2410.06992",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.06992): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -795,7 +796,7 @@
      "source_url": "https://arxiv.org/abs/2605.12270",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2605.12270): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -831,7 +832,7 @@
      "source_url": "https://arxiv.org/abs/2506.04418",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1109/ase63991.2025.00137): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -863,7 +864,7 @@
      "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
     }
    ],
-   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (awaiting re-review) is the one controlled interface comparison, search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models. The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.",
+   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%) instead of corrupting the file. The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -893,7 +894,7 @@
      {
       "id": "RT2-03",
       "finding": "missed_contrary: Tao et al. 2026 (search-and-replace best overall, 11.3% multi-span).",
-      "response": "Verified (Table 1). Search-and-replace beat whole-file rewrite in every column (23.3 vs 11.4 overall, 3.5 multi-span), the only controlled interface comparison in the record, so the work favours R2 and is moved to links (indirect, diffusion LMs, awaiting re-review). Conceded: the benefit depends on localization (11.3% multi-span; gold regions 25.4%).",
+      "response": "Verified (Table 1). Search-and-replace beat whole-file rewrite in every column (23.3 vs 11.4 overall, 3.5 multi-span), the only head-to-head interface comparison in the record (recipes not matched; the authors call the rows operating points), so the work favours R2 and is moved to links (indirect, diffusion LMs; counted by review-round5-C05). Conceded: the benefit depends on localization (11.3% multi-span; gold regions 25.4%).",
       "action": "moved from contrary to links (mixed, mostly supporting); revised_text cites it",
       "evidence": [
        "arxiv:2609.38257"
@@ -963,7 +964,7 @@
      {
       "id": "RT2-10",
       "finding": "base_rate_comment: 5 opposes / 5 supports / 22 mixed; the 3:4 ratio matches, but both task-resolution links share one contaminated instrument.",
-      "response": "Agreed. The earlier '3 counted links' was false under integrate.py after commit 2c39d7e6 (SWE-agent and SWE-bench had lost source_url; 1 counted). With source_url restored and review-round4-C05: 3 counted links (SWE-agent direct, SWE-bench direct, Diff-XYZ indirect) plus Tao awaiting re-review : 7 contrary. The shared-instrument problem is answered by withdrawing the task-resolution claim.",
+      "response": "Agreed. The earlier '3 counted links' was false under integrate.py after commit 2c39d7e6 (SWE-agent and SWE-bench had lost source_url; 1 counted). With source_url restored and review-round4-C05: 4 counted links per review-round5-C05 (SWE-agent and SWE-bench direct; Diff-XYZ and Tao indirect) : 7 contrary. The shared-instrument problem is answered by withdrawing the task-resolution claim.",
       "action": "source_url restored; counts restated; contrary list 8 -> 7 (Tao moved to links)",
       "evidence": [
        "arxiv:2410.06992"
@@ -1125,7 +1126,7 @@
     {
      "work_key": "arxiv:2611.10063",
      "title": "Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM Agents Take CAD Actions",
-     "authors": "Carson CONCEPTION Rodrigues; Clive Rodrigues; Aravind Reddy G",
+     "authors": "Carson Rodrigues; Clive Rodrigues; Aravind Reddy G",
      "year": 2026,
      "venue": "arXiv",
      "doi": "10.48550/arxiv.2611.10063",
@@ -1134,7 +1135,7 @@
      "url": "https://arxiv.org/abs/2611.10063",
      "access": "full_text",
      "locator": "Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table",
-     "finding": "Over 13 parametric-CAD tasks, four models and 156 attempts per architecture, single-shot agents claimed completion on 153/156 attempts and were silently wrong on 22/156 (14.1%); a tool-use loop enforcing measure-then-claim cut silent failures to 5/156 (3.2%; McNemar p<1e-4), raised claim precision from 64.1% to 96.0% and success from 64.1% to 77.6%. Rerun under the legacy claim contract with identical feedback, the tool loop had 14/156 silent failures against 5 (Fisher p=0.056; haiku 6 vs 1, sonnet 4 vs 0, deepseek 4 vs 2, qwen 0 vs 2) and claim precision 67.6% vs 96.0% (p<1e-9).",
+     "finding": "Over 13 parametric-CAD tasks, four models and 156 attempts per architecture, single-shot agents claimed completion on 153/156 attempts and were silently wrong on 22/156 (14.1%); a tool-use loop enforcing measure-then-claim cut silent failures to 5/156 (3.2%; McNemar p<1e-4), raised claim precision from 64.1% to 96.0% and success from 64.1% to 77.6%. Rerun under the legacy claim contract with identical feedback, the tool loop had 14/156 silent failures against 5 (Fisher p=0.056; haiku 6 vs 1, sonnet 4 vs 0, deepseek 4 vs 2, qwen 0 vs 2) and claim precision 67.6% vs 96.0% (p<1e-9). The legacy-contract arm's success was 64.1%, equal to single-shot, against 77.6% (p=0.013), so feedback without the claim rule did not raise success either.",
      "entailment": "Supports (direct, preprint): tool measurements plus a harness rule refusing completion claims on unmeasured parts cut unsupported completion claims; the closest test of the C05 endpoint found. Placement under R3 fits (a validation rule on claims). Attribution limits: feedback alone (legacy contract) already lowered silent failures from 22 to 14 (unpaired, untested), and the contract's own silent-failure effect is marginal by the authors' account (14 vs 5, p=0.056, one model reversed, the sonnet and qwen legacy arms run three months later, sonnet through a different gateway); only the claim-precision effect of the contract (67.6% vs 96.0%) is strong.",
      "context": "13 parametric-CAD specification tasks with kernel-measured oracles; four models from four vendors; n=156 attempts per architecture; cluster-robust intervals and paired McNemar tests.",
      "limitations": "Single vendor-team unreviewed preprint, CAD not music, 13 tasks, four models. Recorded because it is the closest direct test of the C05 mechanism (unsupported completion claims fell when the agent had to measure first).",
@@ -1145,7 +1146,7 @@
      "source_url": "https://arxiv.org/abs/2611.10063",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review (corrections required by review-round4-C05 applied 2026-12-03; review-round4-C05 recorded finding_accurate 'partly', so integrate.py does not count it until a review confirms the fix)",
+     "review_status": "reviewed (review-round5-C05: supports, direct; counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2611.10063): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1154,7 +1155,7 @@
       "by": "RP-056 (red-team reconciliation)"
      },
      "counterevidence": "The contract ablation's silent-failure difference is marginal (Fisher p=0.056), reversed for one model (qwen 0 vs 2) and confounded by time and routing for two arms; a planner-coder-checker pipeline matched precision at lower coverage with no success gain.",
-     "verdict_round3": "pending re-review (superseded by review-round4-C05)",
+     "verdict_round3": "superseded (review-round4-C05 partly; review-round5-C05 supports, direct, counted)",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: entailment and counterevidence corrected: feedback alone 22 -> 14; contract silent-failure effect marginal (p=0.056, qwen reversed, time/gateway confounds); claim precision effect strong; mechanism = tool measurements plus a claim rule."
      ]
@@ -1249,7 +1250,7 @@
      "source_url": "https://arxiv.org/abs/2306.09896",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2306.09896): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1285,7 +1286,7 @@
      "source_url": "https://arxiv.org/abs/2410.06992",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.06992): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1321,7 +1322,7 @@
      "source_url": "https://arxiv.org/abs/2605.12270",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2605.12270): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1357,7 +1358,7 @@
      "source_url": "https://arxiv.org/abs/2609.23665",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.23665): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1405,8 +1406,8 @@
      "bearing": "Schema-valid output reached 100% validity with about 80% semantic success."
     }
    ],
-   "note": "Revision 3 (red team RP-142, verdict narrow): limited to explicit, checkable rules; false passes and false rejections conceded; validation does not repair diagnoses. Round 4 (review-round4-C05, 2026-12-03): StruSpec reviewed and counted (first music-domain link); Done Is Not Correct corrected (ablation limits stated), awaiting re-review; Jiang relabelled indirect for R3.",
-   "argument_note": "SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint, correction pending re-review: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; schema-valid orders about 80% semantically right; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.",
+   "note": "Revision 3 (red team RP-142, verdict narrow): limited to explicit, checkable rules; false passes and false rejections conceded; validation does not repair diagnoses. Round 4 (review-round4-C05, 2026-12-03): StruSpec reviewed and counted (first music-domain link); Done Is Not Correct corrected (ablation limits stated) and counted by review-round5-C05; Jiang relabelled indirect for R3.",
+   "argument_note": "SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; schema-valid orders about 80% semantically right; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -1466,7 +1467,7 @@
      {
       "id": "RT3-06",
       "finding": "missed_supporting and must_answer: cite Done Is Not Correct as the closest direct support.",
-      "response": "Verified (Abstract, F1 ablation paragraph). Merged as a link; corrected per review-round4-C05 (not yet counted: the review recorded the finding as partly accurate, so it awaits confirmation) with its limits stated: the cut came from tool measurements plus a rule refusing unmeasured completion claims; feedback alone under the legacy contract already lowered silent failures from 22 to 14 of 156, and the contract's own silent-failure effect is marginal (14 vs 5, Fisher p=0.056, qwen reversed 0 vs 2, two legacy arms run three months later, one through a different gateway); only its claim-precision effect (67.6% vs 96.0%) is strong.",
+      "response": "Verified (Abstract, F1 ablation paragraph). Merged as a link; corrected per review-round4-C05 (counted, direct, by review-round5-C05) with its limits stated: the cut came from tool measurements plus a rule refusing unmeasured completion claims; feedback alone under the legacy contract already lowered silent failures from 22 to 14 of 156, and the contract's own silent-failure effect is marginal (14 vs 5, Fisher p=0.056, qwen reversed 0 vs 2, two legacy arms run three months later, one through a different gateway); only its claim-precision effect (67.6% vs 96.0%) is strong.",
       "action": "link entailment and counterevidence corrected; R1 note and argument_note updated",
       "evidence": [
        "arxiv:2611.10063"
@@ -1496,7 +1497,7 @@
      {
       "id": "RT3-09",
       "finding": "base_rate_comment: 8 opposes / 17 supports / 20 mixed; all countable links are code, the only music study is unreviewed, false-rejection and budget-matched evidence absent.",
-      "response": "Agreed. The earlier '3 counted links (+2 pending)' was false under integrate.py after commit 2c39d7e6 (SWE-agent and Self-Debug had lost source_url; 1 counted). With source_url restored and review-round4-C05: 4 counted links (SWE-agent, Self-Debug, StruSpec direct; Kamoi indirect), plus Done Is Not Correct corrected and awaiting re-review : 8 contrary. StruSpec (music programming language, not scores or MIDI) is the only music support; false-rejection and budget-matched evidence are merged.",
+      "response": "Agreed. The earlier '3 counted links (+2 pending)' was false under integrate.py after commit 2c39d7e6 (SWE-agent and Self-Debug had lost source_url; 1 counted). With source_url restored and review-round4-C05: 5 counted links per review-round5-C05 (SWE-agent, Self-Debug, StruSpec, Done Is Not Correct direct; Kamoi indirect) : 8 contrary. StruSpec (music programming language, not scores or MIDI) is the only music support; false-rejection and budget-matched evidence are merged.",
       "action": "source_url restored; counts restated",
       "evidence": [
        "doi:10.31224/7995"
@@ -1647,7 +1648,7 @@
      "finding": "On 536 failure trajectories from AG2, CrewAI and Magentic-One, three annotators with software-engineering backgrounds, after calibration, independently chose the earliest actionable trace node: exact node agreement 73.88% among all three and 95.90% for at least two; Fleiss kappa 0.62 for the primary failure category and 0.81 for node type (Sec 4.3); a fourth annotator adjudicated, and final labels differed from the initial union in 113 of 536 (21.08%). A trace-localized symptom intervention repaired 20.15% in one attempt against at most 6.90% for task-level reruns with three attempts, and beat random- and last-node interventions at the same replay budget; unguided reruns reproduced failures in 67.97% of cases.",
      "entailment": "Supports (direct, preprint): recorded traces let trained people agree moderately to substantially on the failing step and its category, and anchoring repair on the localized trace node repaired about three times as many failures as reruns. Agreement is not accuracy; rerun nondeterminism limits reproduction.",
      "context": "SymTrace replays recorded MAS trajectories to anchors; SymFail: 536 human-annotated failure trajectories across three MAS frameworks.",
-     "limitations": "Unreviewed preprint; multi-agent text and code systems, not music; agreement among three annotators, not attribution accuracy against an independent truth (a fourth annotator adjudicated); Fig 1 is a single illustrative case of diagnosis instability, not a rate.",
+     "limitations": "Unreviewed preprint; multi-agent text and code systems, not music; agreement among three annotators, not attribution accuracy against an independent truth (a fourth annotator adjudicated); Fig 1 is a single illustrative case of diagnosis instability, not a rate. The adjudicated final annotation was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3).",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "40419265e399a194a72c103f4003f8239ab277fcccf40340018d7caf2ee43b5a",
@@ -1699,7 +1700,7 @@
      "source_url": "https://arxiv.org/abs/2509.03312",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2509.03312): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1768,7 +1769,7 @@
      "source_url": "https://doi.org/10.5281/zenodo.23072657",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.5281/zenodo.23072657): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1839,7 +1840,7 @@
      "source_url": "https://arxiv.org/abs/2412.18004",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1145/3731120.3744592): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1855,7 +1856,7 @@
     }
    ],
    "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not. Revision 3 (red team RP-142, verdict concede): limited to coarse classification by trained annotators; step attribution conceded as unreliable; ReAct moved to context. Round 4 (review-round4-C05, 2026-12-03): links capped at 5 per FR-006 (MAST, Who&When, AI Chains, AGDebugger, Repair or Resample); ReAct and Cococo kept as context_links.",
-   "argument_note": "MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy, and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.",
+   "argument_note": "MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases), and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "concede",
@@ -2046,7 +2047,7 @@
    "how_it_compares": "Agent-computer interface with range edit command and linter guardrail; MidiGenesis's MCP tool registry with staged proposals is the musical analogue."
   }
  ],
- "gaps": "No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison (Tao et al., pending re-review). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.",
+ "gaps": "No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
   "2026-12-03 evidence round 2 worker: argument notes added; C05-R2 new contrary (Cheng et al., Findings ACL 2026), revision 3.",
@@ -2073,7 +2074,30 @@
   "2026-12-03 RP-057 review-round4-C05 (r4_revised_text, t023_recommendation): C05-R4 revised_text replaced with the reviewer's wording ('human step attribution is unmeasured' was false against Repair or Resample Sec 4.3; MAST 'three expert annotators'); T023 resolved by capping links at 5 (ReAct and Cococo to context_links; Repair or Resample moved from contrary to links); was: \"Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 while its authors refined the taxonomy, 0.79 in one out-of-domain round with the finalized taxonomy, same team); automated attribution of a failure to a step is unreliable (best step accuracy 14-41%, 11.6% for tool-use hallucinations), human step attribution is unmeasured, public failure labels are noisy, and the reasoning text in a trace need not reveal the cause.\".",
   "2026-12-03 RP-054/RP-056/RP-057 provenance completeness: source_url also recorded on the four pre-revision-3 links that counted without one (ReAct R1, CRITIC R1, Kamoi R3 as arXiv 2406.01297v3, Who&When R4), each matched to its docs/pdf copy by first-page arXiv id and recomputed sha256; counting unchanged.",
   "2026-12-03 RP-122 review-round4-C05 (claim_wording, because_tests claim/R4): revised_claim replaced with the reviewer's proposed_revised_claim (traces added to the main clause so R4 supports it; Barkley measured wrong answers with model-called tools; 'pending re-review' dropped; the claim rule's marginal own share added per the Done Is Not Correct ablation); was: \"In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits (hallucination measured directly only in ReAct's 200 labelled HotpotQA trajectories, at lower task accuracy than chain-of-thought; one CAD preprint found that a measure-then-claim loop cut silent failures from 14.1% to 3.2%, pending re-review); whether musical tools reduce unsupported diagnoses is untested, tools raised hallucination for an 8B open model, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests, and traces support coarse failure classification, not reliable attribution of a failure to its step.\".",
-  "2026-12-03 RP-122 review-round4-C05 (RTC-02 partly answered): counterargument keeps the concession and adds the partial answer (rule-checkable ABC-Eval errors; StruSpec verifier; MusicRLVR meter 400/400; Barkley harness-injected search); was: \"Red team RP-142 (strongest counterargument): the endpoint, unsupported revision diagnoses, is measured by no study with musical tools; tools ground facts, not diagnoses. LLMs are weakest at locating errors in scores (ABC-Eval error-detection macro-F1 at most 27.2), with tests as validators the repair bottleneck was the model's own feedback (Olausson et al. 2024), a content-based key analyzer agreed with corpus labels on 0.750 of 400 tunes (MusicRLVR), and for Llama-3.1-8B adding tools lowered GSM8K accuracy from 83.47% to 60.23% and raised hallucinated answers (Barkley and van der Merwe 2024), matching the paper's own exploratory runs (diagnosis tool misleading on 2 of 4 songs; Qwen 0 tool calls). Answer: conceded. The claim is narrowed to fact grounding and explicit-rule validation in text and code agents; the musical endpoint and the sign of the effect for small local models are stated as untested. Earlier counterarguments remain: extra information or calls rather than grounding (Kamoi et al. 2024 Sec 5.1), format costs (Tam et al. 2024, contested by Nguyen et al. 2026), and non-local edits favouring whole files (Andrejev 2026, preprint).\"."
+  "2026-12-03 RP-122 review-round4-C05 (RTC-02 partly answered): counterargument keeps the concession and adds the partial answer (rule-checkable ABC-Eval errors; StruSpec verifier; MusicRLVR meter 400/400; Barkley harness-injected search); was: \"Red team RP-142 (strongest counterargument): the endpoint, unsupported revision diagnoses, is measured by no study with musical tools; tools ground facts, not diagnoses. LLMs are weakest at locating errors in scores (ABC-Eval error-detection macro-F1 at most 27.2), with tests as validators the repair bottleneck was the model's own feedback (Olausson et al. 2024), a content-based key analyzer agreed with corpus labels on 0.750 of 400 tunes (MusicRLVR), and for Llama-3.1-8B adding tools lowered GSM8K accuracy from 83.47% to 60.23% and raised hallucinated answers (Barkley and van der Merwe 2024), matching the paper's own exploratory runs (diagnosis tool misleading on 2 of 4 songs; Qwen 0 tool calls). Answer: conceded. The claim is narrowed to fact grounding and explicit-rule validation in text and code agents; the musical endpoint and the sign of the effect for small local models are stated as untested. Earlier counterarguments remain: extra information or calls rather than grounding (Kamoi et al. 2024 Sec 5.1), format costs (Tam et al. 2024, contested by Nguyen et al. 2026), and non-local edits favouring whole files (Andrejev 2026, preprint).\".",
+  "2026-12-03 RP-055 review-round5-C05 (fixes_needed 1: Tao recipes not fully matched, Sec 4, Table 1 caption): revised_text of C05-R2 changed: \"in two 2023-24 SWE-bench studies and one controlled interface comparison they resolved more tasks\" -> \"in two 2023-24 SWE-bench studies and one interface comparison with unmatched fine-tuning recipes they resolved more tasks\"; was: \"Because range- or diff-bounded edit actions make a malformed or misplaced edit fail visibly when applied instead of silently rewriting the whole artifact; in two 2023-24 SWE-bench studies and one controlled interface comparison they resolved more tasks than whole-file rewrites (10.3% to 15.0% on 300 instances in one run; 2.2% to 4.8% for one model; 11.4% to 23.3% for diffusion code models on CanItEdit), but that benchmark's passes are inflated by leakage and weak tests, frontier models editing with plain shell commands now rarely fail at the edit step, and the advantage depends on locating every region, so no task-resolution benefit is claimed for scores.\".",
+  "2026-12-03 RP-055 review-round5-C05 (fixes_needed 1 and 3, argument_notes C05-R2): argument_note of C05-R2 changed: \"and Tao et al. (awaiting re-review) is the one controlled interface comparison, search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models.\" -> \"and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%) instead of corrupting the file.\"; was: \"SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (awaiting re-review) is the one controlled interface comparison, search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models. The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.\".",
+  "2026-12-03 RP-055 review-round5-C05 (fixes_needed 1): entailment of arxiv:2609.38257 changed: \"the only controlled interface comparison in the record;\" -> \"the only head-to-head interface comparison in the record;\"; was: \"Mixed, mostly supporting: the only controlled interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.\".",
+  "2026-12-03 RP-055 review-round5-C05 (redteam_response_review badly_answered RT2-03): RT2-03 response no longer calls Tao et al. controlled and records it as counted; was: \"Verified (Table 1). Search-and-replace beat whole-file rewrite in every column (23.3 vs 11.4 overall, 3.5 multi-span), the only controlled interface comparison in the record, so the work favours R2 and is moved to links (indirect, diffusion LMs, awaiting re-review). Conceded: the benefit depends on localization (11.3% multi-span; gold regions 25.4%).\".",
+  "2026-12-03 RP-055 review-round5-C05 (fixes_needed 5): appended to finding of arxiv:2609.38257: \"Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors.\"; was: \"Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%.\".",
+  "2026-12-03 RP-055 review-round5-C05 (redteam_response_review stale RT2-10): counts restated (R2 4 counted, 2 direct); was: \"Agreed. The earlier '3 counted links' was false under integrate.py after commit 2c39d7e6 (SWE-agent and SWE-bench had lost source_url; 1 counted). With source_url restored and review-round4-C05: 3 counted links (SWE-agent direct, SWE-bench direct, Diff-XYZ indirect) plus Tao awaiting re-review : 7 contrary. The shared-instrument problem is answered by withdrawing the task-resolution claim.\".",
+  "2026-12-03 RP-054 review-round5-C05 (fixes_needed 2: same Table 2 statistic): argument_note of C05-R1 changed: \"(GPT-4o 0.61, Claude Opus 0.16; ClashEval)\" -> \"(0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval)\"; was: \"ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (GPT-4o 0.61, Claude Opus 0.16; ClashEval); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).\".",
+  "2026-12-03 RP-054 review-round5-C05 (fixes_needed 2): bearing of doi:10.52202/079017-1053 changed: \"(GPT-4o 0.61; Claude Opus 0.16)\" -> \"(Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31)\"; was: \"Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (GPT-4o 0.61; Claude Opus 0.16).\".",
+  "2026-12-03 RP-054 review-round5-C05 (redteam_response_review badly_answered RT1-02): Claude Opus given on the same Table 2 statistic; was: \"Verified (Sec 4.1, Table 2). Conceded as scope: grounding transmits tool errors, so the reason depends on the analyzer being right. The '>60%' is model-dependent: GPT-4o 0.61 and GPT-3.5 0.63 chose wrong context over a correct prior, Claude Opus 15.7% (Sec 4.1).\".",
+  "2026-12-03 RP-054 review-round5-C05 (fixes_needed 6: Table 3 Basic Syntax Average): finding of doi:10.1109/icassp55912.2026.11463289 changed: \"(one at 65.00)\" -> \"(the other two at 65.00 and 82.17)\"; was: \"Basic syntax tasks exceeded 90% for five of seven models (one at 65.00), but Error Detection macro-F1 was 6.3-27.2 across all seven models (segment-level averages 28.5-44.7; overall 40.2-55.0). The injected errors are rule-checkable (invalid metadata, invalid tokens, wrong bar durations, leaps over 10 degrees, accidentals outside the key; Sec 3), inserted at random into 22 expert-selected scores (220 items).\".",
+  "2026-12-03 RP-054 review-round5-C05 (fixes_needed 6: zero-shot CoT micro 29.0-30.5): finding of arxiv:2302.00093 changed: \"while micro accuracy (per variant) stayed 54-93% (Table 3)\" -> \"while micro accuracy (per variant) stayed 29-93% (54-93% without zero-shot CoT; Table 3)\"; was: \"Macro accuracy (the share of base problems solved under every distractor variant) was at most 18% for problems solved without distractors and below 30% after adding distractors, while micro accuracy (per variant) stayed 54-93% (Table 3); least-to-most with self-consistency reached 45% macro.\".",
+  "2026-12-03 RP-054 review-round5-C05 (fixes_needed 6, consistency with the finding): bearing of arxiv:2302.00093 changed: \"micro 54-93%\" -> \"micro 29-93%\"; was: \"Irrelevant added context broke all-variants consistency (macro accuracy below 30%, micro 54-93%).\".",
+  "2026-12-03 RP-056 review-round5-C05 (fixes_needed 4: PDF p1 and DataCite): authors of arxiv:2611.10063 changed: \"Carson CONCEPTION Rodrigues\" -> \"Carson Rodrigues\"; was: \"Carson CONCEPTION Rodrigues; Clive Rodrigues; Aravind Reddy G\".",
+  "2026-12-03 RP-056 review-round5-C05 (fixes_needed 7, optional): appended to finding of arxiv:2611.10063: \"The legacy-contract arm's success was 64.1%, equal to single-shot, against 77.6% (p=0.013), so feedback without the claim rule did not raise success either.\"; was: \"Over 13 parametric-CAD tasks, four models and 156 attempts per architecture, single-shot agents claimed completion on 153/156 attempts and were silently wrong on 22/156 (14.1%); a tool-use loop enforcing measure-then-claim cut silent failures to 5/156 (3.2%; McNemar p<1e-4), raised claim precision from 64.1% to 96.0% and success from 64.1% to 77.6%. Rerun under the legacy claim contract with identical feedback, the tool loop had 14/156 silent failures against 5 (Fisher p=0.056; haiku 6 vs 1, sonnet 4 vs 0, deepseek 4 vs 2, qwen 0 vs 2) and claim precision 67.6% vs 96.0% (p<1e-9).\".",
+  "2026-12-03 RP-056 review-round5-C05 (fixes_needed 3): note of C05-R3 changed: \"Done Is Not Correct corrected (ablation limits stated), awaiting re-review;\" -> \"Done Is Not Correct corrected (ablation limits stated) and counted by review-round5-C05;\"; was: \"Revision 3 (red team RP-142, verdict narrow): limited to explicit, checkable rules; false passes and false rejections conceded; validation does not repair diagnoses. Round 4 (review-round4-C05, 2026-12-03): StruSpec reviewed and counted (first music-domain link); Done Is Not Correct corrected (ablation limits stated), awaiting re-review; Jiang relabelled indirect for R3.\".",
+  "2026-12-03 RP-056 review-round5-C05 (fixes_needed 3): argument_note of C05-R3 changed: \"Done Is Not Correct (CAD preprint, correction pending re-review:\" -> \"Done Is Not Correct (CAD preprint:\"; was: \"SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint, correction pending re-review: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; schema-valid orders about 80% semantically right; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.\".",
+  "2026-12-03 RP-056 review-round5-C05 (redteam_response_review stale RT3-06): status restated as counted; was: \"Verified (Abstract, F1 ablation paragraph). Merged as a link; corrected per review-round4-C05 (not yet counted: the review recorded the finding as partly accurate, so it awaits confirmation) with its limits stated: the cut came from tool measurements plus a rule refusing unmeasured completion claims; feedback alone under the legacy contract already lowered silent failures from 22 to 14 of 156, and the contract's own silent-failure effect is marginal (14 vs 5, Fisher p=0.056, qwen reversed 0 vs 2, two legacy arms run three months later, one through a different gateway); only its claim-precision effect (67.6% vs 96.0%) is strong.\".",
+  "2026-12-03 RP-056 review-round5-C05 (redteam_response_review stale RT3-09): counts restated (R3 5 counted, 4 direct); was: \"Agreed. The earlier '3 counted links (+2 pending)' was false under integrate.py after commit 2c39d7e6 (SWE-agent and Self-Debug had lost source_url; 1 counted). With source_url restored and review-round4-C05: 4 counted links (SWE-agent, Self-Debug, StruSpec direct; Kamoi indirect), plus Done Is Not Correct corrected and awaiting re-review : 8 contrary. StruSpec (music programming language, not scores or MIDI) is the only music support; false-rejection and budget-matched evidence are merged.\".",
+  "2026-12-03 RP-057 review-round5-C05 (fixes_needed 7, optional): appended to limitations of arxiv:2608.25920: \"The adjudicated final annotation was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3).\"; was: \"Unreviewed preprint; multi-agent text and code systems, not music; agreement among three annotators, not attribution accuracy against an independent truth (a fourth annotator adjudicated); Fig 1 is a single illustrative case of diagnosis instability, not a rate.\".",
+  "2026-12-03 RP-057 review-round5-C05 (argument_notes C05-R4 optional): argument_note of C05-R4 changed: \"agree moderately on the failing step; agreement is not accuracy,\" -> \"agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases),\"; was: \"MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy, and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.\".",
+  "2026-12-03 RP-122 review-round5-C05 (fixes_needed 3): gaps of claim changed: \"(closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal)\" -> \"(closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056)\"; was: \"No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison (Tao et al., pending re-review). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.\".",
+  "2026-12-03 RP-122 review-round5-C05 (fixes_needed 3): gaps of claim changed: \"plus one diffusion-LM interface comparison (Tao et al., pending re-review)\" -> \"plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect)\"; was: \"No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison (Tao et al., pending re-review). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.\".",
+  "2026-12-03 RP-122 review-round5-C05 (fixes_needed 8 optional, claim_wording): revised_claim of claim changed: \"the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests\" -> \"the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes\"; was: \"In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests, and step-level attribution from traces is unreliable for models and only moderately consistent between people.\"."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2113,5 +2137,79 @@
    }
   ],
   "round4": "2026-12-03 RP-122 applied review-round4-C05: RTC-01, RTC-02, RTC-03 updated; answer_type added."
- }
+ },
+ "review_response": [
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-01",
+   "finding": "fixes_needed 1: Tao et al. called controlled; recipes not fully matched (Sec 4, Table 1 caption)",
+   "answer_type": "c",
+   "response": "Conceded and re-read (Sec 4 p.5 'not fully matched'; Table 1 caption 'operating points rather than a causal interface ranking'). Wording replaced by the reviewer's text.",
+   "action": "C05-R2 revised_text, argument_note, Tao entailment, RT2-03; wording_log (RP-055 T038)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-02",
+   "finding": "fixes_needed 2 and badly_answered RT1-02: ClashEval Claude Opus 0.16/15.7% set beside a Table 2 statistic",
+   "answer_type": "c",
+   "response": "Conceded; Table 2 re-read: Context row under Prior Correct is 0.313 for Claude Opus, 0.608 GPT-4o, 0.626 GPT-3.5; 15.7% is the overall context bias of Sec 4.1.",
+   "action": "C05-R1 argument_note, ClashEval bearing, RT1-02 (RP-054 T041)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-03",
+   "finding": "fixes_needed 3 and stale RT2-10, RT3-06, RT3-09: pending/awaiting re-review for Tao and Done Is Not Correct",
+   "answer_type": "c",
+   "response": "Accepted: both counted by review-round5-C05; counts now 3/1, 4/2, 5/4, 4/4.",
+   "action": "node Qualifiers/Warrant/Check, gaps, R2/R3 notes, link review_status, RT2-10, RT3-06, RT3-09 (RP-055 T040, RP-056 T044, RP-122 T028-T029)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-04",
+   "finding": "fixes_needed 4: Done Is Not Correct author 'Carson CONCEPTION Rodrigues'",
+   "answer_type": "c",
+   "response": "Accepted; PDF p1 reads Carson Rodrigues.",
+   "action": "authors field (RP-056 T043)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-05",
+   "finding": "fixes_needed 5: Tao parse 89% / apply 75% unused",
+   "answer_type": "c",
+   "response": "Accepted; Sec 5.1 re-read ('parse and apply rates are 89% and 75%', distinct from syntax errors).",
+   "action": "Tao finding and R2 argument_note (RP-055 T039)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-06",
+   "finding": "fixes_needed 6: ABC-Eval two models below 90; GSM-IC micro range omits zero-shot CoT",
+   "answer_type": "c",
+   "response": "Accepted; ABC-Eval Table 3 Basic Syntax Average 65.00 (DeepSeek-chat) and 82.17 (Gemini-pro); GSM-IC Table 3 zero-shot CoT micro 29.0-30.5 (with SC 64.3), LTM+SC 93.4.",
+   "action": "ABC-Eval finding, GSM-IC finding and bearing (RP-054 T042)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-07",
+   "finding": "fixes_needed 7 (optional): 18.66% unsupported adjudications; legacy-arm success 64.1% vs 77.6%; pin source_url to versions",
+   "answer_type": "b",
+   "response": "Applied the first two after re-reading (Repair or Resample App. B.3 'none in 100 (18.66%)'; Done Is Not Correct p.6 'success of 64.1% against 77.6% (p=0.013)'). Not applied: the source_url pins (abs/2609.38257v1, abs/2611.10063v1, abs/2608.25920v2), because the lead's rules for this round forbid changing source_url; the cached PDFs' first-page ids (v1, v1, v2) are recorded in review-round5-C05 and the lead can pin them.",
+   "action": "Repair or Resample limitations and R4 argument_note; Done Is Not Correct finding (RP-057 T041, RP-056 T045, RP-055 T041)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-08",
+   "finding": "fixes_needed 8 (optional) and claim_wording: bounded-edit advantage also rests on the Tao comparison",
+   "answer_type": "b",
+   "response": "Accepted with the reviewer's wording.",
+   "action": "revised_claim; wording_log (RP-122 T029)"
+  },
+  {
+   "round": "review-round5-C05",
+   "id": "RV5-09",
+   "finding": "contrary_reviews: 19 entries (16 accurate, 3 partly)",
+   "answer_type": "c",
+   "response": "The three partly accurate entries (ClashEval, GSM-IC, ABC-Eval) corrected as RV5-02 and RV5-06; review outcomes recorded in each reviewed contrary review_status.",
+   "action": "contrary review_status (RP-054 T043, RP-055 T040, RP-056 T045, RP-057 T041)"
+  }
+ ]
 }

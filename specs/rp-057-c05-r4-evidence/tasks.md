@@ -110,3 +110,7 @@ MVP = US1 (music link). Then US2, US3.
 - [X] T038 Put Claude-Sonnet-4 40.65% in the AgenTracer finding (drop worker_correction) and add agent-level accuracy 37.9-56.9% handcrafted / 37.3-66.7% automated per review-round4-C05 contrary_reviews arxiv:2509.03312 (partial)
 - [X] T039 Fix the Zenodo label-audit bearing (dataset gap cannot isolate a taxonomy effect; only the 13.5% empty labels show noise) and correct RT4-01; fix the Wallat entailment label (direct) per review-round4-C05 contrary_reviews (partial)
 - [X] T040 Adopt the reviewer's r4_revised_text (human node agreement 74%, kappa 0.62; MAST expert annotators), log in wording_log, rewrite argument_note (<= 4 sentences, counted links) and correct RT4-09 counts per review-round4-C05 because_tests R4, argument_notes C05-R4, redteam_response_review RT4-09 (contradicts)
+
+## Phase 12: Convergence
+
+- [X] T041 Add to the Repair or Resample limitations that the adjudicated final annotation was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3), mention it in the R4 argument_note and record the R4 contrary review outcomes, per review-round5-C05 fixes_needed 7 and argument_notes C05-R4 (partial)
