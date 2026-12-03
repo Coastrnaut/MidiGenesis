@@ -128,3 +128,11 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 ## Phase 12: Convergence
 
 - [X] T032 Add a row to `trace.md` for the code-alignment C17 node change: Qualifiers clause (no engine realises our TENSION), sourced to lit/C17.json C17-R4 argument_note and gaps (src/mgl/compiler.cpp:693), so every node sentence stays traced per quickstart trace audit (partial)
+
+## Phase 13: Convergence
+
+- [X] T033 Replace the C17.gaps code-alignment last clause "TENSION is realised by no engine (compiler.cpp:693)" with the review wording (compose-request projection reports it lossy; the direct compile only stores it, src/mgl/arrangement.cpp:332), per review-round6-C17.json fixes_needed 3 and wording_proposals gaps (contradicts)
+- [X] T034 Node argument-nodes/C17.md: Open items counts cite review-round6-C17.json; Check line "review rounds 3, 4, 5 and 6 applied"; six fields stay <= 275 words, per review-round6-C17.json node_review and fixes_needed 5 (partial)
+- [X] T035 Record the claim-level review-round6 findings (gaps scope, MG-637 status, node references, redteam_needed false) in a claim-level `review_response` with answer_type and add wording_log entries with previous wording for every changed field, per review-round6-C17.json fixes_needed 5 (partial)
+- [X] T036 Update trace.md: the node's R4 qualifier source now cites the compose-request projection scope (src/mgl/compiler.cpp:693, src/mgl/arrangement.cpp:332), per quickstart trace audit (partial)
+- [X] T037 Check: `python -I scripts/quality_gate.py scan` clean (T10), lit/C17.json parses, every reason link has source_url and access full_text, simulated counts R1 4/4, R2 2/1, R3 7/5, R4 3/3, per review-round6-C17.json totals (partial)

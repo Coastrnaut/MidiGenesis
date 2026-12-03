@@ -38,3 +38,9 @@
 | Field | Statement | Source |
 |---|---|---|
 | Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps (code alignment 2026-12-03; src/mgl/compiler.cpp:693) |
+
+## Review round 6 (2026-12-03, review-round6-C17.json)
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps: no engine reads TENSION; the compose-request projection reports it lossy (src/mgl/compiler.cpp:693); the direct compile only stores it (src/mgl/arrangement.cpp:332); origin/main a3408665 |

@@ -147,3 +147,9 @@ MVP = US1 (verified merges). Then US2 note, US3 alignment, polish. Stop and repo
 - [X] T041 Drop "; pending re-review" from the C17-R3 argument_note and the "awaiting re-review" wording in the Guo leads status and redteam_response action, per review-round5-C17.json argument_notes C17-R3 and claim_wording stale_text (partial)
 - [X] T042 Add Temperley note 5 (87% inter-analyst agreement with de Clercq) to the Temperley finding and locator and to the R3 argument_note ground-truth clause, per review-round5-C17.json argument_notes C17-R3 (partial)
 - [X] T043 Add source_url to the McFee et al. 2017 contrary entry and append a round-5 sentence to the R3 note (counts 7 / 5 unchanged), per review-round5-C17.json provenance contrary_hygiene (partial)
+
+## Phase 15: Convergence
+
+- [X] T044 Add the MidiGenesis CADENCE code fact to the C17-R3 argument_note as a labelled code fact after the conformance point (CADENCE checked against the written chords, changes no notes; src/mgl/directives.cpp:258-266; mgl.harm.cadence_mismatch; MG-637 passed), joined to the last sentence so the note keeps 4 sentences (FR-006), per review-round6-C17.json fixes_needed 2 and wording_proposals C17-R3 (missing)
+- [X] T045 Temperley 2011 finding: disagreements also concerned "whether the move to I was close enough" to the end of the vocal line (note 5), per review-round6-C17.json fixes_needed 6 (partial)
+- [X] T046 Append a Round 6 sentence to the C17-R3 note (counts 7 / 5 unchanged), record a `review_response` list with answer_type and wording_log entries, per review-round6-C17.json fixes_needed 5 (partial)
