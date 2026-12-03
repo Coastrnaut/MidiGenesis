@@ -10,39 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named and ordered as in argument-map.md? [Completeness, Spec §FR-002, §Clarifications]
-- [ ] CHK002 Is the source set for every statement (counted or revision-3 C07 links, counterarguments.md C07, X4) fully enumerated? [Completeness, Spec §FR-004]
-- [ ] CHK003 Are the X4 limits that must be stated listed explicitly? [Completeness, Spec §SC-003, §US1]
-- [ ] CHK004 Are the expected edges (C05, C06, C09, C20) and their relations specified? [Completeness, Spec §Clarifications, SC-004]
+- [x] CHK001 Are all six fields named and ordered as in argument-map.md? [Completeness, Spec §FR-002, §Clarifications] (Met: FR-002 and Clarification 5 (argument-map.md order))
+- [x] CHK002 Is the source set for every statement (counted or revision-3 C07 links, counterarguments.md C07, X4) fully enumerated? [Completeness, Spec §FR-004] (Met: FR-004 widened plus checklist-review Clarification enumerating the source kinds)
+- [x] CHK003 Are the X4 limits that must be stated listed explicitly? [Completeness, Spec §SC-003, §US1] (Met: SC-003 and US1 acceptance 3)
+- [x] CHK004 Are the expected edges (C05, C06, C09, C20) and their relations specified? [Completeness, Spec §Clarifications, SC-004] (Met: Clarification 4 and SC-004; checklist-review Clarification records the six delivered edges)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "preservation only" defined against the excluded readings (durability, completion, merging, better music)? [Clarity, Spec §FR-005]
-- [ ] CHK006 Is the counterargument selection rule (defeats most reasons, ties to music evidence) stated? [Clarity, Spec §FR-006, §Context]
-- [ ] CHK007 Is "about 250 words" bounded by a hard maximum? [Clarity, Spec §FR-003]
+- [x] CHK005 Is "preservation only" defined against the excluded readings (durability, completion, merging, better music)? [Clarity, Spec §FR-005] (Met: checklist-review Clarification: durability, completion, merging, fit and better music excluded)
+- [x] CHK006 Is the counterargument selection rule (defeats most reasons, ties to music evidence) stated? [Clarity, Spec §FR-006, §Context] (Met: Context (umbrella rule) and FR-006; checklist-review Clarification: RP-144 strongest counterargument supersedes)
+- [x] CHK007 Is "about 250 words" bounded by a hard maximum? [Clarity, Spec §FR-003] (Met: FR-003 (at most 275))
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the C09 overlap (shared Gray, Haerder-Reuter, Pillai) treated consistently with the evidence features' notes? [Consistency, Spec §US2]
-- [ ] CHK009 Is the exclusion of the stale closest_work/gaps text consistent with FR-004 sourcing? [Consistency, Spec §Edge Cases]
+- [x] CHK008 Is the C09 overlap (shared Gray, Haerder-Reuter, Pillai) treated consistently with the evidence features' notes? [Consistency, Spec §US2] (Met: checklist-review Clarification: C09 shared sources flagged, as in the C07-R2 note written by RP-063)
+- [x] CHK009 Is the exclusion of the stale closest_work/gaps text consistent with FR-004 sourcing? [Consistency, Spec §Edge Cases] (Met: Edge Cases and checklist-review Clarification: closest_work/gaps never a source)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can every success criterion (fields, words, cited works, X4 limits, edges) be checked mechanically? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK010 Can every success criterion (fields, words, cited works, X4 limits, edges) be checked mechanically? [Measurability, Spec §SC-001..SC-004] (Met: checklist-review Clarification: checks for SC-001..SC-004 (wc -w, field order, trace, X4 limits, edge labels))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is behaviour defined when an evidence feature narrows a reason further or a merged work is rejected at re-review? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the order dependency (node written only after RP-062..RP-065 implement) stated? [Dependency, Spec §Assumptions]
+- [x] CHK011 Is behaviour defined when an evidence feature narrows a reason further or a merged work is rejected at re-review? [Edge Case, Spec §Edge Cases] (Met: Edge Cases plus checklist-review Clarification: rejected merge removed and words rechecked)
+- [x] CHK012 Is the order dependency (node written only after RP-062..RP-065 implement) stated? [Dependency, Spec §Assumptions] (Met: Assumptions (after RP-062..RP-065 implement))
 
 ## Write Scope
 
-- [ ] CHK013 Is the write scope limited to the new node file, with argument-map.md, counterarguments.md, lit/C07.json and the manuscript excluded? [Completeness, Spec §FR-001]
+- [x] CHK013 Is the write scope limited to the new node file, with argument-map.md, counterarguments.md, lit/C07.json and the manuscript excluded? [Completeness, Spec §FR-001] (Met: FR-001)
 
 ## Ambiguities (appended)
 
-- [ ] CHK014 Is it specified how the node treats a contrary work merged by RP-062 (Bailis et al.) versus a supporting link when marking "(unreviewed)"? [Ambiguity, Spec §Clarifications, §FR-004]
+- [x] CHK014 Is it specified how the node treats a contrary work merged by RP-062 (Bailis et al.) versus a supporting link when marking "(unreviewed)"? [Ambiguity, Spec §Clarifications, §FR-004] (Met: checklist-review Clarification: (unreviewed) for any revision-3 merge, contrary or supporting, until reviewed)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
 - `/speckit-implement` reads checklist state but does not modify markers.

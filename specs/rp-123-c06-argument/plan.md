@@ -16,7 +16,9 @@ concession, X4 and X6 as substrate evidence only (no X tests revision), and edge
 `experiments.md`, `argument-map.md` (read only)
 **Storage**: new file `docs/lab/paper/argument-nodes/C06.md`
 **Testing**: contract [contracts/node.md](contracts/node.md); [quickstart.md](quickstart.md) trace audit and word count
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared
+checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03); PDFs stay in the shared
+gitignored `docs/pdf/` cache
 **Project Type**: research documentation feature
 **Performance Goals**: n/a
 **Constraints**: <= ~250 words (hard 275); no music-quality claim; no edit of `argument-map.md`; no git writes; no

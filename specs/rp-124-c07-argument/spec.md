@@ -52,6 +52,46 @@ Resolved autonomously with documented defaults (no owner questions asked).
   order (final wording, warrant, qualifiers, counterargument, experiments, edges), "(unreviewed)" after each revision-3
   merged work, ready for the lead to paste.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q (checklist review 2026-12-03): What does "preservation only" exclude? → A: Durability after a crash (crash-time
+  atomicity is not claimed), completion (refused valid proposals are a cost, not a success), merging (concurrent work
+  is refused or kept apart, not merged as OT or CRDTs would), fit of a new span to the piece, and better music. The
+  final wording may claim only that accepted state stays unchanged at the checked granularity.
+- Q (checklist review 2026-12-03): Does the node follow the Context and Clarification texts above after later rounds?
+  → A: No; it follows `lit/C07.json` as reconciled after the RP-144 red team and review rounds 3-5. The final wording
+  follows the current `revised_claim` (workspace-enforced contracts at the checked granularity, plus typed region
+  operations that change only their target, R4 edit locality); the warrant covers R1-R4 as now worded (the former R4
+  is a corollary inside R2, so "R4 derivative of R1/R2" in User Story 1 applies to the former R4 only); the strongest
+  counterargument is the red team's `strongest_counterargument` in `lit/redteam-C07.json` (checks see only what they
+  compare; coarse checks refuse valid disjoint work), which supersedes the `counterarguments.md` entry under the
+  literature red-team rule because it bears on all four reasons with verified evidence.
+- Q (checklist review 2026-12-03): Which sources may a statement trace to? → A: A link or `contrary` entry of
+  `lit/C07.json` (including red-team merges with `merged_from: "redteam-RP-144"`), a finding of
+  `lit/redteam-C07.json`, the C07 entry of `counterarguments.md`, an X result in `experiments.md` (X4), or a code fact
+  recorded in a C07 reason `note` with its source file (read, not measured). The stale `closest_work` and `gaps` text
+  (since corrected by the RP-062..RP-065 worker) is never a source.
+- Q (checklist review 2026-12-03): How are revision-3 merges marked? → A: "(unreviewed)" follows any work merged with
+  `revision: 3`, supporting link or contrary entry alike (Bailis et al. included), until a later review file lists its
+  work key; once review rounds 3-5 reviewed every merged work, the marks were removed. A merged work rejected at
+  re-review is removed from the node and the word count rechecked.
+- Q (checklist review 2026-12-03): How are the success criteria checked? → A: SC-001: six bold-labelled fields in the
+  order of `argument-map.md`; words counted with `wc -w` on the whole file, heading included (at most 275). SC-002:
+  each sentence names a source of the kinds above; the lead checks it by reading the node against those files.
+  SC-003: the X4 field names at least 3 of: no AI actor, no concurrency, no crash, no false-refusal test. SC-004: each
+  edge names a claim ID and a relation phrase.
+- Q (checklist review 2026-12-03): Which edges did the node end with? → A: Six: supports C04 (parallel edits), C05
+  (transactional proposals), C06 (locks, scopes); pillar P4 with C08, C09 (shared sources: Gray, Haerder and Reuter,
+  Pillai et al., so not independent corroboration, consistent with the C07-R2 note written by RP-063) and C20. The
+  expected four (C05, C06, C09, C20) are all present; C04 was added and the labels were set by the RP-002 cross-node
+  edge reconcile (commit e78113c6, allowed labels and reciprocal edges).
+- Q (checklist review 2026-12-03): What governs later edits of the node? → A: Review rounds 3-5 (`node_review` in
+  `lit/review-round3-C07.json`..`review-round5-C07.json`) and the RP-144 response; FR-003 (at most 275 words) still
+  binds every version.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader sees why C07 holds and how far (Priority: P1)
@@ -104,8 +144,9 @@ provisional dependencies.
 - **FR-002**: The node MUST have exactly six fields: final wording, warrant, qualifiers, strongest counterargument with
   rebuttal or concession, bearing experiments, edges.
 - **FR-003**: The node MUST be about 250 words or fewer (at most 275).
-- **FR-004**: Every factual statement MUST trace to a counted or newly merged C07 link, a `counterarguments.md` entry
-  or an X1-X7 result; unreviewed links MUST be marked.
+- **FR-004**: Every factual statement MUST trace to a counted or newly merged C07 link or contrary entry, a
+  `lit/redteam-C07.json` finding, a `counterarguments.md` entry, an X1-X7 result or a code fact recorded in a C07 reason
+  note; unreviewed links MUST be marked.
 - **FR-005**: The final wording MUST claim preservation of accepted state only, keep the refusal cost, and not claim
   crash durability, persistent-lock evidence or better music.
 - **FR-006**: The counterargument MUST be chosen by the umbrella rule and answered or conceded explicitly.

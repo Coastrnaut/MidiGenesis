@@ -65,6 +65,41 @@ Resolved autonomously with documented defaults (no owner questions asked):
   boundary condition (pressure level matters), alongside the existing Skalse and Sequence Tutor concessions.
 - Q: Is the PESQetarian link admissible outside music? → A: Yes, as indirect (`music_domain: false`): it is a measured
   Goodhart case with an expert listening test; limits stated (speech, deliberate exploitation, 10 listeners).
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-5
+  (`lit/review-round3-C13.json`..`review-round5-C13.json`), `lit/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json`
+  and the RP-150 red-team merges (`merged_from: "redteam-RP-150"`) later relabelled directness, replaced the
+  true/false `music_domain` with a descriptive domain string (round 3: state the domain wherever the work is cited),
+  moved or added entries and revised the argument note (`argument_note_revision`). The counts, placements and labels in
+  this spec are this feature's revision-3 snapshot; FR-001/FR-002 are judged on the reviewed state the lead's
+  `tools/integrate.py` produces. The 4-sentence `argument_note` limit applies to the note as first written by this
+  feature; later revisions and red-team merges are governed by their review files.
+- Q (checklist review 2026-12-03): Is every candidate decision logged, or only drops? → A: Every candidate decision
+  (merge to links, merge to contrary, drop) gets one row in `lit/screening-C13.csv` whose `reason` names this
+  feature's RP ID, and every registry call gets one line in `lit/search-log-C13.jsonl` whose `notes` name the RP ID.
+- Q (checklist review 2026-12-03): How is SC-003 checked from recorded fields alone? → A: A merged entry (link or
+  contrary) passes when it has a resolved identifier (`doi`, `openalex` or `arxiv`), `cache_file`, `cache_sha256`,
+  `source_url`, a non-empty `locator` and `finding`, and a `music_domain` value (true/false as first written, or the
+  descriptive string later review rounds substituted); merged contrary entries also carry `bearing`. The hash is
+  confirmed by recomputing the sha256 of `docs/pdf/<cache_file>`; the decision is the RP-tagged screening row.
+- Q (checklist review 2026-12-03): What if every candidate fails verification? → A: Nothing is merged; each candidate
+  gets a logged drop; the reason keeps its counted links (3, so FR-001 and FR-002 still hold) and the note may not cite
+  a dropped work; the feature still closes as implemented.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: The OpenAlex key is sent only as a bearer
+  header and never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made; identity checks and
+  searches fall back to Crossref, DataCite, the arXiv API or Europe PMC, and the 429 is logged in
+  `lit/search-log-C13.jsonl`.
+- Q (checklist review 2026-12-03): What separates strong from moderate optimisation pressure? → A: Strong = iterated
+  or unanchored optimisation against the proxy (RL or search without a KL or data term, extended training, large
+  best-of-n pools); moderate = few rounds of fine-tuning anchored to a reference policy or data term, such as NotaGen's
+  three CLaMP-DPO rounds. The note keeps the qualifier (US2, SC-004) when it states the pressure condition under which
+  exploitation was shown.
+- Q (checklist review 2026-12-03): Is placing Beirami et al. in links consistent with Skalse et al. in contrary? → A:
+  Not fully; the round-3 review (`lit/review-round3-C13.json`) found both play the same role (bounding the
+  finite-pool qualifier) and the lead moved Beirami et al. to `contrary` with `role` qualifier evidence, beside Skalse
+  et al. The links placement in the Clarification above is this feature's revision-3 snapshot.
+- Q (checklist review 2026-12-03): What if a scout-claimed venue cannot be confirmed in the registry? → A: The entry
+  records the venue as "per arXiv header" (research.md D1); identity rests on the arXiv ID and OpenAlex or Crossref
+  record; the merge is not blocked.
 
 ## User Scenarios & Testing *(mandatory)*
 

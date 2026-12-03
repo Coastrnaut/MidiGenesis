@@ -14,38 +14,38 @@ before Phase B; focus on reviewer fixes and on not overstating the scheduling me
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all five round-2 note fixes enumerated as individually checkable requirements? [Completeness, Spec §Context, §FR-006, §SC-003]
-- [ ] CHK002 Is the handling of both partial links (Cassandra, TeamWATCH) specified, including where each goes and what reason is recorded? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK003 Are identity, cached-hash and locator checks required for all 4 candidates, including a workshop paper whose DOI may not resolve yet? [Completeness, Spec §FR-003, §Edge Cases]
-- [ ] CHK004 Does the spec require each merged link to say which half of the reason (exposure vs. unseen persistence) it supports? [Gap, Spec §Clarifications]
+- [x] CHK001 Are all five round-2 note fixes enumerated as individually checkable requirements? [Completeness, Spec §Context, §FR-006, §SC-003] (Met: checklist-review Clarification enumerates the five fixes, each checkable on the note; Context, FR-006, SC-003)
+- [x] CHK002 Is the handling of both partial links (Cassandra, TeamWATCH) specified, including where each goes and what reason is recorded? [Completeness, Spec §FR-005, §Clarifications] (Met: Clarification Q1 and FR-005: both to removed_links with reasons; Cassandra contrary only, TeamWATCH not contrary)
+- [x] CHK003 Are identity, cached-hash and locator checks required for all 4 candidates, including a workshop paper whose DOI may not resolve yet? [Completeness, Spec §FR-003, §Edge Cases] (Met: FR-003 for all 4 candidates; Edge Cases: workshop DOI not resolving -> arXiv identity, recorded as preprint)
+- [x] CHK004 Does the spec require each merged link to say which half of the reason (exposure vs. unseen persistence) it supports? [Gap, Spec §Clarifications] (Met: checklist-review Clarification: entailment names exposure or contrast half)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "supports the reason as worded" (FR-001) defined well enough to decide whether STALE's oracle message counts as declared-scope visibility? [Clarity, Spec §FR-001, §Clarifications]
-- [ ] CHK006 Is the directness rule for this reason stated so that NP-Bench and STALE are labelled the same way, with the umbrella mismatch reported? [Clarity, Spec §FR-002]
-- [ ] CHK007 Is "precondition for clean parallel integration, not evidence of a multi-agent benefit" required wording or guidance? [Ambiguity, Spec §US2]
+- [x] CHK005 Is "supports the reason as worded" (FR-001) defined well enough to decide whether STALE's oracle message counts as declared-scope visibility? [Clarity, Spec §FR-001, §Clarifications] (Met: checklist-review Clarification defines 'as worded'; STALE supports declared-change visibility only)
+- [x] CHK006 Is the directness rule for this reason stated so that NP-Bench and STALE are labelled the same way, with the umbrella mismatch reported? [Clarity, Spec §FR-002] (Met: FR-002 plus checklist-review Clarification: lead decision labels NP-Bench and STALE direct, music_domain false)
+- [x] CHK007 Is "precondition for clean parallel integration, not evidence of a multi-agent benefit" required wording or guidance? [Ambiguity, Spec §US2] (Met: checklist-review Clarification: required meaning, not exact words)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the exception allowing NP-Bench in both `links` and `contrary` consistent with the "one list" rule applied to Cassandra and with RP-050's rule? [Consistency, Spec §FR-005]
-- [ ] CHK009 Is the treatment of the multi-robot study consistent between this feature and RP-051? [Consistency, Spec §Edge Cases]
-- [ ] CHK010 Do the rewording triggers (Edge Cases vs. Clarifications) agree that rewording happens only if NP-Bench is dropped? [Consistency, Spec §Edge Cases, §Clarifications]
+- [x] CHK008 Is the exception allowing NP-Bench in both `links` and `contrary` consistent with the "one list" rule applied to Cassandra and with RP-050's rule? [Consistency, Spec §FR-005] (Met: FR-005 plus checklist-review Clarification: one finding per list; NP-Bench's contrary entry cites a different finding and section)
+- [x] CHK009 Is the treatment of the multi-robot study consistent between this feature and RP-051? [Consistency, Spec §Edge Cases] (Met: checklist-review Clarification: R4 cites HMAS-2, R2 cites HMAS-1, same Table I)
+- [x] CHK010 Do the rewording triggers (Edge Cases vs. Clarifications) agree that rewording happens only if NP-Bench is dropped? [Consistency, Spec §Edge Cases, §Clarifications] (Met: Edge Cases and Clarification Q4 agree; checklist-review Clarification restates the single trigger)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-002 ("at least 2 counted or newly merged links supporting the reason") be judged without the lead's re-review, and is that limit stated? [Measurability, Spec §SC-002]
-- [ ] CHK012 Are the five fixes in SC-003 phrased so that presence or absence can be read from the note text? [Measurability, Spec §SC-003]
+- [x] CHK011 Can SC-002 ("at least 2 counted or newly merged links supporting the reason") be judged without the lead's re-review, and is that limit stated? [Measurability, Spec §SC-002] (Met: checklist-review Clarification: not judgeable without re-review; counting field records counted-now vs merged-pending)
+- [x] CHK012 Are the five fixes in SC-003 phrased so that presence or absence can be read from the note text? [Measurability, Spec §SC-003] (Met: checklist-review Clarification phrases each fix as present or absent in the note text)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the retire-or-reword path fully specified (who decides, what is kept, where the original text goes)? [Coverage, Spec §FR-001, §Edge Cases]
-- [ ] CHK014 Is the outcome defined if CodeCRDT's semantic-conflict estimate (manual inspection of a sample) is too weak to merge? [Edge Case, Gap]
-- [ ] CHK015 Is the music no-direct trail required even though a coding-agent study is labelled direct? [Coverage, Spec §FR-002]
+- [x] CHK013 Is the retire-or-reword path fully specified (who decides, what is kept, where the original text goes)? [Coverage, Spec §FR-001, §Edge Cases] (Met: checklist-review Clarification: trigger, worker writes, original in text, lead re-review decides)
+- [x] CHK014 Is the outcome defined if CodeCRDT's semantic-conflict estimate (manual inspection of a sample) is too weak to merge? [Edge Case, Gap] (Met: checklist-review Clarification: merged to contrary with the unreliable rate stated; dropped only if the finding fails)
+- [x] CHK015 Is the music no-direct trail required even though a coding-agent study is labelled direct? [Coverage, Spec §FR-002] (Met: FR-002 plus checklist-review Clarification: music trail required; delivered no_direct_search in lit/C04.json)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK016 Are access limits (open access, key handling, quotes < 15 words) stated? [Completeness, Spec §FR-009]
-- [ ] CHK017 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-008, §Assumptions]
+- [x] CHK016 Are access limits (open access, key handling, quotes < 15 words) stated? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on bearer header and OpenAlex 429)
+- [x] CHK017 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-008, §Assumptions] (Met: FR-008 and Assumptions: proceed gate and the lead's re-review)
 
 ## Notes
 
@@ -54,3 +54,4 @@ before Phase B; focus on reviewer fixes and on not overstating the scheduling me
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

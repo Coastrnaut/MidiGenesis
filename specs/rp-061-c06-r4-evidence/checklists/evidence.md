@@ -12,38 +12,38 @@ Depth: standard. Audience: the lead (reviewer) before Phase B.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the three verification steps required for all three candidates, including the contrary one? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the requirement for an open-access copy of the two ACM papers stated, with the outcome if none exists? [Completeness, Plan §Technical Context]
-- [ ] CHK003 Is a `no_direct_search` trail required with its query count and sources? [Completeness, Spec §FR-007]
+- [x] CHK001 Are the three verification steps required for all three candidates, including the contrary one? [Completeness, Spec §FR-002] (Met: FR-002 applies to every candidate; Edge Cases and Context name Shankar et al. as the contrary one)
+- [x] CHK002 Is the requirement for an open-access copy of the two ACM papers stated, with the outcome if none exists? [Completeness, Plan §Technical Context] (Met: plan.md Technical Context (ACM OA or author copies, no paywall bypass) plus checklist-review Clarification (dropped as no OA full text otherwise))
+- [x] CHK003 Is a `no_direct_search` trail required with its query count and sources? [Completeness, Spec §FR-007] (Met: FR-007 and SC-005; checklist-review Clarification: skipped because Ding 2026 and arXiv 2607.11334 are direct music links (search-log decision line))
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "independent of the reviser" defined so a trained critic model, execution results and an oracle are each classified? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is "regression" defined (correct content made wrong vs any new error) consistently with C06-R2? [Ambiguity, Spec §Context]
-- [ ] CHK006 Is the scope of Shankar et al.'s contrary bearing (LLM graders only) stated as a requirement? [Clarity, Spec §Edge Cases]
+- [x] CHK004 Is "independent of the reviser" defined so a trained critic model, execution results and an oracle are each classified? [Clarity, Spec §Clarifications] (Met: Clarifications 2-3 plus checklist-review Clarification: execution, tests, oracles, tools, trained critic, human judge classified; narrowed after RP-143)
+- [x] CHK005 Is "regression" defined (correct content made wrong vs any new error) consistently with C06-R2? [Ambiguity, Spec §Context] (Met: checklist-review Clarification: regression = previously correct content made wrong, same damage sense as C06-R2)
+- [x] CHK006 Is the scope of Shankar et al.'s contrary bearing (LLM graders only) stated as a requirement? [Clarity, Spec §Edge Cases] (Met: Edge Cases: contrary only when the check is an LLM grader; bearing states the scope)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the choice of Kamoi et al. as strongest counterevidence consistent with the selection rule used in RP-123 (defeats the most)? [Consistency, Spec §Clarifications]
-- [ ] CHK008 Is Huang et al.'s round-1 "direct" label handled by the same rule as in RP-058..RP-060? [Consistency, Spec §Clarifications]
-- [ ] CHK009 Is the use of Kamoi et al. both as a link and as contrary in the existing file acknowledged and kept coherent? [Conflict, Spec §Context]
+- [x] CHK007 Is the choice of Kamoi et al. as strongest counterevidence consistent with the selection rule used in RP-123 (defeats the most)? [Consistency, Spec §Clarifications] (Met: checklist-review Clarification: same defeats-the-most rule per reason here and at claim level in RP-123; red-team findings strongest after RP-143)
+- [x] CHK008 Is Huang et al.'s round-1 "direct" label handled by the same rule as in RP-058..RP-060? [Consistency, Spec §Clarifications] (Met: checklist-review Clarification: C04-C06 convention of review round 3, same as RP-058..RP-060)
+- [x] CHK009 Is the use of Kamoi et al. both as a link and as contrary in the existing file acknowledged and kept coherent? [Conflict, Spec §Context] (Met: checklist-review Clarification: two findings with distinct bearings (link: reliable external feedback; contrary: unrealistic oracles))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can "entailment states what kind of check and who judged" be checked objectively per merged link? [Measurability, Contract]
-- [ ] CHK011 Is SC-003 (note names at least 1 contrary work) sufficient, or should it name the strongest? [Clarity, Spec §SC-003]
+- [x] CHK010 Can "entailment states what kind of check and who judged" be checked objectively per merged link? [Measurability, Contract] (Met: checklist-review Clarification: each merged link's entailment names the check kind and the judge)
+- [x] CHK011 Is SC-003 (note names at least 1 contrary work) sufficient, or should it name the strongest? [Clarity, Spec §SC-003] (Met: checklist-review Clarification: SC-003 read with FR-006, the named contrary works include the strongest)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the human-judge case (Ferdowsi et al.) covered with how it bears on an automated pipeline? [Coverage, Spec §Edge Cases]
-- [ ] CHK013 Is the outcome defined if both supporting candidates fail verification? [Exception Flow, Gap]
-- [ ] CHK014 Is a missing year in the scout record covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is the human-judge case (Ferdowsi et al.) covered with how it bears on an automated pipeline? [Coverage, Spec §Edge Cases] (Met: Edge Cases: Ferdowsi et al. check independent of the reviser, judging party human)
+- [x] CHK013 Is the outcome defined if both supporting candidates fail verification? [Exception Flow, Gap] (Met: checklist-review Clarification: baseline 3 counted links kept, failures logged)
+- [x] CHK014 Is a missing year in the scout record covered? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: missing year resolved from the registry)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK015 Is the cross-claim dependency (MidiGenesis checks need validity evidence, C13) stated as an assumption the note relies on? [Assumption, Spec §Clarifications]
-- [ ] CHK016 Are the "proceed" gate, serial order and write-scope limits stated? [Dependency, Spec §FR-008]
+- [x] CHK015 Is the cross-claim dependency (MidiGenesis checks need validity evidence, C13) stated as an assumption the note relies on? [Assumption, Spec §Clarifications] (Met: Clarification 4: MidiGenesis checks are deterministic but still need validity evidence (C13))
+- [x] CHK016 Are the "proceed" gate, serial order and write-scope limits stated? [Dependency, Spec §FR-008] (Met: Assumptions (proceed gate), plan.md Structure Decision (serial after RP-058..RP-060) and FR-008 (write scope))
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

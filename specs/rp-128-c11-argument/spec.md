@@ -64,6 +64,28 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   be verified from the client).
 - Q: (Lead decision) May the node cite links merged in RP-078..RP-081 that await re-review? → A: No; only links counted
   in `claim-evidence-matrix.csv` at writing time; pending items may be named once as pending.
+- Q (checklist review 2026-12-03): Which counterargument is strongest after the red team? → A: Under the literature
+  red-team rule, the RP-148 result (`lit/redteam-C11.json` `strongest_counterargument`, recorded in the C11 section of
+  `counterarguments.md` as "Red team RP-148 (strongest)": the arms differ below the layer in model, precision, runtime,
+  hardware and serving stack) supersedes the register's original entry, because it touches all four reasons and the
+  claim. The original entry's answer by scoping still applies; the remote-serving and below-the-layer limits are
+  conceded, not rebutted.
+- Q (checklist review 2026-12-03): Do later review rounds change the targets? → A: No. The node as written is judged
+  against this spec; later review rounds (`lit/review-round3-C11.json`..`review-round7-C11.json` `node_review`) and the
+  red-team reconcile changed the revised claim, the counterargument and the edges, and those changes are governed by
+  the review files. In particular the edges were revised against the other nodes: C10 qualifies C11 (not "C11 depends
+  on C10"), C20 supports C11-R1 and qualifies C11 (reciprocated), C11 supports C12 (proposed), and the C04 and C13
+  edges were dropped as unreciprocated; the P5 group edge "C10-C12 bound the cost and disclosure of P3" in
+  `argument-map.md` no longer names C11. The contract's qualifier "conclusions scoped to pinned versions" reads
+  "recorded, not pinned, versions" after the code alignment recorded in the `gaps` field of `lit/C11.json`.
+- Q (checklist review 2026-12-03): What may the warrant, qualifiers and counterargument cite? → A: Support (warrant)
+  only matrix-counted links (FR-011); qualifiers and the counterargument may also name C11 contrary items, red-team
+  merges and partial links, marked "preprint" or "partial" where so recorded, because they state limits, not support.
+  A statement traces (SC-003) when it names such an entry of `lit/C11.json`, the C11 section of `counterarguments.md`,
+  or an X or RQ result of `experiments.md`.
+- Q (checklist review 2026-12-03): Is "design rationale" defined? → A: Yes (research.md D1): the claim states why the
+  layer's parts are expected to make comparisons more interpretable, from evidence about the parts; it never says the
+  layer was built and measured, and the node says "untested".
 
 ## User Scenarios & Testing *(mandatory)*
 
