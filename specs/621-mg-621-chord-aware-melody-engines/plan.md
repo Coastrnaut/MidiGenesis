@@ -77,15 +77,15 @@ src/generators/melody_search.cpp               3/4 trailing-phrase fold; integer
 src/generators/{harmonic_progressions,melodic_expectation,tonal_motion,voice_leading}.cpp, src/evolution/lab.cpp  integer flags
 src/generators/catalog_integration.cpp         integer parameter bounds gap
 src/mgl/semantic.cpp, src/mgl/arrangement.cpp  mgl.sem.param_integer; density_mode accepted; density_mode_unused warning
-src/mgl/compiler.cpp                           density_mode sustain; mgl.compile.density_strong_beats warning
-src/mgl/examples.cpp (rules text)              one sentence on chord_snap/density_mode/span (regenerates model-reference.md)
+src/mgl/compiler.cpp                           density_mode sustain; mgl.compile.density_strong_beats note
+src/mgl/examples.cpp (rules text)              unchanged (reference SHA-256 pinned by tests and MCP interop fixtures)
 src/mcp/generator_tools.cpp                    refuse fractional integer params (registry.param_integer)
 tests/core_standalone/chord_aware_engines_check.cpp, tests/CMakeLists.txt
-docs/catalog/strategies.md (+ fixtures/integration reports if regenerated), docs/mgl/model-reference.md
+docs/catalog/strategies.md (+ fixtures/integration reports if regenerated)
 ```
 
 **Structure Decision**: all behaviour in mg_core; the only shared files with other Round 5 features are the MGL
-parameter validators (semantic.cpp, arrangement.cpp), the compiler cell loop and the examples rules text.
+parameter validators (semantic.cpp, arrangement.cpp), and the compiler cell loop.
 
 ## Design
 
