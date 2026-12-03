@@ -60,10 +60,10 @@ Counts are reported per kind and never summed.
 | `evaluate.uncertainty` | Measure metric sensitivity | read_only | score.read | perturbation, project_id, session_id | candidate_id, ids, steps |
 | `evolve.mutate` | Preview a catalog mutation | read_only | score.read | op, project_id, seed, session_id | bars, candidate_id, start_bar, track |
 | `evolve.operators` | List evolution operators | read_only | catalog.read | - | - |
-| `evolve.rank` | Rank versions on objectives | read_only | score.read | objectives, project_id, session_id | candidates, include_project, unknown_policy |
+| `evolve.rank` | Rank versions on objectives | read_only | score.read | objectives, project_id, session_id | candidates, guards, include_project, require_gate, unknown_policy |
 | `evolve.recombine` | Preview a recombination | read_only | score.read | kind, project_id, seed, session_id | candidate_a, candidate_b, track |
-| `evolve.refine` | Preview a local refinement | read_only | score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, iterations, ops, start_bar, track |
-| `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, generations, keep, max_evaluations, population |
+| `evolve.refine` | Preview a local refinement | read_only | score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
+| `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
