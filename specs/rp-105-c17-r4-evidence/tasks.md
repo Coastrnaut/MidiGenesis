@@ -86,3 +86,35 @@ MVP = US1 (verified merge). Then US2 note, then polish. Stop and report on any i
 - Review fixes applied. C17-R4 counted 3 / direct 3 under the C17 rule (MorpheuS, Guo 2020, Ebrahimzadeh); MusIAC
   direct, partial, not counted. Two of three counted links from the Herremans group. Ledger baseline for RP-105 and
   its title (superseded R4 text) stale (lead). Red-team answers pending.
+
+## Phase 8: Convergence
+
+- [X] T020 Verify and add TenseMusic (doi:10.31234/osf.io/xck3w; loudness highest weight, tonal tension medium, 3-20 s windows) and MuseMorphose (doi:10.1109/taslp.2023.3270726; attributes correlate about .3, independence architecture-dependent) as C17-R4 contrary entries, merged_from "redteam-RP-154", per R4 missed_contrary/must_answer (missing)
+- [X] T021 Add to Guo et al. 2020 that the cloud-diameter control changed melody rhythm and that generated tension profiles worked worse than templates (Verstraelen 2019, reported second-hand), per R4 cherry_picking (partial)
+- [X] T022 Narrow C17-R4 `revised_text` to score-level separability only (tension correlation 0.50 at 8 bars, 0.42 at 16; perceived tension and energy driven by loudness and time windows), rewrite argument_note, wording_log, `redteam_response` for every audit item incl. the MusIAC/MorpheuS design-property directness dispute, verdict and must_answer (contradicts)
+- [X] T023 Fill `directness` and `music_domain` on every C17-R4 entry (partial)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 9: Convergence
+
+- [X] T024 Append a red-team (RP-154) sentence to the C17-R4 reason `note` per the note-correction requirement and trace (partial)
+
+## Phase 10: Convergence
+
+- [X] T025 Reword C17-R4 `revised_text`: "depend largely on loudness, density and tempo" -> "depend largely on loudness (one audio model; tonal tension had a small weight)", keep "duration" as a separate field; wording_log entry, per review-round4-C17.json claim_wording r4_revised_text (contradicts)
+- [X] T026 Rewrite the C17-R4 argument_note: MuseMorphose "needed a suitable training objective (the unconstrained variant lost control)"; Verstraelen result marked second-hand; TenseMusic supports "loudness dominates" only; drop "(pending re-review)"; mention combined-control interaction (Guo and Herremans 2025, pending re-review), per review-round4-C17.json argument_notes C17-R4 and FR-005 (contradicts)
+- [X] T027 Fix the TenseMusic contrary: version "preprint"; tonal tension's predictive power small; tempo small and onset frequency small negative weights; tonal tension estimated from automatic transcription; bearing "loudness (with roughness and pitch height)", per review-round4-C17.json TenseMusic (partial)
+- [X] T028 Fix the MuseMorphose contrary: bearing "learned per-bar controls can be nearly independent with a suitable training objective, against a natural correlation of about .3"; VAE-objective and pre-attention variants also low leakage, unconstrained AE leaked; rhythm and polyphony only, learned realisers; mark mixed rather than contrary, per review-round4-C17.json MuseMorphose (partial)
+- [X] T029 Add to Guo 2020 that changing cloud diameter tends to change tensile strain (the two tension measures are not independent) and that the Verstraelen result is second-hand, per review-round4-C17.json arxiv:2010.06230 notes (partial)
+- [X] T030 Add Guo and Herremans 2025 (read in RP-104, CC BY, sha256 c15959e6...) as a C17-R4 mixed contrary entry: combining all controls lowered controllability for both encodings; bar tension controllable; merged_from round-4 lead, awaiting re-review, per review-round4-C17.json leads_review (missing)
+- [X] T031 Update review_status of the R4 contrary entries, append a round-4 sentence to the R4 `note`, and add `answer_type` to every C17-R4 `redteam_response` item, per FR-006, FR-009 and the answer-code contract (partial)
+
+## Status review round 4 (2026-12-03)
+
+- review-round4-C17.json applied to C17-R4: revised_text "loudness" only; TenseMusic preprint and narrowed; MuseMorphose
+  mixed (training objective); Guo 2020 counterevidence extended; Guo and Herremans 2025 added as mixed contrary awaiting
+  re-review; answer codes added. Counts: 3 counted / 3 direct.

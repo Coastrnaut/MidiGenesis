@@ -10,3 +10,7 @@
 | arxiv:2010.06230 / directness | indirect | direct | lead decision 1 (C17 rule) |
 | C17-R4 / argument_note | MusIAC as support | MusIAC design only, not counted | review-round3-C17.json |
 | C17-R4 / note | revision-3 text | round-3 sentence appended | review-round3-C17.json |
+| TenseMusic, MuseMorphose / contrary | - | merged (verified) | redteam-C17.json R4 |
+| arxiv:2010.06230 / counterevidence | cloud diameter "somewhat" | rhythm change; generated profiles worse than templates (second-hand) | redteam-C17.json R4 |
+| C17-R4 / revised_text, argument_note, redteam_response | round-3 text | score-level separability only; 8 responses | redteam-C17.json R4 |
+| reason note | round-3 text | red-team RP-154 sentence appended | redteam-C17.json |

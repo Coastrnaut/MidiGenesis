@@ -21,3 +21,11 @@
 | C17-R1 / no_direct_search | "no counted direct link" | what was not found; closure provisional (TOMI, M6(GPT)3) | review-round3-C17.json |
 | C17-R1 / argument_note | "gap persists" at full-song spans; NotaGen near-human | Museformer structural prior; vote shares; no pending markers | review-round3-C17.json |
 | C17 reason note | revision-3 text | round-3 sentence appended | review-round3-C17.json |
+| arxiv:2506.23094 (TOMI) / contrary | - | merged (redteam-RP-154), verified: DataCite, ISMIR 2025 footer, sha256, Table 2/Sec 4.2 read | redteam-C17.json R1 |
+| doi:10.18653/v1/2024.findings-acl.373 (ChatMusician) / contrary | - | merged, verified (Crossref, sha256, Table 5) | redteam-C17.json R1 |
+| doi:10.18653/v1/2024.findings-emnlp.94 (Suri) / contrary | - | merged, verified (Crossref, sha256, Tables 4-5) | redteam-C17.json R1 |
+| doi:10.18653/v1/2022.emnlp-main.815 (Deng) / link | - | merged, counted false (text analogue) | redteam-C17.json R1 evidence |
+| Museformer, Music Transformer contrary / finding | summary | numbers; 10-15 s caveat | redteam-C17.json R1 overstated_links |
+| C17-R1 all entries / directness, music_domain | partly unset | filled | redteam-C17.json directness_disputes |
+| C17-R1 / revised_text, argument_note, redteam_response | round-3 text | red-team wording (narrow); 11 responses | redteam-C17.json R1 |
+| reason note | round-3 text | red-team RP-154 sentence appended | redteam-C17.json |

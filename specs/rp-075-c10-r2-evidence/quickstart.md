@@ -60,3 +60,14 @@ Run 2026-12-03 (RP-075 implement):
 - `redteam_response` RT2-01..RT2-10 answers every audit item, the verdict and must_answer.
 - Counted: 6 links, 3 direct (unchanged); note 4 sentences, `argument_note_revision` 6; 2 screening rows and 1 log
   line tagged RP-075.
+
+## Results (round 4, review-round4-C10.json, 2026-12-03)
+
+- Ganesh et al. corrected: individualized per-record removal, reconstruction by imputation from correlations and
+  dataset statistics in a breach model (Sec 5.1, Fig. 4 added to the locator); "may pose" different risks; bearing no
+  longer claims whole-feature omission failed. RT2-02 reworked and recoded b.
+- Xin et al.: indirect because the mechanism is dataset sanitization before release (tested on WildChat with
+  LLM-based sanitizers); 45-74% across datasets versus 20-35% auxiliary-only (p. 16).
+- Zhang et al. settled indirect in C10-R2 to match the counting reviewer (qualitative content analysis; tests no
+  minimization mechanism). Count unchanged: 6 countable, 2 direct (Ngong, IMC).
+- argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-075 (round 4).

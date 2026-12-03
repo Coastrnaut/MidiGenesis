@@ -88,3 +88,13 @@ Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R3 (ver
 - [X] T018 Answer must_answer: how MidiGenesis promotes or merges a draft branch, stale-revision handling and which engineering tests exist (MG-385, MG-388, MG-565), with no measured conflict rate, per RP-146 must_answer (partial)
 - [X] T019 Record answers to the base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
 - [X] T020 Append screening rows and one search-log line (tag RP-072 redteam) per FR-004 (missing)
+
+## Phase 10: Convergence
+
+Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R3 contrary_reviews[Xu 2026],
+argument_notes[C09-R3], redteam_response_audit.issues[1]).
+
+- [X] T021 Add to the Xu et al. 2026 `limitations`: one co-active pair sampled per repository (747 pairs; 716 evaluable); cross-agent pairs are only 0.5% of co-active pairs, so the 41.7% rate describes a rare configuration (read in the cached PDF) per review-round4 contrary_reviews[Xu 2026] (partial)
+- [X] T022 Add the optional precision to the C09-R3 `argument_note` (Xu's 41.7% concerns cross-agent pairs, 0.5% of co-active pairs) without exceeding four sentences per review-round4 argument_notes[C09-R3] (partial)
+- [X] T023 Rewrite the Sterman et al. CSCW 2022 and Variolite (CHI 2017) screening rows and `redteam_response[2]`: open access (Sterman hybrid OA under CC-BY; Variolite bronze OA per OpenAlex) but the ACM DL blocked automated download (HTTP 403 on 2026-12-03), so not read; a person can read them; not "inaccessible" per review-round4 redteam_response_audit.issues[1] (contradicts)
+- [X] T024 Append one search-log line (tag RP-072 review-round4) for the OpenAlex OA check and the blocked download per FR-004 (missing)

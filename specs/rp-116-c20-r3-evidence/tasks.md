@@ -71,4 +71,20 @@ MVP: US1 (music link). Then US2 (contrary search) and US3 (note). Stop at "imple
 
 ## Phase 7: Convergence
 
-- [ ] T017 After the OpenAlex quota resets, look up arXiv 1306.1461 in OpenAlex (bearer header, per-page at most 10) and run the OpenAlex title search for a peer-reviewed version of Sturm's GTZAN study; log both with notes "RP-116" in lit/search-log-C20.jsonl and, if a published version exists, re-key the entry in lit/C20.json per FR-001 (partial)
+- [X] T017 After the OpenAlex quota resets, look up arXiv 1306.1461 in OpenAlex (bearer header, per-page at most 10) and run the OpenAlex title search for a peer-reviewed version of Sturm's GTZAN study; log both with notes "RP-116" in lit/search-log-C20.jsonl and, if a published version exists, re-key the entry in lit/C20.json per FR-001 (partial)
+
+## Phase 8: Convergence
+
+- [X] T018 Verify (OpenAlex + DataCite identity, sha256, locator read) and merge Pawel et al. 2023 (arXiv 2305.04587; eLife version recorded), Henderson et al. 2018 and Bouthillier et al. 2021 as C20-R3 contrary entries with merged_from "redteam-RP-157", revision 3, review_status "awaiting re-review", per FR-004 and RP-157 R3 missed_contrary (missing)
+- [X] T019 Set C20-R3 revised_text from the RP-157 proposed wording (negative finding delimits a hypothesis only when the test could have detected the effect; report configuration, runs and effect ruled out; single-configuration failures delimit only that configuration; most non-significant results inconclusive), status "conceded", and add a wording_log entry citing RP-157, per RP-157 R3 verdict and proposed_wording (partial)
+- [X] T020 Rewrite C20-R3 argument_note (revision 3, at most 4 sentences): concede that the counted links are large negative re-evaluations (the favourable subset), label Clark et al. as about uptake, answer the informativeness objection with Pawel, Henderson and Bouthillier, per FR-008 and RP-157 R3 cherry_picking, overstated_links and directness_disputes (partial)
+- [X] T021 Add reasons[C20-R3].redteam_response covering every audit item, verdict, base_rate_comment and must_answer, answering for MG-286 (H2 contradiction), MG-287, the Qwen tool-loop runs (MG-375, MG-607, P1a) and the P1a refusals the configuration, number of runs and effect ruled out (or that none was bounded), per RP-157 R3 must_answer (missing)
+- [X] T022 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R3 candidate, including lead-only Aczel et al. 2018 and Lakens 2017, per FR-007 (missing)
+- [X] T023 Validate C20.json (parses; C20-R1, R2, R4 and claim fields unchanged by this feature), CSV 7 columns; append RP-157 results to quickstart.md and verification.md per SC-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T024 Replace "Sturm's GTZAN re-evaluation (provisional, preprint)" with "(preprint)" and "Conceded contrary evidence (merged, provisional)" with "Conceded contrary evidence" in the C20-R3 argument_note (revision 4), keeping the favourable-subset concession and the Pawel design condition, per FR-008 and review-round3-C20 argument_notes C20-R3 (partial)
+- [X] T025 Set count_status "not counted: partial (measures uptake, not informativeness)" on the C20-R3 Clark et al. 2023 link, keeping all provenance fields, per FR-010 and review-round3-C20 links C20-R3 (partial)
+- [X] T026 Correct the C20-R3 Bouthillier contrary verification note ("added here for its bearing on R2" -> R3), per FR-004 and review-round3-C20 contrary C20-R3 (partial)
+- [X] T027 Add reasons[C20-R3].round3_review_response and a wording_log entry; validate C20.json (parses; R1, R2, R4 unchanged by this feature) and append results to quickstart.md and verification.md, per SC-005 (missing)

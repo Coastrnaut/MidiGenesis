@@ -56,3 +56,18 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
   inference from what is sent (Staab); LLM-Redactor and the PAPILLON redaction cost moved to the reason notes.
 - Open items list all red-team merges pending re-review and the qualifiers to add once counted.
 - Six fields: 272 words; trace table updated (untraced 0). T017 (heading form) stays open for the lead.
+
+## Results (round 4, review-round4-C10.json, 2026-12-03)
+
+- Warrant R1 no longer cites PAPILLON for "sends nothing": no provider request by construction (Kleppmann et al.;
+  Spiekermann and Cranor); hybrid pipelines leak less when work stays local (PAPILLON; LLM-Redactor, 43.6% vs 94%).
+  Warrant R3 names Silent Egress as the only destination-allowlist test.
+- Counterargument response: "no traffic capture; in-process counters (MG-292) cover startup, idle and declined consent
+  only" (node and claim-level counterargument in lit/C10.json).
+- revised_claim sentence 2 per claim_wording ("has not been captured by traffic capture"; in-process tests named),
+  wording_log entry; node Claim (final) matches.
+- Qualifiers: pending markers removed for the reviewed round-3 merges; Ganesh/Xin (45-74%), Weichselbaum (14 of 15
+  hosts; 75.81%) folded in; Brandimarte (control paradox) added as pending re-review; 94.68% removed from open items.
+- Edge to C04-C06 downgraded to flagged (C04.md, C05.md, C06.md do not reciprocate; argument-map P5 only).
+- Claim-level redteam_response CL-01 (b), CL-02 (c), CL-03 (b) added.
+- Six fields: about 271 words (16-word warrant sentence cut). T017 (heading form) stays open for the lead.

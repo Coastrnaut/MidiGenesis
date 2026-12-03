@@ -29,3 +29,10 @@ Date: 2026-12-03. Worker: RP-108 implement. Merged items stay unreviewed until t
 C18-R3: counted 3 (1 direct: Neto et al. 2024) + merged pending 1 link (Schweiger, indirect) and 1 contrary (Vall, indirect).
 Status: implemented, awaiting re-review. Ledger baseline 3/1 equals the counted state (no ledger edit).
 Reviewer checklist `checklists/evidence.md` left open for the independent reviewer (noted, proceeded).
+
+## Round-3 re-review reconcile (2026-12-03, review-round3-C18.json, lead decision c)
+Process note: the lit/C18.json edits for this reconcile were applied just before the Phase 8 convergence tasks were appended; T018-T021 re-verified each change against the file and the cached PDFs before ticking.
+- T018 Directness rule: direct = symbolic or generation; audio direct only for the audio-worded R1. Neto et al. 2024 relabelled indirect (lead_fix). C18-R3 = 4 counted / 0 direct. no_direct_search added: OpenAlex HTTP 429 on 3 queries, then 3 Crossref + 3 DataCite queries (9 log lines tagged "RP-108 round3 no-direct trail"); ~95 titles screened; none symbolic or generation; one screening row (doi:10.1145/3462203.3475893, audio playlist system, excluded). Gaps updated.
+- T019 Schweiger et al.: Sec 6.1 (p. 25 of 43 in the cached PDF; sha256 2da0237a...) says user playlists on average lie above zero (shuffled level) for nearly all features; added to the finding. Caveat added: shuffled statistic is zero only in the mean; median departs for skewed features (Sec 4.5, Figs. 6-7); compare with an empirical shuffle distribution; supplement not read.
+- T020 Vall et al. (sha256 5e8407ee...): Sec 7 (p. 111) gives both readings; Fig. 7d shows degradation on noisy multi-order synthetic data; the authors say real playlists may follow complex, noisy rules. Finding and bearing corrected; duplicate entailment removed; bearing notes it concerns next-item identity, not position profiles.
+- T021 revised_text = reviewer's proposed wording (checked equal). argument_note is 4 sentences: Neto 2025 eta2 about .02, Schweiger main result and empirical-shuffle caveat, Vall's limit, all links indirect. wording_log entry added.

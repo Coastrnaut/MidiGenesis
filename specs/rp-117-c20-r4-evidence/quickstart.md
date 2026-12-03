@@ -22,3 +22,39 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Status: counted 3 + merged pending 4, with 4 music-domain links. The ledger baseline value of 2 is stale; the matrix
   shows 3.
 - Implemented, awaiting re-review.
+
+### Results - red team RP-157 (Phase 7, 2026-12-03)
+
+- Counted links unchanged: Pineau, Raji, Raff (3; Raji indirect). Simmhan partial. Provisional merges unchanged (Six,
+  Urbano, Hentschel, Boutard). Gundersen and Kjensmo 2018 placed here from C20-R1 (moved by RP-114; not counted).
+- Merged contrary, awaiting re-review (redteam-RP-157, revision 3): Liang 2024 (direct), Kapoor and Narayanan 2023
+  (direct, mixed), Raff and Farris 2023 (indirect, weak position paper; not on the lead's list, may be dropped).
+  Excluded: Stodden 2018, Gabelica 2022 (no OA copy).
+- Status narrowed -> conceded; revised_text adopted verbatim; argument_note revision 4 (4 sentences, 225 words).
+- redteam_response: 14 items (c 12, b 2). Must-answer: regeneration coverage not measured; manifest covers X1-X7 only
+  (X4 command pending); no independent check; outsider regeneration check proposed.
+- Validation: C20.json parses; C20-R1..R3 and claim fields unchanged by this feature; CSV 7 columns.
+
+### Results - round-3 re-review fixes (Phase 8, 2026-12-03)
+
+- Expected after review: C20-R4 6 counted / 2 direct (Pineau, Six direct; Raji, Raff 2019, Urbano, Boutard and
+  Guastavino indirect). Hentschel not counted (partial).
+- Gundersen and Kjensmo 2018 moved from links to contrary; source_url = cache_source_url =
+  https://ojs.aaai.org/index.php/AAAI/article/download/11503/11362 (downloaded copy sha256 equals gundersen2018.pdf),
+  cache_file gundersen2018.pdf.
+- Raff and Farris 2023 dropped (position paper); screening row now exclude; search-log entry added.
+- Raff 2019 contrary: provenance copied from the link. Kapoor scoped to the civil-war reproductions. Urbano locator p. 19.
+  Liang 6(7):744-753. redteam_response: Raff-Farris item now d (dropped); manifest item says six commands.
+- argument_note revision 5 (4 sentences): Raff caveat restored, Raff and Farris removed, provisional markers removed.
+- Validation: C20.json parses; R1-R3 equal fix-c20b/C20.before-r4.json; all revision-3 R4 links have source_url,
+  full_text, cache_sha256; screening-C20.csv 68 rows x 7 columns; search log parses.
+- Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.
+
+### Results - round-4 wording fixes (Phase 9, 2026-12-03)
+
+- argument_note revision 6 (4 sentences): "(indirect; Simmhan partial, not counted)"; the 329 papers "were found only
+  later, mostly from the papers themselves (a lower bound)"; model info sheets detected the civil-war leakage in each case.
+- Kapoor and Narayanan bearing/entailment: model info sheets (Sec 4, App. C) and the Sec 2 lower bound (most reviews
+  read paper content only) added; Sec 2 text read in arxiv-2207.07048.pdf.
+- music_domain false on Raff 2019 (link and contrary) and Gundersen and Kjensmo; its finding says 325 of 400 surveyed.
+- round4_review_response (4 items). C20.json parses; R1-R3 unchanged by this feature; R4 counting fields intact.

@@ -1,0 +1,226 @@
+{
+ "reviewer": "independent-review-round3-C18",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of commit 9f55fd73 for C18 (RP-106..RP-109, RP-135): the seven scout-merged revision-3 entries (Flexer and Schnitzer 2009; Savage and Atkinson 2015; Baker and Mullensiefen 2017; Schweiger et al. 2025; Vall et al. 2019 contrary; Choi et al. 2025; Sturm and Maruri-Aguilar 2021), the Bittner relabel, the collapsed Neto et al. 2025 contrary entry and its link/contrary split, all four argument_note fields, the reason texts, and argument-nodes/C18.md. The earlier revision-3 entries (Mandel and Ellis, Nasrullah and Zhao, Batlle-Roca et al., Kim et al. contrary) were reviewed in review-round2-C15-C16-C18-C19.json; here only their cache hashes were recomputed (all match) and key numbers spot-checked, so no override entries are written for them. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (fpsyg 2017.00662, epjds s13688-025-00531-3, s13735-019-00169-8, jcms.950) and DataCite (Zenodo 849592/849593, 1417134/1417135, 17706328/17811316), plus the Zenodo records API for the ISMIR 2025 Choi et al. file. OpenAlex not called (possible budget limit; Crossref/DataCite sufficed). Every cached PDF in C:/GIT/MidiGenesis/docs/pdf rehashed with sha256sum and matched the record (both Vall copies hash 5e8407ee...). Text extracted with pdftotext -layout; every locator read by the reviewer. The published ISMIR 2025 PDF of Choi et al. (Zenodo 17811316, file 000005.pdf, md5 62d6d33e... as listed by Zenodo, sha256 b7c4ae082ad1660c7ec212c58a1dca5dab7c764137476b9449135704696d9f5f) was downloaded and word-diffed against the cached arXiv v1: same numbers (38,134 of 178,561; CLaMP2 recall .339 and CAugBERT .336 at precision about .90; union recall .411 at precision .881), proceedings pp. 44-51, Tables 3-4 on p. 48; the published text adds one sentence on a 0.99 threshold check. Copying that PDF into docs/pdf was refused by the session's permission check; it sits in the reviewer scratchpad (rr3-c18/dl/zenodo-17811316-choi2025.pdf) for the lead to cache. Directness for C18 = measured on symbolic music or music generation; audio studies indirect unless the reason itself is about audio.",
+ "links": [
+  {
+   "reason": "C18-R1",
+   "work_key": "doi:10.5281/zenodo.849592",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (DataCite: concept 10.5281/zenodo.849592, version 849593, Flexer and Schnitzer 2009, IsPartOf ISSN 2518-3672 = SMC proceedings, ISBN 978-989-95577-6-5)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: smc2009-flexer-album-artist-effects.pdf sha256 3fb51fc5... matches; Sec 3 (254,398 excerpts, 18,386 albums, 1,700 artists), Sec 4.1 Table 4 (G1 27.87/35.76/13.86/8.14; FP 2.24/26.85/0.90/1.63) and Sec 5 (MFCCs sensitive to production and mastering; FPs show no album effect) re-read",
+   "notes": "Directness: direct is defensible only because the R1 text itself is about audio ('timbral consistency in real albums'), the same basis on which Mandel and Nasrullah are direct; it gives no direct evidence about a MIDI palette (programs, registers). If the lead applies the symbolic-only reading, Mandel, Nasrullah and this link all become indirect and R1 has 0 direct. Independence: same first author as the counted Flexer 2007 link (different dataset and question), which the limitations state. R1 now has 5 countable links against a target of 2-3: if the lead trims, keep Mandel, Nasrullah and this link (album-level) and demote Kell and Tzanetakis (mix-level) to context."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.5281/zenodo.1417134",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (DataCite: concept 10.5281/zenodo.1417134, version 1417135, Savage and Atkinson 2015; proceedings pp. 162-168, ISMIR 2015 Malaga)",
+   "locator_checked": "yes, but the 22/26 result is in Sec 4.3 on p. 167, outside the recorded 'pp. 165-166'",
+   "finding_accurate": "partly: 'identified 85% (22/26) as forming the correct distinct families' is wrong in two ways",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: savage2015-ismir-tunefamily.pdf sha256 3b079a10... matches; Abstract, Sec 3.1-3.2 (5x2x2x2x2 = 80 combinations; Mantel r and J scores), Sec 4.1-4.2, Table 1 and Sec 4.3 re-read",
+   "notes": "Not countable until the finding is corrected. (1) Sec 4.3: 22/26 tunes fell into automatically identified families under the all-pairs-significant criterion, but the same criterion split tune family 2's long and short versions into two families, so the families were not all 'correct'. (2) The best setting was assembled from the best per-parameter mean values in Table 1 (all on the same 26 tunes), so it is in-sample; with it the significance-criterion J was only .64 (nearest-neighbour J = 1, i.e. 26/26), and the authors call the false-positive rate somewhat high (Sec 5). Suggested finding: 'On 26 folk tunes from four expert-defined families, the best-performing alignment settings, chosen on the same tunes, put every tune's nearest neighbour in its own family (26/26) but grouped only 22/26 into significantly similar families, splitting one family in two (J = .64 under the significance criterion; false positives somewhat high).' Locator: add 'Sec 4.3, p. 167'. Symbolic transcriptions of separate songs, so direct under the C18 definition. Once corrected, countable."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.3389/fpsyg.2017.00662",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (Crossref: Frontiers in Psychology 8:662, 2017-05-04, Baker and Mullensiefen)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (minor: the two experiments used different 10-minute excerpts, Siegfried and Gotterdammerung; 68-70% is model predictive accuracy, as the limitations say)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: baker2017-fpsyg-leitmotives.pdf sha256 e251e292... matches; Sec 2.4-2.5 (N = 100, N = 31), Sec 3.1 Model I (69.9%; Gold-MSI training and German not significant), Sec 3.2 Model II (68.12%; times heard and complexity negative), Sec 3.3 Model III (69.45%) re-read",
+   "notes": "Not countable for R2. The because test fails on the reason's own terms: R2 says transformed motif recurrence across separate pieces can be detected computationally with error. Baker and Mullensiefen test listener recognition memory for whether a probe occurred in one 10-minute passage: within one work, not across pieces, not about transformation, not computational. No raw recognition rate is reported, so 'recognised with error' rests on model fit. It is also a perception result, and the claim explicitly does not claim perceived coherence. Useful as context (a recurring motif is not reliably heard by non-experts), which is a qualifier on any perceptual benefit, not support. Directness indirect is right (audio listening study)."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1140/epjds/s13688-025-00531-3",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (Crossref: EPJ Data Science 14(1):24, 2025-03-19, Schweiger, Parada-Cabaleiro, Schedl)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, but it omits the result that most directly supports R3",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: epjds2025-playlist-coherence.pdf sha256 2da0237a... matches; Abstract, Sec 4.3-4.5 (Eq. 9, pp. 15-18; Figs. 6-7), Sec 5.1-5.2 (Bonferroni 0.05/121; shuffled re-runs in supplementary material only), Sec 6.1 (p. 27) re-read",
+   "notes": "Add to the finding: Sec 6.1 reports that user playlists on average lie above the shuffled level (coherence > 0) for nearly all features, which is the transition regularity R3 needs; the attribute effects are secondary. Shuffled-baseline drift: only the mean of shuffled coherence is near zero; the median departs from zero for skewed features and short playlists (Figs. 6-7), so rank-based tests find spurious effects even in shuffled playlists. A checker built on this statistic must compare with an empirical shuffle distribution of the same length and feature, not with zero. The authors' shuffled re-runs of the main experiments are only in the supplement, which was not read. Indirect: user playlists with Spotify audio features, not symbolic and not generation."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "arxiv:2509.16662",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (DataCite: Zenodo concept 10.5281/zenodo.17706328 with versions 17706329 and 17811316, publisher ISMIR, ISMIR 2025 Daejeon; same five authors; arXiv 2509.16662v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2509.16662.pdf sha256 9f1a0f77... matches; published ISMIR PDF also read and word-diffed (same numbers)",
+   "notes": "Published version verified and preferred: set doi to 10.5281/zenodo.17811316 (keep the arXiv ID in arxiv and the work_key unchanged so the matrix row stays stable), locator 'Abstract p. 44; Sec 6, Tables 3-4, p. 48 (proceedings)', and cache the published PDF (sha256 b7c4ae08...6d9f5f). Within-collection duplicate versions of one song in a symbolic dataset, so it is the closest evidence to within-album duplication screening, but still not near-copies among generated album tracks."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.5920/jcms.950",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (Crossref: Journal of Creative Music Systems 5(1), 2021-12-22, Sturm and Maruri-Aguilar)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: jcms2021-sturm-ai-challenge.pdf sha256 4393d206... matches; Sec 2.1 (four stages; five random transcriptions per system screened), Sec 2.2 p. 7 ('seven transcriptions were rejected', none by all judges), Table 2 caption, Sec 3.1, Sec 4.2 pp. 16-19 (TunePal and interval search; whole-step plus mode-change copies; 1641 from the benchmark folk-rnn system resembling Dryfe Lodge in its training data) re-read",
+   "notes": "Judge-count inconsistency confirmed in the source: Sec 3.1 says judge A detected 4 plagiarised transcriptions, Sec 4.2 says 5; judge B 1 in both. The record's '4-5' handles it; cite both sections. 'Judges disagreed on every plagiarism case' is fair as 'no case was caught by all judges'. Table 2 caption: two of the seven (1641, 98) were identified only in the third stage, not at screening; add that to the finding. Directness: generated symbolic tunes, so direct under the C18 domain definition; the weakness (human, tool-assisted screening; copying from existing tunes, not within-collection) belongs in limitations, as recorded. The lead's 'indirect' is a mechanism-based reading; if kept, state it in the claim file."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1007/s13735-019-00169-8",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (Crossref: IJMIR 8(2):101-113, 2019-04-03, Vall, Quadrana, Schedl, Widmer)",
+   "locator_checked": "yes (both cached copies hash 5e8407ee...; Sec 6.3 p. 108, Fig. 6 p. 109, Fig. 7 p. 110, Sec 7 p. 111 read)",
+   "accurate": "partly",
+   "notes": "Results correct: rank distributions comparable whether order is original or broken at training time, test time or both, on AotM-2011 and 8tracks. Missing: the authors give two readings, order not crucial OR the RNN cannot exploit it, and their synthetic data show the RNN degrades sharply when orders are several and noisy (Fig. 7d), so the test cannot detect complex, noisy order rules; they conclude real playlists may follow such rules. It also concerns which song comes next (item identity), not feature-level position profiles, so it does not contradict Neto et al. 2024 directly. Corrected bearing: 'In user playlists, a next-song model gained nothing from song order, so playlists are not strictly ordered; weaker or noisy order rules could not be detected by this test.' Valid contrary for R3's transition clause, weak against its position clause. The fields 'entailment' and 'bearing' duplicate each other; keep one."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1371/journal.pone.0316963",
+   "reviewer": "independent-review-round3-C18",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (neto2025.pdf; Sec 3.1-3.2: position effect eta2 .018, R2 linear .009 vs quadratic .018; P4/P5 dissimilarity 68.55 vs random 69.05; Fig. 6 consecutive dissimilarities not distinct from random)",
+   "accurate": "yes",
+   "notes": "Link-and-contrary split is legitimate: the link supports a non-random position clause, the contrary entry limits the consecutive-contrast clause and the arc shape; the collapse into one contrary entry is correct. But the link's own finding already states the consecutive-contrast null, so the warrant must not cite Neto et al. 2025 for transition regularities (the node does; see node_review). Also add to the argument_note that the position effect is small (eta2 about .02)."
+  }
+ ],
+ "relabel_reviews": [
+  {
+   "reason": "C18-R3",
+   "work_key": "ismir:2017-bittner",
+   "verdict": "relabel to indirect accepted",
+   "notes": "Playlist sequencing over audio features with a small curator pilot; neither symbolic nor generation. Consistent with the matrix. Inconsistency to resolve: Neto et al. 2024 (also audio features, real albums) stays direct while Neto 2025, Bittner and Schweiger are indirect. Under the stated C18 definition R3 (track order) is not an audio reason, so Neto 2024 would be indirect too and R3 would have 0 direct links. If the lead keeps Neto 2024 direct because it measures real album order, write that rule into the claim file."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C18-R1",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Kell and Tzanetakis, Flexer 2007 (indirect), Mandel and Ellis, Nasrullah and Zhao (round 2), plus Flexer and Schnitzer 2009 (direct, audio). Direct counts depend on treating R1 as an audio reason; under the symbolic-only reading 5 countable, 0 direct. Kim et al. contrary unchanged."
+  },
+  {
+   "id": "C18-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Meredith (indirect), Krause (indirect), Janssen (direct) as before. Savage and Atkinson not countable until its finding is corrected (then 4 countable, 2 direct). Baker and Mullensiefen partial: fails the because test."
+  },
+  {
+   "id": "C18-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Neto 2024 (direct as labelled), Bittner (indirect), Neto 2025 (indirect), Schweiger et al. (indirect). Direct = 0 if Neto 2024 is relabelled per the C18 definition. Contrary: Neto 2025 (consecutive contrast null, arc conflict), Kell and Tzanetakis (no key effect), Vall et al. (weak: cannot detect noisy order)."
+  },
+  {
+   "id": "C18-R4",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Yin, SSIMuse, Batlle-Roca (round 2) plus Choi et al. (direct, symbolic) and Sturm and Maruri-Aguilar (direct under the C18 definition; see link review below). If the lead keeps Sturm indirect: 5 countable, 4 direct. The reason text itself needs revision (diversity vs similarity screening)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C18-R1",
+   "verdict": "follows; honest",
+   "comment": "Every cited work is countable after this review. Numbers right (27.87% rounds to 28%; 254,398 songs). The production-imprint concession is the strongest counter and is conceded. Small fix: 'Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency' should name Flexer 2007 explicitly to separate it from Flexer and Schnitzer 2009."
+  },
+  {
+   "reason": "C18-R2",
+   "verdict": "partly follows; cites one non-countable link as support and states Savage's result too strongly",
+   "comment": "Drop Baker and Mullensiefen from the support sentence (move to a qualifier: listeners without work-specific expertise often miss recurring motives). Replace 'with measurable accuracy (Savage and Atkinson's 22/26 is in-sample)' with 'with measurable error (Savage and Atkinson: 26/26 nearest neighbours but 22/26 grouped and one family split, on settings chosen on the same 26 tunes)'. The strongest counterevidence, that no study tests motif reuse across tracks of an album, is only in 'note'; add one clause to the argument_note."
+  },
+  {
+   "reason": "C18-R3",
+   "verdict": "follows; two fixes",
+   "comment": "Add Schweiger's main result (user playlists lie above the shuffled level) and its caveat (the shuffle baseline is zero only in the mean; compare with an empirical shuffle distribution). State that Neto 2025's position effect is small. Vall et al. should be conceded with its limit: the test could not detect noisy or multiple orders, so it shows playlists are not strictly ordered, not that order carries nothing."
+  },
+  {
+   "reason": "C18-R4",
+   "verdict": "follows; one inference to mark",
+   "comment": "Numbers right (Choi union recall .411 at precision .881; best single model about .34 at about .90; Batlle-Roca floors 5-10%). 'which motivates an explicit measured threshold over judgement' is the authors of this paper's inference, not Sturm and Maruri-Aguilar's; they report that detection mostly used search tools (TunePal, interval search), which supports tool-based screening. Reword: 'and most detections came from search tools, not memory'. Add that four Brosna copies were transposed by a whole step with a mode change, so exact-match screens would miss them; this is the strongest reason to require transformation-aware similarity."
+  }
+ ],
+ "reason_texts": [
+  {
+   "reason": "C18-R3",
+   "issue": "Revised text says transition regularities were found 'in one playlist study'; with Schweiger et al. there are two (Bittner pilot; Schweiger at scale), and Vall et al. found no usable order signal for next-song prediction.",
+   "proposed_revised_text": "Because track order shows measurable position regularities in albums and transition regularities in playlists, checkable against shuffled order (though consecutive-track contrast did not differ from random in one study and a next-song model gained nothing from order in another), so order constraints can be stated and checked as user-chosen settings; the reported arc shapes disagree between studies."
+  },
+  {
+   "reason": "C18-R4",
+   "issue": "Status 'supported' with text 'same' ('Because diversity screening detects duplication'), but every counted link measures similarity to references or within a collection, and the only diversity link (Yang and Lerch) was removed in revision 2. The because test fails for the current wording.",
+   "proposed_revised_text": "Because similarity screening detects copied or duplicated material, with measured detection floors and error, including transposed and mode-changed copies that exact matching misses.",
+   "proposed_status": "narrowed"
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "none to review",
+   "comment": "lit/C18.json has no no_direct_search fields. The 10 new search-log lines in 9f55fd73 are identity checks only (3 OpenAlex, 4 Crossref, 3 Zenodo/DOI); spot-checked against Crossref/DataCite, all consistent."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C18.md",
+  "word_count": "279 words including the heading line, 271 without it (wc -w gives 288 because it counts markdown tokens). Over the 275 limit if the heading counts, and over the spec's 'about 250' (RP-135 FR-007) either way; trim about 30 words.",
+  "follows_from_counted_links": "mostly",
+  "experiments": "X6 numbers match experiments.md (melody.motif_recurrence invariant to tempo, velocity and transposition; lower after shuffle in 24/24; mean -0.223). 'RQ18, RQ19 blocked' is half wrong: preregistration.json lists RQ18 blocked (no album layer in product) and RQ19 deferred (no CLI entry to screening).",
+  "issues": [
+   "Warrant R3 cites Neto 2025 for 'position and transition regularities ... against random order', but Neto 2025 found consecutive dissimilarities not different from random. Write: 'position regularities differ from random order (Neto 2024, 2025) and a transition objective can be checked (Bittner)'.",
+   "Warrant R1 'Flexer' is ambiguous (Flexer 2007 counted; Flexer and Schnitzer 2009 countable after this review). Name the year.",
+   "Counterargument still says 'pending re-review: Vall et al.'; now reviewed: valid but weak (shows playlists are not strictly ordered; cannot detect noisy orders). Drop 'pending'.",
+   "Album coherence is not claimed, correctly, and the response concedes. But the warrant's last sentence ('a checker can test') and the claim ('can encode and check') read as a present capability; preregistration.json says there is no album layer in the product and no X1-X7 run touches album plans. The node's Qualifiers should say the album plan is a design proposal, untested in this system.",
+   "Qualifiers 'Duplication evidence is corpus-to-output' becomes inaccurate once Choi et al. counts (within one symbolic collection); write 'corpus-to-output and within one dataset, never among generated album tracks'.",
+   "Edges: C14 dropped, justified in specs/rp-135-c18-argument/trace.md (C14 concerns Pareto retention for one brief; X7 near-uncorrelated objectives). 'Depends on C01' is reciprocated (C01: supports C18, proposed). 'Depends on C15' is not reciprocated: C15.md lists no C18 edge. 'Depends on C19' conflicts with C19.md, which has only 'related to C18 (proposed)'. 'Qualified by C13' is not reciprocated in C13.md. C03.md and C17.md both say they support C18 and C16.md calls C18 a sibling, but C18.md lists none of them. Either add C03 and C17 as supporting edges or have those nodes drop theirs.",
+   "Strongest counterargument is honest and conceded. Add the second strongest: the album plan itself is unimplemented (RQ18 blocked), so nothing shows the constraints can be satisfied together while retaining diversity, which was the original claim's second half."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C18",
+  "comment": "revised_claim is honest and disclaims perceived coherence. Two small fixes: 'diversity' has dropped out of the claim but remains in RP-135's ledger title and in the original claim_text (fine as history, but the node should say it was dropped and why); 'duplication thresholds' should read 'similarity-based duplication thresholds' to match R4's evidence."
+ },
+ "ledger_notes_report_only": [
+  "RP-106 baseline {verified 2, direct 0} is stale: the matrix already shows C18-R1 at 4 countable / 2 direct before this review (5/3 after).",
+  "RP-109 baseline {verified 2, direct 2} is stale: the matrix shows 3/3 before this review (5/5 after, or 5/4 if Sturm stays indirect).",
+  "RP-107 (3/1) and RP-108 (3/1) baselines match the pre-review matrix.",
+  "RP-135 title still reads 'while retaining diversity', which the claim no longer asserts.",
+  "RP-135 acceptance requires answering the red team RP-155 (lit/redteam-C18.json); only search-log-redteam-C18.jsonl exists, so the node cannot close yet."
+ ],
+ "claims": [
+  {
+   "id": "C18",
+   "comment": "Round 3: Savage finding must be corrected before it counts; Baker partial (fails because test); Schweiger, Choi, Sturm, Flexer-Schnitzer countable; R4 reason text must change from diversity to similarity screening; node warrant mis-cites Neto 2025 for transitions, counterargument 'pending' is stale, edges C15/C19/C13 not reciprocated and C03/C17 omitted, word count over limit; state the album plan is unimplemented."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 6,
+  "supports": 5,
+  "partial": 1,
+  "finding_corrections_required": [
+   "C18-R2 Savage and Atkinson (blocks counting)",
+   "C18-R3 Schweiger et al. (add main result; does not block)",
+   "C18-R4 Sturm and Maruri-Aguilar (two of seven found only in stage 3; does not block)"
+  ],
+  "contrary_entries_reviewed": 2,
+  "directness_changed": [
+   "C18-R4 Sturm and Maruri-Aguilar indirect -> direct (C18 domain definition)"
+  ],
+  "directness_flagged": [
+   "C18-R3 Neto et al. 2024 direct is inconsistent with the C18 definition",
+   "C18-R1 all audio links direct only because R1 is an audio reason"
+  ]
+ }
+}

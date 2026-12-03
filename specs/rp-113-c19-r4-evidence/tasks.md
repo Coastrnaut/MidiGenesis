@@ -64,3 +64,19 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified merges). Then US2 (note). Stop at "implemented, awaiting re-review"; the lead re-reviews, counts and
 runs tools/integrate.py.
+
+## Phase 6: Convergence
+
+- [X] T017 Relabel Ritchie 2007 (doi:10.1007/s11023-007-9066-2) directness from "direct" to "indirect" (conceptual criteria, nothing measured on music), recording that the C19 rule in FR-008 takes precedence over its freeze on round-2 labels, in lit/C19.json per FR-008 and red team RP-156 C19-R4 directness_disputes (contradicts)
+- [X] T018 Verify identity (Crossref; OpenAlex HTTP 429 on 2026-12-03), sha256 and locator of Miles et al. 2017 (doi:10.3389/fnhum.2017.00263, Results), Song et al. 2021 (doi:10.3389/fpsyg.2021.694927, Behavioral Results) and Pichot et al. 2022 (doi:10.1080/10400419.2021.1997176, accepted manuscript psyarxiv-wtd8n.docx), and merge Miles and Song into reasons[C19-R4].contrary (bearing: novelty relates to judged value, non-monotonically or by context) and Pichot into links (supports, indirect), all with merged_from "redteam-RP-156", revision 3, review_status "awaiting re-review", in lit/C19.json per red team RP-156 C19-R4 evidence and missed_contrary (missing)
+- [X] T019 Scope reasons[C19-R4].revised_text to the "not merit" part of the claim (novelty against a reference set is a different property from aesthetic merit and relates to judged value only non-monotonically), stating that "not originality" rests on R2 and reference-set relativity, with a wording_log entry citing RP-156, in lit/C19.json per red team RP-156 C19-R4 must_answer (partial)
+- [X] T020 Narrow the Peeperkorn et al. link entailment to text (temperature raises novelty weakly while lowering coherence in LLM stories) and record that Madison and Schiolde and O'Toole and Horvat stay direct under the C19 rule (measured on music, audio modality recorded), in lit/C19.json per red team RP-156 C19-R4 overstated_links and directness_disputes (partial)
+- [X] T021 Update reasons[C19-R4].argument_note (4 sentences or fewer) to name Ritchie as conceptual, add Miles et al. as merged contrary, and state that R4 bars reading a clean screen as merit, not as originality, in lit/C19.json per FR-009 equivalent and red team RP-156 C19-R4 (partial)
+- [X] T022 Add reasons[C19-R4].redteam_response answering every RP-156 C19-R4 audit item (1 missed_contrary, 1 cherry_picking, 1 overstated_link, 2 directness_disputes, base_rate_comment), the verdict and must_answer with answer_type codes, in lit/C19.json per red team RP-156 (missing)
+- [X] T023 Log every T018 lookup in lit/search-log-C19.jsonl (notes "RP-113 redteam-RP-156") and add a screening row per T018 work (reason "RP-113: ...") to lit/screening-C19.csv; validate JSON parse and 7-column CSV per FR-011 and FR-013 (missing)
+
+## Phase 7: Convergence
+
+- [X] T024 Add cache_source_url to Pichot et al. (OSF download URL whose download sha256 equals the cached docx), set version "accepted manuscript (PsyArXiv)" and review_status "reviewed (review-round3-C19)", in lit/C19.json per review-round3-C19 links[C19-R4 Pichot] and provenance_check (missing)
+- [X] T025 Correct Miles et al.: overall effect small (Cohen's d = 0.289); d = 0.96 is the positive chorus-to-chorus surprise difference only; add verified source_url to the Miles and Song contrary entries, in lit/C19.json per review-round3-C19 contrary_reviews[C19-R4] (partial)
+- [X] T026 Update reasons[C19-R4].argument_note: drop stale "awaiting re-review" markers for reviewed works, give Miles et al.'s small d, note that Madison and Schiolde's novelty is unfamiliarity through repetition; add reasons[C19-R4].review_response, in lit/C19.json per review-round3-C19 argument_notes[C19-R4] (partial)

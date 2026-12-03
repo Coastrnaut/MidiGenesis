@@ -29,3 +29,25 @@ argument-map.md, the ledger and git were not touched.
 
 Status: implemented, blocked on RP-157. T013 (answering the red-team findings) stays open until
 lit/redteam-C20.json exists.
+
+### Results - red team RP-157 (T013, T019, T020, T022, T023; 2026-12-03)
+
+- lit/C20.json claim level: revised_claim from the RP-157 wording with cross-run measured (X1, one machine, one build)
+  and cross-machine/cross-compiler hashes proposed; counterargument rewritten around the red team's strongest
+  counterargument, conceded in scope; claim-level redteam_response CL-01..CL-07; wording_log entry.
+- Node rewritten: 275 words (limit 275); counterargument field states the red-team counterargument and the response;
+  RP-157 merges marked pending re-review; Check line updated.
+- trace.md: 24-row statement trace (0 untraced); 63 RP-157 findings answered (56 reason-level, 7 claim-level).
+- T020: edge justifications kept in trace.md rows 18-24 (word limit); needs the lead's acceptance.
+- T021 open: blocked on the lead's re-review of the RP-114..RP-117 and RP-157 merges.
+- Status: implemented, awaiting re-review.
+
+### Results - round-3 re-review fixes (Phase 9, 2026-12-03)
+
+- Node: warrant, qualifiers, response and edges replaced with the review-round3-C20 word-neutral text; Check line
+  updated; 267 words by trace.md's count (limit 275). T021 done (stale pending marker removed).
+- lit/C20.json: counterargument scoped to one machine and one build (X1; fixtures, not recorded LLM plans); gaps
+  rewritten (round-3 counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; MARBLE partial, indirect); claim-level
+  round3_review_response (5 items); reasons and revised_claim unchanged by this feature.
+- Flagged for the lead: argument-map.md lines 32-33 (not edited).
+- Phase 10 (T031-T033, review-round4-C20): counterargument tightened; node Check line and 'Chen et al. 2022'; trace flag lines 27, 32-33, 69.

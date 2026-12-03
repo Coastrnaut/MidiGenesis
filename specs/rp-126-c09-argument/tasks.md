@@ -81,3 +81,13 @@ proposed_claim_wording) and the per-reason answers now recorded in `docs/lab/pap
 - [X] T020 Update `gaps` in `docs/lab/paper/lit/C09.json` with the RP-146 merges awaiting re-review, the per-reason counts and the engineering tests vs missing measurements, per RP-146 and FR-009 (partial)
 - [X] T021 Rewrite `docs/lab/paper/argument-nodes/C09.md`: final claim as design rationale; warrant with narrowed R1-R4; qualifiers with counts and pending items marked "(pending re-review)"; counterargument field states the red team's strongest counterargument and the honest answer; experiments (no X tests recovery, restoration, branching or transfer; engineering tests are not experiments); edges; at most 275 words (target 250) per FR-001..FR-011, SC-003, SC-004 and RP-146 (contradicts)
 - [X] T022 Self-audit the node: every factual statement traces to a counted link, a merged item marked pending, or an engineering test record; word count recorded per SC-002 and SC-003 (partial)
+
+## Phase 9: Convergence
+
+Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (claim_wording, node_review,
+engineering_citation_audit) after the RP-070..073 round-4 fixes.
+
+- [X] T023 Fix `revised_claim` in `docs/lab/paper/lit/C09.json`: "under 10% of commits buildable in half of 80 Java projects" -> "in half of 79 re-built Java projects"; add the R4 schema condition (reading the archive tables needs the MidiGenesis schema); `wording_log` entry citing review round 4 per review-round4 claim_wording.revised_claim_issue (1, 4) (contradicts)
+- [X] T024 Fix the claim `counterargument`: "fewer than 10% of past commits buildable in half of 80 projects" -> "half of 79 re-built Java projects" per review-round4 claim_wording.revised_claim_issue (1) (contradicts)
+- [X] T025 Rewrite `docs/lab/paper/argument-nodes/C09.md`: Ryan "(expert Delphi, formats only)"; drop every "(pending re-review)" and "RP-146 merges pending re-review"; build figure "under 10% of commits buildable in half of 79 Java projects"; Qualifiers add "R4 needs the MidiGenesis schema to read the tables" and "re-executing code or environments" instead of "executable archives"; C07 edge "Gray, Haerder-Reuter; Pillai contrary in both; count once"; Check line updated; at most 275 words per review-round4 node_review.issues and FR-001..FR-011 (contradicts)
+- [X] T026 Self-audit the node and claim fields against the counted links (R1 2/0, R2 5/3, R3 4/2, R4 3/0) and record the word count per SC-002 and SC-003 (partial)

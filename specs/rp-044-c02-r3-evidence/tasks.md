@@ -89,3 +89,9 @@ MVP is US1 plus the US2 attribution fix. End state: "implemented, awaiting re-re
 - [X] T025 State in the Dai, Yu and Dannenberg 2022 link that the phrase-position analysis covers one contrastive VAE with 4- and 8-bar phrases (Music Transformer not analysed for phrase-end marking), per reasons[R3].audit.overstated_links (partial)
 - [X] T026 Record reasons[C02-R3].redteam_response (verdict stands; overstatement narrowed; base rate; Cenkerová) and answer the must_answer (replication of clauses b and c; beyond pop) (missing)
 - [X] T027 Log the reconciliation (notes "RP-044 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)
+
+## Phase 9: Convergence
+
+- [X] T028 Correct Dai, Yu and Dannenberg 2022 entailment and limitations: the measured marking is the melodic tonic (and scale-degree entropy), and the VAE's fixed-length outputs were assumed to be phrases, per review-round4-C02 links[Dai 2022] (contradicts)
+- [X] T029 Reword C02-R3 clause (b) to "one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases)" and update argument_note, per claim_wording.r3_revised_text (contradicts)
+- [X] T030 Update redteam_response R3-F1 (predicate fixed) and recode R3-F5 from a to c, and log "RP-044 round-4 fix" with quickstart Results, per redteam_response_review (partial)

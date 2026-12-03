@@ -1,0 +1,374 @@
+{
+ "reviewer": "independent-review-round5-C01",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 2b45789a, which applied review-round4-C01 plus four lead decisions. Covers every changed or new link and contrary entry, the four argument_notes, the R3/R4 round-4 search trails and argument-nodes/C01.md. Sorts after review-round4-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Diffed C01.json between 2b45789a^ and 2b45789a (20 entry changes). Identity via OpenAlex with bearer header (4 W-IDs) and DataCite (6 DOIs). Recomputed sha256 of every cached PDF in C:/GIT/MidiGenesis/docs/pdf; all 8 revision-3 hashes match. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Spot-checked the trails with 5 arXiv API queries. Directness for C01: measured on symbolic music = direct.",
+ "links": [
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (arXiv 2306.00110; earlier rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2306.00110.pdf sha256 a203a761... matches (identical to musecoco-2306.00110v1.pdf); Sec 4.2, Table 4 (p.8) and App. B.2 (p.15) read",
+   "notes": "77.59 / 57.64 / 31.98 ASA confirmed (Table 4). The round-4 limitation on unmatched arms is correct: MuseCoco 10 clips per prompt over the whole test set, GPT-4 5 clips on 21 prompts, BART-base 44 prompts (App. B.2). Verdict unchanged."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (DataCite 10.48550/arxiv.2201.10936: von Rutte, Biggio, Kilcher, Hofmann, 2022)",
+   "locator_checked": "yes (earlier rounds; not re-read in full this round)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (earlier rounds)",
+   "notes": "Directness restated: direct under the C01 rule (measured on symbolic music), for the clause 'explicit attributes are followed' only; it makes no comparison with direct LLM writing. This entry overrides the 'indirect' label from review-rereview-C01-C02-C03-C17 so that integrate.py picks up the lead decision. The record's 'change' field still says 'relabelled indirect per review': stale, fix it."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (DataCite: Shuqi Dai; Zeyu Jin; Gomes, Celso; Dannenberg, Roger; 2021)",
+   "locator_checked": "yes (earlier rounds; not re-read in full this round)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (earlier rounds)",
+   "notes": "Directness restated: direct under the C01 rule, for 'explicit attributes are followed' only (same caveat as FIGARO). Overrides the earlier 'indirect' review label. Stale 'change' field as for FIGARO."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7214058364 via bearer header; DataCite 10.48550/arxiv.2609.23665: Liu, Haoyue; Tang, Xiaoying; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5... recomputed and matches; pdftotext -layout; Fig. 1 (p.1), Table 2, Sec 5.2, Table 3, Sec 5.3 (p.6) and Fig. 5 text (p.7) read",
+   "notes": "0.630 at k=1 and 0.044 at k=4 for Llama-3.1-70B (Abstract, Fig. 1); parseable 0.970 of Mixed yet all-satisfied 0.380 (Sec 5.2, p.6) confirmed. Explicit constraints were stated in the prompt and the model still missed them, so it supports the premise that untrained direct writing misses explicit targets. It is the same study as the R1 contrary entry and the R3 link: one benchmark now carries R1's premise, R3's only countable support and the claim-level counterargument."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2607.11334.pdf sha256 55b8cfd1... recomputed and matches; Abstract, Sec 1, Sec 5.1 (p.7), Table 6 (App. B, p.10), App. D temperature (p.12), App. G-I and Table 17 (p.15) read",
+   "notes": "13.3% (64/480) to 48.1% (231/480), 40 tasks, four paired models, ~157x tokens (App. H), temperature 0.2 (App. D), 51.9% abstention, 'do not isolate which mechanism' (App. G) all confirmed. The expert clause needs its limits: the [.75, .95] adherence CI comes from 5 raters on 8 tasks (40 judgements), and Fleiss' kappa is -.13 to .03 (App. I, p.15). Add '8 tasks, near-zero rater agreement' wherever 'experts preferred it' appears (finding and R1 argument_note)."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7214754139 via bearer header; DataCite: Fernandes; Briot; Barbosa; Lopes; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.34994.pdf sha256 320272f3... matches; Abstract, Sec 3.5.1, Sec 4.1 (p.8) and Table 1 (p.9) read",
+   "notes": "1,750 attempts; 1,234 had extractable ABC (so 516 had none); 514 reached a checker (so 720 extracted but not admitted); admission .2937 to .9937; conditional compliance .7205 to .9798, all confirmed. 29.37% is checker admission (reachability: the response reached the operation checker), not a pass rate. Every use in C01.json says 'admissible' or 'admitted', which is correct. One slip: displaced_reasons says 'admissible in only 29.37% of states'; it should say 'of attempts' (seven states, 1,750 attempts)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7214058364 via bearer header; DataCite 10.48550/arxiv.2609.23665: Liu, Haoyue; Tang, Xiaoying; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2609.23665.pdf sha256 85a7f5a5... recomputed and matches; pdftotext -layout; Fig. 1 (p.1), Table 2, Sec 5.2, Table 3, Sec 5.3 (p.6) and Fig. 5 text (p.7) read",
+   "notes": "Table 3 (p.6): Qwen3-4B zero-shot greedy vs best of 8 reranked by the verifier, temperature 1.0: Mixed 0.160 to 0.393, Single 0.225 to 0.685. Confirmed. Sec 5.3 says inference-time selection does not substitute for training, and 64 reranked samples reach 0.637. Supports 'verification against explicit targets raises delivered adherence', with no plan. The record's limitations field is stale: it still says 'checks feed training of a direct generator, not plan-level checking at inference', but the link now IS inference-time verification. Rewrite it as: 'no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393)'."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (EMNLP 2021, Scholak, Schucher, Bahdanau)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2109.05093.pdf sha256 3621f5c3... matches; Sec 2.2-2.3, Sec 3 and Table 1 (p.4) read",
+   "notes": "Numbers confirmed (T5-3B dev: EM 71.5 to 75.5, EX 74.4 to 79.3). Downgraded from supports (round 4) to partial for R3. PICARD checks are against SQL grammar and the database schema (guards for valid table and column names). It does not check whether the query meets what the question asks, and it acts token by token during beam search rather than verifying delivered output. So it shows that validity checking raises task success, which is R2's point, already counted there from the same finding. It does not show verification against the brief's explicit targets. If the lead keeps it as supports, R3 is 2/1 and still rests on one study re-used from R2."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2607.11334.pdf sha256 55b8cfd1... recomputed and matches; Abstract, Sec 1, Sec 5.1 (p.7), Table 6 (App. B, p.10), App. D temperature (p.12), App. G-I and Table 17 (p.15) read",
+   "notes": "Partial confirmed. The 13.3 to 48.1% gain belongs to the whole harness, and the authors do not isolate verification. Table 1/Sec 5.1: repair raises process acceptance but not the narrow candidate check. The 'Deterministic backbone' ablations also give no clean verify-only arm."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2407.04331",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W4400434698 via bearer header; DataCite: Shu, Yangyang; Xu, Haiming; Zhou, Ziqin; Hengel, Anton van den; Liu, Lingqiao; 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2407.04331.pdf sha256 4a8b65f9... matches; Abstract, Sec 5.2 and Table 1 (p.7), Sec 5.3.1 and Table 2 (pp.7-8) read",
+   "notes": "65.27% (BFT) and 78.33% (proposed) chord accuracy, and global 78.14 / 81.54 / 82.55, confirmed. The base MuseCoco reaches only 40.63% chord accuracy (Table 1, p.7); add it, since it strengthens the gap for an attribute the compiler encodes (chords). Cosmetic: the authors string mixes formats ('Xu, Haiming'); write 'Haiming Xu'."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.00110",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (arXiv 2306.00110)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2306.00110.pdf sha256 a203a761... matches; App. B.3-B.4, Tables 12-13 (pp.15-16) read",
+   "notes": "Table 13 range 50.03-99.14% and Key 57.42% confirmed. Problem of selective use: R4's revised_text, argument_note and node cite only Key 57.42% as the learned-realiser gap. Yet Time Signature is 99.14% and Tempo 92.71% in the same table. Those are two of the four fields the compiler encodes (key, metre, tempo, chords), so for metre the learned gap is about 1 point and for tempo about 7. State the gap per encoded field: key 57.42, chords 40.63-78.33 (MuseBarControl), tempo 92.71, metre 99.14. The limitations field also carries R1 text that does not apply here ('GPT-4 comparison used only 21 prompts', 'ambiguity not measured'); remove it. Its 'Table 12 puts the text-to-attribute stage near 100%' leaves out Table 6 (75.88-78.11 on 17 musician-written texts; see missed_support)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (numbers); the 'left to the LLM' labels are the record's interpretation",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2607.11334.pdf sha256 55b8cfd1... recomputed and matches; Abstract, Sec 1, Sec 5.1 (p.7), Table 6 (App. B, p.10), App. D temperature (p.12), App. G-I and Table 17 (p.15) read",
+   "notes": "Table 6 confirmed: row-form/order 27.1 to 99.4, no premature repetition 85.2 to 99.8, segmentation 85.4 to 99.8, vertical non-collision 33.5 to 58.3, texture 69.0 to 74.6, over 480 paired runs (unparseable raw counted as failures). Two cautions. (1) The near-ceiling properties are the ones the harness's own repair enforces by row projection, and its checkers measure them. Near-ceiling there is close to true by design. It is evidence that code-enforced properties are delivered, not an independent comparison of realisers. (2) Vertical non-collision is a pitch-class property, and pitch classes are assigned by code; collisions arise from code-assigned rows combined with LLM-proposed timing and voicing. 'Left to the LLM' or 'LLM-dependent' should read 'not controlled by code alone'. The comparison is with raw LLM writing, not with a learned attribute-conditioned realiser (the limitation says so)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.1609/aaai.v39i22.34516",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (AAAI 39(22), Text2midi)",
+   "locator_checked": "yes (doi_10.1609_aaai.v39i22.34516.pdf sha256 d82aba4c...; Table 2 is on PDF p.7)",
+   "accurate": "no",
+   "notes": "The R1 contrary finding still says Text2midi 'outperformed MuseCoco on tempo bin (TB 39.70 vs 21.71%)' with 'p<0.0001; PDF p.6'. TB p = 0.1102 (not significant), and only CK and CKD reach p < 0.0001; Table 2 is on p.7. The claim-level counterargument and the R4 removed_links note already say this correctly, so R1 contradicts them. Fix: 'CK 33.60 vs 13.70% and CKD 35.60 vs 14.59% (p < 0.0001); TB 39.70 vs 21.71% (p = 0.1102, n.s.); Table 2, PDF p.7'. Also add cache_sha256 d82aba4c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6 and a source_url, since the round-4 removal gave missing provenance as one reason."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "0.160 to 0.797 (Direct MusicRLVR, Mixed) and 0.393 best-of-8 confirmed. Note that Table 3 shows 0.807 greedy for MusicRLVR (Direct) where the text and Abstract say 0.797, an inconsistency in the paper itself. Keep 0.797 (Abstract) and do not cite 0.807."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Revision-3 contrary entry without source_url or cache_sha256. Copy them from the link (https://arxiv.org/pdf/2609.23665, 85a7f5a5...)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Revision-3 contrary entry without source_url or cache_sha256; copy them from the link (55b8cfd1...)."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes (Fig. 1 p.1; Sec 5.2 p.6)",
+   "accurate": "partly",
+   "notes": "'Reaches 0.797 on mixed ... falling to 0.419 at four constraints' mixes two quantities. 0.797 is the Mixed-suite rate; 0.419 is the k=4 slice pooled over all 2,180 items, which falls from 0.992 at k=1 (Sec 5.2). Write: '0.797 on Mixed; over all items 0.992 at one constraint and 0.419 at four (Fig. 1)'. The R4 argument_note has the same slip. Also missing source_url and cache_sha256 (revision 3)."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2606.08722",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok (arXiv 2606.08722, Spanio et al.)",
+   "locator_checked": "yes (sha256 7302a466... matches; Sec 4.1, Table 2 p.3)",
+   "accurate": "yes",
+   "notes": "Zero-shot 69-79% (48.6% for DeepSeek-Coder-V2-Lite), train-derived demos 19.9-45.2%, and hand-written A-minor demos 97-100% confirmed. The revised entailment is fair."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2603.03305",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes (sha256 3cf7053f... matches)",
+   "accurate": "yes",
+   "notes": "15.24 to 39.0 (GSM8K) confirmed. The new entailment clause that DCCD 'resembles plan-then-compile' is a stretch: DCCD drafts free text, then enforces the format. Keep that clause out of the node."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "reviewer": "independent-review-round5-C01",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Revised entailment is fair."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "MuseCoco, FIGARO, Dai (restated direct here), MusicConstraintBench (premise) and the twelve-tone harness, all supports. Only MuseCoco and the twelve-tone harness test the comparative clause (structured vs direct LLM), with unmatched arms and an unisolated mechanism. The revised_text says 'music-trained or verifier-trained direct generators (Text2midi, MusicRLVR) match or beat two-stage systems'. MusicRLVR was never compared with a two-stage system; it beats zero-shot direct LLMs. Reword (see wording_proposals). Passes why and because, as narrowed."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged: ChatMusician and 2609.34994 (direct), Synchromesh and PICARD (indirect). 29.37% is correctly described as admission everywhere in C01.json except the 'of states' slip in displaced_reasons."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 1,
+   "direct_links": 1,
+   "comment": "Only MusicConstraintBench Table 3 counts. PICARD is downgraded to partial: its checks are grammar and schema validity during decoding, not the brief's targets, and it is the same finding R2 already counts. The twelve-tone harness stays partial. Below the 2-3 source minimum. If the lead keeps PICARD: 2/1. Substance: see reason_tests."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "MuseBarControl, MuseCoco Table 13 and twelve-tone Table 6, all supports. The text must state the per-field gap honestly (tempo 92.71, metre 99.14 for the learned realiser) and treat Table 6's near-ceiling figures as code-enforced-by-design."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C01-R3",
+   "answers_why": "partly",
+   "because_test": "fails on its own",
+   "restates_other_claim": "largely yes: C06 (bounded revision or resampling against a sound check raises satisfaction of the specified constraints; resampling is a competitive baseline) and C02-R4 (a sound validator used as an acceptance test raises the share of plans that satisfy its rules; the twelve-tone harness is linked there and in C06-R4)",
+   "comment": "'C01 holds because verification against explicit targets raises adherence' does not distinguish the plan route from the direct route. The argument_note itself concedes the reason is plan-independent once targets are explicit, and MusicConstraintBench gets its gain with targets already explicit in the prompt and no plan. The only C01-specific part is the premise that 'a typed plan turns a prose brief into explicit targets'. No counted link measures that premise, and it is R1's first clause. As written, R3 is C06's verification point attached to R1's premise. Options: (a) drop R3 as a standalone reason, record 'C01 enables C06' as an edge, and move the verification evidence to the claim-level concession; (b) rescope R3 to the translation step and evidence it: MuseCoco's text-to-attribute stage reaches 99.96% on template-synthesised test text but 75.88-78.11 (reported as ASA) on 17 musician-written descriptions (Sec 4.3.1, Tables 5-6, p.8-9; App. Table 12, p.15). That supports the step and also shows it is lossy on real prose. It is a trained BERT, not an LLM, so it is partial or indirect for an LLM plan writer, and an LLM brief-to-spec extraction study would still be needed. Under either option, the new R3 needs a blind red team."
+  },
+  {
+   "reason": "C01-R4",
+   "answers_why": "yes",
+   "because_test": "passes as a design argument ('the compiler is designed to remove the gap')",
+   "comment": "Not a restatement of C03 (which is about engines and procedural generation). Weaknesses a red team would hit: (1) the learned gap is large only for key and chords; tempo (92.71) and metre (99.14) are near ceiling for MuseCoco's realiser; (2) Table 6 near-ceiling properties are enforced by the harness's own repair, so 'code reaches ceiling on what code enforces' is close to tautological; (3) X2 ties at ceiling. A blind red team is needed."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C01-R1",
+   "verdict": "follows; two fixes",
+   "comment": "Add the expert-study limits ('5 raters, 8 tasks, Fleiss kappa about 0'). Replace 'Text2midi and NotaGen show trained single-stage models adhere' if it implies Text2midi tempo adherence: only key reaches significance."
+  },
+  {
+   "reason": "C01-R2",
+   "verdict": "follows",
+   "comment": "Accurate and honest; 29.37% correctly framed as admission, partly format failure."
+  },
+  {
+   "reason": "C01-R3",
+   "verdict": "follows from MusicConstraintBench only; PICARD overstated",
+   "comment": "'PICARD shows reject-on-check raising execution accuracy' is accurate as a number. But PICARD checks validity, not explicit targets, so 'jointly they entail that verification against explicit targets raises delivered adherence' rests on one study. The concession is honest ('plan-independent once targets are explicit'), but it confirms the reason does not bear on C01 independently (see reason_tests)."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "mostly follows; selective figure and one conflated number",
+   "comment": "Replace 'MuseCoco's realiser hits explicit key in 57.42%' with the per-field figures (key 57.42, tempo 92.71, time signature 99.14). Replace 'properties set by symbolic code reaching 99.4-99.8% while those left to the LLM reach 58.3-74.6%' with 'properties enforced by code reaching 99.4-99.8% while properties not controlled by code alone reach 58.3-74.6%'. Fix 'MusicRLVR 0.797, though it falls to 0.419 at four constraints' (0.419 is pooled k=4, from 0.992 at k=1). The claim that extractor error makes the true gap smaller is reasonable, but it is unmeasured; say so."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C01-R3",
+   "verdict": "logged and arithmetically consistent (20+20+20+0+10+1 = 71); weak method",
+   "comment": "12 trail entries verified in search-log-C01.jsonl. All queries went to Crossref (top 20 by relevance, millions of hits) or DataCite, with no arXiv query, although every relevant study in this reason is an arXiv preprint. My spot-check on the arXiv API (5 queries, e.g. abs:'symbolic music' AND abs:verifier, 8 hits; music+LLM+compiler, 6 hits) found nothing new that compares plan-level with note-level verification, so 'none found' holds provisionally. Rerun on arXiv and on OpenAlex (bearer) when the budget resets."
+  },
+  {
+   "reason": "C01-R4",
+   "verdict": "logged and consistent (20+20+20+17+9+0 = 86); weak method",
+   "comment": "Same weakness: no arXiv or OpenAlex query. My arXiv spot-check ('rule-based' AND 'attribute control' AND music: 0 hits) found no deterministic-vs-learned realiser comparison. 'Narrow gap stands' is acceptable provisionally."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count_six_fields": 236,
+  "within_275": true,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Claim (final) does not match lit/C01.json revised_claim. The node says 'plan gives checkable targets and detectable malformed output; compiler designed to realise encoded attributes ...'. The JSON says 'should satisfy explicit musical constraints better than direct note writing ...; checking or verifier training can raise adherence without a plan'. Align them; the JSON wording carries the concession.",
+   "Warrant R3 ('verification against explicit targets raises adherence') does not connect to the plan (see reason_tests). The Response line 'the plan only makes prose briefs explicit targets' rests on no counted link.",
+   "Response cites '65-78%, MuseBarControl' as the measured realisation gap but omits that the learned realiser is near ceiling for tempo and metre (MuseCoco 92.71, 99.14). Say 'large for key and chords, small for tempo and metre'.",
+   "Experiments: X2 matches experiments.md (tie at ceiling on tempo, key, metre; genre 6/24 vs 24/24 post hoc, deviations item 12). OK.",
+   "Edges: 'enables C15, C16, C17, C18' matches argument-map.md line 31. argument-map.md line 32 still cites 'C01-R3, X1' for deterministic compilation, which is now the displaced repeatability reason (C20). Lead to repoint (already an open item).",
+   "Counterargument: Text2midi 'beats MuseCoco on key agreement' is correct (CK p < 0.0001). Do not extend it to tempo."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "issue": "The claim rests on about ten distinct studies. MusicConstraintBench appears in R1 (premise), R3 (only countable support) and the counterargument. The twelve-tone harness appears in R1, R3 (partial) and R4. MuseCoco appears in R1 and R4. Cross-reason reuse is allowed, but it should be said, and R3's support is a single benchmark.",
+  "proposals": [
+   "R1 revised_text: replace 'music-trained or verifier-trained direct generators (Text2midi, MusicRLVR) match or beat two-stage systems' with 'a music-trained single-stage model (Text2midi) agrees with the reference key more often than two-stage MuseCoco, and verifier training without a plan (MusicRLVR) reaches 0.797'.",
+   "R3 revised_text: either drop R3 (option a, edge to C06) or rescope it to 'Because a typed plan is where a prose brief becomes explicit targets, a step measured as near-perfect on template text but lossy on musician-written text (MuseCoco text-to-attribute 99.96% vs about 76-78%), and verification against explicit targets raises delivered adherence (MusicConstraintBench 0.160 -> 0.393)'.",
+   "R4 revised_text: replace '(bar-level chords 65-78%, MuseBarControl; key 57.42%, MuseCoco realiser)' with '(chords 40.63% base, 65-78% after targeted training, MuseBarControl; key 57.42% but tempo 92.71% and metre 99.14%, MuseCoco realiser)'; replace 'for LLM-dependent non-collision' with 'for non-collision, which code does not control alone'.",
+   "R2 revised_text: '29.37% admissible' is correct; optionally write 'fails to reach the checker in about 70% (no ABC or malformed ABC)' since 516 attempts contained no ABC at all."
+  ]
+ },
+ "missed_support": [
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2306.00110",
+   "locator": "Sec 4.3.1 and Tables 5-6 (PDF pp.8-9); App. B.3, Table 12 (PDF p.15)",
+   "finding": "MuseCoco's text-to-attribute stage reached 99.96% on the template-synthesised test set (Table 5; Table 12 per attribute near 100%) but 75.88% (concatenated templates) and 78.11% (with refinement) on 17 musician-written descriptions (Table 6, labelled ASA).",
+   "bearing": "Measures the step R3 relies on: turning a prose brief into explicit targets. Near-perfect in distribution, lossy on real prose. Trained BERT classifier, not an LLM: partial or indirect for an LLM plan writer. It also tempers 'Table 12 puts the text-to-attribute stage near 100%' in the R4 MuseCoco limitations."
+  }
+ ],
+ "redteam_needed": {
+  "needed": true,
+  "scope": "C01-R3 and C01-R4 as reworded in 2b45789a (blind, opposing literature review)",
+  "why": "Both reasons were replaced and then reworded after RP-138; no red team has seen them. Points a red team should get (without this review's conclusions): PICARD's scope; overlap with C06 and C02-R4; MuseCoco tempo and metre near ceiling; Table 6 enforced by design; X2 tie. RP-118 should not close before it runs."
+ },
+ "fixes_needed": [
+  "R1 contrary Text2midi: TB is not significant (p = 0.1102); page 7; add sha and source_url.",
+  "R3 link MusicConstraintBench: stale limitations field (still describes training).",
+  "R3 PICARD: record as partial for R3 (or justify supports); R3 then 1/1.",
+  "R3 contrary (2609.23665, 2607.11334) and R4 contrary (2609.23665): revision 3 without source_url and cache_sha256.",
+  "R4 contrary and argument_note: 0.797 vs 0.419 conflation.",
+  "R4 MuseCoco: per-field figures (tempo 92.71, metre 99.14) in revised_text, argument_note and node; remove R1 copy-over text from its limitations.",
+  "R4 twelve-tone: 'left to the LLM' -> 'not controlled by code alone'; note that the near-ceiling properties are enforced by design.",
+  "R4 MuseBarControl: add base 40.63%; authors string 'Haiming Xu'.",
+  "R1 twelve-tone: expert-study limits (8 tasks, kappa about 0).",
+  "FIGARO and Dai: stale 'change' fields ('relabelled indirect').",
+  "displaced_reasons: '29.37% of states' -> 'of attempts'.",
+  "Node Claim (final) vs revised_claim mismatch; Response's 'plan makes prose briefs explicit targets' is uncounted.",
+  "All revision-3 links carry only verdict_proposed; integrate.py ignores that field. This review records real verdicts, so regenerate claim-evidence-matrix.csv (it still lists the displaced R3 links Atil, Ouyang, Yuan and R4 DeepBach).",
+  "No_direct_search trails: rerun with arXiv and OpenAlex queries."
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Round 5: R1 5/5, R2 4/2, R3 1/1 (PICARD downgraded to partial; R3 largely restates C06 and C02-R4 and fails the because test on its own), R4 3/3 with a selective-figure fix. The new R3 and R4 need a blind red team before RP-118 closes."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 12,
+  "supports": 10,
+  "partial": 2,
+  "contrary_entries_reviewed": 8,
+  "verdict_changed": [
+   "C01-R3 PICARD supports -> partial"
+  ],
+  "directness_changed": [
+   "C01-R1 FIGARO indirect -> direct (restated)",
+   "C01-R1 Dai et al. 2021 indirect -> direct (restated)"
+  ]
+ }
+}

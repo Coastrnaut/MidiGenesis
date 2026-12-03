@@ -72,3 +72,10 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 ## Phase 10: Convergence
 
 - [ ] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 11: Convergence
+
+- [X] T023 Relabel MorpheuS indirect for C03-R1 (lead_fix; design description, Sec 5.4) and add its Sec 7.1 counter (dense pattern constraints nearly replicated the template); reword the R1 argument_note and redteam_response accordingly per review-round4-C03.json links[R1 MorpheuS] and lead decision 2 (contradicts)
+- [X] T024 Fix the rule-guided diffusion contrary entry: lowest rule loss for 2 of 3 rules (pitch histogram: DPS-NN lower, Table 3), "random pitch" is the authors' hypothetical, measured version in appendix Tables 12-13; fix finding, bearing and R1 argument_note per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T025 Correct the MUS-ROVER locator (Sec 4 and Figs 1-2 on PDF pp.3-4) per review-round4-C03.json contrary_reviews (partial)
+- [X] T026 Add music_domain fields to every C03-R1 link and contrary entry per review-round4-C03.json consistency_notes (missing)
