@@ -82,3 +82,10 @@ MVP is US1 plus the US2 attribution fix. End state: "implemented, awaiting re-re
 - [X] T021 Add to Sears 2014 that musicians and nonmusicians differed for half and evaded cadences (40 listeners, 50 Mozart excerpts) in lit/C02.json per review-round3-C02 links[Sears 2014] (partial)
 - [X] T022 Reword reasons[C02-R3].argument_note with the reviewer's text (replace "three merged studies ... beyond pop"; Sears 2017 as context; clause (b) rests on Dai 2022 alone and clause (c) on Naruse alone) in lit/C02.json per review-round3-C02 argument_notes[C02-R3] (contradicts)
 - [X] T023 Log the round-3 fixes (notes "RP-044 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR-008 (missing)
+
+## Phase 8: Convergence
+
+- [X] T024 Narrow reasons[C02-R3].revised_text: clause (a) cadential harmony limited to pop; clause (b) "one VAE generator without position information did not reproduce this marking"; log it in wording_log, per redteam-C02.json (RP-139) reasons[R3].proposed_wording and lead rule 1 (partial)
+- [X] T025 State in the Dai, Yu and Dannenberg 2022 link that the phrase-position analysis covers one contrastive VAE with 4- and 8-bar phrases (Music Transformer not analysed for phrase-end marking), per reasons[R3].audit.overstated_links (partial)
+- [X] T026 Record reasons[C02-R3].redteam_response (verdict stands; overstatement narrowed; base rate; Cenkerová) and answer the must_answer (replication of clauses b and c; beyond pop) (missing)
+- [X] T027 Log the reconciliation (notes "RP-044 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)

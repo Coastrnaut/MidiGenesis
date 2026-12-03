@@ -19,3 +19,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 
 - Theme Transformer relabelled direct (lead_fix, music-claim rule). The similarity-label preprint is context only (partial, not counted; the note says so). The Collins bearing is marked tangential to R2.
 - C02-R2: 3 counted links (Theme Transformer, MorpheuS, Yin-Yang), all direct; MeloForm and the similarity preprint partial. Status: implemented, re-reviewed, fixes applied.
+
+## Results (red team RP-139, 2026-12-03)
+
+- Verdict concede: C02-R2 reworded (recurrence controllable and countable by construction; perceived development rests on Yin-Yang; Theme Transformer did not develop; LLMs copy motifs; motif measures agree poorly).
+- Theme Transformer: Sec VIII-C development failure and structureness 3.16 vs 3.39 (Table IV, group 2) added to counterevidence and as an R2 contrary entry.
+- Merged as R2 contrary (revision 3, redteam-RP-139): Zhou et al. 2024, Ren et al. 2020, Bhandari & Colton 2024. MorpheuS marked recurrence by construction; the note separates recurrence from development.
+- reasons[C02-R2].redteam_response: 9 findings answered plus the must_answer (c).

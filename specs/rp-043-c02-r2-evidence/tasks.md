@@ -83,3 +83,14 @@ MVP is US1. End state: "implemented, awaiting re-review".
 - [X] T017 Mark the similarity-label preprint (arXiv 2611.01047) as context only, not support (prompt continuation plus a label, no named operations; its listening test missed the effect; best-of-12 selection matched), with a lead_fix, and use the reviewer's suggested wording in the note, in lit/C02.json per review-round3-C02 links[2611.01047] and argument_notes[C02-R2] (contradicts)
 - [X] T018 Extend the Collins bearing: tangential to R2 (which claims controllability and measurability, not quality); belongs equally to the claim-level counterargument, in lit/C02.json per review-round3-C02 contrary_reviews (partial)
 - [X] T019 Log the round-3 fixes (notes "RP-043 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR on logging (missing)
+
+## Phase 8: Convergence
+
+- [X] T020 Answer the R2 verdict "concede": reword reasons[C02-R2].revised_text so it is true (recurrence controllable and countable by construction; perceived development rests on Yin-Yang; theme conditioning did not develop; LLMs copy motifs; motif measures agree poorly) and log it in wording_log, per redteam-C02.json (RP-139) reasons[R2].proposed_wording (contradicts)
+- [X] T021 Add Theme Transformer's own development failure (Sec VIII-C, Table IV; structureness 3.16 vs 3.39) to its counterevidence and as a C02-R2 contrary entry, after reading the cached PDF, per reasons[R2].audit.cherry_picking (missing)
+- [X] T022 Verify and merge Zhou et al. 2024 (arXiv 2407.21531; GPT-4 repeats the given condition) into C02-R2 contrary as revision 3, merged_from "redteam-RP-139" (missing)
+- [X] T023 Verify and merge Ren et al. 2020 (arXiv 2010.12325; boundary F1 0.149-0.815 against annotators) into C02-R2 contrary as revision 3, merged_from "redteam-RP-139" (missing)
+- [X] T024 Verify and merge Bhandari & Colton 2024 into C02-R2 contrary (development an open problem) as revision 3, merged_from "redteam-RP-139" (missing)
+- [X] T025 Mark MorpheuS as recurrence by construction, not development, and separate "recurrence" from "development" in the R2 argument_note, per reasons[R2].audit.overstated_links (contradicts)
+- [X] T026 Record reasons[C02-R2].redteam_response answering every R2 finding with a/b/c/d and the must_answer (what shows perceived development) (missing)
+- [X] T027 Log the reconciliation (notes "RP-043 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)

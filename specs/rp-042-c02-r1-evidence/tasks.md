@@ -103,3 +103,13 @@ Status: implemented, awaiting re-review.
 - [X] T022 Downgrade CAST: "directness": "direct" (domain) but not support; add the reviewer's protocol problems to limitations (reference-SSM metric, unspecified skeleton source, Table 7 near-identity to extracted skeleton, <=1000 tokens, no listening test, unmatched capacity, table inconsistencies) and a lead_fix, in lit/C02.json per review-round3-C02 links[CAST] (contradicts)
 - [X] T023 Rewrite reasons[C02-R1].argument_note (CAST as concession only; C&E as the one direct whole-song comparison; SI rewards naive repetition) and replace the stale no_direct_search line with the reviewer's text, in lit/C02.json per review-round3-C02 argument_notes and no_direct_search_review (contradicts)
 - [X] T024 Log the round-3 fixes (notes "RP-042 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR-009 (missing)
+
+## Phase 9: Convergence
+
+- [X] T025 Answer the R1 verdict "narrow": adopt or adapt the red-team proposed_wording as reasons[C02-R1].revised_text (trained generators; lead sheet or copied structure; one 15-listener study; unvalidated indicators; Schön & Tompits; no LLM-written form plan) and log it in wording_log, per redteam-C02.json (RP-139) reasons[R1].verdict (contradicts)
+- [X] T026 Verify (Crossref/DataCite/arXiv, cached PDF, sha256, locator) and merge Kader & Karmaker 2025 (arXiv 2509.00051) into C02-R1 contrary as revision 3 with merged_from "redteam-RP-139", per reasons[R1].audit.missed_contrary (missing)
+- [X] T027 Verify and merge Bhandari & Colton 2024 (doi 10.1007/978-3-031-56992-0_3) into C02-R1 contrary as revision 3, merged_from "redteam-RP-139", per reasons[R1].audit.missed_contrary (missing)
+- [X] T028 State in Wang et al. 2024's limitations that it shows fidelity to a form copied from real songs, not that planning a form improves structure, per reasons[R1].audit.cherry_picking (partial)
+- [X] T029 Add to MELONS that the same paper's structure-conditioned PopMNet arm scored 2.31 vs 2.41 for the unconditioned baseline, per reasons[R1].audit.overstated_links (partial)
+- [X] T030 Record reasons[C02-R1].redteam_response answering every R1 finding (C&E lead sheet, Wang, MELONS, Kader, Bhandari, Schön, Dai 2022, no LLM-written plan, base rate) with a/b/c/d and the must_answer, and update argument_note, per reasons[R1].must_answer (missing)
+- [X] T031 Log the red-team reconciliation (notes "RP-042 red-team RP-139") in lit/search-log-C02.jsonl, recording the identity source used, and update quickstart Results (missing)

@@ -24,3 +24,10 @@ Applied review-round3-C02 to C02-R4 in lit/C02.json (T021-T025):
 - Counts after round 3: 7 counted (StruSpec direct; six non-music indirect); Dai 2026 partial; contrary Self-Refine, Dai 2026 App. G, DJustify.
 - Search-log entry "RP-045 round-3 fix". The reviewer checklist stays open.
 - T019/T020 (lead decisions) resolved by review-round3-C02 and the lead's round-3 message: StruSpec confirmed as a counted direct link (feedback half only, no self-critique arm), DJustify accepted as contrary; no_direct_search kept (rewritten), not retired, because the self-critique half still has no music evidence.
+
+## Results (red team RP-139, 2026-12-03)
+
+- Verdict concede: C02-R4 reworded to the proposed wording (validator more reliable than self-critique; self-critique fixes some errors, 40% to 55%; gain largely acceptance plus retries; a validator detects only encoded errors).
+- Merged as R4 contrary (revision 3, redteam-RP-139), verified: Stechly et al. 2024 (Table 1), Banayeeanzade et al. 2026 (abstract), Lu et al. 2026 SIMMER (abstract).
+- argument_note and no_direct_search updated (no music study compares a validator with self-critique or budget-matched resampling).
+- reasons[C02-R4].redteam_response: 10 findings plus the must_answer (c).
