@@ -3,7 +3,8 @@
 Usage: python scripts/speckit_feature.py MG-002
 
 MG-582: a feature that is planned but not yet in the ledger (a new round before the lead runs `ledger.py extend`) is
-bound from its plan entry: the active autocreator.md, then the standalone round plans docs/round*/round*-plan.md.
+bound from its plan entry: the active autocreator.md (MG-612: the Round 5 plan), then the standalone round plans
+docs/round*/round*-plan.md.
 The spec directory is specs/NNN-<slug>, the same path the extend command writes into the ledger record. An ID that is
 neither in the ledger nor in a plan is refused (exit 2); nothing is written."""
 import json

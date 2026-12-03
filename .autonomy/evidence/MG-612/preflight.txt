@@ -1,0 +1,8 @@
+MG-612 preflight 2026-12-03T04:58:16Z
+HEAD 37ce05756ad2656601812a5c8419afeebb8bbf7d
+current: MG-582
+states: {"blocked": 2, "pass": 609}
+real-validation: {"not_applicable": 572, "pass": 15, "pending": 24}
+autocreator.md blob at 9c033419: c1d0ccbb9390262a27257d62ce979c13016f93d5
+autocreator.md blob at HEAD:     c1d0ccbb9390262a27257d62ce979c13016f93d5
+Slot has no built binaries: docs.check, docs.check_negative and the workspace_{fault,sqlite,envelope}_oracle tests fail with 'tool not found' before any change (baseline-ctest.log).
