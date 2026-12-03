@@ -86,4 +86,9 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 ## Phase 13: Convergence
 
-- [ ] T028 Record the C03-R1 no-direct closure: add a `no_direct_search` string to C03-R1 in `docs/lab/paper/lit/C03.json` backed by >=6 logged queries across >=2 sources (Crossref, DataCite or arXiv; not keyless OpenAlex) in `lit/search-log-C03.jsonl` tagged C03-R1; today R1 is 3/0 after the round-4 relabel and the log holds only three R1 identity lookups, no direct-study search, per FR-002, SC-002 and the Clarification on the no-direct closure (partial)
+- [X] T028 Record the C03-R1 no-direct closure: add a `no_direct_search` string to C03-R1 in `docs/lab/paper/lit/C03.json` backed by >=6 logged queries across >=2 sources (Crossref, DataCite or arXiv; not keyless OpenAlex) in `lit/search-log-C03.jsonl` tagged C03-R1; today R1 is 3/0 after the round-4 relabel and the log holds only three R1 identity lookups, no direct-study search, per FR-002, SC-002 and the Clarification on the no-direct closure (partial)
+
+## Phase 14: Convergence
+
+- [X] T029 Run the C03-R1 direct-evidence search for T028: 10 queries (Crossref 4, arXiv API 4 at >=3 s spacing, Europe PMC 2; OpenAlex not called, 429 on 2026-12-03) logged in `docs/lab/paper/lit/search-log-C03.jsonl` tagged "RP-046 T028 C03-R1 no-direct search"; music hits screened by title/abstract into `docs/lab/paper/lit/screening-C03.csv` (10 rows tagged RP-046 T028); trail recorded as `no_direct_search` on C03-R1 in `docs/lab/paper/lit/C03.json` (object form used by C03-R2..R4) with a wording_log entry; no link, count, verdict or directness change per FR-002 and SC-002
+- [ ] T030 Lead: review the candidate arXiv 2607.06296 (Pavlicek 2026, training-free rule-based harmony optimisation with measured structural metrics) recorded under C03-R1 `no_direct_search.candidates_for_lead_review` through the full review cycle (identity, open full text, sha256, locator, directness) before any counted link is added, and rerun the OpenAlex queries once the 429 clears per FR-002 and FR-003 (owned by the lead)
