@@ -43,7 +43,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 
 Divergence notes and notes that record autonomous or lead-session decisions. The owner may revisit any of them.
 
-- MG-140 (Research intake and source registry): note: 86 verified sources (docs/lab/engineering/research/sources.json, source-register.md); 165/165 active features mapped (139 by source, 26 by rationale); 15 unverifiable candidates excluded. Owner actions: MIDI Association RP-001/GM1 documents, MusicXML XSD.
+- MG-140 (Research intake and source registry): note: 86 verified sources (docs/research/sources.json, source-register.md); 165/165 active features mapped (139 by source, 26 by rationale); 15 unverifiable candidates excluded. Owner actions: MIDI Association RP-001/GM1 documents, MusicXML XSD.
 - MG-140 (Research intake and source registry): note: Spec text revised 2026-11-30 (wording cleanup by owner decision); re-gate pending.
 - MG-141 (Musical benchmark baseline): divergence: MG-140 temporarily back to pending after a spec wording revision (2026-11-30); its implementation is unchanged and is re-gated with the post-rewrite gate.
 - MG-142 (CI and XSD closure): note: Hosted CI green (run 46370442125); XSD validation blocked on owner approval (real_validation=blocked)
