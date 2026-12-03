@@ -1071,7 +1071,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1085,7 +1085,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-144 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-062-c07-r1-evidence"
   },
@@ -1099,7 +1099,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1113,7 +1113,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-144 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-063-c07-r2-evidence"
   },
@@ -1127,7 +1127,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1141,7 +1141,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-144 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-064-c07-r3-evidence"
   },
@@ -1155,7 +1155,7 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1169,7 +1169,7 @@
      "claim-evidence-matrix.csv",
      "lit/C07.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-144 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-065-c07-r4-evidence"
   },
@@ -1295,7 +1295,7 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1309,7 +1309,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-070-c09-r1-evidence"
   },
@@ -1323,7 +1323,7 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1337,7 +1337,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-071-c09-r2-evidence"
   },
@@ -1351,7 +1351,7 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1365,7 +1365,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-072-c09-r3-evidence"
   },
@@ -1379,7 +1379,7 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1393,7 +1393,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    },
    "spec": "specs/rp-073-c09-r4-evidence"
   },
@@ -2731,14 +2731,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-144 (lit/redteam-C07.json) is answered in the node and in lit/C07.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-144 red team"
    ],
    "spec": "specs/rp-124-c07-argument",
    "progress": {
-    "speckit": "round-3 review fixes applied; awaiting red team RP-144 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    }
   },
   {
@@ -2763,14 +2763,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-146 (lit/redteam-C09.json) is answered in the node and in lit/C09.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-146 red team"
    ],
    "spec": "specs/rp-126-c09-argument",
    "progress": {
-    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+    "speckit": "answering red team findings (RP-144 / RP-146)"
    }
   },
   {
@@ -3039,12 +3039,12 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C07 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C07.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C07's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C07.json, lit/search-log-redteam-C07.jsonl, lit/screening-redteam-C07.csv. Every finding must be answered in RP-124 (rebut with evidence, narrow, concede or drop) before RP-124 closes.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_reconcile",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-144-c07-redteam",
    "progress": {
-    "speckit": "red team launched (blind phase first)"
+    "speckit": "red team done; findings to argument"
    }
   },
   {
@@ -3067,12 +3067,12 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C09 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C09.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C09's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C09.json, lit/search-log-redteam-C09.jsonl, lit/screening-redteam-C09.csv. Every finding must be answered in RP-126 (rebut with evidence, narrow, concede or drop) before RP-126 closes.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_reconcile",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-146-c09-redteam",
    "progress": {
-    "speckit": "red team launched (blind phase first)"
+    "speckit": "red team done; findings to argument"
    }
   },
   {
@@ -3501,6 +3501,14 @@
   {
    "date": "2026-12-03",
    "event": "RP-082,RP-083,RP-084,RP-085,RP-129: implemented_awaiting_reconcile - round-3 review fixes applied; red team RP-149 pending"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-144,RP-146: implemented_awaiting_reconcile - red team done; findings to argument"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-062,RP-063,RP-064,RP-065,RP-124,RP-070,RP-071,RP-072,RP-073,RP-126: in_progress - answering red team findings (RP-144 / RP-146)"
   }
  ]
 }
