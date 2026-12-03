@@ -43,6 +43,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   lists with different findings (malformed output from general LLMs vs low error after fine-tuning). Duplicates
   are checked within one list only.
 - Q: Does this task run new searches? → A: No; C01-R2 already meets 3/1. Only verification queries are logged.
+- Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
+  `out/paper-cache` is only the legacy fallback named in the umbrella spec.
 
 ## User Scenarios & Testing *(mandatory)*
 

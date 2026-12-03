@@ -44,6 +44,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   authors, year and venue must match the candidate, else correct them or drop.
 - Q: Does this task run new searches for further support? → A: No: C01-R1 already meets 3 counted / 1 direct; only
   verification queries are logged. A new search is out of scope unless verification drops a counted link.
+- Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
+  `out/paper-cache` is only the legacy fallback named in the umbrella spec.
 
 ## User Scenarios & Testing *(mandatory)*
 

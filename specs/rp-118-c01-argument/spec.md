@@ -50,6 +50,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   qualifies. The provisional "C01 enables C15-C18" becomes "supports" per target only where that claim's current text
   relies on an explicit plan; "C01-R3 + X1 with C20 → reproducibility" becomes "C01 supports C20" (secondary clause);
   each is confirmed, revised or dropped with a one-line reason.
+- Q: (Lead decision, Phase B) Split C01 into two claims? → A: No; C01 stays one claim and the node states its
+  two-clause structure (adherence via R1+R2; repeatable realisation and local edits via R3+R4).
 
 ## User Scenarios & Testing *(mandatory)*
 

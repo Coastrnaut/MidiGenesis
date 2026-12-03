@@ -50,6 +50,11 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   predates round 2.
 - Q: Does C01-R3's revised text change if a music link is merged? → A: No; the text already states the practical,
   hosted-API scope; the note carries the music evidence and its limits.
+- Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
+  `out/paper-cache` is only the legacy fallback named in the umbrella spec.
+- Q: (Lead decision, Phase B) Is Yuan et al. 2025 direct or indirect for C01-R3? → A: Indirect; the round-2
+  review is authoritative. T010 relabels the `directness` field and adds `lead_fix: "directness per
+  review-round2-C01-C02-C03-C17"`.
 
 ## User Scenarios & Testing *(mandatory)*
 

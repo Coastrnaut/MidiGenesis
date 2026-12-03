@@ -48,6 +48,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   ratings.
 - Q: MusIAC was read only in its arXiv version; which work key is used? → A: The published DOI as work key, with the
   arXiv ID recorded and `version: preprint` (the version read), per the worker brief's one-study-counts-once rule.
+- Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
+  `out/paper-cache` is only the legacy fallback named in the umbrella spec.
 
 ## User Scenarios & Testing *(mandatory)*
 
