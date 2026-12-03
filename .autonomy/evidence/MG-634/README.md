@@ -50,3 +50,13 @@ No committed fixture, MCP interop fixture or report changed. The Round 2 compara
 - Intended output changes: prompts saying "rock", "waltz", "hip hop", "blues", "house" and the other new aliases now
   follow their preset instead of the default.
 - No provider, listening or human evaluation was run (none needed). Privacy: the resolver logs and stores nothing.
+
+## Convergence (speckit-converge, Phase 7)
+
+- T016 (FR-005/FR-004 partial): the composition wizard's genre list held only the 10 historical presets, so a prompt
+  resolving to a newer preset kept the previous genre without a word. The list now holds all 57 catalogued profiles
+  and a label states the prompt's genre or announces that no genre word matched (test_studio wizardValidation).
+- T017: the analysis branch "recorded preset without a weight profile" is unreachable now that all 57 presets have
+  profiles; it stays as a defensive branch with its own profileNote text.
+- converge-rerun.log: 73/75 pass; the 2 failures are the pre-existing ux.capability_map orphans named above
+  (7 MG-624 controls, fixed on main by b9458453), unchanged by MG-634 (the new wizard label has no objectName).
