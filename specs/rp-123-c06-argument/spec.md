@@ -167,8 +167,9 @@ justification; no circular support.
 
 - **SC-001**: 6 of 6 fields present.
 - **SC-002**: 0 untraced factual statements in a self-audit of the node.
-- **SC-003**: Word count of the six field texts (heading and bold labels excluded, as the review files count) at most
-  about 250 (hard limit 275).
+- **SC-003**: Word count of the six field lines by the RP-002 rule (bold labels included; heading, bullet markers and
+  Check line excluded) at most about 250 (hard limit 275). Updated 2026-12-03 (RP-123 T041): was "heading and bold
+  labels excluded, as the review files count"; quickstart.md step 3 and the lead's node_words.py use the RP-002 rule.
 - **SC-004**: 0 statements claiming improved aesthetics or music quality.
 - **SC-005**: Every edge names relation and justification.
 

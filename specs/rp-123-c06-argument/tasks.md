@@ -103,4 +103,13 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 
 ## Phase 13: Convergence
 
-- [ ] T041 Align SC-003's counting rule ("heading and bold labels excluded, as the review files count") with the RP-002 rule now used by quickstart.md step 3 and the lead (bold labels included; heading, bullet markers and Check excluded), with a dated note; the node is 275 by the RP-002 rule per SC-003 (contradicts)
+- [X] T041 Align SC-003's counting rule ("heading and bold labels excluded, as the review files count") with the RP-002 rule now used by quickstart.md step 3 and the lead (bold labels included; heading, bullet markers and Check excluded), with a dated note; the node is 275 by the RP-002 rule per SC-003 (contradicts) — done: SC-003 now counts the six field lines by the RP-002 rule (bold labels included; heading, bullet markers and Check line excluded) with a dated note "Updated 2026-12-03 (RP-123 T041)" naming the old rule; node 275 by that rule
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T042 Review the T039 joining clause and trims against lit/C06.json, FR-002 and review-round3..6-C06 — done: clause rewritten as a sentence: "Jointly, R1 adds repairs, R2 and R4 guard checked constraints, and R3 bounds rounds."; restored the unit "points" in the Response "(Ding: +10.8, +14.8 points)" (lit/C06.json C06-R1 argument_note: 10.83 and 14.83 points, with absolute repair 16% and 19%, i.e. percentage points; review-round4/5-C06 proposed_node wording); "C06, because" opening kept; to stay at 275: R3 "gains often arrive early (R3: CRITIC, Self-Debug)" (the code-and-reasoning domain stays in Qualifiers "Evidence: code, reasoning, text"). Six fields 275 by the RP-002 rule
+
+## Phase 15: Convergence
+
+- [ ] T043 Change contracts/node.md acceptance item 2 ("counted over the whole block") to the RP-002 rule that SC-003 now states (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note per SC-003 (contradicts)
+- [ ] T044 Add the Check line the contract and data-model require (the node has none) in the recorded form (adversarial-review.md Round 2 (node checks): "review-round6-C06 — pass; closed (adversarial-review.md, Round 2 (node checks))", outside the word count) and update the contract/data-model Check row from "pending adversarial check (lead)" with a dated note, per contracts/node.md and rp-002 FR-007 (missing)

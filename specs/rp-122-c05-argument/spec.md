@@ -61,8 +61,9 @@ Resolved autonomously with documented defaults (no owner questions asked).
   diagnoses untested; the opposing findings it names), adds no scope, population or outcome the revised claim lacks, and
   is at most 60 words (delivered: 49 words).
 - Q (checklist review 2026-12-03): How are length, traceability and the no-better-music rule checked? → A: Length is
-  counted with `wc -w` on the six field bullets, heading and Check line excluded, as review rounds 3-5 count it
-  (`node_review.word_count`); target 250, hard limit 275 (delivered: 274). Traceability (SC-003) is checked by matching
+  counted by the RP-002 rule (whitespace tokens of the six field lines, bold labels included; heading, bullet markers
+  and Check line excluded); target 250, hard limit 275 (delivered: 275 on 2026-12-03 after the RP-122 T033 warrant
+  clause; was 274 by `wc -w` on the six field bullets, as review rounds 3-5 counted it). Traceability (SC-003) is checked by matching
   each sentence to a named source: a link or contrary key of `lit/C05.json`, a reason ID, `redteam-C05.json`, a
   `counterarguments.md` C05 entry, or an X/RQ/P1a result in `experiments.md` or `mcp-trial.md`; the lead's review files
   record this as `node_review.follows_from_counted_links`. SC-005 is checked by reading for any claim of better music or
