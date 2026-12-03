@@ -65,3 +65,7 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 - [X] T024 Record DeepBach (arxiv:1612.01010) relabel to direct as accepted (review-round4-C15) with the caveat that range restriction is enforcement by construction, not a measurement, and no collision, crossing or overlap outcome is reported; enforceability rests on DeepBach alone (partial)
 - [X] T025 Add Huron 1989 (doi:10.2307/40285438, Music Perception 6(4)) to C15-R4.no_direct_search as sought (Crossref: publisher PDF only, HTTP 403, no licence), no OA, unread, and log the lookup in search-log-C15.jsonl per review-round4 no_direct_search_review (missing)
 - [X] T026 Update the C15-R4 redteam_response items that mention attention, add a round-4 item, update C15-R4.note, validate JSON and report 3 counted / 2 direct per FR-009 (missing)
+
+## Phase 10: Convergence
+- [X] T027 Give every C15-R4 redteam_response item an answer_type and refresh stale "awaiting re-review" actions, per review-round5-C15 answer_type_coverage (missing)
+- [X] T028 Drop the stale "Awaiting re-review." from the DeepBach (arxiv:1612.01010) directness_note; add a round-5 redteam_response item, note and wording_log entry; validate JSON, per review-round5 redteam_response_review.other_items (partial)

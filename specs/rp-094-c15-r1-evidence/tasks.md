@@ -70,3 +70,8 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 - [X] T029 Restate the must_answer response in C15-R1.redteam_response so the pop chord-tone band (0.81-0.97) is compared only with Choi 71.42% and NCT about 89% (MPB MAI is not a chord-tone ratio) per review-round4 argument_notes (contradicts)
 - [X] T030 Add source_url and cache_sha256 (with cache_file) to the Genchel revision-3 contrary entry (arxiv:1907.05208) from the verified docs/pdf copy per review-round4 totals.provenance (partial)
 - [X] T031 Update C15-R1.note and append a wording_log entry citing review-round4-C15, validate lit/C15.json parses and that every C15-R1 link keeps access full_text and a URL; report 5 counted / 5 direct per FR-008/FR-009 (missing)
+
+## Phase 10: Convergence
+- [X] T032 Replace the C15-R1 must_answer response band comparison with review-round5-C15 claim_wording.proposed_r1_band_response (no human reference uses the same measure: harmony.chord_tone_ratio counts on-beat notes of all pitched parts, analysis.cpp 244-271; Choi melody notes; NCT all voices; 0.89 lies inside 0.81-0.97), and correct the round-4 item's "band compared with Choi and NCT only", per review-round5 redteam_response_review.r1_must_answer_band (contradicts)
+- [X] T033 Give every C15-R1 redteam_response item an answer_type (a/b/c/d per the legend) and refresh stale "awaiting re-review" action text with the re-review outcome, per review-round5 answer_type_coverage (missing)
+- [X] T034 Add access "full_text" to the Genchel revision-3 contrary entry (arxiv:1907.05208), update C15-R1.note and append a wording_log entry citing review-round5-C15; validate JSON per review-round5 contrary_reviews (partial)
