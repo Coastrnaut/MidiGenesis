@@ -1743,7 +1743,7 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1757,7 +1757,7 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-3 review fixes applied; red team RP-150 pending"
+    "speckit": "answering red team RP-150"
    },
    "spec": "specs/rp-086-c13-r1-evidence"
   },
@@ -1771,7 +1771,7 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1785,7 +1785,7 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-3 review fixes applied; red team RP-150 pending"
+    "speckit": "answering red team RP-150"
    },
    "spec": "specs/rp-087-c13-r2-evidence"
   },
@@ -1799,7 +1799,7 @@
     "direct": 1
    },
    "acceptance": "Raise C13-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1813,7 +1813,7 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-3 review fixes applied; red team RP-150 pending"
+    "speckit": "answering red team RP-150"
    },
    "spec": "specs/rp-088-c13-r3-evidence"
   },
@@ -1827,7 +1827,7 @@
     "direct": 0
    },
    "acceptance": "Raise C13-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1841,7 +1841,7 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-3 review fixes applied; red team RP-150 pending"
+    "speckit": "answering red team RP-150"
    },
    "spec": "specs/rp-089-c13-r4-evidence"
   },
@@ -2827,14 +2827,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-150 (lit/redteam-C13.json) is answered in the node and in lit/C13.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-150 red team"
    ],
    "spec": "specs/rp-130-c13-argument",
    "progress": {
-    "speckit": "round-3 review fixes applied; red team RP-150 pending"
+    "speckit": "answering red team RP-150"
    }
   },
   {
@@ -3581,6 +3581,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-150: implemented_awaiting_reconcile - red team done (T014 OpenAlex rerun open); findings to C13"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-086,RP-087,RP-088,RP-089,RP-130: in_progress - answering red team RP-150"
   }
  ]
 }
