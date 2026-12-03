@@ -51,7 +51,7 @@ Goal: FR-007..FR-010. Independent test: T004.
 - [X] T023 Build and test the Qt-free core release (`windows-msvc-core-release`), save green-core-release.log
 - [X] T024 Re-run the lab comparison with the new binary, save .autonomy/evidence/MG-617/reference-compare.txt (product vs melody.py, all within 0.02 or explained)
 - [X] T025 Record fixture hashes kept/changed in .autonomy/evidence/MG-617/hash-changes.md and a summary.md
-- [ ] T026 Merge main, rebuild, rerun targeted tests, commit scoped
+- [X] T026 Merge main, rebuild, rerun targeted tests, commit scoped
 
 ## Dependencies
 
