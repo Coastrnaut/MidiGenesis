@@ -413,10 +413,15 @@ void TestOrchState::lockInvariantOracle() {
         a.tracks[0].notes.erase(a.tracks[0].notes.begin());
         QCOMPARE(orch::lockViolations(locked, a).size(), std::size_t(1));
     }
-    {  // locked chord changed
+    {  // locked chord changed; it lies in the locked CHORUS, whose bar range is locked too (Round 5 fix)
         Composition a = locked;
         a.chords[2].symbol = "Am";
-        QCOMPARE(orch::lockViolations(locked, a), std::vector<std::string>{"chord:2"});
+        QCOMPARE(orch::lockViolations(locked, a), (std::vector<std::string>{"chord:2", "section:CHORUS"}));
+        Composition open = a;
+        Composition base2 = locked;
+        base2.sections[1].locked = false;
+        open.sections[1].locked = false;
+        QCOMPARE(orch::lockViolations(base2, open), std::vector<std::string>{"chord:2"});
     }
     {  // locked section changed
         Composition a = locked;
@@ -428,8 +433,9 @@ void TestOrchState::lockInvariantOracle() {
         a.tracks[2].program += 1;
         QCOMPARE(orch::lockViolations(locked, a), std::vector<std::string>{"track:" + locked.tracks[2].name});
         a.tracks.pop_back();
-        QCOMPARE(orch::lockViolations(locked, a).size(), std::size_t(1));
-        QVERIFY(orch::lockViolations(locked, a, {"track:" + locked.tracks[2].name}).empty());  // user-exempted
+        // removing the track also removes its notes in the locked CHORUS bars (Round 5 fix)
+        QCOMPARE(orch::lockViolations(locked, a), (std::vector<std::string>{"track:" + locked.tracks[2].name, "section:CHORUS"}));
+        QVERIFY(orch::lockViolations(locked, a, {"track:" + locked.tracks[2].name, "section:CHORUS"}).empty());  // user-exempted
     }
     {  // unlocked material may change freely
         Composition a = locked;
