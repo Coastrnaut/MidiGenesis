@@ -139,3 +139,16 @@ Six field bodies: 265 words (whitespace split, labels and **Response:** excluded
 | C16.json revised_claim, gaps, counterargument; claim-level CL-04..CL-07 (round redteam-RP-153-R2) | redteam-C16-R2 claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording; review-round6 claim_wording |
 
 Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275.
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim: 'genre specialist checks tempo hard, exceptions honoured' | review-round7 node_review issue 2; main 9f61236b genre_specialist.cpp:56-71 (met/missed), 181-200 and 327-343 (hard user tempo or stated exception -> 'excepted'), 497-545 (staged clamp candidate) |
+| Warrant 'measurable performance parameters' and Response 'the claim is trivial' (2 words trimmed so the Claim fits) | word budget; meaning unchanged |
+| Open items: 5 redteam-RP-153-R2 merges reviewed in round 7; tempo line with exact line ranges and the exception path | review-round7 node_review issue 5, code_check items 1-2 |
+| C16.json revised_claim: head, Salem clause, tempo clause (staged, not applied), 'with overlapping intervals' | review-round7 wording_proposals revised_claim_head, revised_claim_salem, revised_claim_tempo; claim_wording issue 1; Makris 2022 Table 4 |
+| C16.json gaps anchor sentence: MuseGAN and Salem et al. 2025 are symbolic works with shuffled or ground-truth anchors | review-round7 wording_proposals.gaps_anchor_sentence |
+| C16.json counterargument: 'FAD (CLAP)'; 'fail to separate unconditioned output from real music' | review-round7 fixes_needed 3 and 6; COCOLA (ICASSP 2025, doi 10.1109/ICASSP49660.2025.10888146) |
+
+Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275. Counts unchanged: 18 counted, 11 direct.

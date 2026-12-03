@@ -70,3 +70,6 @@ US2 depends on US1's merge decision; US3 records US1's calls. MVP: US1.
 - [X] T034 Change C16-R1 revised_text 'timing regularity' to 'timing statistics (downbeat salience, groove consistency, metre adherence)' with a wording_log entry, per review-round5-C16 wording_proposals.r1_revised_text (partial)
 - [X] T035 Make the Huang directness_note cite the umbrella definition in specs/rp-001-evidence-round2/spec.md (symbolic music or LLM-driven music generation; reviews and design arguments indirect), per review-round5-C16 links C16-R1 (partial)
 - [X] T036 Record the round-5 changes in specs/rp-098-c16-r1-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 11: Convergence
+- [X] T037 Set review_status of the four R1 red-team contrary entries (Pop Music Transformer Baseline 3, Fradet, Jazz Transformer, Oore grid) from 'awaiting re-review' to reviewed (review rounds 4-5), and record it in research.md, per review-round7-C16 fixes_needed 8 (partial)

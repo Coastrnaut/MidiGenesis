@@ -88,3 +88,7 @@
 - Huang directness_note cites the umbrella definition (specs/rp-001-evidence-round2/spec.md).
 - Note: pdftotext -layout misaligns the Table 5 p-values; -raw output gives REMI vs Baseline 3 0.0187 and Baseline 3 vs
   Baseline 1 0.0440 (the source of the round-4 slip).
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T037.** The four R1 red-team contrary entries (Pop Music Transformer Baseline 3, Fradet, Jazz Transformer, Oore grid) were reviewed in rounds 4-5 but still read 'awaiting re-review'. They now read 'reviewed (review rounds 4-5)'. Counts unchanged: R1 4/4.
