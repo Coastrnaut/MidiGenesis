@@ -32,3 +32,17 @@ Run 2026-12-03 (RP-077 implement):
   unchanged.
 - Corrections: locator pages for both published works; the CHI walkthrough's sixth platform is Pi.
 - Status: implemented, awaiting re-review.
+
+## Results (round-3 review fixes, 2026-12-03)
+
+- Applied lit/review-round3-C10.json to C10-R4. `revised_text` now carries the store-exposure clause from
+  claim_wording.r4_revised_text (lead-approved exception to FR-014), logged in the claim's `wording_log` with the
+  previous text.
+- Wang et al. (arXiv 2610.41045): partial, illustrative, `counted` false for R4 (topic-selected synthetic sample);
+  identity fields unchanged and still counted under C10-R2. CHI 2026 walkthrough: partial, context only, `counted`
+  false.
+- ACL 2025 agent memory: "generally grew" (Table 2 not monotonic); stored queries are benchmark task queries.
+- Mireshghallah et al. and Zhang et al. relabelled direct with lead_fix "directness per C10 rule (lead, round 3)".
+- Status per the review: 4 countable links (Mireshghallah, Zhang, Tran, ACL), all 4 direct after the relabels; note
+  4 sentences, `argument_note_revision` 5, CHI cited only as context outside the evidence chain; 1 log line tagged
+  RP-077 (round 3).

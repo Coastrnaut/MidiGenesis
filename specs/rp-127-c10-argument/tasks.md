@@ -71,3 +71,10 @@ adversarial check"; the lead merges the node into argument-map.md.
 ## Phase 6: Convergence
 
 - [ ] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts)
+
+## Phase 7: Convergence
+
+- [X] T018 Replace the warrant's last sentence with "Request, payload and destination bound what leaves the machine; retention bounds what is kept on it." per lit/review-round3-C10.json node_review, in docs/lab/paper/argument-nodes/C10.md per FR-003 (contradicts)
+- [X] T019 Correct the PAPILLON attribution (88.2 to 77.2 is the cost of redacting the query sent to the remote model, not local-model weakness), drop the stale "Progent's tool policies are an analogy" qualifier (Silent Egress now gives one small direct test), and promote the loopback-binding (POMACS; Ollama in the Wild) and no-relay/redirect (EchoLeak) qualifiers, in docs/lab/paper/argument-nodes/C10.md per FR-004 (contradicts)
+- [X] T020 Replace "depends on C11" with "qualifies C11" (C10 limits when C11's layer may call a remote provider; consistent with C11 depends on C10, no cycle), in docs/lab/paper/argument-nodes/C10.md per FR-014 (contradicts)
+- [X] T021 Update Open items to the round-3 statuses (counted now; Rescriber, CHI walkthrough and Wang in R4 stay uncounted), refresh the warrant citations to counted links after the fixes, keep the six fields at 275 words or fewer, and update the trace table and quickstart Results, in docs/lab/paper/argument-nodes/C10.md per SC-002, SC-003 (partial)

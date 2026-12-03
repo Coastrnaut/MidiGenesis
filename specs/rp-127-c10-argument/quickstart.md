@@ -30,3 +30,15 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
   justification: each edge carries its own reason.
 - argument-map.md unchanged by this feature (step 4).
 - Status: implemented, awaiting the lead's adversarial check.
+
+## Results (round-3 review fixes, 2026-12-03)
+
+- Warrant ends "Request, payload and destination bound what leaves the machine; retention bounds what is kept on
+  it."; R3 now reads default-deny tool-time controls; R4 adds that retained stores can be extracted (ACL 2025).
+- Qualifiers: stale Progent analogy dropped (Silent Egress gives one small direct ablation); loopback-binding
+  (POMACS; Ollama in the Wild) and no-relay/redirect (EchoLeak) promoted from Open items; PAPILLON cited for the
+  redaction cost, local-model weakness from LLM-Redactor.
+- Edges: "depends on C11" replaced by "qualifies C11" (no cycle with C11 depends on C10).
+- Open items list the round-3 statuses (Rescriber, CHI walkthrough and Wang under R4 not counted; Silent Egress one
+  ablation; shared AgentDojo/CaMeL authorship) and the counterargument note left out for length.
+- Six fields: 275 words; trace table updated (untraced 0). T017 (heading form) stays open for the lead.

@@ -70,3 +70,11 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified supporting merges with the AgentDojo correction). Then US2 (contrary merges and note). If Silent
 Egress fails verification, SC-002 is reported as unmet, not padded. Stop at "implemented, awaiting re-review".
+
+## Phase 6: Convergence
+
+- [X] T022 Add the Silent Egress caveats per lit/review-round3-C10.json: the 100% block is close to a design property (attacker domain chosen outside the list), a deny-list heuristic (redirect detection) also blocked 100%, so the result separates tool-time network controls from prompt-layer controls rather than default-deny from deny-listing; cite the numbers as arXiv v1 (the 6-page eIT version could not be checked); set review_status and lead_fix, in lit/C10.json per FR-014 (partial)
+- [X] T023 Update AgentDojo: Table 5 gives 6.84% (text 7.5%) targeted success for the tool filter against 57.69% undefended; the filter is the LLM restricting itself, not a host-enforced policy; 17% is a stated share of cases; shares first and last authors with CaMeL; set review_status, in lit/C10.json per FR-003 (partial)
+- [X] T024 Relabel CaMeL (arxiv:2503.18813) direct in C10-R3 under the C10 rule with lead_fix "directness per C10 rule (lead, round 3)"; set review_status on IsolateGPT, EchoLeak and the IFC-limits entry, adding to IFC limitations that the pipeline runs without an LLM and utility loss is a graph proxy, in lit/C10.json per FR-008 (partial)
+- [X] T025 Rewrite the C10-R3 argument_note: IsolateGPT blocked the evaluated case-study attacks without loss of functionality, with under 30% overhead for 75.73% of queries cited as a cost; the Silent Egress caveat from T022; the policy results are one benchmark family with shared AgentDojo and CaMeL authorship; the IFC cost is a simulated proxy; keep 4 sentences, in lit/C10.json per FR-009 (contradicts)
+- [X] T026 Log the round-3 fix pass (tag RP-076) in lit/search-log-C10.jsonl and update the quickstart Results, in specs/rp-076-c10-r3-evidence/quickstart.md per FR-012 (partial)

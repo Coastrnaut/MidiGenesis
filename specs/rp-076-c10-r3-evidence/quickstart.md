@@ -32,3 +32,16 @@ Run 2026-12-03 (RP-076 implement):
   relay bypass and utility cost conceded, Silent Egress reported as a single-model ablation; 5 screening rows and 4 log
   lines tagged RP-076; CSV 7 columns; C10-R4 and claim-level fields unchanged.
 - Status: implemented, awaiting re-review.
+
+## Results (round-3 review fixes, 2026-12-03)
+
+- Applied lit/review-round3-C10.json to C10-R3. Silent Egress: full ablation recorded (baseline 1.000, system prompt
+  0.667, delimiters 1.000, both 0.567, allowlist 0.000); caveats added (attacker domain chosen outside the list, so the
+  block is close to a design property; the redirect-detection deny-list also blocked 100%; one model, one payload
+  family, one company); numbers cited as arXiv v1 (eIT pp. 71-76 not checked).
+- AgentDojo: Table 5 6.84% (+-2.0) against 57.69% undefended; PI detector 7.95% at 41.49% benign utility; the filter
+  is the LLM restricting itself; 17% is a stated share; shares first and last authors and the benchmark with CaMeL.
+- CaMeL relabelled direct with lead_fix "directness per C10 rule (lead, round 3)"; IsolateGPT's 75.73% recorded as a
+  cost; EchoLeak reviewed; IFC limitations add the no-LLM pipeline and graph-proxy utility.
+- Status per the review: 7 countable links, 5 direct (CaMeL, Progent, Silent Egress, AgentDojo, IsolateGPT; three
+  share one benchmark family); note 4 sentences, `argument_note_revision` 5; 1 log line tagged RP-076 (round 3).
