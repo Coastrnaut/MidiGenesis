@@ -266,7 +266,7 @@ Config commonTone(const StrategyInput& in, const std::vector<ChordSlot>& slots) 
 
 void registerVoiceLeadingStrategies(GeneratorRegistry& r) {
     const std::vector<TrackRole> roles = {TrackRole::Piano, TrackRole::Chords, TrackRole::Pad, TrackRole::Strings};
-    const ParamSpec voicesParam{"voices", 3, 5, 4, "number of voices per chord"};
+    const ParamSpec voicesParam{"voices", 3, 5, 4, "number of voices per chord", true};
     auto add = [&](const char* id, const char* name, const char* desc, const char* prov, ParamSpec param, std::function<Config(const StrategyInput&)> make) {
         addStrategy(r, makeInfo(id, name, "voice_leading", roles, desc, prov, {param}),
                     [make](const StrategyInput& in, RandomStream& rng) -> RV { return voiceProgression(in, rng, make(in)); });

@@ -52,6 +52,17 @@ const Pin kPins[] = {
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
     {"plan.system", 1, "89179adc288f70af44bec5c387f99a6ceed1a7e37768f8c367db680a3e5b82d9"},
     {"plan.system", 2, "675f49586b41180f7045c757a2bd396bf7a7811419ded0674bbf8f9b69c7ae17"},
+    // MG-628 songwriter guide entries (new; no earlier pin changed): .autonomy/evidence/MG-628/README.md.
+    {"mgl.reference.songwriting", 1, "3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552"},
+    {"plan.system", 3, "d8d71f15eed309a9f54149f6ab36262041650dc05dc328abed695b501c7c76e3"},
+    {"role.commentary.system", 1, "4f19ae45f11ab80d8f7500a5a9c14849d2d900e3a41d1c9c07e9a05d9782d1d4"},
+    {"role.commentary.system", 2, "e4b135076cffb2594fd1c2bd36fcce832975e89905ccb36b78a6dfc3d3f56304"},
+    {"songwriter.guide", 1, "e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151"},
+    {"songwriter.role.bass_specialist", 1, "b407554918eec8b17e985643a37feed2218cc3d6f90f9bfcf1f84af2bf37eeec"},
+    {"songwriter.role.form_specialist", 1, "e306f70ab2a002452913d79077deee5a6098cb72c4b077d421c8eeac737d734e"},
+    {"songwriter.role.melody_specialist", 1, "4ee461112a5aee857e7ab8fb3ac5ade611021d20599dd6202f8c278cb5e73033"},
+    {"songwriter.role.orchestrator", 1, "9e561fe5496ec22e57749420d8d795e769f19530622dd9a4937eacf5110b4107"},
+    {"songwriter.role.rhythm_specialist", 1, "73c5417206e274989c75e7d1caeddafecdd9becf7803893bf38898be18655434"},
 };
 
 bool contains(const std::string& s, const std::string& x) { return s.find(x) != std::string::npos; }
@@ -95,7 +106,11 @@ MG_TEST_MAIN(prompt_kit_check) {
             PK_CHECK(e.hash().size() == 64);
             // project-authored texts only: no URLs, user paths or key-shaped text
             PK_CHECK(!contains(e.text, "http://") && !contains(e.text, "https://") && !contains(e.text, "C:\\") && !contains(e.text, "sk-ant-"));
-            PK_CHECK(contains(e.text, "original") || contains(e.id, "repair") || contains(e.id, ".user") || contains(e.id, "judge"));
+            // MG-628: fragments inserted into whole prompts (part excerpts, reference rules) and the historical MG-206 commentary
+            // text are exempt; every whole prompt they appear in states it.
+            const bool fragment = contains(e.id, "songwriter.role.") || e.id == "mgl.reference.songwriting" ||
+                                  (e.id == "role.commentary.system" && e.version == 1);
+            PK_CHECK(fragment || contains(e.text, "original") || contains(e.id, "repair") || contains(e.id, ".user") || contains(e.id, "judge"));
         }
         bool pinsMatch = true;
         for (const auto& p : kPins) {
@@ -107,7 +122,7 @@ MG_TEST_MAIN(prompt_kit_check) {
             }
         }
         PK_CHECK(pinsMatch);
-        PK_CHECK(findPrompt("plan.system")->version == 2);  // newest
+        PK_CHECK(findPrompt("plan.system")->version == 3);  // newest (MG-628 v3; the planner default stays 2)
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
         PK_CHECK(contains(findPrompt("plan.system", 2)->labSource, "docs/lab/prompt-kit/04-s1-mgl-plan.md"));
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);

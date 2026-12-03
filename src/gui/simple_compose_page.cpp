@@ -187,7 +187,8 @@ void SimpleComposePage::briefChanged() {
 
 bool SimpleComposePage::create() {
     auto s = settings();
-    auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s);
+    mg::gen::PresetResolution resolution;
+    auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);
     if (!req) {
         refusal_ = QString::fromStdString(req.error().message);
         refresh();
@@ -201,6 +202,7 @@ bool SimpleComposePage::create() {
     }
     ++seed_;  // Try again gives a different song for the same brief
     refusal_.clear();
+    presetNote_ = tr("Style: %1.").arg(QString::fromStdString(resolution.announcement));  // a fallback is announced, never silent
     poll_->start();
     refresh();
     return true;
@@ -292,7 +294,8 @@ void SimpleComposePage::perform(const std::string& id) {
 void SimpleComposePage::refresh() {
     using mg::shell::FlowState;
     const FlowState st = flow_.state();
-    state_->setText(refusal_.isEmpty() ? QString::fromStdString(flow_.statusText()) : tr("Not started: %1.").arg(refusal_));
+    state_->setText(refusal_.isEmpty() ? QString::fromStdString(flow_.statusText()) + (presetNote_.isEmpty() ? QString() : " " + presetNote_)
+                                       : tr("Not started: %1.").arg(refusal_));
     const bool creating = st == FlowState::Creating;
     create_->setEnabled(!creating && st != FlowState::Empty);
     cancel_->setVisible(creating);

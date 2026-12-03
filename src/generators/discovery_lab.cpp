@@ -260,10 +260,11 @@ Result<std::vector<Pick>> resolveSpace(const LabBrief& b, const GeneratorRegistr
 
 std::map<std::string, double> sampleParams(const LabBrief& b, const StrategyInfo& info, int k) {
     std::map<std::string, double> p;
-    for (const auto& s : info.params) p[s.name] = s.def;
+    for (const auto& s : info.params) if (!s.optIn) p[s.name] = s.def;  // opt-in switches keep their default (MG-621)
     if (k == 0) return p;
     RandomStream rng = RandomStream(b.seed).substream("lab:" + b.id + ":" + info.id + ":" + std::to_string(k));
     for (const auto& s : info.params) {
+        if (s.optIn) continue;
         double v = s.min + rng.uniform() * (s.max - s.min);
         const bool integral = s.min == std::floor(s.min) && s.max == std::floor(s.max) && s.def == std::floor(s.def);
         if (integral) v = std::clamp(std::round(v), s.min, s.max);
@@ -322,7 +323,8 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
     std::vector<analysis::RankCandidate> rankIn;
     std::vector<std::size_t> rankIndex;  // rankIn position -> candidate index
     for (const auto& pick : picks.value()) {
-        const int samples = pick.info.params.empty() ? 1 : b.space.samples;  // no parameters: defaults only
+        const bool sampled = std::any_of(pick.info.params.begin(), pick.info.params.end(), [](const ParamSpec& s) { return !s.optIn; });
+        const int samples = sampled ? b.space.samples : 1;  // no (non-opt-in) parameters: defaults only
         for (int k = 0; k < samples; ++k) {
             const auto params = sampleParams(b, pick.info, k);
             for (std::uint64_t seed : b.space.seeds) {
@@ -359,7 +361,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                         c.status = CandidateStatus::Invalid;
                         c.reason = bad;
                         ++rep.invalid;
-                    } else if (c.strategy.empty() || c.version < 1 || c.params.size() != pick.info.params.size() || c.fingerprint.empty()) {
+                    } else if (c.strategy.empty() || c.version < 1 || c.params.size() != static_cast<std::size_t>(std::count_if(pick.info.params.begin(), pick.info.params.end(), [](const ParamSpec& s) { return !s.optIn; })) || c.fingerprint.empty()) {
                         c.status = CandidateStatus::Invalid;
                         c.reason = "incomplete provenance";
                         ++rep.invalid;

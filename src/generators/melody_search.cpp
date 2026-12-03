@@ -562,9 +562,23 @@ R cadenceTargeted(const StrategyInput& in, RandomStream& rng) {
     MelodyProblem p;
     p.maxLeap = 7;
     int phrases = (in.bars + phraseBars - 1) / phraseBars;
+    // MG-621: a final one-bar phrase whose only strong beat is beat 1 consists of its cadence note alone; after a half
+    // cadence (previous phrase index even) that note cannot be approached by step, so the search had no solution (3/4,
+    // phrase_bars 3, 16 bars). Such a bar joins the previous phrase, which becomes the closing authentic phrase. Inputs
+    // that were solvable before are never folded, so their output is unchanged.
+    const int lastBar = in.startBar + in.bars - 1;
+    bool fold = false;
+    if (in.bars > phraseBars && in.bars % phraseBars == 1 && (phrases - 2) % 2 == 0) {
+        int lastStrongOfLastBar = 0;
+        for (int k = 0; k < in.ctx.timeMap.meterAtBar(lastBar).numerator; ++k)
+            if (strongBeat(in.ctx.timeMap, lastBar, k)) lastStrongOfLastBar = k;
+        fold = lastStrongOfLastBar == 0;
+    }
+    if (fold) --phrases;
     for (int b = in.startBar; b < in.startBar + in.bars; ++b) {
-        int ph = (b - in.startBar) / phraseBars;
+        int ph = std::min((b - in.startBar) / phraseBars, phrases - 1);
         bool lastBarOfPhrase = (b - in.startBar) % phraseBars == phraseBars - 1 || b + 1 == in.startBar + in.bars;
+        if (fold && b == lastBar - 1) lastBarOfPhrase = false;
         auto m = in.ctx.timeMap.meterAtBar(b);
         Tick beat = in.ctx.timeMap.ticksPerBeat(b), bar0 = in.ctx.barTick(b), barEnd = in.ctx.barTick(b + 1);
         int lastStrong = 0;
@@ -641,7 +655,7 @@ void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
                             "Bounded dynamic programming returns the globally smoothest line (minimum total motion, no repeated notes) "
                             "with chord tones on every strong beat and a tonic ending.",
                             "Dynamic programming (Bellman 1957) over melodic constraint satisfaction; original implementation",
-                            {{"max_leap", 3, 12, 7, "largest allowed interval in semitones"}, {"noise", 0.0, 1.0, 0.4, "seeded per-note cost jitter for variety"}}),
+                            {{"max_leap", 3, 12, 7, "largest allowed interval in semitones", true}, {"noise", 0.0, 1.0, 0.4, "seeded per-note cost jitter for variety"}}),
                 [](const StrategyInput& in, RandomStream& rng) -> R {
                     auto p = gridProblem(in, static_cast<int>(in.param("max_leap")));
                     p.allowRepeats = false;
@@ -651,7 +665,7 @@ void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
                             "Backtracking search with forward checking enforcing history rules: every leap of a fourth or more is filled "
                             "by a contrary step, at most two repeated notes, and one such leap in every two-bar phrase.",
                             "Forward checking (Haralick & Elliott 1980) with gap-fill rules (Fux 1725; Meyer 1956); original implementation",
-                            {{"max_leap", 5, 12, 9, "largest allowed interval in semitones"}}),
+                            {{"max_leap", 5, 12, 9, "largest allowed interval in semitones", true}}),
                 [](const StrategyInput& in, RandomStream& rng) -> R {
                     auto p = gridProblem(in, static_cast<int>(in.param("max_leap")));
                     ForwardCheckOptions o;
@@ -663,20 +677,20 @@ void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
                             "Each two-bar phrase opens with the same seed-chosen figure on a chord tone and closes stepwise onto the tonic; "
                             "the middle is completed where forward- and backward-reachable pitch sets meet.",
                             "Bidirectional (meet-in-the-middle) search (Pohl 1971) for phrase completion; original implementation",
-                            {{"figure_len", 2, 4, 3, "notes in the fixed opening figure"}}),
+                            {{"figure_len", 2, 4, 3, "notes in the fixed opening figure", true}}),
                 bidirectionalPhrases);
     addStrategy(r, makeInfo("search_cadence_target", "Search: cadence-targeted phrases", "search", lead,
                             "Reachability-aware beam search whose phrases land alternately on a lengthened dominant (half cadence) and a "
                             "step-approached tonic (authentic cadence); the last phrase always closes on the tonic.",
                             "Cadence typology (Caplin 1998, Classical Form) with beam search; original implementation",
-                            {{"phrase_bars", 2, 4, 2, "bars per phrase"}}),
+                            {{"phrase_bars", 2, 4, 2, "bars per phrase", true}}),
                 cadenceTargeted);
     addStrategy(r, makeInfo("search_exact_endpoint", "Search: exact endpoints", "search", lead,
                             "Samples uniformly among all lines that start exactly on the lowest tonic in range and end exactly a given number "
                             "of scale degrees higher, with strong-beat chord tones in between.",
                             "Uniform sampling of constrained sequences by path counting; original implementation",
-                            {{"span", 0, 14, 7, "scale degrees from start to end (reduced by octaves to fit the range)"},
-                             {"max_leap", 2, 12, 5, "largest allowed interval in semitones"}}),
+                            {{"span", 0, 14, 7, "scale degrees from start to end (reduced by octaves to fit the range)", true},
+                             {"max_leap", 2, 12, 5, "largest allowed interval in semitones", true}}),
                 [](const StrategyInput& in, RandomStream& rng) -> R {
                     auto cands = scalePitches(in);
                     auto tonics = withPc(cands, in.ctx.key.tonic);
