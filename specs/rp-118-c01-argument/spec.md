@@ -89,7 +89,9 @@ justification; no edge is used as support in both directions.
 
 - Merged links from RP-038..RP-041 are still unreviewed: the node may cite only counted links; merged items may be
   named as pending, or omitted, never counted.
-- The evidence tasks change C01's revised wording later: the node is reopened.
+- The evidence tasks or a later re-review change C01's revised wording after the node is written: the lead reopens
+  the node, the implementer rewrites the affected fields against the new wording and re-runs the word count and trace
+  check, and the adversarial check returns to pending.
 - No counterargument entry beyond the register: the node uses the register entry.
 
 ## Requirements *(mandatory)*
@@ -104,9 +106,12 @@ justification; no edge is used as support in both directions.
   experiment result; repository experiments MUST NOT be presented as literature.
 - **FR-005**: Bearing experiments MUST be cited with their actual result, including the X2 ceiling and its absent LLM
   path, and MUST NOT be read as quality or listening evidence.
-- **FR-006**: The strongest counterargument MUST be the register entry that would defeat the most reasons.
+- **FR-006**: The strongest counterargument MUST be the register entry that would defeat the most reasons; on a
+  tie, the one resting on music-domain evidence is chosen.
 - **FR-007**: Edges MUST be listed with relation and justification and confirm, revise or drop the provisional
-  edges in `argument-map.md`.
+  edges in `argument-map.md`. No pair of claims may support each other: if both directions are candidates, the edge
+  is kept in the direction whose target's current text relies on the source, and the reverse is relabelled
+  "qualifies" or dropped with a one-line reason.
 - **FR-008**: The node MUST be written only to `docs/lab/paper/argument-nodes/C01.md`; `argument-map.md`,
   `.specify/feature.json` and git state MUST NOT be touched.
 - **FR-009**: The node MUST NOT claim better music.
@@ -115,8 +120,8 @@ justification; no edge is used as support in both directions.
   only as pending.
 - **FR-012**: The bearing-experiments field MUST list X1 and X2 with results and name X3-X7 as not bearing, with the
   claim each tests.
-- **FR-013**: The node MUST record the recommended split (adherence vs reproducibility/edit-locality) as an open item
-  for the lead.
+- **FR-013**: The node MUST record the split question (adherence vs reproducibility/edit-locality) and the lead's
+  Phase B decision on it (keep one claim with two clauses) under Open items; it does not reopen the split.
 
 ### Key Entities
 
