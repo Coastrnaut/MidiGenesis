@@ -78,4 +78,15 @@ vulnerabilities; different findings and locators), so both are kept per lead dec
 TOS 2019 versions and Rebello's ACM TOS 2021 version were not read (arXiv and ATC copies only); (3) reviewer checklist
 `checklists/evidence.md` left open for the independent reviewer.
 
-- [ ] T017 Independent re-review (lead) of the two merged C09-R1 `contrary` items and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
+- [X] T017 Independent re-review (lead) of the two merged C09-R1 `contrary` items and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
+
+## Phase 8: Convergence
+
+Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json` (both R1 contrary entries
+accepted, with wording fixes; R1 stays 3 counted / 0 direct). The re-review completes T017.
+
+- [X] T018 Correct the Rebello et al. `contrary` entry in `docs/lab/paper/lit/C09.json`: `bearing` and `entailment` say transactional engines did not survive a failed durability call (fsync I/O error), not an interrupted write; `context` says the application tests ran on CuttleFS emulating ext4, XFS and Btrfs behaviour per FR-006 (contradicts)
+- [X] T019 Add to the Mohan et al. `contrary` `bearing` in `docs/lab/paper/lit/C09.json` that B3 crashes only after persistence points, so it bounds rather than exhausts file-system failure modes per FR-006 (partial)
+- [X] T020 Rewrite the C09-R1 `argument_note` in `docs/lab/paper/lit/C09.json`: drop both "pending re-review" markers; Rebello wording (fsync I/O errors on durability calls, emulated per file system); state that the MidiGenesis save path has not been fault-injected (X4 excludes crash recovery), so the fault-injection requirement is unmet; at most 4 sentences per FR-006 (partial)
+- [X] T021 Set `review_status` of both merged R1 `contrary` entries to the round-3 verdict (accepted as contrary, reviewer `independent-review-round3-C09`) and make `no_direct_search` say "among examined results" in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
+- [X] T022 Add the reviewer's proposed sentence (fsync failures in five stores; crash-consistency bugs in mature and verified file systems) to `revised_claim` in `docs/lab/paper/lit/C09.json` per review `claim_wording` (partial)

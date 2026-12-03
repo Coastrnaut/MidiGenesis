@@ -66,4 +66,11 @@ for R3; Sec 4.1-4.3, 6.2.1-6.2.2 for R2); the note stays at 4 sentences; one sea
 `RP-072 note-edit`. Links unchanged: 4 counted, 2 direct (MOODS, SHARP). Lead flag: the ledger baseline for RP-072
 (2 verified / 0 direct) is stale; reported, not edited.
 
-- [ ] T011 Independent re-review (lead) of the edited C09-R3 `argument_note` (SHARP dual-use sentence) in `docs/lab/paper/lit/C09.json` per FR-007 (partial)
+- [X] T011 Independent re-review (lead) of the edited C09-R3 `argument_note` (SHARP dual-use sentence) in `docs/lab/paper/lit/C09.json` per FR-007 (partial)
+
+## Phase 8: Convergence
+
+Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json` (C09-R3 4 counted / 2 direct; the
+added SHARP wording is inaccurate). The re-review completes T011.
+
+- [X] T012 Replace the SHARP clause of the C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` with the reviewer's wording: same version-tree design (Sec 4.3), different observed uses (backtracking Sec 6.2.1-6.2.2 for R2; comparing variants Sec 6.2.3-6.2.4 for R3), so the two links are not independent; at most 4 sentences per FR-003 (contradicts)

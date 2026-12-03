@@ -58,4 +58,14 @@ table in scratch `sk-c09/rp126-trace.md`); 0 guarantee claims; merged links (Hen
 re-review" and paired with counted or reviewed works; shared Gray / Haerder-Reuter / Pillai sources disclosed in
 Edges; C09 → C19 kept as a new, proposed edge (lead decision 5); `argument-map.md` untouched.
 
-- [ ] T013 Trim `docs/lab/paper/argument-nodes/C09.md` toward about 250 words if the lead's adversarial check asks for it, keeping all six fields, per SC-003 (partial)
+- [X] T013 Trim `docs/lab/paper/argument-nodes/C09.md` toward about 250 words if the lead's adversarial check asks for it, keeping all six fields, per SC-003 (partial)
+
+## Phase 7: Convergence
+
+Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json` (node acceptable after the Hentschel,
+pending-marker and edge fixes). Red team RP-146 attacks C09 later.
+
+- [X] T014 Replace the Hentschel qualifier in `docs/lab/paper/argument-nodes/C09.md` with the reviewer's wording (versioned score-corpus releases, reuse untested; not counted) per FR-009 (contradicts)
+- [X] T015 In the Response of `docs/lab/paper/argument-nodes/C09.md`, drop "pending re-review" on Rebello et al. (none of five stores survived failed fsyncs) and state that the MidiGenesis save path has not been fault-injected per FR-003/FR-006 (partial)
+- [X] T016 Reword the edges in `docs/lab/paper/argument-nodes/C09.md`: "shares premises with C07" (R1 rests on the Gray, Haerder-Reuter, Pillai sources C07-R2 counts; count once); C20 narrowed to auditability, not repeatability; C19 scoped to in-workspace changes, nothing about outside works (or dropped) per FR-011 (contradicts)
+- [X] T017 Recount `docs/lab/paper/argument-nodes/C09.md` and keep it at or under 275 words per SC-003 (partial)
