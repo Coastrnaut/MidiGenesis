@@ -1,0 +1,51 @@
+# MG-631 red phase: tests built against stub src/orchestration/pairwise_judge.cpp (declarations only)
+# source revision: 924c01fb8e0c42b99d774d374024244c42f0d043 + uncommitted feature tree
+Thu Dec  3 08:40:52 UTC 2026
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start  329: test_pairwise_judge_chain
+    Start 1063: core.pairwise_judge
+    Start 1064: cli.judge_flip_mock
+    Start 1065: cli.judge_flip_mock_json
+    Start 1066: cli.judge_flip_recorded
+    Start 1067: cli.judge_flip_bad_set
+    Start 1068: cli.judge_flip_usage
+1/7 Test  #329: test_pairwise_judge_chain ........***Failed    1.60 sec
+
+2/7 Test #1063: core.pairwise_judge ..............***Failed  Required regular expression not found. Regex=[pairwise_judge_check: OK
+]  0.37 sec
+pairwise_judge_check: FAIL setR.ok() (line 124)
+
+3/7 Test #1065: cli.judge_flip_mock_json .........***Failed  Required regular expression not found. Regex=["escalations":8,"first_position_rate":1,"first_position_wins":8,"flip_rate":1,"flips":8,"invalid":0,"mock":true,"nondeterministic":false,"pairs":8,"provider":"mock-judge-first_position"
+]  0.14 sec
+error: [orch.judge.stub] not implemented
+
+4/7 Test #1066: cli.judge_flip_recorded ..........***Failed  Required regular expression not found. Regex=[recorded-fixture-steady mock=true pairs=8 valid=8 flips=0 ties=0 escalations=0 winners=8 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.000 first_position_rate=0.500 usable=true
+recorded-fixture-wobbly mock=true pairs=8 valid=7 flips=2 ties=3 escalations=0 winners=5 invalid=1 provider_failed=0 uncertain=0 flip_rate=0.286 first_position_rate=0.600 usable=true
+
+]  0.13 sec
+error: [orch.judge.stub] not implemented
+
+5/7 Test #1064: cli.judge_flip_mock ..............***Failed  Required regular expression not found. Regex=[set mg631-fixed-set-v1 synthetic=true pairs=8 policy=tie threshold=0.300
+mock-judge-consistent mock=true pairs=8 valid=8 flips=0 ties=0 escalations=0 winners=8 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.000 first_position_rate=0.500 usable=true
+mock-judge-first_position mock=true pairs=8 valid=8 flips=8 ties=8 escalations=0 winners=0 invalid=0 provider_failed=0 uncertain=0 flip_rate=1.000 first_position_rate=1.000 usable=false
+mock-judge-second_position mock=true pairs=8 valid=8 flips=8 ties=8 escalations=0 winners=0 invalid=0 provider_failed=0 uncertain=0 flip_rate=1.000 first_position_rate=0.000 usable=false
+mock-judge-mixed mock=true pairs=8 valid=8 flips=4 ties=4 escalations=0 winners=4 invalid=0 provider_failed=0 uncertain=0 flip_rate=0.500 first_position_rate=0.750 usable=false
+mock-judge-malformed mock=true pairs=8 valid=0 flips=0 ties=8 escalations=0 winners=0 invalid=8 provider_failed=0 uncertain=0 flip_rate=unknown first_position_rate=unknown usable=false
+
+]  0.20 sec
+error: [orch.judge.stub] not implemented
+
+6/7 Test #1067: cli.judge_flip_bad_set ...........   Passed    0.10 sec
+7/7 Test #1068: cli.judge_flip_usage .............   Passed    0.06 sec
+
+29% tests passed, 5 tests failed out of 7
+
+Total Test time (real) =   2.04 sec
+
+The following tests FAILED:
+	329 - test_pairwise_judge_chain (Failed)
+	1063 - core.pairwise_judge (Failed)
+	1064 - cli.judge_flip_mock (Failed)
+	1065 - cli.judge_flip_mock_json (Failed)
+	1066 - cli.judge_flip_recorded (Failed)
+Errors while running CTest

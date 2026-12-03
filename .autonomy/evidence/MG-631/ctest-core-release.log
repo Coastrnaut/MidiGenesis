@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc-core
+    Start   1: core.standalone
+    Start  13: core.orchestration_headers
+    Start 564: core.llm_song_plan
+    Start 566: core.pairwise_judge
+    Start 567: cli.judge_flip_mock
+    Start 568: cli.judge_flip_mock_json
+    Start 569: cli.judge_flip_recorded
+    Start 570: cli.judge_flip_bad_set
+1/9 Test  #13: core.orchestration_headers .......   Passed    0.81 sec
+2/9 Test   #1: core.standalone ..................   Passed    0.91 sec
+3/9 Test #564: core.llm_song_plan ...............   Passed    0.80 sec
+    Start 571: cli.judge_flip_usage
+4/9 Test #568: cli.judge_flip_mock_json .........   Passed    0.13 sec
+5/9 Test #567: cli.judge_flip_mock ..............   Passed    0.23 sec
+6/9 Test #569: cli.judge_flip_recorded ..........   Passed    0.14 sec
+7/9 Test #570: cli.judge_flip_bad_set ...........   Passed    0.15 sec
+8/9 Test #566: core.pairwise_judge ..............   Passed    0.84 sec
+9/9 Test #571: cli.judge_flip_usage .............   Passed    0.12 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   2.11 sec
