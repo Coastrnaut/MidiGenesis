@@ -33,7 +33,7 @@ def main(path):
             if [r.split("|")[1].strip() for r in rows] != ["R1", "R2", "R3", "R4"]:
                 errors.append(f"{cid}: rows are not exactly R1..R4")
             for r in rows:
-                cells = [c.strip() for c in r.strip().strip("|").split("|")]
+                cells = [c.strip() for c in re.split(r"(?<!\\)\|", r.strip().strip("|"))]
                 if len(cells) != 7:
                     errors.append(f"{cid} {cells[0]}: {len(cells)} cells")
                     continue
