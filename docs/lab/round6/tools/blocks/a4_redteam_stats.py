@@ -299,7 +299,7 @@ F(126, "Automatic preregistration-deviation report", "V", [R + "002"], "T23", "b
 
 # ---------------------------------------------------------------- V experiments
 F(127, "E40 statistics tooling calibration by simulation", "V",
-  [R + "002", R + "121", R + "122", R + "123", R + "124", R + "125", R + "126"], "T23", "experiment", "offline",
+  [R + "002", R + "061", R + "121", R + "122", R + "123", R + "124", R + "125", R + "126"], "T23", "experiment", "offline",
   ["C20-R3", "C13-R4"], ["E40"], ["tests/r6/e40/", "docs/round6/results/E-40/"],
   "Run E40: simulate known-truth data at the Round 6 sample sizes and measure interval coverage, TOST type I error, "
   "Holm and BH error control on the frozen registry's family structure, power-calculator accuracy, multiverse "
