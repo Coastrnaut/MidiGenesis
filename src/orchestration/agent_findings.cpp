@@ -233,8 +233,9 @@ std::vector<std::string> metricCaveats(std::string_view metric) {
     if (!spec) return {kUnregisteredMetricCaveat};
     std::vector<std::string> c;
     c.push_back("What a higher value means: " + spec->direction);
-    c.push_back(spec->kind == analysis::MetricKind::Descriptor
-                    ? "Kind: descriptor - a neutral measurement of a property."
+    c.push_back(spec->kind == analysis::MetricKind::Descriptor ? "Kind: descriptor - a neutral measurement of a property."
+                : spec->kind == analysis::MetricKind::Guard
+                    ? "Kind: guard - a check against the plan or a harmonic convention; a low value warns of a likely problem, not a quality score."
                     : "Kind: conformance - high values follow a conventional stylistic preference, not a judgement of taste.");
     c.push_back("Advisory range of the normalized value: " + num(spec->targetLow) + " to " + num(spec->targetHigh) + " (genre-neutral, advisory only).");
     if (!spec->unknownWhen.empty()) c.push_back("Unknown when: " + spec->unknownWhen);
