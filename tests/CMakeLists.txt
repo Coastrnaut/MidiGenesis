@@ -22,6 +22,13 @@ mg_apply_flags(mgl_lint_check)
 add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
 
+# MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
+mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
+target_link_libraries(engine_robustness_check PRIVATE mg_core)
+mg_apply_flags(engine_robustness_check)
+add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
+
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
 target_link_libraries(album_check PRIVATE mg_core)
@@ -1454,6 +1461,9 @@ set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
 add_test(NAME catalog.discovery_lab_negative COMMAND mg_core_tests lab_tool selftest)
 set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
+# MG-636: measured engine limits page (min section bars, min register span) must match a fresh measurement.
+add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
@@ -1549,6 +1559,8 @@ set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
+add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")

@@ -51,3 +51,19 @@ engineering-plan.md (EP-15, R5-G), docs/lab/songs2/NOTES.md (register refusals `
 - Decision: MGL `mgl.compile.engine_fallback` warning at the track path; `ComposeReport::fallbacks` plus a report
   note; `midigenesis generate` prints `fallback:` lines only when there is one (unchanged stdout otherwise).
 - Rationale: warnings already reach CLI, MCP, studio diagnostics and the coordinator; exit codes stay successful.
+
+## R6 Callers that measure raw plan validity (analyze U1, task T017)
+
+- Decision: `src/evolution/comparative_benchmark.cpp` (both MGL compile calls) sets `engineFallback = false`: the
+  comparative benchmark's arms count invalid plans (MG-286 evidence records `mgl.compile.engine_failed` cells), so its
+  metric keeps its historical meaning. Every other caller (CLI `mgl compile`, MCP authoring and workspace tools,
+  studio editor and composer session, orchestration plan revisions and dry runs, workbench, legacy import) uses the
+  default and gets the announced fallback.
+- Rationale: the acceptance targets song production; measurement instruments must not change definition silently.
+
+## R7 Fallback chains as measured (implementation)
+
+From docs/catalog/engine-limits.md: conventional first engines measure 1 bar with a 2..12-semitone register minimum
+(`contour_arch` 2, `bass_root_fifth`/`comp_block`/`pad_voice_led` 12); the last-resort engines measure 1 bar and a
+1-semitone register (`chord_tone_weighted`, `tresillo_bass`, `arp_up`, `arp_down`, `drone_fifths`, drums). The check
+enforces both properties.
