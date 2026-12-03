@@ -30,7 +30,7 @@ acceptance and fixture-hash governance.
 
 - [x] CHK010 Do the before-figures in the success criteria agree with the measured baseline in research.md? [Consistency, Spec §SC-001, §SC-002]
 - [x] CHK011 Is the 0.3..0.95 stepwise band in SC-003 consistent with the degenerate-lead rule (stepwise > 0.95 only with entropy < 0.3)? [Consistency, Spec §SC-003, §FR-002a]
-- [ ] CHK012 Is keeping the pop HOOK theme unchanged consistent with "leads stay within 2 octaves" and with MG-620's use of the pinned copy? [Consistency, Spec §Non-goals, §FR-007]
+- [x] CHK012 Is keeping the pop HOOK theme unchanged consistent with "leads stay within 2 octaves" and with MG-620's use of the pinned copy? [Consistency, Spec §Non-goals, §FR-007]
 
 ## Acceptance Criteria Quality
 
@@ -48,7 +48,7 @@ acceptance and fixture-hash governance.
 ## Non-Functional Requirements
 
 - [x] CHK020 Is determinism of repaired songs (identical bytes on recompile) required? [Non-Functional, Spec §NFR-002]
-- [ ] CHK021 Is it stated which build configurations run the new test and which still prove the corpus Qt-free? [Non-Functional, Spec §NFR-001]
+- [x] CHK021 Is it stated which build configurations run the new test and which still prove the corpus Qt-free? [Non-Functional, Spec §NFR-001]
 - [x] CHK022 Are no-network, no-provider and no-listening constraints stated? [Non-Functional, Spec §NFR-003]
 - [x] CHK023 Are lock/revision, durability, consent, privacy and keyboard-access requirements explicitly marked not applicable with a reason? [Coverage, Spec §NFR-004]
 
