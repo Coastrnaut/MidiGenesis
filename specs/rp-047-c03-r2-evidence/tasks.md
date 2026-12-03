@@ -51,3 +51,18 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 
 - [X] T015 Add to the C03-R2 argument_note that Braga et al.'s rated pieces were author-chosen and that Aspromallis and Gold check their own outputs against their own rules; drop "unreviewed" markers per review-round3-C03.json argument_notes (partial)
 - [X] T016 Replace the revised_claim last sentence verbatim with claim_wording.proposed_revised_claim_last_sentence and log it in wording_log per review-round3-C03.json claim_wording (partial)
+
+## Phase 8: Convergence
+
+- [X] T017 Answer the R2 verdict "concede": reword C03-R2 revised_text so it is true (directional shift under tested configurations, interactions, small base, learned control exists) and record it in `redteam_response` per redteam-C03.json (RP-140) reasons[R2].verdict (missing)
+- [X] T018 Verify and merge Wiafe and Franti 2023 (doi:10.3934/aci.2023003) as a C03-R2 contrary entry, revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) R2 audit.missed_contrary (missing)
+- [X] T019 Verify and merge Dash and Agres 2024 (doi:10.1145/3672554) as a C03-R2 contrary entry per redteam-C03.json (RP-140) R2 audit.missed_contrary (missing)
+- [X] T020 Verify and merge Guo et al. 2020 (arXiv 2010.06230) as a C03-R2 contrary entry per redteam-C03.json (RP-140) R2 audit.missed_contrary (missing)
+- [X] T021 Add Wallis et al.'s Sec 4.1 caveat (parameter interactions make other configurations unpredictable) to its link and replace "followed" with "shifted in the intended direction" (r = 0.475, about 23% of variance) per redteam-C03.json (RP-140) R2 audit.cherry_picking and overstated_links (contradicts)
+- [X] T022 Check AffectMachine-Classical's unit of analysis for R2 0.90/0.96 in the full text and state it on the link per redteam-C03.json (RP-140) R2 audit.overstated_links (partial)
+- [X] T023 State Aspromallis and Gold (and MorpheuS) as single-case, design-property-like evidence and decide the directness label with a rationale per redteam-C03.json (RP-140) R2 audit.directness_disputes (partial)
+- [X] T024 Answer R2 must_answer (parameter interaction, documentation gaps, procedural vs learned control) in redteam_response per redteam-C03.json (RP-140) R2 must_answer (missing)
+
+## Phase 9: Convergence
+
+- [ ] T025 Lead: independent re-review of the three revision-3 C03-R2 contrary entries merged from redteam-RP-140 (Wiafe and Franti, Dash and Agres, Guo et al.), the conceded revised_text, the Wallis and AffectMachine limitations, the Aspromallis directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)

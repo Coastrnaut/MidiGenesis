@@ -58,3 +58,15 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 ## Phase 8: Convergence
 
 - [X] T018 Restrict "model-dependent" bias in the C03-R4 argument_note to Gui et al. 2024; describe Retkowski et al. 2024 as small-sample overestimation converging above a test-set size; state seeds as necessary, not sufficient; drop "unreviewed" per review-round3-C03.json argument_notes (contradicts)
+
+## Phase 9: Convergence
+
+- [X] T019 Answer the R4 verdict "narrow": adapt the red-team proposed_wording (engine reproducible by design from a recorded plan and seed; LLM stage not) as revised_text and record it in `redteam_response` per redteam-C03.json (RP-140) reasons[R4].verdict (missing)
+- [X] T020 Verify and merge Atil et al. 2024 (arXiv 2408.04667) as a C03-R4 contrary entry supplying the link for "fixed seeds do not make hosted LLMs deterministic", revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) R4 audit.missed_contrary (missing)
+- [X] T021 Limit the FID Lottery SAME-SEED tempering to aggregate metrics; Yuan and Atil are the closer analogue for long single LLM plans per redteam-C03.json (RP-140) R4 audit.cherry_picking (partial)
+- [X] T022 State that the variance evidence rests on trained models and no link measures a procedural engine per redteam-C03.json (RP-140) R4 audit.overstated_links (partial)
+- [X] T023 Answer R4 must_answer (how the LLM plan stage is reproduced or archived) in redteam_response per redteam-C03.json (RP-140) R4 must_answer (missing)
+
+## Phase 10: Convergence
+
+- [ ] T024 Lead: independent re-review of the revision-3 C03-R4 contrary entry Atil et al. 2024 merged from redteam-RP-140, the narrowed revised_text and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)

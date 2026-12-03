@@ -1,13 +1,13 @@
 {
  "claim": "C03",
  "claim_text": "Procedural generators complement general-purpose LLMs without requiring specialized model training.",
- "revised_claim": "Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs. The parameters with measured adherence are affect (valence/arousal) settings and one tension example; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
+ "revised_claim": "Training-free procedural generators can serve as checkable realisers of an LLM's plan: they guarantee the constraints written into them (at the cost of hand-encoding them), some of their parameters (affect settings of two rule-based systems, one tension example) shift output in the intended direction in small studies, and they reproduce output from a recorded plan and seed; whether they complement general-purpose LLMs better than fine-tuned symbolic LLMs or LLM-only pipelines is untested. Almost all algorithmic composition approaches still fall short of professional composers; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
  "reasons": [
   {
    "id": "C03-R1",
    "text": "Because rules encode known constraints.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because rules and constraints written into a procedural engine hold in its output by construction, without training, at the cost of hand-encoding and maintaining them; learned generators can also enforce constraints, and constraint compliance does not by itself give musical quality.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "doi:10.1613/jair.3908",
@@ -75,7 +75,8 @@
      "counterevidence": "Sec 7.3: fitting a template's profile tends to revert toward the original piece.",
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
      "revision": 2,
-     "change": "finding restated as a single-example result (one piece, template-derived targets) per review"
+     "change": "finding restated as a single-example result (one piece, template-derived targets) per review",
+     "redteam_note": "RP-140: MorpheuS supports R1 and R2 through one example piece (Kabalevsky 'Clowns', Fig. 10); the two reasons share their only quantitative support. Directness kept 'direct' under the C03 definition (tested on symbolic music generation) for the narrowed R1, which claims only that written constraints hold by construction; that is close to a design property, so it counts as one weak direct example."
     }
    ],
    "contrary": [
@@ -127,15 +128,135 @@
      "merged_from": "scout-contra",
      "verification": "RP-046 worker 2026-12-03: identity ok (Crossref: JNMR 50, 37-51, 2021, Yeh et al.; OpenAlex W3124507227); cached PDF docs/pdf/ax-2001.02360.pdf sha256 recomputed, equal; locator read: Sec 5.1.2 (202 participants; deep methods generally win Harmonicity and Overall; GA best automatic method on Interestingness, not significantly below human-composed there), Sec 5.2 and Table 1 (GA rated below template matching and HMM on Overall). Nuance: Sec 5.3 says the setting cannot decouple architecture from the music knowledge built into each model. Unreviewed until the lead re-review.",
      "review_fix": "2026-12-03 re-review fix (review-round3-C03.json): mechanism corrected; GA fitness is probabilistic from training data, not music-theory rules (Sec 2.3, Eqs. 3-7); bearing moved to the claim-level quality counterargument."
+    },
+    {
+     "work_key": "doi:10.1007/s00521-018-3868-4",
+     "title": "Anticipation-RNN: enforcing unary constraints in sequence generation, with application to interactive music generation",
+     "authors": "Gaetan Hadjeres; Frank Nielsen",
+     "year": 2018,
+     "venue": "Neural Computing and Applications",
+     "doi": "10.1007/s00521-018-3868-4",
+     "arxiv": "1709.06404",
+     "openalex": "W2901638613",
+     "url": "https://doi.org/10.1007/s00521-018-3868-4",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4 experiments, requirement (5) check (PDF p.8)",
+     "finding": "For a given constraint set, all 10,000 generated sequences satisfied every positional constraint, while the constrained distribution stayed proportional to the unconstrained one.",
+     "entailment": "contrary: a trained model enforced user constraints in every generated sequence.",
+     "bearing": "Learned generators can enforce hard positional constraints too (10,000 of 10,000 sequences), so encoding constraints is not exclusive to rule systems.",
+     "context": "Two-RNN architecture trained on Bach chorale soprano lines so that user-specified positional (unary) constraints are enforced at generation time.",
+     "limitations": "Unary (note-position) constraints only, not voice-leading or form rules; trained model; one corpus.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "3e3fdac1a914c03fdea415af3f86468914307d979e3b1de3ca62ef219b540a57",
+     "cache_file": "arxiv-1709.06404.pdf",
+     "source_url": "https://arxiv.org/pdf/1709.06404",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Neural Computing and Applications 32:995-1005, online 2018-11-20, Hadjeres and Nielsen) (OpenAlex not used: daily budget); docs/pdf/arxiv-1709.06404.pdf sha256 recomputed, equal; Sec 4 read: 10000 sequences all fulfil requirement (5) confirmed. Unreviewed until the lead re-review."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2402.14285",
+     "title": "Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion",
+     "authors": "Yujia Huang; Adishree Ghatare; Yuanzhe Liu; Ziniu Hu; Qinsheng Zhang; Chandramouli S. Sastry; Siddharth Gururani; Sageev Oore; Yisong Yue",
+     "year": 2024,
+     "venue": "ICML 2024 (PMLR 235)",
+     "doi": "10.48550/arxiv.2402.14285",
+     "arxiv": "2402.14285",
+     "openalex": "W4392120655",
+     "url": "https://arxiv.org/abs/2402.14285",
+     "version": "preprint (arXiv)",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF p.1); Sec 6.3 and Table 3 (PDF p.7)",
+     "finding": "Rule guidance gave the lowest rule loss without training surrogates but 'sacrifices OA a bit'; the authors warn that output satisfying a note-density rule may have random pitch; rules are used to steer a trained model, and training with rule labels for many rules is called costly.",
+     "entailment": "contrary: rule compliance alone did not give musically good output and was applied to a trained model.",
+     "bearing": "Rules are most studied as guidance for a trained generator, and rule compliance can trade against fidelity (OA) and leave unconstrained dimensions random.",
+     "context": "Pretrained latent diffusion model guided at sampling time by non-differentiable rule programs (note density, chord progression, pitch histogram); compared with classifier guidance and DPS-NN on rule loss and overlapping-area (OA) fidelity.",
+     "limitations": "Shows rules work best as constraints on a trained generator and that rule compliance can trade against musical fidelity; it does not test training-free generators. Earlier screened out of C03-R2 at title stage as \"trained diffusion model\"; that exclusion missed its bearing as contrary evidence (corrected in screening-C03.csv).",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "22b331ccced33a519fd47657d9db19018b67662cf8786712a0f27246748c9604",
+     "cache_file": "arxiv-2402.14285.pdf",
+     "source_url": "https://arxiv.org/pdf/2402.14285",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2402.14285, 2024, Huang, Ghatare, Liu et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2402.14285.pdf sha256 recomputed, equal; Sec 6.3 read: rule guidance sacrifices OA a bit; density-compliant output may have random pitch; confirmed. Unreviewed until the lead re-review."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.1606.05572",
+     "title": "Learning Interpretable Musical Compositional Rules and Traces",
+     "authors": "Haizi Yu; Lav R. Varshney; Guy E. Garnett; Ranjitha Kumar",
+     "year": 2016,
+     "venue": "ICML Workshop on Human Interpretability (arXiv/DataCite DOI)",
+     "doi": "10.48550/arxiv.1606.05572",
+     "arxiv": "1606.05572",
+     "openalex": "W2434331562",
+     "url": "https://arxiv.org/abs/1606.05572",
+     "version": "preprint (arXiv)",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF p.1); Sec 4, Figs 1-2 discussion (PDF pp.2-3)",
+     "finding": "Recovers textbook compositional rules (interval quality as consonance vs dissonance; avoidance of parallel octaves between soprano and bass) from data and proposes new characteristic patterns; qualitative demonstration.",
+     "entailment": "contrary: rules can be recovered from a corpus, an alternative to hand encoding.",
+     "bearing": "Compositional rules can be learned from data rather than hand-encoded.",
+     "context": "Self-learning teacher-student loop with n-gram models over abstracted features, trained on Bach SATB chorales.",
+     "limitations": "Workshop paper, qualitative, no quantitative recovery rate; shows rules can be learned rather than hand-encoded, an alternative not a refutation.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "da3f3e72a7286fa6079066dd8c4dfec2145ecbd494e5b72ba865d060ccbf4c69",
+     "cache_file": "arxiv-1606.05572.pdf",
+     "source_url": "https://arxiv.org/pdf/1606.05572",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 1606.05572, 2016, Yu, Varshney, Garnett et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-1606.05572.pdf sha256 recomputed, equal; Abstract and Fig. 2 read: recovers known rules (e.g. parallel octaves uncommon); qualitative only. Unreviewed until the lead re-review."
     }
    ],
-   "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed).",
-   "argument_note": "Fernandez and Vico (2013) and Herremans et al. (2017) report, as surveys, that rule-, grammar- and constraint-based systems encode music-theoretic knowledge explicitly, and MorpheuS directly shows such encoding at work by imposing repeated patterns and a tension profile as constraints with no training. Jointly they entail that rules encode known constraints, with one direct and two review-level links. Conceded: encoding a constraint does not make the output good, since DeepBach reports Ebcioglu's rule system as unidiomatic, Fernandez and Vico judge almost all algorithmic composition below professional level, and in Yeh et al. (2021) 202 listeners generally preferred trained harmonizers over template-matching, HMM and corpus-probability GA harmonizers (GA only won on interestingness), which bears on quality rather than on rule encoding."
+   "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed). Red-team reconciliation (RP-140, verdict narrow): reason narrowed to constraints holding by construction at a knowledge-engineering cost; Anticipation-RNN, rule-guided diffusion and MUS-ROVER merged as contrary (revision 3, merged_from redteam-RP-140).",
+   "argument_note": "MorpheuS shows written pattern and tension constraints holding in a training-free optimiser's output, in one example piece that also carries R2, and the surveys by Fernandez and Vico and Herremans et al. describe rule and constraint systems encoding such knowledge explicitly. Jointly they entail only that a procedural engine guarantees the constraints someone wrote down, without training, and Fernandez and Vico add that this is very labor-intensive, so the cost moves from training to knowledge engineering. Conceded: learned generators also enforce constraints (Anticipation-RNN satisfied every positional constraint in 10,000 sequences) or learn rules from data (MUS-ROVER), rule guidance of a trained model can trade compliance against fidelity (Huang et al. 2024), and compliance does not give quality (DeepBach on Ebcioglu; Fernandez and Vico; Yeh et al. 2021 on quality).",
+   "redteam_response": {
+    "source": "redteam-C03.json (RP-140)",
+    "verdict": "narrow",
+    "answer": "b",
+    "response": "Narrowed to the red team's proposed wording, adapted: constraints written into an engine hold by construction, without training, at a hand-encoding cost; learned generators can also enforce constraints and compliance does not give quality.",
+    "findings": [
+     {
+      "finding": "missed contrary: Anticipation-RNN",
+      "answer": "c",
+      "response": "Verified and merged as contrary; conceded in revised_text (\"learned generators can also enforce constraints\")."
+     },
+     {
+      "finding": "missed contrary: rule-guided diffusion (2402.14285), wrongly screened out",
+      "answer": "c",
+      "response": "Verified and merged as contrary; screening corrected with an appended row; compliance-versus-fidelity trade conceded."
+     },
+     {
+      "finding": "missed contrary: MUS-ROVER",
+      "answer": "c",
+      "response": "Verified and merged as contrary (rules learnable from data)."
+     },
+     {
+      "finding": "cherry-picking: MorpheuS is one example piece shared with R2",
+      "answer": "b",
+      "response": "Stated on the link (redteam_note), in the argument_note and in the node."
+     },
+     {
+      "finding": "overstated: Fernandez and Vico \"very effective\" without \"very labor-intensive\"",
+      "answer": "c",
+      "response": "argument_note and revised_text now state that the cost moves from training to knowledge engineering."
+     },
+     {
+      "finding": "directness dispute: MorpheuS direct is close to a design property",
+      "answer": "b",
+      "response": "Kept direct under the C03 definition (tested on symbolic music generation) because the narrowed reason claims only that written constraints hold; recorded as one weak example. Lead may relabel."
+     }
+    ],
+    "must_answer": "Why hand-encoded rules over constraint-enforcing learned generators, and the knowledge-engineering cost? Answer (b)+(c): the narrowed reason no longer claims hand-encoded rules are better; it claims they hold without training and can be read and checked. The cost is conceded: it moves from training to writing and maintaining rules (Fernandez and Vico). No study compares the two routes for LLM pipelines."
+   }
   },
   {
    "id": "C03-R2",
    "text": "Because parameters permit controlled variation.",
-   "revised_text": "Because explicit parameters of training-free procedural generators (affect settings of rule-based systems, target tension profiles and, in one small case study, form-ending controls) are followed with measured or checked correspondence between the setting and the output.",
+   "revised_text": "Because, for the few parameters studied (affect settings of two rule-based systems, one tension example and, in one small case study, form-ending controls), changing a setting shifted listener ratings or measured output in the intended direction under the tested configurations; parameters interact, so untested configurations are unpredictable (Wallis et al. 2011, Sec 4.1), the evaluation base is small and poorly documented, and learned models also offer parameter control.",
    "status": "narrowed",
    "links": [
     {
@@ -182,7 +303,8 @@
      "counterevidence": "none found",
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
      "revision": 2,
-     "change": "restated as a single example with template-derived targets per review"
+     "change": "restated as a single example with template-derived targets per review",
+     "redteam_note": "RP-140: one example piece (Kabalevsky 'Clowns'), shared with R1."
     },
     {
      "work_key": "doi:10.5281/zenodo.849860",
@@ -200,12 +322,13 @@
      "finding": "A rule-based generator that composes from scratch was set to intended valence/arousal values; across 11 listeners x 144 trials, perceived valence correlated with intended valence (r = 0.475) and perceived arousal with intended arousal (r = 0.679), both p < .001.",
      "entailment": "Two explicit parameters of a training-free generator measurably moved the output in the intended direction.",
      "context": "Affective algorithmic composition; listener clicks on a valence/arousal grid.",
-     "limitations": "Small student sample; moderate correlations; affect is perceptual, not a symbolic structure parameter; conference paper.",
+     "limitations": "Small student sample; moderate correlations; affect is perceptual, not a symbolic structure parameter; conference paper. Authors' own caveat (Sec 4.1): complex relationships between parameters mean that separating them or using them in other configurations will have unpredictable results, and they make no claim beyond this algorithm. Valence r = 0.475 explains about 23% of rating variance (r squared), so the setting shifts ratings in the intended direction rather than being followed.",
      "directness": "indirect",
      "counterevidence": "Crossover: the arousal parameter also shifted perceived valence (r = 0.364), so parameters were not fully separable (Sec 4).",
      "cache_sha256": "50efd38e4338981fb00e49b7c7bd70fd4c2e71dee2d6e767d63ee02d6bb84a6f",
      "revision": 2,
-     "change": "new clean training-free parameter-control study (reviewer asked for one)"
+     "change": "new clean training-free parameter-control study (reviewer asked for one)",
+     "redteam_note": "RP-140: caveat and variance share added; 'followed' replaced by 'shifted in the intended direction' in revised_text and argument_note."
     },
     {
      "work_key": "doi:10.3389/fpsyg.2023.1158172",
@@ -223,13 +346,14 @@
      "finding": "A rule-based probabilistic generator, whose chord progressions and mappings were composed by hand rather than learned, was rated by 26 listeners; mean perceived valence and arousal tracked the parameter settings (linear fit R2 = 0.90 for valence, 0.96 for arousal).",
      "entailment": "Explicit parameters of a training-free generator are followed in a measured way.",
      "context": "Affective classical-style music generation for MedTech; perceived-emotion ratings (SAM scale).",
-     "limitations": "R2 is computed on mean ratings per parameter level (few points); extremes of valence less distinguishable; perceptual affect rather than symbolic structure.",
+     "limitations": "R2 is computed on mean ratings per parameter level (few points); extremes of valence less distinguishable; perceptual affect rather than symbolic structure. Unit of analysis (checked in the publisher PDF docs/pdf/doi_10.3389_fpsyg.2023.1158172.pdf, Sec 3.2.1): R2 = 0.90/0.96 come from linear regressions of average ratings on parameter settings, about five level means (n inferred from the reported F = 27 and F = 74), not individual ratings, so they overstate per-trial adherence.",
      "directness": "indirect",
      "counterevidence": "Valence ratings compressed at the extremes (Sec 3.2.1).",
      "cache_sha256": "aa17d36857be2799232562692e0491850ed91676f56d6bc45c3cf8670efe944b",
      "cache_note": "cached as PMC10281186.xml (Europe PMC full-text XML, CC BY 4.0)",
      "revision": 2,
-     "change": "new clean training-free parameter-control study (reviewer asked for one)"
+     "change": "new clean training-free parameter-control study (reviewer asked for one)",
+     "redteam_note": "RP-140: unit of analysis stated (average ratings per setting level, about five points)."
     },
     {
      "work_key": "doi:10.5281/zenodo.851176",
@@ -255,7 +379,8 @@
      "source_url": "https://zenodo.org/api/records/851177/files/smc_2016_006.pdf/content",
      "licence": "CC BY 4.0",
      "revision": 3,
-     "found_by": "RP-047 gap search (Crossref query 'grammar-based music generation form evaluation')"
+     "found_by": "RP-047 gap search (Crossref query 'grammar-based music generation form evaluation')",
+     "redteam_note": "RP-140: single case (one 12-bar blues form, three replayed runs) in which the authors check their own outputs against their own rules, close to a design property. Kept 'direct' under the C03 definition (tested on music generation) as one weak example, matching the round-3 review; lead may relabel."
     },
     {
      "work_key": "doi:10.24963/ijcai.2025/1116",
@@ -283,9 +408,91 @@
      "found_by": "RP-047 gap search (OpenAlex query 4 and cites:MorpheuS)"
     }
    ],
-   "contrary": [],
-   "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained. Revision 3 (RP-047): structural-parameter gap searched (8 queries, OpenAlex and Crossref); two links added, unreviewed: Aspromallis and Gold 2016 (direct, weak case study) and Braga et al. 2025 (indirect). revised_text extended to name the form-ending case; original kept in text.",
-   "argument_note": "MorpheuS follows target tension profiles by optimisation, Wallis et al. (2011) and Agres et al. (2023) show that the valence and arousal settings of rule-based generators correspond to listener ratings, and Aspromallis and Gold (2016) show a hand-written grammar placing requested cadences and endings where its form rules prescribe. Jointly they entail that explicit parameters of training-free generators are followed, with measured correspondence for affect and tension and checked correspondence for form. Conceded: the form evidence is three case-study runs without statistics in which the authors check their own outputs against their own rules (close to a design property), Braga et al. (2025) report only baseline-free listener ratings of narrative-arc alignment for pieces the authors chose, MeloForm is partial because a trained network realises its form, and no study grades form or length adherence across settings.",
+   "contrary": [
+    {
+     "work_key": "doi:10.3934/aci.2023003",
+     "title": "Affective algorithmic composition of music: A systematic review",
+     "authors": "Abigail Wiafe; Pasi Franti",
+     "year": 2023,
+     "venue": "Applied Computing and Intelligence 3(1):27-43",
+     "doi": "10.3934/aci.2023003",
+     "arxiv": "",
+     "openalex": "W4313494591",
+     "url": "https://doi.org/10.3934/aci.2023003",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (p.27); Sec 3.8 Performance evaluation (journal p.38, PDF p.12); Sec 4 Discussion (journal p.39, PDF p.13)",
+     "finding": "Self-report is the dominant validation; none of the 18 studies stated how questionnaires were applied; only one study documented its architecture in detail; the authors judge the field dormant.",
+     "entailment": "contrary: the evidence for affect-parameter adherence comes from a field whose evaluations are poorly documented.",
+     "bearing": "The evaluation base R2 rests on (affective algorithmic composition) is small and poorly documented: none of 18 studies stated how questionnaires were applied.",
+     "context": "Systematic review (6 databases) of affective algorithmic composition systems; 18 primary studies.",
+     "limitations": "Systematic review of reporting quality, not a re-analysis of adherence effects; small field (18 studies); includes learned and rule-based systems.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "501c4cacc1256fdf0d924594aa0650ff56a4a8ee910fa72433f8d1f23c210783",
+     "cache_file": "wiafe2023-aac-review-aci.pdf",
+     "source_url": "https://doi.org/10.3934/aci.2023003",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Applied Computing and Intelligence 3:27-43, 2023, Wiafe and Franti) (OpenAlex not used: daily budget); docs/pdf/wiafe2023-aac-review-aci.pdf sha256 recomputed, equal; Sec 3.8 and Sec 4 read: no primary study stated how questionnaires were applied; field called dormant. Unreviewed until the lead re-review."
+    },
+    {
+     "work_key": "doi:10.1145/3672554",
+     "title": "AI-Based Affective Music Generation Systems: A Review of Methods and Challenges",
+     "authors": "Adyasha Dash; Kat Agres",
+     "year": 2024,
+     "venue": "ACM Computing Surveys",
+     "doi": "10.1145/3672554",
+     "arxiv": "2301.06890",
+     "openalex": "W4399743538",
+     "url": "https://doi.org/10.1145/3672554",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.1 rule-based systems (arXiv PDF pp.10-11); Table 1 summary (PDF pp.14-15)",
+     "finding": "Rule-based systems are said to reliably express target emotions, but rule bases need expert knowledge, differ by genre and valence rules are hard to design; in Wallis et al. perceived valence depended on intended arousal; in Table 1 only 8 of 18 rule-based systems list human-based assessment (count by the red team from the extracted table).",
+     "entailment": "contrary: affect parameters of rule-based systems interact and their rule bases do not transfer across genres.",
+     "bearing": "Rule bases are genre-specific and valence rules are hard to design; in Wallis et al. perceived valence depended on intended arousal, so parameters are not independent.",
+     "context": "Narrative review of AI affective music generation systems grouped into rule-based, data-driven, optimization and hybrid families, with a summary table of evaluation methods.",
+     "limitations": "Narrative review; the 8/18 count was made by the red team from pdftotext output of Table 1 and may be off by one or two rows.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "ccf12f14cb9ede4cc8eb0d9bf20ad5df2cf63381fac05bce46e0039072d4b335",
+     "cache_file": "arxiv-2301.06890.pdf",
+     "source_url": "https://arxiv.org/pdf/2301.06890",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (ACM Computing Surveys 56:1-34, 2024, Dash and Agres) (OpenAlex not used: daily budget); docs/pdf/arxiv-2301.06890.pdf sha256 recomputed, equal; Sec 4.1 read: valence depends on intended arousal (Wallis); the 8 of 18 count is the red team's and was not re-counted. Unreviewed until the lead re-review."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2010.06230",
+     "title": "A variational autoencoder for music generation controlled by tonal tension",
+     "authors": "Rui Guo; Ivor Simpson; Thor Magnusson; Chris Kiefer; Dorien Herremans",
+     "year": 2020,
+     "venue": "Joint Conference on AI Music Creativity 2020 (arXiv/DataCite DOI)",
+     "doi": "10.48550/arxiv.2010.06230",
+     "arxiv": "2010.06230",
+     "openalex": "W3093153364",
+     "url": "https://arxiv.org/abs/2010.06230",
+     "version": "preprint (arXiv)",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 4 and Fig. 2 (PDF p.6)",
+     "finding": "The share of generated pieces with upward tension rises towards 1.0 as the tension vector scale grows, with rhythm largely preserved; tension features also interact (one vector shifts the other measure).",
+     "entailment": "contrary: learned models offer comparable tension control.",
+     "bearing": "Tension direction is also controllable in a trained VAE, so parameter control is not specific to training-free engines; its tension features also interact.",
+     "context": "VAE trained with two Spiral Array tension measures; tension feature vectors added to latent codes at scaled strengths; share of outputs whose tension moves upward measured.",
+     "limitations": "Small workshop-scale study, no listener test; direction control rather than profile fit; trained model.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
+     "cache_file": "arxiv-2010.06230.pdf",
+     "source_url": "https://arxiv.org/pdf/2010.06230",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2010.06230, 2020, Guo, Simpson, Magnusson et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2010.06230.pdf sha256 recomputed, equal; Sec 4 and Fig. 2 read: upward-tension ratio rises with vector scale; interaction among feature vectors also reported. Unreviewed until the lead re-review."
+    }
+   ],
+   "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained. Revision 3 (RP-047): structural-parameter gap searched (8 queries, OpenAlex and Crossref); two links added, unreviewed: Aspromallis and Gold 2016 (direct, weak case study) and Braga et al. 2025 (indirect). revised_text extended to name the form-ending case; original kept in text. Red-team reconciliation (RP-140, verdict concede): reason reworded to directional shifts for the few parameters studied under tested configurations, with interactions, a small poorly documented base and learned alternatives; Wiafe and Franti, Dash and Agres and Guo et al. merged as contrary (R2 had none); Wallis caveat and AffectMachine unit of analysis added.",
+   "argument_note": "MorpheuS fits target tension profiles in one example piece, Wallis et al. (2011) and Agres et al. (2023) show valence and arousal settings of rule-based generators shifting listener ratings in the intended direction (Wallis valence r = 0.475, about 23% of variance; Agres R2 0.90/0.96 over about five level means), and Aspromallis and Gold (2016) check form-ending controls in one case study against their own rules. Jointly they entail only that, for these few parameters and tested configurations, settings move output in the intended direction. Conceded: Wallis et al. warn that parameter interactions make other configurations unpredictable and valence depended on arousal (also Dash and Agres), the affective-composition evidence base is small and poorly documented (Wiafe and Franti), Braga et al. (2025) report only baseline-free ratings of author-chosen pieces, MeloForm is partial, no graded form or length study exists, and learned models also control tension (Guo et al. 2020).",
    "no_direct_search": {
     "scope": "measured adherence of structural parameters (form, length, repetition, phrase structure) in training-free generators on symbolic music",
     "queries": [
@@ -351,13 +558,62 @@
      "crossref"
     ],
     "conclusion": "found (weak): Aspromallis and Gold 2016 (direct case study, form-ending controls honoured in 3 trajectories) and Braga et al. 2025 (indirect, listener-rated narrative-arc alignment without baseline); no study with graded setting-versus-output measurement of a form or length parameter was found"
+   },
+   "redteam_response": {
+    "source": "redteam-C03.json (RP-140)",
+    "verdict": "concede",
+    "answer": "c",
+    "response": "Conceded and reworded so it is true (red team's proposed wording adapted, form case kept): settings shifted output in the intended direction for the few parameters studied under tested configurations; interactions, a small poorly documented base and learned alternatives are stated in the reason itself.",
+    "findings": [
+     {
+      "finding": "missed contrary: Wiafe and Franti 2023",
+      "answer": "c",
+      "response": "Verified and merged as contrary."
+     },
+     {
+      "finding": "missed contrary: Dash and Agres 2024",
+      "answer": "c",
+      "response": "Verified and merged as contrary (the 8 of 18 count is left as the red team's, not re-counted)."
+     },
+     {
+      "finding": "missed contrary: Guo et al. 2020 (learned tension control)",
+      "answer": "c",
+      "response": "Verified and merged as contrary; revised_text says learned models also offer parameter control."
+     },
+     {
+      "finding": "cherry-picking: 6 links and 0 contrary",
+      "answer": "c",
+      "response": "Three contrary entries added."
+     },
+     {
+      "finding": "cherry-picking: Wallis Sec 4.1 caveat omitted",
+      "answer": "c",
+      "response": "Caveat added to the link and cited in revised_text."
+     },
+     {
+      "finding": "overstated: \"followed\" for r = 0.475",
+      "answer": "b",
+      "response": "\"followed\" replaced by \"shifted in the intended direction\"; about 23% of variance stated."
+     },
+     {
+      "finding": "overstated: AffectMachine R2 unit of analysis",
+      "answer": "b",
+      "response": "Checked in the full text: regression on average ratings per level (about five points); stated on the link and in the argument_note."
+     },
+     {
+      "finding": "directness dispute: Aspromallis and Gold direct",
+      "answer": "b",
+      "response": "Kept direct under the C03 definition, stated as one weak, design-property-like case; lead may relabel."
+     }
+    ],
+    "must_answer": "Parameter interaction, documentation gaps and procedural vs learned control? Answer (c)+(b): interaction and the documentation gap are conceded in the reason. Procedural control is not claimed to adhere better than learned control (Guo 2020; FIGARO, cited by the red team, not merged); the claim-level advantage is only that procedural parameters need no training and can be read and checked."
    }
   },
   {
    "id": "C03-R3",
    "text": "Because algorithm families have differing inductive biases.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because algorithm families are designed with different assumptions (rules, statistics, search) and reviews describe different typical strengths and failure modes; controlled comparisons of output are rare, the one direct primary comparison is a single author's qualitative judgement (Brown 2004), the largest controlled listening comparison found no perceptual difference between two very different families (Yin et al. 2023), and no study measures whether combining a procedural engine with an LLM helps.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "doi:10.1613/jair.3908",
@@ -377,7 +633,7 @@
      "context": "Survey of algorithmic composition.",
      "limitations": "Survey; qualitative judgment.",
      "directness": "indirect",
-     "counterevidence": "none found",
+     "counterevidence": "none found Sec 4 Conclusions (journal p.559): most algorithmic composition papers do not evaluate results in a controlled, measurable and repeatable way, so family-specific strengths are largely narrative claims.",
      "cache_sha256": "832f2bdbec7631aabe79942da72637aea604f473953accaa1948bb1b9eb449c9"
     },
     {
@@ -419,13 +675,14 @@
      "finding": "The survey groups music generation systems into seven method families and describes family-specific trade-offs: rules give explicit control but are costly to encode and narrow the output space; it reports that a genetic algorithm was outperformed by a rule-based system using the same rules (Phon-Amnuaisuk and Wiggins 1999), and states that no single method has been shown to be more effective or to handle all issues.",
      "entailment": "Independent review-level support that method families carry different built-in strengths and limits, which is why combining them (hybridization) is recommended.",
      "context": "Narrative review of music generation systems and computational creativity, 2020.",
-     "limitations": "Qualitative secondary review; the one comparative result it cites (Phon-Amnuaisuk and Wiggins 1999) was not read; predates LLM-based generation.",
+     "limitations": "Qualitative secondary review; the one comparative result it cites (Phon-Amnuaisuk and Wiggins 1999) was not read; predates LLM-based generation. The statement that a genetic algorithm was outperformed by a rule-based system using the same rules is second-hand (reporting Phon-Amnuaisuk and Wiggins 1999); the primary source was not read.",
      "directness": "indirect",
      "counterevidence": "none found in this work",
      "cache_sha256": "7a25510cf21cf8855bd7fec8981cf7327cc815a7e5be15585f5f7b0107c9499b",
      "source_url": "https://www.frontiersin.org/articles/10.3389/frai.2020.00014/pdf",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "redteam_note": "RP-140: second-hand GA-vs-rules statement marked."
     },
     {
      "work_key": "doi:10.1017/s1355771804000275",
@@ -453,7 +710,8 @@
      "revision": 3,
      "scout": "music",
      "merged_from": "scout-music",
-     "verification": "RP-048 worker 2026-12-03: identity ok (Crossref: Organised Sound 9(2):191-197, Aug 2004, Brown; OpenAlex W1573864769); cached PDF sha256 recomputed, equal; locator read: Sec 6.6-6.10 (rule-based acceptable but very conservative, rarely novel; evolutionary mutations quirky and generally unpleasant; rule-based plus musical mutations most pleasing) and Sec 7-8. Note: outputs were assessed by experienced musicians but the paper states the final judgement is an individual, artistic one."
+     "verification": "RP-048 worker 2026-12-03: identity ok (Crossref: Organised Sound 9(2):191-197, Aug 2004, Brown; OpenAlex W1573864769); cached PDF sha256 recomputed, equal; locator read: Sec 6.6-6.10 (rule-based acceptable but very conservative, rarely novel; evolutionary mutations quirky and generally unpleasant; rule-based plus musical mutations most pleasing) and Sec 7-8. Note: outputs were assessed by experienced musicians but the paper states the final judgement is an individual, artistic one.",
+     "redteam_note": "RP-140: one author's qualitative aesthetic judgement on one task, no listeners or statistics; kept 'direct' (in domain, a primary rule-vs-GA comparison) but weak in method, as the round-3 review counted it."
     },
     {
      "work_key": "doi:10.1017/s0890060414000687",
@@ -512,8 +770,63 @@
      "verification": "RP-048 worker 2026-12-03: identity ok (OpenAlex W4386840110; arXiv 2309.08027, Hsu and Greer); cached PDF sha256 recomputed, equal; locator read: Results p.3-4 (RNN lower pitch-class entropy in 100% of seeds, higher groove similarity in 62.5%; Markov better on groove for seed 1). Weak fallback: 20 training files, two metrics, unreviewed preprint."
     }
    ],
-   "contrary": [],
-   "note": "Revision 2: Yin et al. 2023 moved out of R3 (fails why test); 2 links remain, both qualitative and secondary. Revision 3 (RP-048): three primary comparisons merged from scout-music (unreviewed): Brown 2004 (direct), Collins et al. 2015 and Hsu and Greer 2023 (indirect); Fernandez and Vico 2013 and Carnovalini and Roda 2020 relabelled indirect (narrative reviews).",
+   "contrary": [
+    {
+     "work_key": "doi:10.1007/s10994-023-06309-w",
+     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
+     "authors": "Zongyu Yin; Federico Reuben; Susan Stepney; Tom Collins",
+     "year": 2023,
+     "venue": "Machine Learning 112:1785-1822",
+     "doi": "10.1007/s10994-023-06309-w",
+     "arxiv": "",
+     "openalex": "W4328052330",
+     "url": "https://doi.org/10.1007/s10994-023-06309-w",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 2.1 rule-based exclusion (PDF p.4); system table (Sec 3); results Sec 4-5",
+     "finding": "The strongest deep model (Music Transformer) was equivalent to the corpus-trained MAIA Markov model; all algorithmic systems remained significantly below human-composed excerpts; rule-based systems were explicitly not included.",
+     "entailment": "contrary: differing inductive biases did not yield a perceptible output difference.",
+     "bearing": "Two families with very different biases (corpus Markov vs Music Transformer) were perceptually equivalent in the largest controlled comparison found, so differing biases are not shown to produce output differences; no rule-based arm.",
+     "context": "Listening study, 50 participants with relatively high musical knowledge, rating 30-s excerpts on six dimensions; systems: MAIA Markov, Before-After, Coupled Recurrent Model, MusicVAE, Music Transformer, Listen to Transformer, plus originals; non-parametric Bayesian testing.",
+     "limitations": "The most rigorous cross-family comparison found indistinguishable output from two families with very different biases and tested no training-free system; one study, two classical styles.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
+     "cache_file": "yin2023-shallow-gains-mlj.pdf",
+     "source_url": "https://doi.org/10.1007/s10994-023-06309-w",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Machine Learning 112:1785-1822, 2023, Yin, Reuben, Stepney, Collins) (OpenAlex not used: daily budget); docs/pdf/yin2023-shallow-gains-mlj.pdf sha256 recomputed, equal; Abstract and Sec 2.1 read: Music Transformer equivalent to MAIA Markov; 50 participants; rule-based approaches explicitly not reviewed. Unreviewed until the lead re-review."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2310.11954",
+     "title": "MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models",
+     "authors": "Dingyao Yu; Kaitao Song; Peiling Lu; Tianyu He; Xu Tan; Wei Ye; Shikun Zhang; Jiang Bian",
+     "year": 2023,
+     "venue": "EMNLP 2023 demo (arXiv/DataCite DOI)",
+     "doi": "10.48550/arxiv.2310.11954",
+     "arxiv": "2310.11954",
+     "openalex": "W4387800910",
+     "url": "https://arxiv.org/abs/2310.11954",
+     "version": "preprint (arXiv)",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 3 MusicAgent and Sec 4 System Usage (PDF pp.3-6); no evaluation section",
+     "finding": "The paper reports no quantitative or listening evaluation of the LLM-plus-tools combination; sections cover task collection, workflow, plugins and usage only.",
+     "entailment": "contrary: complementarity of an LLM with tools is asserted, not measured.",
+     "bearing": "An LLM-plus-tools music system asserts complementarity but reports no evaluation of it; its tools are trained models, not procedural engines.",
+     "context": "System description of an LLM (ChatGPT) that plans and calls a toolset of music models (largely trained models) for generation and understanding tasks.",
+     "limitations": "Shows that LLM-plus-tools complementarity is asserted in the literature without measurement; tools are trained models, not procedural engines.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "491f84ff605dd5918bd7be609ac314435d645b560727a8c1bfa2b9f2845b7edf",
+     "cache_file": "arxiv-2310.11954.pdf",
+     "source_url": "https://arxiv.org/pdf/2310.11954",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2310.11954, 2023, Yu, Song, Lu et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2310.11954.pdf sha256 recomputed, equal; Full text searched: no evaluation or experiment section (system and usage only). Unreviewed until the lead re-review."
+    }
+   ],
+   "note": "Revision 2: Yin et al. 2023 moved out of R3 (fails why test); 2 links remain, both qualitative and secondary. Revision 3 (RP-048): three primary comparisons merged from scout-music (unreviewed): Brown 2004 (direct), Collins et al. 2015 and Hsu and Greer 2023 (indirect); Fernandez and Vico 2013 and Carnovalini and Roda 2020 relabelled indirect (narrative reviews). Red-team reconciliation (RP-140, verdict concede): reason reworded to design-level differences with rare, weak or null output comparisons and no complementarity study; Yin et al. 2023 and MusicAgent merged as contrary (R3 had none); Brown marked single-author qualitative; Carnovalini and Roda's GA statement marked second-hand.",
    "dropped_links": [
     {
      "work_key": "doi:10.1007/s10994-023-06309-w",
@@ -523,12 +836,51 @@
      "revision": 2
     }
    ],
-   "argument_note": "Brown (2004) compared rule-based and genetic-algorithm melody generation on one task and found conservative but coherent rule output, quirky GA mutation output and the best results from combining them. With the reviews by Fernandez and Vico, Briot et al. and Carnovalini and Roda, which attribute characteristic strengths and limits to each family, this entails that algorithm families have differing inductive biases. Conceded: the only primary comparison is one direct, qualitative, single-author judgement on one task; Collins et al. (2015) and Hsu and Greer (2023) are context only, not support, because the first confounds family with curated EMI excerpts and found no significant pattern-inheritance effect, and the second reports a mixed result from 20 files and 8 seed pairs; no study measures complementarity of procedural engines with general LLMs."
+   "argument_note": "Fernandez and Vico, Briot et al. and Carnovalini and Roda describe rule, statistical and search families with different typical strengths and failure modes, and Brown (2004) gives one single-author qualitative rule-versus-GA comparison. Jointly they entail only that families are designed with different assumptions, not that the differences show in output or help when combined. Conceded: Fernandez and Vico warn that most work is not evaluated comparably, Carnovalini and Roda's GA-versus-rules statement is second-hand, Collins et al. and Hsu and Greer are context only, the largest controlled comparison found a corpus Markov model and Music Transformer perceptually equivalent (Yin et al. 2023), and LLM-plus-tools systems such as MusicAgent report no evaluation of complementarity.",
+   "redteam_response": {
+    "source": "redteam-C03.json (RP-140)",
+    "verdict": "concede",
+    "answer": "c",
+    "response": "Conceded and reworded so it is true (red team's proposed wording adapted): families differ by design; output differences are rarely tested and the largest test found none; complementarity with LLMs is unmeasured. Kept as the fourth reason because it still answers why several engines are offered (design coverage), not that combining them is better.",
+    "findings": [
+     {
+      "finding": "missed contrary: Yin et al. 2023 (perceptual equivalence of two families)",
+      "answer": "c",
+      "response": "Verified and merged as contrary; cited in revised_text."
+     },
+     {
+      "finding": "missed contrary: MusicAgent (complementarity asserted, not measured)",
+      "answer": "c",
+      "response": "Verified and merged as contrary."
+     },
+     {
+      "finding": "cherry-picking: Brown is the only direct link; reviews restate the premise; Fernandez and Vico warning not drawn",
+      "answer": "c",
+      "response": "revised_text names Brown as single-author qualitative; the Fernandez and Vico warning is added to the link and the argument_note."
+     },
+     {
+      "finding": "cherry-picking: no contrary entries although Yin and Yeh compare families",
+      "answer": "c",
+      "response": "Yin merged under R3; Yeh stays a quality contrary under R1, where the round-3 review placed it."
+     },
+     {
+      "finding": "overstated: Carnovalini and Roda GA claim is second-hand",
+      "answer": "b",
+      "response": "Marked second-hand on the link."
+     },
+     {
+      "finding": "directness dispute: Brown direct but weak",
+      "answer": "b",
+      "response": "Kept direct (in domain), stated as weak in method."
+     }
+    ],
+    "must_answer": "What shows that differing biases produce output differences an LLM combination exploits? Answer (c): nothing measured does. The reason is reduced to design-level differences; Yin et al.'s equivalence and the absence of any complementarity study are stated in the reason and at claim level."
+   }
   },
   {
    "id": "C03-R4",
    "text": "Because seeded sampling enables reproducible exploration.",
-   "revised_text": "Because seed-controlled randomness is a substantial source of outcome variance for trained models (training seeds) and a smaller one when sampling from a fixed model, recording the seed is necessary (not sufficient: some pipelines stay irreproducible under full seeding, and fixed seeds do not make hosted LLMs deterministic) for reproducing a run, and sampling several seeds rather than one makes comparisons fair.",
+   "revised_text": "Because a procedural engine with a recorded plan, seed and fixed build reproduces its output by design, while the LLM planning stage does not (hosted and local LLMs vary between runs even at temperature 0 with fixed seeds), reproducibility holds only from a recorded plan onward; sampling several seeds rather than one makes comparisons fair, on evidence from trained models only (no link measures a procedural engine).",
    "status": "narrowed",
    "links": [
     {
@@ -711,11 +1063,39 @@
      "finding": "With init, data order and training noise fixed, bitwise multi-GPU non-determinism left FID spread (0.047) below the sampling floor (0.119).",
      "bearing": "Hardware non-determinism may matter little for aggregate metrics, which tempers the use of Yuan et al. as a limit on seeded reproducibility.",
      "revision": 3,
-     "source": "review-round2-C01-C02-C03-C17.json"
+     "source": "review-round2-C01-C02-C03-C17.json",
+     "redteam_note": "RP-140: the SAME-SEED result concerns an aggregate image metric (FID); for long single LLM plans Yuan et al. 2025 and Atil et al. 2024 are the closer analogue, so it does not temper the LLM-stage limit."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2408.04667",
+     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+     "authors": "Berk Atil; Sarp Aykent; Alexa Chittams; Lisheng Fu; Rebecca J. Passonneau; et al.",
+     "year": 2024,
+     "venue": "arXiv (DataCite DOI)",
+     "doi": "10.48550/arxiv.2408.04667",
+     "arxiv": "2408.04667",
+     "openalex": "W4402385990",
+     "url": "https://arxiv.org/abs/2408.04667",
+     "version": "preprint (arXiv)",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1)",
+     "finding": "Accuracy varied by up to 15% across naturally occurring runs, the best-to-worst possible gap reached 70%, and no model gave repeatable accuracy on all tasks, let alone identical strings.",
+     "entailment": "contrary: fixed seeds did not make hosted LLM outputs repeatable.",
+     "bearing": "Hosted LLMs set to be deterministic (temperature 0, fixed seed where offered) varied by up to 15% in accuracy over 10 runs; supplies the link for \"fixed seeds do not make hosted LLMs deterministic\", so the LLM plan stage is not reproducible by seed.",
+     "context": "Five LLMs configured to be deterministic (temperature 0, fixed seed where available), eight tasks, 10 runs each, zero- and few-shot.",
+     "limitations": "Text tasks, not music plans; hosted model versions of 2024; preprint.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
+     "cache_file": "arxiv-2408.04667.pdf",
+     "source_url": "https://arxiv.org/pdf/2408.04667",
+     "revision": 3,
+     "merged_from": "redteam-RP-140",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2408.04667, 2024, Atil, Aykent, Chittams et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2408.04667.pdf sha256 recomputed, equal; Abstract and Fig. 1 read: accuracy varies up to 15% across runs; best-worst gap up to 70%. Unreviewed until the lead re-review."
     }
    ],
-   "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result). Revision 3 (RP-049): two music-domain sample-count studies merged from scout-music (indirect, unreviewed) for the \"several outputs\" clause; no-direct trail added (7 queries, OpenAlex and Crossref); Bouthillier contrary extended with App. A. revised_text kept: the links do not contradict it.",
-   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that training seeds alone can reverse comparisons, and the FID Lottery shows the same for generative-model evaluation, while Gui et al. (2024) show for audio that distance scores from few generated samples are biased at rates that differ by model, and Retkowski et al. (2024) show for symbolic music that such scores overestimate at small sample sizes and converge only above a test-set size. Jointly they entail recording seeds and comparing over several sampled outputs rather than one. Conceded: no study tests seeds in music generation (7 logged queries found none) and the music links concern sample count, not seeds; for a fixed model the sampling-seed spread is about a third of the training-seed spread (FID Lottery), so for a training-free engine reproducibility is mainly a design property; and fixed seeds are necessary but not sufficient for reproduction (Bouthillier App. A; Yuan et al. across hardware), although the FID Lottery's SAME-SEED control found numerical noise negligible for FID, so that limit is task-dependent.",
+   "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result). Revision 3 (RP-049): two music-domain sample-count studies merged from scout-music (indirect, unreviewed) for the \"several outputs\" clause; no-direct trail added (7 queries, OpenAlex and Crossref); Bouthillier contrary extended with App. A. revised_text kept: the links do not contradict it. Red-team reconciliation (RP-140, verdict narrow): reproducibility limited to the recorded plan onward; Atil et al. 2024 merged as contrary for the hosted-LLM clause; FID Lottery SAME-SEED limited to aggregate metrics; variance evidence stated as trained-model only.",
+   "argument_note": "Henderson et al., Dodge et al., Bouthillier et al. and the FID Lottery show that seeds of trained models can reverse comparisons, and Gui et al. (2024, rates differing by model) and Retkowski et al. (2024, small-sample overestimation) show that scores from few generated music samples mislead. Jointly they entail sampling several seeds and outputs rather than one, while reproducing a procedural engine's output from a recorded plan, seed and build is a design property that this system measures in X1, not the literature. Conceded: all seed-variance links concern trained models and none measures a procedural engine; the LLM planning stage is not reproducible by seed (Atil et al. 2024, up to 15% accuracy variation at temperature 0; Yuan et al. 2025 across hardware), so the FID Lottery's SAME-SEED result, which concerns an aggregate image metric, does not temper that limit; and fixed seeds are necessary but not sufficient (Bouthillier App. A).",
    "no_direct_search": {
     "scope": "seed variance or seed reproducibility tested on symbolic music or LLM music generation",
     "queries": [
@@ -774,10 +1154,34 @@
      "crossref"
     ],
     "conclusion": "none found; the two music-domain links (Gui et al. 2024, Retkowski et al. 2024) concern sample count, not seeds"
+   },
+   "redteam_response": {
+    "source": "redteam-C03.json (RP-140)",
+    "verdict": "narrow",
+    "answer": "b",
+    "response": "Narrowed to the red team's proposed wording, adapted: the engine reproduces by design from a recorded plan, seed and build; the LLM stage does not; seed sampling for fair comparison rests on trained-model evidence only.",
+    "findings": [
+     {
+      "finding": "missed contrary: Atil et al. 2024",
+      "answer": "c",
+      "response": "Verified and merged as contrary; now the link for the hosted-LLM clause."
+     },
+     {
+      "finding": "cherry-picking: FID Lottery SAME-SEED used to temper Yuan et al.",
+      "answer": "b",
+      "response": "Limited to aggregate metrics on the entry and in the argument_note."
+     },
+     {
+      "finding": "overstated: variance claim rests on trained models; no procedural-engine link",
+      "answer": "c",
+      "response": "Stated in revised_text and argument_note; engine reproducibility attributed to design and X1."
+     }
+    ],
+    "must_answer": "How is the LLM plan stage reproduced? Answer (b): it is not reproduced by seed; reproducibility is claimed only from a recorded plan onward. The workspace saves prompts and validated outputs before display (Round 3 Studio rules), so a run is repeated from the archived plan, and X1 measures byte-identical repeats from recorded input. Seed variance of a procedural engine is measured only by the system's own X1 (3 distinct outputs per brief for seeds 1-3), not by literature."
    }
   }
  ],
- "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines.",
+ "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines. Red team RP-140 (strongest counterargument): every measured route to better LLM music uses specialized training (ChatMusician preferred over GPT-4 in 76% of pairs; MIDI-LLM beating Text2midi), the training-free alternative studied is LLM-only prompting (ComposerX, 18.4% good cases), no study tests LLM plus procedural engine against either, and the procedural parameter evidence is two small affect studies whose authors warn that parameter interactions make other configurations unpredictable.",
  "closest_work": [
   {
    "work_key": "arxiv:2208.14345",
@@ -793,11 +1197,156 @@
    "revision": 2
   }
  ],
- "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found.",
+ "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found. Red team RP-140: no study compares LLM plus procedural engine with fine-tuned symbolic LLMs (ChatMusician, MIDI-LLM) or LLM-only pipelines (ComposerX); no link measures seed variance of a procedural engine; the LLM plan stage is not reproducible by seed (Atil et al. 2024; Yuan et al. 2025).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
   "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
   "2026-12-03 lead pass: C03-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
-  "2026-12-03 RP-046..049/RP-120 re-review follow-up: revised_claim last sentence replaced verbatim with claim_wording.proposed_revised_claim_last_sentence from review-round3-C03.json (form-ending case study added); Yeh et al. contrary mechanism and bearing corrected; R1-R4 argument_notes fixed per review argument_notes; ACM survey cache provenance added"
- ]
+  "2026-12-03 RP-046..049/RP-120 re-review follow-up: revised_claim last sentence replaced verbatim with claim_wording.proposed_revised_claim_last_sentence from review-round3-C03.json (form-ending case study added); Yeh et al. contrary mechanism and bearing corrected; R1-R4 argument_notes fixed per review argument_notes; ACM survey cache provenance added",
+  "2026-12-03 RP-120 red-team reconciliation (redteam-C03.json, RP-140, verdict narrow): revised_claim replaced by the red team's proposed_claim_wording, adapted (added 'at the cost of hand-encoding them' and 'of two rule-based systems'; kept the professional-level and form-adherence sentence from the round-3 review); previous: Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs. The parameters with measured adherence are affect (valence/arousal) settings and one tension example; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
+  "2026-12-03 RP-046..049 red-team reconciliation: C03-R1 and C03-R4 narrowed, C03-R2 and C03-R3 conceded and reworded so they are true (red-team proposed wordings adapted); 13 missed contrary works verified and merged (merged_from redteam-RP-140); redteam_response added per reason and at claim level"
+ ],
+ "claim_contrary": [
+  {
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
+   "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
+   "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; et al.",
+   "year": 2024,
+   "venue": "Findings of ACL 2024",
+   "doi": "10.18653/v1/2024.findings-acl.373",
+   "arxiv": "2402.16153",
+   "openalex": "W4402670276",
+   "url": "https://aclanthology.org/2024.findings-acl.373",
+   "version": "published",
+   "access": "full_text",
+   "locator": "Abstract and Sec 1 (PDF p.1); Sec 5.2.2 Human Evaluation and Fig. 6 (PDF p.8)",
+   "finding": "Listeners preferred the fine-tuned model over prompted GPT-4 in 76% of pairs (N = 80 judgements per row; Wilcoxon p = 2.7e-6 vs GPT-4, 3.8e-10 vs GPT-3.5); 76% of its outputs contain repeat signs, more than GPT-4's.",
+   "entailment": "contrary: the measured improvement over a general LLM comes from fine-tuning, an alternative the claim does not compare against.",
+   "bearing": "Specialized training, not a procedural engine, is the measured route to better LLM music: a fine-tuned symbolic LLM was preferred over prompted GPT-4 in 76% of pairs. No procedural arm, so it does not test the complement.",
+   "context": "LLaMA2 continually pre-trained and fine-tuned on 4B tokens of music-language data (ABC notation); pairwise listening study against GPT-4, GPT-3.5, random and ground truth.",
+   "limitations": "Authors' own system and listening protocol; no procedural-engine arm, so it shows specialized training beats prompting alone, not that it beats LLM plus procedural engines; ABC excerpts, not multitrack MIDI.",
+   "directness": "direct",
+   "counterevidence": "n/a (this entry is itself contrary evidence)",
+   "cache_sha256": "af3e134c2c701d8564284760c3b3fd1f65edbc57bf840b930f6f943fe764b754",
+   "cache_file": "arxiv-2402.16153.pdf",
+   "source_url": "https://arxiv.org/pdf/2402.16153",
+   "revision": 3,
+   "merged_from": "redteam-RP-140",
+   "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Findings of ACL 2024, pp.6252-6271, Yuan, Lin, Wang et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2402.16153.pdf sha256 recomputed, equal; Sec 5.2.2 read: 76% preference over GPT-4 confirmed. Unreviewed until the lead re-review."
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2511.03942",
+   "title": "MIDI-LLM: Improving Text-to-MIDI Music Generation via Adapting Large Language Models",
+   "authors": "Shih-Lun Wu; Dave Carlton; Ryan Miyakawa; Yoon Kim; Chris Donahue; Cheng-Zhi Anna Huang",
+   "year": 2025,
+   "venue": "arXiv (DataCite DOI)",
+   "doi": "10.48550/arxiv.2511.03942",
+   "arxiv": "2511.03942",
+   "openalex": "W4416023384",
+   "url": "https://arxiv.org/abs/2511.03942",
+   "version": "preprint (arXiv)",
+   "access": "full_text",
+   "locator": "Table 2 (PDF p.3); Sec 6 user study and Fig. 4 (PDF p.6)",
+   "finding": "FAD 0.173 vs 0.818 and CLAP 0.221 vs 0.187 against Text2midi; in the from-scratch task 13.0% of suggestions accepted versus 7-8% for two baselines (p < 0.1); 14.8% overall acceptance.",
+   "entailment": "contrary: fine-tuned symbolic LLMs are a measured alternative to procedural realisers; no procedural arm.",
+   "bearing": "Adapting a general LLM to MIDI by training beats a trained baseline (FAD 0.173 vs 0.818) and nearly doubles user acceptance (13.0% vs 7-8%); a direct alternative to \"without specialized training\".",
+   "context": "Llama 3.2 1B with MIDI-token vocabulary expansion, two-stage training (4B+ tokens); objective FAD/CLAP vs Text2midi; 7-day in-the-wild study with 58 Hookpad users and 4,002 suggestions.",
+   "limitations": "Baselines are other trained models, no procedural or prompted-LLM arm; acceptance remains low in absolute terms (14.8%); user-study significance only at p < 0.1.",
+   "directness": "direct",
+   "counterevidence": "n/a (this entry is itself contrary evidence)",
+   "cache_sha256": "e4236255a35d1dbb8170711e43f7083535fca96df974f787b2dada050272953b",
+   "cache_file": "arxiv-2511.03942.pdf",
+   "source_url": "https://arxiv.org/pdf/2511.03942",
+   "revision": 3,
+   "merged_from": "redteam-RP-140",
+   "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2511.03942, 2025, Wu, Carlton, Miyakawa et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2511.03942.pdf sha256 recomputed, equal; Table 2 (FAD 0.173) and Sec 6 (13.0% acceptance) confirmed. Unreviewed until the lead re-review."
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
+   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
+   "year": 2024,
+   "venue": "ISMIR 2024 (arXiv/DataCite DOI)",
+   "doi": "10.48550/arxiv.2404.18081",
+   "arxiv": "2404.18081",
+   "openalex": "W4396819664",
+   "url": "https://arxiv.org/abs/2404.18081",
+   "version": "preprint (arXiv)",
+   "access": "full_text",
+   "locator": "Abstract and Sec 1 (PDF p.1); Sec 4 listening tests, Fig. 4 and Table 7 (PDF p.7)",
+   "finding": "Expert-judged good-case rate 18.4% (about 4.34 USD per good piece); multi-agent preferred over CoT single agent 77% of the time; 32.2% of ComposerX pieces judged human versus 55.4% of real human pieces.",
+   "entailment": "contrary: training-free LLM-only pipelines are an alternative the claim does not compare against.",
+   "bearing": "A training-free LLM-only multi-agent pipeline exists, so \"without specialized training\" is not unique to procedural engines; its quality is low (18.4% good cases).",
+   "context": "Training-free multi-agent GPT-4-Turbo pipeline writing ABC notation, with no procedural music engine; expert screening and two listening tests (vs single-agent prompting and a Turing-style test).",
+   "limitations": "Shows a training-free route that needs no procedural engine (so 'without specialized training' is not unique to procedural generators), but quality is low (18.4% good cases) and there is no procedural-engine arm.",
+   "directness": "direct",
+   "counterevidence": "n/a (this entry is itself contrary evidence)",
+   "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
+   "cache_file": "arxiv-2404.18081.pdf",
+   "source_url": "https://arxiv.org/pdf/2404.18081",
+   "revision": 3,
+   "merged_from": "redteam-RP-140",
+   "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2404.18081, 2024, Deng, Yang, Yuan et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2404.18081.pdf sha256 recomputed, equal; Abstract (18.4% good-case rate) and Table 7 (32.2% judged human) confirmed. Unreviewed until the lead re-review."
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2407.21531",
+   "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
+   "authors": "Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo",
+   "year": 2024,
+   "venue": "ISMIR 2024 (arXiv/DataCite DOI)",
+   "doi": "10.48550/arxiv.2407.21531",
+   "arxiv": "2407.21531",
+   "openalex": "W4401306660",
+   "url": "https://arxiv.org/abs/2407.21531",
+   "version": "preprint (arXiv)",
+   "access": "full_text",
+   "locator": "Abstract (PDF p.1); Sec 4.1 and Table 2 (PDF pp.4-5); Sec 5 (PDF p.5)",
+   "finding": "GPT-4 music-reasoning accuracy 25.6% (default) to 36.7% (CoT); the three smaller models rendered valid audio from under 50% of generation responses; CoT and ICL did not reliably help; all models failed to integrate two motifs into an AB form.",
+   "entailment": "contrary: mixed: supports the need for help but not procedural engines as the remedy.",
+   "bearing": "General LLMs reason poorly about music (GPT-4 25.6-36.7%), which supports the premise that they need help with notes, but the authors point to LLM-side training rather than procedural engines.",
+   "context": "Four general LLMs (GPT-4, Llama2-7B-chat, Gemma-7B-it, Qwen-7B-chat) on MusicTheoryBench and chord/motif-conditioned ABC generation, default/CoT/ICL modes; human assessment of 40 samples per task.",
+   "limitations": "Supports the premise that general LLMs need help with notes, but the authors' remedy is LLM-side training strategies, not procedural engines; does not test any complement.",
+   "directness": "direct",
+   "counterevidence": "n/a (this entry is itself contrary evidence)",
+   "cache_sha256": "1e3190cedec44d3a77941f0023d06425feeb78d05ff4f2de17d9dd991386d80f",
+   "cache_file": "arxiv-2407.21531.pdf",
+   "source_url": "https://arxiv.org/pdf/2407.21531",
+   "revision": 3,
+   "merged_from": "redteam-RP-140",
+   "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2407.21531, 2024, Zhou, Wu, Wu et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2407.21531.pdf sha256 recomputed, equal; Table 2 (GPT-4 25.6 default, 36.7 CoT) confirmed. Unreviewed until the lead re-review."
+  }
+ ],
+ "redteam_response": {
+  "source": "redteam-C03.json (RP-140)",
+  "verdict": "narrow",
+  "answer": "b",
+  "response": "Narrowed: revised_claim adopts the red team's proposed wording (checkable realisers of an LLM plan; complementarity against fine-tuned symbolic LLMs or LLM-only pipelines untested), adding the cost of hand-encoding and keeping the professional-level and form-adherence limits.",
+  "findings": [
+   {
+    "finding": "missed contrary: ChatMusician (fine-tuned LLM preferred over GPT-4 in 76% of pairs)",
+    "answer": "c",
+    "response": "Verified and merged as claim_contrary (revision 3); the claim no longer implies procedural engines are the better route, only that the comparison is untested."
+   },
+   {
+    "finding": "missed contrary: MIDI-LLM (adapted LLM beats Text2midi)",
+    "answer": "c",
+    "response": "Verified and merged as claim_contrary; fine-tuned symbolic LLMs named in revised_claim as the untested comparison."
+   },
+   {
+    "finding": "missed contrary: ComposerX (training-free LLM-only, 18.4% good cases)",
+    "answer": "c",
+    "response": "Verified and merged as claim_contrary; \"without training\" is not unique to procedural engines, so LLM-only pipelines are named as the untested comparison."
+   },
+   {
+    "finding": "missed contrary: Zhou et al. 2024 (GPT-4 music reasoning 25.6-36.7%)",
+    "answer": "c",
+    "response": "Verified and merged as claim_contrary (mixed): supports the premise that general LLMs need help with notes, while its remedy is LLM-side training."
+   },
+   {
+    "finding": "strongest counterargument (specialized training is the measured route; no LLM-plus-engine test)",
+    "answer": "c",
+    "response": "Conceded in counterargument, gaps and the node; the claim is limited to control, checkability and reproducibility."
+   }
+  ]
+ }
 }
