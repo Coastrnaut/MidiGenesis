@@ -109,3 +109,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 16: Convergence
 
 - [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
+
+## Phase 17: Convergence
+
+- [X] T049 Apply the CALIF trade-off to the claim-level counterargument field and add a round-8 wording_log entry; node untouched unless needed (<=275 words) per review-round8-C03.json fixes_needed (partial)
