@@ -267,7 +267,7 @@ QString ProviderStudio::statusText() const {
     const QString model = currentModel().isEmpty() ? tr("(no model id)") : currentModel();
     const auto req = qt::consentRequestFor(p);
     const QString why = models_->providerGateReason();
-    QString s = tr("%1 - model '%2' at %3. Capabilities: %4. ").arg(modeName(m), model, req.destination,
+    QString s = tr("%1 - model '%2' at %3. Declared capabilities: %4. ").arg(modeName(m), model, req.destination,
                                                                    qt::describeCapabilities(qt::capabilitiesFor(p)));
     s += why.isEmpty() ? tr("Ready; asks for consent before sending.") : tr("Not ready: %1.").arg(why);
     return s + tr(" Nothing is contacted until you press Check status.");
