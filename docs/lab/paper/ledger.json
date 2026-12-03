@@ -2939,14 +2939,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-157 (lit/redteam-C20.json) is answered in the node and in lit/C20.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "in_progress",
+   "status": "blocked",
    "evidence": [],
    "blockers": [
     "RP-157 red team"
    ],
    "spec": "specs/rp-137-c20-argument",
    "progress": {
-    "speckit": "C20 Spec Kit Phase A launched"
+    "speckit": "node written; awaiting RP-157 red team and re-review"
    }
   },
   {
@@ -3676,6 +3676,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-114,RP-115,RP-116,RP-117: implemented_awaiting_review - Phase B merges awaiting re-review (RP-116 T017 OpenAlex open)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-137: blocked - node written; awaiting RP-157 red team and re-review"
   }
  ]
 }
