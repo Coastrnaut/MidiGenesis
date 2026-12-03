@@ -484,7 +484,32 @@ int checkSearchGene() {
         CHECK(g[0]["section"].asString() == "VERSE" && g[1]["section"].asString() == "INTRO");
         if (ind.contains("rejected")) CHECK(ind.contains("rejected_gene") || !has(ind["rejected"].asString(), "mgl.tx."));
     }
-    std::printf("search gene: refusals name gene index, track and region\n");
+    // partly refused search (melody guard refusals on a corpus song): each refused individual names its gene
+    Harness rock;
+    rock.copyCorpus("rock_iron_road.mgl");
+    auto ro = openOnly(rock);
+    CHECK(ro);
+    JsonArray rg;
+    for (const char* sec : {"SOLO", "CHORUS_C"})
+        rg.push_back(gene("LEAD", sec, {"antecedent_consequent", "phrase_compound_period", "motif_interpolation", "contour_arch"}));
+    JsonArray robj;
+    robj.push_back(objective("melody.stepwise_ratio", "target", 0.458, 0.783));
+    Json rs = searchArgs(*ro, rg, Json(robj), 7);
+    rs["population"] = Json(8);
+    rs["generations"] = Json(2);
+    rs["max_evaluations"] = Json(24);
+    auto partly = rock.call("evolve.search", rs);
+    CHECK(!isError(partly));
+    int refused = 0;
+    for (const auto& ind : sc(partly)["individuals"].asArray()) {
+        if (!ind.contains("rejected")) continue;
+        ++refused;
+        CHECK(ind.contains("rejected_gene"));
+        const auto gi = ind["rejected_gene"].asInt();
+        CHECK(gi == 0 || gi == 1);
+    }
+    CHECK(refused > 0);
+    std::printf("search gene: refusals name gene index, track and region; %d refused individuals name their gene\n", refused);
     return 0;
 }
 
@@ -504,7 +529,16 @@ int checkCompact() {
     CHECK(!sc(full)["compact"].asBool(true) && sc(compact)["compact"].asBool(false));
     CHECK(sc(full)["items"].asArray().size() == sc(compact)["items"].asArray().size());
     for (const auto& x : sc(full)["items"].asArray()) CHECK(x.contains("explanation") && x.contains("direction"));
-    for (const auto& x : sc(compact)["items"].asArray()) CHECK(!x.contains("explanation") && !x.contains("direction") && x.contains("id"));
+    for (const auto& x : sc(compact)["items"].asArray()) {
+        CHECK(!x.contains("explanation") && !x.contains("direction") && !x.contains("family") && !x.contains("units") && !x.contains("advisory_low"));
+        CHECK(x.contains("id") && x.contains("confidence") && x.contains("unknown") && x.contains("fit"));
+    }
+    // without a style, compact keeps the advisory range (the only interpretation available)
+    Json ns = target(*o);
+    ns["compact"] = Json(true);
+    ns["ids"] = strings({"melody.stepwise_ratio"});
+    auto noStyle = h.call("evaluate.metrics", ns);
+    CHECK(!isError(noStyle) && sc(noStyle)["items"].asArray()[0].contains("advisory_low"));
     const std::size_t fullBytes = sc(full).dump().size(), compactBytes = sc(compact).dump().size();
     CHECK(compactBytes * 2 <= fullBytes);
     // search
@@ -543,8 +577,8 @@ int checkRoman() {
         romans.push_back(c["roman"].asString());
         CHECK(c["roman_source"].asString() == "derived" || c["roman_source"].asString() == "score");
     }
-    CHECK(romans.size() >= 4);
-    CHECK((std::vector<std::string>(romans.begin(), romans.begin() + 4) == std::vector<std::string>{"I", "IV", "V7", "vi"}));
+    // INTRO (2 bars) then VERSE (4 bars) over C | F | G7 | Am in C major
+    CHECK((romans == std::vector<std::string>{"I", "IV", "I", "IV", "V7", "vi"}));
     // the function directly: key change, stored numeral, chromatic root, unknown quality
     Composition c;
     c.key = {0, "major"};
@@ -569,7 +603,7 @@ int checkRoman() {
     CHECK(stored.roman == "I6" && stored.source == "score");
     const auto none = mcp::romanNumeralOf(c, chord(0, "", 0, {0, 1, 2}));
     CHECK(none.roman.empty() && none.source == "none");
-    std::printf("roman: fixture I IV V7 vi; key change, stored, chromatic and unknown cases\n");
+    std::printf("roman: fixture I IV I IV V7 vi; key change, stored, chromatic and unknown cases\n");
     return 0;
 }
 
