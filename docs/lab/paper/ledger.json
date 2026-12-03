@@ -1981,7 +1981,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
+    "speckit": "C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
    },
    "spec": "specs/rp-094-c15-r1-evidence"
   },
@@ -2009,7 +2009,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
+    "speckit": "C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
    },
    "spec": "specs/rp-095-c15-r2-evidence"
   },
@@ -2037,7 +2037,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
+    "speckit": "C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
    },
    "spec": "specs/rp-096-c15-r3-evidence"
   },
@@ -2065,7 +2065,7 @@
      "claim-evidence-matrix.csv",
      "lit/C15.json"
     ],
-    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
+    "speckit": "C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
    },
    "spec": "specs/rp-097-c15-r4-evidence"
   },
@@ -2866,7 +2866,7 @@
    ],
    "spec": "specs/rp-132-c15-argument",
    "progress": {
-    "speckit": "RP-152 answered; 12 merges and DeepBach directness awaiting re-review"
+    "speckit": "C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
    }
   },
   {
@@ -3848,6 +3848,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-098,RP-099,RP-100,RP-101,RP-133: implemented_awaiting_review - C16 round-4 review applied; R2 replaced; counts R1 4/4 R2 3/2 R3 4/2 R4 6/2 pending lead directness file; awaits re-review and new-R2 red team"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-094,RP-095,RP-096,RP-097,RP-132: implemented_awaiting_review - C15 round-4 review applied; counts R1 5/5 R2 3/3 R3 4/3 R4 3/2; awaits re-review"
   }
  ]
 }
