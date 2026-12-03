@@ -222,6 +222,38 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
         CHECK(!probeEngine("no_such_engine", mg::TrackRole::Pad, 48, 72, reg).known);
     }
 
+    // Several meters: a theme played only in a 3/4 section is measured in 3/4 (T019), so a 2-bar 3/4 theme is clean there.
+    {
+        const char* text =
+            "MGL 1\n"
+            "COMPOSITION \"Meters\"\n"
+            "KEY C_MAJOR\n"
+            "TEMPO 100\n"
+            "METER 4/4\n"
+            "METER 3/4 AT BAR 5\n"
+            "SECTION A 4 BARS { TYPE VERSE; HARMONY four }\n"
+            "SECTION B 4 BARS { TYPE CHORUS; HARMONY three }\n"
+            "HARMONY four { C | F | G | C }\n"
+            "HARMONY three { C | G }\n"
+            "THEME WALTZ { MOTIF E5 G5 C5 D5 B4 G4; RHYTHM 1/4 1/4 1/4 1/4 1/4 1/4 }\n"
+            "TRACK LEAD { ROLE LEAD; THEME WALTZ; SECTIONS B; PROGRAM 81 }\n";
+        auto p = parseAny(text);
+        CHECK_MSG(p.ok(), p.diagnostics.empty() ? std::string() : formatDiagnostic(p.diagnostics.front()));
+        const auto r = lintPlan(*p.document);
+        CHECK_MSG(countRule(r, "lint.theme.bar_sum") == 0 && countRule(r, "lint.theme.barline_crossing") == 0, dump(r));
+    }
+
+    // Bounded output (T020): more than 100 findings gives 100 plus lint.too_many_findings.
+    {
+        std::string text = "MGL 1\n" "COMPOSITION \"Many\"\n" "KEY C_MAJOR\n" "TEMPO 100\n";
+        for (int i = 0; i < 130; ++i) text += "SECTION S 4 BARS { TYPE VERSE }\n";
+        auto p = parseAny(text);
+        CHECK(p.ok());
+        const auto r = lintPlan(*p.document);
+        CHECK_MSG(r.findings.size() == kMaxLintFindings + 1, std::to_string(r.findings.size()));
+        CHECK(r.findings.back().rule == "lint.too_many_findings");
+    }
+
     // Current example corpus (pre-MG-616 baseline): lint runs on every plan; findings are expected until MG-616 repairs
     // the corpus, after which this block must assert that the repaired songs report nothing.
     {
