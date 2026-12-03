@@ -104,3 +104,9 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 ## Phase 13: Convergence
 
 - [X] T048 Check the DOIs of the round-6 red-team entries (R4 links and contrary, and the shared R3 entries) against DataCite or doi.org (OpenAlex refuses with 429; never keyless) and record the result in each entry's verified.identity per FR-010 (partial)
+
+## Phase 14: Convergence
+
+- [X] T049 Correct MuseBarControl in the R4 link (finding, entailment, bearing) and R4 revised_text/note/argument_note: MuseCoco cannot take bar-level chords (40.63% is musicality), bar-level training reaches 65.27-78.33%; drop chords as a general-LLM field; add correction notes to text_round5 per review-round7 and FR-005 (contradicts)
+- [X] T050 Reword the 0.378 explanation as a scope error (paper's Sec 5.6 bound over all zero-shot models, set by ChatMusician-7B; general LLMs at most 0.248, MiniMax-M3) in R4-R6-02, the R4 note and the MusicConstraintBench link limitations; add that gate-rejected outputs fail every family (p.24) per FR-002 (contradicts)
+- [X] T051 Replace the stale MuseCoco R4 context and add Bar 71.80% and Time 65.82%; set Mustango's R4 contrary directness indirect and doi to the NAACL DOI; make Anticipation-RNN's doi field match its work_key per FR-004/FR-010 (partial)

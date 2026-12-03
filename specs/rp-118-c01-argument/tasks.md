@@ -94,3 +94,8 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 - [X] T044 Add claim-level redteam_response items CL-01... answering claim_verdict, strongest_counterargument, proposed_claim_wording, base rates and both must_answer questions with a/b/c/d `answer_type` codes per FR-006/FR-007 (missing)
 - [X] T045 Update the C01 counterargument (ComposerX, LLM-only with the same GPT-5.1, key and metre 100% on valid outputs, key significantly above the plan route, valid ABC on only 50% of prompts) and gaps (brief-to-plan fidelity unmeasured) per review-round6 and FR-004 (partial)
 - [X] T046 Rewrite argument-nodes/C01.md (<=275 words; Claim equals revised_claim; ComposerX counter; 33-78% LLM prose-to-spec range; R4 warrant scoped to MuseCoco and to metre/length/bar chords for general LLMs; drop "pending re-review"; weaken the C06 edge to "supplies one source of targets for C06 (non-inferential)"; keep X1/X2/X3-X7 and open items) per FR-001..FR-007 and FR-012 (partial)
+
+## Phase 13: Convergence
+
+- [X] T047 Revise revised_claim per review-round7 claim_wording (validity, bar-duration and bar-count bookkeeping; a plan-free LLM reads an explicitly requested key and time signature as well; drop bar-level chords), with wording_log and correction notes in counterargument_round5/wording_log for the 40.63% error per FR-006 (contradicts)
+- [X] T048 Fix the claim counterargument (Text2Score formatting gap during generation, not the plan step), CL-R6-05 (scope error, not row offset) and the node (claim aligned, no chords, <=275 words by the round-6 method counting bullet markers) per FR-001/FR-002/FR-004 (contradicts)

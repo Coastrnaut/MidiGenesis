@@ -94,3 +94,9 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T044 Fix the R3 no_direct_search trail (62 examined, not 83), log the 5 failed HTTP attempts, the 3 OpenAlex reruns (429) and their Crossref fallback, and screen 2604.07321 and 2608.06287 per FR-007/FR-011 (partial)
 - [X] T045 Rename `answer` to `answer_type` in the R3 redteam_response and add a/b/c/d answers for every redteam-C01-R3R4 R3 audit item, verdict and must_answer per FR-009 (partial)
 - [X] T046 Weaken the R3 C06 edge to "C01 supplies one source of targets for C06 (non-inferential)" per review-round6 fixes_needed (partial)
+
+## Phase 13: Convergence
+
+- [X] T047 Apply review-round7 R3 wording: 86.1% is human correction of exposed sub-translations in nl2spec only (1.4 loops; at least 9 of 36 items ambiguous); scope "lossy" with Mustango (explicit control sentences read at 94.5%, audio) in revised_text and argument_note per FR-006 (partial)
+- [X] T048 Replace "at the plan/format step"/"plan step introduced a tempo-unit error" with the authors' "formatting translation gap during generation" (vs Midi-LLM; 75 BPM per eighth written as 150 BPM per quarter, p.6) in the R3 Text2Score link, R3 contrary entry, R3-R6-03 and R3-R6-05 per FR-003 (contradicts)
+- [X] T049 Fix the Stechly contrary (graph colouring sound verifier 34-38%; Blocksworld self-critique 40 to 55%) and log that the RP-138 R3R4 red team used keyless OpenAlex after a 429, so its OpenAlex IDs are unverified; retry them with the bearer key, else keep identities on DataCite/Crossref per FR-003/FR-007 (partial)

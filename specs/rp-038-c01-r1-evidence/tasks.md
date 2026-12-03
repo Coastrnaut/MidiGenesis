@@ -95,3 +95,7 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 
 - [X] T043 State MuseBarControl in the C01-R1 argument_note from the untrained base (40.63%, rising to 65.27-78.33% after targeted training) and add Text2midi TBT 65.80 vs 54.63% (p=0.2051) beside TB per review-round6-C01 fixes_needed and FR-006 (partial)
 - [X] T044 Rename `answer` to `answer_type` in the C01-R1 redteam_response items (codes a/b/c/d) per review-round6-C01 and FR-009 (partial)
+
+## Phase 13: Convergence
+
+- [X] T045 Correct the C01-R1 argument_note and R1-R6-01: MuseCoco cannot take bar-level chord controls (40.63% is its musicality score); bar-level fine-tuning reaches 65.27% and MuseBarControl 78.33% (Table 1, p.7) per review-round7-C01 argument_notes and FR-006 (contradicts)
