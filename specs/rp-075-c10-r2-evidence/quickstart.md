@@ -71,3 +71,6 @@ Run 2026-12-03 (RP-075 implement):
 - Zhang et al. settled indirect in C10-R2 to match the counting reviewer (qualitative content analysis; tests no
   minimization mechanism). Count unchanged: 6 countable, 2 direct (Ngong, IMC).
 - argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-075 (round 4).
+- Round 5 (review-round5-C10.json): Xin page corrected to PDF p. 11 and 'non-DP' added; Ganesh finding states risk fell
+  but not in proportion (Fig. 3(c) pp. 6-7); argument_note rev 8 names the tool-result track-name path (song.summary,
+  song.notes; reported to engineering); counts unchanged 6 countable, 2 direct.
