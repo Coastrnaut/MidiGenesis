@@ -45,10 +45,10 @@ the lead's, not the agent's.
 ## Phase 6: Polish
 
 - [X] T017 [P] Runbook docs/round4/real-connect-check.md (exact commands, Qwen first then Claude, evidence under .autonomy/evidence/MG-607/)
-- [ ] T018 Red-phase log and green logs in .autonomy/evidence/MG-607/ (Release build, core-release build, new test, related suites, governance/docs)
-- [ ] T019 Merge latest main, rerun the new test and governance/docs checks
-- [ ] T020 (lead) Run the Qwen commands of the runbook and record evidence
-- [ ] T021 (lead) Run the Claude commands of the runbook under the cap and record evidence
+- [x] T018 Red-phase log and green logs in .autonomy/evidence/MG-607/ (Release build, core-release build, new test, related suites, governance/docs)
+- [x] T019 Merge latest main, rerun the new test and governance/docs checks (lead: merged into main; the batch gate on main reruns everything)
+- [x] T020 (lead) Run the Qwen commands of the runbook and record evidence (done 2026-12-03: real-local-connect, real-local-aisong)
+- [x] T021 (lead) Run the Claude commands of the runbook under the cap and record evidence (done 2026-12-03: real-claude-connect, real-claude-aisong; 0.53 USD)
 
 ## Dependencies
 
