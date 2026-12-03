@@ -2,7 +2,6 @@
 # Layout (relative to the install prefix):
 #   bin/                       midigenesis.exe, midigenesis_studio.exe, midigenesis_ws.exe (workspace CLI),
 #                              midigenesis_mcp.exe (MCP stdio server), Qt + VC++ runtime DLLs, qt.conf
-#   bin/models/                approved-model and SoundFont manifests (no weights, no SoundFonts)
 #   bin/extensions/<id>/       out-of-process extensions (sample extension only)
 #   plugins/                   Qt plugins deployed by qt_generate_deploy_app_script (windeployqt)
 #   share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES, licenses/ (incl. the generated
@@ -15,8 +14,6 @@ install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" "${PROJECT_SOURCE_DIR}/README.md" 
 if(EXISTS "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md")
     install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)
 endif()
-install(DIRECTORY "${PROJECT_SOURCE_DIR}/models/" DESTINATION ${CMAKE_INSTALL_BINDIR}/models
-        FILES_MATCHING PATTERN "*.json")
 if(TARGET sample_extension)
     install(TARGETS sample_extension RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/extensions/sample_extension)
     install(FILES "${PROJECT_SOURCE_DIR}/plugins/sample_extension/extension.json"

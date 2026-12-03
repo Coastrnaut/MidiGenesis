@@ -25,7 +25,6 @@ MainWindow::Options opts(QTemporaryDir& d, MockMidiInputPort** mock, const QStri
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.workspaceDir = workspace;
