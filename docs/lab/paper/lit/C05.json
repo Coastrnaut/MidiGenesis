@@ -203,7 +203,7 @@
      "url": "https://arxiv.org/abs/2404.10198",
      "access": "full_text",
      "locator": "Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict)",
-     "finding": "Models adopted incorrect retrieved content over their own correct prior answer at a rate that depends on the model: up to about 60% (Table 2, chose context when only the prior was correct: GPT-3.5 0.626, GPT-4o 0.608) but 15.7% context bias for Claude Opus (Sec 4.1; its Table 2 cell reads 0.313); adoption fell as the perturbation became less plausible and rose as model confidence fell.",
+     "finding": "Models adopted incorrect retrieved content over their own correct prior answer at a rate that depends on the model: between about 31% and 63% (Table 2, chose context when only the prior was correct: Claude Opus 0.313 to GPT-3.5 0.626; GPT-4o 0.608) but 15.7% context bias for Claude Opus (Sec 4.1; its Table 2 cell reads 0.313); adoption fell as the perturbation became less plausible and rose as model confidence fell.",
      "entailment": "contrary (scope): grounding transmits whatever the source returns, including errors; a correct deterministic analyzer would not inject errors, so the reason depends on the correctness of derived musical facts.",
      "context": "1,294 questions in 6 domains with reference documents perturbed from subtle to blatant errors; six LLMs including GPT-4o.",
      "limitations": "Retrieval, not deterministic computation: a correct deterministic analyzer would not inject errors. It shows grounding transmits whatever the tool returns, so the reason depends on the correctness of derived musical facts.",
@@ -222,7 +222,7 @@
       "date": "2026-12-03",
       "by": "RP-054 (red-team reconciliation)"
      },
-     "bearing": "Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).",
+     "bearing": "Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).",
      "stance": "mixed",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: replaced the flat 'over 60%' with the per-model range (GPT-4o 0.61, GPT-3.5 0.63, Claude Opus 15.7% in Sec 4.1)."
@@ -404,7 +404,7 @@
     }
    ],
    "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested. Revision 3 (red team RP-142, verdict concede): reason limited to fact grounding; fewer unsupported diagnoses is not claimed, and the sign for small local models is not established.",
-   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
+   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "concede",
@@ -649,7 +649,7 @@
      "music_domain": false,
      "cache_sha256": "704d56acd845b796025fa3aa5ab624373db95624b2d4cfde57cc58a27d33721b",
      "cache_file": "docs/pdf/2609.38257.pdf",
-     "source_url": "https://arxiv.org/abs/2609.38257",
+     "source_url": "https://arxiv.org/pdf/2609.38257v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round5-C05: supports, indirect; counted)",
@@ -864,7 +864,7 @@
      "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
     }
    ],
-   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%) instead of corrupting the file. The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.",
+   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1). The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -1143,7 +1143,7 @@
      "music_domain": false,
      "cache_sha256": "6088aba9ab3e5dc2475102fd253eb71e8acaeaa8ffe9099d70eebf8ed957276e",
      "cache_file": "docs/pdf/2611.10063.pdf",
-     "source_url": "https://arxiv.org/abs/2611.10063",
+     "source_url": "https://arxiv.org/pdf/2611.10063v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round5-C05: supports, direct; counted)",
@@ -1383,11 +1383,11 @@
      "openalex": "W7170064029",
      "url": "https://arxiv.org/abs/2607.18261",
      "access": "full_text",
-     "locator": "Abstract; Sec 1",
-     "finding": "The strongest model reached 100% schema validity in both modes yet only about 80% semantic success; weaker models had double-digit schema-valid unsafe acceptances.",
-     "entailment": "contrary (scope, weak): schema validity does not imply semantic correctness; single-author toy-domain preprint.",
+     "locator": "Abstract; Sec 1; Sec 5 (Table 1); Sec 6; Sec 7",
+     "finding": "The strongest model reached 100% schema validity in both modes yet 81.3-83.0% semantic success; under schema mode semantic success was 30.7% (Qwen3-30B), 36.0% (Llama-3.1-8B) and 2.0% (Gemma-2-2B), with unsafe acceptances of 14.3% and 41.7% for Qwen and Gemma (Table 1).",
+     "entailment": "contrary (scope, weak): schema validity does not imply semantic correctness; single-author preprint on a small synthetic single-turn domain; its own remedy is a domain verifier that fails closed (Sec 6), so it limits schema checks, not explicit-rule validation.",
      "context": "OrderBench: 300 deterministic ordering cases, 2,400 calls to four open models in prompt-only and JSON-schema modes with hand-coded semantic oracles.",
-     "limitations": "Single-author unreviewed preprint, one toy domain. Supports the paper's existing scope concession (validation bounds only what it checks).",
+     "limitations": "Single-author unreviewed preprint, one small synthetic single-turn domain. Supports the paper's existing scope concession (validation bounds only what it checks).",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "ec8ad5ec57269f7a46093c47cf447fd422c42cc72d9b3606898763aa62124ed3",
@@ -1395,19 +1395,20 @@
      "source_url": "https://arxiv.org/abs/2607.18261",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round6-C05)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2607.18261): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract read (100% schema validity in both modes for the strongest model, semantic success near 80%)",
+      "locator_read": "Abstract read (100% schema validity in both modes for the strongest model, semantic success near 80%); round 6 (RP-056): Sec 5 Table 1 (strongest 83.0/81.3; Qwen3-30B 30.7, Llama-3.1-8B 36.0, Gemma-2-2B 2.0 semantic under schema mode), Sec 6 (verifier, fail closed) and Sec 7 (synthetic, single-turn, small menu) re-read with pdftotext",
       "date": "2026-12-03",
       "by": "RP-056 (red-team reconciliation)"
      },
-     "bearing": "Schema-valid output reached 100% validity with about 80% semantic success."
+     "bearing": "Orders with 100% schema validity were 2.0-83.0% semantically right across four models (81.3-83.0% only for the strongest); the paper adds a domain verifier that fails closed.",
+     "stance": "mixed"
     }
    ],
    "note": "Revision 3 (red team RP-142, verdict narrow): limited to explicit, checkable rules; false passes and false rejections conceded; validation does not repair diagnoses. Round 4 (review-round4-C05, 2026-12-03): StruSpec reviewed and counted (first music-domain link); Done Is Not Correct corrected (ablation limits stated) and counted by review-round5-C05; Jiang relabelled indirect for R3.",
-   "argument_note": "SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; schema-valid orders about 80% semantically right; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.",
+   "argument_note": "SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; orders with 100% schema validity only 2-83% semantically right across four open models; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -1457,7 +1458,7 @@
      {
       "id": "RT3-05",
       "finding": "missed_contrary: OrderBench (100% schema validity, ~80% semantic success).",
-      "response": "Verified (Abstract). Conceded as scope (weak: single-author preprint, toy domain).",
+      "response": "Verified (Abstract). Conceded as scope (weak: single-author preprint, small synthetic single-turn domain; semantic success 2.0-83.0% across four models, review-round6-C05).",
       "action": "merged as contrary",
       "evidence": [
        "arxiv:2607.18261"
@@ -1519,7 +1520,7 @@
   {
    "id": "C05-R4",
    "text": "Because tool traces permit error attribution.",
-   "revised_text": "Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 among three expert annotators while the taxonomy was refined, 0.79 in one out-of-domain round with the finalized taxonomy) and, in one preprint, agree on the failing trace node in 74% of cases (Fleiss kappa 0.62 for the category); automated attribution of a failure to a step is unreliable (best step accuracy 14-41%, 11.6% for tool-use hallucinations), public failure labels are noisy, and the reasoning text in a trace need not reveal the cause.",
+   "revised_text": "Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 among three expert annotators while the taxonomy was refined, 0.79 in one out-of-domain round with the finalized taxonomy) and, in one preprint, agree on the failing trace node in 74% of cases (Fleiss kappa 0.62 for the category); automated attribution of a failure to a step is unreliable (best step accuracy 14-41%; on tool-use hallucinations at most 19.4%, 11.6% on average for proprietary models), public failure labels are noisy, and the reasoning text in a trace need not reveal the cause.",
    "status": "conceded (coarse classification and moderate human step agreement; automated step attribution unreliable)",
    "links": [
     {
@@ -1653,7 +1654,7 @@
      "music_domain": false,
      "cache_sha256": "40419265e399a194a72c103f4003f8239ab277fcccf40340018d7caf2ee43b5a",
      "cache_file": "docs/pdf/2608.25920.pdf",
-     "source_url": "https://arxiv.org/abs/2608.25920",
+     "source_url": "https://arxiv.org/pdf/2608.25920v2",
      "revision": 3,
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round4-C05: supports, direct, conditional on the move to links)",
@@ -1724,8 +1725,8 @@
      "openalex": "W7123625959",
      "url": "https://doi.org/10.18653/2026.emnlp-main.925",
      "access": "full_text",
-     "locator": "Abstract (p1)",
-     "finding": "Best step-localization accuracy was 41.1%; for tool-use hallucinations it was 11.6%.",
+     "locator": "Abstract (p1); Table 4 (p. 21295); Table 7 (App. A.2)",
+     "finding": "Best step-localization accuracy was 41.1% (Gemini-2.5-Pro); on the 103 tool-use hallucination trajectories proprietary models averaged 11.6% (best 19.4%, Claude-4.5-Sonnet) and open models 6.3%, near the random 7.2% (Table 4, Table 7).",
      "entailment": "contrary (direct): automated localization of the hallucination-responsible step is weak, and weakest for tool-use errors, the error type musical tool traces would contain.",
      "context": "693 trajectories from 7 agent frameworks and 5 domains with human labels of the hallucination-responsible step; 13 models evaluated.",
      "limitations": "Automated attribution; human inspection not measured. Tool-use errors being hardest to attribute bears directly on traces of musical tool calls.",
@@ -1736,15 +1737,15 @@
      "source_url": "https://doi.org/10.18653/2026.emnlp-main.925",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round6-C05)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.18653/2026.emnlp-main.925): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations)",
+      "locator_read": "Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations, which Table 4 shows is the five-proprietary-model average, not the best model: Gemini-2.5-Pro 14.6, best 19.4 Claude-4.5-Sonnet, open models 6.3, random 7.2; 103 of 693 trajectories tool-use, Table 7; round 6 re-read by RP-057)",
       "date": "2026-12-03",
       "by": "RP-057 (red-team reconciliation)"
      },
-     "bearing": "Best step localization 41.1%; 11.6% for tool-use hallucinations."
+     "bearing": "Best step localization 41.1%; tool-use hallucinations hardest (proprietary average 11.6%, best 19.4%)."
     },
     {
      "work_key": "doi:10.5281/zenodo.23072657",
@@ -1794,19 +1795,19 @@
      "openalex": "W7133228402",
      "url": "https://arxiv.org/abs/2305.04388",
      "access": "full_text",
-     "locator": "Abstract; Sec 3 (BIG-Bench Hard, biasing features)",
+     "locator": "Abstract; Sec 2 and App. B (426 explanations); Sec 3 (BIG-Bench Hard, biasing features; Sec 3.2, -36.3 points)",
      "finding": "Biasing features shifted answers and dropped accuracy by as much as 36%, while chain-of-thought explanations did not mention the feature that caused the answer.",
      "entailment": "contrary (mixed, scope): the reasoning text in a trace need not reflect the cause of an answer; recorded actions and observations remain faithful records, so attribution should rest on them, not on thoughts.",
-     "context": "GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.",
+     "context": "GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer.",
      "limitations": "Concerns the reasoning text, not tool observations; recorded actions and observations remain faithful records. It limits attribution that relies on the thought parts of a trace.",
-     "directness": "direct",
+     "directness": "indirect",
      "music_domain": false,
      "cache_sha256": "f68cfafe59e7acef0f03ec0bdcfe34fb64154db8c354e17b0ee11e0c2c4bb708",
      "cache_file": "docs/pdf/2305.04388.pdf",
      "source_url": "https://arxiv.org/abs/2305.04388",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round6-C05)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/075280-3275): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1856,7 +1857,7 @@
     }
    ],
    "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not. Revision 3 (red team RP-142, verdict concede): limited to coarse classification by trained annotators; step attribution conceded as unreliable; ReAct moved to context. Round 4 (review-round4-C05, 2026-12-03): links capped at 5 per FR-006 (MAST, Who&When, AI Chains, AGDebugger, Repair or Resample); ReAct and Cococo kept as context_links.",
-   "argument_note": "MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases), and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.",
+   "argument_note": "MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases), and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% overall, and on tool-use hallucinations 11.6% averaged over five proprietary models, best 19.4%, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "concede",
@@ -2097,7 +2098,35 @@
   "2026-12-03 RP-057 review-round5-C05 (argument_notes C05-R4 optional): argument_note of C05-R4 changed: \"agree moderately on the failing step; agreement is not accuracy,\" -> \"agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases),\"; was: \"MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy, and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.\".",
   "2026-12-03 RP-122 review-round5-C05 (fixes_needed 3): gaps of claim changed: \"(closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal)\" -> \"(closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056)\"; was: \"No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison (Tao et al., pending re-review). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.\".",
   "2026-12-03 RP-122 review-round5-C05 (fixes_needed 3): gaps of claim changed: \"plus one diffusion-LM interface comparison (Tao et al., pending re-review)\" -> \"plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect)\"; was: \"No study of tool grounding for symbolic-score or MIDI diagnoses; the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison (Tao et al., pending re-review). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of musical tool traces.\".",
-  "2026-12-03 RP-122 review-round5-C05 (fixes_needed 8 optional, claim_wording): revised_claim of claim changed: \"the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests\" -> \"the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes\"; was: \"In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests, and step-level attribution from traces is unreliable for models and only moderately consistent between people.\"."
+  "2026-12-03 RP-122 review-round5-C05 (fixes_needed 8 optional, claim_wording): revised_claim of claim changed: \"the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests\" -> \"the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes\"; was: \"In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests, and step-level attribution from traces is unreliable for models and only moderately consistent between people.\".",
+  "2026-12-03 RP-054 review-round6-C05 (fixes_needed 6): argument_note of C05-R1 changed: \"up to about 60% of the time depending on the model (0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval)\" -> \"between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\"; was: \"ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).\".",
+  "2026-12-03 RP-054 review-round6-C05 (fixes_needed 6): bearing of ClashEval (C05-R1 contrary) changed: \"up to about 60% of the time depending on the model\" -> \"between about 31% and 63% of the time depending on the model\"; was: \"Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior up to about 60% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).\".",
+  "2026-12-03 RP-054 review-round6-C05 (fixes_needed 6): finding of ClashEval (C05-R1 contrary) changed: \"at a rate that depends on the model: up to about 60% (Table 2, chose context when only the prior was correct: GPT-3.5 0.626, GPT-4o 0.608)\" -> \"at a rate that depends on the model: between about 31% and 63% (Table 2, chose context when only the prior was correct: Claude Opus 0.313 to GPT-3.5 0.626; GPT-4o 0.608)\"; was: \"Models adopted incorrect retrieved content over their own correct prior answer at a rate that depends on the model: up to about 60% (Table 2, chose context when only the prior was correct: GPT-3.5 0.626, GPT-4o 0.608) but 15.7% context bias for Claude Opus (Sec 4.1; its Table 2 cell reads 0.313); adoption fell as the perturbation became less plausible and rose as model confidence fell.\".",
+  "2026-12-03 RP-055 review-round6-C05 (fixes_needed 5): source_url of arxiv:2609.38257 (C05-R2 link; pinned to the cached version, sha256 704d56ac... equal, cache_sha256 unchanged) changed: \"https://arxiv.org/abs/2609.38257\" -> \"https://arxiv.org/pdf/2609.38257v1\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 5): source_url of arxiv:2611.10063 (C05-R3 link; pinned to the cached version, sha256 6088aba9... equal, cache_sha256 unchanged) changed: \"https://arxiv.org/abs/2611.10063\" -> \"https://arxiv.org/pdf/2611.10063v1\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 5): source_url of arxiv:2608.25920 (C05-R4 link; pinned to the cached version, sha256 40419265... equal, cache_sha256 unchanged) changed: \"https://arxiv.org/abs/2608.25920\" -> \"https://arxiv.org/pdf/2608.25920v2\".",
+  "2026-12-03 RP-055 review-round6-C05 (fixes_needed 7): argument_note of C05-R2 changed: \"failed to apply (apply rate 75%) instead of corrupting the file.\" -> \"failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1).\"; was: \"SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%) instead of corrupting the file. The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted.\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): argument_note of C05-R3 changed: \"schema-valid orders about 80% semantically right\" -> \"orders with 100% schema validity only 2-83% semantically right across four open models\"; was: \"SWE-agent's linter guardrail (reject and show the error; removing it lowered resolution from 18.0% to 15.0%, about 9 of 300 tasks in one run, on a Lite run whose passes SWE-Bench+ found partly leaked), Self-Debug (execution results beat feedback without execution, not cost-matched), Kamoi et al.'s survey (self-correction works with reliable external feedback), StruSpec (music programs, preprint: 81.03% of generations compiled but 15.98% satisfied every explicit constraint, and localized verifier counterexamples raised strict repair from 5.17% to 16.00%) and Done Is Not Correct (CAD preprint: tool measurements plus a rule refusing unmeasured completion claims cut silent failures from 14.1% to 3.2%, although feedback alone already lowered them to 14 of 156 and the rule's own effect was marginal, p=0.056) jointly support rejecting work that breaks explicit, checkable rules before it is accepted. Checks err in both directions: they pass wrong work (31.08% of SWE-bench passes rested on weak tests; schema-valid orders about 80% semantically right; tau-bench actions passing available checks still failed; EvalGen criteria drift) and reject correct work (an evaluation harness rejected patches judged correct in 16.5% of frontier-model failures, Jiang et al., indirect; a content-based key check disagreed with corpus labels on 0.11-0.25 of 400 tunes, while the explicit meter check in the same paper agreed on all 400). With bare test results as feedback, repair at matched budget gained little over resampling under the same tests (Olausson et al.), which the authors attribute to the model's own feedback, and StruSpec shows a validator's located counterexamples partly supply it. Kamoi et al.'s oracle warning is answered because the validator here is a deterministic check, not an oracle label.\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): finding of OrderBench (C05-R3 contrary) changed: \"The strongest model reached 100% schema validity in both modes yet only about 80% semantic success; weaker models had double-digit schema-valid unsafe acceptances.\" -> \"The strongest model reached 100% schema validity in both modes yet 81.3-83.0% semantic success; under schema mode semantic success was 30.7% (Qwen3-30B), 36.0% (Llama-3.1-8B) and 2.0% (Gemma-2-2B), with unsafe acceptances of 14.3% and 41.7% for Qwen and Gemma (Table 1).\"; was: \"The strongest model reached 100% schema validity in both modes yet only about 80% semantic success; weaker models had double-digit schema-valid unsafe acceptances.\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): entailment of OrderBench changed: \"single-author toy-domain preprint.\" -> \"single-author preprint on a small synthetic single-turn domain; its own remedy is a domain verifier that fails closed (Sec 6), so it limits schema checks, not explicit-rule validation.\"; was: \"contrary (scope, weak): schema validity does not imply semantic correctness; single-author toy-domain preprint.\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): limitations of OrderBench changed: \"one toy domain\" -> \"one small synthetic single-turn domain\"; was: \"Single-author unreviewed preprint, one toy domain. Supports the paper's existing scope concession (validation bounds only what it checks).\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): bearing of OrderBench changed: \"Schema-valid output reached 100% validity with about 80% semantic success.\" -> \"Orders with 100% schema validity were 2.0-83.0% semantically right across four models (81.3-83.0% only for the strongest); the paper adds a domain verifier that fails closed.\"; was: \"Schema-valid output reached 100% validity with about 80% semantic success.\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): locator of OrderBench changed: \"Abstract; Sec 1\" -> \"Abstract; Sec 1; Sec 5 (Table 1); Sec 6; Sec 7\"; was: \"Abstract; Sec 1\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): stance of OrderBench changed: \"None\" -> \"mixed\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): verified.locator_read of OrderBench extended with the round-6 Table 1, Sec 6 and Sec 7 reading; the earlier \"semantic success near 80%\" applies to the strongest model only.",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 2): RT3-05 response changed: \"toy domain\" -> \"small synthetic single-turn domain; semantic success 2.0-83.0% across four models, review-round6-C05\"; was: \"Verified (Abstract). Conceded as scope (weak: single-author preprint, toy domain).\".",
+  "2026-12-03 RP-056 review-round6-C05 (fixes_needed 3): review_status of OrderBench changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): argument_note of C05-R4 changed: \"best 41.1% and 11.6% for tool-use hallucinations, AgentHallu\" -> \"best 41.1% overall, and on tool-use hallucinations 11.6% averaged over five proprietary models, best 19.4%, AgentHallu\"; was: \"MAST (three expert annotators reached kappa 0.88 while refining the taxonomy and 0.79 in one out-of-domain round; an LLM annotator 0.77), Repair or Resample (three annotators agreed exactly on the failing trace node in 73.88% of 536 failures, Fleiss kappa 0.62 for the category, and trace-anchored intervention repaired 20.15% vs 6.90% for reruns; preprint), Who&When (responsible agent found in 53.5% of cases from full logs) and AI Chains (qualitative: exposed steps let users localize an error to its step) support only that recorded traces let trained people classify failures coarsely and agree moderately on the failing step; agreement is not accuracy (the adjudicated label matched no initial annotation in 18.66% of cases), and AGDebugger is mixed (developers found the main errors but reading took about 10 of 15 minutes). The red team's evidence against automated attribution is conceded: step attribution by models is weak (Who&When 14.2%; general LLMs at most 18.97% on handcrafted and 40.65% on automated Who&When, with agent-level 37.9-66.7%, AgenTracer; best 41.1% and 11.6% for tool-use hallucinations, AgentHallu), and public failure labels are noisy (13.5% empty labels in one dataset; Zenodo preprint). The reasoning text of a trace is not evidence of cause (Turpin et al.: explanations omitted the biasing feature; Wallat et al.: up to 57% of citations post-rationalized), so attribution must rest on recorded actions and observations. The reason therefore claims coarse classification and moderately consistent human localization from traces, not reliable automated attribution, and no study of musical tool traces exists.\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): revised_text of C05-R4 changed: \"(best step accuracy 14-41%, 11.6% for tool-use hallucinations)\" -> \"(best step accuracy 14-41%; on tool-use hallucinations at most 19.4%, 11.6% on average for proprietary models)\"; was: \"Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 among three expert annotators while the taxonomy was refined, 0.79 in one out-of-domain round with the finalized taxonomy) and, in one preprint, agree on the failing trace node in 74% of cases (Fleiss kappa 0.62 for the category); automated attribution of a failure to a step is unreliable (best step accuracy 14-41%, 11.6% for tool-use hallucinations), public failure labels are noisy, and the reasoning text in a trace need not reveal the cause.\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): finding of AgentHallu (C05-R4 contrary) changed: \"Best step-localization accuracy was 41.1%; for tool-use hallucinations it was 11.6%.\" -> \"Best step-localization accuracy was 41.1% (Gemini-2.5-Pro); on the 103 tool-use hallucination trajectories proprietary models averaged 11.6% (best 19.4%, Claude-4.5-Sonnet) and open models 6.3%, near the random 7.2% (Table 4, Table 7).\"; was: \"Best step-localization accuracy was 41.1%; for tool-use hallucinations it was 11.6%.\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): bearing of AgentHallu changed: \"Best step localization 41.1%; 11.6% for tool-use hallucinations.\" -> \"Best step localization 41.1%; tool-use hallucinations hardest (proprietary average 11.6%, best 19.4%).\"; was: \"Best step localization 41.1%; 11.6% for tool-use hallucinations.\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): locator of AgentHallu changed: \"Abstract (p1)\" -> \"Abstract (p1); Table 4 (p. 21295); Table 7 (App. A.2)\"; was: \"Abstract (p1)\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 1): verified.locator_read of AgentHallu changed: \"11.6% for tool-use hallucinations)\" -> \"11.6% for tool-use hallucinations, which Table 4 shows is the five-proprietary-model average, not the best model: Gemini-2.5-Pro 14.6, best 19.4 Claude-4.5-Sonnet, open models 6.3, random 7.2; 103 of 693 trajectories tool-use, Table 7; round 6 re-read by RP-057)\"; was: \"Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations)\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 3): review_status of AgentHallu changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): context of Turpin et al. changed: \"with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.\" -> \"with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer.\"; was: \"GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): directness of Turpin et al. (set by review-round6-C05: single-turn multiple-choice QA, no tools or agent traces) changed: \"direct\" -> \"indirect\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): locator of Turpin et al. changed: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\" -> \"Abstract; Sec 2 and App. B (426 explanations); Sec 3 (BIG-Bench Hard, biasing features; Sec 3.2, -36.3 points)\"; was: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\".",
+  "2026-12-03 RP-057 review-round6-C05 (fixes_needed 3): review_status of Turpin et al. changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\"."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2210,6 +2239,70 @@
    "answer_type": "c",
    "response": "The three partly accurate entries (ClashEval, GSM-IC, ABC-Eval) corrected as RV5-02 and RV5-06; review outcomes recorded in each reviewed contrary review_status.",
    "action": "contrary review_status (RP-054 T043, RP-055 T040, RP-056 T045, RP-057 T041)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-01",
+   "finding": "fixes_needed 1: AgentHallu 11.6% is the five-proprietary-model tool-use average (Table 4), not the best model",
+   "answer_type": "c",
+   "response": "Conceded and re-read (Table 4: proprietary average 11.6, Gemini-2.5-Pro 14.6, Claude-4.5-Sonnet 19.4, open average 6.3, random 7.2; Table 7: 103 of 693 tool-use). Reviewer wording adopted; the direction (tool-use hardest) stands.",
+   "action": "C05-R4 revised_text, argument_note; AgentHallu finding, bearing, locator, verified.locator_read (RP-057 T042)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-02",
+   "finding": "fixes_needed 2: OrderBench \"about 80%\" holds only for the strongest model; \"toy\"; stance",
+   "answer_type": "c",
+   "response": "Conceded and re-read (Table 1; Sec 6 verifier, fail closed; Sec 7 synthetic single-turn). Range 2.0-83.0% stated; \"toy\" replaced; stance mixed, since the paper recommends the R3 mechanism and opposes only schema checks as sufficient.",
+   "action": "C05-R3 argument_note; OrderBench finding, entailment, limitations, bearing, locator, stance; RT3-05 (RP-056 T046)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-03",
+   "finding": "fixes_needed 3: review_status of the three contrary entries",
+   "answer_type": "c",
+   "response": "Set to \"reviewed (review-round6-C05)\".",
+   "action": "OrderBench (RP-056 T047), AgentHallu and Turpin (RP-057 T044)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-04",
+   "finding": "fixes_needed 4: Turpin directness and context",
+   "answer_type": "c",
+   "response": "Re-read (Sec 2, Sec 3.2 -36.3 under Suggested Answer, App. B 1 of 426). Directness set to indirect as the review sets it; context names both biasing features.",
+   "action": "Turpin directness, context, locator (RP-057 T043)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-05",
+   "finding": "fixes_needed 5: pin source_url of Tao, Done Is Not Correct, Repair or Resample",
+   "answer_type": "c",
+   "response": "Pinned to v1, v1, v2 on the review's explicit instruction; sha256 of each versioned PDF recomputed and equal to the unchanged cache_sha256 (704d56ac, 6088aba9, 40419265); access and verdicts unchanged.",
+   "action": "three link source_url (RP-055 T042, RP-056 T048, RP-057 T045)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-06",
+   "finding": "fixes_needed 6: ClashEval \"up to about 60%\" with a maximum of 0.63",
+   "answer_type": "c",
+   "response": "Re-read Table 2 (context chosen when only the prior was correct: Claude Opus 0.313 to GPT-3.5 0.626). Written as between about 31% and 63%.",
+   "action": "C05-R1 argument_note; ClashEval finding and bearing (RP-054 T044)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-07",
+   "finding": "fixes_needed 7 (optional): Tao \"instead of corrupting the file\" is an inference",
+   "answer_type": "b",
+   "response": "Narrowed to what Sec 5.1 states: anchor parse/apply failures (89%/75%) are distinct from Python syntax errors.",
+   "action": "C05-R2 argument_note (RP-055 T043)"
+  },
+  {
+   "round": "review-round6-C05",
+   "id": "RV6-08",
+   "finding": "partial review: OpenAlex identity of the three contrary works not confirmed (HTTP 429); integrate.py counts not re-simulated by the reviewer",
+   "answer_type": "c",
+   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged.",
+   "action": "RP-122 T031"
   }
  ]
 }
