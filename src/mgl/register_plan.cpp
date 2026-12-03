@@ -204,6 +204,10 @@ Measured measure(const Document& d, const std::vector<std::uint64_t>& seeds, con
         CompileOptions o;
         o.seed = seed;
         o.registry = &reg;
+        // Measure the engines the plan names: a section written by an MG-636 fallback engine is a different arrangement,
+        // so a layout that only compiles through a fallback is a compile failure here (current plan: registers.compile;
+        // candidate: discarded), never a suggestion that silently swaps an engine.
+        o.engineFallback = false;
         auto r = compile(d, o);
         if (!r.ok()) {
             m.diagnostics = r.diagnostics;
