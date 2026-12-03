@@ -78,3 +78,10 @@ re-review".
 - [X] T022 Add reasons[C20-R2].redteam_response with one {finding, answer_type, response, action} per audit item, verdict, base_rate_comment and must_answer; answer the must_answer honestly (no repeated-seed component-swap study run; X2/X3 average seeds 1-3 per brief only; interaction untested; proposed experiment) (missing)
 - [X] T023 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R2 candidate, including the lead-only Sturm 2014, per FR-007 (missing)
 - [X] T024 Validate C20.json (parses; R1, R3, R4 and claim fields unchanged by this feature), CSV 7 columns, and append the RP-157 results to quickstart.md and verification.md per SC-005 (missing)
+
+## Phase 8: Convergence
+
+- [X] T025 Relabel the C20-R2 MARBLE link (arxiv:2306.10548) directness indirect (benchmark interface, no reproducibility test) and add doi 10.48550/arxiv.2306.10548, recording that review-round3-C20 supersedes FR-012's "unchanged" for these two fields only (verdict stays partial), per FR-008 and review-round3-C20 links C20-R2 (contradicts)
+- [X] T026 Rewrite the C20-R2 argument_note (revision 5): four counted links (mir_eval, Musgrave, mirdata, Six; mirdata and Six the confound half only), remove "(provisional)" markers, MARBLE "partial, indirect", keep the Henderson/Bouthillier/Biderman/Dehghani concessions, per FR-009 and review-round3-C20 argument_notes C20-R2 (partial)
+- [X] T027 Relabel C20-R2 contrary Dehghani et al. 2021 directness indirect (ranking sensitivity to task selection, not reproducibility), per FR-008 and review-round3-C20 contrary C20-R2 (contradicts)
+- [X] T028 Add reasons[C20-R2].round3_review_response (one item per review-round3-C20 R2 link and contrary entry) and a wording_log entry; validate C20.json (parses; R1, R3, R4 unchanged by this feature; R2 links keep source_url/access/cache_sha256) and append results to quickstart.md and verification.md, per SC-005 (missing)

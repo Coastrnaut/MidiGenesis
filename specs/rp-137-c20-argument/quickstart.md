@@ -41,3 +41,12 @@ lit/redteam-C20.json exists.
 - T020: edge justifications kept in trace.md rows 18-24 (word limit); needs the lead's acceptance.
 - T021 open: blocked on the lead's re-review of the RP-114..RP-117 and RP-157 merges.
 - Status: implemented, awaiting re-review.
+
+### Results - round-3 re-review fixes (Phase 9, 2026-12-03)
+
+- Node: warrant, qualifiers, response and edges replaced with the review-round3-C20 word-neutral text; Check line
+  updated; 267 words by trace.md's count (limit 275). T021 done (stale pending marker removed).
+- lit/C20.json: counterargument scoped to one machine and one build (X1; fixtures, not recorded LLM plans); gaps
+  rewritten (round-3 counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; MARBLE partial, indirect); claim-level
+  round3_review_response (5 items); reasons and revised_claim unchanged by this feature.
+- Flagged for the lead: argument-map.md lines 32-33 (not edited).

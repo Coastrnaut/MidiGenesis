@@ -34,3 +34,18 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - redteam_response: 14 items (c 12, b 2). Must-answer: regeneration coverage not measured; manifest covers X1-X7 only
   (X4 command pending); no independent check; outsider regeneration check proposed.
 - Validation: C20.json parses; C20-R1..R3 and claim fields unchanged by this feature; CSV 7 columns.
+
+### Results - round-3 re-review fixes (Phase 8, 2026-12-03)
+
+- Expected after review: C20-R4 6 counted / 2 direct (Pineau, Six direct; Raji, Raff 2019, Urbano, Boutard and
+  Guastavino indirect). Hentschel not counted (partial).
+- Gundersen and Kjensmo 2018 moved from links to contrary; source_url = cache_source_url =
+  https://ojs.aaai.org/index.php/AAAI/article/download/11503/11362 (downloaded copy sha256 equals gundersen2018.pdf),
+  cache_file gundersen2018.pdf.
+- Raff and Farris 2023 dropped (position paper); screening row now exclude; search-log entry added.
+- Raff 2019 contrary: provenance copied from the link. Kapoor scoped to the civil-war reproductions. Urbano locator p. 19.
+  Liang 6(7):744-753. redteam_response: Raff-Farris item now d (dropped); manifest item says six commands.
+- argument_note revision 5 (4 sentences): Raff caveat restored, Raff and Farris removed, provisional markers removed.
+- Validation: C20.json parses; R1-R3 equal fix-c20b/C20.before-r4.json; all revision-3 R4 links have source_url,
+  full_text, cache_sha256; screening-C20.csv 68 rows x 7 columns; search log parses.
+- Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.

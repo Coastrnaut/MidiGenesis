@@ -41,3 +41,18 @@ indirect). Excluded: Six et al. (off-reason). Skipped: Trisovic (duplicate). Imp
   differs only by the appended Gundersen-Kjensmo link; screening-C20.csv 7 columns on every row; search log parses.
 - Checklist gate: checklists/evidence.md has 20 unchecked reviewer items; continued under the lead's standing
   "proceed" (Phase B), recorded here.
+
+### Results - round-3 re-review fixes (Phase 8, 2026-12-03)
+
+- Source: lit/review-round3-C20.json (C20-R1 expected 4 counted / 3 direct: Trisovic, Pimentel, Samuel direct; Malka indirect).
+- Lamb and Zacchiroli: entailment reworded as the qualifying limit half; count_status not counted (partial).
+- Contrary directness: Gundersen et al. 2022 direct -> indirect (review); Chen et al. ICSE 2022 indirect -> direct
+  (consistent with Rahman; pages 2202-2214 added); Ouyang and Chen-Zaharia-Zou stay indirect with a directness_note
+  (direct for the claim-level LLM clause).
+- Bouthillier R1 contrary re-keyed to doi:10.48550/arxiv.2103.03098. Malka cache_file_note (study is nixpkgs).
+- argument_note revision 4: stale "provisional" markers replaced. `round3_review_response` (8 items) added.
+- Validation: C20.json parses; C20-R2..R4 equal the pre-fix copy (fix-c20b/C20.before.json); all R1 links keep
+  access full_text and cache_sha256; revision-3 links keep source_url. Revision<3 links (Trisovic, Boettiger,
+  Pimentel, Samuel) have no source_url field (pre-existing; integrate.py does not require it below revision 3).
+- Checklist gate: checklists/evidence.md has 20 unchecked reviewer items; continued under the lead's standing proceed.
+- Phase 9 (T036): mirdata R1 contrary 'five' loading variants corrected to 'several'.

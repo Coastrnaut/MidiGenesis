@@ -36,3 +36,10 @@ label is left as it is, per the lead's decision of 2026-12-03, and reported here
 | doi:10.48550/arxiv.2107.07002 | OpenAlex W3170111948 + DataCite | yes (233c1918...) | Sec 3.1.1 | contrary, direct |
 | doi:10.48550/arxiv.1709.06560 | OpenAlex W2963120839 + DataCite | yes (0fc34bc1...) | Random seeds; Codebases | contrary, mixed, direct |
 | doi:10.48550/arxiv.2103.03098 | OpenAlex W3135261467 + DataCite | yes (1f458f7e...) | Abstract; Sec 2.1 | contrary, direct |
+
+## Round-3 re-review fixes (2026-12-03)
+
+| Work | Check | Change |
+|---|---|---|
+| arxiv:2306.10548 (MARBLE) | DataCite 10.48550/arxiv.2306.10548 resolved (title, 2023, Yuan, 25 creators) | directness indirect; doi added |
+| doi:10.48550/arxiv.2107.07002 (Dehghani) | unchanged record | directness indirect |

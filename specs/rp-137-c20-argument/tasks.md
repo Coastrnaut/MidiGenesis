@@ -76,9 +76,19 @@ manuscript update belong to the lead.
 
 - [X] T019 When lit/redteam-C20.json exists (RP-157), answer every finding id in specs/rp-137-c20-argument/trace.md (rebut with evidence, narrow, concede or drop), apply narrowings and concessions to docs/lab/paper/argument-nodes/C20.md within 275 words, replace the counterargument if a finding defeats more reasons, and update the Check line per FR-013/FR-017 (missing)
 - [X] T020 At the T019 rewrite, add a short justification to each edge in docs/lab/paper/argument-nodes/C20.md (now kept only in trace.md rows 18-24 because of the word limit), or record the lead's acceptance of the trace as the justification, per SC-006 (partial)
-- [ ] T021 After the lead's re-review of the RP-114..RP-117 merges, update the provisional markers and counts in docs/lab/paper/argument-nodes/C20.md (Qualifiers; counterargument) per FR-010 and spec Edge Cases (partial)
+- [X] T021 After the lead's re-review of the RP-114..RP-117 merges, update the provisional markers and counts in docs/lab/paper/argument-nodes/C20.md (Qualifiers; counterargument) per FR-010 and spec Edge Cases (partial)
 
 ## Phase 8: Convergence
 
 - [X] T022 Set lit/C20.json revised_claim from the RP-157 proposed_claim_wording with cross-run measured on one machine (X1) and cross-machine hashes proposed, rewrite the claim-level counterargument around the red team's strongest counterargument (Ouyang, Atil, Chen-Zaharia-Zou, Kapoor-Narayanan; no cross-machine measurement), add a claim-level redteam_response (CL-01.. for claim_verdict, strongest_counterargument, proposed_claim_wording and each claim_level_evidence item) and a wording_log entry citing RP-157, per FR-013 and FR-016 (missing)
 - [X] T023 Validate lit/C20.json (parses; reasons unchanged by this feature), count the node's words (at most 275) and confirm every RP-157 finding id has a row in the trace.md answer table, per SC-003 and SC-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T024 Replace the node Warrant with the review-round3-C20 word-neutral text (R1 adds Malka; R2 adds mirdata, Six and attributes repeated seeds to Henderson; R3 names Sturm and the condition from Pawel; R4 Pineau, Raff, Six), per FR-004 and review-round3-C20 node_review issues 1-2 (contradicts)
+- [X] T025 Replace the node Response with "conceded in scope; what remains is a re-runnable realisation and scoring path (one machine, one build)", per FR-006 and review-round3-C20 node_review issue 3 (contradicts)
+- [X] T026 Replace the node Qualifiers (drop "RP-157 merges pending re-review"; Gundersen 2022; Chen 2022) and update the Check line, completing T021, per FR-010 and review-round3-C20 node_review issue 4 (partial)
+- [X] T027 End the node Edges with "related to C14 via X7 (flagged); justifications: trace.md" and state the P4 basis (argument-map.md P4) in trace.md row 24; record the argument-map.md line 32 "reproducible" conflict in trace.md as flagged for the lead (no argument-map edit), per SC-006 and review-round3-C20 node_review issue 5 (partial)
+- [X] T028 Scope the last sentence of lit/C20.json counterargument to "on one machine and one build (X1, research-authored fixtures, not recorded LLM plans)", with a wording_log entry, per FR-005 and review-round3-C20 claim_wording.counterargument_field (partial)
+- [X] T029 Rewrite lit/C20.json gaps to the round-3 state (MARBLE indirect partial; counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; no music-generation reproducibility study found), per FR-004 and review-round3-C20 claim_wording.gaps_field (partial)
+- [X] T030 Update trace.md (word count, rows 3-8, 12-13, 24, answer table rows C20-R4-03 and C20-R4-13, round-3 section) and validate: node <=275 words, C20.json parses, reasons unchanged by this feature, per FR-007, FR-014, SC-003 (partial)

@@ -6,23 +6,26 @@ total 271 words (Phase B) (heading and Check line excluded; limit 275).
 Rewritten 2026-12-03 (T019, red team RP-157): the six fields total 275 words (heading and Check line excluded;
 limit 275).
 
+Revised 2026-12-03 (Phase 9, review-round3-C20): 267 words by this file's count (bold labels counted, heading and Check
+line excluded; the reviewer's count of the previous version was 275 where this count gives 269, so about 273 by theirs).
+
 ## Statement trace
 
 | # | Field | Statement | Source |
 |---|---|---|---|
 | 1 | Claim | Deterministic path re-executable and inspectable; LLM results recorded, not reproducible; repetition is not replication, robustness or correctness | lit/C20.json `revised_claim` (RP-157 wording, cross-machine as proposal); "hybrid" not used (FR-016) |
-| 2 | Warrant | R1: pinning removes one measured failure class; most shared code still failed | matrix C20-R1 counted: Trisovic2022a, Pimentel2021understanding, Samuel2024computational; their headline rates in C20-R1 argument_note rev 3 |
-| 3 | Warrant | R2: fixed interface removes implementation confounds; effects need repeated seeds and hold within the interface | matrix C20-R2 counted: Raffel2014mireval, Musgrave2020a; C20-R2 revised_text (RP-157) |
-| 4 | Warrant | R3: negatives delimit only what the test could detect | matrix C20-R3 counted: Dacrema2019are, Melis2018on, Musgrave2020a (counted once in the claim; shared with R2); C20-R3 revised_text (RP-157) |
-| 5 | Warrant | R4: recorded code and settings make inspection possible, not practised | matrix C20-R4 counted: Pineau2021improving, Raji2020closing (indirect), Raff2019a; C20-R4 revised_text (RP-157) |
-| 6 | Qualifiers | Compiler, library, seed variance remain | C20-R1 contrary doi:10.48550/arxiv.2204.07610 (Gundersen 2022, RP-157 merge, pending), arxiv:2103.03098 (Bouthillier) |
-| 7 | Qualifiers | Documentation often incomplete | C20-R4 contrary doi:10.1038/s42256-024-00857-z (Liang, RP-157 merge, pending) |
-| 8 | Qualifiers | R3, R4 conceded; RP-157 merges pending re-review | lit/C20.json C20-R3/R4 status "conceded"; merged_from "redteam-RP-157", review_status "awaiting re-review" |
+| 2 | Warrant | R1: pinning removes one measured failure class; most shared code still failed | matrix C20-R1 counted: Trisovic2022a, Pimentel2021understanding, Samuel2024computational (direct), Malka et al. 2025 (indirect; counted per review-round3-C20); headline rates in C20-R1 argument_note rev 4 |
+| 3 | Warrant | R2: fixed interface removes implementation confounds; effects need repeated seeds (Henderson) and hold within the interface | C20-R2 counted: Raffel2014mireval, Musgrave2020a (removal half), mirdata and Six et al. 2018 (confound half; counted per review-round3-C20); "repeated seeds" from C20-R2 contrary doi:10.48550/arxiv.1709.06560 (Henderson); C20-R2 revised_text (RP-157) |
+| 4 | Warrant | R3: negatives delimit only what the test could detect | C20-R3 counted: Dacrema2019are, Melis2018on, Musgrave2020a (counted once in the claim), Sturm GTZAN arXiv 1306.1461 (preprint, counted per review-round3-C20); the design condition is from C20-R3 contrary doi:10.48550/arxiv.2305.04587 (Pawel et al.) |
+| 5 | Warrant | R4: recorded code and settings make inspection possible, not practised | C20-R4 counted: Pineau2021improving (direct), Raff2019a (indirect), Six et al. 2018 (direct); also counted Raji2020closing, Urbano et al., Boutard and Guastavino (indirect, not named for words); C20-R4 revised_text (RP-157) |
+| 6 | Qualifiers | Compiler, library, seed variance remain | C20-R1 contrary doi:10.48550/arxiv.2204.07610 (Gundersen 2022, review, indirect) and doi:10.1145/3510003.3510163 (Chen et al. ICSE 2022, direct); both verified by review-round3-C20 |
+| 7 | Qualifiers | Documentation often incomplete | C20-R4 contrary doi:10.1038/s42256-024-00857-z (Liang, verified by review-round3-C20) |
+| 8 | Qualifiers | R3, R4 conceded | lit/C20.json C20-R3/R4 status "conceded"; "RP-157 merges pending re-review" removed after review-round3-C20 |
 | 9 | Counterargument | Reproducible only where nothing of research interest happens | lit/redteam-C20.json strongest_counterargument; lit/C20.json counterargument |
 | 10 | Counterargument | LLM outputs differ at temperature 0; hosted versions drift | C20-R1 contrary doi:10.1145/3697010 (Ouyang), arxiv:2408.04667 (Atil, preprint), doi:10.1162/99608f92.5317da47 (Chen-Zaharia-Zou) |
 | 11 | Counterargument | Cross-machine repeatability unmeasured | experiments.md X1 Scope bullet; manuscript.md limitations ("Not cross-machine") |
-| 12 | Counterargument | Re-execution is not correctness | C20-R4 contrary doi:10.1016/j.patter.2023.100804 (Kapoor-Narayanan, pending) |
-| 13 | Response | Re-runnable realisation and scoring path; LLM-run differences not realisation artefacts | experiments.md X1 (byte-identical MGL compile, 60/60, on research-authored MGL); lit/C20.json counterargument |
+| 12 | Counterargument | Re-execution is not correctness | C20-R4 contrary doi:10.1016/j.patter.2023.100804 (Kapoor-Narayanan; civil-war reproductions; verified by review-round3-C20) |
+| 13 | Response | Re-runnable realisation and scoring path (one machine, one build) | experiments.md X1 (byte-identical generate 72/72 and MGL compile 60/60 on research-authored fixtures and prose briefs, one machine, fixed build); lit/C20.json counterargument (scoped per review-round3-C20); the earlier "LLM-run differences are not realisation artefacts" was dropped as beyond X1 |
 | 14 | Experiments | X1 72/72 and 60/60, scope; cross-machine and cross-compiler proposed | experiments.md X1 (Scope bullet); manuscript.md future work items 7 and 9 |
 | 15 | Experiments | X5 re-captured warnings corrected an explanation | experiments.md X5 post hoc; deviations.md item 14 |
 | 16 | Experiments | X7 composite top 3 at a random ranking's rate | experiments.md X7 Interpretation; deviations.md item 16 |
@@ -33,7 +36,7 @@ limit 275).
 | 21 | Edges | Supports C11-R1, qualifies C11 | argument-nodes/C11.md Edges |
 | 22 | Edges | Related to C19 (provenance) | argument-nodes/C19.md Edges |
 | 23 | Edges | Related to C14 via X7 (flagged) | experiments.md X7; argument-nodes/C14.md (no reciprocal mention) |
-| 24 | Edges | P4 with C07, C08, C09 | argument-map.md P4 row; C07.md, C08.md Edges |
+| 24 | Edges | P4 with C07, C08, C09 | argument-map.md P4 row (the confirmation rests on it); C07.md, C08.md Edges; C09.md does not name P4 (it states C09 supports C20 auditability) |
 
 There are 0 untraced factual statements.
 
@@ -101,7 +104,7 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
 | C20-R3-15 | must answer: P1a refusals, what is ruled out and over how many runs? | c (concede) | C20-R3: stated; proposed: a preregistered refusal-rate run with repeated briefs after EP-25 |
 | C20-R4-01 | missed contrary: Liang et al. 2024, evaluation and limitations sections filled in 15.4% and 17.4% of 32,111... | c (concede) | C20-R4: merged contrary (redteam-RP-157, revision 3, awaiting re-review); revised_text |
 | C20-R4-02 | missed contrary: Kapoor and Narayanan 2023, errors in 329 papers across 17 fields, not detectable by readin... | c (concede) | C20-R4: merged contrary; note sentence 3 |
-| C20-R4-03 | missed contrary: Raff and Farris 2023 (weak, position paper) | c (concede) | C20-R4: merged contrary (weight weak) |
+| C20-R4-03 | missed contrary: Raff and Farris 2023 (weak, position paper) | d (drop/move) | C20-R4: merged as weak contrary, then dropped in round 3 (position paper; attributed finding is Raff 2019 Sec 3.2); screening row exclude |
 | C20-R4-04 | missed contrary: Stodden et al. 2018 (journal policy vs actual reproducibility), OA copy blocked; lead only | c (concede) | C20-R4: screening row (excluded: no OA copy) |
 | C20-R4-05 | missed contrary: Gabelica et al. 2022 (data-sharing statements not honoured), not OA; lead only | c (concede) | C20-R4: screening row (excluded: not OA) |
 | C20-R4-06 | cherry picking: Pineau et al. cited for code usefulness; these are reviewer self-reports from the 40% of su... | c (concede) | C20-R4: argument_note sentence 1 |
@@ -111,7 +114,7 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
 | C20-R4-10 | base rate: 192 screened, 20 opposes (documentation gaps, compliance), 13 supports (provenance capability), ... | c (concede) | C20-R4: merges; status |
 | C20-R4-11 | verdict: concede | c (concede) | C20-R4: status conceded; wording_log entry citing RP-157 |
 | C20-R4-12 | proposed wording | b (narrow) | C20-R4: revised_text |
-| C20-R4-13 | placement: Gundersen and Kjensmo 2018 moved from C20-R1 by RP-114 (red team R1 overstated_links) | c (concede) | C20-R4: link in C20-R4 (moved_from C20-R1) |
+| C20-R4-13 | placement: Gundersen and Kjensmo 2018 moved from C20-R1 by RP-114 (red team R1 overstated_links) | c (concede) | C20-R4: moved from links to contrary in round 3 (documentation gap), source_url added |
 | C20-R4-14 | must answer: what fraction of the reported results can an outsider regenerate from the released artifacts a... | c (concede) | C20-R4: conceded in note sentence 4; proposed experiment listed |
 | CL-01 | claim_verdict: narrow (no cross-machine measurement; R2 lacks variance and interaction condition; R3 and R4... | b (narrow) | claim: revised_claim; reasons; argument node; node |
 | CL-02 | strongest_counterargument: reproducible exactly where nothing of research interest happens | c (concede) | claim: counterargument field rewritten; node counterargument field; node |
@@ -122,3 +125,16 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
 | CL-07 | claim_level_evidence: Kapoor and Narayanan 2023 (reproducibility is not validity) | c (concede) | claim: merged (redteam-RP-157, awaiting re-review); revised_claim; node |
 
 63 findings answered (status: answered, awaiting the lead's re-review). Unanswered: 0.
+
+## Round-3 re-review (review-round3-C20) changes
+
+- Warrant: reviewer's word-neutral text (R1 adds Malka; R2 adds mirdata and Six, "repeated seeds" attributed to
+  Henderson; R3 names Sturm and attributes the condition to Pawel; R4 Pineau, Raff, Six).
+- Qualifiers: Bouthillier replaced by Chen 2022; stale "RP-157 merges pending re-review" removed (T021 done).
+- Response: scoped to one machine, one build; the "LLM-run differences are not realisation artefacts" clause dropped.
+- Edges: "justifications: trace.md" added (rows 18-24); P4 basis stated in row 24.
+- Flagged for the lead (not edited, outside write scope): argument-map.md lines 32-33 ("P1 + P4 -> reproducibility:
+  ... pinned artifacts (C20) make outputs repeatable for a fixed plan and seed") read as a general reproducibility claim
+  and conflict with the narrowed C20 (deterministic offline path only, measured on one machine and one build; LLM
+  outputs recorded, not reproducible; repetition is not replication).
+- Counts after review: R1 4/3, R2 4/4, R3 4/4, R4 6/2 (counted/direct).

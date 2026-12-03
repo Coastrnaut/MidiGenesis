@@ -26,3 +26,13 @@ still says 2, so it is stale. This feature uses 3, per the lead's decision of 20
 | doi:10.1038/s42256-024-00857-z | OpenAlex W4399893156 + Crossref | yes (e7a5f40a...) | Results, Fig. 2a | contrary, direct |
 | doi:10.1016/j.patter.2023.100804 | OpenAlex W4385576721 + Crossref | yes (c433bced...) | Abstract; Sec 1 | contrary, direct, mixed |
 | doi:10.1145/3589806.3600042 | Crossref (OpenAlex budget exhausted) | yes (5203c51e...) | Abstract; Sec 2 | contrary, indirect, weak |
+
+## Round-3 re-review fixes (2026-12-03)
+
+| Work | Check | Change |
+|---|---|---|
+| doi:10.1609/aaai.v32i1.11503 (Gundersen and Kjensmo 2018) | OJS PDF downloaded; sha256 e846152c... equals docs/pdf/gundersen2018.pdf | links -> contrary; source_url, cache_source_url, cache_file |
+| doi:10.1145/3589806.3600042 (Raff and Farris 2023) | - | dropped; screening exclude |
+| doi:10.1016/j.patter.2023.100804 (Kapoor and Narayanan) | arxiv-2207.07048.pdf text: 'caught by reading' sentences in abstract and Sec 4 civil-war study | finding/bearing scoped |
+| doi:10.1007/s10844-013-0249-4 (Urbano) | pdftotext page 19 contains trec_eval/ntcireval | locator p. 19 |
+| doi:10.1038/s42256-024-00857-z (Liang) | Crossref per review | venue 6(7):744-753 |

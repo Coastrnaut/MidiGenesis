@@ -44,3 +44,8 @@ findings delimit slowly in practice.
 | doi:10.48550/arxiv.2305.04587 | OpenAlex W4388912610 + DataCite | yes (75ae8f3f...) | pp. 2, 5, 7 | contrary, indirect |
 | doi:10.48550/arxiv.1709.06560 | as RP-115 | yes (0fc34bc1...) | Random seeds section | contrary, direct |
 | doi:10.48550/arxiv.2103.03098 | as RP-115 | yes (1f458f7e...) | Abstract; Sec 2.1 | contrary, direct |
+
+## Round-3 re-review fixes (2026-12-03)
+
+No new works. Changes: Clark et al. 2023 count_status not counted; Bouthillier R3 note; note markers. Reviewer's
+locator and sha256 checks (Sturm ce8c32d8..., Clark a3a0dfce..., Pawel 75ae8f3f...) relied on; no record changed.
