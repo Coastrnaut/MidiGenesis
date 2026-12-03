@@ -74,3 +74,7 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T031 Replace "admissible in only 29.37% of states" with "of attempts" (seven states, 1,750 attempts) wherever it appears in lit/C01.json (displaced_reasons) per review-round5 links C01-R2 (contradicts)
 - [X] T032 State in C01-R2 revised_text that the 8B model's output fails to reach the checker in about 70% of attempts (516 of 1,750 had no extractable ABC; 720 more malformed) per review-round5 claim_wording proposals R2 (partial)
 - [X] T033 Remove the "resembles plan-then-compile" clause from the DCCD contrary entailment/bearing (DCCD drafts free text, then enforces the format) and record the round-5 R2 response and log line "RP-039 round5" per review-round5 contrary_reviews C01-R2 and FR-007 (partial)
+
+## Phase 11: Convergence
+
+- [X] T034 Rename `answer` to `answer_type` in the C01-R2 redteam_response items (codes a/b/c/d) per review-round6-C01 and FR-009 (partial)

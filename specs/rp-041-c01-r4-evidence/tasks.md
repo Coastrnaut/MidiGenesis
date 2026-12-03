@@ -92,3 +92,15 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 ## Phase 11: Convergence
 
 - [X] T042 Rerun the C01-R4 contrary/no-direct trail on the arXiv API (OpenAlex if the budget allows), log and screen the results, and update the R4 no_direct_search string per review-round5 no_direct_search_review C01-R4 and fixes_needed (missing)
+
+## Phase 12: Convergence
+
+- [X] T043 Narrow C01-R4 (red-team verdict narrow) to a realiser- and measurement-specific profile: limit the large key gap to MuseCoco (rule-judged major/minor), state that general LLMs writing notes miss metre and length more than key, and that a compiler removes the gap by construction mainly for metre, length and bar-level chords; update revised_text, status, note, argument_note, open_items per redteam-C01-R3R4 R4 proposed_wording and review-round6 fixes_needed (contradicts)
+- [X] T044 Merge MusicConstraintBench Table 23 (p.25; zero-shot key 0.719-0.767, meter <=0.378, length <=0.281, structure <=0.150; MusicRLVR key 0.735, meter 0.820) as a direct R4 link (revision 3, merged_from "redteam-RP-138") per FR-001/FR-003 (missing)
+- [X] T045 Merge the verified R4 contrary works (Text2midi 2412.16526 TB 21.71/TBT 54.63/CK 13.70; Text2Score Table 2 end-to-end key 25.42-56.65% and fine-grained plans; SCG 2402.14285 chord mismatch 0.273; Anticipation-RNN 1709.06404 10000/10000; Mustango Table 2; key-verifier agreement 0.890/0.750) with source_url, cache_sha256 and review_status per FR-002/FR-003 (partial)
+- [X] T046 Add the MuseCoco construct caveat (Tables 9-10 p.14: key major/minor by rules, tempo and time signature read from MIDI header, tempo in 3 bins) to the R4 MuseCoco link and answer why header tempo counts as small when independent tempo-bin matches are 21-41% per FR-004 (partial)
+- [X] T047 Rename `answer` to `answer_type` in the R4 redteam_response and add a/b/c/d answers for every redteam-C01-R3R4 R4 audit item, verdict and must_answer per FR-008 (partial)
+
+## Phase 13: Convergence
+
+- [X] T048 Check the DOIs of the round-6 red-team entries (R4 links and contrary, and the shared R3 entries) against DataCite or doi.org (OpenAlex refuses with 429; never keyless) and record the result in each entry's verified.identity per FR-010 (partial)

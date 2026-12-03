@@ -85,3 +85,12 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 ## Phase 11: Convergence
 
 - [X] T040 Normalise `merged_from` of the round-5 C01-R3 links and contrary entries to the "scout-<name>" form ("scout-RP-040-round5"), keeping their origin in `scout` per FR-004 (partial)
+
+## Phase 12: Convergence
+
+- [X] T041 Reframe C01-R3 (red-team verdict concede; keep four reasons) around a typed plan exposing the prose-to-targets translation as an artefact that can be inspected and corrected before notes exist; replace "governs/bounds" with "tracks", add ComposerX "as well or better on key and tempo, on its valid half" and the brief-to-plan fidelity must_answer; update revised_text, status, note, argument_note, open_items per redteam-C01-R3R4 and review-round6 fixes_needed (contradicts)
+- [X] T042 Merge the verified red-team works for R3 (Hallucination Snowball 2608.14588, Underspecification 2607.01953, BEAVER 2409.02038, Stechly 2402.08115, Mustango, Wang 2608.11899 as contrary; SCAP 2611.00685 as indirect support) with revision 3, merged_from "redteam-RP-138", source_url, cache_sha256, review_status "awaiting re-review" per FR-003/FR-004 (partial)
+- [X] T043 Apply round-6 link fixes: Text2Score (p.7 ablation, ComposerX significance and valid-half, tempo-unit error, non-monotone ablation, W7161119968, inconsistent plans), MuseCoco (Table 12 p.16, in-distribution template set, 17 texts, label source, major/minor only), nl2spec (published CC BY Table 1 p.391, 33.3/47.2/58.3%, 86.1% interactive, hard set, baseline wording, W4384521943), NL2TL (Sec 1 p.2, 62/87/84%, consumer UI, decomposition, W4389519952), MusicConstraintBench verdict_proposed partial, ComposerX contrary entry per FR-003 (partial)
+- [X] T044 Fix the R3 no_direct_search trail (62 examined, not 83), log the 5 failed HTTP attempts, the 3 OpenAlex reruns (429) and their Crossref fallback, and screen 2604.07321 and 2608.06287 per FR-007/FR-011 (partial)
+- [X] T045 Rename `answer` to `answer_type` in the R3 redteam_response and add a/b/c/d answers for every redteam-C01-R3R4 R3 audit item, verdict and must_answer per FR-009 (partial)
+- [X] T046 Weaken the R3 C06 edge to "C01 supplies one source of targets for C06 (non-inferential)" per review-round6 fixes_needed (partial)
