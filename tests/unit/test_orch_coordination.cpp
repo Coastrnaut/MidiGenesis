@@ -220,7 +220,13 @@ void TestOrchCoordination::roleContracts() {
         QVERIFY2(p, id.c_str());
         QCOMPARE(orch::sessionStageName(*orch::coordinatorStage(id)), p->stage);
     }
-    QVERIFY(!orch::coordinatorStage("melody_specialist"));  // registered, callable directly, not run by the coordinator
+    QVERIFY(!orch::coordinatorStage("counterpoint_specialist"));  // registered, callable directly, not run by the coordinator
+    // MG-614: the generation specialists are runnable in the proposal stage but not part of the default session.
+    for (const char* id : {"form_specialist", "melody_specialist", "bass_specialist", "rhythm_specialist", "orchestrator"}) {
+        QVERIFY2(orch::coordinatorStage(id) == orch::SessionStage::Proposal, id);
+        const auto d = orch::defaultSessionRoles();
+        QVERIFY2(std::find(d.begin(), d.end(), id) == d.end(), id);
+    }
 }
 
 void TestOrchCoordination::sessionOrderAndApproval() {
@@ -598,7 +604,7 @@ void TestOrchCoordination::badConfig() {
     a.roles = {"no_such_role"};
     QVERIFY(bad(a));
     orch::SessionConfig b;
-    b.roles = {"melody_specialist"};  // registered, not runnable by the coordinator
+    b.roles = {"counterpoint_specialist"};  // registered, not runnable by the coordinator (MG-614: melody_specialist is now)
     QVERIFY(bad(b));
     orch::SessionConfig c0;
     c0.budget.maxSteps = 0;

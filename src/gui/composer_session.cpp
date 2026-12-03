@@ -307,6 +307,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.seed = static_cast<std::uint64_t>(params_.seed);
     cfg.budget.maxSteps = params_.maxSteps;
     cfg.budget.providerCallsPerSession = params_.providerCalls;
+    cfg.roles = params_.roles;  // MG-614: empty = the default session
     setStatus(tr("Starting offline."));
     chooseProvider(cfg);
     toolPolicy_.reset();
@@ -674,6 +675,11 @@ void ComposerSessionService::saveResumeRecord() {
     pj["provider_calls"] = p.providerCalls;
     pj["use_provider"] = p.useProvider;
     pj["use_tools"] = p.useTools;
+    if (!p.roles.empty()) {  // MG-614: a resumed run runs the same roles (absent = the default session)
+        Json rs = Json::array();
+        for (const auto& r : p.roles) rs.push(r);
+        pj["roles"] = rs;
+    }
     j["params"] = pj;
     auto st = doc_->saveDraft(QString::fromUtf8(kResumeDraftKey), q(j.dump()), true);
     if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
@@ -701,6 +707,9 @@ void ComposerSessionService::loadResumeRecord() {
     r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
     r.params.useProvider = p["use_provider"].asBool();
     r.params.useTools = p["use_tools"].asBool();
+    if (p["roles"].isArray())
+        for (const auto& x : p["roles"].asArray())
+            if (x.isString()) r.params.roles.push_back(x.asString());
     if (!orch::validRoleLoopRunId(r.run) || !ws::SessionId::parse(r.session).ok()) return;
     resume_ = std::move(r);
 }
