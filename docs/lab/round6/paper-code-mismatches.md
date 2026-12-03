@@ -32,10 +32,22 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
 5. **C16 "style/tempo ranges are soft":** the genre specialist checks tempo against the preset range with a 0.01 BPM
    tolerance and proposes a clamp (`src/orchestration/genre_specialist.cpp:66`, `:192`, `:525`). The AI layer warns
    only beyond +-10% (`src/ai/ai.cpp:343-347`). State the inconsistency or wait for the fix. [T7/T12]
+   Status: fixed on main at ebe068d8 (merged a7b6f391, 2026-12-03): genre tempo and harmonic-rhythm ranges are soft
+   everywhere through the shared `gen::rangeDeviation`/`gen::softRangePenalty` (`include/midigenesis/generators/song.h`):
+   penalty min(1, deviation / 0.25); `genre.target_missed` is info up to 10% outside and a warning beyond, with partial
+   credit in the profile score; the tempo clamp is still an approval-gated proposal. The paper (node C16) already said
+   "soft in generation, genre specialist hard" for the pinned build; it now adds the current behaviour. The MG-215 spec
+   still says hard ranges (engineering follow-up).
 6. **C14 Pareto retention:** inside a front, `rankCandidates` orders by the weighted preference score first; crowding
    only breaks ties (`src/analysis/ranking.cpp:133-140`). If the text implies crowding-based diversity retention, say
    it is score-first. Also: evolve.search caps population at 16 and evaluations at 64
    (`src/mcp/evolution_tools.cpp:1147-1150`), far below the pool sizes the claim's condition needs. [T12]
+   Status: docs fixed, no behaviour change (82c27ea5, merged a7b6f391, 2026-12-03): `docs/metrics/ranking.md` and
+   `kRankingOrder` (`include/midigenesis/analysis/ranking.h`, emitted as "order" in the ranking JSON) state that the
+   weighted score decides first inside a front and crowding only breaks ties (not NSGA-II crowded selection), that the
+   diversity archive never reorders the ranking, and the product caps (population 16, 8 generations, 64 evaluations).
+   The paper's description was already correct (manuscript Section 3.7 and node C14 said score-first, 64 evaluations);
+   Section 3.7 now adds the population and generation caps and the pointer.
 7. **C07 locks:** the commit-time section lock compares the Section record (label, type, bars, energy), not the notes
    in its bars (`src/orchestration/state.cpp:363-368`); MGL `replaceRegion` does refuse such edits. Say "at the
    checked grain: section metadata at commit, notes via region locks and MGL". [T11]
@@ -74,6 +86,10 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     (`src/analysis/localization.cpp:136-147`), not a brief constraint; the critic receives brief constraints but does
     not use them (`src/orchestration/independent_critic.cpp:56-61`, `:91`); the loop is reachable only through
     `real_validation fullsong`. [T4/T12]
+    Status: docs fixed at b17e7f04 (merged a7b6f391, 2026-12-03; `docs/orchestration/revision-specialist.md`,
+    `critique-iteration.md`, `docs/guides/ai-composer.md`, header comments): seeded regeneration, not located repair;
+    deviation from the piece's own median; the critic lists intent constraints but does not evaluate them. No behaviour
+    change; product entry point pending. The paper's description (manuscript Section 5.8, node C06) was already correct.
 13. **C13:** CLI `analyze` reports 39 of about 110 metrics (`src/cli/main.cpp:204-235`); MG-622 guards cover the MCP
     evolve tools, but CLI `campaign` evolves on the unguarded composite (`src/evolution/campaign.cpp:160-164`); four
     different rules handle unknown values (Pareto incomparable, variant ranking last, QD imputes 0.5, composite

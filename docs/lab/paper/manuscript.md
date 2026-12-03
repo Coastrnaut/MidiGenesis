@@ -517,7 +517,10 @@ archive (up to five candidates at least 0.05 apart in root-mean-square objective
 `src/analysis/ranking.cpp:142-157`). A candidate with an unknown objective is incomparable for dominance, so it stays
 in the first front, and is ordered by a score averaged over its known objectives only. The discovery lab's shortlist
 skips semantic near-duplicates in rank order; MCP `evolve.search` does not use the archive and evaluates at most 64
-candidates. <!-- node: C14 --> A composite score is also
+candidates (population at most 16, at most 8 generations). This is not NSGA-II crowded-comparison selection: crowding
+does not keep diversity in the order itself. The same order held in the pinned build; engineering has since stated it
+in `docs/metrics/ranking.md` and as `kRankingOrder` (`include/midigenesis/analysis/ranking.h`), with no behaviour
+change (82c27ea5). <!-- node: C14 --> A composite score is also
 reported; it is a fixed weighted sum over the analyzer's metrics, with a weight profile chosen by the project's genre
 preset. Two analyzer limits matter for interpretation: the analyzer reads only the first lead track, and the theme
 recurrence metric reads 0 for MGL songs because their themes are not tagged. Metrics capture selected constructs
@@ -940,7 +943,10 @@ revision. The literature supports bounded revision only with a sound determinist
 gains that depend on the model and with resampling as a competitive baseline; the product's reviser instead reseeds a
 window against the window's distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`), the default studio session runs one pass, and the multi-round loop runs only
-in tests. <!-- node: C06 --> <!-- verified at pin 6e97dd06 (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main -->
+in tests. This held in the pinned build and is unchanged; the product documentation now says so too (reviser as
+seeded regeneration, not located repair; deviation from the piece's own median; the critic lists intent constraints
+without evaluating them; `docs/orchestration/revision-specialist.md`, b17e7f04, documentation only), and a product
+entry point for the loop is still pending. <!-- node: C06 --> <!-- verified at pin 6e97dd06 (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main -->
 
 **MG-287 metric validity study.** The material was 36 original synthetic pieces in three styles, plus the MG-286
 tuning report. No human data was used. The study recorded **11 failures**:
