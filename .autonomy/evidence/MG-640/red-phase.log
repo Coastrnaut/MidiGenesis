@@ -1,0 +1,12 @@
+# red phase be5a479d 2026-12-03T13:25:06Z
+## 1. guide absent
+song album guide: guide not found: C:\GIT\MidiGenesis\.claude\worktrees\slot-3\docs\guides\no-such.md
+[exit 2]
+## 2. draft guide, generated block empty
+UNKNOWN-PRESET docs/guides/song-and-album.md:60 preset pop_ballad is not in `midigenesis presets`
+UNKNOWN-OPTION docs/guides/song-and-album.md:209 --workspace is not an option of `midigenesis_ws_mcp`
+UNKNOWN-OPTION docs/guides/song-and-album.md:209 --grant-propose is not an option of `midigenesis_ws_mcp`
+UNKNOWN-OPTION docs/guides/song-and-album.md:218 --grant is not an option of `midigenesis_mcp`
+GENERATED-STALE docs/guides/song-and-album.md:253 reference block differs from the live catalogues; regenerate with --write
+song album guide: 15 steps, 27 commands, 20 tools, 10 metrics, 0 presets checked; 5 defects
+[exit 1]

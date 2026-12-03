@@ -1,0 +1,92 @@
+# live usage texts used by the MG-640 checker (build of be5a479d)
+## midigenesis 
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)
+  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)
+## midigenesis mgl
+error: missing subcommand
+usage:
+  midigenesis mgl validate PLAN
+  midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+  midigenesis mgl inspect PLAN [--base FILE.mgproj]
+  midigenesis mgl revision PLAN PROJECT.mgproj
+  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+  midigenesis mgl schema [--out FILE]
+  midigenesis mgl examples [--out FILE]
+  midigenesis mgl coverage [--out FILE]
+  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+## midigenesis judge
+usage:
+  midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl) [--policy tie|escalate]
+                         [--escalate-to NAME] [--threshold X] [--seed N] [--text]
+  KIND: consistent | first_position | second_position | mixed | malformed | all
+  Runs every pair in both orders (fresh labels); disagreement -> tie (or escalation, which only names the
+  target). Mock judges are labelled mock and are not model results. Never contacts a model.
+## midigenesis listen
+usage:
+  midigenesis listen package --variants VARIANTS.json --out DIR --key KEY.json [--repeats N] [--seed N]
+  midigenesis listen rank --key KEY.json --sheet SHEET.csv [--text]
+  VARIANTS.json: {"variants":[{"id":"v1","clip":"v1.wav"},...],"pairs":[["v1","v2"],...]}
+  (clip paths relative to the VARIANTS.json folder; pairs optional, default all pairs).
+  The key must lie outside DIR. Fill the sheet with A, B or = (or same) per trial and set provenance to
+  owner-run when you filled it yourself; synthetic-test sheets are labelled fixtures, never owner listening.
+## midigenesis_ws 
+midigenesis_ws 0.1.0 - song workspace command line (offline; the legacy midigenesis CLI is unchanged)
+usage:
+  midigenesis_ws --version
+  midigenesis_ws create DIR --title TEXT [--json]
+  midigenesis_ws info DIR [--json]
+  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]
+  midigenesis_ws validate DIR [--json]
+  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]
+  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)
+  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]
+  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)
+  midigenesis_ws health DIR [--min-free-mb N] [--json]
+  midigenesis_ws album show|set|add-track|sequence|check|history|export DIR ...   (MG-629; `album` alone lists the options)
+exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)
+## midigenesis_ws album
+usage:
+  midigenesis_ws album show DIR [--json]
+  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]
+  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]
+  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]
+  midigenesis_ws album check DIR [--json]
+  midigenesis_ws album metrics DIR [--json]
+  midigenesis_ws album history DIR [--json]
+  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]
+## midigenesis_mcp --help
+usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+       midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--name NAME] [--exe PATH]
+                       [--scope local|project|user] [--root DIR]... [--grant CAP]...
+       midigenesis_mcp --print-catalog
+       midigenesis_mcp --version
+MCP stdio server (revisions 2026-07-28 and 2025-11-25). Reads JSON-RPC from stdin, writes responses to
+stdout, logs to stderr, exits at end of input.
+## midigenesis_ws_mcp --help
+usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--verbose|--quiet]
+       midigenesis_ws_mcp --version
+Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only
+with --grant-propose). Approval stays in the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.
