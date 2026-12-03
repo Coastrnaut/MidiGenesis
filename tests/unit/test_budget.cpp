@@ -420,14 +420,24 @@ void TestBudget::cancelDuringWait() {
     const auto r = b.send(req());
     QCOMPARE(r.failure.kind, FailureKind::Cancelled);
     QCOMPARE(inner.calls(), 1);
-    // the steady clock returns promptly when cancelled
+    // The steady clock returns promptly when cancelled: measured from the moment the flag is set, not from thread
+    // start, because a loaded host (CI runs ctest -j 4) can delay the cancelling thread well past its 30 ms sleep.
+    // The clock polls every 10 ms; the bound leaves room for scheduling delays yet is far below the 5 s requested.
     std::atomic<bool> flag{false};
+    std::atomic<std::int64_t> setAtNs{0};
     QElapsedTimer t;
     t.start();
-    std::thread th([&] { std::this_thread::sleep_for(std::chrono::milliseconds(30)); flag = true; });
+    std::thread th([&] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        setAtNs = t.nsecsElapsed();
+        flag = true;
+    });
     QVERIFY(!steadyBudgetClock().sleepMs(5000, flag));
+    const std::int64_t returnedNs = t.nsecsElapsed();
     th.join();
-    QVERIFY2(t.elapsed() < 30 + 100, qPrintable(QString::number(t.elapsed())));
+    const std::int64_t afterCancelMs = (returnedNs - setAtNs.load()) / 1000000;
+    QVERIFY2(afterCancelMs < 500, qPrintable(QString("returned %1 ms after cancel").arg(afterCancelMs)));
+    QVERIFY2(returnedNs / 1000000 < 5000, qPrintable(QString("returned after %1 ms").arg(returnedNs / 1000000)));
 }
 
 void TestBudget::ledgerHoldsNoPromptText() {
