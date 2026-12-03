@@ -166,28 +166,42 @@ int checkConcurrentLoadAndPublish() {
     auto queue = WriterQueue::start(factory).take();
     queue->setPublisher(&pub);
     std::atomic<bool> done{false};
-    std::atomic<int> problems{0}, loads{0};
+    std::atomic<int> problems{0}, loads{0}, running{0}, failedCommits{0};
     std::vector<std::thread> readers;
     for (int i = 0; i < 4; ++i)
         readers.emplace_back([&] {
+            ++running;
             std::uint64_t last = 0;
-            while (!done) {
+            // Each reader loads until the writer is done and then once more, so a reader that a loaded host (CI runs
+            // ctest -j 4 on few cores) schedules only after the last publication still verifies the final model.
+            for (;;) {
+                const bool finished = done;
                 auto model = pub.current("main");
-                if (!model) continue;
-                if (model->sequence < last || envelopeHash(model->envelope) != model->token.contentHash ||
-                    model->tracks.size() != model->envelope.score.tracks.size())
-                    ++problems;
-                last = model->sequence;
-                ++loads;
+                if (model) {
+                    if (model->sequence < last || envelopeHash(model->envelope) != model->token.contentHash ||
+                        model->tracks.size() != model->envelope.score.tracks.size())
+                        ++problems;
+                    last = model->sequence;
+                    ++loads;
+                }
+                if (finished) break;
             }
         });
+    // Publish only once every reader runs, so loading really overlaps publication.
+    while (running < 4) std::this_thread::yield();
     for (int i = 0; i < 60; ++i) {
         auto head = queue->snapshot("main").get().value();
-        if (!queue->commit(change(head, score(30 + i)), Actor::user()).get().ok()) ++problems;
+        if (!queue->commit(change(head, score(30 + i)), Actor::user()).get().ok()) ++failedCommits;
     }
     done = true;
     for (auto& t : readers) t.join();
-    CHECK(problems == 0 && loads > 0);
+    if (problems != 0 || failedCommits != 0 || loads < 4)
+        std::fprintf(stderr, "concurrent read models: %d problems, %d failed commits, %d loads
+", problems.load(),
+                     failedCommits.load(), loads.load());
+    CHECK(failedCommits == 0);
+    CHECK(problems == 0);
+    CHECK(loads >= 4);
     CHECK(pub.current("main")->sequence == 61);
     std::printf("concurrent read models: %d loads during 60 publications\n", loads.load());
     queue->setPublisher(nullptr);
