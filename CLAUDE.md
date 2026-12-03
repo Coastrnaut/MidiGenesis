@@ -91,6 +91,17 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 **Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+**Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
+but left every item `[ ]`. `ledger.py set pass` refuses unchecked items, and editing spec.md/plan.md after the gated
+revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
+therefore evaluates each checklist item against spec/plan/contracts right after `/speckit-checklist` and before
+`/speckit-analyze`. It ticks only items that are really met, fixes the spec or plan for the rest (contradictions
+between FR and Clarifications, undefined terms such as "fair share" or "the test set", Given/When/Then missing for
+a story, evidence logs not named, unstated privacy/no-resend/no-silent-switch rules), and reports 100% ticked
+before the branch is merged. The lead checks `grep -c "\- \[ \]" specs/<feature>/checklists/*.md` is 0 at merge.
+Generic requirements.md items: product-facing names (CLI commands, MCP tools, diagnostic codes, test names) and
+constitution-mandated constraints (Qt-free core, `python -I`) are not implementation details; internal function or
+class names in a spec are.
 
 ## Research lead (owner, 2026-12-02)
 - A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)
