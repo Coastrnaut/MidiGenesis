@@ -60,6 +60,11 @@ struct Candidate {
     mgl::ScoreDiff diff;
     std::string parentCandidateId;  // MG-194: candidate the transaction was applied to; empty = the opened project
     std::string transactionJson;    // MG-194: compact MGL patch JSON that produced this candidate
+    // MG-626: how the candidate was made: "transaction" (candidate.create, edit.apply, evolve.search), "mgl_compile"
+    // (mgl.compile_candidate) or "evolve_refine" (evolve.refine_keep); replay = what re-creates it exactly (the
+    // transaction JSON, or the compile seed, or the compact refinement request).
+    std::string origin = "transaction";
+    std::string replay;
 };
 
 // MG-194 undo receipt: the state a removed candidate was derived from.
@@ -107,6 +112,17 @@ public:
     // mcp.permission.unknown_capability.
     Status restrictSession(const std::string& sessionId, const std::vector<std::string>& capabilities);
     Result<UndoReceipt> undoCandidate(const std::string& sessionId, const std::string& candidateId, const std::string& expectedRevision);
+    // MG-626: a session-only project (opaque id, root id "session", name "session/<title>", no file) opened with an
+    // empty plan and score, so a candidate compiled from MGL text has a project. It counts against maxOpenProjects and
+    // vanishes with the session; file listings never return it. Errors: mcp.workspace.unknown_session,
+    // mcp.workspace.too_many_projects.
+    Result<const ProjectEntry*> createSessionProject(const std::string& sessionId, const std::string& title);
+    // MG-626: stores an already computed state of an opened project (or of one of its candidates, `fromCandidate`) as a
+    // new candidate with the same limits, ids and diff as createCandidate. The caller is responsible for the lock audit.
+    // Errors: mcp.workspace.unknown_session, mcp.workspace.not_open, mcp.workspace.too_many_candidates,
+    // mcp.workspace.unknown_candidate.
+    Result<const Candidate*> storeCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
+                                            const std::string& fromCandidate, std::string origin, std::string replay);
 
     // True when `file` (canonicalized) lies inside one of the roots.
     bool insideRoots(const std::filesystem::path& file) const;
@@ -120,5 +136,8 @@ private:
 };
 
 void registerWorkspaceTools(ToolRegistry& r);  // workspace.* and candidate.* tools (MG-185)
+void registerAuthoringTools(ToolRegistry& r);  // MG-626: mgl.compile_candidate
+// MG-626: the documented MGL patch operations (names and fields), shared by the transaction/patch input descriptions.
+const char* transactionOpsDoc();
 
 }  // namespace mg::mcp

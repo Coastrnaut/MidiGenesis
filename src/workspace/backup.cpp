@@ -307,6 +307,7 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
         std::vector<std::string> scrub;
         if (!request.includeTranscripts)
             for (auto t : workspaceExportExclusions()) scrub.emplace_back(t);
+        if (!request.includeLocalOnlyDrafts) scrub.emplace_back(kLocalOnlyDraftsExclusion);  // MG-624
         // The engine's own message can name the target file: keep the code, use a plain sentence (FR-008).
         if (auto s = live.snapshotInto(u8string(dbFile), scrub); !s.ok())
             return err(s.error().code.c_str(), "the backup snapshot could not be written (" + s.error().code + ")");

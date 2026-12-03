@@ -45,6 +45,10 @@ inline constexpr std::size_t kMaxLicenceBytes = 300;
 enum class ArchiveTranscripts { Excluded, KeepProtected };
 std::string_view archiveTranscriptsName(ArchiveTranscripts t);  // excluded | protected
 
+// MG-624: local-only drafts (refused LLM plan texts and unaccepted edits of them, kLocalOnlyDraftsExclusion) stay out of
+// a portable archive unless the person asks to include them; the backup manifest inside lists the exclusion.
+enum class ArchiveLocalDrafts { Excluded, Included };
+
 struct ArchiveAsset {
     std::string name;     // assets/<name>: [A-Za-z0-9._-], no leading dot, <= 100 bytes, unique ignoring case
     std::string licence;  // non-empty statement of the rights the person holds, <= 300 bytes, no control characters
@@ -78,6 +82,7 @@ Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.a
 struct ArchiveRequest {
     std::string target;  // ends with .mgarchive; must not exist; its folder must exist
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
+    ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     std::vector<ArchiveAsset> assets;
     std::optional<UtcTime> now;
 };

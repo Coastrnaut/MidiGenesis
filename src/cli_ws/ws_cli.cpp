@@ -2,6 +2,7 @@
 #include "ws_cli.h"
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <istream>
 #include <iterator>
@@ -16,6 +17,8 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/composer/album.h"
+#include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
@@ -48,7 +51,7 @@ struct Args {
 };
 
 // Flags that never take a value.
-const std::set<std::string> kFlags = {"json", "overwrite", "help", "version"};
+const std::set<std::string> kFlags = {"json", "overwrite", "help", "version", "apply"};
 
 Args parseArgs(const std::vector<std::string>& a, std::size_t from) {
     Args out;
@@ -101,6 +104,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws album show|set|add-track|sequence|check|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
          "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
     return kExitUsage;
 }
@@ -918,6 +922,313 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     return usage(c.err);
 }
 
+// ---------------- album (MG-629) ----------------
+Json albumRevisionJson(const AlbumRevision& r) {
+    Json j = Json::object();
+    j["number"] = static_cast<std::uint64_t>(r.number);
+    j["token"] = r.token();
+    j["hash"] = r.hash;
+    j["base"] = r.base ? Json(*r.base) : Json();
+    j["author"] = r.author;
+    j["reason"] = r.reason;
+    j["createdAt"] = formatUtc(r.createdAt);
+    return j;
+}
+
+void printRevision(std::ostream& o, const AlbumRevision& r) {
+    o << "album revision " << r.number << " (" << r.token() << ") by " << r.author << (r.reason.empty() ? "" : ": " + r.reason) << "\n";
+}
+
+void printArc(std::ostream& o, const album::ArcReport& r) {
+    o << "arc template " << r.arcTemplate << ", energy margin " << r.margin << ": " << (r.pass ? "pass" : "fail") << " (" << r.violations
+      << " violation(s), " << r.findings << " album finding(s), key flow " << r.keyFlow << ")\n";
+    for (std::size_t i = 0; i < r.readings.size(); ++i) {
+        const auto& x = r.readings[i];
+        o << "  " << (i + 1) << ". " << x.trackId << " [" << (i < r.slots.size() ? r.slots[i] : std::string()) << "] " << x.key << ", "
+          << x.tempo << " BPM, energy " << x.energy << " (" << (x.measured ? "measured" : "planned");
+        if (x.planEnergy) o << "; plan " << *x.planEnergy;
+        if (x.notesPerSecond) o << "; notes/s " << *x.notesPerSecond;
+        if (x.meanVelocity) o << "; velocity " << *x.meanVelocity;
+        o << ")\n";
+    }
+    for (const auto& rule : r.rules) o << "  " << album::outcomeName(rule.outcome) << "  " << rule.id << ": " << rule.detail << "\n";
+}
+
+// The workspace opened for one album command: read-only without the lock, or locked and health-guarded for writes.
+struct AlbumSession {
+    OpenedWorkspace opened;  // declared first: the store closes before the lock is released
+    std::shared_ptr<WorkspaceStore> store;
+    std::unique_ptr<HealthGuardedStore> guard;
+    std::optional<WorkspaceService> service;
+};
+
+Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, bool write, const Args& a) {
+    auto s = std::make_unique<AlbumSession>();
+    WorkspaceStore* target = nullptr;
+    if (write) {
+        auto o = openForWrite(dir);
+        if (!o.ok()) return o.error();
+        s->opened = std::move(o).take();
+        s->store = s->opened.store;
+        auto g = guardedStore(*s->opened.store, dir, a);
+        if (!g.ok()) return g.error();
+        s->guard = std::move(g).take();
+        if (auto refusal = s->guard->recheck(guardIntegrity(*s->opened.store)); !refusal.ok()) return refusal.error();
+        target = s->guard.get();
+    } else {
+        auto o = openReadOnly(dir);
+        if (!o.ok()) return o.error();
+        s->store = std::shared_ptr<WorkspaceStore>(std::move(o).take());
+        target = s->store.get();
+    }
+    auto svc = WorkspaceService::open(*target);
+    if (!svc.ok()) return svc.error();
+    s->service.emplace(std::move(svc).take());
+    return s;
+}
+
+int albumUsage(std::ostream& o) {
+    o << "usage:\n"
+         "  midigenesis_ws album show DIR [--json]\n"
+         "  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]\n"
+         "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]\n"
+         "  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]\n"
+         "  midigenesis_ws album check DIR [--json]\n"
+         "  midigenesis_ws album history DIR [--json]\n"
+         "  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]\n";
+    return kExitUsage;
+}
+
+void removeTree(const fs::path& p) {
+    std::error_code ec;
+    fs::remove_all(p, ec);
+}
+
+int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
+    if (args.size() < 2) return albumUsage(c.err);
+    const std::string verb = args[1];
+    const Args a = parseArgs(args, 2);
+    if (a.positional.size() != 1) return albumUsage(c.err);
+    const std::string dir = a.positional[0];
+    const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
+    if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "history" && verb != "export")
+        return albumUsage(c.err);
+    if (verb == "export") {  // refuse a bad target before opening anything
+        if (!a.has("out")) return albumUsage(c.err);
+        const fs::path target = pathFromUtf8(a.get("out"));
+        std::error_code ec;
+        if (insideDir(target, pathFromUtf8(dir)))
+            return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
+        if (fs::exists(target, ec) && !a.has("overwrite"))
+            return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
+        if (fs::exists(target, ec) && !fs::is_directory(target, ec))
+            return refuse(c, {"ws.cli.exists", "the target exists and is not a folder; nothing was changed"});
+        if (!fs::is_directory(fs::absolute(target, ec).parent_path(), ec))
+            return refuse(c, {"ws.cli.io", "the folder that should hold the export does not exist; create it first"}, kExitIo);
+    }
+    auto session = openAlbumSession(dir, write, a);
+    if (!session.ok()) return refuse(c, session.error());
+    WorkspaceService& svc = *session.value()->service;
+    AlbumService albums(svc);
+    const Actor person = hostActor(Host::Cli);
+
+    auto head = albums.head();
+    if (!head.ok()) return refuse(c, head.error());
+    const std::optional<AlbumRevision>& current = head.value();
+    auto needAlbum = [&]() -> std::optional<int> {
+        if (current) return std::nullopt;
+        return refuse(c, {"ws.album.none", "the workspace has no album yet; create one with `album set`"});
+    };
+
+    if (verb == "show") {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["album"] = current ? album::albumToJson(current->album) : Json();
+        j["revision"] = current ? albumRevisionJson(*current) : Json();
+        if (c.json) {
+            c.out << j.dump(1) << "\n";
+        } else if (!current) {
+            c.out << "no album yet\n";
+        } else {
+            printRevision(c.out, *current);
+            c.out << current->album.title << ": " << current->album.tracks.size() << " track(s)\n";
+            for (std::size_t i = 0; i < current->album.tracks.size(); ++i) {
+                const auto& t = current->album.tracks[i];
+                c.out << "  " << (i + 1) << ". " << t.id << " \"" << t.title << "\" [" << t.slot << "] " << t.key << ", " << t.tempo << " BPM"
+                      << (t.branch ? ", song " + *t.branch : std::string(", planned")) << "\n";
+            }
+        }
+        return kExitOk;
+    }
+    if (verb == "history") {
+        auto h = albums.history();
+        if (!h.ok()) return refuse(c, h.error());
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            Json list = Json::array();
+            for (const auto& r : h.value()) list.push(albumRevisionJson(r));
+            j["revisions"] = list;
+            c.out << j.dump(1) << "\n";
+        } else {
+            for (const auto& r : h.value()) printRevision(c.out, r);
+        }
+        return kExitOk;
+    }
+    if (verb == "set") {
+        if (!a.has("file")) return albumUsage(c.err);
+        auto text = readText(a.get("file"), kMaxRequestBytes + 1);
+        if (!text.ok()) return refuse(c, {"ws.cli.io", "cannot read the album file: " + text.error().message}, kExitIo);
+        auto parsed = Json::parse(text.value());
+        if (!parsed.ok()) return refuse(c, {"ws.album.parse", "the album file is not valid JSON: " + parsed.error().message}, kExitParse);
+        auto next = album::albumFromJson(parsed.value());
+        if (!next.ok()) return refuse(c, next.error());
+        auto r = albums.commit(next.value(), a.get("base"), a.get("reason", current ? "edit album" : "create album"), person);
+        if (!r.ok()) return refuse(c, r.error());
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["revision"] = albumRevisionJson(r.value());
+            c.out << j.dump(1) << "\n";
+        } else {
+            printRevision(c.out, r.value());
+        }
+        return kExitOk;
+    }
+    if (verb == "add-track") {
+        if (auto x = needAlbum()) return *x;
+        if (!a.has("mgl") || !a.has("id") || !a.has("base")) return albumUsage(c.err);
+        std::uint64_t seed = 1;
+        if (a.has("seed")) {
+            try {
+                seed = std::stoull(a.get("seed"));
+            } catch (...) {
+                return refuse(c, {"ws.cli.usage", "--seed must be a number"}, kExitUsage);
+            }
+        }
+        auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed);
+        if (!read.ok()) return refuse(c, read.error());
+        const RevisionEnvelope& env = read->envelope;
+        album::Track t;
+        t.id = a.get("id");
+        t.title = a.get("title", read->title);
+        t.slot = a.get("slot", "unassigned");
+        if (env.plan && env.plan->key) t.key = album::albumKeyName(*env.plan->key);
+        else return refuse(c, {"ws.album.key", "the plan has no KEY statement; add one so the album knows the track's key"});
+        t.tempo = env.plan && !env.plan->tempos.empty() ? static_cast<int>(std::lround(env.plan->tempos.front().bpm)) : 120;
+        t.energy = env.plan ? album::planEnergyOf(*env.plan).value_or(0.5) : 0.5;
+        auto added = albums.addTrack(a.get("base"), t, env, "add track " + t.id + " from " + read->fileName, person);
+        if (!added.ok()) return refuse(c, added.error());
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["revision"] = albumRevisionJson(added->album);
+            j["branch"] = added->branch.name;
+            j["branchId"] = added->branch.id.str();
+            j["songRevision"] = added->song.revision.str();
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
+            printRevision(c.out, added->album);
+        }
+        return kExitOk;
+    }
+    if (auto x = needAlbum()) return *x;
+    const album::Album& al = current->album;
+    auto readings = albums.readings(al);
+    if (!readings.ok()) return refuse(c, readings.error());
+
+    if (verb == "sequence") {
+        const album::SequenceResult s = album::sequenceAlbum(al, readings.value());
+        Json j = Json::object();
+        j["ok"] = true;
+        j["sequence"] = album::sequenceToJson(al, s);
+        j["applied"] = false;
+        std::optional<AlbumRevision> applied;
+        if (a.has("apply")) {
+            if (!a.has("base")) return albumUsage(c.err);
+            const album::Album next = album::applySequence(al, s);
+            auto r = albums.commit(next, a.get("base"), a.get("reason", "sequence by " + al.arcTemplate), person);
+            if (!r.ok()) return refuse(c, r.error());
+            applied = r.value();
+            j["applied"] = true;
+            j["revision"] = albumRevisionJson(r.value());
+        }
+        if (c.json) {
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << "sequence (" << s.method << ", " << s.evaluated << " order(s) evaluated):";
+            for (auto i : s.order) c.out << " " << al.tracks[i].id;
+            c.out << "\n";
+            printArc(c.out, s.report);
+            if (applied) printRevision(c.out, *applied);
+            else c.out << "preview only; nothing was changed (apply with --apply --base " << current->token() << ")\n";
+        }
+        return kExitOk;
+    }
+    const album::ArcReport report = album::checkArc(al, readings.value());
+    if (verb == "check") {
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["revision"] = albumRevisionJson(*current);
+            j["arc"] = album::arcReportToJson(report);
+            c.out << j.dump(1) << "\n";
+        } else {
+            printArc(c.out, report);
+        }
+        return kExitOk;
+    }
+    // export
+    auto inputs = albums.exportInputs(al);
+    if (!inputs.ok()) return refuse(c, inputs.error());
+    auto bundle = album::exportBundle(al, current->token(), inputs.value(), report);
+    if (!bundle.ok()) return refuse(c, bundle.error());
+    const fs::path target = fs::absolute(pathFromUtf8(a.get("out")));
+    // Write a temporary sibling folder, then move it into place: the target never holds a partial album.
+    std::error_code ec;
+    fs::path tmp;
+    for (int i = 0; i < 100; ++i) {
+        tmp = target.parent_path() / (target.filename().wstring() + L".mgtmp" + std::to_wstring(i));
+        if (!fs::exists(tmp, ec)) break;
+    }
+    if (!fs::create_directory(tmp, ec) || ec) return refuse(c, {"ws.cli.io", "cannot create a temporary export folder: " + ec.message()}, kExitIo);
+    for (const auto& f : bundle.value()) {
+        if (auto s = writeTextAtomic(pathToUtf8(tmp / pathFromUtf8(f.name)), f.bytes, false); !s.ok()) {
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.io", s.error().message + "; nothing was exported"}, kExitIo);
+        }
+    }
+    fs::path old;
+    if (fs::exists(target, ec)) {
+        old = target.parent_path() / (target.filename().wstring() + L".mgold");
+        removeTree(old);
+        fs::rename(target, old, ec);
+        if (ec) {
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + ec.message() + "; nothing was changed"}, kExitIo);
+        }
+    }
+    fs::rename(tmp, target, ec);
+    if (ec) {
+        if (!old.empty()) fs::rename(old, target, ec);
+        removeTree(tmp);
+        return refuse(c, {"ws.cli.io", "cannot move the export into place; nothing was changed"}, kExitIo);
+    }
+    if (!old.empty()) removeTree(old);
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["files"] = static_cast<std::uint64_t>(bundle->size());
+        j["revision"] = current->token();
+        j["pass"] = report.pass;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "exported " << al.tracks.size() << " track(s) and manifest.json from album revision " << current->number << "\n";
+    }
+    return kExitOk;
+}
+
 // ---------------- command (shared contract) ----------------
 bool isWriteCommand(std::string_view name) {
     return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
@@ -980,6 +1291,12 @@ int exitCodeFor(const std::string& code) {
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text"};
     if (refused.count(code)) return kExitRefused;
+    // MG-629 album layer.
+    if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
+    if (code == "ws.album.token") return kExitUsage;
+    if (code == "ws.album.parse") return kExitParse;
+    if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
+    if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
     if (usageCodes.count(code)) return kExitUsage;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
@@ -1014,6 +1331,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "import") return cmdImport(c, a);
         if (sub == "library") return cmdLibrary(c, args);
         if (sub == "health") return cmdHealth(c, a);
+        if (sub == "album") return cmdAlbum(c, args);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }
