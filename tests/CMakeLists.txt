@@ -3,6 +3,8 @@
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# MG-639: compiler cache and Qt code-generation guard checks (script mode).
+include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
 
 mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
 target_link_libraries(core_standalone_check PRIVATE mg_core)
@@ -307,6 +309,14 @@ target_link_libraries(workspace_service_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
+
+# MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
+# every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
+mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)
+target_link_libraries(section_lock_notes_check PRIVATE mg_core)
+mg_apply_flags(section_lock_notes_check)
+add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
+set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
 
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
 mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
@@ -1405,6 +1415,16 @@ if(Python3_FOUND)
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-149 follow-up: docs/mgl/grammar.md names every lexer keyword (src/mgl/lexer.cpp) and every mgl example in it
+    # validates with the built CLI; negative self-test injects one defect per rule.
+    add_test(NAME docs.mgl_grammar_complete COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis>)
+    set_tests_properties(docs.mgl_grammar_complete PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc: OK keywords=[0-9]+ examples=[0-9]+ validated=[1-9]")
+    add_test(NAME docs.mgl_grammar_complete_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis> --self-test)
+    set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
     # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
     # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
     foreach(_guide_feature 572 573 574)
@@ -2035,6 +2055,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
 # Round 5 integration and reconciliation (MG-643): handoff checker and the reconciliation's Round 5 summary tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
+# Round 5 whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

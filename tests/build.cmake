@@ -1,0 +1,17 @@
+# MG-639: build-description checks (script mode, no compiler; every preset incl. core-only).
+add_test(NAME build.compiler_cache
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_compiler_cache"
+                 "-DREAL_CACHE=${CMAKE_BINARY_DIR}/CMakeCache.txt"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/compiler_cache_test.cmake")
+set_tests_properties(build.compiler_cache PROPERTIES PASS_REGULAR_EXPRESSION "compiler_cache: OK")
+add_test(NAME build.autogen_guard
+         COMMAND ${CMAKE_COMMAND} "-DFIXTURES=${MG_FIXTURE_DIR}/autogen_guard"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/autogen_guard_test.cmake")
+set_tests_properties(build.autogen_guard PROPERTIES PASS_REGULAR_EXPRESSION "autogen_guard: OK")
+if(CMAKE_GENERATOR MATCHES "^Visual Studio")
+    add_test(NAME build.parallel_compile
+             COMMAND ${CMAKE_COMMAND} "-DPROJECT_FILE=$<TARGET_PROPERTY:mg_core,BINARY_DIR>/mg_core.vcxproj"
+                     "-DENABLED=${MIDIGENESIS_VS_PARALLEL_COMPILE}" "-DPROCESSES=${MIDIGENESIS_VS_COMPILE_PROCESSES}"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_compile_test.cmake")
+    set_tests_properties(build.parallel_compile PROPERTIES PASS_REGULAR_EXPRESSION "parallel_compile: OK")
+endif()

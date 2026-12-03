@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "7aedb5025a5c338718b607eaf48e1da72741f296",
+  "revision": "34e26f53575fbb4dd9e0fa6f5d135ea1610d5399",
   "result": "incomplete",
   "plan_count": 643,
   "ledger_count": 643,
@@ -10,11 +10,12 @@
     "round2": 165,
     "round3": 280,
     "round4": 30,
-    "round5": 30
+    "round5": 31
   },
   "states": {
     "blocked": 2,
-    "pass": 638,
+    "in_progress": 1,
+    "pass": 637,
     "pending": 3
   },
   "not_passed": [
@@ -31,10 +32,16 @@
       "spec_dir": null
     },
     {
+      "id": "MG-621",
+      "name": "Chord-aware melody engines",
+      "state": "in_progress",
+      "spec_dir": true
+    },
+    {
       "id": "MG-638",
       "name": "Whole-mix register planner",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-639",
@@ -50,8 +57,8 @@
     }
   ],
   "evidence": {
-    "passed": 638,
-    "checks_verified": 4529,
+    "passed": 637,
+    "checks_verified": 4522,
     "logs_verified": 424,
     "real_passes": 16,
     "round1_outside_history": 130,
@@ -481,15 +488,16 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round5: 611 + 32)"
   },
   "history": {
-    "revision": "7aedb5025a5c338718b607eaf48e1da72741f296",
-    "commits": 1681,
+    "revision": "34e26f53575fbb4dd9e0fa6f5d135ea1610d5399",
+    "commits": 1751,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-621 (Chord-aware melody engines); ledger state is in_progress.",
+    "Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending.",
     "Lead: land, gate and record MG-639 (Build cache and project count); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
@@ -585,10 +593,11 @@
       "ids": "MG-612..MG-643",
       "plan": "autocreator.md",
       "states": {
-        "pass": 29,
+        "in_progress": 1,
+        "pass": 28,
         "pending": 3
       },
-      "passed": 29,
+      "passed": 28,
       "source_revisions": 2
     }
   ],
@@ -753,11 +762,17 @@
     "ids": "MG-612..MG-643",
     "count": 32,
     "states": {
-      "pass": 29,
+      "in_progress": 1,
+      "pass": 28,
       "pending": 3
     },
-    "passed": 29,
+    "passed": 28,
     "open": [
+      {
+        "id": "MG-621",
+        "name": "Chord-aware melody engines",
+        "state": "in_progress"
+      },
       {
         "id": "MG-638",
         "name": "Whole-mix register planner",

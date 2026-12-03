@@ -5,8 +5,10 @@
 #include <cmath>
 #include <future>
 #include <map>
+#include <optional>
 #include <utility>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
@@ -770,6 +772,10 @@ SessionStatus Coordinator::run() {
         ++usage_.steps;
         RoleContext ctx = contextFor(role, true);
         ctx.snapshot = snap;
+        // MG-611/MG-179: every request of the step (prompts, tool loop turns) carries the song's tracks, so the privacy
+        // layer of the provider chain withholds their names (tool results included) unless the person shares them.
+        std::optional<ai::SongScopedProvider> scoped;
+        if (ctx.provider) ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
