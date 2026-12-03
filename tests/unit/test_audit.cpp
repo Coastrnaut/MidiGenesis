@@ -181,9 +181,12 @@ void TestAudit::jsonRoundTripAndVersionGuard() {
     const auto back = auditFromJson(j);
     QVERIFY2(back.ok(), back.ok() ? "" : back.error().message.c_str());
     QCOMPARE(auditToJson(back.value()).dump(), j.dump());  // lossless
+    QVERIFY(audit.records[0].latencyMs.has_value() && *audit.records[0].latencyMs >= 0);  // measured, never left unknown
+    QCOMPARE(back.value().records[0].latencyMs, audit.records[0].latencyMs);
+    QCOMPARE(j["version"].asInt(), std::int64_t(kAuditFormatVersion));
     auto newer = Json::parse(j.dump()).value();
     auto obj = newer.asObject();
-    obj["version"] = Json(2);
+    obj["version"] = Json(kAuditFormatVersion + 1);
     const auto refused = auditFromJson(Json(obj));
     QVERIFY(!refused.ok());
     QCOMPARE(refused.error().code, std::string("audit.version"));

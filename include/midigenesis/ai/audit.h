@@ -6,6 +6,7 @@
 // recorded answers back, offline and in order, to the deterministic pipeline: the accepted score is reproduced
 // byte-for-byte. Network model output itself is nondeterministic; re-sending a request is not a replay.
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -20,7 +21,9 @@ namespace mg::ai {
 inline constexpr const char* kNondeterminismNote =
     "Model provider output is nondeterministic: sending the same request again can return a different answer. Only replaying the "
     "recorded transcript of this session reproduces its results; MidiGenesis's own composition steps are deterministic.";
-inline constexpr int kAuditFormatVersion = 1;
+// Format 2 (fix after MG-180, research audit gap 4): each record also carries the measured latency of the provider call
+// and the provider's own stop reason. Format 1 files stay readable; their latency and raw stop reason are unknown.
+inline constexpr int kAuditFormatVersion = 2;
 inline constexpr std::size_t kMaxAuditRecords = 1000;
 
 // SHA-256 (lowercase hex) over canonical JSON (sorted keys), see specs/180-mg-180-session-audit-and-replay/research.md R2.
@@ -47,7 +50,11 @@ struct AuditRecord {
     std::string requestHash;
     std::string responseHash;  // empty for failures
     std::vector<std::string> tools;
-    std::string stopReason;
+    std::string stopReason;     // normalized stop reason name
+    std::string stopReasonRaw;  // the provider's own stop reason text; empty = unknown (format 1 or none reported)
+    // Wall-clock latency of the provider call in ms (steady clock, measured around the wrapped send); nullopt =
+    // unknown (format 1 audits), never 0 by default.
+    std::optional<std::int64_t> latencyMs;
     std::string failureCode;
     std::string failureKind;
     int failureStatus = 0;
