@@ -58,6 +58,14 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: Do the robot studies (RoCo, HMAS) count as support? → A: Yes, as indirect analogues: checking an explicit shared
   plan before execution exposes inter-agent conflicts (collisions, infeasible poses); entries say robots, not tracks.
 
+### Session 2026-12-03 (lead decisions at "proceed")
+
+- Q: Which definition of "direct" applies to C04? → A: Lead decision: the round-2 review labels win; for C04-C06 "direct" means the mechanism tested in LLM agents or applications (not only music). Existing labels are kept, not relabelled. Every merged link also gets `"music_domain": true/false`, and the argument note states the music-domain gap.
+- Q: Do the unchecked reviewer checklists block implement? → A: No. Lead decision: they stay open for the independent reviewer and are waived as an implement gate.
+- Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
+- Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
+- Q: Which counting rule closes C04-R4? → A: FR-001 (counted links only). The feature ends "implemented, awaiting re-review" and records counted-now vs merged-pending. Cassandra and TeamWATCH move to `removed_links` with their full entries and review verdicts preserved.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The replaced reason rests on more than one weak preprint, or is narrowed honestly (Priority: P1)
@@ -116,9 +124,8 @@ supporting it), and concedes the sequential-dependency tie.
 
 - **FR-001**: C04-R4 MUST end with at least 2 counted links that support the reason as worded, or be reworded or
   retired with the original text and the evidence recorded.
-- **FR-002**: C04-R4 MUST keep its direct-link status honest: a direct link counts only if it tests the mechanism on
-  symbolic music or LLM music generation; NP-Bench and STALE test LLM coding agents, so the directness label follows
-  the umbrella definition as already applied by the round-2 reviewer and is stated in each entry; if no music study
+- **FR-002**: C04-R4 MUST keep its direct-link status honest: a direct link tests the mechanism in LLM agents or applications
+  (lead decision, round-2 rule); NP-Bench keeps its reviewed label and every merged link records `music_domain`; if no music study
   exists, a `no_direct_search` trail of at least 6 queries over 2 or more sources MUST be recorded.
 - **FR-003**: Each of the 4 scout candidates MUST be verified by the worker: identity via OpenAlex or Crossref, cached
   PDF in `docs/pdf` with sha256 recomputed, locator read.
@@ -147,7 +154,7 @@ supporting it), and concedes the sequential-dependency tie.
 ### Measurable Outcomes
 
 - **SC-001**: 4 of 4 C04-R4 scout candidates end as merged link, merged contrary or logged drop.
-- **SC-002**: C04-R4 has at least 2 counted or newly merged links supporting the reason as finally worded.
+- **SC-002**: C04-R4 has at least 2 counted links supporting the reason as finally worded (FR-001 governs closure); newly merged links are recorded separately as merged-pending until the lead re-review.
 - **SC-003**: 5 of 5 round-2 note fixes applied (Cassandra, TeamWATCH, NP-Bench bundle, single-preprint basis,
   sequential tie).
 - **SC-004**: 0 merged entries lack identity, locator, sha256 or source URL.

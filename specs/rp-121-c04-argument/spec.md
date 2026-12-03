@@ -54,6 +54,12 @@ Resolved autonomously with documented defaults (no owner questions asked):
   parallel role edits safe, R4), is qualified by C12 (budget bounds, matched-budget wording) and C13 (critic signals
   are diagnostics); any edge that does not hold is dropped with a reason.
 
+### Session 2026-12-03 (lead decisions at "proceed")
+
+- Q: Where is the trace table kept? → A: `specs/rp-121-c04-argument/trace.md` (inside the feature directory, not scratch).
+- Q: How does the node treat directness? → A: Round-2 rule for C04 ("direct" = mechanism tested in LLM agents or applications); the node states the music-domain gap separately.
+- Q: Does the unchecked argumentation checklist block implement? → A: No; waived as a gate by the lead, left for the independent reviewer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader sees why C04 holds and how far (Priority: P1)
@@ -130,7 +136,7 @@ qualifies) and a one-clause justification, consistent with the provisional P3 de
 ### Measurable Outcomes
 
 - **SC-001**: 6 of 6 fields present in the node.
-- **SC-002**: 0 untraced statements in a sentence-by-sentence audit of the node.
+- **SC-002**: 0 untraced statements in a sentence-by-sentence audit of the node, recorded in `specs/rp-121-c04-argument/trace.md`.
 - **SC-003**: Node length at most about 250 words.
 - **SC-004**: Every edge has a relation and a justification; 0 circular supports.
 - **SC-005**: 0 writes outside `docs/lab/paper/argument-nodes/C04.md` and this feature directory.
