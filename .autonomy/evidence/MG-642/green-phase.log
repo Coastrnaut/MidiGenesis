@@ -1,0 +1,173 @@
+MG-642 green phase, 2026-12-03 (Release build, mock providers only; no real provider or LM Studio contacted)
+
+Direct QtTest runs (mg_qt_tests.exe <program>):
+  test_real_song_production: Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted
+    PASS   : TestRealSongProduction::initTestCase()
+    PASS   : TestRealSongProduction::dryRunAcceptedWithoutWorkspaceOrProvider()
+    PASS   : TestRealSongProduction::dryRunRefusedNearTheCap()
+    PASS   : TestRealSongProduction::albumLeftOutWhenOnlyTheSongFits()
+    PASS   : TestRealSongProduction::capIsClampedAndSeamsNeedMock()
+    PASS   : TestRealSongProduction::fullMockRun()
+    PASS   : TestRealSongProduction::resumeAfterStoredResultSendsNothingTwice()
+    PASS   : TestRealSongProduction::heldRequestIsNeverResentAndCanBeAbandoned()
+    PASS   : TestRealSongProduction::heldCritiqueFinishesTheSongOfflineAnnounced()
+    PASS   : TestRealSongProduction::budgetStopSendsNothing()
+    PASS   : TestRealSongProduction::cleanupTestCase()
+  test_real_validation_connect: Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted
+
+ctest --preset windows-msvc-release -j 8 -R "^(governance|docs)\.|real_validation|real_song_production|batch_campaign|prompt_kit|pairwise_judge|critic_diff|album":
+  1/118 Test  #351: test_real_song_production .......................   Passed
+  2/118 Test  #352: test_real_validation_connect ....................   Passed
+  3/118 Test  #632: governance.ledger_extend_round5_negative ........***Timeout
+  4/118 Test  #618: governance.round2_audit .........................***Timeout
+  5/118 Test  #630: governance.round5_migration .....................   Passed
+  6/118 Test  #658: governance.final_reconcile_round4_negative ......   Passed
+  7/118 Test  #872: governance.quality_gate .........................   Passed
+  8/118 Test  #594: governance.sbom .................................   Passed
+  9/118 Test  #597: governance.baseline_negative ....................   Passed
+ 10/118 Test  #627: governance.round4_migration .....................   Passed
+ 11/118 Test  #611: governance.architecture .........................   Passed
+ 12/118 Test  #673: docs.check ......................................   Passed
+ 13/118 Test  #606: governance.qt_forward_decl ......................   Passed
+ 14/118 Test  #625: governance.round3_migration .....................   Passed
+ 15/118 Test  #595: governance.distribution .........................   Passed
+ 16/118 Test  #616: governance.protocol_negative ....................   Passed
+ 17/118 Test  #614: governance.threat_model_negative ................   Passed
+ 18/118 Test  #615: governance.threat_model .........................   Passed
+ 19/118 Test  #682: docs.round3_guides_negative .....................   Passed
+ 20/118 Test  #633: governance.research_register ....................   Passed
+ 21/118 Test  #622: governance.owner_scripts ........................   Passed
+ 22/118 Test  #610: governance.architecture_negative ................   Passed
+ 23/118 Test  #646: governance.evaluation_protocol_negative .........   Passed
+ 24/118 Test  #593: governance.ledger_validator .....................   Passed
+ 25/118 Test  #654: governance.provider_privacy_negative ............   Passed
+ 26/118 Test  #706: docs.guide_facts_negative .......................   Passed
+ 27/118 Test  #875: governance.offline_probe_negative ...............   Passed
+ 28/118 Test  #664: governance.handoff_negative .....................   Passed
+ 29/118 Test  #656: governance.final_reconcile ......................   Passed
+ 30/118 Test  #708: docs.round4_research_negative ...................   Passed
+ 31/118 Test  #596: governance.qt_attribution .......................   Passed
+ 32/118 Test  #683: docs.check_negative .............................   Passed
+ 33/118 Test  #705: docs.guide_developer_architecture ...............   Passed
+ 34/118 Test  #703: docs.guide_ai_composer ..........................   Passed
+ 35/118 Test  #649: governance.accessibility_claims .................   Passed
+ 36/118 Test  #581: governance.screenshot_inventory_selftest ........   Passed
+ 37/118 Test  #637: governance.research_backlog_negative ............   Passed
+ 38/118 Test  #704: docs.guide_privacy_security .....................   Passed
+ 39/118 Test  #372: governance.workspace_fault_oracle ...............   Passed
+ 40/118 Test  #876: governance.evidence_map_negative ................   Passed
+ 41/118 Test  #666: governance.release_docs_negative ................   Passed
+ 42/118 Test  #660: governance.ia_catalogue_negative ................   Passed
+ 43/118 Test  #600: governance.active_scope .........................   Passed
+ 44/118 Test  #599: governance.active_scope_negative ................   Passed
+ 45/118 Test  #874: governance.offline_probe_selftest ...............   Passed
+ 46/118 Test  #642: governance.workspace_access .....................   Passed
+ 47/118 Test  #601: governance.ci_evidence ..........................   Passed
+ 48/118 Test  #612: governance.edit_paths_negative ..................   Passed
+ 49/118 Test  #609: governance.gate_evidence_negative ...............   Passed
+ 50/118 Test  #676: docs.round3_guide_mg574 .........................   Passed
+ 51/118 Test  #678: docs.panel_reference_negative ...................   Passed
+ 52/118 Test  #675: docs.round3_guide_mg573 .........................   Passed
+ 53/118 Test  #617: governance.protocol .............................   Passed
+ 54/118 Test  #877: governance.evidence_map .........................   Passed
+ 55/118 Test  #681: docs.round4_guide_mg604 .........................   Passed
+ 56/118 Test  #674: docs.round3_guide_mg572 .........................   Passed
+ 57/118 Test  #648: governance.accessibility_review_negative ........   Passed
+ 58/118 Test  #605: governance.owner_walkthrough_negative ...........   Passed
+ 59/118 Test  #608: governance.gate_evidence ........................   Passed
+ 60/118 Test  #659: governance.ia_catalogue .........................   Passed
+ 61/118 Test #1105: core.pairwise_judge .............................   Passed
+ 62/118 Test  #620: governance.daw_reaper_reports ...................   Passed
+ 63/118 Test  #580: governance.screenshot_inventory .................   Passed
+ 64/118 Test #1111: core.batch_campaign .............................   Passed
+ 65/118 Test  #677: docs.panel_reference ............................   Passed
+ 66/118 Test  #603: governance.keyboard_journey_negative ............   Passed
+ 67/118 Test  #640: governance.workspace_schema_oracle ..............   Passed
+ 68/118 Test  #636: governance.research_backlog .....................   Passed
+ 69/118 Test  #710: docs.round5_research_negative ...................   Passed
+ 70/118 Test  #662: governance.release_readiness ....................   Passed
+ 71/118 Test  #389: governance.workspace_sqlite_oracle ..............   Passed
+ 72/118 Test  #652: governance.round4_accessibility_gate_negative ...   Passed
+ 73/118 Test  #598: governance.baseline_integrity ...................   Passed
+ 74/118 Test  #663: governance.handoff ..............................   Passed
+ 75/118 Test  #638: governance.workspace_adr ........................   Passed
+ 76/118 Test  #650: governance.accessibility_claims_negative ........   Passed
+ 77/118 Test  #645: governance.evaluation_protocol ..................   Passed
+ 78/118 Test  #641: governance.workspace_envelope_oracle ............   Passed
+ 79/118 Test  #665: governance.release_docs .........................   Passed
+ 80/118 Test  #604: governance.owner_walkthrough ....................   Passed
+ 81/118 Test  #639: governance.workspace_adr_negative ...............   Passed
+ 82/118 Test  #337: test_pairwise_judge_chain .......................   Passed
+ 83/118 Test  #680: docs.round4_scripted_journeys_negative ..........   Passed
+ 84/118 Test  #607: governance.qt_forward_decl_negative .............   Passed
+ 85/118 Test #1035: docs.artwork ....................................   Passed
+ 86/118 Test  #647: governance.accessibility_review .................   Passed
+ 87/118 Test  #624: governance.baseline_report ......................   Passed
+ 88/118 Test  #619: governance.owner_review .........................   Passed
+ 89/118 Test  #653: governance.provider_privacy .....................   Passed
+ 90/118 Test  #623: governance.owner_scripts_selftest ...............   Passed
+ 91/118 Test  #709: docs.round5_research_mg613 ......................   Passed
+ 92/118 Test  #643: governance.workspace_access_negative ............   Passed
+ 93/118 Test  #602: governance.keyboard_journey .....................   Passed
+ 94/118 Test  #651: governance.round4_accessibility_gate ............   Passed
+ 95/118 Test  #644: governance.workspace_access_negative_sql ........   Passed
+ 96/118 Test #1129: docs.online_offer_policy ........................   Passed
+ 97/118 Test  #679: docs.round4_scripted_journeys ...................   Passed
+ 98/118 Test  #613: governance.edit_paths ...........................   Passed
+ 99/118 Test  #621: governance.daw_ableton_reports ..................   Passed
+100/118 Test  #707: docs.round4_research_mg583 ......................   Passed
+101/118 Test #1101: docs.prompt_kit_ab_negative .....................   Passed
+102/118 Test #1100: docs.prompt_kit_ab_mg625 ........................   Passed
+103/118 Test    #7: core.album ......................................   Passed
+104/118 Test    #8: core.album_metrics ..............................   Passed
+105/118 Test  #342: test_prompt_kit_local_body ......................   Passed
+106/118 Test #1098: core.prompt_kit .................................   Passed
+107/118 Test #1099: core.prompt_kit_plan ............................   Passed
+108/118 Test #1103: docs.songwriter_guide_ab_mg628 ..................   Passed
+109/118 Test #1104: docs.songwriter_guide_ab_negative ...............   Passed
+110/118 Test  #629: governance.ledger_extend_negative ...............***Timeout
+111/118 Test  #657: governance.final_reconcile_round3_negative ......   Passed
+112/118 Test  #873: governance.quality_gate_negative ................   Passed
+113/118 Test  #631: governance.round5_migration_negative ............   Passed
+114/118 Test  #628: governance.round4_migration_negative ............   Passed
+115/118 Test  #661: governance.release_readiness_negative ...........   Passed
+116/118 Test  #655: governance.final_reconcile_negative .............   Passed
+117/118 Test  #626: governance.round3_migration_negative ............   Passed
+118/118 Test  #388: workspace.album_cli .............................   Passed
+97% tests passed, 3 tests failed out of 118
+The three timeouts (600 s limit, host under load from other slots) were rerun alone:
+1/3 Test #618: governance.round2_audit ....................   Passed
+2/3 Test #629: governance.ledger_extend_negative ..........   Passed
+3/3 Test #632: governance.ledger_extend_round5_negative ...   Passed
+100% tests passed out of 3
+
+Dry run against the committed spend ledger (no key, no provider, nothing written to the ledger):
+  MG-642 production preflight
+    hard cap 91.711733 USD, cap 91.711733, committed 63.453581, remaining 28.258152
+    run allowance 3.000000 USD, stop line (80%) 2.400000 USD
+    stage lane    max_out repair   worst/turn        worst  title
+    S0    claude     4096      1     0.093060     0.186120  Brief to song spec
+    S1    claude    16384      1     0.374270     0.748540  Plan with hook (MGL)
+    S1.5  offline    2048      0     0.000000     0.000000  Offline plan lint
+    S2    qwen      32768      0     0.000000     0.000000  Alternative hook (Qwen)
+    S3    offline    2048      0     0.000000     0.000000  Compile seeds
+    S4    offline    2048      0     0.000000     0.000000  Measure guards
+    S5a   qwen      32768      0     0.000000     0.000000  First critique (Qwen, tool facts)
+    S5b   claude     8192      1     0.315185     0.630370  Final critique as an MGL diff (Claude)
+    S6    offline    2048      0     0.000000     0.000000  Apply the diff, rank the candidates
+    S7a   qwen      32768      0     0.000000     0.000000  Judge, first candidate shown first (Qwen)
+    S7b   qwen      32768      0     0.000000     0.000000  Judge, second candidate shown first (Qwen)
+    S8    offline    2048      0     0.000000     0.000000  Export the selected song
+    AB    claude     4096      0     0.089920     0.089920  Album bible (Claude)
+    Claude worst case: song 1.565030 USD, album bible 0.089920 USD (included: fits under the stop line and the hard cap)
+    verdict: accepted
+
+Qt-free core (cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-release -j 8: 0 errors), then
+ctest --preset windows-msvc-core-release -j 8 -R "batch_campaign|prompt_kit|pairwise_judge|critic|album":
+1/6 Test #596: core.prompt_kit ..................   Passed
+2/6 Test   #8: core.album_metrics ...............   Passed
+3/6 Test #597: core.prompt_kit_plan .............   Passed
+4/6 Test   #7: core.album .......................   Passed
+5/6 Test #609: core.batch_campaign ..............   Passed
+6/6 Test #603: core.pairwise_judge ..............   Passed
+100% tests passed out of 6
