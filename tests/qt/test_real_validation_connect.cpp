@@ -191,7 +191,7 @@ void TestRealValidationConnect::aisongCapRefusesBeforeSending() {
     const QString spend = path("spend-full.jsonl");
     QFile f(spend);
     QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":71.70})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":71.70})" "\n");
+    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":91.70})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":91.70})" "\n");
     f.close();
     const QString out = path("aisong-cap");
     const int code = run({"aisong", "--out", out, "--work", path("work-cap"), "--provider", "claude", "--key-file", keyFile_, "--spend-file", spend,
@@ -228,7 +228,7 @@ void TestRealValidationConnect::capIsClamped() {
                           path("spend-clamp.jsonl"), "--cap", "1000", "--mock", "yes", "--mock-script", "plan_fail"});
     QCOMPARE(code, 3);
     const Json r = readJson(QDir(out).filePath("result.json"));
-    QCOMPARE(r["cap_usd"].asDouble(), 71.711733);
+    QCOMPARE(r["cap_usd"].asDouble(), 91.711733);  // owner, 2026-12-03
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)
