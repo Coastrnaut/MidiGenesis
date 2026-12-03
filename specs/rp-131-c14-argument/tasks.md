@@ -112,4 +112,4 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 ## Phase 14: Convergence
 
 - [X] T051 Replace quickstart step 1 (whole-file count 291 and the old `Final wording.`-style labels, which report all six fields missing) with the RP-002 six-field one-liner FR-003 names since T050, with a dated note, per FR-003 and SC-001 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 275') with a dated note
-- [ ] T052 Add the Check line to the C14 node (it has none) in the recorded form "- **Check:** review-round6-C14 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per rp-002 FR-007 (missing) — open: the C14 node edit was not in this pass's node touch-ups (lead decision)
+- [X] T052 Add the Check line to the C14 node (it has none) in the recorded form "- **Check:** review-round6-C14 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per rp-002 FR-007 (missing) — open: the C14 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)
