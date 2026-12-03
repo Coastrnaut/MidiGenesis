@@ -122,8 +122,9 @@ guarded LLM transport.
   and their partial text is never returned or applied to the score. A cancelled plan request is not replaced
   by anything; other stream failures fall back to the offline planner (`test_stream`, `test_streaming_claude`,
   `test_streaming_studio`).
-- **No telemetry, no automatic downloads.** Models, SoundFonts and datasets are never fetched.
-  They are used only after an approved manifest entry (`models/manifests/`).
+- **No telemetry, no automatic downloads.** Models, SoundFonts and datasets are never fetched or bundled.
+  A SoundFont is used only after the person approves it by SHA-256 in the per-user approval manifest; a language
+  model is reached only at an endpoint the person configures.
 
 ## Workspace projects (Round 3)
 

@@ -13,10 +13,9 @@ TOOL = ROOT / "scripts" / "scope_check.py"
 class ScopeCheckTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="mg_scope_"))
-        for d in ("src", "include/midigenesis", "models/manifests", "scripts", "docs/guides", "docs/archive", "specs/001-x", ".autonomy"):
+        for d in ("src", "include/midigenesis", "scripts", "docs/guides", "docs/archive", "specs/001-x", ".autonomy"):
             (self.root / d).mkdir(parents=True, exist_ok=True)
         (self.root / "src" / "ok.cpp").write_text("int composeSong();\n", encoding="utf-8")
-        (self.root / "models" / "manifests" / "candidates.json").write_text('{"entries": [{"name": "Qwen local"}]}\n', encoding="utf-8")
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -47,8 +46,8 @@ class ScopeCheckTest(unittest.TestCase):
     def test_tokenizer_call(self):
         self.violates("src/z.cpp", "mg::ai::TokenizerConfig cfg; auto back = detokenize(t, cfg);\n", "tokenizerconfig")
 
-    def test_manifest_entry(self):
-        self.violates("models/manifests/extra.json", '{"name": "Magenta RealTime"}\n', "magenta")
+    def test_json_data_entry(self):
+        self.violates("tests/fixtures/extra.json", '{"name": "Magenta RealTime"}\n', "magenta")
 
     def test_user_docs(self):
         self.violates("docs/guides/g.md", "Try MIDI-GPT for infill.\n", "midi-gpt")

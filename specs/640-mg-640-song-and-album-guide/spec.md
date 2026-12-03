@@ -156,8 +156,10 @@ planner, MG-641 journeys, MG-642 real song check) must be marked as not yet avai
   used by the chapter, each with its catalogue description) and the checker MUST fail when it is stale; a `--write`
   mode regenerates it.
 - **FR-007**: The chapter MUST state: offline default with no connection before acceptance; recorded consent; budget
-  reserved before each request and an owner cap for paid runs; announced (never silent) offline fallback; no silent
-  switch between remote providers; no automatic resend of uncertain requests; metrics are guards and descriptors,
+  reserved before each request and an owner cap for paid runs; save before send (the reservation is saved before
+  anything is sent, and when it cannot be saved nothing is sent); announced (never silent) offline fallback; no silent
+  switch between remote providers; no automatic resend of uncertain requests, and reopening a workspace never
+  contacts a provider; metrics are guards and descriptors,
   not quality scores; only the owner's blind listening judges quality; the judge asks both orders.
 - **FR-008**: The chapter MUST NOT contain musical-quality claims (a fixed list of phrases such as "sounds good",
   "great-sounding", "high-quality music", "better songs", "hit").
@@ -180,6 +182,12 @@ planner, MG-641 journeys, MG-642 real song check) must be marked as not yet avai
   as a local draft with its reasons), a failed lint or gate (every reason listed), a stale album revision (refused),
   an uncertain provider request (shown as uncertain, never resent automatically), an exhausted budget (refused before
   sending).
+- **FR-016**: The "An album" section MUST contain one step (a `### ` heading) for each album step, each naming its
+  `midigenesis_ws album` sub-command or other reachable command: create the workspace and the album bible
+  (`create`, `album set`, `album show` for the revision token); produce each track with the song stages and add it
+  (`album add-track`); sequence the tracks by the arc template (`album sequence`, `--apply`); check the album:
+  the arc report (`album check`) and the album metrics, motif recurrence and curves (`album metrics`); listen blind (`listen
+  package`, `listen rank`); export the folder with its manifest (`album export`).
 
 ### Non-functional requirements
 

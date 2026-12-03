@@ -33,8 +33,8 @@ not mean implementation is complete. Generated unchecked for the lead.
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 - Is the fixture-EP motif oracle stated per motif and per track, including expected forms and rhythm labels? [Measurability, Spec §SC-001]
-- [ ] CHK017 - Are the hand-computed curve values and tolerances written down so a reviewer can recompute them? [Measurability, Spec §SC-002, research.md]
+- [x] CHK016 - Is the fixture-EP motif oracle stated per motif and per track, including expected forms and rhythm labels? [Measurability, Spec §SC-001]
+- [x] CHK017 - Are the hand-computed curve values and tolerances written down so a reviewer can recompute them? [Measurability, Spec §SC-002, research.md]
 - [x] CHK018 - Is a negative oracle (a line without the motif yields zero hits) required? [Measurability, Spec §SC-003]
 - [x] CHK019 - Is the performance expectation quantified? [Measurability, Spec §SC-004]
 

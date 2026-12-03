@@ -21,7 +21,7 @@ implementation is complete. Depth: standard; audience: lead reviewer at merge.
 - [x] CHK007 - Is "main theme" defined unambiguously, including the tie-break rule? [Clarity, Spec §FR-006, Clarifications]
 - [x] CHK008 - Is the registration order of motifs defined precisely enough to be deterministic? [Clarity, Spec §FR-001]
 - [x] CHK009 - Is the mapping of chromatic pitches and rests to degrees stated? [Clarity, Assumptions]
-- [ ] CHK010 - Is "section contains the theme" defined (note onset inside the section's bar range)? [Clarity, Spec §FR-006]
+- [x] CHK010 - Is "section contains the theme" defined (note onset inside the section's bar range)? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
@@ -47,7 +47,7 @@ implementation is complete. Depth: standard; audience: lead reviewer at merge.
 - [x] CHK021 - Is the Qt-free, network-free core constraint stated? [NFR, Spec §NFR-001]
 - [x] CHK022 - Is determinism (same plan and seed give identical motifs and tags) required? [NFR, Spec §NFR-002]
 - [x] CHK023 - Is persistence of motifs and tags through project files and workspace revisions specified (durability)? [NFR, Clarifications]
-- [ ] CHK024 - Is the performance expectation bounded objectively? [Measurability, Spec §NFR-003]
+- [x] CHK024 - Is the performance expectation bounded objectively? [Measurability, Spec §NFR-003]
 
 ## Dependencies, Assumptions and Evidence
 

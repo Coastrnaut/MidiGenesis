@@ -108,7 +108,9 @@ recorded in the feature evidence.
   no note tagged with any recorded motif.
 - **FR-006**: Otherwise theme recurrence MUST be the share of sections containing at least one note of the main theme,
   where the main theme is the recorded motif present in the most sections (ties broken by motif order); the explanation
-  MUST name the main theme.
+  MUST name the main theme. A section contains a motif when at least one note tagged with that motif's id, on any
+  track, has its onset inside the section's bar range: at or after the tick where the section's first bar starts and
+  before the tick where the bar after its last bar starts (note length and release do not count).
 - **FR-007**: MIDI output of compiled plans MUST NOT change (motif tags are not written to MIDI).
 - **FR-008**: Any changed project, score or fixture hash MUST be listed with its reason in the feature evidence; MIDI
   hashes of the corpus MUST stay identical.
@@ -118,7 +120,10 @@ recorded in the feature evidence.
 
 - **NFR-001**: The change stays in the Qt-free core (MGL compiler and analysis); no Qt, no network.
 - **NFR-002**: Compilation stays deterministic: same plan and seed give identical scores, motifs and tags.
-- **NFR-003**: No measurable compile slowdown (one motif record per played theme; tagging is per produced note).
+- **NFR-003**: Bounded cost: compilation adds one motif record per played theme or phrase and one tag assignment per
+  produced note (linear in themes plus notes, no search or pattern discovery); the theme recurrence computation is at
+  most motifs x sections x notes comparisons. Objective check: the existing compiler, analysis and corpus tests (spec
+  Clarifications) pass within their unchanged CTest timeouts; no wall-clock benchmark is claimed.
 
 ### Non-goals
 

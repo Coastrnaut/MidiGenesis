@@ -28,6 +28,14 @@ mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
 
+# MG-637: Qt-free plan directive realization (ENERGY TO, VARIATION, DEVELOPMENT realized; VOICING/CADENCE and no-effect
+# cases warn in compile, preview and lint; locks; byte identity); every preset including the core-only one.
+mg_test_program(mg_core_tests mgl_directives_check core_standalone/mgl_directives_check.cpp)
+target_link_libraries(mgl_directives_check PRIVATE mg_core)
+mg_apply_flags(mgl_directives_check)
+add_test(NAME core.mgl_directives COMMAND mg_core_tests mgl_directives_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_directives PROPERTIES PASS_REGULAR_EXPRESSION "mgl_directives_check: OK")
+
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
 mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
@@ -35,6 +43,7 @@ target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
 mg_apply_flags(chord_aware_engines_check)
 add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
 set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+
 # MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
 mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
 target_link_libraries(engine_robustness_check PRIVATE mg_core)
@@ -949,6 +958,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
+    target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
+    set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
@@ -1118,15 +1130,14 @@ if(MIDIGENESIS_BUILD_QT)
         # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
         # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
         add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
-                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan"
-                 --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan")
         set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     if(Python3_EXECUTABLE)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
         add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
-                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory)
         set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
@@ -1677,6 +1688,9 @@ mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_
 mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
 mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
 mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
+# MG-637: no-effect directives warn in `mgl validate` (exit 0) and in `mgl validate --lint` (lint.directive.no_effect).
+mg_mgl_cli(directive_no_effect 0 "mgl|validate|${MG_MGL_FX}/directives/no_effect.mgl" "-DREGEX=warning mgl.compile.no_effect: harmony main: VOICING has no effect")
+mg_mgl_cli(directive_no_effect_lint 0 "mgl|validate|${MG_MGL_FX}/directives/no_effect.mgl|--lint" "-DREGEX=warning lint.directive.no_effect: harmony main: CADENCE")
 mg_mgl_cli(validate_parse_error 4 "mgl|validate|${MG_MGL_FX}/cli/parse_error.mgl" "-DREGEX=mgl.parse.")
 mg_mgl_cli(validate_semantic_error 5 "mgl|validate|${MG_MGL_FX}/cli/semantic_error.mgl" "-DREGEX=mgl.sem.unknown_engine")
 mg_mgl_cli(validate_missing_file 3 "mgl|validate|${MG_MGL_OUT}/does-not-exist.mgl")

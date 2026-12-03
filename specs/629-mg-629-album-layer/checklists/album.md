@@ -12,8 +12,8 @@ not mean the implementation is complete. Generated unchecked for the lead.
 
 - [x] CHK001 - Are all bible parts (motifs, harmonic signature, palette, tempo band, key set) specified with bounds and formats? [Completeness, Spec §FR-001, data-model.md]
 - [x] CHK002 - Is the content of the export manifest fully enumerated (album, order, slots, readings, check, file hashes)? [Completeness, Spec §FR-011]
-- [ ] CHK003 - Are the readings that make up "energy" and their combination formula fully defined, including missing-plan handling? [Completeness, Spec §FR-007, Edge Cases]
-- [ ] CHK004 - Are all arc template rules listed with their applicability for 1-, 2- and 3+-track albums? [Completeness, Spec §FR-008, Edge Cases]
+- [x] CHK003 - Are the readings that make up "energy" and their combination formula fully defined, including missing-plan handling? [Completeness, Spec §FR-007, Edge Cases]
+- [x] CHK004 - Are all arc template rules listed with their applicability for 1-, 2- and 3+-track albums? [Completeness, Spec §FR-008, Edge Cases]
 - [x] CHK005 - Is the album history content (author, reason, hash, time) specified? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
@@ -27,7 +27,7 @@ not mean the implementation is complete. Generated unchecked for the lead.
 ## Requirement Consistency
 
 - [x] CHK011 - Are the opener rule and the interior tempo-peak rule consistent now that a margin exists (the P0 conflict)? [Consistency, Spec §FR-008, Context]
-- [ ] CHK012 - Is "sequencing is a preview" consistent between FR-010, User Story 2 and the CLI contract? [Consistency, Spec §FR-010, contracts/album-cli.md]
+- [x] CHK012 - Is "sequencing is a preview" consistent between FR-010, User Story 2 and the CLI contract? [Consistency, Spec §FR-010, contracts/album-cli.md]
 - [x] CHK013 - Do track tempo/key band findings consistently count as findings rather than schema errors in spec, data model and check? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
@@ -41,7 +41,7 @@ not mean the implementation is complete. Generated unchecked for the lead.
 - [x] CHK017 - Is every album mutation required to pass through the workspace service write transaction with stale refusal? [Coverage, Spec §FR-004]
 - [x] CHK018 - Is atomicity of "track song version + album revision" specified, including what may remain after failure (branch record)? [Coverage, Spec §FR-005, Gap]
 - [x] CHK019 - Are read-only workspaces and the project lock covered for album writes? [Coverage, Spec §FR-004, contracts/album-cli.md]
-- [ ] CHK020 - Is it specified that existing song versions, locks and branches are never modified by album changes? [Consistency, Spec §FR-013]
+- [x] CHK020 - Is it specified that existing song versions, locks and branches are never modified by album changes? [Consistency, Spec §FR-013]
 
 ## Human control, privacy, network
 
@@ -61,7 +61,7 @@ not mean the implementation is complete. Generated unchecked for the lead.
 - [x] CHK028 - Is the sequencing performance target quantified? [Clarity, Spec §NFR-003]
 - [x] CHK029 - Are keyboard/screen-reader needs addressed for the album surface (CLI text/JSON; no new UI)? [Coverage, Spec §NFR-004]
 - [x] CHK030 - Is prior regression coverage (existing workspace, CLI and fixture tests unchanged) required? [Coverage, Spec §FR-013]
-- [ ] CHK031 - Is the evidence required (red-phase log, targeted test logs, core-only build) named? [Traceability, plan.md Constitution Check]
+- [x] CHK031 - Is the evidence required (red-phase log, targeted test logs, core-only build) named? [Traceability, plan.md Constitution Check]
 - [x] CHK032 - Is it stated that readings and the arc check are guards, not quality judgements or listening results? [Clarity, plan.md VI]
 
 ## Notes

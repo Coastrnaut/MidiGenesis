@@ -30,15 +30,18 @@ namespace {
 // SHA-256 of the full planner system prompt (catalogue text + MGL model reference [+ guide]) per plan prompt version.
 // v1 and v2: values from main 450e5a69 before MG-628 (red phase). v3: pinned after the text was written (MG-628).
 // Re-pinned after merging MG-617/MG-620/MG-621: they extend the live MGL model reference every version embeds.
+// MG-637 re-pin: ENERGY TO / VARIATION / DEVELOPMENT realization changed the model reference text (kModelReferenceSha256);
+// the plan.system and guide entries are unchanged. Previous pins: v1 3f74e62871e0a967db2dc51db5391f445a163c011820510a4e2b598537129070,
+// v2 40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820, v3 80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0.
 struct ComposedPin {
     const char* id;
     int version;
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "3f74e62871e0a967db2dc51db5391f445a163c011820510a4e2b598537129070"},
-    {"composed.plan.system", 2, "40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820"},
-    {"composed.plan.system", 3, "80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0"},
+    {"composed.plan.system", 1, "a0ea615542d88ff8796befe01787454908b1a763b1425b766fa80a777913c14d"},
+    {"composed.plan.system", 2, "a87c38237fb777881d292bd8be7bbfb33d7ef75be11490c2638f29845400eb6a"},
+    {"composed.plan.system", 3, "41fb70317c44595cf54a87ebf146d5b07924576d2b1b8d1a1d77f6a1b6f7ccdd"},
 };
 
 // The commentary system prompt as every specialist built it inline before MG-628 (MG-206 text).

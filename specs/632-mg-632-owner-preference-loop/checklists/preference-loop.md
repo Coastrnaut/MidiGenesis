@@ -17,7 +17,7 @@ clauses plus the user-listed audit areas.
 - [x] CHK002 Are both ranking surfaces (file ranking and the MG-506 workspace ranking) specified with which ratings each may use? [Completeness, Spec §FR-006, §FR-009]
 - [x] CHK003 Is the content of the listening folder enumerated exhaustively (only trial clips and the blank sheet)? [Completeness, Spec §FR-003]
 - [x] CHK004 Is the write order for a package and the "complete package" marker defined so a failed build is recognisable? [Completeness, Plan §Files, Spec §NFR-004]
-- [ ] CHK005 Are all error codes listed with their triggering conditions? [Completeness, Spec §Error states]
+- [x] CHK005 Are all error codes listed with their triggering conditions? [Completeness, Spec §Error states]
 - [x] CHK006 Are requirements for the blank (unrated) sheet and the partially rated sheet both defined? [Completeness, Spec §US2, §Edge Cases]
 
 ## Requirement Clarity

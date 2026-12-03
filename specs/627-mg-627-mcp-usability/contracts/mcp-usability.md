@@ -9,7 +9,7 @@ in `tests/core_standalone/mcp_usability_check.cpp` (test function in the last co
 | C-2 | score.sections | - | item `active_tracks[]` | - | `checkActivityMap` |
 | C-3 | score.harmony | - | `roman` derived when stored is empty; `roman_source` | - | `checkRoman` |
 | C-4 | metrics.styles (new) | `{}` | `styles[]` {name, calibrated, calibrated_metrics, degenerate_bands, degenerate_metric_ids, advisory_metrics}, `schema_version`, `note` | - | `checkStyles` |
-| C-5 | evaluate.metrics | `track`, `section`, `from_bar`, `to_bar`, `compact` | `scope`, `compact`; item `band_degenerate`; only `id`, `confidence`, `unknown` required (descriptors and prose omitted in compact) | `mcp.evaluate.unknown_track`, `mcp.evaluate.unknown_section`, `mcp.evaluate.scope`; unknown style message names `metrics.styles` | `checkScope`, `checkCompact`, `checkDegenerate`, `checkStyles` |
+| C-5 | evaluate.metrics | `track`, `section`, `from_bar`, `to_bar`, `compact` | `scope`, `compact`; item `band_degenerate`; only `id`, `confidence`, `unknown` required (descriptors and prose omitted in compact) | `mcp.evaluate.unknown_track` (`/track`), `mcp.evaluate.unknown_section` (`/section`), `mcp.evaluate.scope` (empty pointer: section with bars, or reversed bars); `mcp.evaluate.unknown_style` (`/style`) message names `metrics.styles` | `checkScope`, `checkCompact`, `checkDegenerate`, `checkStyles` |
 | C-6 | evaluate.diagnose | - | flagged `track_name` | - | `checkDiagnoseTrack` |
 | C-7 | evaluate.compare | - | objective `a_score`, `b_score`, `a_value`, `b_value` | - | `checkScoreLabels` |
 | C-8 | evolve.rank | - | `values[]` `score`, `metric_value` | - | `checkScoreLabels` |

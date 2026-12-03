@@ -26,7 +26,6 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.midiInputPortFactory = [] { return std::unique_ptr<qt::MidiInputPort>(new qt::MockMidiInputPort()); };

@@ -25,7 +25,7 @@ implementation is done. Depth: standard; audience: PR reviewer (lead).
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Are the campaign's no-resend rules consistent with the MG-341 journal and MG-593 planner rules (never-sent vs uncertain)? [Consistency, research R4]
+- [x] CHK011 - Are the campaign's no-resend rules consistent with the MG-341 journal and MG-593 planner rules (never-sent vs uncertain)? [Consistency, research R4]
 - [x] CHK012 - Is the single-store rule (FR-015) consistent with the plan's storage section (no migration, no new table)? [Consistency, Plan §Technical Context]
 - [x] CHK013 - Do the repair-turn limits agree between spec (at most one) and data model (repairTurns 0..1)? [Consistency, Spec §FR-009]
 

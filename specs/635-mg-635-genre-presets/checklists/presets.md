@@ -13,7 +13,7 @@ not mean implementation is complete. Generated unchecked for the lead.
 - [x] CHK002 - Is the gate configuration used for fixtures (declared registers from the plan) specified? [Completeness, Spec §FR-006]
 - [x] CHK003 - Are the fixture constraints (tempo band, metre, key, engines) stated as checkable conditions? [Completeness, Spec §FR-006]
 - [x] CHK004 - Is the location and naming of each fixture defined? [Completeness, Spec §US2]
-- [ ] CHK005 - Are the source-registration fields (locator, method, limits, hypothesis, test) required for each new source? [Completeness, Spec §FR-011]
+- [x] CHK005 - Are the source-registration fields (locator, method, limits, hypothesis, test) required for each new source? [Completeness, Spec §FR-011]
 
 ## Requirement Clarity
 
@@ -45,7 +45,7 @@ not mean implementation is complete. Generated unchecked for the lead.
 - [x] CHK019 - Is the no-network/Qt-free constraint for the new data and check stated? [Non-Functional, Plan §Constitution Check]
 - [x] CHK020 - Is a time bound for composing each preset stated? [Non-Functional, Plan §Technical Context]
 - [x] CHK021 - Is persistence impact (no format change, no migration) stated? [Durability, Plan §Data migration]
-- [ ] CHK022 - Are privacy constraints (no personal data, no key material) irrelevant and stated as such? [Privacy, Gap]
+- [x] CHK022 - Are privacy constraints (no personal data, no key material) irrelevant and stated as such? [Privacy, Gap]
 
 ## Dependencies and Assumptions
 
