@@ -41,7 +41,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 6: Convergence
 
-- [ ] T011 Lead adversarial check of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
+- [X] T011 Lead adversarial check (review-round8-C03.json: node follows from counted links) of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
 - [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
 - [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
 - [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
@@ -85,7 +85,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 12: Convergence
 
-- [ ] T037 Lead: independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)
+- [X] T037 Lead (covered by review-round6..8-C03.json): independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)
 
 ## Phase 13: Convergence
 
@@ -98,7 +98,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 14: Convergence
 
-- [ ] T044 Lead: independent re-review of the round-6 revision-3 merges (M6(GPT)3 closest_work; Vasileva R3 link; 8 R3 red-team contraries) and of the narrowed revised_claim and node, then clear review_status per FR-004 and redteam-C03-R3.json/review-round6-C03.json (partial; lead-owned, not implementable by the worker)
+- [X] T044 Lead (covered by review-round6..8-C03.json): independent re-review of the round-6 revision-3 merges (M6(GPT)3 closest_work; Vasileva R3 link; 8 R3 red-team contraries) and of the narrowed revised_claim and node, then clear review_status per FR-004 and redteam-C03-R3.json/review-round6-C03.json (partial; lead-owned, not implementable by the worker)
 
 ## Phase 15: Convergence
 
@@ -108,4 +108,4 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 16: Convergence
 
-- [ ] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
+- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)

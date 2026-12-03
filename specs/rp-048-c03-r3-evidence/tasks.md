@@ -44,7 +44,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Lead: independent re-review of the three revision-3 links in C03-R3 (Brown 2004 proposed direct; Collins et al. 2015 and Hsu and Greer 2023 indirect) and the two review-directness changes in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-009 (missing; owned by the lead)
+- [X] T013 Lead (covered by review-round5..8-C03.json): independent re-review of the three revision-3 links in C03-R3 (Brown 2004 proposed direct; Collins et al. 2015 and Hsu and Greer 2023 indirect) and the two review-directness changes in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-009 (missing; owned by the lead)
 
 ## Phase 7: Convergence
 
@@ -62,7 +62,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 9: Convergence
 
-- [ ] T022 Lead: independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T022 Lead (covered by review-round5..8-C03.json): independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
 
 ## Phase 10: Convergence
 
@@ -74,7 +74,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 11: Convergence
 
-- [ ] T028 Lead: independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)
+- [X] T028 Lead (covered by review-round5..8-C03.json): independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)
 
 ## Phase 12: Convergence
 
@@ -89,7 +89,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 13: Convergence
 
-- [ ] T037 Lead: independent re-review of the round-5 C03-R3 changes (reworded text/revised_text, Liu-Tang locator and 0.089 wording, reranking numbers in the contrary, Prismriver and ComposerX locators) and the new revision-3 contrary Meng et al. 2026 (arXiv 2604.18489, ICASSP 2026), then rerun integrate.py per review-round5-C03.json and the merge rule (missing; owned by the lead)
+- [X] T037 Lead (covered by review-round5..8-C03.json): independent re-review of the round-5 C03-R3 changes (reworded text/revised_text, Liu-Tang locator and 0.089 wording, reranking numbers in the contrary, Prismriver and ComposerX locators) and the new revision-3 contrary Meng et al. 2026 (arXiv 2604.18489, ICASSP 2026), then rerun integrate.py per review-round5-C03.json and the merge rule (missing; owned by the lead)
 
 ## Phase 14: Convergence
 
@@ -107,7 +107,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 15: Convergence
 
-- [ ] T049 Lead: independent re-review of the round-6 C03-R3 narrowing (surface constraints only), the eight revision-3 contrary entries merged from redteam-RP-140-R3, the Vasileva 2026 link (revision 3) and redteam_response R3S-01..R3S-23, then rerun integrate.py per redteam-C03-R3.json and the merge rule (missing; owned by the lead)
+- [X] T049 Lead (covered by review-round5..8-C03.json): independent re-review of the round-6 C03-R3 narrowing (surface constraints only), the eight revision-3 contrary entries merged from redteam-RP-140-R3, the Vasileva 2026 link (revision 3) and redteam_response R3S-01..R3S-23, then rerun integrate.py per redteam-C03-R3.json and the merge rule (missing; owned by the lead)
 
 ## Phase 16: Convergence
 
@@ -122,4 +122,4 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 17: Convergence
 
-- [ ] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead)
+- [X] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead)
