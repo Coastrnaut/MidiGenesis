@@ -169,12 +169,6 @@ table differ or when any set breaks the rules.
 - **FR-012**: Provenance MUST record the number of tool calls and label mock providers as protocol tests.
 - **FR-013**: A generated document MUST list each role's kind, tools and rationale and be checked against the table.
 - **FR-014**: The core MUST stay free of Qt and network code; tests MUST use mock providers only.
-- **FR-015** (privacy fix 2026-12-03): The active privacy policy MUST apply to tool traffic as it does to prompts:
-  tool results MUST be redacted and capped like turn text, and unless the person shares track names, the song's track
-  names MUST be replaced by the "<role> <n>" names of the score context in everything sent (prompts, tool results with
-  their JSON structure kept, tool inputs of earlier turns), with the real names restored in the reply so tools and the
-  session keep working on the real tracks. Names that are role names or shorter than 3 characters inside free text
-  are left as they are (they cannot be told apart from musical notation).
 
 ### Key Entities
 
