@@ -1,0 +1,8 @@
+MG-642 red phase (test-first), 2026-12-03
+Tests written first: tests/qt/test_real_song_production.cpp, tests/qt/test_real_validation_connect.cpp (cap pin 91.711733).
+Implementation (tests/tools/real_validation.h/.cpp) reverted to the pre-MG-642 version, then:
+cmake --build --preset windows-msvc-release -j 8 --target test_real_song_production
+Result: build FAILED (expected red): mgrv::kHardCapUsd and the production command do not exist yet.
+tests\qt\test_real_song_production.cpp(19,21): error C2039: 'kHardCapUsd': is not a member of 'mgrv'
+tests\qt\test_real_song_production.cpp(19,21): error C2065: 'kHardCapUsd': undeclared identifier
+Implementation restored afterwards; green results in green-phase.log.
