@@ -27,7 +27,7 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | Documentation (MG-572..MG-578) | go | 7/7 | - | - | - | 0 |
 | Continuous integration (MG-570) | no-go | 1/1 | - | - | - | 0 |
 | Licensing and distribution (MG-123, MG-133, MG-135, MG-299) | hold | 3/4 | - | - | MG-135 | 4 |
-| Round 4 AI-first studio (MG-582..MG-611) | pending | 27/30 | MG-607, MG-609, MG-610 | - | - | 3 |
+| Round 4 AI-first studio (MG-582..MG-611) | go | 30/30 | - | - | - | 2 |
 
 ## Findings and context
 
@@ -70,7 +70,6 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | MG-569 | owner feedback/listening, optional | pending | - |
 | MG-571 | owner release approvals and real validation | pending | - |
 | MG-579 | clean Windows VM and distribution rights | pending | - |
-| MG-607 | approved real Claude and local Qwen connect run within the owner spend cap | pending | - |
 | MG-608 | owner Narrator checks | pending | - |
 | MG-609 | owner visual review of native screenshots | pending | - |
 
