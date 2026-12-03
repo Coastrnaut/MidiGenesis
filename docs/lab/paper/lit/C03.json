@@ -305,10 +305,10 @@
      "arxiv",
      "europepmc"
     ],
-    "conclusion": "no confirmed direct study: 10 queries (4 Crossref, 4 arXiv API, 2 Europe PMC), 119 records examined by title and, for music records, by abstract; Crossref relevance ranking returned almost only off-topic records; music hits were learned enforcement (ERLD-HC, arXiv 2604.18489), rule induction (Anders and Inden 2019), design descriptions (Prismriver, COMPOzE) or surveys already in C03. One plausibly direct candidate, not counted: arXiv 2607.06296 (candidate for lead review). R1 stays 3 countable / 0 direct pending that review. OpenAlex rerun pending (429 on 2026-12-03).",
+    "conclusion": "no confirmed direct study: 10 queries (4 Crossref, 4 arXiv API, 2 Europe PMC), 119 records examined by title and, for music records, by abstract; Crossref relevance ranking returned almost only off-topic records; music hits were learned enforcement (ERLD-HC, arXiv 2604.18489), rule induction (Anders and Inden 2019), design descriptions (Prismriver, COMPOzE) or surveys already in C03. One candidate, arXiv 2607.06296 (Pavlicek 2026), read in full in review-round9-C03.json: a with-vs-without ablation of a training-free rule layer on 11 harmonised melodies that reports structural proxies and reference agreement but no rule-satisfaction rate and no statistics; partial, indirect, not counted. R1 stays 3 countable / 0 direct under the no-direct closure. OpenAlex rerun pending (429 on 2026-12-03).",
     "candidates_for_lead_review": [
      {
-      "status": "candidate for lead review",
+      "status": "reviewed (review-round9-C03.json): partial, indirect; not counted",
       "work_key": "arxiv:2607.06296",
       "title": "Designing Maintainable Hybrid Generative Systems: A Quantum-Inspired Approach to Automated Music Harmony Generation",
       "authors": "Josef Pavlicek",
@@ -2016,6 +2016,12 @@
    "field": "reasons[C03-R1].no_direct_search",
    "previous": "(absent: R1 3 countable / 0 direct after the round-4 MorpheuS relabel, no logged direct-study search)",
    "change": "added the no-direct search trail (10 queries: Crossref 4, arXiv API 4, Europe PMC 2); no confirmed direct study; arXiv 2607.06296 recorded as candidate for lead review, not a counted link. No link, count, verdict, access, source_url, cache_sha256 or directness change."
+  },
+  {
+   "round": "review-round9-C03",
+   "field": "reasons[C03-R1].no_direct_search.conclusion; candidates_for_lead_review[0].status",
+   "previous": "One plausibly direct candidate, not counted: arXiv 2607.06296 (candidate for lead review). R1 stays 3 countable / 0 direct pending that review. OpenAlex rerun pending (429 on 2026-12-03). | status: candidate for lead review",
+   "change": "applied review-round9-C03 wording proposals: candidate read in full, partial and indirect, not counted; R1 stays 3/0"
   }
  ],
  "claim_contrary": [
