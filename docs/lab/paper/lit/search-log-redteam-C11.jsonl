@@ -1,0 +1,117 @@
+{"ts": "2026-12-03T15:26:19+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "large language model sensitivity to prompt formatting evaluation", "hits": 7633081, "screened": 20}
+{"ts": "2026-12-03T15:26:21+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "large language model sensitivity to prompt formatting evaluation", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:26:21+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "multi-prompt evaluation large language models benchmark robustness", "hits": 6724646, "screened": 20}
+{"ts": "2026-12-03T15:26:23+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "multi-prompt evaluation large language models benchmark robustness", "hits": 18, "screened": 10}
+{"ts": "2026-12-03T15:26:24+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "language model evaluation harness reproducibility", "hits": 6601625, "screened": 20}
+{"ts": "2026-12-03T15:26:26+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "language model evaluation harness reproducibility", "hits": 11, "screened": 10}
+{"ts": "2026-12-03T15:26:27+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "non-determinism large language model outputs temperature zero", "hits": 8197356, "screened": 20}
+{"ts": "2026-12-03T15:26:28+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "non-determinism large language model outputs temperature zero", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:29+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "benchmark leaderboard ranking instability language models", "hits": 2697435, "screened": 20}
+{"ts": "2026-12-03T15:26:30+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "benchmark leaderboard ranking instability language models", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:26:31+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "benchmark data contamination evaluation large language models survey", "hits": 9223735, "screened": 20}
+{"ts": "2026-12-03T15:26:33+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "benchmark data contamination evaluation large language models survey", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:34+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "standardized evaluation holistic language models comparison", "hits": 5730127, "screened": 20}
+{"ts": "2026-12-03T15:26:35+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "standardized evaluation holistic language models comparison", "hits": 4, "screened": 4}
+{"ts": "2026-12-03T15:26:36+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "structured output format restriction reasoning performance", "hits": 2913381, "screened": 20}
+{"ts": "2026-12-03T15:26:37+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "structured output format restriction reasoning performance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:38+00:00", "rp": "RP-148", "reason": "R1", "source": "crossref", "query": "LLM evaluation reproducibility failure replication", "hits": 2867312, "screened": 20}
+{"ts": "2026-12-03T15:26:39+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-arxiv", "query": "LLM evaluation reproducibility failure replication", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:39+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "JSON schema structured output compliance language models benchmark", "hits": 2936253, "screened": 20}
+{"ts": "2026-12-03T15:26:41+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "JSON schema structured output compliance language models benchmark", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:26:41+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "function calling tool use benchmark large language models failures", "hits": 6518453, "screened": 20}
+{"ts": "2026-12-03T15:26:43+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "function calling tool use benchmark large language models failures", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:43+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "ChatGPT behavior change over time model drift", "hits": 8034580, "screened": 20}
+{"ts": "2026-12-03T15:26:45+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "ChatGPT behavior change over time model drift", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:45+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "model substitution LLM API auditing verification", "hits": 3530192, "screened": 20}
+{"ts": "2026-12-03T15:26:46+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "model substitution LLM API auditing verification", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:26:47+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "constrained decoding grammar quality degradation", "hits": 2143785, "screened": 20}
+{"ts": "2026-12-03T15:26:48+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "constrained decoding grammar quality degradation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:49+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "LLM API version deprecation reproducibility", "hits": 290719, "screened": 20}
+{"ts": "2026-12-03T15:26:50+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "LLM API version deprecation reproducibility", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:26:51+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "large language model capability evaluation limitations survey", "hits": 8211400, "screened": 20}
+{"ts": "2026-12-03T15:26:52+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "large language model capability evaluation limitations survey", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:26:53+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "format following instruction compliance evaluation language models", "hits": 5407176, "screened": 20}
+{"ts": "2026-12-03T15:26:56+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "format following instruction compliance evaluation language models", "hits": 6, "screened": 6}
+{"ts": "2026-12-03T15:26:56+00:00", "rp": "RP-148", "reason": "R2", "source": "crossref", "query": "API misuse unsupported parameters LLM application bugs", "hits": 2347677, "screened": 20}
+{"ts": "2026-12-03T15:26:59+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-arxiv", "query": "API misuse unsupported parameters LLM application bugs", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:00+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "tokenizer unfairness token count languages cost", "hits": 725917, "screened": 20}
+{"ts": "2026-12-03T15:27:02+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "tokenizer unfairness token count languages cost", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:03+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "hidden reasoning tokens billing auditing language model", "hits": 4775625, "screened": 20}
+{"ts": "2026-12-03T15:27:04+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "hidden reasoning tokens billing auditing language model", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:05+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "LLM inference latency benchmarking variability", "hits": 465824, "screened": 20}
+{"ts": "2026-12-03T15:27:07+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "LLM inference latency benchmarking variability", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:08+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "cost quality trade-off large language model cascade routing", "hits": 8089612, "screened": 20}
+{"ts": "2026-12-03T15:27:09+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "cost quality trade-off large language model cascade routing", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:27:10+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "quantization effect on large language model performance evaluation", "hits": 12504623, "screened": 20}
+{"ts": "2026-12-03T15:27:11+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "quantization effect on large language model performance evaluation", "hits": 4, "screened": 4}
+{"ts": "2026-12-03T15:27:12+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "local versus cloud LLM inference cost latency comparison", "hits": 3346618, "screened": 20}
+{"ts": "2026-12-03T15:27:13+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "local versus cloud LLM inference cost latency comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:14+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "LLM serving throughput latency measurement methodology", "hits": 1357436, "screened": 20}
+{"ts": "2026-12-03T15:27:16+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "LLM serving throughput latency measurement methodology", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:16+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "energy consumption inference large language models measurement", "hits": 7426374, "screened": 20}
+{"ts": "2026-12-03T15:27:19+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "energy consumption inference large language models measurement", "hits": 9, "screened": 9}
+{"ts": "2026-12-03T15:27:20+00:00", "rp": "RP-148", "reason": "R3", "source": "crossref", "query": "LLM cost estimation inaccuracy null result", "hits": 1283570, "screened": 20}
+{"ts": "2026-12-03T15:27:21+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-arxiv", "query": "LLM cost estimation inaccuracy null result", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:22+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "why do multi-agent LLM systems fail taxonomy", "hits": 8516029, "screened": 20}
+{"ts": "2026-12-03T15:27:23+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "why do multi-agent LLM systems fail taxonomy", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:27:24+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "failure attribution LLM multi-agent systems automated", "hits": 6879979, "screened": 20}
+{"ts": "2026-12-03T15:27:25+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "failure attribution LLM multi-agent systems automated", "hits": 4, "screened": 4}
+{"ts": "2026-12-03T15:27:26+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "LLM agent error taxonomy analysis", "hits": 7216344, "screened": 20}
+{"ts": "2026-12-03T15:27:27+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "LLM agent error taxonomy analysis", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:27:28+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "LLM output parsing errors format failures", "hits": 381027, "screened": 20}
+{"ts": "2026-12-03T15:27:29+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "LLM output parsing errors format failures", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:30+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "cloud API failures outages empirical study", "hits": 7328084, "screened": 20}
+{"ts": "2026-12-03T15:27:31+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "cloud API failures outages empirical study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:32+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "inter-annotator agreement failure taxonomy LLM", "hits": 959373, "screened": 20}
+{"ts": "2026-12-03T15:27:33+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "inter-annotator agreement failure taxonomy LLM", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:27:34+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "error propagation cascading failures LLM agents", "hits": 981060, "screened": 20}
+{"ts": "2026-12-03T15:27:35+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "error propagation cascading failures LLM agents", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:36+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "retry fallback robustness LLM applications", "hits": 2845143, "screened": 20}
+{"ts": "2026-12-03T15:27:37+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "retry fallback robustness LLM applications", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:38+00:00", "rp": "RP-148", "reason": "R4", "source": "crossref", "query": "LLM application bugs empirical study", "hits": 8644191, "screened": 20}
+{"ts": "2026-12-03T15:27:39+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-arxiv", "query": "LLM application bugs empirical study", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:27:40+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "open-source versus proprietary large language models comparison evaluation", "hits": 8507054, "screened": 20}
+{"ts": "2026-12-03T15:27:41+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "open-source versus proprietary large language models comparison evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:42+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "on-device local language model deployment evaluation", "hits": 7660734, "screened": 20}
+{"ts": "2026-12-03T15:27:43+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "on-device local language model deployment evaluation", "hits": 6, "screened": 6}
+{"ts": "2026-12-03T15:27:44+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "LLM abstraction layer multiple providers interoperability", "hits": 1419122, "screened": 20}
+{"ts": "2026-12-03T15:27:46+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "LLM abstraction layer multiple providers interoperability", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:46+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "quantized model comparison fairness evaluation pitfalls", "hits": 6414263, "screened": 20}
+{"ts": "2026-12-03T15:27:48+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "quantized model comparison fairness evaluation pitfalls", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:49+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "vendor lock-in large language model providers", "hits": 5384808, "screened": 20}
+{"ts": "2026-12-03T15:27:50+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "vendor lock-in large language model providers", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:51+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "fair comparison large language models confounds", "hits": 4406769, "screened": 20}
+{"ts": "2026-12-03T15:27:52+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "fair comparison large language models confounds", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:53+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "local LLM music generation comparison", "hits": 3128681, "screened": 20}
+{"ts": "2026-12-03T15:27:54+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "local LLM music generation comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:55+00:00", "rp": "RP-148", "reason": "claim", "source": "crossref", "query": "LLM evaluation methodology pitfalls survey", "hits": 3236823, "screened": 20}
+{"ts": "2026-12-03T15:27:56+00:00", "rp": "RP-148", "reason": "claim", "source": "datacite-arxiv", "query": "LLM evaluation methodology pitfalls survey", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:44+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-title", "query": "Quantifying Language Models Sensitivity to Spurious Features in Prompt Design", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:45+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-title", "query": "State of What Art? A Call for Multi-Prompt LLM Evaluation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:46+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-title", "query": "Non-Determinism of Deterministic LLM Settings", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:47+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-title", "query": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:49+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-title", "query": "How is ChatGPT behavior changing over time", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:50+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-title", "query": "Are You Getting What You Pay For? Auditing Model Substitution in LLM APIs", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:51+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-title", "query": "Generating Structured Outputs from Language Models: Benchmark and Studies", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:52+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-title", "query": "Language Model Tokenizers Introduce Unfairness Between Languages", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:53+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-title", "query": "CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:59+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-title", "query": "behavior changing over time ChatGPT", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:37:00+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-title", "query": "Generating Structured Outputs from Language Models Benchmark and Studies", "hits": 2, "screened": 1}
+{"ts": "2026-12-03T15:38:02+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-doi", "query": "10.48550/arXiv.2307.09009", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:03+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-doi", "query": "10.48550/arXiv.2501.10868", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:39+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-doi", "query": "10.48550/arXiv.2603.01919", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:39+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-doi", "query": "10.48550/arXiv.2405.14782", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:40+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-doi", "query": "10.48550/arXiv.2511.05502", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:41+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-doi", "query": "10.48550/arXiv.2402.18158", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:42+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-doi", "query": "10.48550/arXiv.2505.00212", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:42+00:00", "rp": "RP-148", "reason": "R4", "source": "datacite-doi", "query": "10.48550/arXiv.2503.13657", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:43+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-doi", "query": "10.48550/arXiv.2310.11324", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:44+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-doi", "query": "10.48550/arXiv.2401.00595", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:44+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-doi", "query": "10.48550/arXiv.2408.04667", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:45+00:00", "rp": "RP-148", "reason": "R1", "source": "datacite-doi", "query": "10.48550/arXiv.2408.02442", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:46+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-doi", "query": "10.48550/arXiv.2504.04715", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:46+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-doi", "query": "10.48550/arXiv.2305.15425", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:47+00:00", "rp": "RP-148", "reason": "R3", "source": "datacite-doi", "query": "10.48550/arXiv.2505.13778", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:38:48+00:00", "rp": "RP-148", "reason": "R2", "source": "datacite-doi", "query": "10.48550/arXiv.2501.10868", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:50:09+00:00", "rp": "RP-148", "reason": "verify", "source": "openalex-doi-filter (anonymous)", "query": "identity lookup of 22 included DOIs", "hits": 15, "screened": 0}
+{"ts": "2026-12-03T15:50:53+00:00", "rp": "RP-148", "reason": "verify", "source": "openalex-title (anonymous)", "query": "Which Agent Causes Task Failures and When", "hits": 3, "screened": 1}

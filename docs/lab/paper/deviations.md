@@ -1,0 +1,104 @@
+# Deviations and pre-run checks (append-only)
+
+1. **2026-12-03, pre-run interface check (not a result).** The `generate --key NOTE:scale` spelling was checked on
+   preset `house` (not a paper brief) for F#, Eb, Bb, C# and Ab. All were accepted and stored the right tonic, so the
+   structured arm cannot fail on note spelling. Nothing was tuned.
+2. **2026-12-03, X3 parameter set.** The catalog of the pinned build lists 6 strategies with a parameter named
+   `density`, 6 with `energy` and none named `velocity`.
+   - The preregistered "velocity/dynamics parameter where exposed" is therefore not available under that name.
+   - `energy` is run as an **exploratory** secondary on both notes per bar and mean velocity, labelled exploratory.
+   - Parameter levels map L in {0.2, 0.4, 0.6, 0.8} onto each parameter's own [min, max] range.
+3. **2026-12-03, X4 deferred.** The workspace CLI (`midigenesis_ws`) was not part of the first clean build (target
+   `midigenesis` only). X4 runs after a second build of that target from the same pinned source, or is reported as
+   not run.
+4. **2026-12-03, pinning.** The worktree HEAD carries paper-doc commits on top of 6e97dd06.
+   `git diff 6e97dd06 HEAD -- src include CMakeLists.txt CMakePresets.json cmake tests` is empty, so the built source
+   equals the pin.
+5. **2026-12-03, X6 gap fill (found after the run, not tuned).** The CLI `analyze` of the pinned build reports 39 of
+   the 110 registered metrics. `interval.gap_fill` is not among them, so all 120 of its X6 values are missing.
+   - This is recorded as "not measurable through the CLI": neither a pass nor a metric failure.
+   - The other 7 X6 metrics are reported as run.
+   - Measuring the remaining registry metrics would need the in-process registry (a product-side harness), which this
+     paper does not add.
+6. **2026-12-03, X2 ceiling (found after the run).** Both arms satisfied every scored constraint on all 24 briefs, so
+   the paired test has no non-zero differences.
+   - The template prose is regular enough for the offline parser, so X2 cannot discriminate.
+   - It is reported as a ceiling or null result, with the template named as the limitation.
+   - Any paraphrase follow-up is exploratory and is labelled so.
+7. **2026-12-03, X4 run (`exp/x4_run.py`, binary `build/windows-msvc/Release/midigenesis_ws.exe`).**
+   - Edits go through `change.commit`, which takes a whole replacement score. There is no operation that names a
+     track or note by reference, so "a reference to a nonexistent track or note id" cannot be expressed as written.
+     The id faults were run as an unallocated note id (at or above `nextId`), a duplicate note id and a duplicate
+     track id. The 10 invalid types were fixed from the score reader and envelope validator before the run.
+   - 56 of 80 invalid edits were refused with exit 4 (`ws.command.param`, score reader), not 5 or 7. They count as
+     refused under the brief's rule ("or an explicit refusal in the response", `ok: false`). The exit-5/7-only rate is
+     reported beside the primary rate (24/80).
+   - The X4 log keeps the `common.run` record format but stores the full stdout of each `command` request, because a
+     400-character tail can cut off the refusal code.
+   - A harness smoke test ran once on B09 (not in the X4 set) into a scratch folder before the recorded run. No case
+     was changed after it.
+   - Stale-base edits are built on the older revision's exported score and sent with that revision's token. Each
+     locked-track case locks the drawn track first with `lock_change` if it is not already locked (41 recorded
+     setup commits, all accepted).
+
+## Entries added after the adversarial review (2026-12-03; disclosures and post hoc analyses, nothing re-tuned)
+
+Items 8-16 record departures that the first draft did not disclose, found by the adversarial review
+(`adversarial-review.md`) or while checking it. No brief, seed, level, threshold or preregistered result was changed.
+Every post hoc analysis is labelled exploratory, reads the saved run outputs, and writes to
+`out/paper-exp/run1/posthoc/`. The scripts are `exp/posthoc_genre.py`, `exp/posthoc_x3_levels.py`,
+`exp/posthoc_x5_losses.py` and `exp/posthoc_x7_null.py`.
+
+8. **Preregistration is internal, and the X4 harness was committed after the X4 run.**
+   - `preregistration.json` was committed at d45e6eb6 (2026-12-03 04:36 UTC), 11 minutes before the first logged run
+     (04:47 UTC). It was not lodged with any third-party registry.
+   - The preregistration names no X4 fault types and no case order. `exp/x4_run.py`, which fixes the order
+     (control, stale, invalid, locked) and the 10 invalid types, was first committed in c9e2391a (04:56 UTC), after
+     `attempts_x4.jsonl` was written (04:51-04:53 UTC). Deviation 7's "fixed before the run" therefore has no
+     timestamped artefact behind it.
+9. **Unlogged `analyze` runs (X6, X7).** `x567_run.py` `analyze()` runs `analyze` twice: once through the logged
+   `common.run` (output kept as a 400-character tail), then a second time without logging and without checking the
+   return code, to capture the full JSON. All X6 and X7 values come from those 360 unlogged runs. The 360 logged runs
+   all exited 0 and their saved JSON parsed. The statement "each command is logged" (manuscript 4.6) was wrong for
+   these 360 runs.
+10. **Accent alignment was misassigned to the "should drop" list (X6).** A rhythm metric cannot change under a pitch
+    shuffle, and MG-287 had already reported it unchanged as expected. This is the same kind of preregistration error
+    as interval entropy. The X6 known-groups result is therefore "5 of 5 testable pitch metrics passed; 2 misassigned;
+    1 not measurable".
+11. **Newcombe intervals were promised but not computed.** The preregistration and manuscript 4.4 promise Newcombe
+    intervals for differences of proportions; the original analysis has none. Computed post hoc
+    (`posthoc_genre.py`, Newcombe 1998 method 10 for paired data): for the X2 secondary constraints tempo, key and metre
+    at seed 1 the structured minus prose difference is 0 with 95% interval -0.138 to 0.138 for each.
+12. **X2 genre fallback (post hoc finding) and the wording of deviation 6.** Deviation 6 said the template prose "is
+    regular enough for the offline parser". That holds for tempo, key, metre and duration only. The project metadata
+    shows that the prose arm produced the requested preset in 6 of 24 briefs at seed 1 (18 of 72 over seeds 1-3); the
+    other 18 fell back to `progressive_trance`. The structured arm got 24 of 24. Genre was not a preregistered X2
+    constraint, so the preregistered result stands; the genre comparison is exploratory (exact McNemar b = 18, c = 0,
+    p = 7.6e-6; difference 0.75, Newcombe 95% 0.51-0.88). As a consequence, 19 of the 24 seed-1 prose projects used
+    for X4-X7 are `progressive_trance`, and 190 of the 240 X7 composites used that weight profile.
+13. **X3 levels were truncated to integers.** `density` is an integer parameter (catalog: min 1, max 4). The mapping
+    of deviation 2 sent 1.6, 2.2, 2.8 and 3.4, which the engine truncates to 1, 2, 2 and 3 without warning; level 4
+    was never sampled. The "step function" in the first draft is this truncation. `energy` (range 0-1) also gives
+    identical output for every value from 0 to 0.5 in all six drum strategies. A post hoc level map on the pinned
+    binary (`posthoc_x3_levels.py`, offline, seeds 1-3, 8 bars) is reported as exploratory.
+14. **X5 procedure and messages.**
+    - The preregistered MIDI export and re-import roundtrip, and the comparison of tempo and metre maps, were not run.
+      Only canonical note events of compile, decompile and compile were compared.
+    - The decompiler messages were stored as 300-character tails and never categorised, although "categories of
+      reported unsupported semantics" was a preregistered secondary. The tails cut off the first message line. Post
+      hoc, `posthoc_x5_losses.py` re-ran `mgl decompile` on the 44 inputs with the pinned binary (outputs byte-identical
+      to the run's `.mgl` files in 44 of 44) and kept the full messages. Every non-identical roundtrip (23 of 23) has a
+      warning `mgl.decompile.overlap` ("same-pitch overlapping note(s) were dropped"); its counts sum to 2,521, exactly
+      the number of lost note events. All 2,521 lost events overlap another note of the same pitch on the same track;
+      no event was added. The first draft attributed the losses to metadata, chord splits and recorded engine tracks,
+      which was wrong.
+15. **X4 interval unit.** The preregistered unit is the brief, but the Wilson intervals of Table 4 treat the 80 cases
+    per class as independent. Cases are sequential within 8 workspaces and the lock set accumulates. The
+    cluster-level bound (8 of 8 workspaces with every case refused) is Wilson 0.68-1.00. Also, 56 of the 80 invalid
+    edits are out-of-range field values refused by the score reader (exit 4), that is schema or range checks rather
+    than semantic faults.
+16. **X7 interpretation corrected (no procedure change).** The composite score in `analyze` uses a fixed genre weight
+    profile chosen from the project's preset, and its weights were never varied. The τ endpoint compares that fixed
+    composite with random weightings of five other objectives, so it does not measure dependence on the composite's
+    own weights. The 0.68 endpoint has a random-ranking expectation of 0.70. Reference values are in
+    `posthoc_x7_null.py`.

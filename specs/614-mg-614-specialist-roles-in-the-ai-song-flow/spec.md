@@ -148,8 +148,15 @@ the score's length is within 10% of the plan's total bars.
 - A provider without tool use: each specialist uses the single request (as MG-611), still with the guard facts.
 - Offline flow (plan from the offline fallback): the specialists run offline and still stage native proposals.
 - Two specialists proposing overlapping cells: the review defers the later one as a conflict with a reason.
-- Cancellation before a specialist: no further role runs (existing rule).
-- Step budget: 12 role steps of the 16 allowed; a smaller step budget skips later roles with a logged reason.
+- Cancellation before or during a specialist: the coordinator checks for cancellation before every role and the
+  role's tool loop checks it between turns, so a requested cancel stops the tool loop at its next turn; a provider
+  request already in flight is not interrupted and is never resent. The session then ends Cancelled before the next role
+  and before the review merge, so the cancelled run stages no further proposals (proposals staged earlier stay
+  decidable) and nothing is applied.
+- Step budget: the AI song role list has 13 roles - 3 analysts, music theorist, the 5 specialists, transition
+  specialist, independent critic, revision specialist and the reviewer. The reviewer's merge is not counted as a step,
+  so a run takes 12 role steps of the 16 allowed (4 to spare); a smaller step budget skips later roles with a logged
+  reason. 11 of the 12 stepped roles may use the provider (all but the offline revision specialist).
 - Resume of an interrupted durable run keeps the same role list; an older resume record without one uses the default roles.
 - An unusable model answer from a specialist: its native candidate is kept and the fallback reason is logged.
 
@@ -163,15 +170,24 @@ the score's length is within 10% of the plan's total bars.
 - **FR-002**: The default coordinator session MUST keep its current roles and order; only sessions that list the
   specialists run them.
 - **FR-003**: The AI song flow's generation MUST run the default session roles plus the five specialists.
-- **FR-004**: Each specialist MUST be assigned at most one track (and the form specialist one section of the melody
-  track) by a deterministic rule from track roles; assignments of different roles MUST NOT share a (track, section)
-  window.
+- **FR-004**: Each specialist MUST be assigned at most one (track, section) window by the deterministic rule in
+  Clarifications (only tracks with notes count; a specialist's section is the first plan section its track plays in,
+  except the form specialist, which takes the last section of the next remaining pitched track that plays in two or
+  more sections, else the melody track's last section); a specialist with no matching track MUST record the "no track"
+  reason and stage nothing of its own; assignments of different roles MUST NOT share a (track, section) window.
 - **FR-005**: Each specialist that may use the provider MUST be offered its MG-611 tool set through the existing tool
   policy and fair call share, and its request MUST name its track and section and carry the guard facts.
 - **FR-006**: The guard facts MUST be measured from the session's snapshot, be labelled as guards (not quality
   judgements) and also be written to the run log.
 - **FR-007**: Each specialist MUST stage its output only as proposals through the review merge; nothing is applied
-  without the person's approval; locked material is never changed.
+  without the person's approval; locked material is never changed. Every specialist proposal (native candidate,
+  fallback regeneration or tool proposal) MUST pass the same merge checks as other roles' proposals: it is refused as
+  invalid when prepared on a sequence or content revision other than the merge base (stale base), when its dry run
+  fails, or when the dry run reports a lock violation; only proposals that pass are staged.
+- **FR-008a** (fair share, measurable): Each provider role's call allowance MUST be computed when the role starts as the fair share
+  ceil(L / R), where L is the session's provider calls left and R is the number of provider-using roles from this role up
+  to the reviewer (11 at the first analyst of an AI song run: 32 calls give 3 calls each at the start); a tool loop is
+  offered only when at least 2 calls are left and gets min(max(per-role limit, tool turns), L, max(2, fair share)) calls.
 - **FR-008**: Total provider calls of a generation MUST stay within the session budget (32 in the AI song flow).
 - **FR-009**: The session report MUST record the number of staged proposals per role, and the run log MUST hold one line
   with those counts when specialists ran; the flow's final status MUST name the counts.
@@ -200,7 +216,15 @@ the score's length is within 10% of the plan's total bars.
 - **SC-004**: The song's length is within 10% of the plan's total bars.
 - **SC-005**: The six provider-using coordinator roles each start once in the run.
 - **SC-006**: Existing coordinator, role tool-use and AI song flow tests pass unchanged except where they asserted that
-  the melody specialist is not runnable.
+  the melody specialist is not runnable. The regression suites that must stay green are named: `core.specialist_roles`,
+  `core.role_tool_use`, `core.ai_song_flow`, `test_orch_coordination`, `test_ai_song_flow`, `test_composer_resume_run`,
+  the composer/journeys suites, `usability.task_success_smoke` (its oracle of at most 32 provider calls), the role
+  catalog, full-song and agentviz tests, and the `governance.*`/`docs.*` checks.
+- **SC-007**: Evidence in `.autonomy/evidence/MG-614/`: the red-phase log (`red-phase.log`) recorded before the
+  implementation, raw test logs of the targeted Release run (`ctest-release-targeted.log`), the core-only Release run
+  (`ctest-core-release.log`) and the `governance.*`/`docs.*` run (`ctest-governance-docs.log`), the mocked-run summary
+  (`mock-run-summary.txt`) labelled as a mock (not a real model) and a README naming the source revision; no benefit
+  claimed.
 
 ## Assumptions
 

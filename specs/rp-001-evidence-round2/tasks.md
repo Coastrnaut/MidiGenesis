@@ -1,0 +1,88 @@
+# Tasks: Evidence round 2 (RP-WP1)
+
+**Input**: specs/rp-001-evidence-round2/ (spec.md, plan.md, research.md, data-model.md, contracts/reason-evidence.md)
+**Ledger mapping**: RP-038..RP-117 = C01-R1..C20-R4 in order (RP-(38+4*(c-1)+(r-1))). Ledger status is authoritative;
+a task here is checked only when every RP ID it names is `done` or `blocked` with a reason in `docs/lab/paper/ledger.json`.
+Paths below are relative to `docs/lab/paper/` unless they start with `specs/` or `out/`.
+Format: `- [ ] T### [P] [US#] description (RP IDs) path`.
+
+## Phase 1: Setup
+- [ ] T001 Add a worker-brief addendum for round 2 (direct definition, >=6-query no-direct trail, `argument_note`, `no_direct_search`, `source_url`) to lit/WORKER-BRIEF.md
+- [X] T002 Render `argument_note` and `no_direct_search` under each reason in tools/integrate.py (assertionoutline.md output); refuse to count a new round-2 link without `cache_sha256` and `source_url` (FR-004, SC-004); other counting rules unchanged
+
+## Phase 2: Foundational
+- [X] T003 Snapshot the round-1 baseline counts (201 links, 43 reasons with >=3, 29-35 no-direct) into specs/rp-001-evidence-round2/baseline.md from validation-report.md
+- [X] T004 Assign five disjoint worker groups (C01-C03+C17, C04-C06+C11, C07-C09+C20, C10+C12-C14, C15+C16+C18+C19) as in round 1; workers write only lit/C##.json, lit/search-log-C##.jsonl, lit/screening-C##.csv
+
+## Phase 3: User Story 1 - Thin and indirect reasons strengthened (P1)
+Goal: 51 P1 reasons reach 3 counted links with >=1 direct, or a logged no-direct trail. Independent test: rerun
+tools/integrate.py; each listed reason shows >=3 counted links or its search trail.
+
+- [X] T005 [P] [US1] C01 P1 evidence: R3 RP-040 (2/0), R4 RP-041 (3/0) in lit/C01.json
+- [X] T006 [P] [US1] C02 P1 evidence: R1 RP-042 (2/0), R2 RP-043 (2/1), R4 RP-045 (3/0) in lit/C02.json
+- [X] T007 [P] [US1] C03 P1 evidence: R3 RP-048 (2/1), R4 RP-049 (3/0) in lit/C03.json
+- [X] T008 [P] [US1] C04 P1 evidence: R1 RP-050 (3/0), R2 RP-051 (2/0), R4 RP-053 (0/0) - blocked reason first; stay blocked or narrow with original kept in lit/C04.json
+- [X] T009 [P] [US1] C05 P1 evidence: R2 RP-055 (2/1) in lit/C05.json
+- [X] T010 [P] [US1] C06 P1 evidence: R2 RP-059 (2/0), R3 RP-060 (2/2) in lit/C06.json
+- [X] T011 [P] [US1] C07 P1 evidence: R1 RP-062 (3/0), R2 RP-063 (3/0), R3 RP-064 (3/0), R4 RP-065 (2/0) in lit/C07.json
+- [X] T012 [P] [US1] C09 P1 evidence: R1 RP-070 (3/0), R2 RP-071 (2/0), R3 RP-072 (2/0), R4 RP-073 (2/0) in lit/C09.json
+- [X] T013 [P] [US1] C10 P1 evidence: R1 RP-074 (3/0), R2 RP-075 (3/0), R3 RP-076 (3/0), R4 RP-077 (2/0) in lit/C10.json
+- [X] T014 [P] [US1] C11 P1 evidence: R1 RP-078 (2/2), R2 RP-079 (2/1) in lit/C11.json
+- [X] T015 [P] [US1] C12 P1 evidence: R1 RP-082 (3/0), R2 RP-083 (2/0), R3 RP-084 (3/0), R4 RP-085 (2/0) in lit/C12.json
+- [X] T016 [P] [US1] C13 P1 evidence: R1 RP-086 (2/2), R2 RP-087 (2/2), R3 RP-088 (2/1), R4 RP-089 (2/0) in lit/C13.json
+- [X] T017 [P] [US1] C14 P1 evidence: R1 RP-090 (2/0), R3 RP-092 (2/0), R4 RP-093 (2/0) in lit/C14.json
+- [X] T018 [P] [US1] C16 P1 evidence: R1 RP-098 (2/2), R2 RP-099 (2/0) in lit/C16.json
+- [X] T019 [P] [US1] C17 P1 evidence: R1 RP-102 (3/0), R2 RP-103 (2/1), R3 RP-104 (2/0), R4 RP-105 (2/1) in lit/C17.json
+- [X] T020 [P] [US1] C18 P1 evidence: R1 RP-106 (2/0), R4 RP-109 (2/2) in lit/C18.json
+- [X] T021 [P] [US1] C19 P1 evidence: R1 RP-110 (2/0), R3 RP-112 (2/0), R4 RP-113 (2/1) in lit/C19.json
+- [X] T022 [P] [US1] C20 P1 evidence: R2 RP-115 (2/2), R4 RP-117 (2/1) in lit/C20.json
+
+## Phase 4: User Story 2 - Argument note on every reason (P1)
+Goal: 80 of 80 reasons carry an `argument_note`. Independent test: assertionoutline.md shows a note per reason naming
+counterevidence or "none found after search".
+
+- [X] T023 [P] [US2] Argument notes (joint entailment + strongest counterevidence, <=4 sentences) for C01-C03, C17 (RP-038..RP-049, RP-102..RP-105) in lit/C##.json
+- [X] T024 [P] [US2] Argument notes (joint entailment + strongest counterevidence, <=4 sentences) for C04-C06, C11 (RP-050..RP-061, RP-078..RP-081) in lit/C##.json
+- [X] T025 [P] [US2] Argument notes (joint entailment + strongest counterevidence, <=4 sentences) for C07-C09, C20 (RP-062..RP-073, RP-114..RP-117) in lit/C##.json
+- [X] T026 [P] [US2] Argument notes (joint entailment + strongest counterevidence, <=4 sentences) for C10, C12-C14 (RP-074..RP-077, RP-082..RP-093) in lit/C##.json
+- [X] T027 [P] [US2] Argument notes (joint entailment + strongest counterevidence, <=4 sentences) for C15, C16, C18, C19 (RP-094..RP-101, RP-106..RP-113) in lit/C##.json
+
+## Phase 5: User Story 3 - P2 reasons to the same standard (P2)
+Goal: 29 P2 reasons get a counterevidence check and replacement of any flagged link. Independent test: as US1/US2 on P2 reasons.
+
+- [ ] T028 [P] [US3] C01 P2 counterevidence check and flagged-link replacement: R1 RP-038, R2 RP-039 in lit/C01.json
+- [ ] T029 [P] [US3] C02 P2 counterevidence check and flagged-link replacement: R3 RP-044 in lit/C02.json
+- [ ] T030 [P] [US3] C03 P2 counterevidence check and flagged-link replacement: R1 RP-046, R2 RP-047 in lit/C03.json
+- [ ] T031 [P] [US3] C04 P2 counterevidence check and flagged-link replacement: R3 RP-052 in lit/C04.json
+- [ ] T032 [P] [US3] C05 P2 counterevidence check and flagged-link replacement: R1 RP-054, R3 RP-056, R4 RP-057 in lit/C05.json
+- [ ] T033 [P] [US3] C06 P2 counterevidence check and flagged-link replacement: R1 RP-058, R4 RP-061 in lit/C06.json
+- [ ] T034 [P] [US3] C08 P2 counterevidence check and flagged-link replacement: R1 RP-066, R2 RP-067, R3 RP-068, R4 RP-069 in lit/C08.json
+- [ ] T035 [P] [US3] C11 P2 counterevidence check and flagged-link replacement: R3 RP-080, R4 RP-081 in lit/C11.json
+- [ ] T036 [P] [US3] C14 P2 counterevidence check and flagged-link replacement: R2 RP-091 in lit/C14.json
+- [ ] T037 [P] [US3] C15 P2 counterevidence check and flagged-link replacement: R1 RP-094, R2 RP-095, R3 RP-096, R4 RP-097 in lit/C15.json
+- [ ] T038 [P] [US3] C16 P2 counterevidence check and flagged-link replacement: R3 RP-100, R4 RP-101 in lit/C16.json
+- [ ] T039 [P] [US3] C18 P2 counterevidence check and flagged-link replacement: R2 RP-107, R3 RP-108 in lit/C18.json
+- [ ] T040 [P] [US3] C19 P2 counterevidence check and flagged-link replacement: R2 RP-111 in lit/C19.json
+- [ ] T041 [P] [US3] C20 P2 counterevidence check and flagged-link replacement: R1 RP-114, R3 RP-116 in lit/C20.json
+
+## Phase 6: Review, integration and closure
+- [X] T042 Independent re-review of every new or flagged link by a reviewer from another group into lit/review-round2-<group>.json (identity_ok, locator_checked, finding_accurate, verdict)
+- [ ] T043 Merge search logs and screening, rerun `python -I tools/integrate.py`, reconcile the no-direct baseline (29 vs 35, see baseline.md) from claim-evidence-matrix.csv, check validation-report.md against SC-001..SC-004
+- [ ] T044 Close RP-038..RP-117 in ledger.json with evidence paths and final counts per reason (SC-005)
+- [ ] T045 Record shortfalls against SC-001/SC-002 honestly in validation-report.md notes and specs/rp-001-evidence-round2/status.md
+
+## Dependencies
+T001-T002 before workers start; T003-T004 before Phase 3. US1 and US3 tasks run in parallel per worker group (disjoint
+lit/C##.json). US2 notes for a claim follow that claim's US1/US3 task. Phase 6 follows all story tasks; WP2
+(specs/rp-002-argument-nodes) starts per claim once that claim's four RP IDs are closed.
+
+## Parallel example
+Five workers, one per group in T004, each running its US1 then US3 then US2 tasks.
+
+## Strategy
+MVP = US1 for the C04-R4 blocked reason and the 20 reasons at 2/0, then the rest of US1, then US2, then US3.
+
+## Phase 7: Convergence
+- [ ] T046 Require in the round-2 worker-brief addendum (T001) that each reason's search log includes at least one query aimed at contrary or null results, and audit this per reason before closure in lit/search-log-C##.jsonl per FR-014 (missing)
+- [ ] T047 Have a reviewer other than the spec author evaluate specs/rp-001-evidence-round2/checklists/evidence.md (CHK001-CHK022) and fold any failing item into spec.md per plan: honest-claims gate (missing)
+- [ ] T048 Add `argument_note` and `no_direct_search` fields to all 20 docs/lab/paper/lit/C##.json files (none present on 2026-12-03) per FR-006, FR-002 (missing)

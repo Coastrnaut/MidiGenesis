@@ -1,0 +1,63 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2405.09901,Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models,2024,full_text,include,finding verified in full text,C02-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,include,finding verified in full text,C02-R1; C02-R3
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures,2020,full_text,include,finding verified in full text,C02-R1
+doi:10.1109/tmm.2022.3161851,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2023,full_text,include,finding verified in full text,C02-R2
+arxiv:2208.14345,MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks,2022,full_text,include,finding verified in full text,C02-R2
+doi:10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2019,full_text,include,finding verified in full text,C02-R2
+arxiv:2010.07518,"Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",2020,full_text,include,finding verified in full text,C02-R3
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,include,finding verified in full text,C02-R3
+arxiv:2305.15771,On the Planning Abilities of Large Language Models - A Critical Investigation,2023,full_text,include,finding verified in full text,C02-R4
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,finding verified in full text,C02-R4
+doi:10.60588/d7ck-vb39,Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation,2026,full_text,include,contrary evidence verified in full text,C02-R1
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,contrary evidence verified in full text,C02-R1
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,contrary evidence verified,C02-R2
+arxiv:2110.05020,MELONS: generating melody with long-term structure using transformers and structure graph,2022,full_text,exclude,PDF text extraction did not yield results pages reliably; not cited,C02-R1
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,abstract,exclude,implicit structure via attention; used only through Schon & Tompits,C02-R1
+arxiv:2301.04488,WuYun: Exploring hierarchical skeleton-guided melody generation,2023,title,exclude,not read; overlaps MusicFrameworks,C02-R1
+arxiv:2403.07995,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,full_text,exclude,review (secondary); used for backward chaining and closest work,C02
+doi:10.1177/20592043241234758,"The Interconnections of Music Structure, Harmony, Melody, Rhythm, and Predictivity",2024,abstract,exclude,full text blocked by publisher bot check; not bypassed,C02-R3
+arxiv:2512.11348,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,title,exclude,not read,C02-R1
+doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,title,exclude,not read,C02-R1
+doi:10.1109/icassp43922.2022.9747802,MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph,2022,full_text,include,revision 2: explicit song-level structure graph improves rated structure,C02-R1
+doi:10.5281/zenodo.7316611,Pop Music Generation with Controllable Phrase Lengths,2022,full_text,include,revision 2: ablation of explicit boundary-position events,C02-R3
+arxiv:2209.00182,What is missing in deep music generation? A study of repetition and structure in popular music,2022,full_text,include,revision 2: learned VAE does not mark phrase ends,C02-R3
+doi:10.1145/3503161.3548084,Structure-Enhanced Pop Music Generation via Harmony-Aware Learning,2022,full_text,exclude,"harmony tokens as structure indicators, no boundary-placement test; objective table garbled in extraction",C02-R3
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,revision 2: self-correction works with reliable external feedback,C02-R4
+arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,revision 2: contrary (intrinsic feedback fixes omissions on constrained generation),C02-R4
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,full_text,include,revision 2: contrary (architectural alternative),C02-R1
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line,2020,full_text,include,revision 2: moved from support to contrary (SI15 not improved),C02-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,revision 2: dropped per review (no hierarchy ablation),C02-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,"revision 2: dropped per review (no frame ablation, chords copied)",C02-R3
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,exclude,revision 2: dropped per review (no boundary analysis),C02-R3
+doi:10.1109/icassp49357.2023.10095098,Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach,2023,full_text,include,"cascaded vs end-to-end, SI and listener structureness",C02-R1
+arxiv:2301.04488,WuYun: Exploring hierarchical skeleton-guided melody generation using knowledge-enhanced deep learning,2023,full_text,exclude,"note-level skeleton, not a whole-song form layer; short melodies",C02-R1
+arxiv:2205.08579,The Power of Fragmentation: A Hierarchical Transformer Model for Structural Segmentation in Symbolic Music Generation,2023,full_text,exclude,attention architecture without explicit form layer,C02-R1
+doi:10.1007/978-3-031-56992-0_3,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,full_text,exclude,"survey restating primary works already linked (MELONS, WuYun)",C02-R1
+doi:10.1007/978-3-031-90167-6_1,Yin-Yang: Developing Motifs with Long-Term Structure and Controllability,2025,full_text,include,explicit motif development vs motif-prompted transformers,C02-R2
+doi:10.1109/access.2023.3287271,Motif Transformer: Generating Music With Motifs,2023,title,exclude,not read; R2 reached 3 links,C02-R2
+arxiv:2607.11334,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,full_text,include,"LLM music output, external verifier vs Self-Refine",C02-R4
+doi:10.5281/zenodo.5625667,Controllable Deep Melody Generation via Hierarchical Music Structure Representation (alias of doi:10.5281/zenodo.5574609),2021,full_text,exclude,"RP-042: identity, sha256 and locator verified; structure copied in all listening conditions, ~1 min excerpts, melody liking not structure; review drop stands",C02-R1
+doi:10.1109/ijcnn52387.2021.9533493,Hierarchical Recurrent Neural Networks for Conditional Melody Generation with Long-term Structure,2021,full_text,exclude,"RP-042: identity, sha256 and locator verified; bar-level hierarchy, 13-44 s fragments, no whole-song layer (fails because test)",C02-R1
+doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,title_abstract,defer,RP-042: possible direct lead (skeleton plan vs MuseFormer); full text not read; for the lead,C02-R1
+arxiv:2606.03169,SketchSong: Hierarchical Song Generation with Sketch Planning and Fine-Grained Multi-Track Modeling,2026,title_abstract,exclude,"RP-042: audio song generation, not symbolic or LLM music generation",C02-R1
+doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,full_text,include,"RP-042: full text read (supersedes the deferred row); cascade vs flat MuseFormer on structural error; indirect (excerpts, objective only)",C02-R1
+arxiv:2611.01047,How Close to the Theme? Similarity-Label Conditioning for Game Music Generation,2026,full_text,include,RP-043: verified; supports controllable and measurable recurrence of a given theme only,C02-R2
+doi:10.1017/s0890060414000687,Developing and evaluating computational models of musical style,2016,full_text,include,RP-043: verified; contrary (pattern inheritance not rated more stylistically successful); note for the lead: Theme Transformer is direct in C02.json but indirect in the matrix (left unchanged),C02-R2
+doi:10.5281/zenodo.4245421,Rule mining for local boundary detection in melodies,2020,full_text,include,RP-044: verified; direct for clause (a) only (folk and chorale),C02-R3
+doi:10.1080/09298215.2017.1367010,Simulating melodic and harmonic expectations for tonal cadences using probabilistic models,2017,full_text,include,RP-044: verified (accepted manuscript); direct for clause (a) only (Haydn),C02-R3
+doi:10.1525/mp.2014.31.5.397,Perceiving the Classical Cadence,2014,full_text,include,RP-044: verified; indirect (perception of closure),C02-R3
+arxiv:2310.08118,Can Large Language Models Really Improve by Self-critiquing Their Own Plans?,2023,full_text,include,RP-045: verified; indirect (scout 'direct' overridden: Blocksworld); same group as Valmeekam 2023,C02-R4
+arxiv:2405.20625,Robust Planning with LLM-Modulo Framework: Case Study in Travel Planning,2024,full_text,include,RP-045: verified; indirect; same group,C02-R4
+doi:10.52202/075280-3459,Leveraging Pre-trained Large Language Models to Construct and Utilize World Models for Model-based Task Planning,2023,full_text,include,"RP-045: verified; indirect; factual errors fixed by human experts, validator half via VAL plan backprompting",C02-R4
+doi:10.31224/7995,Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs,2026,full_text,include,"RP-045: found by no-direct trail; verified; direct (music), no self-critique arm",C02-R4
+arxiv:2610.33434,DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets,2026,full_text,include,RP-045: contrary (checker did not raise rated quality),C02-R4
+arxiv:2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,title_abstract,exclude,"RP-045: verifier used as RL training reward, not feedback on plans",C02-R4
+arxiv:2609.34994,From One-Shot Generation to Incremental Music Composition,2026,title_abstract,exclude,"RP-045: checker admission measures fine-tuning, not validator feedback",C02-R4
+arxiv:2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,full_text,include,RP-042/RP-139: contrary (structure metrics not perceptually validated),C02-R1
+doi:10.1007/978-3-031-56992-0_3,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,full_text,include,RP-042/RP-043/RP-139: contrary per lead (perceptual grounding and development unsolved); earlier secondary-survey exclusion revised,C02-R1;C02-R2
+arxiv:2407.21531,"Can LLMs ""Reason"" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",2024,full_text,include,RP-043/RP-139: contrary (LLMs copy the given motif or miss the form),C02-R2
+arxiv:2010.12325,A Computational Evaluation of Musical Pattern Discovery Algorithms,2020,full_text,include,RP-043/RP-139: contrary (pattern measures disagree with annotators),C02-R2
+arxiv:2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2024,full_text,include,RP-045/RP-139: contrary (resampling with sound verifier matches feedback in 2 of 3 domains),C02-R4
+arxiv:2612.02313,When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents,2026,full_text,include,RP-045/RP-139: contrary (best-of-N beats iterative feedback at equal budget on hard problems),C02-R4
+arxiv:2606.14574,SIMMER: Benchmarking Latent Failures in LLM Executable Planning with a World Model,2026,full_text,include,RP-045/RP-139: contrary (validators miss unmodelled latent failures),C02-R4

@@ -1,0 +1,21 @@
+# Contract: C12 node block
+
+Uses the block of `specs/rp-002-argument-nodes/contracts/argument-node.md`:
+
+```markdown
+### C12 (RP-129) - Budget reservation and bounded calls
+- **Claim (final):** ...
+- **Warrant:** C12, because R1 ...; R2 ...; R3 ...; R4 ... Together ...
+- **Qualifiers:** ...
+- **Strongest counterargument:** <C12 register entry>. **Response:** concession (trade-off) ...; rebuttal (scope) ...
+- **Experiments:** no X tests C12 (no network, no spend); X4 ... (substrate); §4 ... (exploratory)
+- **Edges:** qualifies C04, C05, C06 (...); depends on C09 (...); depends on C11 (...); depends on C10 (...)
+- **Check:** pending adversarial check (lead)
+```
+
+Acceptance:
+1. six content fields present (Check line is extra);
+2. <= ~250 words, hard limit 275, counted over the whole block;
+3. every factual sentence cites a work (author year), a register entry or an experiments.md result;
+4. no sentence claims a measured predictability gain or better music;
+5. statements resting only on unreviewed merged links are not allowed; those that use them say "(pending re-review)".

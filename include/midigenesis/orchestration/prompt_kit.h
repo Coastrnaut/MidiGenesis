@@ -41,6 +41,23 @@ std::vector<std::string> promptPlaceholders(std::string_view text);
 // (a value without placeholder); the message names it. Values are inserted literally (never re-expanded).
 Result<std::string> renderPrompt(const PromptEntry& entry, const std::map<std::string, std::string>& values);
 
+// ---------------- songwriter guide (MG-628, research EP-18) ----------------
+// Contract: specs/628-mg-628-songwriter-guide-in-role-prompts/contracts/songwriter-prompts.md.
+inline constexpr int kRolePromptVersionHistorical = 1;  // role.commentary.system v1 (the MG-206 inline text)
+inline constexpr int kRolePromptVersionGuide = 2;       // v1 plus the part excerpt songwriter.role.<role>
+// The generation specialists with a part excerpt: form_specialist, melody_specialist, bass_specialist,
+// rhythm_specialist, orchestrator.
+const std::vector<std::string>& songwriterGuideRoles();
+// Newest songwriter.role.<role> entry; nullptr for roles without one.
+const PromptEntry* songwriterRoleExcerpt(std::string_view role);
+// The commentary system prompt: role.commentary.system v2 with the excerpt when `guideRole` has one, else v1 (also the
+// fallback if rendering fails). v1 equals the earlier inline text byte for byte.
+std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole = {});
+// The planner system prompt of a plan prompt version. 1 and 2: plan.system vN, a blank line, mgl::modelReference()
+// (unchanged since MG-625). 3: plan.system v3, songwriter.guide, mgl::modelReference() and
+// mgl.reference.songwriting. Any other value: version 2.
+std::string composedPlanSystemPrompt(int version);
+
 // Engines and constructs the plan prompt tells the model to avoid (lab K3/K4, engine cookbook, songs trials).
 const std::vector<std::string>& planAvoidEngines();
 const std::vector<std::string>& planUnrealisedConstructs();

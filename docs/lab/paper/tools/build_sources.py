@@ -1,0 +1,755 @@
+"""Build the paper's source register: one record per distinct work cited in lit/C##.json (links and contrary entries),
+merged with the independent review verdicts (same counting rule as tools/integrate.py), the 16 compared systems of
+novelty-matrix.md and bibliography.bib.
+
+Writes (under docs/lab/paper/): sources.json, sources.csv, SOURCES.md.
+
+PDF URL resolution, in order of preference (pdf_url_method):
+  cache-match  round-2 source_url recorded with a cache_path, and the cached file's sha256 equals the recorded hash;
+               or an arXiv vN URL whose bytes were fetched once and hashed equal to the cached file (--check-arxiv)
+  arxiv        https://arxiv.org/pdf/<id>[vN] (vN pinned when known from the cache file name, the matrix, the
+               worker's version note, or the latest vN named by arxiv.org's PDF response;
+               the arXiv id itself is resolved through OpenAlex (doi 10.48550/arXiv.<id>); no arXiv query API)
+  acl          ACL Anthology landing -> <landing>.pdf
+  manual       a recorded direct-PDF URL (landing url or round-2 source_url that serves a PDF)
+  openalex-oa  OpenAlex best_oa_location.pdf_url for the DOI
+  none         nothing resolvable (reason recorded)
+
+Network: only for identifiers not yet in the resolution cache kept inside sources.json (OpenAlex works by DOI or id,
+optional arXiv version checks against https://arxiv.org/pdf/<id>), so reruns are offline. --offline forbids any request,
+--refresh re-queries. An OpenAlex key is optional: read from the file named by --openalex-key-file or the
+OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer header; it is never printed, logged or written.
+
+usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
+Cached copies are looked up in docs/pdf first (gitignored; filled by tools/downloads.py), then in the
+research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
+(run from anywhere; paths are resolved relative to this file)
+"""
+import argparse
+import csv
+import glob
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAPER = os.path.dirname(HERE)
+REPO = os.path.abspath(os.path.join(PAPER, "..", "..", ".."))
+DEFAULT_PDF_DIR = os.path.join(REPO, "docs", "pdf")
+DEFAULT_CACHE = os.path.join(REPO, ".claude", "worktrees", "research-paper", "out", "paper-cache")
+UA = "MidiGenesis-research-sources/1.0"
+CLAIMS = [f"C{i:02d}" for i in range(1, 21)]
+# Cached copies of compared systems that were read without a recorded sha256 and whose file name does not carry an
+# arXiv id (identified from novelty-matrix.md, section 1). Matched by name only (cache_status name-only).
+MANUAL_CACHE_NAMES = {
+    "doi:10.31224/7995": ["engrxiv-7995.pdf"],                                  # StruSpec, engrXiv preprint
+    "doi:10.5281/zenodo.8329764": ["zenodo-8329765-okuda-aimc2023.pdf"],        # Okuda and Jo, AIMC 2023 (record 8329765)
+}
+
+sys.path.insert(0, HERE)
+import integrate  # noqa: E402  (reuse load_reviews / countable / norm_key)
+
+ARXIV_RE = re.compile(r"^(?:arxiv-|ax-)?((?:\d{4}\.\d{4,5})|(?:[a-z\-]+_\d{7}))(v\d+)?\.pdf$", re.I)
+
+
+# ----------------------------------------------------------------------------------------------- helpers
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def first_url(s):
+    m = re.search(r"https://\S+", s or "")
+    return m.group(0).rstrip(").,;") if m else ""
+
+
+def norm_doi(d):
+    d = (d or "").strip().lower()
+    d = re.sub(r"^https?://(dx\.)?doi\.org/", "", d)
+    return d[4:] if d.startswith("doi:") else d
+
+
+def looks_pdf_url(u):
+    lu = (u or "").lower()
+    return lu.startswith("https://") and (lu.endswith(".pdf") or lu.endswith("/download") or lu.endswith("/content")
+                                         or "/article/download/" in lu or "/bitstreams/" in lu)
+
+
+class Net:
+    def __init__(self, offline, key_file=None):
+        self.offline = offline
+        self.key_file = key_file
+        self.last = defaultdict(float)
+        self.requests = 0
+        self._key = None
+
+    def key(self):
+        if self._key is None:
+            try:
+                self._key = re.sub(r"\s+", "", open(self.key_file, encoding="utf-8").read()) if self.key_file else ""
+            except OSError:
+                self._key = ""
+        return self._key
+
+    def get(self, url, gap, headers=None, timeout=60):
+        if self.offline:
+            raise RuntimeError("offline")
+        if not url.startswith("https://"):
+            raise ValueError("https only")
+        host = urllib.parse.urlparse(url).hostname
+        wait = self.last[host] + gap - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    return r.status, r.read()
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt:
+                    raise
+                time.sleep(60)  # back off on 429, retry once
+            finally:
+                self.last[host] = time.time()
+                self.requests += 1
+
+
+# ----------------------------------------------------------------------------------------------- inputs
+def load_bib():
+    out = []
+    text = open(os.path.join(PAPER, "bibliography.bib"), encoding="utf-8").read()
+    for m in re.finditer(r"@(\w+)\{([^,]+),(.*?)\n\}", text, re.S):
+        fields = dict((k.lower(), v) for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\}\s*,?\s*$", m.group(3), re.M))
+        out.append({"type": m.group(1), "key": m.group(2).strip(), **fields})
+    return out
+
+
+def load_compared():
+    """Rows of the section-1 table of novelty-matrix.md (Key | Work | Identity | Read)."""
+    text = open(os.path.join(PAPER, "novelty-matrix.md"), encoding="utf-8").read()
+    sec = text.split("## 1.", 1)[1].split("\n## ", 1)[0]
+    rows = []
+    for line in sec.splitlines():
+        if not line.startswith("| ") or line.startswith("| Key") or line.startswith("|---"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 4 or cells[0] in ("Item",):
+            continue
+        work = cells[1]
+        name = re.sub(r"\s*\(added.*?\)", "", cells[0]).strip()
+        arx = re.findall(r"arXiv:(\d{4}\.\d{4,5})(v\d+)?", work)
+        dois = [d.rstrip(".,;)") for d in re.findall(r"doi:(10\.\S+)", work)]
+        title = re.search(r"\*(.+?)\*", work)
+        rows.append({"system": name, "arxiv": [a for a, _ in arx], "arxiv_versions": {a: v for a, v in arx if v},
+                     "dois": [norm_doi(d) for d in dois], "title": title.group(1) if title else "",
+                     "authors": work.split(",")[0].strip(), "work": work})
+    return rows
+
+
+def load_links():
+    """All link and contrary entries of lit/C##.json with their review verdicts (integrate.py counting rule)."""
+    rev, _, _ = integrate.load_reviews()
+    uses = []
+    for cid in CLAIMS:
+        f = os.path.join("lit", f"{cid}.json")
+        if not os.path.exists(f):
+            continue
+        d = json.load(open(f, encoding="utf-8"))
+        for r in d.get("reasons", []):
+            seen = set()
+            for l in r.get("links", []):
+                k = integrate.norm_key(l.get("work_key"))
+                rv = rev.get((r["id"], k))
+                ok = integrate.countable(rv) and l.get("access") == "full_text" and k not in seen
+                if ok:
+                    seen.add(k)
+                rverd = str((rv or {}).get("verdict") or "").lower()
+                if ok:
+                    verdict = "counted"
+                elif not rv:
+                    verdict = "unreviewed"
+                elif rverd == "reject":
+                    verdict = "rejected"
+                elif rverd in ("partial", "weak"):
+                    verdict = "partial"
+                elif rverd == "supports":
+                    verdict = "not_counted"  # supports, but identity/locator/finding check or access failed
+                else:
+                    verdict = rverd or "unreviewed"
+                uses.append({"claim": cid, "reason": r["id"], "kind": "link", "link": l, "verdict": verdict,
+                             "review_verdict": rverd or None,
+                             "directness": (rv or {}).get("directness") or l.get("directness"),
+                             "round": 2 if (l.get("revision") or 0) >= 3 else 1})
+            for c in r.get("contrary", []):
+                k = integrate.norm_key(c.get("work_key"))
+                if not k:
+                    continue
+                uses.append({"claim": cid, "reason": r["id"], "kind": "contrary", "link": c, "verdict": "contrary",
+                             "review_verdict": None, "directness": c.get("directness"),
+                             "round": 2 if (c.get("revision") or 0) >= 3 else 1})
+    return uses
+
+
+# ----------------------------------------------------------------------------------------------- resolvers
+def openalex_batch(net, rc, dois, ids, refresh):
+    oa = rc.setdefault("openalex", {})
+    todo_d = [d for d in sorted(set(dois)) if refresh or f"doi:{d}" not in oa]
+    todo_i = [i for i in sorted(set(ids)) if refresh or f"id:{i}" not in oa]
+    sel = "id,doi,title,publication_year,best_oa_location,open_access,primary_location,authorships,type"
+    hdr = {"Authorization": "Bearer " + net.key()} if net.key() else {}
+
+    def run(filt, vals, prefix, keyf):
+        for i in range(0, len(vals), 40):
+            chunk = vals[i:i + 40]
+            url = ("https://api.openalex.org/works?per-page=50&select=" + sel + "&filter=" + filt + ":"
+                   + urllib.parse.quote("|".join(chunk), safe="|/:"))
+            try:
+                st, body = net.get(url, 1.0, hdr)
+                res = json.loads(body).get("results", [])
+            except Exception as e:  # noqa: BLE001
+                print(f"  openalex batch failed ({type(e).__name__})")
+                continue
+            got = {}
+            for w in res:
+                got[keyf(w)] = w
+            for v in chunk:
+                w = got.get(v.lower())
+                if not w:
+                    oa[f"{prefix}:{v}"] = {"found": False}
+                    continue
+                b = w.get("best_oa_location") or {}
+                oa[f"{prefix}:{v}"] = {
+                    "found": True, "id": (w.get("id") or "").rsplit("/", 1)[-1], "title": w.get("title"),
+                    "year": w.get("publication_year"), "type": w.get("type"),
+                    "authors": "; ".join(((a.get("author") or {}).get("display_name") or "")
+                                         for a in (w.get("authorships") or [])),
+                    "venue": ((w.get("primary_location") or {}).get("source") or {}).get("display_name"),
+                    "is_oa": (w.get("open_access") or {}).get("is_oa"),
+                    "oa_status": (w.get("open_access") or {}).get("oa_status"),
+                    "best_oa_pdf_url": b.get("pdf_url"), "best_oa_landing_url": b.get("landing_page_url"),
+                    "best_oa_license": b.get("license"), "best_oa_version": b.get("version"),
+                    "checked": time.strftime("%Y-%m-%d")}
+
+    if net.offline:
+        return
+    if todo_d:
+        print(f"  OpenAlex: {len(todo_d)} DOIs")
+        run("doi", todo_d, "doi", lambda w: norm_doi(w.get("doi")))
+    if todo_i:
+        print(f"  OpenAlex: {len(todo_i)} ids")
+        run("openalex", todo_i, "id", lambda w: (w.get("id") or "").rsplit("/", 1)[-1].lower())
+
+
+def arxiv_version_check(net, rc, aid, want_sha, want_size, hint):
+    """Pin the arXiv version whose PDF bytes equal the cached file: HEAD the unversioned PDF (its
+    Content-Disposition names the latest vN), HEAD older versions only when the size differs, and GET a
+    size-matching version once to compare sha256. At most 5 requests per id, >=3 s apart."""
+    av = rc.setdefault("arxiv_versions", {})
+    prev = av.get(aid)
+    if prev and prev.get("sha") == want_sha and (prev.get("matched") or prev.get("latest_version")):
+        return prev
+    if net.offline:
+        return prev
+    rec = {"sha": want_sha, "tried": [], "matched": None, "latest_version": None,
+           "checked": time.strftime("%Y-%m-%d")}
+
+    def head(url):
+        if not url.startswith("https://"):
+            raise ValueError("https only")
+        host = urllib.parse.urlparse(url).hostname
+        wait = net.last[host] + 3.0 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return r.status, dict((k.lower(), v) for k, v in r.headers.items())
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt:
+                    return e.code, {}
+                time.sleep(60)  # back off on 429, retry once
+            finally:
+                net.last[host] = time.time()
+                net.requests += 1
+
+    try:
+        st, h = head(f"https://arxiv.org/pdf/{aid}")
+    except Exception as e:  # noqa: BLE001
+        rec["tried"].append({"v": "latest", "error": type(e).__name__})
+        av[aid] = rec
+        return rec
+    m = re.search(r'filename="?[^"]*v(\d+)\.pdf', h.get("content-disposition", ""))
+    latest = int(m.group(1)) if m else None
+    rec["latest_version"] = latest
+    sizes = {}
+    if latest:
+        sizes[latest] = int(h.get("content-length") or -1)
+    rec["tried"].append({"v": latest, "head_size": sizes.get(latest)})
+    order = [v for v in ([hint] if hint else []) + list(range(latest or 0, 0, -1)) if v]
+    seen, n = [], 0
+    for v in order:
+        if v in seen:
+            continue
+        seen.append(v)
+        if v not in sizes:
+            if n >= 3:
+                break
+            n += 1
+            st, hh = head(f"https://arxiv.org/pdf/{aid}v{v}")
+            sizes[v] = int(hh.get("content-length") or -1) if st == 200 else -1
+            rec["tried"].append({"v": v, "head_status": st, "head_size": sizes[v]})
+        if sizes[v] == want_size:
+            try:
+                st, body = net.get(f"https://arxiv.org/pdf/{aid}v{v}", 3.0, timeout=120)
+                hsh = hashlib.sha256(body).hexdigest()
+            except Exception as e:  # noqa: BLE001
+                rec["tried"].append({"v": v, "error": type(e).__name__})
+                continue
+            rec["tried"].append({"v": v, "sha256": hsh})
+            if hsh == want_sha:
+                rec["matched"] = v
+                break
+    av[aid] = rec
+    return rec
+
+
+# ----------------------------------------------------------------------------------------------- main
+def venue_type(r):
+    v = (r.get("venue") or "").lower()
+    if r.get("version") == "preprint" or re.search(r"arxiv|preprint|engrxiv", v) and not re.search(
+            r"proc|conference|journal|transactions|findings|iclr|neurips|icml|ismir|acl|emnlp|chi|aaai", v):
+        return "preprint"
+    if re.search(r"\bbook\b|isbn|press|chapter|lecture notes", v) or r["work_key"].startswith("isbn:"):
+        return "book/chapter"
+    if re.search(r"proc|conference|symposium|workshop|ismir|iclr|neurips|icml|acl|emnlp|naacl|chi\b|aaai|osdi|"
+                 r"usenix|sigmod|vldb|popl|mm '|acm mm|icassp|eccv|recsys|fat\*|facct|aies|uist|cscw|aimc|nime", v):
+        return "conference"
+    if re.search(r"journal|transactions|letters|magazine|review|quarterly|frontiers|plos|nature|science|"
+                 r"computing|softwarex|perception|analysis|bmj|gigascience|harvard data|tacl|tismir|jair|"
+                 r"computer music|music theory|data science|ieee access|neural computing|proceedings of the ieee", v):
+        return "journal"
+    return "other"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pdf-dir", default=DEFAULT_PDF_DIR, help="primary PDF folder (default docs/pdf)")
+    ap.add_argument("--cache-dir", default=DEFAULT_CACHE, help="fallback cache (research-paper out/paper-cache)")
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--openalex-key-file", default=os.environ.get("OPENALEX_KEY_FILE"),
+                    help="optional file holding an OpenAlex API key (sent only as a bearer header)")
+    ap.add_argument("--check-arxiv", action="store_true",
+                    help="fetch arXiv vN PDFs (>=3 s apart) to pin the version whose hash equals the cached file")
+    a = ap.parse_args()
+    os.chdir(PAPER)
+    net = Net(a.offline, a.openalex_key_file)
+    cache_dir = os.path.abspath(a.cache_dir)
+    roots = [os.path.abspath(a.pdf_dir), cache_dir]
+    labels = [os.path.relpath(r, REPO).replace(os.sep, "/") for r in roots]
+
+    prev = {}
+    if os.path.exists("sources.json"):
+        try:
+            prev = json.load(open("sources.json", encoding="utf-8"))
+        except ValueError:
+            prev = {}
+    rc = prev.get("resolution_cache", {})
+
+    # --- cache index (hash every file)
+    print("hashing cache ...")
+    by_sha, by_name = {}, {}
+    for ri, rdir in enumerate(roots):
+        if not os.path.isdir(rdir):
+            continue
+        for root, _, files in os.walk(rdir):
+            for fn in files:
+                if fn.startswith(".git") or fn.endswith(".part"):
+                    continue
+                p = os.path.join(root, fn)
+                rel = os.path.relpath(p, rdir).replace(os.sep, "/")
+                by_sha.setdefault(sha256_file(p), (ri, rel))  # docs/pdf wins
+                if "/" not in rel:
+                    by_name.setdefault(fn.lower(), (ri, rel))
+    print(f"  {len(by_sha)} distinct cached files")
+
+    # --- works from links
+    uses = load_links()
+    works = {}
+    for u in uses:
+        l = u["link"]
+        k = integrate.norm_key(l.get("work_key"))
+        w = works.setdefault(k, {"work_key": k, "hashes": [], "source_urls": [], "cache_paths": [], "uses": [],
+                                 "meta": {}, "version_notes": []})
+        for f in ("title", "authors", "year", "venue", "doi", "arxiv", "openalex", "url", "version"):
+            if l.get(f) and not w["meta"].get(f):
+                w["meta"][f] = l.get(f)
+        if l.get("cache_sha256") and l["cache_sha256"] not in w["hashes"]:
+            w["hashes"].append(l["cache_sha256"])
+        if l.get("source_url"):
+            su = first_url(l["source_url"])
+            if su and su not in w["source_urls"]:
+                w["source_urls"].append(su)
+        if l.get("cache_path"):
+            w["cache_paths"].append(l["cache_path"])
+        for f in ("note_versions", "version"):
+            if l.get(f):
+                w["version_notes"].append(str(l[f]))
+        w["uses"].append({"claim": u["claim"], "reason": u["reason"], "verdict": u["verdict"],
+                          "review_verdict": u["review_verdict"], "directness": u["directness"],
+                          "round": u["round"]})
+    # derive arxiv id from key
+    for k, w in works.items():
+        if k.startswith("arxiv:") and not w["meta"].get("arxiv"):
+            w["meta"]["arxiv"] = k.split(":", 1)[1]
+        if k.startswith("doi:") and not w["meta"].get("doi"):
+            w["meta"]["doi"] = k.split(":", 1)[1]
+        if k.startswith("openalex:") and not w["meta"].get("openalex"):
+            w["meta"]["openalex"] = k.split(":", 1)[1].upper()
+
+    # --- compared systems
+    compared = load_compared()
+    for s in compared:
+        match = None
+        for k, w in works.items():
+            m = w["meta"]
+            if (m.get("arxiv") and m["arxiv"] in s["arxiv"]) or (m.get("doi") and norm_doi(m["doi"]) in s["dois"]):
+                match = k
+                break
+        if not match:
+            match = f"arxiv:{s['arxiv'][0]}" if s["arxiv"] else f"doi:{s['dois'][0]}"
+            works[match] = {"work_key": match, "hashes": [], "source_urls": [], "cache_paths": [], "uses": [],
+                            "meta": {"title": s["title"], "arxiv": s["arxiv"][0] if s["arxiv"] else "",
+                                     "doi": (s["dois"][-1] if s["arxiv"] else s["dois"][0]) if s["dois"] else "",
+                                     "version": "preprint" if s["arxiv"] and not s["dois"] else ""},
+                            "version_notes": []}
+        w = works[match]
+        w["compared_system"] = s["system"]
+        w["compared_row"] = s["work"]
+        for aid, v in s["arxiv_versions"].items():
+            if aid == w["meta"].get("arxiv"):
+                w["version_notes"].append(aid + v)
+
+    # --- bib
+    bib = load_bib()
+    bib_by = {}
+    for b in bib:
+        if b.get("doi"):
+            bib_by["doi:" + norm_doi(b["doi"])] = b["key"]
+        if b.get("eprint"):
+            bib_by["arxiv:" + b["eprint"].lower()] = b["key"]
+        if b.get("url"):
+            bib_by["url:" + b["url"].lower()] = b["key"]
+    reg = {}
+    if os.path.exists("evidence-register.json"):
+        for x in json.load(open("evidence-register.json", encoding="utf-8")).get("works", []):
+            if x.get("bibkey"):
+                reg[integrate.norm_key(x["work_key"])] = x["bibkey"]
+
+    # --- network resolution (only uncached)
+    dois = [norm_doi(w["meta"]["doi"]) for w in works.values() if w["meta"].get("doi")]
+    dois += ["10.48550/arxiv." + w["meta"]["arxiv"].lower() for w in works.values()
+             if w["meta"].get("arxiv") and not w["meta"].get("doi")]
+    ids = [w["meta"]["openalex"].upper() for w in works.values() if w["meta"].get("openalex")]
+    openalex_batch(net, rc, dois, ids, a.refresh)
+    rc.pop("arxiv_api", None)  # the arXiv export/query API is not used
+
+    records = []
+    for k in sorted(works):
+        w = works[k]
+        m = w["meta"]
+        oa = {}
+        if m.get("doi"):
+            oa = rc.get("openalex", {}).get("doi:" + norm_doi(m["doi"]), {})
+        if not oa.get("found") and m.get("arxiv"):
+            oa = rc.get("openalex", {}).get("doi:10.48550/arxiv." + m["arxiv"].lower(), {}) or oa
+        if not oa.get("found") and m.get("openalex"):
+            oa = rc.get("openalex", {}).get("id:" + m["openalex"].upper(), {}) or oa
+        am = {}
+        title = m.get("title") or oa.get("title") or am.get("title") or ""
+        authors = m.get("authors") or am.get("authors") or oa.get("authors") or ""
+        year = m.get("year") or oa.get("year") or (am.get("published") or "")[:4] or ""
+        venue = m.get("venue") or oa.get("venue") or ("arXiv preprint" if m.get("arxiv") else "")
+
+        # cache file: hash match first, then by name
+        cache_file, sha_match, cache_status, cache_sha, croot = "", "missing", "not-cached", "", None
+        matched = [h for h in w["hashes"] if h in by_sha]
+        if w["hashes"]:
+            if matched:
+                cache_sha = matched[0]
+                (croot, cache_file), sha_match, cache_status = by_sha[cache_sha], True, "hash-verified"
+            else:
+                cache_sha, sha_match, cache_status = w["hashes"][0], False, "hash-not-found"
+        if not cache_file:
+            names = []
+            for cp in w["cache_paths"]:
+                mm = re.search(r"out/paper-cache/(\S+)", cp)
+                if mm:
+                    names.append(mm.group(1).lower())
+            names += [n.lower() for n in MANUAL_CACHE_NAMES.get(k, [])]
+            names.append(re.sub(r"[^A-Za-z0-9._-]+", "_", k).strip("_").lower() + ".pdf")  # tools/downloads.py name
+            if m.get("arxiv"):
+                aid = m["arxiv"].replace("/", "_").lower()
+                names += [f"arxiv-{aid}.pdf", f"{aid}.pdf"]
+                names += sorted(n for n in by_name if n.endswith(".pdf") and aid in n)
+            for n in names:
+                if n in by_name:
+                    croot, cache_file = by_name[n]
+                    if sha_match is False:
+                        cache_status = "hash-mismatch"  # a file exists under the expected name, other hash
+                    else:
+                        cache_status = "name-only"
+                        cache_sha = sha256_file(os.path.join(roots[croot], cache_file))
+                    break
+
+        # pdf url
+        landing = m.get("url") or (f"https://doi.org/{m['doi']}" if m.get("doi") else "") or (
+            f"https://arxiv.org/abs/{m['arxiv']}" if m.get("arxiv") else "")
+        pdf_url, method, reason, arxiv_check = "", "none", "", None
+        cf = os.path.basename(cache_file).lower()
+        is_arxiv_file = bool(m.get("arxiv") and ARXIV_RE.match(cf) and m["arxiv"].replace("/", "_").lower() in cf)
+        src_pdf = [u for u in w["source_urls"] if looks_pdf_url(u)]
+        acl = re.match(r"https://aclanthology\.org/([^/]+?)/?$", landing or "")
+        if src_pdf and cache_file and cf.endswith(".pdf"):
+            pdf_url = src_pdf[0]
+            method = "cache-match" if sha_match is True else "manual"
+        elif cf.startswith("acl-") or (acl and not is_arxiv_file and cf.endswith(".pdf")):
+            if acl:
+                pdf_url, method = f"https://aclanthology.org/{acl.group(1)}.pdf", "acl"
+            else:
+                slug = cf[4:-4]
+                pdf_url, method = f"https://aclanthology.org/{slug}.pdf", "acl"
+        elif is_arxiv_file or (m.get("arxiv") and not cache_file and not looks_pdf_url(landing)):
+            aid = m["arxiv"]
+            ver = None
+            mv = re.search(re.escape(aid) + r"(v\d+)", cf)
+            if mv:
+                ver = int(mv.group(1)[1:])
+            for note in w["version_notes"]:
+                mv = re.search(r"(?:" + re.escape(aid) + r"|arxiv )v(\d+)", note, re.I)
+                if mv and not ver:
+                    ver = int(mv.group(1))
+            hint = ver
+            if a.check_arxiv and cache_sha and is_arxiv_file:
+                arxiv_check = arxiv_version_check(net, rc, aid, cache_sha,
+                                                  os.path.getsize(os.path.join(roots[croot], cache_file)), hint)
+            else:
+                arxiv_check = rc.get("arxiv_versions", {}).get(aid)
+                if arxiv_check and cache_sha and arxiv_check.get("sha") != cache_sha:
+                    arxiv_check = None
+            if arxiv_check and arxiv_check.get("matched"):
+                ver = arxiv_check["matched"]
+                method = "cache-match"
+            else:
+                method = "arxiv"
+                ver = ver or am.get("latest_version") or (arxiv_check or {}).get("latest_version")
+            pdf_url = f"https://arxiv.org/pdf/{aid}" + (f"v{ver}" if ver else "")
+        elif looks_pdf_url(landing):
+            pdf_url, method = landing, "manual"
+        elif src_pdf:
+            pdf_url, method = src_pdf[0], "manual"
+        elif oa.get("best_oa_pdf_url") and oa["best_oa_pdf_url"].startswith("https://"):
+            pdf_url, method = oa["best_oa_pdf_url"], "openalex-oa"
+        elif m.get("arxiv"):
+            ver = am.get("latest_version")
+            pdf_url, method = f"https://arxiv.org/pdf/{m['arxiv']}" + (f"v{ver}" if ver else ""), "arxiv"
+        else:
+            if not (m.get("doi") or m.get("openalex")):
+                reason = "no DOI or arXiv id; landing page is not a PDF"
+            elif not oa.get("found"):
+                reason = "DOI not found in OpenAlex" if "openalex" in rc else "OpenAlex not queried (offline)"
+            elif not oa.get("is_oa"):
+                reason = "OpenAlex: not open access"
+            else:
+                reason = "OpenAlex: open access without a direct PDF URL"
+                if oa.get("best_oa_landing_url"):
+                    reason += f" (landing {oa['best_oa_landing_url']})"
+            if cache_file and not cf.endswith(".pdf"):
+                reason += f"; cached copy is {os.path.splitext(cf)[1] or 'a folder file'}"
+        # expected hash only when the cached file is a PDF from the same source as pdf_url
+        expected = None
+        if cache_file and cf.endswith(".pdf") and pdf_url and method in ("cache-match", "arxiv", "acl", "manual"):
+            expected = cache_sha or None
+
+        bibkey = reg.get(k) or bib_by.get(k) or (bib_by.get("doi:" + norm_doi(m["doi"])) if m.get("doi") else None) \
+            or (bib_by.get("arxiv:" + m["arxiv"].lower()) if m.get("arxiv") else None) \
+            or (bib_by.get("url:" + (m.get("url") or "").lower()) if m.get("url") else None)
+        rounds = sorted({u["round"] for u in w["uses"]}) or [1]
+        acc_vals = {"full_text"} if w["uses"] or cache_file else {"abstract_only"}
+        rec = {
+            "work_key": k, "bibkey": bibkey, "authors": authors, "title": title, "year": year, "venue": venue,
+            "venue_type": None, "version": m.get("version") or "", "doi": m.get("doi") or "",
+            "arxiv": m.get("arxiv") or "", "openalex": m.get("openalex") or oa.get("id") or "",
+            "landing_url": landing, "pdf_url": pdf_url, "pdf_url_method": method, "pdf_url_none_reason": reason,
+            "license": oa.get("best_oa_license"), "oa_status": oa.get("oa_status"),
+            "access": "full_text" if "full_text" in acc_vals else "abstract_only",
+            "cache_file": cache_file, "cache_root": labels[croot] if croot is not None else "",
+            "cache_sha256": cache_sha, "cache_sha256_all": w["hashes"],
+            "sha_match": sha_match, "cache_status": cache_status, "expected_sha256": expected,
+            "arxiv_version_check": arxiv_check, "source_urls": w["source_urls"],
+            "used_in": w["uses"], "round": rounds[0], "compared_system": w.get("compared_system") or False,
+        }
+        # access from links (worker-declared); contrary entries without access are abstract_only unless cached
+        las = [u for u in uses if integrate.norm_key(u["link"].get("work_key")) == k]
+        if any(u["link"].get("access") == "full_text" for u in las) or cache_file:
+            rec["access"] = "full_text"
+        else:
+            rec["access"] = "abstract_only"
+        rec["venue_type"] = venue_type(rec)
+        records.append(rec)
+
+    # --- summary
+    counted_links = [u for u in uses if u["verdict"] == "counted"]
+    by_key = {r["work_key"]: r for r in records}
+    summ = {
+        "works": len(records),
+        "works_with_counted_link": sum(1 for r in records if any(u["verdict"] == "counted" for u in r["used_in"])),
+        "compared_systems": sum(1 for r in records if r["compared_system"]),
+        "links_total": sum(1 for u in uses if u["kind"] == "link"),
+        "contrary_entries": sum(1 for u in uses if u["kind"] == "contrary"),
+        "counted_links": len(counted_links),
+        "counted_links_with_pdf_url": sum(1 for u in counted_links
+                                          if by_key[integrate.norm_key(u["link"]["work_key"])]["pdf_url"]),
+        "counted_links_hash_verified": sum(1 for u in counted_links
+                                           if by_key[integrate.norm_key(u["link"]["work_key"])]["sha_match"] is True),
+        "verdicts": dict(Counter(u["verdict"] for u in uses)),
+        "full_text": sum(1 for r in records if r["access"] == "full_text"),
+        "with_pdf_url": sum(1 for r in records if r["pdf_url"]),
+        "pdf_url_method": dict(Counter(r["pdf_url_method"] for r in records)),
+        "cache_status": dict(Counter(r["cache_status"] for r in records)),
+        "hash_verified": sum(1 for r in records if r["sha_match"] is True),
+        "cache_root": dict(Counter(r["cache_root"] or "none" for r in records)),
+        "venue_type": dict(Counter(r["venue_type"] for r in records)),
+        "preprint_share": round(sum(1 for r in records if r["venue_type"] == "preprint") / max(1, len(records)), 3),
+        "round": dict(Counter(str(r["round"]) for r in records)),
+        "with_license": sum(1 for r in records if r["license"]),
+    }
+    out = {"schema": "midigenesis.paper.sources.v1", "generated": time.strftime("%Y-%m-%d"),
+           "cache_roots": labels,
+           "inputs": ["lit/C??.json", "lit/review-*.json", "novelty-matrix.md", "bibliography.bib",
+                      "evidence-register.json"],
+           "summary": summ, "works": records, "resolution_cache": rc}
+    json.dump(out, open("sources.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+    cols = ["work_key", "bibkey", "authors", "title", "year", "venue", "venue_type", "doi", "arxiv", "openalex",
+            "landing_url", "pdf_url", "pdf_url_method", "license", "access", "cache_root", "cache_file", "cache_sha256",
+            "sha_match", "cache_status", "round", "compared_system", "used_in"]
+    with open("sources.csv", "w", newline="", encoding="utf-8") as f:
+        wr = csv.writer(f)
+        wr.writerow(cols)
+        for r in records:
+            row = dict(r)
+            row["used_in"] = "; ".join(f"{u['reason']}:{u['verdict']}:{u['directness'] or ''}" for u in r["used_in"])
+            wr.writerow([row[c] if row[c] is not None else "" for c in cols])
+
+    write_md(records, summ, uses)
+    print(json.dumps(summ, indent=1))
+    print(f"network requests: {net.requests}")
+
+
+def cite(r):
+    au = (r["authors"] or "").split(";")
+    first = au[0].strip().split(" ")[-1] if au and au[0].strip() else "Anon"
+    etal = " et al." if len([x for x in au if x.strip()]) > 2 else (
+        f" and {au[1].strip().split(' ')[-1]}" if len(au) == 2 and au[1].strip() else "")
+    return f"{first}{etal} ({r['year']})"
+
+
+def md_escape(s):
+    return str(s or "").replace("|", "\\|").replace("\n", " ")
+
+
+def write_md(records, s, uses):
+    L = ["# Source register (generated)", "",
+         "Generated by `tools/build_sources.py` from `lit/C??.json` (links and contrary entries), the independent "
+         "reviews (`lit/review-*.json`, counting rule of `tools/integrate.py`), the compared systems of "
+         "`novelty-matrix.md` and `bibliography.bib`. Do not edit by hand. Cached copies are looked up in the "
+         "gitignored `docs/pdf/` first, then in the research-paper worktree's `out/paper-cache/`; "
+         "`tools/downloads.py` fetches missing ones from the PDF URLs below into `docs/pdf/` and checks sha256.", "",
+         "## Summary", "",
+         f"- Works: {s['works']} (with a counted link: {s['works_with_counted_link']}; compared systems: "
+         f"{s['compared_systems']}; first cited in round 1: {s['round'].get('1', 0)}, round 2: {s['round'].get('2', 0)})",
+         f"- Links: {s['links_total']} plus {s['contrary_entries']} contrary entries; counted links: "
+         f"{s['counted_links']} (with a PDF URL: {s['counted_links_with_pdf_url']}; cached copy hash-verified: "
+         f"{s['counted_links_hash_verified']})",
+         "- Link verdicts: " + ", ".join(f"{k} {v}" for k, v in sorted(s["verdicts"].items())),
+         f"- Full text read: {s['full_text']}; with an OA PDF URL: {s['with_pdf_url']}; cached copy hash-verified: "
+         f"{s['hash_verified']}; licence known: {s['with_license']}",
+         "- PDF URL method: " + ", ".join(f"{k} {v}" for k, v in sorted(s["pdf_url_method"].items())),
+         "- Cache status: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cache_status"].items()))
+         + "; found in: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cache_root"].items())),
+         "- Venue type: " + ", ".join(f"{k} {v}" for k, v in sorted(s["venue_type"].items()))
+         + f"; preprint share {s['preprint_share']:.1%}", "",
+         "Methods: *cache-match* = the URL's bytes hash to the cached copy (recorded round-2 source, or an arXiv "
+         "version fetched once and hashed); *arxiv* = arXiv PDF (version pinned from the cache name, the worker's "
+         "version note or the latest version); *acl* = ACL Anthology PDF; *manual* = a recorded direct-PDF URL; "
+         "*openalex-oa* = OpenAlex best open-access PDF; *none* = no lawful direct PDF found. Cache status: "
+         "*hash-verified* = a cached file has the recorded sha256; *name-only* = cached under the expected name, no "
+         "recorded hash; *hash-not-found* = recorded hash, no cached file has it; *not-cached*.", "",
+         "Verdicts per use: counted (independent review verified, counts toward the reason), not_counted (review said "
+         "supports but a check failed), partial (review verdict partial or weak), rejected, unreviewed, contrary "
+         "(listed as contrary evidence by the worker).", "",
+         "## Works by claim", ""]
+    by_claim = defaultdict(list)
+    for r in records:
+        for c in sorted({u["claim"] for u in r["used_in"]}):
+            by_claim[c].append(r)
+    for c in CLAIMS:
+        if not by_claim.get(c):
+            continue
+        L += [f"### {c}", "", "| Work | Identifiers | OA PDF | Licence | Cache | Reasons |", "|---|---|---|---|---|---|"]
+        for r in sorted(by_claim[c], key=lambda r: (r["bibkey"] or r["work_key"]).lower()):
+            ids = []
+            if r["doi"]:
+                ids.append(f"doi:{r['doi']}")
+            if r["arxiv"]:
+                ids.append(f"arXiv:{r['arxiv']}")
+            if not ids:
+                ids.append(r["work_key"])
+            pdf = f"[{r['pdf_url_method']}]({r['pdf_url']})" if r["pdf_url"] else "none"
+            cache = r["cache_status"] + (f" `{r['cache_root']}/{r['cache_file']}`" if r["cache_file"] else "")
+            rs = ", ".join(f"{u['reason']} {u['verdict']}" + (f" ({u['directness']})" if u["directness"] else "")
+                           for u in r["used_in"] if u["claim"] == c)
+            name = f"{cite(r)} *{md_escape(r['title'])}*" + (f" [{r['bibkey']}]" if r["bibkey"] else "")
+            L.append(f"| {name} | {md_escape(', '.join(ids))} | {pdf} | {md_escape(r['license'] or '')} | "
+                     f"{md_escape(cache)} | {md_escape(rs)} |")
+        L.append("")
+    comp = [r for r in records if r["compared_system"]]
+    L += ["## Compared systems (novelty-matrix.md)", "", "| System | Work | OA PDF | Cache |", "|---|---|---|---|"]
+    for r in sorted(comp, key=lambda r: r["compared_system"]):
+        pdf = f"[{r['pdf_url_method']}]({r['pdf_url']})" if r["pdf_url"] else "none"
+        L.append(f"| {md_escape(r['compared_system'])} | {cite(r)} *{md_escape(r['title'])}* ({r['work_key']}) | "
+                 f"{pdf} | {r['cache_status']}" + (f" `{r['cache_root']}/{r['cache_file']}`" if r["cache_file"] else "") + " |")
+    L += ["", "## Works without a resolvable open-access PDF", ""]
+    none = [r for r in records if not r["pdf_url"]]
+    if not none:
+        L.append("None.")
+    for r in sorted(none, key=lambda r: r["work_key"]):
+        L.append(f"- {r['work_key']}: {cite(r)} *{md_escape(r['title'])}*. {r['pdf_url_none_reason']}"
+                 + (f" Cached: `{r['cache_root']}/{r['cache_file']}`." if r["cache_file"] else "")
+                 + f" Used in: {', '.join(sorted({u['reason'] + ' ' + u['verdict'] for u in r['used_in']})) or 'compared system only'}.")
+    L += ["", "## Recorded hashes not found in the cache", ""]
+    nf = [r for r in records if r["cache_status"] in ("hash-not-found", "hash-mismatch")]
+    if not nf:
+        L.append("None.")
+    for r in nf:
+        L.append(f"- {r['work_key']}: recorded {r['cache_sha256'][:16]}..., status {r['cache_status']}"
+                 + (f", file `{r['cache_root']}/{r['cache_file']}`" if r["cache_file"] else ""))
+    open("SOURCES.md", "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    main()

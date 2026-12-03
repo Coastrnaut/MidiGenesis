@@ -1,6 +1,7 @@
 #include "panels.h"
 #include "text_scale.h"
 
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include "accessible_naming.h"
@@ -36,7 +37,6 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
-#include "midigenesis/qt/worker.h"
 
 namespace mg::gui {
 
@@ -53,7 +53,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     prompt_->setPlaceholderText(tr("Describe the music, e.g. 'dark progressive trance at 128 BPM in D minor, 5 minutes'"));
     genre_ = new QComboBox(this);
     genre_->setAccessibleName(tr("Genre"));
-    for (const auto& p : gen::genrePresets()) genre_->addItem(QString::fromStdString(p.name), QString::fromStdString(p.id));
+    // MG-634: every catalogued profile, so a prompt that resolves to a newer preset selects it (never a silent keep).
+    for (const auto& g : gen::genreProfiles()) genre_->addItem(QString::fromStdString(g.preset.name), QString::fromStdString(g.preset.id));
     key_ = new QComboBox(this);
     key_->setAccessibleName(tr("Key"));
     for (int k = 0; k < 12; ++k) key_->addItem(QString::fromStdString(theory::spellPitchClass(k, k == 1 || k == 3 || k == 6 || k == 8 || k == 10)), k);
@@ -110,6 +111,10 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(tr("Creativity"), creativity_);
     form->addRow(tr("Instruments"), instruments_);
     form->addRow(QString(), estimate_);
+    presetNote_ = new QLabel(this);
+    presetNote_->setWordWrap(true);
+    presetNote_->setAccessibleName(tr("Genre from the prompt"));
+    form->addRow(QString(), presetNote_);
     form->addRow(QString(), llm_);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
@@ -152,6 +157,10 @@ void CompositionWizard::applyPrompt() {
     conflicts_.clear();
     for (auto& s : c.conflicts) conflicts_ << QString::fromStdString(s);
     if (c.genre) { int i = genre_->findData(QString::fromStdString(*c.genre)); if (i >= 0) genre_->setCurrentIndex(i); }
+    // MG-634: say which words chose the genre, or that none matched and the genre field was left as it is.
+    presetNote_->setText(c.presetResolution.fallback
+                             ? tr("No genre word in the prompt matched a preset; the genre stays %1.").arg(genre_->currentText())
+                             : tr("Genre from the prompt: %1.").arg(QString::fromStdString(c.presetResolution.announcement)));
     if (c.tempo) tempo_->setValue(static_cast<int>(std::lround(*c.tempo)));
     if (c.key) { key_->setCurrentIndex(c.key->tonic); int s = scale_->findData(QString::fromStdString(c.key->scale)); if (s >= 0) scale_->setCurrentIndex(s); }
     if (c.durationSeconds) duration_->setValue(static_cast<int>(std::lround(*c.durationSeconds)));
@@ -410,36 +419,19 @@ void JobManager::refreshRow(int id) {
 }
 
 // ---------------- MG-117 ----------------
-ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFile, QWidget* parent,
+ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
                            std::shared_ptr<qt::CredentialStore> store, const QString& credentialTarget)
-    : QWidget(parent), manifestDir_(manifestDir), settingsFile_(settingsFile),
+    : QWidget(parent), settingsFile_(settingsFile),
       store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
       credentialTarget_(credentialTarget.isEmpty() ? QString(qt::kClaudeCredentialTarget) : credentialTarget) {
     setObjectName("modelManager");
     setAccessibleName(tr("Model manager"));
     auto* lay = new QVBoxLayout(this);
-    auto* info = new QLabel(tr("Algorithmic engines: %1 catalog strategies (always available offline). Optional models are never downloaded "
-                               "automatically; an adapter can only connect after its license is approved in models/manifests.")
+    auto* info = new QLabel(tr("Algorithmic engines: %1 catalog strategies (always available offline). Nothing is downloaded "
+                               "automatically; an optional language model connects only to the endpoint you configure here.")
                                 .arg(gen::GeneratorRegistry::builtin().size()), this);
     info->setWordWrap(true);
     lay->addWidget(info);
-    table_ = new QTableWidget(this); nameTableCornerButton(table_);
-    table_->setAccessibleName(tr("Model manifest entries"));
-    table_->setColumnCount(4);
-    table_->setHorizontalHeaderLabels({tr("Entry"), tr("Kind"), tr("Supported"), tr("License status")});
-    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    const auto entries = qt::listManifestEntries(manifestDir_);  // read-only license records (MG-138: no neural adapters)
-    table_->setRowCount(static_cast<int>(entries.size()));
-    for (int i = 0; i < table_->rowCount(); ++i) {
-        const auto& e = entries[static_cast<std::size_t>(i)];
-        table_->setItem(i, 0, new QTableWidgetItem(e.name));
-        table_->setItem(i, 1, new QTableWidgetItem(e.kind));
-        table_->setItem(i, 2, new QTableWidgetItem(e.supported ? tr("yes") : tr("no (removed)")));
-        auto* st = new QTableWidgetItem(e.approved ? tr("approved") : tr("blocked: ") + e.reason);
-        st->setToolTip(e.reason);
-        table_->setItem(i, 3, st);
-    }
-    lay->addWidget(table_);
     endpoint_ = new QLineEdit(this);
     endpoint_->setAccessibleName(tr("Local LLM endpoint"));
     endpoint_->setPlaceholderText("http://127.0.0.1:1234/v1  (optional local LLM on this machine)");
@@ -740,7 +732,6 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     lay->addWidget(limits);
 }
 int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRegistry::builtin().size()); }
-int ModelManager::manifestEntryCount() const { return table_->rowCount(); }
 void ModelManager::persistNetwork() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveNetworkSettings(*st, net_);
@@ -813,8 +804,6 @@ QString ModelManager::llmGateReason() const {
     auto v = qt::validateLoopbackUrl(url);
     if (!v) return QString::fromStdString(v.error().message);
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline mode); choose Local only in the Models panel");
-    auto d = qt::checkManifest(manifestDir_, kLocalLlmManifestEntry);
-    if (!d.approved) return tr("local LLM use is not approved in the model manifest (%1)").arg(d.reason);
     return QString();
 }
 std::optional<qt::LlmEndpointConfig> ModelManager::approvedLlm() const {

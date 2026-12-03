@@ -282,19 +282,24 @@ void TestMglCompiler::referenceStructure() {
     }
     QVERIFY(std::any_of(bass->controls.begin(), bass->controls.end(), [&](const ControlEvent& e) { return e.tick == 7 * bar && e.a == 64 && e.b == 127; }));
     for (const auto& n : lead->notes) QVERIFY(n.start >= introEnd && n.end() <= end);  // SECTIONS THEME
-    const std::set<int> motif = {74, 77, 81, 79};
+    // MG-637: DEVELOPMENT SEQUENTIAL moves statement k (one bar each) by k mod 3 scale steps of D minor.
+    const std::vector<std::set<int>> statements = {{74, 77, 81, 79}, {76, 79, 82, 81}, {77, 81, 84, 82}};
     for (const auto& n : hook->notes) {
         QVERIFY(n.start >= 0 && n.end() <= introEnd);  // SECTIONS INTRO
-        QVERIFY(motif.count(n.pitch) == 1);
+        const auto k = static_cast<std::size_t>(n.start / bar) % 3;
+        QVERIFY2(statements[k].count(n.pitch) == 1, std::to_string(n.pitch).c_str());
     }
     QCOMPARE(hook->notes.size(), std::size_t(4 * 8));  // 1 bar motif, 8 bars
     bool waveCell = false;
     for (const auto& e : r.sourceMap.entries)
         if (e.kind == mgl::SourceKind::Notes && e.section == "THEME" && e.scorePath == "/tracks/1") waveCell = e.origin == "contour_wave";
     QVERIFY2(waveCell, "override engine must generate the LEAD THEME cell");
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/1/variation"));
+    // MG-637: VARIATION and DEVELOPMENT are realized (no note, no no-effect warning); FOLLOW on an engine track is not.
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/1/variation"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.no_effect", "/tracks/1/variation"));
     QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/0/follow"));
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/themes/0/development"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/themes/0/development"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.no_effect", "/themes/0/development"));
     QVERIFY(!mgl::hasErrors(r.diagnostics));
     QVERIFY(!hasErrors(validateComposition(c)));
 }
@@ -353,9 +358,18 @@ void TestMglCompiler::engineFailureAndClipping() {
     }).ok());
     mgl::CompileOptions o;
     o.registry = &reg;
-    auto failing = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), o);
+    // MG-636: strict compiles keep the error; by default the section falls back (no chain engine is registered here, so
+    // the section stays silent) and the fallback is announced as a warning.
+    mgl::CompileOptions strict = o;
+    strict.engineFallback = false;
+    auto failing = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), strict);
     QVERIFY(!failing.ok());
     QVERIFY2(hasDiag(failing.diagnostics, "mgl.compile.engine_failed", "/tracks/0"), describe(failing.diagnostics).c_str());
+    auto fellBack = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), o);
+    QVERIFY2(fellBack.ok(), describe(fellBack.diagnostics).c_str());
+    QVERIFY2(hasDiag(fellBack.diagnostics, "mgl.compile.engine_fallback", "/tracks/0"), describe(fellBack.diagnostics).c_str());
+    QVERIFY(!hasDiag(fellBack.diagnostics, "mgl.compile.engine_failed"));
+    QVERIFY(fellBack.composition->tracks[0].notes.empty());
     auto clipped = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nSECTION T 1 BARS\nTRACK A { ENGINE test_wide; ROLE lead }\n"), o);
     QVERIFY2(clipped.ok(), describe(clipped.diagnostics).c_str());
     // The registry already confines engine output to the requested bars (MG-051); the compiler re-checks defensively.
@@ -380,9 +394,10 @@ void TestMglCompiler::noteLimit() {
 void TestMglCompiler::unrealizedHarmonyIntents() {
     auto r = mgl::compile(parseOk("MGL 1\nKEY C_MAJOR\nSECTION S 4 BARS\nHARMONY { I | IV | V | I; VOICING OPEN; MODULATE G_MAJOR AT BAR 3; CADENCE AUTHENTIC }\n"));
     QVERIFY2(r.ok(), describe(r.diagnostics).c_str());
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/voicing"));
+    // MG-637: VOICING and CADENCE are no-effect warnings; modulations stay an unrealized note.
+    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.no_effect", "/harmonies/0/voicing"));
     QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/modulations"));
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/cadences"));
+    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.no_effect", "/harmonies/0/cadences"));
     QCOMPARE(r.composition->chords.size(), std::size_t(4));
 }
 

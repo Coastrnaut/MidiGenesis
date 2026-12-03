@@ -1,0 +1,50 @@
+{"ts": "2026-12-03T14:59:03Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "hierarchical music generation long-term structure", "hits": 170576, "screened": 15}
+{"ts": "2026-12-03T14:59:03Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "music transformer long-term structure repetition evaluation", "hits": 7654, "screened": 15}
+{"ts": "2026-12-03T14:59:04Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "structure-aware symbolic music generation ablation", "hits": 110894, "screened": 15}
+{"ts": "2026-12-03T14:59:05Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "long-term structure music generation failure", "hits": 183837, "screened": 15}
+{"ts": "2026-12-03T14:59:06Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "music generation without explicit structure coherence", "hits": 52927, "screened": 15}
+{"ts": "2026-12-03T14:59:06Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "symbolic music generation evaluation survey", "hits": 66497, "screened": 15}
+{"ts": "2026-12-03T14:59:07Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "whole song generation hierarchical cascade", "hits": 40453, "screened": 15}
+{"ts": "2026-12-03T14:59:08Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "music generation structure metrics validity", "hits": 48553, "screened": 15}
+{"ts": "2026-12-03T14:59:09Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "structure conditioning music generation no improvement", "hits": 137923, "screened": 15}
+{"ts": "2026-12-03T14:59:10Z", "rp": "RP-139", "reason": "R1", "source": "openalex", "query": "large language model symbolic music generation structure", "hits": 117244, "screened": 15}
+{"ts": "2026-12-03T14:59:10Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "motif development music generation", "hits": 54297, "screened": 15}
+{"ts": "2026-12-03T14:59:11Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "theme conditioned music generation", "hits": 171345, "screened": 15}
+{"ts": "2026-12-03T14:59:12Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "motif repetition variation symbolic music generation evaluation", "hits": 6488, "screened": 15}
+{"ts": "2026-12-03T14:59:12Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "music generation memorization copying training data", "hits": 11359, "screened": 15}
+{"ts": "2026-12-03T14:59:13Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "motif conditioning melody generation ablation", "hits": 7613, "screened": 15}
+{"ts": "2026-12-03T14:59:14Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "musical pattern discovery evaluation", "hits": 60519, "screened": 15}
+{"ts": "2026-12-03T14:59:14Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "repetition structure music generation limitation", "hits": 86503, "screened": 15}
+{"ts": "2026-12-03T14:59:15Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "thematic development computational composition survey", "hits": 43460, "screened": 15}
+{"ts": "2026-12-03T14:59:16Z", "rp": "RP-139", "reason": "R2", "source": "openalex", "query": "motif large language model music composition", "hits": 31854, "screened": 15}
+{"ts": "2026-12-03T14:59:16Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "phrase boundary melody generation cadence", "hits": 3508, "screened": 15}
+{"ts": "2026-12-03T14:59:17Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "chord conditioned melody generation phrase structure", "hits": 6377, "screened": 15}
+{"ts": "2026-12-03T14:59:18Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "beat position encoding music generation ablation", "hits": 12796, "screened": 15}
+{"ts": "2026-12-03T14:59:18Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "melody harmonization phrase boundary evaluation", "hits": 2833, "screened": 15}
+{"ts": "2026-12-03T14:59:19Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "metrical structure music generation failure", "hits": 3764, "screened": 15}
+{"ts": "2026-12-03T14:59:20Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "phrase segmentation symbolic music boundary detection agreement", "hits": 796, "screened": 15}
+{"ts": "2026-12-03T14:59:20Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "cadence generation neural music model evaluation", "hits": 2109, "screened": 15}
+{"ts": "2026-12-03T14:59:21Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "lead sheet generation chord melody alignment", "hits": 846, "screened": 15}
+{"ts": "2026-12-03T14:59:22Z", "rp": "RP-139", "reason": "R3", "source": "openalex", "query": "listening test phrase structure generated music", "hits": 79164, "screened": 15}
+{"ts": "2026-12-03T14:59:23Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "large language model planning external verifier", "hits": 573002, "screened": 15}
+{"ts": "2026-12-03T14:59:23Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "large language models cannot self-correct reasoning", "hits": 453248, "screened": 15}
+{"ts": "2026-12-03T14:59:24Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "LLM plan validation feedback failure", "hits": 51883, "screened": 15}
+{"ts": "2026-12-03T14:59:25Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "verifier feedback LLM planning improvement", "hits": 56436, "screened": 15}
+{"ts": "2026-12-03T14:59:26Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "self-refine iterative refinement feedback", "hits": 116227, "screened": 15}
+{"ts": "2026-12-03T14:59:27Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "large language model planning benchmark limitations", "hits": 438502, "screened": 15}
+{"ts": "2026-12-03T14:59:27Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "LLM-modulo planning", "hits": 3704, "screened": 15}
+{"ts": "2026-12-03T14:59:28Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "critic feedback LLM code repair limitations", "hits": 2668, "screened": 15}
+{"ts": "2026-12-03T14:59:29Z", "rp": "RP-139", "reason": "R4", "source": "openalex", "query": "self-verification large language models survey", "hits": 643577, "screened": 15}
+{"ts": "2026-12-03T15:17:47Z", "rp": "RP-139", "reason": "R1", "source": "datacite", "query": "doi:10.60588/d7ck-vb39", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:47Z", "rp": "RP-139", "reason": "R1", "source": "datacite", "query": "doi:10.48550/arxiv.2509.00051", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:49Z", "rp": "RP-139", "reason": "R1", "source": "datacite", "query": "doi:10.48550/arxiv.2209.00182", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:49Z", "rp": "RP-139", "reason": "R1", "source": "crossref", "query": "doi:10.1007/978-3-031-56992-0_3", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:50Z", "rp": "RP-139", "reason": "R2", "source": "crossref", "query": "doi:10.1109/tmm.2022.3161851", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:51Z", "rp": "RP-139", "reason": "R2", "source": "datacite", "query": "doi:10.48550/arxiv.2407.21531", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:52Z", "rp": "RP-139", "reason": "R2", "source": "datacite", "query": "doi:10.48550/arxiv.2010.12325", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:53Z", "rp": "RP-139", "reason": "R3", "source": "datacite", "query": "doi:10.5281/zenodo.1422504", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:54Z", "rp": "RP-139", "reason": "R4", "source": "datacite", "query": "doi:10.48550/arxiv.2402.08115", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:55Z", "rp": "RP-139", "reason": "R4", "source": "datacite", "query": "doi:10.48550/arxiv.2310.08118", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:55Z", "rp": "RP-139", "reason": "R4", "source": "crossref", "query": "doi:10.52202/075280-2019", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:56Z", "rp": "RP-139", "reason": "R4", "source": "datacite", "query": "doi:10.48550/arxiv.2612.02313", "hits": 1, "screened": 0}
+{"ts": "2026-12-03T15:17:57Z", "rp": "RP-139", "reason": "R4", "source": "datacite", "query": "doi:10.48550/arxiv.2606.14574", "hits": 1, "screened": 0}

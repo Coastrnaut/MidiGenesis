@@ -1,0 +1,36 @@
+{
+ "reason": "C06-R1",
+ "reason_text": "Because specific feedback, especially from checkable criteria, reveals omissions that a revision step can repair; self-generated feedback has helped in some tasks (Self-Refine) but its mechanism there is the authors' interpretation, not a measurement, and intrinsic feedback is unreliable in others.",
+ "scout": "hci",
+ "revision": 3,
+ "links": [
+  {
+   "work_key": "arxiv:2206.05802",
+   "title": "Self-critiquing models for assisting human evaluators",
+   "authors": "William Saunders; Catherine Yeh; Jeff Wu; Steven Bills; Long Ouyang; Jonathan Ward; Jan Leike",
+   "year": 2022,
+   "venue": "arXiv preprint (OpenAI)",
+   "doi": "",
+   "arxiv": "2206.05802",
+   "openalex": "W4282968607",
+   "url": "https://arxiv.org/abs/2206.05802",
+   "version": "preprint",
+   "access": "full_text",
+   "locator": "Sec 1 contribution (3) (p2); Sec 4.3 Refinements and Fig 6 (p11)",
+   "finding": "Refinement conditioned on a model-written critique improved answers more than refining directly without a critique, especially when good critiques were chosen by rejection sampling; the improvement grew with model size and was absent for small models.",
+   "entailment": "Measures that the feedback content, not revision alone, drives improvement, which addresses the reason's point that Self-Refine's mechanism was not measured.",
+   "context": "Fine-tuned critique models on topic-based summarization of long passages; labeler assistance experiment (with vs without 8 model critiques), critique-conditional vs direct refinement, generator-discriminator-critique gap analysis.",
+   "limitations": "Summarization; fine-tuned models; quality judged by human preference, not checkable criteria; preprint.",
+   "directness": "direct",
+   "counterevidence": "Small models showed no improvement from refinement (Sec 4.3).",
+   "cache_sha256": "8c63b209f0e1b4c7f5b53ef652b7112dec4a80d9423bd417261d789155dac64d",
+   "cache_file": "arxiv-2206.05802.pdf",
+   "source_url": "https://arxiv.org/pdf/2206.05802",
+   "verdict_proposed": "include",
+   "revision": 3,
+   "scout": "hci"
+  }
+ ],
+ "contrary": [],
+ "note": "HCI design-feedback studies (Krause et al. CHI 2017; Yuan et al. CSCW 2016) were screened but had no reachable open-access full text (ACM PDF 403 to scripts; Krause has no OA location in OpenAlex) and they measure perceived usefulness of critiques rather than revision outcomes. No music study found. Only one new link."
+}

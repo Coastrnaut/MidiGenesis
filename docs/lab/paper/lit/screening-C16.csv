@@ -1,0 +1,47 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,include,metrical grid tokens improve beat regularity,C16-R1
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,include,metre and accompaniment conditioning,C16-R1;C16-R2
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,include,meter-relative syncopation measures,C16-R1
+doi:10.1371/journal.pone.0074692,Syncopation and the Score,2013,full_text,include,contrary: perception not predicted by summed scores,C16-R1 (contrary)
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,include,shared inter-track context; drum pattern ratio,C16-R2
+arxiv:1905.06118,Learning to Groove with Inverse Sequence Transformations,2019,full_text,include,velocity + microtiming representation and metrics,C16-R3
+doi:10.3389/fdigh.2018.00025,Computational Models of Expressive Music Performance: A Comprehensive and Critical Review,2018,full_text,include,velocity/IOI as standard expressive parameters,C16-R3
+doi:10.1007/s00521-018-3758-9,This time with feeling,2020,full_text,include,velocity/timing resolution choices,C16-R3
+ismir:2004-151,Dance Music Classification: A Tempo-Based Approach,2004,full_text,include,style-specific tempo ranges,C16-R4
+ismir:2004-165,Towards Characterisation of Music via Rhythmic Patterns,2004,full_text,include,genre-specific rhythm patterns,C16-R4
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,genre differences in symbolic rhythm/density features,C16-R4
+doi:10.3389/fpsyg.2014.01036,Syncopation creates the sensation of groove in synthesized music examples,2014,full_text,include,contrary/context: non-monotonic syncopation-groove relation,C16-R4 (contrary)
+arxiv:2202.04464,Conditional Drums Generation using Compound Word Representations,2022,full_text,exclude,authors state objective metrics do not allow strong conclusions,C16-R2
+witek2014,"Syncopation, body-movement and pleasure in groove music",2014,title,exclude,listener-rating study; DOI not resolved; not needed,C16-R2
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,exclude,revision 2: measurement not constraint,C16-R1
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,exclude,"revision 2: harmonic-only, contrary drum data; moved to contrary",C16-R2
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,exclude,revision 2 (for R2 only): metre-only conditioning as good or better; moved to contrary,C16-R2
+doi:10.1145/3394171.3413721,PopMAG: Pop Music Accompaniment Generation,2020,full_text,include,"chord accuracy as cross-part agreement, varies with multi-track context",C16-R2
+arxiv:2210.06007,JukeDrummer,2022,full_text,include,beat conditioning on input raises drum beat alignment F1,C16-R2
+arxiv:2603.01101,SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music Generation,2026,full_text,include,cross-track beat synchronisation metric; shared-context model closer to real,C16-R2
+arxiv:2002.03082,RL-Duet,2020,full_text,exclude,metrics are single-part statistics; no cross-part measure,C16-R2
+arxiv:2305.10841,GETMusic,2023,abstract,exclude,not needed; chord-accuracy evidence already from PopMAG,C16-R2
+arxiv:2209.00291,Generating Coherent Drum Accompaniment With Fills And Improvisations,2022,full_text,exclude,no comparison with/without accompaniment conditioning,C16-R2
+arxiv:2201.10936,FIGARO: Controllable Music Generation using Expert and Learned Features,2023,full_text,include,revision 3: ablation of explicit time-signature/density tokens,C16-R1
+arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,exclude,"revision 3: supports C16-R1 (time-signature control 99.1%, tempo 92.7%, Table 13) but preprint and same lab as PopMAG; FIGARO preferred",C16-R1
+doi:10.1109/waspaa.2019.8937261,High-Level Control of Drum Track Generation Using Learned Patterns of Rhythmic Interaction,2019,full_text,include,revision 3: kick conditioned on bass/snare onsets via relation codes; audio,C16-R2
+arxiv:1706.09558,Talking Drums: Generating drum grooves with neural networks,2017,full_text,exclude,revision 3: kick-to-kit translation evaluated only by listener survey; no alignment measure,C16-R2
+doi:10.5281/zenodo.8381049,Rhythmic Accompaniment Generation with Transformer Neural Networks,2023,abstract,exclude,"revision 3: symbolic bass-from-melody rhythm study but a master's thesis, not peer reviewed",C16-R2
+doi:10.1007/978-3-031-03789-4_12,Conditional Drums Generation Using Compound Word Representations,2022,full_text,exclude,superseded by RP-099 include row per review-round3-C16: revision 3 recheck: only single-part metrics vs ground truth; no cross-part measure,C16-R2
+arxiv:2604.19532,BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,2026,full_text,include,"RP-098 merged (revision 3, scout-music, pending re-review): uniform beat-step grid gives groove-consistency distributions closer to real music than event-based tokens (Table 2)",C16-R1
+doi:10.1007/978-3-031-03789-4_12,Conditional Drums Generation Using Compound Word Representations,2022,full_text,include,"RP-099 merged as supports (revision 3, scout-music, pending re-review): Grooviness rating with given guitar and bass and groove consistency including conditioning tracks; supersedes the earlier exclude row pending re-review",C16-R2
+doi:10.1038/s42005-022-00995-z,Downbeat delays are a key component of swing in jazz,2022,full_text,include,"RP-100 merged as link (revision 3, scout-theory, direct, pending re-review): systematic downbeat delay in MIDI recordings raised expert swing ratings (OR 7.48)",C16-R3
+doi:10.1038/s41598-019-55981-3,Microtiming Deviations and Swing Feel in Jazz,2019,full_text,include,"RP-100 merged as contrary (revision 3, scout-theory, pending re-review): quantized rated slightly more swinging than originals",C16-R3
+doi:10.3389/fpsyg.2016.01487,The Effect of Expert Performance Microtiming on Listeners' Experience of Groove in Swing or Funk Music,2016,full_text,include,"RP-100 merged once as contrary (revision 3, scout-contra; also offered by scout-theory, pending re-review): quantized and performed timing rated equally high on groove",C16-R3
+doi:10.1038/s42005-022-00995-z,Downbeat delays are a key component of swing in jazz,2022,full_text,include,"RP-101 merged (revision 3, scout-theory, direct, pending re-review): jazz timing values vary with tempo within one style; supports no universal threshold, not genre conditioning",C16-R4
+doi:10.3389/fdigh.2017.00020,Aspects of Tempo and Rhythmic Elaboration in Hindustani Music: A Corpus Study,2017,full_text,include,"RP-101 merged (revision 3, scout-theory, indirect, pending re-review): tradition-specific tempo classes spanning about five tempo octaves",C16-R4
+doi:10.3758/s13423-016-1093-7,Rhythm histograms and musical meter: A corpus study of Malian percussion music,2016,full_text,include,"RP-101 merged (revision 3, scout-theory, indirect, pending re-review): onset frequency does not mirror metrical accent in Malian corpus",C16-R4
+arxiv:2310.08497,Impact of time and note duration tokenizations on deep learning symbolic music modeling,2023,full_text,include,RP-098 red team RP-153: contrary (Bar+Position time errors 0.113-0.127 vs none for TimeShift; Table 2),C16-R1
+arxiv:2008.01307,The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures,2020,full_text,include,RP-098 red team RP-153: contrary (GS 0.69-0.76 vs 0.86 real; under-regularisation; Table 2),C16-R1
+arxiv:2207.06983,Multitrack Music Transformer,2023,full_text,include,"RP-099 red team RP-153: contrary (groove consistency 91.90-92.90 vs 93.05; reference closeness vs listener ranking; Table 3, Sec 4.3)",C16-R2
+doi:10.2307/843786,[not read: paywalled],,not_screened,exclude,"RP-099 red team RP-153 missed_contrary: paywalled, not open access; not read, not merged",C16-R2
+doi:10.1525/mp.2013.30.5.497,[not read: paywalled],2013,not_screened,exclude,"RP-100 red team RP-153 missed_contrary (Davies et al. 2013): paywalled, abstract only; not merged",C16-R3
+doi:10.1177/1029864913486793,[not read: paywalled],2013,not_screened,exclude,"RP-100 red team RP-153 missed_contrary (Frühauf et al. 2013): paywalled, abstract only; not merged",C16-R3
+arxiv:1306.1461,"The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",2013,full_text,include,RP-101 red team RP-153: contrary (93 mislabelings; accuracy down 22 points with faults handled),C16-R4
+doi:10.5920/jcms.2017.12,Limitations from Assumptions in Generative Music Evaluation,2017,full_text,include,RP-101 red team RP-153: contrary (style-referenced evaluation assumes human-made music is the target),C16-R4
+arxiv:2207.06983,Multitrack Music Transformer,2023,full_text,include,RP-101 red team RP-153: contrary under R4 (reference closeness ranked systems unlike listeners),C16-R4

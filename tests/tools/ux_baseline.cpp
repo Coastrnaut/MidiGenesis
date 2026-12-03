@@ -195,7 +195,6 @@ private:
         o.journalPath = tmp_->filePath(QStringLiteral("recovery.mgj"));
         o.libraryPath = tmp_->filePath(QStringLiteral("library.sqlite"));
         o.extensionDir = tmp_->filePath(QStringLiteral("extensions"));
-        o.manifestDir = tmp_->filePath(QStringLiteral("manifests"));  // empty: no approved endpoint or SoundFont
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.credentialStore = std::make_shared<MemoryStore>();

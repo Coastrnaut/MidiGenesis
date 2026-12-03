@@ -19,9 +19,11 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/preset_alias.h"
 
 #include "midigenesis/export/visual.h"
 #include "midigenesis/export/visual_feed.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
@@ -31,6 +33,7 @@ using namespace mg;
 
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
+int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 
 namespace {
 struct Args {
@@ -70,11 +73,13 @@ int usage() {
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID]\n"
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
+                 "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n"
-                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n";
+                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
+                 "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n";
     return 2;
 }
 
@@ -151,8 +156,10 @@ int cmdGenerate(const Args& a) {
     if (!a.has("out")) return fail(2, "--out is required");
     auto req = requestFrom(a);
     if (!req) return fail(5, req.error().message);
-    auto c = gen::composeSong(req.value());
+    gen::ComposeReport report;
+    auto c = gen::composeSong(req.value(), &report);
     if (!c) return fail(6, c.error().message);
+    for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
     if (!st) return fail(3, st.error().message);
     if (a.has("project")) {
@@ -160,6 +167,15 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
+    }
+    if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
+        const auto res = gen::resolvePromptPreset(a.get("prompt"));
+        if (a.has("preset"))
+            std::cout << "prompt preset: " << (res.fallback ? std::string("no genre word matched;") : res.preset) << " overridden by --preset " << a.get("preset") << "\n";
+        else if (res.fallback)
+            std::cout << "notice: " << res.announcement << "\n";
+        else
+            std::cout << "prompt preset: " << res.announcement << "\n";
     }
     std::size_t notes = 0;
     for (auto& t : c.value().tracks) notes += t.notes.size();
@@ -218,10 +234,30 @@ int cmdAnalyze(const Args& a) {
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }
+    // MG-634: explicit weights, else the project's preset, else the announced default; every preset has a profile.
     std::string genre = a.get("weights");
-    if (genre.empty()) { auto p = c.value().metadata.find("preset"); genre = p == c.value().metadata.end() ? "progressive_trance" : p->second; }
+    std::string source = "explicit";
+    if (!a.has("weights")) {
+        auto p = c.value().metadata.find("preset");
+        if (p != c.value().metadata.end() && analysis::weightProfileFor(p->second)) {
+            genre = p->second;
+            source = "project";
+        } else {
+            genre = gen::kPromptFallbackPreset;
+            source = "default";
+            out["profileNote"] = p == c.value().metadata.end()
+                                     ? std::string("no preset recorded in the file; scored with the default profile ") + gen::kPromptFallbackPreset
+                                     : "the recorded preset '" + p->second + "' has no weight profile; scored with the default profile " + gen::kPromptFallbackPreset;
+        }
+    }
     auto w = analysis::weightProfileFor(genre);
-    if (w) { auto s = analysis::compositeScore(metrics, w.value()); out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}}); }
+    if (w) {
+        auto s = analysis::compositeScore(metrics, w.value());
+        out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}, {"basis", Json(w.value().basis)},
+                                           {"source", Json(source)}});
+    } else {
+        out["compositeError"] = w.error().message;
+    }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;
     if (!gate.passed) out["hardGateReasons"] = analysis::gateReasonsJson(c.value(), gate);  // MG-618: never a silent failure
@@ -378,6 +414,26 @@ int cmdPresets(const Args& a) {
     return 0;
 }
 
+// MG-634: the prompt alias table (phrase, preset, origin; last line is the total) or one prompt's resolution as JSON.
+int cmdAliases(const Args& a) {
+    if (!a.positional.empty()) return usage();
+    if (a.has("resolve")) {
+        if (a.opts.size() != 1) return usage();
+        const auto r = gen::resolvePromptPreset(a.get("resolve"));
+        JsonArray also;
+        for (const auto& p : r.alsoMatched) also.push_back(Json(p));
+        Json out = Json(JsonObject{{"words", Json(gen::normalizePromptWords(a.get("resolve")))}, {"preset", Json(r.preset)}, {"matched", Json(r.matchedPhrase)},
+                                   {"fallback", Json(r.fallback)}, {"alsoMatched", Json(also)}, {"announcement", Json(r.announcement)}});
+        std::cout << out.dump(1) << "\n";
+        return 0;
+    }
+    if (!a.opts.empty()) return usage();
+    const auto& table = gen::presetAliases();
+    for (const auto& al : table) std::cout << al.phrase << "\t" << al.preset << "\t" << al.origin << "\n";
+    std::cout << table.size() << " aliases\n";
+    return 0;
+}
+
 int cmdCatalog(const Args& a) {
     const auto& reg = gen::GeneratorRegistry::builtin();
     if (a.positional.empty()) {
@@ -396,6 +452,10 @@ int cmdCatalog(const Args& a) {
               << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
     if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
+    // MG-636: measured limits on the catalog fixture (docs/catalog/engine-limits.md describes the probe).
+    const auto lim = gen::measureEngineLimits(reg, s);
+    std::cout << "min_section_bars=" << (lim.minBars > 0 ? std::to_string(lim.minBars) : "none")
+              << "\nmin_register_span=" << (lim.minSpan > 0 ? std::to_string(lim.minSpan) : "none") << "\n";
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
@@ -596,6 +656,13 @@ int main(int argc, char** argv) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
     }
+    if (cmd == "listen") {
+        try {
+            return runListenCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
     Args a = parse(argc, argv, 2);
     try {
         if (cmd == "generate") return cmdGenerate(a);
@@ -610,6 +677,7 @@ int main(int argc, char** argv) {
         if (cmd == "reproduce") return cmdReproduce(a);
         if (cmd == "catalog") return cmdCatalog(a);
         if (cmd == "presets") return cmdPresets(a);
+        if (cmd == "aliases") return cmdAliases(a);
         if (cmd == "pipeline") return cmdPipeline(a);
         if (cmd == "strategies") return cmdStrategies(a);
         if (cmd == "preview") return cmdPreview(a);

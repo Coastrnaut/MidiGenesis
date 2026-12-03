@@ -1,0 +1,68 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1038/s41597-022-01143-6,A large-scale study on research code quality and execution,2022,full_text,include,supports reason (direct),C20-R1
+doi:10.1609/aaai.v32i1.11503,State of the Art: Reproducibility in Artificial Intelligence,2018,full_text,include,supports reason (direct),C20-R1
+doi:10.1145/2723872.2723882,An introduction to Docker for reproducible research,2015,full_text,include,supports reason (indirect),C20-R1
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary evidence,C20-R1
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (direct),C20-R2
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R2
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (indirect),C20-R2
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,contrary evidence,C20-R2
+doi:10.1145/3298689.3347058,Are we really making much progress? A worrying analysis of recent neural recommendation approaches,2019,full_text,include,supports reason (direct),C20-R3
+arxiv:1707.05589,On the State of the Art of Evaluation in Neural Language Models,2017,full_text,include,supports reason (direct),C20-R3
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R3
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,supports reason (direct),C20-R4
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,full_text,include,supports reason (indirect),C20-R4
+doi:10.1145/3351095.3372873,Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing,2020,full_text,include,supports reason (indirect),C20-R4
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,contrary evidence,C20-R4
+url:cs.arizona.edu/TR13-03,Measuring Reproducibility in Computer Systems Research (TR 13-03),2013,full_text,exclude,"technical report, not peer reviewed; CACM 2016 version 403",C20-R1
+arxiv:1807.03341,Troubling Trends in Machine Learning Scholarship,2018,title,exclude,position/opinion piece,C20-R3
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,title,exclude,PDF not retrieved,C20-R1
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary for C20-R1,C20-R1
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,full_text,include,revision 2: dependency failures measured in re-execution,C20-R1
+doi:10.1093/gigascience/giad113,Computational reproducibility of Jupyter notebooks from biomedical publications,2024,full_text,include,revision 2: missing dependencies leading failure cause,C20-R1
+doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,abstract,exclude,revision 2: tool for restoring environments; two empirical studies suffice; arXiv PDF cached but not used,C20-R1
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,revision 2: contrary/counterargument (LLM outputs not repeatable),C20-R1
+doi:10.1145/2812803,Repeatability in computer systems research,2016,title,exclude,revision 2: CACM full text 403; not read,C20-R1
+arxiv:2306.10548,MARBLE: Music Audio Representation Benchmark for Universal Evaluation,2023,full_text,include,revision 3: direct; fixed probe and splits isolate encoder effects,C20-R2
+arxiv:1909.06674,A Step Toward Quantifying Independently Reproducible Machine Learning Research,2019,full_text,include,revision 3: indirect support (documented settings) and contrary (code release not significant),C20-R4
+arxiv:2203.03022,HEAR: Holistic Evaluation of Audio Representations,2022,full_text,exclude,revision 3: redundant with MARBLE for R2 (audio not music); not added,C20-R2
+doi:10.1109/MSR66628.2025.00115,Does Functional Package Management Enable Reproducible Builds at Scale? Yes.,2025,full_text,include,"RP-114: links (indirect, not music); pinned nixpkgs >99% rebuildable, 69-91% bitwise; identity, sha256, locator verified",C20-R1
+doi:10.1109/MS.2021.3073045,Reproducible Builds: Increasing the Integrity of Software Supply Chains,2022,full_text,include,"RP-114: links (indirect, not music); Debian over 95% identical after timestamps and paths removed; verified",C20-R1
+doi:10.5281/zenodo.3527749,mirdata: Software for Reproducible Usage of Datasets,2019,full_text,include,"RP-114: contrary (scope-bounding, direct, music); data copies and loaders change metrics with code fixed; verified",C20-R1
+doi:10.1145/3510003.3510163,Towards Training Reproducible Deep Learning Models,2022,full_text,include,"RP-114: contrary (indirect, not music); GPU/library nondeterminism despite pinned code and seeds; verified",C20-R1
+doi:10.5334/tismir.4,A Case for Reproducibility in MIR: Replication of 'A Highly Robust Audio Fingerprinting System',2018,full_text,exclude,"RP-114: off-reason for R1 (undocumented details and differing tools, not dependency failure); see RP-115 and RP-117",C20-R1
+doi:10.1038/s41597-022-01143-6,A large-scale study on research code quality and execution,2022,full_text,exclude,RP-114: scout-contra duplicate of a counted C20-R1 link; skipped,C20-R1
+doi:10.5281/zenodo.3527749,mirdata: Software for Reproducible Usage of Datasets,2019,full_text,include,"RP-115: links (direct, music); confound: data copies and loaders change metrics with evaluation code fixed; verified",C20-R2
+doi:10.5334/tismir.4,A Case for Reproducibility in MIR: Replication of 'A Highly Robust Audio Fingerprinting System',2018,full_text,include,"RP-115: links (direct after relabel, music); confound: setup differences only allow correlation with original; verified",C20-R2
+arxiv:1306.1461,"The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",2013,full_text,include,"RP-116: links (direct, music, preprint); artist filter cut accuracies 7-25 points and changed significant ranking; verified",C20-R3
+doi:10.1126/sciadv.abd1705,Nonreplicable publications are cited more than replicable ones,2021,full_text,include,"RP-116: contrary (indirect, not music); failed replications cited as before, 12% acknowledge; verified",C20-R3
+doi:10.1177/17456916211072525,Is Psychological Science Self-Correcting? Citations Before and After Successful and Failed Replications,2022,full_text,include,"RP-116: contrary (indirect, not music); citations fell 5-9% (n.s.), under 3% cite replication; verified",C20-R3
+doi:10.1073/pnas.2304862120,Failing to replicate predicts citation declines in psychology,2023,full_text,include,"RP-116: link (indirect, not music); 14% citation decline after failed replication; qualifies speed; verified",C20-R3
+doi:10.1016/j.ijnurstu.2018.10.003,Why articles continue to be cited after they have been retracted: An audit of retraction notices,2019,title_abstract,exclude,"RP-116: retraction (misconduct or error), not a negative research finding; context only",C20-R3
+doi:10.1007/s11192-024-05147-4,Why do some retracted articles continue to get cited?,2024,title_abstract,exclude,"RP-116: retraction citations, not negative findings; context only",C20-R3
+doi:10.5334/tismir.4,A Case for Reproducibility in MIR: Replication of 'A Highly Robust Audio Fingerprinting System',2018,full_text,include,"RP-117: links (direct, music; eligibility tested); released code and seeded evaluation after guessed details; values differed; verified",C20-R4
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,full_text,include,"RP-117: links (indirect, music; eligibility reasoned analysis); undocumented measures and code block validation; verified",C20-R4
+doi:10.1038/s41597-025-04976-z,A corpus and a modular infrastructure for the empirical study of (an)notated music,2025,full_text,include,"RP-117: links (indirect after relabel, music; eligibility design description); git history traces annotations; verified",C20-R4
+doi:10.1162/comj_a_00147,Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation Process,2012,full_text,include,"RP-117: links (indirect, music; eligibility observed case); after-the-fact documentation misses process knowledge; verified",C20-R4
+doi:10.48550/arxiv.2204.07610,Sources of Irreproducibility in Machine Learning: A Review,2022,full_text,include,RP-157 reconcile/RP-114: contrary (direct); verified; awaiting re-review,C20-R1
+doi:10.21203/rs.3.rs-11098237/v1,Identical runs disagree more than different models: reproducibility limits in deep learning for brain-tumour MRI classification,2026,full_text,include,RP-157 reconcile/RP-114: contrary (direct); verified; awaiting re-review,C20-R1
+doi:10.1145/3697010,An Empirical Study of the Non-Determinism of ChatGPT in Code Generation,2025,full_text,include,RP-157 reconcile/RP-114: contrary (indirect); verified; awaiting re-review,C20-R1
+doi:10.1162/99608f92.5317da47,How Is ChatGPT's Behavior Changing Over Time?,2024,full_text,include,RP-157 reconcile/RP-114: contrary (indirect); verified; awaiting re-review,C20-R1
+doi:10.1145/3324884.3416545,Problems and opportunities in training deep learning software systems (Crossref title),2020,title_abstract,exclude,RP-157 reconcile/RP-114: no open-access copy obtained (red team lead only); point covered via Gundersen et al. 2022,C20-R1
+doi:10.1609/aaai.v32i1.11503,State of the Art: Reproducibility in Artificial Intelligence,2018,full_text,include,RP-157 reconcile/RP-114: moved from C20-R1 to C20-R4 (documentation gap; mixed); awaiting re-review,C20-R4
+doi:10.48550/arxiv.2405.14782,Lessons from the Trenches on Reproducible Evaluation of Language Models,2024,full_text,include,RP-157 reconcile/RP-115: contrary (direct; mixed); verified; awaiting re-review,C20-R2
+doi:10.48550/arxiv.2005.12729,Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO,2020,full_text,include,RP-157 reconcile/RP-115: contrary (direct; mixed); verified; awaiting re-review,C20-R2
+doi:10.48550/arxiv.2107.07002,The Benchmark Lottery,2021,full_text,include,RP-157 reconcile/RP-115: contrary (direct; opposes); verified; awaiting re-review,C20-R2
+doi:10.48550/arxiv.1709.06560,Deep Reinforcement Learning that Matters,2018,full_text,include,RP-157 reconcile/RP-115: contrary (direct; mixed); verified; awaiting re-review,C20-R2
+doi:10.48550/arxiv.2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,RP-157 reconcile/RP-115: contrary (direct; opposes); verified; awaiting re-review,C20-R2
+doi:10.1109/tmm.2014.2330697,A Simple Method to Determine if a Music Information Retrieval System is a Horse,2014,title_abstract,exclude,RP-157 reconcile/RP-115: no open-access copy obtained (red team lead only); identity confirmed via Crossref,C20-R2
+doi:10.48550/arxiv.2305.04587,"Replication of ""null results"" - Absence of evidence or evidence of absence?",2023,full_text,include,RP-157 reconcile/RP-116: contrary (indirect); verified; awaiting re-review,C20-R3
+doi:10.48550/arxiv.1709.06560,Deep Reinforcement Learning that Matters,2018,full_text,include,RP-157 reconcile/RP-116: contrary (direct); verified; awaiting re-review,C20-R3
+doi:10.48550/arxiv.2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,RP-157 reconcile/RP-116: contrary (direct); verified; awaiting re-review,C20-R3
+doi:10.1177/2515245918773742,Quantifying Support for the Null Hypothesis in Psychology: An Empirical Investigation (Aczel et al.),2018,title_abstract,exclude,RP-157 reconcile/RP-116: OA PDF not obtained (red team lead only); point carried by Pawel et al. 2023,C20-R3
+doi:10.1177/1948550617697177,"Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens)",2017,title_abstract,exclude,"RP-157 reconcile/RP-116: method reference, not evidence; equivalence bound adopted in revised_text",C20-R3
+doi:10.1038/s42256-024-00857-z,"Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI",2024,full_text,include,RP-157 reconcile/RP-117: contrary (direct); verified; awaiting re-review,C20-R4
+doi:10.1016/j.patter.2023.100804,Leakage and the reproducibility crisis in machine-learning-based science,2023,full_text,include,RP-157 reconcile/RP-117: contrary (direct); verified; awaiting re-review,C20-R4
+doi:10.1145/3589806.3600042,"A Siren Song of Open Source Reproducibility, Examples from Machine Learning",2023,full_text,exclude,"RP-117 round 3 (review-round3-C20): position paper with no new measurement (worker brief excludes opinion pieces); its attributed finding is Raff 2019 Sec 3.2; dropped from C20-R4 contrary",C20-R4
+doi:10.1073/pnas.1708290115,An empirical analysis of journal policy effectiveness for computational reproducibility,2018,title_abstract,exclude,RP-157 reconcile/RP-117: OA copy not obtained (red team lead only); identity via Crossref,C20-R4
+doi:10.1016/j.jclinepi.2022.05.019,Many researchers were not compliant with their published data sharing statement: a mixed-methods study,2022,title_abstract,exclude,RP-157 reconcile/RP-117: not open access (red team lead only); identity via Crossref,C20-R4

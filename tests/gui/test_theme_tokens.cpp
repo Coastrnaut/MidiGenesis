@@ -45,7 +45,6 @@ MainWindow::Options opts(const QString& dir) {
     o.settingsFile = dir + "/settings.ini";
     o.journalPath = dir + "/recovery.mgj";
     o.libraryPath = dir + "/library.sqlite";
-    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
     o.extensionDir = dir + "/extensions";
     o.autosaveMs = 0;
     o.audioDevice = false;

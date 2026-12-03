@@ -1,0 +1,470 @@
+{
+ "reviewer": "independent-review-round4-C20",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C20 (RP-114..RP-117, RP-137), commit 79f742b8 (answers review-round3-C20.json): Gundersen and Kjensmo 2018 moved from C20-R4 links to C20-R4 contrary with source_url; directness relabels (MARBLE, Gundersen et al. 2022, Dehghani et al. indirect; Chen et al. ICSE 2022 direct to match Rahman; Ouyang and Chen-Zaharia-Zou directness_note); Raff and Farris 2023 dropped to a screening exclude; Kapoor and Narayanan scoped to the civil-war reproductions; Urbano locator p. 19; Raff 2019 caveat and contrary provenance; Bouthillier re-key; count_status on Lamb, Clark, Hentschel; the four argument_notes, counterargument, gaps, the redteam_response and round3_review_response fields, the three new search-log lines, the screening row and argument-nodes/C20.md. No later commit touches C20. File name sorts after review-round3-C20.json, so its verdicts override earlier ones for the same reason+work_key; links not listed keep earlier verdicts.",
+ "method": "Identity: Crossref and OpenAlex (bearer header; W2788572835) for Gundersen and Kjensmo 2018; other identities unchanged since round 3 (Crossref/DataCite) and the records' bibliographic fields re-read. Provenance: re-downloaded the Gundersen and Kjensmo source_url (OJS download 11503/11362), sha256 e846152c... equals docs/pdf/gundersen2018.pdf and the record. sha256 recomputed for every cached file in C:/GIT/MidiGenesis/docs/pdf and matched against every C20 revision>=3 link and contrary entry: all match. Script check: every revision>=3 link and contrary entry has source_url or cache_source_url, cache_sha256 and access full_text (0 failures); every redteam_response item (7 claim-level, 13+14+15+14 per reason) has an answer_type (0 missing). Locators read with pdftotext -layout: Gundersen and Kjensmo pp. 1644, 1649-1650; Urbano per page (p. 17 private data, p. 19 trec_eval/ntcireval); Kapoor and Narayanan abstract, Sec 2, Sec 4; Raff 2019 abstract, Sec 3.2, Table 6, Sec 4. Counts: tools/integrate.py run on a scratch copy of lit/ and tools/ with this file present (no repository writes). Directness follows the C20 rule (specs/rp-114 Q1): reproducibility or documentation tested on research software or a music-computing instrument; reviews, surveys, design descriptions and position papers are indirect.",
+ "links": [
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1109/MSR66628.2025.00115",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref and OpenAlex confirmed in round 3; record unchanged except cache_file_note)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: repro-guix-rb-2501.15919.pdf sha256 422a48e8... matches (recomputed)",
+   "notes": "Round-3 fix applied: cache_file_note explains the historical 'guix' file name (study is nixpkgs). Countable, indirect (OS packages, not research results). Verdict unchanged."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1109/MS.2021.3073045",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (prior round)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: repro-reprobuilds-2104.06020.pdf sha256 eb185aea... matches",
+   "notes": "Round-3 fix applied: entailment now states the limit half only and count_status 'not counted'. Not countable (qualifier for the residual), as intended."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "arxiv:2306.10548",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite 10.48550/arxiv.2306.10548, Yuan et al. 2023; doi now in the record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2306.10548.pdf sha256 b89593b9... matches",
+   "notes": "Verified label: indirect (builds a fixed evaluation interface and benchmarks models; measures no re-run, re-implementation or replication). Restated here so integrate.py reads 'indirect' from this file. Verdict partial (method confounded with model size). Housekeeping: record has no music_domain field; set music_domain true (music audio benchmark)."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.5281/zenodo.3527749",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite, prior round)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: repro-mirdata-ismir2019.pdf sha256 1b5770f5... matches",
+   "notes": "Unchanged; countable for the confound half only. The R2 note says so."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.5334/tismir.4",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref TISMIR 1(1):56-67)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: repro-six-replication-tismir2018.pdf sha256 0b06f23c... matches",
+   "notes": "Unchanged; countable for the confound half only."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "arxiv:1306.1461",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite, prior round)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: repro-sturm-gtzan-1306.1461.pdf sha256 ce8c32d8... matches",
+   "notes": "Unchanged; countable, direct, preprint; 'provisional' marker removed from the note as required."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.1073/pnas.2304862120",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref PNAS 120(29))",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: epmc-PMC10629524.xml sha256 a3a0dfce... matches",
+   "notes": "Round-3 fix applied: count_status 'not counted' (uptake, not informativeness). Not countable."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (arXiv 1909.06674, Raff, NeurIPS 2019)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1909.06674.pdf sha256 7debaf60... matches; abstract ('we did not look at the authors code'), Sec 3.2 (code release not significant; Table 6 p = 0.184) and Sec 4 (papers whose released code had been looked at were filtered out; one reproducer) re-read",
+   "notes": "Countable, indirect. The restored caveat in the R4 note and in the contrary entry is accurate (abstract and Sec 4). Housekeeping: add music_domain false."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.5334/tismir.4",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: same copy, sha256 0b06f23c... matches",
+   "notes": "Unchanged; countable, direct."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1007/s10844-013-0249-4",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref JIIS 41(3):345-369)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: repro-urbano-evalmir-jiis2013.pdf sha256 02015c13... matches; pdftotext per page: 'Software standardization' and trec_eval/ntcireval on author-copy p. 19, private data and repeatability/reproducibility on p. 17",
+   "notes": "Round-3 locator fix verified: p. 19 for trec_eval/ntcireval is correct. Countable, indirect, weak (the observed tool discrepancy is Text IR, not MIR); the note says 'weak'."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1038/s41597-025-04976-z",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref Scientific Data 12(1), 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: repro-annotated-corpus-scidata2025.pdf sha256 b3125c90... matches",
+   "notes": "Round-3 fix applied: count_status 'not counted'; note calls it a design description. Not countable."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1162/comj_a_00147",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref CMJ 36(4):59-80)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: repro-gesturefollowing-cmj2012.pdf sha256 2613265c... matches",
+   "notes": "Unchanged; countable, indirect, weak."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1609/aaai.v32i1.11503",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref: 'State of the Art: Reproducibility in Artificial Intelligence', Gundersen; Kjensmo, AAAI 32(1), issued 2018-04-25; OpenAlex W2788572835 with bearer header: same DOI, title, 2018, first author Odd Erik Gundersen)",
+   "locator_checked": "yes (source_url https://ojs.aaai.org/index.php/AAAI/article/download/11503/11362 re-downloaded by this reviewer: 8-page PDF, sha256 e846152c...4da77020, identical to docs/pdf/gundersen2018.pdf and the record; p. 1644 abstract: 400 papers surveyed, none documents all variables, 20-30% per factor; pp. 1649-1650: 325 empirical papers analysed, Table 2 confidence intervals)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Placement fixed as required: now C20-R4 contrary, revision 3, access full_text, source_url and cache_source_url set, cache_sha256 and cache_file gundersen2018.pdf. Bearing (documentation mostly incomplete; precondition often unmet) is accurate. Verified label: direct (documentation measured on AI research papers; consistent with Liang). Housekeeping: add music_domain false; the finding's '325 empirical' should keep 'of 400 surveyed'."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1145/3510003.3510163",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref ICSE 2022 pp. 2202-2214)",
+   "locator_checked": "yes (arxiv-2202.02326.pdf sha256 6f73439c... matches; also identical copy repro-dlrepro-2202.02326.pdf)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Verified label: direct, now consistent with Rahman (both re-execute seeded DL training code and measure divergence). Venue pages added. Accept."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.21203/rs.3.rs-11098237/v1",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref Research Square preprint, prior round)",
+   "locator_checked": "yes (rs-11098237-v1.pdf sha256 a69cdd5e... matches)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Verified label: direct; directness_note added. Weight illustrative (single-author preprint). The entry's 'change' field was not updated for the new directness_note (cosmetic)."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.48550/arxiv.2204.07610",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite, prior round)",
+   "locator_checked": "yes (arxiv-2204.07610.pdf sha256 f14c31e3... matches)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Verified label: indirect (narrative review, no new measurement); the note now calls it a review. Accept."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1145/3697010",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref TOSEM 34(2))",
+   "locator_checked": "yes (arxiv-2308.02828.pdf sha256 88003da1... matches)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Verified label: indirect for R1; directness_note records direct status for the claim-level LLM clause without relabelling. Accept."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1162/99608f92.5317da47",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref HDSR 6(2))",
+   "locator_checked": "yes (arxiv-2307.09009.pdf sha256 7b77f272... matches)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Same decision as Ouyang: indirect for R1, direct for the claim-level LLM clause (directness_note). Accept."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite, prior round)",
+   "locator_checked": "yes (same copy as R2/R3, arxiv-2103.03098.pdf sha256 1f458f7e... matches)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Re-keyed from arxiv:2103.03098 to the DOI form used under R2/R3: one work, one key. Entry carries no revision, access or provenance fields (pre-round-2 entry); not required, but copying source_url/cache_sha256 would make the three placements uniform."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.5281/zenodo.3527749",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (sha256 1b5770f5... matches; Sec 4.2 three hop sizes and alignments)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "'five' corrected to 'several (three hop sizes and alignments)' in entailment, bearing and locator_read. Accurate."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.48550/arxiv.2107.07002",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (sha256 233c1918... matches)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Verified label: indirect (ranking sensitivity to task selection, not reproducibility). Accept."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok",
+   "locator_checked": "yes (same copy)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Verification note now says R3. Accept."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (arXiv 1909.06674)",
+   "locator_checked": "yes (arxiv-1909.06674.pdf sha256 7debaf60... matches; Sec 3.2, Table 6, Sec 4)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Provenance fields copied (source_url, cache_sha256, cache_file, access full_text, revision 3): passes the revision>=3 rule. Caveat in bearing accurate (abstract; Sec 4 filters papers whose code had been looked at). Housekeeping: add music_domain false."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1038/s42256-024-00857-z",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref NMI 6(7):744-753)",
+   "locator_checked": "yes (ax-2402.05160.pdf sha256 e7a5f40a... matches)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Venue issue/pages added. Accept."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1016/j.patter.2023.100804",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (Crossref Patterns 4(9):100804)",
+   "locator_checked": "yes (arxiv-2207.07048.pdf sha256 c433bced... matches; abstract, Sec 2 survey and its scope paragraph, Sec 4 civil-war case study read)",
+   "accurate": "yes for the scoping fix; incomplete in one respect",
+   "directness": "direct",
+   "notes": "Fix applied correctly: 'artifacts available' and 'could not have been caught by reading' are now restricted to the civil-war reproductions (Sec 4), and the 329-paper sentence says only that errors were found later. Two omissions remain in the mixed bearing: (1) Sec 4 states in the same sentence that model info sheets enabled detection of the leakage in each case (App. C), which is a point FOR recorded documentation enabling inspection and belongs in the 'supports recorded artifacts' half; (2) Sec 2 states that most of the surveyed reviews looked only at paper content, not code and data, so the 329 papers are a lower bound and were mostly found without code re-examination. Add both in at most one clause each; not a count issue (contrary)."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1145/3589806.3600042",
+   "reviewer": "independent-review-round4-C20",
+   "identity": "ok (prior round)",
+   "locator_checked": "n/a (removed)",
+   "accurate": "n/a",
+   "directness": "indirect",
+   "notes": "Removal verified: no longer in any C20 links or contrary list; screening-C20.csv row (single row) changed to exclude with the reason 'position paper with no new measurement; attributed finding is Raff 2019 Sec 3.2'; search-log decision line added; removed from the R4 argument_note; redteam_response C20-R4-03 now answer_type d with the drop recorded. Remaining mentions are only in redteam_response, round3_review_response, wording_log and spec quickstart/tasks (history), which is correct."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C20-R1",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Trisovic, Pimentel, Samuel (direct), Malka (indirect). Lamb and Zacchiroli partial (qualifier), Boettiger partial. Verified by running tools/integrate.py on a scratch copy with this file: 4/3. The committed claim-evidence-matrix.csv is stale (3/3); the lead must re-integrate."
+  },
+  {
+   "id": "C20-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "mir_eval, Musgrave (removal half), mirdata, Six (confound half). MARBLE partial, indirect (label restated here); MusPy partial. Simulated matrix 4/4; committed matrix stale (2/2)."
+  },
+  {
+   "id": "C20-R3",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Dacrema, Melis, Musgrave, Sturm GTZAN (preprint). Clark partial. Simulated 4/4; committed matrix stale (3/3)."
+  },
+  {
+   "id": "C20-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Pineau (direct), Six (direct), Raji, Raff 2019, Urbano (weak), Boutard and Guastavino (weak) (indirect). Simmhan and Hentschel partial; Gundersen and Kjensmo 2018 now contrary. Simulated 6/2; committed matrix stale (3/1)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C20-R1",
+   "verdict": "follows; honest",
+   "comment": "All round-3 fixes applied: Malka counted (indirect), Lamb and Zacchiroli a qualifying experience report (partial, not counted), Gundersen 2022 called a review, Rahman flagged as single-author preprint. Numbers (56%, 4.9-15%, 879 of 10,388, 69-91%, 95% after seven years) re-checked against the records. X1 scope (one machine, one build) matches experiments.md line 42. Answers the strongest counterevidence (residual nondeterminism; LLM drift) by narrowing. No change needed."
+  },
+  {
+   "reason": "C20-R2",
+   "verdict": "follows; honest",
+   "comment": "Four counted links named; removal half rests on mir_eval and Musgrave only, confound half on mirdata and Six; MARBLE 'partial, indirect'. The seeds/data and fixed-choice conditions are attributed to contrary entries as concessions. No change needed."
+  },
+  {
+   "reason": "C20-R3",
+   "verdict": "follows with the design condition",
+   "comment": "'(preprint)' marker fixed; favourable-subset concession kept; Pawel numbers (4 of 15; 1 of 15) correct; Clark, Serra-Garcia and Gneezy, von Hippel treated as uptake only. No change needed."
+  },
+  {
+   "reason": "C20-R4",
+   "verdict": "follows; two small wording fixes",
+   "comment": "Raff and Farris removed; Raff 2019 caveat restored and accurate; Kapoor scoped to the civil-war reproductions; Hentschel partial; Gundersen and Kjensmo cited as contrary. Fixes: (1) 'Raji et al. and Simmhan et al. are a framework and a survey (indirect)' sits in the support sentence, but Simmhan is partial and not counted; add '(Simmhan partial, not counted)'. (2) 'leakage errors in 329 papers across 17 fields were likewise found only later' - 'likewise' suggests the same route (dedicated code and data re-examination), but Kapoor Sec 2 says most of the surveyed reviews examined paper content only; write 'were found only later, mostly from the papers themselves (a lower bound)'. Optionally add that model info sheets detected the civil-war leakage in each case (Sec 4, App. C), which is the one place where structured documentation is shown to enable detection."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C20-R1..R4",
+   "verdict": "not applicable",
+   "comment": "No no_direct_search strings (each reason has a direct counted link). The three new search-log lines are accurate: the OJS download hash was reproduced by this reviewer, and the Urbano p. 19 and Kapoor civil-war page checks were reproduced with pdftotext."
+  }
+ ],
+ "redteam_response_audit": {
+  "items_checked": 63,
+  "missing_answer_type": 0,
+  "changed_in_commit": [
+   "C20-R4-03 Raff and Farris: c -> d (dropped; screening exclude) - consistent with the data",
+   "C20-R4-13 Gundersen and Kjensmo placement: now contrary with source_url - consistent",
+   "C20-R4-14 manifest: 'six commands (briefs generator plus five run and analysis commands, X4 pending)' - consistent with round-3 finding"
+  ],
+  "comment": "round3_review_response items (claim and reasons) carry finding/response/action; each matches a round-3 finding and the applied change was verified, except where noted under contrary_reviews (Rahman change field) and node_review (argument-map flag only)."
+ },
+ "round3_fix_audit": [
+  {
+   "fix": "Gundersen and Kjensmo 2018 to R4 contrary with source_url",
+   "status": "done, verified (sha256 of re-downloaded source equals cache)"
+  },
+  {
+   "fix": "MARBLE indirect, doi added",
+   "status": "done; label restated in this file"
+  },
+  {
+   "fix": "Gundersen et al. 2022 indirect",
+   "status": "done"
+  },
+  {
+   "fix": "Dehghani et al. indirect",
+   "status": "done"
+  },
+  {
+   "fix": "Chen et al. ICSE 2022 direct to match Rahman",
+   "status": "done"
+  },
+  {
+   "fix": "Ouyang and Chen-Zaharia-Zou: indirect for R1, claim-level note",
+   "status": "done (directness_note)"
+  },
+  {
+   "fix": "Raff and Farris 2023 dropped to screening exclude, removed from note",
+   "status": "done"
+  },
+  {
+   "fix": "Raff 2019 caveat restored; contrary provenance",
+   "status": "done, accurate"
+  },
+  {
+   "fix": "Kapoor scope to civil-war study",
+   "status": "done; two optional additions (model info sheets; Sec 2 lower bound)"
+  },
+  {
+   "fix": "Urbano p. 19",
+   "status": "done, verified"
+  },
+  {
+   "fix": "Bouthillier single key",
+   "status": "done"
+  },
+  {
+   "fix": "Lamb, Clark, Hentschel count_status",
+   "status": "done"
+  },
+  {
+   "fix": "node attributions, one-machine/one-build response, stale markers, trace pointer",
+   "status": "done"
+  },
+  {
+   "fix": "counterargument X1 scope; gaps text",
+   "status": "done"
+  },
+  {
+   "fix": "argument-map.md line 32",
+   "status": "not done (outside write scope); flagged again"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C20.md",
+  "word_count": "267 for the six fields with bold labels (257 without), heading and Check line excluded: within 275; matches trace.md",
+  "follows_from_counted_links": "yes",
+  "experiment_facts": "verified again: X1 72 of 72 and 60 of 60 (experiments.md lines 37-39) with scope one machine, fixed build (line 42); X7 0.68 vs random 0.70 (lines 135-143); deviations items 8, 9, 14, 16 exist and say what the node says.",
+  "attribution_fixes": "applied as proposed in round 3: R1 adds Malka; R2 names mirdata and Six and attributes repeated seeds to Henderson (contrary); R3 names Sturm and attributes the condition to Pawel; R4 Pineau, Raff, Six; qualifiers Chen 2022 replaces Bouthillier; stale 'pending re-review' qualifier removed.",
+  "scope_fix": "applied: Response now 'a re-runnable realisation and scoring path (one machine, one build)'; the extrapolation to LLM-run differences is dropped from the node.",
+  "issues": [
+   "Check line 'round-3 changes await the lead's re-review' becomes stale with this review; replace with 'review-round4-C20 confirmed round-3 fixes'.",
+   "Qualifiers 'Chen 2022' can be confused with Chen-Zaharia-Zou (2024) named two lines later; 'Chen et al. 2022' or 'Chen ICSE 2022' costs one word.",
+   "Edges unchanged and justified in trace.md rows 18-24; the argument-map.md flag stands: lines 27 ('keep accepted work intact and reproducible') and 32-33 ('pinned artifacts (C20) make outputs repeatable for a fixed plan and seed') still lack the one-machine/one-build and deterministic-path scope, and line 69 still shows C20's original claim text as pending. Lead action, outside this feature's write scope."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C20",
+  "revised_claim": "Acceptable; unchanged; X1 scope stated.",
+  "counterargument_field": "Scope fix applied ('on one machine and one build (X1)'), and the field now concedes that X1 realised fixtures and briefs, not recorded LLM plans. The sentence still asserts that LLM-run differences 'are not confounded with differences in realisation' and then concedes the premise was not tested on LLM plans; tighter: 'so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans)'. Optional; not a count issue.",
+  "gaps_field": "Rewritten and now accurate: MARBLE partial, indirect; counts R1 4/3, R2 4/4, R3 4/4, R4 6/2 match the simulated integration; 'no music-generation reproducibility study found' is still true."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C20",
+   "comment": "Round 4: every round-3 required fix in 79f742b8 is applied and verified. Counts after review (simulated integration): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Remaining small items: R4 note (Simmhan partial marker; 'likewise' for the 329 papers), Kapoor bearing omits the model-info-sheet detection and the Sec 2 lower bound, music_domain missing on MARBLE, Raff 2019 and Gundersen-Kjensmo, stale node Check line, argument-map.md lines 27/32-33/69 for the lead, and the committed matrix must be regenerated."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 12,
+  "supports": 7,
+  "partial": 5,
+  "contrary_entries_reviewed": 14,
+  "rejected_or_drop": [],
+  "not_countable": [
+   "C20-R1 Lamb and Zacchiroli (partial)",
+   "C20-R2 MARBLE (partial)",
+   "C20-R3 Clark et al. (partial)",
+   "C20-R4 Hentschel et al. (partial)"
+  ],
+  "directness_changed": [],
+  "directness_confirmed": [
+   "C20-R2 MARBLE indirect",
+   "C20-R1 contrary Gundersen et al. 2022 indirect",
+   "C20-R2 contrary Dehghani et al. indirect",
+   "C20-R1 contrary Chen et al. ICSE 2022 direct (matches Rahman direct)",
+   "C20-R4 contrary Gundersen and Kjensmo 2018 direct",
+   "C20-R1 contrary Ouyang, Chen-Zaharia-Zou indirect for R1"
+  ],
+  "provenance_failures": []
+ }
+}

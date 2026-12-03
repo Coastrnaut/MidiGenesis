@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "arxiv:1306.1461",
+  "title": "The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",
+  "authors": "Bob L. Sturm",
+  "year": 2013,
+  "venue": "arXiv preprint (cs.SD)",
+  "doi": "10.48550/arXiv.1306.1461",
+  "arxiv": "1306.1461",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/1306.1461",
+  "version": "preprint",
+  "access": "full_text",
+  "locator": "Sec. 4 (p. 15), Sec. 4.2 (pp. 18-19), Fig. 5; Sec. 5 (p. 22)",
+  "finding": "Removing GTZAN repetitions and applying an artist filter lowered all five systems' accuracies by different amounts (7 to 25 points) and changed their significant ranking, disproving the assumption that results on the faulty benchmark stay comparable.",
+  "entailment": "Direct MIR example of a negative finding that delimits which conclusions a benchmark supports.",
+  "context": "Music genre recognition benchmark GTZAN (1000 excerpts); catalogue of faults; five MGR systems re-evaluated with and without repetitions and with an artist filter.",
+  "limitations": "Preprint (arXiv); audio genre recognition; author's own systems among those tested.",
+  "directness": "direct",
+  "counterevidence": "none found",
+  "cache_sha256": "ce8c32d8a72e8be11cc3858629185716c3494817bfdd9a6e39d7e5f55edae244",
+  "cache_file": "repro-sturm-gtzan-1306.1461.pdf",
+  "source_url": "https://arxiv.org/pdf/1306.1461",
+  "verdict_proposed": "include",
+  "revision": 3,
+  "scout": "repro"
+ }
+]

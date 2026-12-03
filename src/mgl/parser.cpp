@@ -1081,7 +1081,18 @@ private:
                     bump();
                     f.kind = FollowKind::Harmony;
                     f.target = "main";
-                    if (isKind(TokenKind::Identifier)) { f.target = cur().text; bump(); }
+                    if (isKind(TokenKind::Identifier)) {
+                        f.target = cur().text;
+                        bump();
+                        // MG-620: optional realization mode after an explicit harmony name (contextual words, not reserved)
+                        if (isKind(TokenKind::Identifier)) {
+                            const std::string m = upper(cur().text);
+                            if (m == "SNAP") f.mode = FollowMode::Snap;
+                            else if (m == "TRANSPOSE") f.mode = FollowMode::Transpose;
+                            else return expected("SNAP or TRANSPOSE after the followed harmony name");
+                            bump();
+                        }
+                    }
                 } else if (isKw("TRACK")) {
                     bump();
                     f.kind = FollowKind::Track;

@@ -1,0 +1,12 @@
+# Quickstart validation: RP-150
+
+Run from `C:/GIT/MidiGenesis` with `python -I`:
+
+1. `redteam-C13.json` parses; has 4 reasons, each with verdict in {stands,narrow,concede,drop}, non-empty
+   proposed_wording and must_answer.
+2. Every JSONL line in `search-log-redteam-C13.jsonl` parses and has `rp == "RP-150"`; count of distinct queries per
+   reason >= 8.
+3. CSV header matches the contract; stance/decision values valid; excludes have reasons; per-reason base-rate counts in
+   the JSON equal CSV counts.
+4. For each evidence entry, sha256 of `pdf_path` equals `cache_sha256`; `quote` has < 15 words.
+5. `git status --short` shows changes only in the spec dir and the three lit files (docs/pdf is ignored).

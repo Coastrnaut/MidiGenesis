@@ -210,7 +210,7 @@ private slots:
         auto parsed = exporter::parseSoundFontManifest(mf.readAll().toStdString());
         QVERIFY(parsed.ok());
         QCOMPARE(parsed.value().size(), std::size_t(1));
-        auto r = resolveBackend(s, {QString(MG_FIXTURE_DIR) + "/../../models/manifests/soundfonts.json", manifest});
+        auto r = resolveBackend(s, {d.filePath("missing_soundfonts.json"), manifest});
         QVERIFY2(r.usingFluidSynth, qPrintable(r.reason));
         QCOMPARE(r.code, QString("fluidsynth.ok"));
         QCOMPARE(r.fluidVersion, QString("2.9.0-mgfake"));
@@ -316,7 +316,7 @@ private slots:
         QVERIFY(approvedSoundFonts({manifest}).empty());  // missing manifest: nothing approved
         QString good = writeSf(d, "good.sf2");
         QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(good.toStdString()).value(), "CC-BY-4.0", "owner").ok());
-        const auto list = approvedSoundFonts({QString(MG_FIXTURE_DIR) + "/../../models/manifests/soundfonts.json", manifest, manifest});
+        const auto list = approvedSoundFonts({d.filePath("missing_soundfonts.json"), manifest, manifest});
         QCOMPARE(list.size(), std::size_t(1));  // listed once even when two manifests repeat it
         QCOMPARE(QString::fromStdString(list[0].license), QString("CC-BY-4.0"));
         QCOMPARE(QString::fromStdString(list[0].sha256), sha(good));

@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.1007/s13735-019-00169-8",
+  "title": "Order, context and popularity bias in next-song recommendations",
+  "authors": "Andreu Vall; Massimo Quadrana; Markus Schedl; Gerhard Widmer",
+  "year": 2019,
+  "venue": "International Journal of Multimedia Information Retrieval 8:101-113",
+  "doi": "10.1007/s13735-019-00169-8",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://doi.org/10.1007/s13735-019-00169-8",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 6.3, Figure 6",
+  "finding": "An RNN playlist model predicted next songs equally well whether song order was original or shuffled at training time, test time or both, on AotM-2011 and 8tracks, suggesting song order is not an essential signal in real playlists (consistent with user studies the authors cite).",
+  "entailment": "contrary: If order carries little information in curated sequences, sequence constraints may not define perceived contrast or coherence across tracks.",
+  "bearing": "If order carries little information in curated sequences, sequence constraints may not define perceived contrast or coherence across tracks.",
+  "context": "Playlist continuation on AotM-2011 and 8tracks; RNN trained/tested on original vs shuffled playlists.",
+  "limitations": "User playlists, not artist albums; next-song prediction accuracy, not perceived coherence; order effects may exist but be weak or user-specific (the authors note several possible orders).",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "5e8407ee27fb69c2156e77e72e270fe7946c93679e4f825ceee3d2a34f664325",
+  "cache_file": "ijmir-s13735-019-00169-8.pdf",
+  "source_url": "https://link.springer.com/content/pdf/10.1007/s13735-019-00169-8.pdf",
+  "target_reason": "C18-R3",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Concede that order effects are unestablished (the claim already makes arcs user-set constraints); answer that the plan encodes order only when the user chooses it, and that album order (artist-intended) differs from playlists; do not claim order improves perceived album quality.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

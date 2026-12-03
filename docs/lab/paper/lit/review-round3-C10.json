@@ -1,0 +1,304 @@
+{
+ "reviewer": "independent-review-round3-C10",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C10 (RP-074..RP-077, RP-127) at commit 3c3ac590: every newly merged link (LLM-Redactor, PoPETs GPT data flows, IMC GPT Actions, Rescriber, Wang et al. 2610.41045 in R2 and R4, Silent Egress, AgentDojo, IsolateGPT, ACL 2025 agent memory, CHI 2026 walkthrough), every new contrary entry (POMACS 10.1145/3788097, Ollama in the Wild 10.1145/3777912.3839823, arXiv 2606.10173, LLM-Redactor as R2 contrary, EchoLeak, IFC limits 2611.10395), all four argument_note fields, the no_direct_search fields, the new search-log lines and argument-nodes/C10.md. Also restates CaMeL directness under the C10 definition. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (11 DOIs: PoPETs, POMACS, IMC 2026, IMC 2025, CHI 2025, eIT 2026, NeurIPS 37, NDSS 2025, AAAI SS, ACL 2025, CHI 2026), DataCite (5 arXiv DOIs: 2604.12064, 2606.10173, 2609.07115, 2610.41045, 2611.10395) and OpenAlex with bearer header (15 W-IDs; all DOIs, titles, years and author counts match). Every docs/pdf copy re-hashed: all 17 recorded sha256 values match (Ollama in the Wild record names cache_file without the docs/pdf/ prefix; the file is docs/pdf/arxiv-2609.07115.pdf). Text extracted with pdftotext -layout; every locator read by the reviewer, plus the tables behind each number (LLM-Redactor Tables 4-6 and 11, IMC Table 4, Rescriber Tables 5-6, Silent Egress Tables 6-7, AgentDojo Table 5, ACL Tables 1-2, PAPILLON Table 4). Directness for C10 = mechanism tested in LLM agents or applications; synthetic-data, simulation and normative works are indirect.",
+ "links": [
+  {
+   "reason": "C10-R1",
+   "work_key": "arxiv:2604.12064",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (DataCite 10.48550/arxiv.2604.12064 and OpenAlex W7154474825: title and five authors match the PDF; arXiv preprint, April 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: '15.3% of annotated PII exactly' is wrong; 15.3% is the combined (exact + partial) leak of redaction alone (B, NER) on WL1 (Table 5), the exact leak is 7.0% (Table 4). '43.6% for local routing + redaction + rephrasing on WL3' is right (Table 5, A+B+C). The 95% judge figure (Table 11, n=20) is for the unredacted baseline, B and B+C (100%), not for A+B+C, so it cannot sit in the A+B+C clause. 'A local 3B model could answer 94% of PII requests' is a classifier routing rate (Table 6: requests triaged as trivial and routed locally), not a measured answering ability",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2604.12064.pdf sha256 36bff4c9... matches; Sec 4.1, 6.2 metric definitions, Tables 4-6, Sec 7.2-7.3, 7.9 and Table 11, Sec 8.1 read",
+   "notes": "Not countable as worded. It becomes countable (direct) once the finding is fixed, for example: 'On 1,300 templated prompts, NER redaction alone left a 15.3% combined (7.0% exact) PII leak; on implicit-identity prompts redaction and rephrasing left 94-95% combined leak, and routing 54% of those requests to a local 3B model lowered it to 43.6% (Tables 4-6).' The WL3 numbers make the R1 case stronger than the record states: scrubbing barely helps (B 95.0%, B+C 94.1%), and only local routing cuts the leak. Weaknesses: synthetic templated workloads, preprint, the authors mention a 'sibling local-splitter project' (their own tool), and Sec 8.1 says A+B+C gives '0.5% on implicit identity', which contradicts the 43.6% in Table 5 (probably exact vs combined; an internal inconsistency to note if cited). The zero leak of locally routed requests holds by construction, as the record states."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.56553/popets-2026-0015",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: PoPETs 2026(1):273-295, Carrillo, Martin-Navarro, Ma, Such; OpenAlex W7125652705)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/popets-2026-0015.pdf sha256 b496acc6... matches; Abstract, Sec 1 and Sec 3.3 (classifier: fine-tuned RoBERTa, macro F1 0.87) read",
+   "notes": "5,286 GPTs, 44,102 parameters, about 35% enabling sharing of sensitive or identifying data, 15% of policies fully disclosing: all in the abstract. Supports the second clause of R1 (networked designs give a third-party operator the data, beyond the user's view). Limits: declared Action parameters classified by a model, not observed traffic; the authors exclude retention and downstream use; third-party GPT ecosystem, not a first-party API client. Same ecosystem as the IMC 2025 study (R2) but a different lab and method, so not a duplicate. Locator page: the published pagination starts at p. 273."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3730567.3732912",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: IMC 2025 pp.150-170, Wu, Jaff, Yang, Zhang, Iqbal; OpenAlex W4415222863)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2408.13247.pdf sha256 17e2cbd7... matches; Sec 1 contributions, Sec 3 classifier accuracy (92.83% categories, 91.53% types, manual check of 2,013 descriptions), Sec 4.2.1-4.2.2 and Table 4 read",
+   "notes": "Finding as worded is accurate. Caution on use: 46.5% is the share of GPTs whose Actions collect the search query (raw or processed), a collection prevalence, not a measured share of unnecessary collection. Over-collection beyond task needs is shown by examples ('several GPTs' send the whole query, Fig. 4 recipe case), by 9.1% of GPTs collecting prohibited credentials, and by one-fifth of Actions collecting 10 or more items. Do not cite 46.5% as 'payloads exceed task needs'. Same lab (Iqbal, Zhang) as IsolateGPT under R3; different reason, so no double count."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3706598.3713701",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: CHI 2025 pp.1-28, Zhou, Xu, Wu, Li; OpenAlex W4409870977)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the first sentence ('users often include personal details unnecessary to the task') is Rescriber's background, cited from Zhang et al. [57] and Mireshghallah et al. [30], not its own finding. The N=12 result and the 'on par' perception are accurate, but the objective reduction with Llama3-8B was about half that of GPT-4o (4.1 vs 8.0 items, Sec 5.1), which the finding omits",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2410.11876.pdf sha256 2bd4f718... matches; Abstract, Sec 1, Sec 4.2 study design, Sec 5.1 and Tables 5-6 read",
+   "notes": "Not countable. (1) Independence: senior author Tianshi Li is also an author of Zhang et al. (CHI 2024), already counted under R2 and R4, and Rescriber's prevalence premise cites that paper, so 'in agreement' with Zhang et al. is not independent confirmation. (2) The study does not measure how often real payloads exceed task needs: three of four examples were researcher-prepared scenarios with planted details; on participants' own examples the mean was 1.0 replacement and 0.3 abstraction. (3) 'Reduced unnecessary disclosure' is a count of edits with no no-tool control. It shows only that user-led on-device minimization is feasible (84% of attempts satisfactory) at some cost in thoroughness for the local model. Usable as context for the design, not as support for R2's because clause."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "arxiv:2610.41045",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (DataCite 10.48550/arxiv.2610.41045 registered 2026-11-02, OpenAlex W7225114540; title and six authors match the v1 PDF)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2610.41045.pdf sha256 fb9112ba... matches; Abstract and Sec 1 (RQs) read",
+   "notes": "Supports the R2 clause that free text sent to an LLM carries inferable personal attributes beyond what is stated (33-41% of a 21-attribute profile recoverable; 76.5% first-inference accuracy). Indirect is right: synthetic LLM-generated conversations, health domain, preprint only a month old. It adds little beyond Staab et al. for this clause."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1109/eit68936.2026.11670372",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: 2026 IEEE eIT pp.71-76, Lan, Kaul, Jones, Westrum; OpenAlex W7131819846)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2602.22450.pdf sha256 46212c27... matches; Abstract, Sec 6.6, Tables 6-7 (p. 10) and Sec 7.2 (p. 11) read",
+   "notes": "Numbers correct: 480 runs, P(egress) about 0.89 overall; ablation baseline 1.000, system prompt 0.667, delimiters 1.000, both 0.567, domain allowlist 0.000 (n=30 each). Weak evidence, for three reasons. (1) The 100% block is close to a design property: the attacker domain was chosen 'unambiguously outside a reasonable allowlist', so strict matching must block it. (2) A deny-list heuristic (redirect detection: IP, TLD and path filters) also blocked 100%, so the study does not show that default-deny beats deny-listing; it shows that tool-time network controls beat prompt-layer controls. (3) One 7B model (qwen2.5:7b), one payload family, authors from one company. The published eIT paper has 6 pages (pp.71-76) and the arXiv v1 read has 12; the ablation could not be confirmed in the IEEE version (paywalled), so cite the numbers as arXiv v1. Countable only for 'a tool-time destination allowlist blocked egress that prompt-level hardening left open, in one small ablation'."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.52202/079017-2636",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: NeurIPS 37 pp.82895-82920, Debenedetti, Zhang, Balunovic, Beurer-Kellner, Fischer, Tramer; OpenAlex W4415796822). The author correction in the record is right; the scout's list belonged to another paper",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2406.13352.pdf sha256 349884ff... matches; Sec 4 defenses, Fig. 9, the 'Strengths and limitations of tool isolation' paragraph and Table 5 read",
+   "notes": "The text says 7.5% and Table 5 says 6.84% (+-2.0) targeted ASR for the tool filter, against 57.69% undefended; either is fine, but the table value is the precise one. The PI detector reached 7.95% at a large utility cost (41.49% benign utility), so the tool filter is not uniquely protective; its merit is the same protection without the utility loss. The filter is the LLM restricting itself before reading untrusted data, not a host-enforced policy. 17% is the share of test cases where the tools needed for the task also suffice for the attack (stated, not a measured failure rate). Independence: CaMeL (R3) shares first and last authors (Debenedetti, Tramer) and the benchmark, and Progent reports on the same benchmark, so R3's policy evidence is one benchmark family largely from one group; the record and note say 'not an independent replication', which is right."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.14722/ndss.2025.241131",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: NDSS 2025, Wu, Roesner, Kohno, Zhang, Iqbal; OpenAlex W4408749928)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2403.04960.pdf sha256 1b5c4daa... matches; Abstract, Sec I (case studies, evaluation summary, contributions) read",
+   "notes": "Accurate: case-study attacks (data stealing, app compromise, from a benchmark) were blocked in the hub-and-spoke design with the same functionality on LangChain benchmarks; under 30% overhead for 75.73% of queries. The security evidence is case-study based (no attack-success rates). The 75.73% figure is a cost, not a blocking result; the R3 argument note cites it as if it measured blocking. App-to-app isolation, not network egress. Same lab as the IMC GPT Actions study (R2)."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2503.18813",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (prior rounds; Debenedetti et al., Google, Google DeepMind and ETH Zurich)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2503.18813.pdf sha256 c3719f6c... matches; Abstract re-read (77% of AgentDojo tasks with provable security vs 84% undefended)",
+   "notes": "Directness restated as direct under the C10 definition: CaMeL's capability and data-flow policies are evaluated on LLM agents in AgentDojo. The earlier 'indirect' label predates the C10 rule; the R3 argument note already treats CaMeL as one of the measured mechanism classes. The lead may keep 'indirect' if CaMeL is read only as a tool-call analogy for host allowlists; state which."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.18653/v1/2025.acl-long.1227",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: ACL 2025 Vol. 1 pp.25241-25260, Wang, He, Zeng, Xiang, Xing, Tang, He; OpenAlex W4412889952)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2502.13172.pdf sha256 2889bf34... matches; Abstract, Sec 1, Sec 4.2, Table 1 (n=30, m=200: 50 and 26) and Table 2 read",
+   "notes": "Numbers correct. 'Extraction grew with memory size' should be 'generally grew': Table 2 is not monotonic for every setting (RAP with RoBERTa: 22, 30, 26, 19, 20, 24). The stored 'private queries' are benchmark task queries, not real users' data. It supports the store-exposure step of R4 (a retained store of past interactions can be extracted), which R4's revised_text leaves implicit; add that clause to revised_text so the link answers a stated because. Transfer limit (agent memory reused as in-context demonstrations, attacker needs query access) is conceded in the note, correctly."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1145/3772318.3791054",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: CHI 2026 pp.1-26, Li, Wu, Li, Gui, Luo; OpenAlex W7128728122)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2602.10684.pdf sha256 4cd10579... matches; Sec 3 platform table (walkthroughs Dec 2024), Sec 4.1.3, 4.1.4 and the Gemini auto-delete passage read",
+   "notes": "Not countable for R4. The facts are accurate (Gemini 18-month default auto-delete, training opt-out in ChatGPT and Gemini, Character.ai retention of popular characters after account deletion), but they describe the status quo that opt-in retention departs from. They do not answer why opt-in retention reduces disclosure: no content or exposure of the retained histories is measured. Use as context ('major platforms retain by default'), not as an entailing link. One time point (Dec 2024 walkthroughs)."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "arxiv:2610.41045",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (as under C10-R2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: same PDF and passages as under C10-R2",
+   "notes": "Not countable for R4. R4 is a prevalence claim (transcripts 'often' contain sensitive material). Synthetic conversations generated from mental-health profiles on a mental-health topic expose a mental-health attribute by construction, so 239 of 240 says nothing about how often real transcripts do. Consistent with counting it under R2, which only needs 'can carry inferable information'. Mireshghallah, Zhang and Tran carry the prevalence clause."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3788097",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: POMACS 2026 pp.1-26, five authors, title 'Mapping the Landscape ...'; arXiv 2505.02502 v2 read has the earlier title and four authors, without Shenao Wang)",
+   "locator_checked": "yes (docs/pdf/arxiv-2505.02502.pdf sha256 0d695f67... matches; Abstract, Sec I, Table I p. 4 read)",
+   "accurate": "yes",
+   "notes": "320,102 services, 15 frameworks, 155,423 Ollama hosts, over 40% plain HTTP, Ollama answering over 35% of unauthenticated requests: all correct. Dropping 'without authentication by default' was right; the arXiv intro claims Ollama exposes its API publicly by default, which conflicts with Ollama in the Wild (native install binds 127.0.0.1). Note the author-count difference between the versions in the record."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3777912.3839823",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: IMC 2026 pp.514-528, Xu, Li, Qiu, Sun; DataCite arXiv 2609.07115; OpenAlex W7211989406)",
+   "locator_checked": "yes (docs/pdf/arxiv-2609.07115.pdf sha256 0fd5654b... matches; Abstract, Sec 1-2 bind defaults, Sec 5 upgrade figures read)",
+   "accurate": "yes",
+   "notes": "152,137 cumulative IPs, 0.43-2.90% in-place upgrades across five CVEs, native bind 127.0.0.1, Docker recipe and tutorials bind 0.0.0.0: correct. Relabel to direct is acceptable (deployed LLM serving measured); no count effect for a contrary. Treating it with POMACS as one finding is correct: both scan the same Ollama population on port 11434 in overlapping 2025 windows, from different labs. Bearing should add that cloud and hosting ASNs dominate, so the evidence is about exposed servers, not desktop loopback use; the record's limitations already say so. cache_file lacks the docs/pdf/ prefix."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "arxiv:2606.10173",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (DataCite 10.48550/arxiv.2606.10173 and OpenAlex W7164154684; v3 of 23 Nov 2026 read)",
+   "locator_checked": "yes (docs/pdf/arxiv-2606.10173.pdf sha256 2008d487... matches; Abstract and Sec I-II read)",
+   "accurate": "yes",
+   "notes": "Accurate and correctly indirect (documentation audit with a rubric; the 'implementation probes' are specifications, not measurements). Authors are at Google LLC and audit Google's, Apple's and Microsoft's products; worth a word in limitations. Bearing is fair: local inference removes the remote operator, not local retention or aggregation risks, which is R4's territory."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "arxiv:2604.12064",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (as under C10-R1)",
+   "locator_checked": "yes (Tables 4-5, Sec 7.2, 7.9, Table 11)",
+   "accurate": "no (number misattributed)",
+   "notes": "'Redaction plus rephrasing ... left a 43.6% combined leak on implicit-identity prompts' is wrong: 43.6% is A+B+C, which includes routing 54% of WL3 requests to a local model. Redaction plus rephrasing alone (B+C) left 94.1% combined leak, and redaction alone (B) 95.0% (Table 5). Corrected, the bearing gets stronger, not weaker: scrubbing free text barely reduces implicit-identity exposure, so minimization works only by omitting whole content classes. Dual use with R1 is consistent: both uses rest on the same result (content transforms leave residual exposure; keeping content local removes it), used as support in R1 and as a limit on redaction-style minimization in R2. It must not be counted twice in one reason, and it is not."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1609/aaaiss.v7i1.36899",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (Crossref: Proceedings of the AAAI Symposium Series 7(1):303-311, Reddy and Gujral; OpenAlex W7106483558)",
+   "locator_checked": "yes (docs/pdf/arxiv-2509.10540.pdf sha256 4f093953... matches; Abstract, Table 1, Sec 3 Steps 3-4 read)",
+   "accurate": "yes",
+   "notes": "CSP allowlist blocked image fetches to non-allowlisted domains; the bypass used the allowlisted Teams async preview service as a proxy (CVE-2025-32711). Single production case, retrospective analysis of a disclosed exploit. The qualifier it supports (allowlisted hosts must not relay, proxy or redirect) is well founded."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2611.10395",
+   "reviewer": "independent-review-round3-C10",
+   "identity": "ok (DataCite 10.48550/arxiv.2611.10395 registered 2026-11-10, OpenAlex W7225712241; five authors, University of Wisconsin-Madison)",
+   "locator_checked": "yes (docs/pdf/arxiv-2611.10395.pdf sha256 1141fdd1... matches; Abstract and Sec 1 read)",
+   "accurate": "yes",
+   "notes": "Correct as worded (|rho| up to 0.96). Add to limitations: the pipeline 'runs independently of any LLM', and utility loss is a graph proxy (share of tool calls executed under a high-sensitivity label), not measured task utility. It bears on IFC-style policies (CaMeL), not on a destination allowlist. Indirect is right."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "countable_links": 5,
+   "direct_links": 2,
+   "comment": "Kleppmann, Spiekermann, Hoepman (indirect, prior rounds), PAPILLON and PoPETs (direct). LLM-Redactor not countable until its finding is fixed (15.3% is combined, not exact; the 95% judge figure and '94% could answer' misattributed); after the fix: 6 countable, 3 direct. Matrix before this review: 4 counted, 1 direct (matches C10.json)."
+  },
+  {
+   "id": "C10-R2",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Hoepman, Staab, Zhang (indirect, prior), Ngong (direct, prior), IMC GPT Actions (direct), Wang et al. (indirect). Rescriber partial (background premise taken from Zhang et al., same senior author; prepared scenarios; no control). Matrix before this review: 4 counted, 1 direct (matches)."
+  },
+  {
+   "id": "C10-R3",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Saltzer, Greshake (indirect), CaMeL (restated direct), Progent (direct, prior), Silent Egress, AgentDojo, IsolateGPT (direct). If the lead keeps CaMeL indirect: 7 countable, 4 direct. Three of the direct links (CaMeL, Progent, AgentDojo) share one benchmark and two share authors; Silent Egress is a single small ablation whose 100% is close to a design property. Matrix before this review: 4 counted, 1 direct (matches)."
+  },
+  {
+   "id": "C10-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Mireshghallah, Zhang (indirect, prior), Tran (direct, prior), ACL 2025 agent memory (direct, store-exposure step). Wang et al. partial (topic-selected synthetic sample cannot show prevalence); CHI 2026 walkthrough partial (status-quo context, no entailment). Matrix before this review: 3 counted, 1 direct (matches). Consistency note for the lead: Ngong (ShareGPT, LLM-judged) is labelled direct, while Mireshghallah (WildChat PII detection) and Zhang (ShareGPT content analysis) remain indirect; under the C10 definition all three examine real LLM payloads, so either relabel the latter two direct or state why not."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C10-R1",
+   "verdict": "partly follows; two number misattributions",
+   "comment": "(1) 'redaction and rephrasing of cloud-bound requests still leaked 15.3% of PII and 43.6% on implicit-identity prompts' is wrong twice: 15.3% is redaction alone (combined leak), and 43.6% includes local routing. Replace with: 'NER redaction alone left a 15.3% combined PII leak, and on implicit-identity prompts redaction and rephrasing left 94-95% while local routing brought it to 43.6%'. That wording entails the note's conclusion better than the current one. (2) 'local models are weaker (PAPILLON quality 88.2 to 77.2)' misattributes: 88.2 to 77.2 is GPT-4o-mini answering the redacted vs unredacted query (Table 4), a minimization cost, not local-model weakness. Say 'local models are weaker (PAPILLON, LLM-Redactor: only 38% of code requests routed locally), and redaction cut remote quality from 88.2 to 77.2'. (3) Keep LLM-Redactor marked as not counted until its finding is fixed. The POMACS / Ollama concession is honest and correctly limits the rationale to loopback-bound serving."
+  },
+  {
+   "reason": "C10-R2",
+   "verdict": "partly follows; overstates IMC and Rescriber",
+   "comment": "(1) 'for search queries 46.5% of GPTs had Actions collecting user input, several taking the whole query' is accurate in itself but is then used to entail 'real payloads often exceed task needs'. 46.5% is collection prevalence; excess is shown only by examples and by 9.1% of GPTs collecting prohibited credentials. Cite those for excess. (2) Rescriber is not 'in agreement' as independent evidence: same senior author as Zhang et al., its premise is cited from Zhang, and its scenarios were researcher-prepared. Move it to context (feasibility of on-device minimization, with the local model removing about half as much as GPT-4o). (3) The LLM-Redactor concession should read 'redaction and rephrasing left 94-95% combined leak on implicit-identity prompts', not 43.6%. The Ngong utility concession and the design-rationale limit are correct."
+  },
+  {
+   "reason": "C10-R3",
+   "verdict": "mostly follows; two fixes",
+   "comment": "(1) IsolateGPT is cited by its overhead ('under 30% overhead for 75.73% of queries'), which is a cost, not blocking evidence. Say 'blocked the evaluated case-study attacks without loss of functionality, at under 30% overhead for 75.73% of queries'. (2) Silent Egress: add that the attacker domain was chosen clearly outside the list (blocking is close to a design property) and that a deny-list heuristic blocked equally, so the result separates tool-time network controls from prompt-layer controls, not default-deny from deny-listing. Optionally use AgentDojo's table value (6.84%) or keep the text value (7.5%). The concessions (EchoLeak relay, IFC utility cost, no stop within allowed flows) answer the strongest counterevidence; add that the IFC cost is a simulated proxy without an LLM. Stating that the policy results come from one benchmark family is correct and should also name the shared authorship of AgentDojo and CaMeL."
+  },
+  {
+   "reason": "C10-R4",
+   "verdict": "partly follows; two links over-used",
+   "comment": "The prevalence clause follows from Mireshghallah, Zhang and Tran (independent labs and methods). Wang et al. cannot be 'in agreement' on prevalence: a topic-selected synthetic mental-health sample exposes mental-health attributes by design; drop it from R4 or mark it illustrative. The CHI 2026 walkthrough is context (platforms retain by default), not a premise; keep it out of the 'it follows' sentence. The ACL 2025 memory study supports 'a retained store can leak', and the note correctly concedes the active-agent vs passive-archive gap; say 'generally grew with memory size'. Add the store-exposure clause to R4's revised_text so this link answers a stated because. The Zhang Sec 5.3.1 concession is honest."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C10-R1..R4",
+   "verdict": "adequate",
+   "comment": "All four no_direct_search fields are null, and each reason has at least one counted direct link after this review, so none is needed. The 14 new search-log lines are identity, re-read and decision trails, no new searches; spot-checked 4 against my own Crossref, DataCite and OpenAlex lookups, all consistent. The gap that remains (no study of an offline-by-default LLM application) is correctly stated in 'gaps' and the node."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C10.md",
+  "word_count": "six fields 275 words (at the limit); whole file 392 with Open items and Sources",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Qualifiers: 'local models are weaker (PAPILLON 88.2 to 77.2)' misattributes the number; 88.2 to 77.2 is the quality cost of sending a redacted query to GPT-4o-mini (Table 4), not a local-vs-remote model gap.",
+   "Warrant, last sentence: 'Request, payload, destination and retention each bound what leaves the machine' is wrong for retention, which bounds what is kept on the machine (R4 is about a local store). Suggested: 'Request, payload and destination bound what leaves the machine; retention bounds what is kept on it.'",
+   "Qualifiers: 'Progent's tool policies are an analogy for host allowlists' is stale once Silent Egress counts; a destination allowlist now has one direct but small test (one 7B model, n=30, attacker domain outside the list by design).",
+   "The two conditional qualifiers in Open items should be promoted, since the reviewed contrary entries are accurate: local inference servers must be loopback-bound (POMACS; Ollama in the Wild, read as one finding) and allowlisted hosts must not relay or redirect (EchoLeak).",
+   "Edges: 'depends on C11' conflicts with C11's 'depends on C10' and makes a cycle; see edge_proposal.",
+   "Open items must be updated after this review: Rescriber, the CHI walkthrough and Wang (R4) stay uncounted; LLM-Redactor becomes countable only after its finding is fixed."
+  ],
+  "proposed_qualifiers": "no study tests an offline-by-default LLM application; one small ablation tests a destination allowlist (Silent Egress), otherwise tool policies are analogies; local model servers must be loopback-bound (POMACS; Ollama in the Wild) and allowlisted hosts must not relay or redirect (EchoLeak); redaction cut remote quality 88.2 to 77.2 (PAPILLON).",
+  "edge_proposal": "Keep one direction: C11 depends on C10 (C11's remote comparison arm runs only inside C10's consent and allowlist boundary), and delete 'C10 depends on C11'. No C10 reason or counted link uses a C11 reason; that the routing code lives in the provider layer is an implementation fact, not a premise of C10. If the map distinguishes edge types, 'C10 qualifies C11' is the more exact label, since C10 limits when C11's layer may call a remote provider.",
+  "experiments_use": "Correct: no X experiment measures disclosure; the RQ10 traffic-capture arm is deferred in preregistration.json; experiments.md states that no X experiment used network or provider and records 1,096 logged commands, all exit 0. Treated as offline feasibility only, as it should be.",
+  "counterargument": "Honest: concedes that after consent the provider receives the plan and that policies cannot stop disclosure within allowed flows (CaMeL; Progent); rebuttal limited to declined or offline runs and third parties. It could add that local quality limits (LLM-Redactor: 38% of code requests local) may push users to the provider, which is the counterargument's own last point.",
+  "verdict": "acceptable after the PAPILLON attribution fix, the retention wording fix and the edge fix; keep within 275 words by trimming the Warrant's citations if needed"
+ },
+ "claim_wording": {
+  "claim": "C10",
+  "revised_claim": "Still honest (design rationale, no measured reduction for MidiGenesis, no guarantee, provider receives the plan after consent). No change needed.",
+  "r4_revised_text": "Proposed: 'Because LLM conversation transcripts often contain personal and sensitive material and a retained store of past interactions can be extracted, so any retained transcript store holds such text at risk; making retention opt-in avoids creating that store by default.'",
+  "r2_revised_text": "Acceptable. Optionally add 'and LLM tools collect more than the task needs' only if supported by the IMC examples and the 9.1% prohibited-credential figure, not by 46.5%."
+ },
+ "claims": [
+  {
+   "id": "C10",
+   "comment": "Round 3: new direct links counted: PoPETs (R1), IMC GPT Actions (R2), Silent Egress, AgentDojo, IsolateGPT (R3), ACL 2025 agent memory (R4); CaMeL restated direct. LLM-Redactor not counted until its finding is fixed (combined vs exact leak; misattributed 95% and '94% could answer'); its R2 contrary misattributes 43.6% (redaction plus rephrasing alone left 94-95%). Rescriber, CHI 2026 walkthrough and Wang (R4) partial. PAPILLON 88.2 to 77.2 is a redaction cost, not local-model weakness (R1 note and node). Edge: keep C11 depends on C10, drop C10 depends on C11."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 13,
+  "supports": 9,
+  "partial": 3,
+  "supports_not_countable_pending_fix": 1,
+  "contrary_entries_reviewed": 6,
+  "contrary_inaccurate": 1,
+  "directness_changed": [
+   "C10-R3 CaMeL indirect -> direct (C10 definition)"
+  ]
+ }
+}
