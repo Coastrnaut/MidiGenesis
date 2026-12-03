@@ -1,0 +1,12 @@
+CI run 47076415497 (windows-ci, main at 75d96e85): 5 failed of 1084; the rerun step showed
+core.workspace_read_model_standalone exit=0 and test_budget exit=0 (load-dependent), governance.owner_scripts exit=1 again.
+
+Local reproduction, binaries built from main before the fixes (Release, Qt 6.11.1):
+- Uncontended, test pinned to CPU 0 alone: read model 0/40 failed, test_budget 1/40 failed.
+- Contended (test pinned to CPU 0 together with 3 busy-loop processes on the same CPU):
+  test_budget 19/20 and 29/30 failed: FAIL! TestBudget::cancelDuringWait() 't.elapsed() < 30 + 100' returned FALSE. (148), (206)
+  workspace_read_model_core_check 1/30 failed: CHECK failed: problems == 0 && loads > 0 (workspace_read_model_check.cpp:190)
+- governance.owner_scripts: Windows PowerShell 5.1 given a PSModulePath whose first entry holds Core-only
+  Microsoft.PowerShell.Utility/Security manifests (what powershell.exe inherits from the pwsh CI step):
+  'Get-FileHash' is not recognized (same CommandNotFoundException as CI). After the fix the checker passes with that
+  PSModulePath and Get-OwnerSha256 returns the same SHA-256 as sha256sum.
