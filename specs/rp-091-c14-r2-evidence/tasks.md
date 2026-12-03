@@ -68,3 +68,18 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 ## Phase 8: Convergence
 
 - [X] T019 Append to the Chen and Li (doi:10.1145/3514233) `limitations` a round-3 correction that 77% is the NSGA-II win rate on the 540 two-objective cases (421/540; 377 significant, 70%), not a maximum across all 604, so the earlier worker gloss is superseded per review-round3-C14.json worker_field_fixes (contradicts)
+
+## Phase 9: Convergence
+
+- [X] T020 Verify Kurin et al. 2022, Jakob and Blume 2014 and Royer et al. 2023 yourself (identity, sha256, locator) and add each as a C14-R2 `contrary` entry (merged_from "redteam-RP-151", revision 3, awaiting re-review) per redteam-C14.json R2 audit.missed_contrary (missing)
+- [X] T021 Verify Hu et al. 2023 (doi:10.52202/075280-2106) and add it as a C14-R2 link (supports the second conjunct; indirect under both rules) with the same merge fields per R2 audit.missed_support (missing)
+- [X] T022 Concede in C14-R2 `revised_text` with the red team's proposed wording (fixed weighted sum misses non-convex and balanced interior points, Hu; conceded: sweeps or tuned scalarization matched Pareto-seeking optimizers, Xin and Kurin; Chebyshev reaches non-convex points; a five-objective front needs hundreds of points, Jakob and Blume), set status conceded-narrowed, log in `wording_log` per R2 verdict concede (contradicts)
+- [X] T023 Resolve the Kapoor dual use: restrict the R2 link to the first conjunct and record in its `limitations` that the same figure (R1 contrary) shows simple baselines dominating, per R2 cherry_picking (partial)
+- [X] T024 Add `directness_music_rule` to every C14-R2 link (Akhter round-2 label direct flagged as a label error under either rule) per R2 directness_disputes (partial)
+- [X] T025 Rewrite C14-R2 `argument_note` to concede the practical-equivalence replications, the front-density cost and answer must_answer (with pools of ten and five objectives nothing is shown to be retained that a few weightings or a Chebyshev score would not), <= 4 sentences, bump revision per FR-007 (missing)
+- [X] T026 Add `redteam_response` to C14-R2 answering every audit item, verdict, must_answer and base_rate_comment (Chen and Li in node warrant already removed in round 3) (missing)
+- [X] T027 Validate C14.json parses and only C14-R2 changed per FR-010 (partial)
+
+## Phase 10: Convergence
+
+- [X] T028 Append screening rows (stage full_text; include as contrary or link; reason "RP-091: red team RP-151 ...") for Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 and Hu et al. 2023 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R2) per FR-009 (missing)

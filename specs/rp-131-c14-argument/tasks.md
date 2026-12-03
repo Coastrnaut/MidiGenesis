@@ -56,3 +56,11 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 - [X] T016 Counterargument: drop "(unreviewed)" after Xin et al. and Golovin and Zhang; keep the strongest counterargument (weight sweep or Chebyshev family) with the scope rebuttal; mark the red-team field "(pending RP-151)" per FR-006 (partial)
 - [X] T017 Edges: "Depends on C13 (objectives are diagnostics); qualifies how C06's resampled or revised candidates are selected; in P5 with C10-C13 and C19." (drop the unjustified C05 edge; documented deviation from SC-004's expected C05) per FR-008 (contradicts)
 - [X] T018 Check the node: six fields, <= 275 words (target 250), every cited work counted or a contrary/counterargument entry, quotes < 15 words per SC-001/SC-002 (partial)
+
+## Phase 7: Convergence
+
+- [X] T019 Narrow `revised_claim` in `docs/lab/paper/lit/C14.json` per RP-151 claim_verdict narrow: add pool size to the condition (pool large enough to populate the front), concede weight sweeps/Chebyshev and the two multi-task replications (Xin; Kurin), keep the X7 sentence; log in `wording_log` per ledger acceptance (RP-151 findings answered) (contradicts)
+- [X] T020 Replace the claim-level `counterargument` with the red team's strongest counterargument and the honest answer (conceded for MidiGenesis's regime; claim narrowed to few conflicting objectives with large pools), and add a claim-level `redteam_response` (claim_verdict, strongest_counterargument, evidence_not_verified, screened_out_in_full_text) (missing)
+- [X] T021 Update `gaps` with the untested items the red team raised (unknown-value frequency per pool; similarity-measure validity; per-pair conflict measurement) (partial)
+- [X] T022 Rewrite `docs/lab/paper/argument-nodes/C14.md`: final wording with pool size; Warrant from counted links only incl. Hu (R2) and Nordmoen (R3) marked pending re-review; Qualifiers (per-pair conflict; large pools; similarity measure unvalidated; R4 conditional); Counterargument states the RP-151 strongest counterargument and the honest answer; Experiments X7; Edges; <= 275 words per FR-002..FR-008 (contradicts)
+- [X] T023 Check the node: six fields, <= 275 words, every cited work counted, contrary or pending, quotes < 15 words per SC-001/SC-002 (partial)
