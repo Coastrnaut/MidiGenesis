@@ -47,7 +47,8 @@ Kept in `docs/` because users or developers read them: `docs/licenses/THIRD_PART
 package) and `docs/licenses/dependencies.json` (named in package manifests and the SBOM), the guides, MGL, MCP,
 architecture, catalog, metrics catalog/registry/schema, orchestration, production, evolution, process and samples.
 `docs/guides/owner-validation.md` also stays: it is the owner's step-by-step guide, and the frozen ledger records of
-MG-299 cite it as real-validation evidence at that path (final reconciliation rule R5 checks it exists).
+MG-299 cite it as real-validation evidence at that path (final reconciliation rule R5 checks its path and SHA-256). Its text is therefore unchanged and still names
+`docs/licenses/packaging-review.md`, now at `docs/lab/engineering/licenses-review/packaging-review.md`.
 
 ## Notes
 
