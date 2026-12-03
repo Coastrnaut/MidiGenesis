@@ -19,26 +19,26 @@ Order: pillar roots C01, C07, C13 first; then the rest as their evidence closes.
 scratch files; writes to argument-map.md are serialized (no [P]). Candidate experiments are provisional: confirm
 against experiments.md.
 
-- [ ] T004 [US1] C01 node (RP-118): "Structured planning and deterministic compilation can improve constraint adherence"; candidate experiments X1, X2; block in argument-map.md
-- [ ] T005 [US1] C07 node (RP-124): "Revision-aware edit contracts can preserve accepted state under conflicting proposals"; candidate experiments X4; block in argument-map.md
-- [ ] T006 [US1] C13 node (RP-130): "Symbolic metrics are diagnostics, not universal quality measures"; candidate experiments X6; block in argument-map.md
-- [ ] T007 [US1] C02 node (RP-119): "Hierarchical plans can improve explicit long-form structural control"; candidate experiments X2; block in argument-map.md
-- [ ] T008 [US1] C03 node (RP-120): "Procedural generators complement general-purpose LLMs without model training"; candidate experiments X2, X3; block in argument-map.md
-- [ ] T009 [US1] C04 node (RP-121): "Specialized agents may improve multitrack coordination under matched budgets"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T010 [US1] C05 node (RP-122): "Executable musical tools can reduce unsupported revision diagnoses"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T011 [US1] C06 node (RP-123): "Bounded critique and revision can improve specified constraints, not necessarily aesthetics"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T012 [US1] C08 node (RP-125): "Editable symbolic outputs support roundtrip and cross-tool inspection"; candidate experiments X5; block in argument-map.md
-- [ ] T013 [US1] C09 node (RP-126): "Versioned persistence can improve recoverability and provenance"; candidate experiments X4; block in argument-map.md
-- [ ] T014 [US1] C10 node (RP-127): "Explicit offline/remote boundaries can reduce unnecessary disclosure"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T015 [US1] C11 node (RP-128): "A provider-neutral layer enables scoped local-vs-remote comparison"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T016 [US1] C12 node (RP-129): "Budget reservation and bounded calls improve operational predictability"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T017 [US1] C14 node (RP-131): "Pareto search retains distinct trade-offs better than an unqualified single score"; candidate experiments X7; block in argument-map.md
-- [ ] T018 [US1] C15 node (RP-132): "Explicit harmonic context and motifs can improve defined melody-structure measures"; candidate experiments X6; block in argument-map.md
-- [ ] T019 [US1] C16 node (RP-133): "Explicit rhythmic and expressive parameters improve control of measurable attributes"; candidate experiments X3, X6; block in argument-map.md
-- [ ] T020 [US1] C17 node (RP-134): "Section-level plans can improve measurable full-song brief adherence"; candidate experiments X2; block in argument-map.md
-- [ ] T021 [US1] C18 node (RP-135): "A shared album plan can coordinate cross-track constraints while retaining diversity"; candidate experiments none expected; confirm; block in argument-map.md
-- [ ] T022 [US1] C19 node (RP-136): "Provenance and similarity screening support auditable overlap-risk assessment"; candidate experiments X5; block in argument-map.md
-- [ ] T023 [US1] C20 node (RP-137): "An openly documented hybrid platform can serve as a reproducible research instrument"; candidate experiments X1, X5; block in argument-map.md
+- [X] T004 [US1] C01 node (RP-118): "Structured planning and deterministic compilation can improve constraint adherence"; candidate experiments X1, X2; block in argument-map.md (done: RP-118 done in ledger.json; node in docs/lab/paper/argument-nodes/C01.md, first commit 8ce325d7, linked from the argument-map status table instead of an inline block)
+- [X] T005 [US1] C07 node (RP-124): "Revision-aware edit contracts can preserve accepted state under conflicting proposals"; candidate experiments X4; block in argument-map.md (done: RP-124 done in ledger.json; node in docs/lab/paper/argument-nodes/C07.md, first commit d5641b9d, linked from the argument-map status table instead of an inline block)
+- [ ] T006 [US1] C13 node (RP-130): "Symbolic metrics are diagnostics, not universal quality measures"; candidate experiments X6; block in argument-map.md (open: node written, RP-130 is implemented_awaiting_review in ledger.json)
+- [X] T007 [US1] C02 node (RP-119): "Hierarchical plans can improve explicit long-form structural control"; candidate experiments X2; block in argument-map.md (done: RP-119 done in ledger.json; node in docs/lab/paper/argument-nodes/C02.md, first commit 5849d180, linked from the argument-map status table instead of an inline block)
+- [ ] T008 [US1] C03 node (RP-120): "Procedural generators complement general-purpose LLMs without model training"; candidate experiments X2, X3; block in argument-map.md (open: node written, RP-120 is implemented_awaiting_review in ledger.json)
+- [ ] T009 [US1] C04 node (RP-121): "Specialized agents may improve multitrack coordination under matched budgets"; candidate experiments none expected; confirm; block in argument-map.md (open: node written, RP-121 is implemented_awaiting_review in ledger.json)
+- [X] T010 [US1] C05 node (RP-122): "Executable musical tools can reduce unsupported revision diagnoses"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-122 done in ledger.json; node in docs/lab/paper/argument-nodes/C05.md, first commit 04f2b022, linked from the argument-map status table instead of an inline block)
+- [X] T011 [US1] C06 node (RP-123): "Bounded critique and revision can improve specified constraints, not necessarily aesthetics"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-123 done in ledger.json; node in docs/lab/paper/argument-nodes/C06.md, first commit ff1bac17, linked from the argument-map status table instead of an inline block)
+- [X] T012 [US1] C08 node (RP-125): "Editable symbolic outputs support roundtrip and cross-tool inspection"; candidate experiments X5; block in argument-map.md (done: RP-125 done in ledger.json; node in docs/lab/paper/argument-nodes/C08.md, first commit 9bf8c347, linked from the argument-map status table instead of an inline block)
+- [X] T013 [US1] C09 node (RP-126): "Versioned persistence can improve recoverability and provenance"; candidate experiments X4; block in argument-map.md (done: RP-126 done in ledger.json; node in docs/lab/paper/argument-nodes/C09.md, first commit c5b891b3, linked from the argument-map status table instead of an inline block)
+- [X] T014 [US1] C10 node (RP-127): "Explicit offline/remote boundaries can reduce unnecessary disclosure"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-127 done in ledger.json; node in docs/lab/paper/argument-nodes/C10.md, first commit 3c3ac590, linked from the argument-map status table instead of an inline block)
+- [X] T015 [US1] C11 node (RP-128): "A provider-neutral layer enables scoped local-vs-remote comparison"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-128 done in ledger.json; node in docs/lab/paper/argument-nodes/C11.md, first commit 4b4ca3a6, linked from the argument-map status table instead of an inline block)
+- [X] T016 [US1] C12 node (RP-129): "Budget reservation and bounded calls improve operational predictability"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-129 done in ledger.json; node in docs/lab/paper/argument-nodes/C12.md, first commit 095eb58f, linked from the argument-map status table instead of an inline block)
+- [X] T017 [US1] C14 node (RP-131): "Pareto search retains distinct trade-offs better than an unqualified single score"; candidate experiments X7; block in argument-map.md (done: RP-131 done in ledger.json; node in docs/lab/paper/argument-nodes/C14.md, first commit 5f59fa6a, linked from the argument-map status table instead of an inline block)
+- [X] T018 [US1] C15 node (RP-132): "Explicit harmonic context and motifs can improve defined melody-structure measures"; candidate experiments X6; block in argument-map.md (done: RP-132 done in ledger.json; node in docs/lab/paper/argument-nodes/C15.md, first commit 772e26de, linked from the argument-map status table instead of an inline block)
+- [X] T019 [US1] C16 node (RP-133): "Explicit rhythmic and expressive parameters improve control of measurable attributes"; candidate experiments X3, X6; block in argument-map.md (done: RP-133 done in ledger.json; node in docs/lab/paper/argument-nodes/C16.md, first commit a36dee8a, linked from the argument-map status table instead of an inline block)
+- [X] T020 [US1] C17 node (RP-134): "Section-level plans can improve measurable full-song brief adherence"; candidate experiments X2; block in argument-map.md (done: RP-134 done in ledger.json; node in docs/lab/paper/argument-nodes/C17.md, first commit db848973, linked from the argument-map status table instead of an inline block)
+- [X] T021 [US1] C18 node (RP-135): "A shared album plan can coordinate cross-track constraints while retaining diversity"; candidate experiments none expected; confirm; block in argument-map.md (done: RP-135 done in ledger.json; node in docs/lab/paper/argument-nodes/C18.md, first commit 9f55fd73, linked from the argument-map status table instead of an inline block)
+- [X] T022 [US1] C19 node (RP-136): "Provenance and similarity screening support auditable overlap-risk assessment"; candidate experiments X5; block in argument-map.md (done: RP-136 done in ledger.json; node in docs/lab/paper/argument-nodes/C19.md, first commit 1672ecd7, linked from the argument-map status table instead of an inline block)
+- [X] T023 [US1] C20 node (RP-137): "An openly documented hybrid platform can serve as a reproducible research instrument"; candidate experiments X1, X5; block in argument-map.md (done: RP-137 done in ledger.json; node in docs/lab/paper/argument-nodes/C20.md, first commit 0708592a, linked from the argument-map status table instead of an inline block)
 
 ## Phase 4: User Story 3 - Adversarial check and manuscript alignment (P1)
 Goal: every node checked and the manuscript aligned. Independent test: per claim, a round-2 record with no open
@@ -52,8 +52,8 @@ objection and manuscript sentences no stronger than the node.
 Goal: confirmed thesis and dependency structure. Independent test: every edge appears in both endpoint nodes; no
 music-quality claim.
 
-- [ ] T027 [US2] Confirm, revise or drop each provisional dependency (P1→P2, P1+P4→reproducibility, P3 needs P4, P3 needs P5, P5 qualifies) with reasons in argument-map.md
-- [ ] T028 [US2] Edge-symmetry and circularity check across the 20 nodes in argument-map.md
+- [X] T027 [US2] Confirm, revise or drop each provisional dependency (P1→P2, P1+P4→reproducibility, P3 needs P4, P3 needs P5, P5 qualifies) with reasons in argument-map.md (done in Phase 9, T040: argument-map.md "Dependency structure" rewritten from the reconciled node Edges lines)
+- [X] T028 [US2] Edge-symmetry and circularity check across the 20 nodes in argument-map.md (done in Phase 9, T037-T041: symmetry script over all 20 Edges fields; no mutual-support pair; one residual one-sided link, C02 "relates to C01", listed for C02's owner)
 - [ ] T029 [US2] Final combined-thesis wording plus abstract/introduction alignment in argument-map.md and manuscript.md
 
 ## Phase 6: Closure
@@ -73,10 +73,27 @@ Draft C01, C07 and C13 nodes in parallel in scratch files, then the lead merges 
 MVP = C01 node end to end (draft, check, manuscript) as the pattern; then pillar roots; then the rest.
 
 ## Phase 7: Convergence
-- [ ] T032 Correct the "Known weak points" counts in argument-map.md (states 37 thin and 29 no-direct reasons; ledger baselines give 36 and 35) from the reconciled WP1 figures per FR-003 (contradicts)
+- [X] T032 Correct the "Known weak points" counts in argument-map.md (states 37 thin and 29 no-direct reasons; ledger baselines give 36 and 35) from the reconciled WP1 figures per FR-003 (contradicts) (done in commit 708d9805: argument-map.md now states 36 thin and 35 without direct evidence)
 - [ ] T033 Have a reviewer other than the spec author evaluate specs/rp-002-argument-nodes/checklists/argumentation.md (CHK001-CHK018) and fold failing items into spec.md per FR-007 (missing)
 
 ## Phase 8: Round 5 gate status refresh (2026-12-03, origin/main a3408665)
 - [X] T034 Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main a3408665 (28 of 32 pass; MG-629/630 pass; MG-638, MG-639, MG-642, MG-643 not) and replace every "not yet gated" statement about MG-629/630 in manuscript.md (sec. 3.9, capability table, RQ18 row), experiments.md, handoff.md and novelty-matrix.md with "pass at the batch gate on main a3408665, 2026-12-03", keeping "not evaluated"
 - [X] T035 Add a dated update note (no rewrite of history) to baseline.md after the RQ18 update and append a dated note to deviations.md item 17; confirm argument-map.md has no stale gate-status statement
 - [X] T036 Run `python -I scripts/quality_gate.py scan` (clean) and grep the paper files for "not yet gated", "merged, not gated" and "4 of 32" (0 hits outside dated historical notes)
+
+## Phase 9: Edge reconciliation across the 20 nodes (2026-12-03)
+Goal: every inferential edge stated by both endpoint nodes with an allowed label (supports, depends on, qualifies;
+"supported by"/"qualified by" as inverses); one-sided edges reciprocated or dropped from their content; map tables
+match the nodes. Scope: Edges fields of C01, C04-C07, C09, C13-C16 (plus C01's items below), argument-map.md
+Dependency structure and Edges sections. Word rule: six field bodies <= 275 (target 250); whole-file count stated.
+- [X] T037 List one-sided edges from argument-map.md "Not reciprocated" plus a symmetry script over all Edges fields (scratch only)
+- [X] T038 C01: allowed labels only; "enables C15-C18" split into one "supports" entry per claim with a reason; C06 and C02 links dropped as non-inferential (reason in C01 Open items); Experiments names the claim each of X3-X7 tests; field bodies 266 -> 262
+- [X] T039 Reciprocate or drop per node: C04 (qualified by C10), C05 (supports C04, C06; qualified by C10, C12), C06 (supported by C07; qualified by C10, C12, C14), C07 (supports C04, C05; old "R4 from C01" removed), C09 (supports C12; qualified by C10), C13 (qualifies C02-C06, C08, C15-C17), C14 (relates to C20 via X7), C15 ("proposed" removed; Experiments names X1-X5 claims), C16 (relates to C17; C15 sibling dropped; Experiments names X2, X4-X7 as not bearing)
+- [X] T040 Rewrite argument-map.md "Dependency structure" and "Edges" (reciprocated, non-inferential, not reciprocated, dropped, label repairs left to their nodes)
+- [X] T041 Re-run the symmetry script (remaining: C02 -> C01 one-sided; C08/C11/C20 negatives, displaced reasons and P4 pillar notes are not edges) and the word count; `python -I scripts/quality_gate.py scan` clean
+- [ ] T042 Owners of C02, C10, C18, C20 (not edited here): C02 drop "relates to C01"; C10 label its C09 edge "qualifies C09" and unflag C04-C06; C18 and C20 drop "proposed"/"flagged" on edges now stated by both
+
+## Phase 10: Convergence
+- [X] T043 Repair the remaining non-allowed edge labels pair by pair (C13 "bears on C14", C05 "depends on C13" against C13 "qualifies C05", relates-to links C02-C03, C14-C20, C16-C17, C18-C19, C19-C20): relabel to supports/depends on/qualifies in both nodes or record each as non-inferential in argument-map.md per SC-004 (partial)
+- [X] T044 Record in specs/rp-002-argument-nodes/status.md that node blocks live in docs/lab/paper/argument-nodes/C##.md (linked from the argument-map status table) rather than inline in argument-map.md per plan: storage decision (partial)
+- [X] T045 Refresh specs/rp-002-argument-nodes/status.md task rows from ledger.json and tasks.md (17 node tasks done, RP-120/121/130 awaiting review, Phase 9 done) per FR-009 (partial)
