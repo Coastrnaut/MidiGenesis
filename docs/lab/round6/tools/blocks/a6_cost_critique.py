@@ -1,0 +1,482 @@
+"""Round 6 design block A6: performance and cost model (phase Y, theme T26) and critique faithfulness (phase Z, T27).
+
+Feature ids R6-151..R6-164, experiments E45..E48. Research basis verified on 2026-12-03 (Crossref API for DOIs,
+arXiv API for preprints; OpenAlex not used):
+Jacovi, Goldberg 2020 "Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness?",
+  ACL 2020, doi:10.18653/v1/2020.acl-main.386 (arXiv:2004.03685)
+Lanham et al. 2023 "Measuring Faithfulness in Chain-of-Thought Reasoning", arXiv:2307.13702
+Turpin, Michael et al. 2023 "Language Models Don't Always Say What They Think", arXiv:2305.04388
+Atanasova, Camburu, Lioma, Lukasiewicz 2023 "Faithfulness Tests for Natural Language Explanations", ACL 2023 (short),
+  doi:10.18653/v1/2023.acl-short.25 (arXiv:2305.18029)
+Min, Krishna, Lyu, Lewis et al. 2023 "FActScore", EMNLP 2023, doi:10.18653/v1/2023.emnlp-main.741 (arXiv:2305.14251)
+Georges, Buytaert, Eeckhout 2007 "Statistically rigorous Java performance evaluation", OOPSLA 2007,
+  doi:10.1145/1297027.1297033
+Kalibera, Jones 2013 "Rigorous benchmarking in reasonable time", ISMM 2013, doi:10.1145/2464157.2464160
+Laaber, Leitner 2018 "An evaluation of open-source software microbenchmark suites for continuous performance
+  assessment", MSR 2018, doi:10.1145/3196398.3196407
+Daly, Brown, Ingo, O'Leary et al. 2020 "The Use of Change Point Detection to Identify Software Performance Regressions
+  in a Continuous Integration System", ICPE 2020, doi:10.1145/3358960.3375791
+Hyndman, Koehler 2006 "Another look at measures of forecast accuracy", Int. J. Forecasting,
+  doi:10.1016/j.ijforecast.2006.03.001
+Chen, Zaharia, Zou "FrugalGPT", arXiv:2305.05176 (already in docs/lab/paper/bibliography.bib)
+
+Existing code this block extends (all verified in C:/GIT/MidiGenesis on 2026-12-03): src/ai/budget.cpp and
+include/midigenesis/ai/budget.h (user prices, pessimistic input bound ceil(chars/2)+16 per turn, attempt records, no
+shipped prices), include/midigenesis/ai/audit.h (AuditRecord has no latency field; manuscript Section 3.4 and
+paper-code-mismatches item 18 say latency is not recorded), src/workspace/cost_token_view.cpp (GUI-only cost view),
+scripts/performance_gate.py with docs/round3/performance/gate-manifest.json and tests/perf/ (MG-551 studio GUI gate:
+paint/edit/save/open journeys, not engines or the song pipeline), .autonomy/evidence/real-runs-20261201/spend.jsonl
+(1,471 dispatch and 1,470 result lines, with input_upper_estimate, max_tokens, worst_usd, reported tokens, wall_ms and
+charged_usd), .autonomy/evidence/MG-642/real-song/ (wire-claude.jsonl, stages S4 guard facts, S5a critique and S5b
+critic diff citing facts F1..Fn), .autonomy/evidence/MG-375/*/result.json, src/orchestration/independent_critic.cpp
+(deterministic localized findings, provider commentary rejected only when it claims listening),
+src/analysis/localization.cpp (deviation from the song's own median), src/orchestration/critique_iteration.cpp,
+src/orchestration/prompt_kit.cpp, tests/tools/real_validation.cpp.
+Does not duplicate: R6-043 (adds the latency, cache and runtime fields to the audit; this block consumes them),
+R6-045 (worst-case plan precheck and cap-hit counters stay the gate; the forecast here is an expected-value estimate),
+R6-046/E13 (cap-hit and refusal census), R6-036 (seeded-fault set, reused for counterfactual critiques),
+R6-032 (mock provider). New files: src/ai/cost_model*.cpp, include/midigenesis/ai/cost_model*.h,
+src/orchestration/critique_check*.cpp, include/midigenesis/orchestration/critique_check*.h, src/cli/bench_cli.cpp,
+src/cli/cost_cli.cpp, src/cli/critique_check_cli.cpp, src/mcp/critique_check_tools.cpp, scripts/r6/bench/,
+tests/r6/bench/, tests/r6/critique/. CLI files are added to the midigenesis target in src/CMakeLists.txt and the
+R6-061 command table (not listed as owned files).
+"""
+from r6_features import F, PH, THEMES, R, FIX
+from r6_themes import th, OFF
+from r6_experiments import X
+
+PH.update({
+    "Y": "Round 6 performance and cost model",
+    "Z": "Round 6 critique faithfulness",
+})
+THEMES.update({
+    "T26": "Performance, latency and cost model",
+    "T27": "Critique and explanation faithfulness",
+})
+
+B_BENCH = ("Basis: Georges et al. 2007, doi:10.1145/1297027.1297033; Kalibera & Jones 2013, "
+           "doi:10.1145/2464157.2464160")
+B_CI = ("Basis: Laaber & Leitner 2018, doi:10.1145/3196398.3196407; Daly et al. 2020, "
+        "doi:10.1145/3358960.3375791")
+B_FC = ("Basis: Hyndman & Koehler 2006, doi:10.1016/j.ijforecast.2006.03.001; Chen, Zaharia & Zou, FrugalGPT, "
+        "arXiv:2305.05176")
+B_FAITH = ("Basis: Jacovi & Goldberg 2020, doi:10.18653/v1/2020.acl-main.386; Min et al. 2023 (FActScore), "
+           "doi:10.18653/v1/2023.emnlp-main.741")
+B_CF = ("Basis: Atanasova et al. 2023, doi:10.18653/v1/2023.acl-short.25; Lanham et al. 2023, arXiv:2307.13702; "
+        "Turpin et al. 2023, arXiv:2305.04388")
+LEDGER = ".autonomy/evidence/real-runs-20261201/spend.jsonl"
+NOCLAIM = ("Construct stated narrowly: support of critique statements by measured facts and sensitivity to planted "
+           "counterfactuals, not faithfulness to model internals (Jacovi & Goldberg) and not musical judgement.")
+BENCH_GRID = "bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16}"
+
+th("T26", "C11-R3, C12-R1, C12-R2, C20-R4 (and manuscript limitation 13: no systems measurements)",
+   "A cost and token model fitted on the recorded Round 5 ledger predicts held-out per-call USD better than the naive "
+   "and worst-case rules with calibrated intervals (E45), and the offline pipeline scales near-linearly in notes with "
+   "budgets that CI enforces (E46).",
+   "E45: per-call MAPE not lower than the naive per-call mean (Holm-adjusted bootstrap CI of the difference includes "
+   "0) or 80% interval coverage outside 0.70..0.90; E46: lower CI bound of the full-pipeline log-log slope above 1.2.",
+   "Worst-case reservation rule (shipped preflight), naive per-call mean and max_tokens-based rule; leave-one-target-out "
+   "and time-ordered splits; per-stage scaling sweeps; same-host repeat as noise floor.",
+   OFF, "The paper cites caps, shares and reservation but never measures whether spend or duration can be forecast, "
+   "records no per-call latency, and reports no systems measurements beyond command wall time.",
+   "Support: C11/C12 cite a calibrated forecast with its error and C20 cites a measured scaling census on one stated "
+   "host. Null: forecast error not distinguished from the naive rule; caps stay fixed defaults. Contrary: the model is "
+   "worse than the naive rule or a stage is superlinear; reported, the forecast is not shipped as guidance and a bug "
+   "is filed.")
+th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
+   "Critique statements can be mapped to measured metric facts and locators; the independent critic mentions planted "
+   "faults and stops after the fix (E47); stored and mock LLM critiques carry a measured unsupported-statement rate and "
+   "findings are stable when local facts are unchanged (E48).",
+   "E47: recall below 0.5 for a covered fault class or post-fix persistence upper bound above 0.2; E48: checker "
+   "validation fails (recall of planted unsupported statements below 0.9 or false-flag upper bound above 0.05), or the "
+   "replay unsupported rate cannot be bounded below 0.5.",
+   "Random-locator baseline; flag-threshold ablation (0.10/0.15/0.25); guard-fact detector arm; faithful vs planted-"
+   "unsupported mock scripts with labels from construction; replay of stored Round 5 critiques.",
+   OFF, "The paper says LLM critic roles add nothing claimed beyond deterministic analyzers, yet no check verifies that "
+   "critique text matches measurements, and the deterministic critic misled on 2 of 4 songs in the MCP trial.",
+   "Support: C04/C06 cite measured fault recall and an unsupported-statement rate with intervals. Null: rates reported "
+   "with wide intervals and the claim says support is unmeasured beyond literal facts. Contrary: the critic misses "
+   "planted faults or LLM critiques are mostly unsupported; C04-R3/C06-R4 are narrowed and the guard is made default.")
+
+# ---------------------------------------------------------------- Y performance and cost model
+F(151, "Headless performance benchmark suite for engines, analysis and the song pipeline", "Y",
+  [R + "001", R + "004", R + "005", R + "061"], "T26", "build", "offline", [], [],
+  ["src/cli/bench_cli.cpp", "scripts/r6/bench/", "tests/r6/bench/"],
+  "Ship `midigenesis bench` (JSON out, stable exit codes 0 ok / 1 stage failed / 2 bad input, `--batch` file mode): "
+  "times each registered engine, `mgl compile`, `analyze --all`, the independent critic, SMF and MusicXML export and "
+  "the offline full-song pipeline (brief, offline parser plan, compile, analyze, export) on deterministic synthetic "
+  "songs over " + BENCH_GRID + "; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; "
+  "reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata (CPU, cores, RAM, "
+  "OS, compiler full version, build type, load average) without personal paths",
+  ["cli.r6_bench_smoke", "governance.r6_bench_report_schema"],
+  "Smoke run on the small grid corner produces a schema-valid report with every stage, host metadata and "
+  "invocation-level medians; a Debug build or a loaded host is labelled, never compared silently; no personal path in "
+  "the report",
+  ["tests/r6/bench/smoke-report.json", "docs/round6/bench/schema.md"],
+  "Behaviour: engine, analysis and pipeline cost is measurable from the shipped CLI with repeated, invocation-aware "
+  "timings (answers manuscript limitation 13, no systems measurements). " + B_BENCH,
+  "A stage is missing from the report, a single-iteration timing is reported as a result, or host metadata is absent.",
+  "Synthetic songs generated by seed (20261203 family) at each grid cell, plus the 24 " + FIX + " for realism checks.",
+  [("Why invocation-level repeats?", "Kalibera & Jones: variance arises between process runs, so 3 invocations x 10 "
+    "iterations with 2 warm-ups; counts are configurable but recorded."),
+   ("Memory measurement?", "Peak working set via the Windows process API in the CLI layer only; mg_core stays free "
+    "of OS and Qt calls."),
+   ("GUI timings?", "Out of scope; the MG-551 studio gate (scripts/performance_gate.py) keeps GUI journeys."),
+   ("Clock?", "std::chrono::steady_clock in the CLI; core functions are timed from outside, never instrumented with "
+    "global state.")],
+  "Architecture: CLI driver (src/cli/bench_cli.cpp) calls mg_core entry points directly and serialises JSON; Python "
+  "under scripts/r6/bench/ (`python -I`) validates reports and aggregates; mg_core (Qt-free) is unchanged.")
+
+F(152, "Performance regression budgets in CI", "Y", [R + "151"], "T26", "build", "offline", [], [],
+  ["scripts/r6/bench/budget_check.py", "docs/round6/bench/budgets.json", "tests/r6/bench/budget_fixtures/"],
+  "Budgets per stage as host-independent scaling ratios (time at 256 bars / time at 32 bars, time at 16 tracks / 1 "
+  "track) plus same-host absolute p95 and peak-memory budgets; regression = lower bound of the bootstrap 95% CI of the "
+  "ratio of medians (candidate/baseline) above 1.10 on the same host class, or a scaling ratio above its budget; a "
+  "different host is labelled and only scaling ratios apply; an advisory change-point report over the stored CI history",
+  ["governance.r6_bench_budget_selftest", "cli.r6_bench_budget"],
+  "Self-test: a planted 1.3x slowdown and a planted quadratic stage are flagged; pure noise fixtures (same "
+  "distribution) are not flagged in 100 seeded trials more than 5 times; the CI smoke budget runs within 5 minutes",
+  ["tests/r6/bench/budget_fixtures/selftest.json", ".autonomy/evidence/<MG>/bench-budget-selftest.json"],
+  "Behaviour: a pipeline slowdown or a complexity regression fails CI with a stated statistical rule rather than a "
+  "single-run threshold. " + B_CI + "; " + B_BENCH,
+  "A planted regression passes, or noise fixtures are flagged more often than the stated false-alarm rate.",
+  "Synthetic timing fixtures with known distributions (no music); budgets derived from the E46 census.",
+  [("Which budgets gate CI?", "Scaling ratios only (host-independent); absolute budgets gate only same-host runs "
+    "and are advisory on hosted runners."),
+   ("Change-point detection?", "Advisory report only (Daly et al. 2020 style) over stored history; it never fails CI "
+    "by itself."),
+   ("Budget source?", "Initial budgets from the E46 census plus 25% headroom, recorded with the census manifest hash."),
+   ("Relation to MG-551?", "Separate manifest; the GUI gate is unchanged.")],
+  "Script-only (`python -I`, standard library) plus ctest registration; no C++ change; Qt-free boundary untouched.")
+
+F(153, "Token and cost model with ledger import", "Y", [R + "001", R + "043"], "T26", "build", "offline",
+  ["C11-R3", "C12-R1"], [],
+  ["src/ai/cost_model.cpp", "src/ai/cost_model_ledger.cpp", "include/midigenesis/ai/cost_model.h",
+   "src/cli/cost_cli.cpp", "tests/r6/bench/cost_model/"],
+  "A Qt-free cost model in src/ai: call classes keyed by provider, model, stage or role, tool use, effort and "
+  "max_tokens; input tokens predicted from the request size with a calibrated tokens-per-character factor (instead "
+  "of the pessimistic ceil(chars/2) bound, which stays the reservation rule); output tokens from per-class empirical "
+  "quantiles truncated at max_tokens with a cap-hit probability; USD only from a user price table (no shipped prices; "
+  "unknown price means unknown, never zero); `midigenesis cost calibrate --ledger <jsonl>` imports spend-ledger "
+  "dispatch/result pairs and audit exports (R6-043), excludes outcome-unknown sends as a counted category and writes "
+  "a model file; request ids are hashed, no prompt text is read",
+  ["core.r6_cost_model", "core.r6_cost_model_ledger_import", "cli.r6_cost_calibrate"],
+  "Ledger import pairs every dispatch with its result or labels it unpaired; a fitted model reproduces hand-computed "
+  "quantiles on a fixture ledger; missing prices yield `unknown`; the model file carries the ledger sha256 and fit "
+  "date; no prompt text or raw request id in the model file",
+  ["tests/r6/bench/cost_model/fixture-ledger.jsonl", "cli.r6_cost_calibrate golden JSON"],
+  "Behaviour: per-call tokens and USD can be predicted from recorded history with stated uncertainty (C11-R3, "
+  "C12-R1). " + B_FC,
+  "A prediction lacks its interval, an unknown price yields a number, or the importer silently drops ledger lines.",
+  "A synthetic fixture ledger with hand-computed quantiles; the real Round 5 ledger is used only by E45.",
+  [("Which ledger format?", "The real_validation spend ledger (" + LEDGER + ") and the R6-043 audit export; both "
+    "documented in docs/round6/contracts/cost-model.md."),
+   ("Prices?", "User-entered table as in budget.h; experiments use a frozen price file citing the recorded source."),
+   ("Distribution model?", "Empirical quantiles per class with a pooled fallback when a class has fewer than 20 "
+    "calls; the fallback is labelled in every prediction."),
+   ("Does it change caps?", "No; reservation and caps keep the worst-case rule; R6-154 only suggests.")],
+  "Architecture: mg_core src/ai (Qt-free, no network, no file watching) holds the model and importer; the CLI reads "
+  "files and prints JSON; the GUI cost panel is unchanged in this feature.")
+
+F(154, "Run forecast before dispatch and cap suggestions", "Y", [R + "153", R + "061"], "T26", "build", "offline",
+  ["C12-R1", "C12-R2"], [],
+  ["src/ai/cost_model_forecast.cpp", "include/midigenesis/ai/cost_model_forecast.h", "tests/r6/bench/forecast/"],
+  "`midigenesis cost forecast --plan <run.json> --model <model.json> [--prices <file>]` and the same call before "
+  "consent in the studio flows: from the planned stages, roles, rounds, repair turns and max_tokens it predicts "
+  "calls, tokens, USD and wall time as median and 80%/95% intervals (seeded Monte Carlo, 10,000 draws, seed "
+  "20261203) next to the existing worst case; suggests a per-class max_tokens from the output distribution (p99 plus "
+  "margin) with its predicted cap-hit rate; the forecast is stored in the run manifest for later calibration; it "
+  "never replaces the hard cap, never dispatches and never contacts a provider",
+  ["core.r6_cost_forecast", "core.r6_cap_suggestion", "cli.r6_cost_forecast"],
+  "Forecast intervals contain the fixture truth at the stated rate in a seeded simulation; worst case is always "
+  "printed and is never below the forecast upper bound; a plan with an unknown class is labelled; zero network calls "
+  "(R6-047 loopback check passes)",
+  ["tests/r6/bench/forecast/simulation-report.json"],
+  "Behaviour: the person sees expected spend and duration with intervals before a run, and caps can be set from "
+  "measured output-length distributions instead of fixed defaults (C12-R1, C12-R2). " + B_FC,
+  "The forecast is shown without the worst case, a cap is changed automatically, or the forecast contacts a provider.",
+  "Simulated ledgers drawn from known distributions; plans from the MG-642 stage table and R6-004 briefs.",
+  [("Applied automatically?", "No; suggestions are shown and recorded; the person applies them."),
+   ("Relation to R6-045?", "R6-045's worst-case share precheck stays the gate; this adds an expected-value view."),
+   ("Repair-turn probability?", "Taken from the history per class; unknown when the class has no history."),
+   ("Duration?", "From the R6-155 latency model; unknown when no latency history exists.")],
+  "mg_core src/ai (Qt-free) forecast functions; CLI JSON; the studio shows the forecast through the existing "
+  "cost/token view as text only.")
+
+F(155, "Per-call latency model from audit and ledger records", "Y", [R + "043", R + "153"], "T26", "build", "offline",
+  ["C11-R3"], [],
+  ["src/ai/cost_model_latency.cpp", "include/midigenesis/ai/cost_model_latency.h", "tests/r6/bench/latency/"],
+  "Consume the per-call latency fields added by R6-043 (and wall_ms from the spend ledger) to report per-configuration "
+  "latency quantiles and a per-class linear model latency = a + b x output tokens with bootstrap CI, labelled as "
+  "provider-dependent observations with the stated configuration (provider, model, runtime, precision, hardware for "
+  "local arms); `midigenesis cost latency --audit <jsonl>` prints the table; feeds wall-time forecasts in R6-154",
+  ["core.r6_latency_model", "cli.r6_cost_latency"],
+  "Latency table reproduces hand-computed quantiles and coefficients on fixtures; rows without a configuration field "
+  "are labelled incomplete; mock-provider latency is labelled `mock` and never pooled with real records",
+  ["tests/r6/bench/latency/fixture-audit.jsonl", "cli.r6_cost_latency golden JSON"],
+  "Behaviour: per-call latency is recorded and summarised per stated configuration, closing the C11-R3 gap the "
+  "manuscript (Section 3.4) concedes. " + B_FC,
+  "Latency from mock calls is pooled with real calls, or a row lacks its configuration label.",
+  "Fixture audit exports with known latencies; R6-032 mock latency scripts.",
+  [("Interleaved repeated-run latency study?", "Not here (needs live calls); an optional extension (not part of "
+    "pass; needs a new owner cap)."),
+   ("Time to first token?", "Reported when R6-043 records it for streaming calls; otherwise total only."),
+   ("Outliers?", "Kept; medians and quantiles reported, no trimming.")],
+  "mg_core src/ai (Qt-free); reads the R6-043 export format; no clock reads in core.")
+
+F(156, "E45 cost model calibration against the Round 5 ledger", "Y",
+  [R + "002", R + "153", R + "155", R + "061"], "T26", "experiment", "offline",
+  ["C11-R3", "C12-R1", "C12-R2"], ["E45"], ["tests/r6/e45/", "docs/round6/results/E-45/"],
+  "Run E45 observationally on " + LEDGER + " and the MG-642 wire logs (0 USD, no provider contacted)",
+  ["research.r6_e45"], "Registered analysis ran; result recorded with manifest",
+  ["docs/round6/results/E-45/result.md"], "See E45. " + B_FC, "See E45 null rule.",
+  "Round 5 spend ledger and MG-642 wire-claude.jsonl (deduplicated by request id); frozen price file citing the "
+  "recorded official price source.",
+  [("New calls?", "None; observational only."),
+   ("Split unit?", "Target (campaign) for leave-one-out; dispatch UTC for the time-ordered secondary."),
+   ("Outcome-unknown sends?", "Excluded from accuracy, counted and listed in attempts.jsonl.")],
+  "Experiment via runner, calling only `midigenesis cost calibrate/forecast`.")
+
+F(157, "E46 performance scaling census", "Y", [R + "002", R + "152", R + "061"], "T26", "experiment", "offline",
+  ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/round6/results/E-46/"],
+  "Run E46: full-pipeline and per-stage scaling over " + BENCH_GRID + " on one pinned Release build and one stated "
+  "host; optional second-host arm (not part of pass; needs owner hardware)",
+  ["research.r6_e46"], "Registered analysis ran; result recorded with manifest",
+  ["docs/round6/results/E-46/result.md"], "See E46. " + B_BENCH, "See E46 null rule.",
+  "Synthetic seeded songs per grid cell; the 24 R6-004 songs as realism points.",
+  [("Host?", "The engineering machine, metadata recorded; results are per host."),
+   ("Load control?", "Runs refused when load is above 0.5 at start; logged as deviation if load rises mid-run."),
+   ("Build?", "Release only, pinned by sha256 with compiler full version and flags (R6-003); Debug is never timed.")],
+  "Experiment via runner, calling only `midigenesis bench`.")
+
+# ---------------------------------------------------------------- Z critique faithfulness
+F(158, "Critique statement checker", "Z", [R + "001"], "T27", "build", "offline",
+  ["C04-R3", "C06-R4", "C05-R1"], [],
+  ["src/orchestration/critique_check.cpp", "include/midigenesis/orchestration/critique_check.h",
+   "tests/r6/critique/checker/"],
+  "Deterministic checker that splits critique text (independent-critic findings, provider commentary, S5a-style "
+  "findings with facts F1..Fn, MGL critic-diff `expected` claims, specialist critique turns) into atomic statements "
+  "by rules (numeric claim, metric or alias, locator: bar, section, track, note id; direction: too high/low, "
+  "rises/falls), maps each to a measured fact (CriticReport findings, guard facts, `analyze --all` values) and labels "
+  "it supported, contradicted (number outside its stated precision, wrong direction, wrong locator), unsupported (no "
+  "matching fact) or not checkable (taste, advice, listening claims); outputs a statement map with locators and the "
+  "fact each statement used",
+  ["core.r6_critique_check"],
+  "On a labelled fixture set built by construction (true, altered-number, wrong-bar, wrong-direction, invented-metric "
+  "and taste statements) the checker label equals the construction label for every item; numbers are compared at the "
+  "stated precision; output is byte-identical across runs",
+  ["tests/r6/critique/checker/labelled-fixtures.json", "core test logs"],
+  "Behaviour: every critique statement is tied to a measured fact and locator or flagged as unsupported (C04-R3, "
+  "C06-R4). " + NOCLAIM + " " + B_FAITH,
+  "A constructed contradicted or unsupported statement is labelled supported.",
+  "Statements written for the fixtures from measured facts of R6-004 songs, with labels from construction.",
+  [("LLM-based statement splitting?", "No; deterministic rules only, so the checker is not itself an unsound judge."),
+   ("Metric aliases?", "From the registry display names and the prompt-kit fact labels; unknown aliases mean "
+    "unsupported, never guessed."),
+   ("Language?", "English critique text; other languages are reported as not checkable."),
+   ("Advice statements?", "Not checkable unless they state an expected measured value, which is then checked as a "
+    "prediction against the post-change facts when available.")],
+  "mg_core src/orchestration (Qt-free), reusing analysis registry ids and the independent-critic finding schema.")
+
+F(159, "critique-check CLI, MCP tool and commentary guard", "Z", [R + "158", R + "061", R + "032"], "T27", "build",
+  "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
+  ["src/cli/critique_check_cli.cpp", "src/mcp/critique_check_tools.cpp", "src/orchestration/critique_check_guard.cpp"],
+  "`midigenesis critique-check --critique <json|txt> --facts <json> | --song <mgl>` (JSON out, exit 0 all supported "
+  "/ 3 unsupported or contradicted present / 2 bad input, batch mode) and read-only MCP `evaluate_critique_support`; "
+  "in the product, provider commentary and critic diffs are passed through the checker and contradicted or "
+  "unsupported statements are marked as such in the critique output (not silently removed), with counts in the "
+  "audit; listening claims stay rejected as today",
+  ["cli.r6_critique_check", "mcp.r6_critique_check", "core.r6_commentary_guard"],
+  "Planted contradicted statements in mock commentary are marked and counted; supported ones are unchanged; the "
+  "MCP tool is read-only and in no role's propose set without review; exit codes as stated",
+  ["cli.r6_critique_check golden JSON", "core test logs"],
+  "Behaviour: people and agents see which critique statements the measurements back (C04-R3, C06-R1). " + B_FAITH,
+  "A contradicted statement is shown unmarked, or a supported statement is altered.",
+  "R6-032 mock commentary scripts (faithful and planted-unsupported).",
+  [("Remove or mark?", "Mark; removal would hide evidence of the model's behaviour."),
+   ("Blocking?", "Never blocks a run; the mark and count are advisory."),
+   ("Role tool sets?", "The MCP tool is available to Claude Code; adding it to in-app role subsets stays within the "
+    "20-tool cap and is a separate decision.")],
+  "mg_core orchestration guard (Qt-free); CLI and mg_mcp wrappers only serialise.")
+
+F(160, "Replay corpus of stored Round 5 critiques", "Z", [R + "001"], "T27", "research-only", "offline",
+  ["C04-R3", "C06-R4"], [],
+  ["tests/r6/critique/replay/"],
+  "Census every stored Round 5 critique text that has the fact list it was given: MG-642 stages S5a (critique) and "
+  "S5b (critic diff) with S4 guard facts, MG-375 result files and any other stored critique found by a documented "
+  "search; freeze each item with its facts, source path, sha256 and redaction note; no new provider call; no raw "
+  "transcript beyond what is already stored redacted",
+  ["governance.r6_critique_replay_corpus"],
+  "Manifest lists every item with source path and sha256; search procedure and its negative results are recorded; "
+  "the item count is stated (small n is reported, not padded)",
+  ["tests/r6/critique/replay/manifest.json", "tests/r6/critique/replay/README.md"],
+  "Behaviour: the replay arm of E48 uses a frozen, provenance-recorded corpus of real stored critiques at 0 USD.",
+  "An item lacks its fact list or source hash, or a new provider call is made.",
+  "Stored redacted Round 5 evidence only.",
+  [("Too few items?", "Report the count; E48 then treats the replay arm as descriptive."),
+   ("Credentials or request ids?", "Never copied; request ids hashed."),
+   ("Labels?", "None added by hand; the R6-158 checker labels statements at run time in E48.")],
+  "Data and docs only; governance check with `python -I`; no C++.")
+
+F(161, "Counterfactual planted-fault critique harness", "Z", [R + "158", R + "036", R + "032", R + "004"], "T27",
+  "build", "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
+  ["src/orchestration/critique_check_counterfactual.cpp", "tests/r6/critique/counterfactual/"],
+  "For each song and fault class (register collision, off-key notes, leap insertion lowering stepwise motion, density "
+  "spike, flattened velocity, bass on non-chord tones; reusing the R6-036 seeded-fault definitions), build the pair "
+  "(faulted, original), run the critic arms (independent critic at thresholds 0.10/0.15/0.25, guard-fact detector, "
+  "mock commentary) on both, and score mention (expected metric family from a frozen mapping table and locator "
+  "overlap within +/-1 bar and the right track) and persistence after the fix; a random-locator baseline is "
+  "computed by shuffling findings over bars",
+  ["core.r6_critique_counterfactual"],
+  "Harness scores a hand-built answer key exactly; the fault-to-metric mapping table is frozen before any run; mock "
+  "arm runs at 0 USD with label `mock`",
+  ["tests/r6/critique/counterfactual/answer-key.json", "core test logs"],
+  "Behaviour: a critique can be tested by intervention: planted fault in, mention expected; fault removed, mention "
+  "expected to stop. " + NOCLAIM + " " + B_CF,
+  "Scoring disagrees with the answer key, or the mapping table changes after data are seen.",
+  "R6-004 songs with R6-036 seeded faults; labels from construction.",
+  [("Fault sizes?", "Two sizes per class (2 bars and 8 bars), frozen in the fault list."),
+   ("Mention rule?", "Metric family and locator overlap; text-only mentions without a locator do not count."),
+   ("Why include a guard-fact arm?", "The critic measures deviation from the song's own median; guard facts check "
+    "brief bands, so the arms separate the two detector designs.")],
+  "mg_core orchestration (Qt-free) harness with fixtures under tests/r6/critique/.")
+
+F(162, "Explanation consistency across seeds and repeats", "Z", [R + "158", R + "004"], "T27", "build", "offline",
+  ["C06-R4", "C04-R3"], [],
+  ["src/orchestration/critique_check_consistency.cpp", "tests/r6/critique/consistency/"],
+  "Measure (a) repeat identity: the same score and options give byte-identical findings and statement maps; (b) "
+  "across seeds of the same plan: for each slice whose local metric value is unchanged between two seeds (within "
+  "stated precision), whether its finding flips (flip-without-local-change rate, caused by the song-median "
+  "normalisation in src/analysis/localization.cpp); (c) for mock commentary across mock seeds, whether the statement "
+  "map changes when the facts do not",
+  ["core.r6_critique_consistency"],
+  "Repeat identity holds on fixtures; a constructed pair with an unchanged slice and a shifted song median produces "
+  "the expected flip count; output deterministic",
+  ["tests/r6/critique/consistency/fixtures.json", "core test logs"],
+  "Behaviour: explanation stability is measured: findings should change only when the facts they cite change. "
+  + B_CF,
+  "The consistency measure disagrees with the constructed flip counts.",
+  "R6-004 songs compiled at 5 seeds; constructed median-shift pairs.",
+  [("Seeds?", "5 per song from the 20261203 family."),
+   ("Is a flip a bug?", "Not by itself; it is reported as a property of the typicality design (C06-R4)."),
+   ("Unchanged slice?", "Same bars and track with the local metric value equal at its stated precision.")],
+  "mg_core orchestration (Qt-free).")
+
+F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R + "159", R + "061"], "T27",
+  "experiment", "offline", ["C04-R3", "C06-R4", "C06-R1"], ["E47"], ["tests/r6/e47/", "docs/round6/results/E-47/"],
+  "Run E47: planted-fault pairs on the deterministic critic, guard-fact and mock arms; replay arm not applicable "
+  "(stored critiques have no counterfactual pair); optional paid or local LLM critic arm named only as an optional "
+  "extension (not part of pass; needs a new owner cap)",
+  ["research.r6_e47"], "Registered analysis ran; result recorded with manifest",
+  ["docs/round6/results/E-47/result.md"], "See E47. " + B_CF, "See E47 null rule.",
+  "R6-004 songs x R6-036 fault classes x 2 sizes; labels from construction.",
+  [("LLM critic arm?", "Mock only for pass; a live arm needs a new owner cap."),
+   ("Threshold choice?", "0.15 shipped default is primary; 0.10 and 0.25 are ablations."),
+   ("Fault-to-metric map?", "Frozen in tests/r6/e47/ with the entry; never edited after data are seen.")],
+  "Experiment via runner, calling only `midigenesis critique-check` and the harness CLI mode.")
+
+F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
+  [R + "002", R + "159", R + "160", R + "162", R + "032", R + "061"], "T27", "experiment", "offline",
+  ["C04-R3", "C05-R1", "C06-R4"], ["E48"], ["tests/r6/e48/", "docs/round6/results/E-48/"],
+  "Run E48: checker validation on labelled mock scripts, then the unsupported/contradicted statement rate on the "
+  "replay corpus and on mock commentary, plus the cross-seed flip-without-local-change rate of the critic",
+  ["research.r6_e48"], "Registered analysis ran; result recorded with manifest",
+  ["docs/round6/results/E-48/result.md"], "See E48. " + B_FAITH, "See E48 null rule.",
+  "R6-160 replay corpus; R6-032 mock scripts with planted labels; R6-004 songs at 5 seeds.",
+  [("Gate on checker validity?", "Yes; the replay rate is interpreted only if the checker passes its validation."),
+   ("Unit of analysis?", "Statement, clustered by critique item in the bootstrap."),
+   ("Not-checkable statements?", "Reported as their own share; excluded from the denominator of the primary rate.")],
+  "Experiment via runner, calling only `midigenesis critique-check`.")
+
+# ---------------------------------------------------------------- experiments
+X(45, "Cost and token model calibration against the Round 5 spend ledger",
+  "Does a call-class cost model fitted on recorded Round 5 calls predict held-out per-call USD and output tokens better "
+  "than the naive and worst-case rules, with calibrated intervals?",
+  ["C11-R3", "C12-R1", "C12-R2"], [R + "156"],
+  "Observational, 0 USD. Model (R6-153) vs baselines: B1 shipped worst-case reservation rule (pessimistic input bound "
+  "plus max_tokens), B2 naive per-call mean of the training fold, B3 max_tokens-based rule with the calibrated input "
+  "factor. Primary split: leave-one-target-out (each campaign target held out); secondary: time-ordered 50/50 split by "
+  "dispatch UTC; out-of-sample check on MG-642 wire-claude.jsonl calls not in the ledger (deduplicated by request id).",
+  "All paired dispatch/result lines of " + LEDGER + " (about 1,470 calls in tens of targets; exact counts frozen at "
+  "registration) plus MG-642 calls. Precision: cluster bootstrap by target; the MDE for the paired APE difference is "
+  "computed from the bootstrap SD and reported.",
+  "Per-call MAPE of predicted vs charged USD on held-out targets, model minus B2 paired difference.",
+  "MAE in USD; per-target run total absolute percentage error; output-token MAPE; 80% and 95% interval coverage; "
+  "Brier score of predicted cap-hit (stop at max_tokens) probability; wall_ms MAPE from the latency model; comparisons "
+  "with B1 and B3.",
+  "Paired differences of absolute percentage error, percentile cluster bootstrap 95% CI (10,000 resamples by target, "
+  "seed 20261203); Holm across the three baseline comparisons; MAPE reported with MAE and coverage because MAPE is "
+  "asymmetric (Hyndman & Koehler 2006). Coverage with Wilson intervals.",
+  "Fixed data set; no interim looks.", "offline",
+  "Model MAPE not lower than B2 (Holm-adjusted CI of the difference includes 0 or favours B2), or 80% interval coverage "
+  "outside 0.70..0.90.",
+  "C11/C12 may say per-call spend is forecastable from recorded history with the stated error and coverage for the "
+  "pinned model and campaigns, and caps can be set from measured distributions.",
+  "The paper says forecasting was not distinguished from a per-call mean at this n; caps stay fixed defaults.",
+  "The model is worse than the naive rule: reported; the forecast is not offered as guidance and the model is revised.")
+
+X(46, "Performance scaling census of engines, analysis and the song pipeline",
+  "How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline scale with "
+  "bars and tracks on one pinned build and host (manuscript limitation 13)?",
+  ["C20-R4"], [R + "157"],
+  "Census over " + BENCH_GRID + " per stage and for the full pipeline; 2 warm-ups, 10 iterations x 3 process "
+  "invocations per cell (Kalibera & Jones 2013); baseline: same-host repeat of the whole census (noise floor); "
+  "ablation: analysis restricted to the 39 default metrics vs `--all`.",
+  "35 grid cells x 7 stages x 30 timed iterations; 24 R6-004 songs as realism points. Precision: bootstrap CI "
+  "half-width of each slope reported; cells whose invocation medians differ by more than 20% are flagged.",
+  "Log-log slope of full-pipeline median wall time against note count, with bootstrap 95% CI.",
+  "Per-stage slopes; peak working set slope; time and memory at 160 bars x 8 tracks; stage share of total time; "
+  "repeat-census agreement (ratio of medians CI).",
+  "OLS on log medians per cell; percentile bootstrap (10,000, seed 20261203) resampling iterations within cells and "
+  "invocations; one-sided test slope > 1.2 per stage with Holm across stages (Georges et al. 2007 for CI reporting).",
+  "Stop after the full census; a host load above 0.5 aborts and is logged.", "offline",
+  "Lower bound of the full-pipeline slope CI above 1.2 (superlinear), or any stage whose slope CI lies above 1.2.",
+  "The paper replaces 'no systems measurements' with the measured scaling for the stated host and build; C20 cites "
+  "the census as re-executable from its manifest.",
+  "Slopes are reported with intervals straddling 1.2; the paper says scaling was not distinguished from linear.",
+  "A stage is superlinear: named in the paper with its range; a bug is filed and the CI budget pins it.")
+
+X(47, "Critique counterfactual fault recall",
+  "Does the independent critic mention a planted musical fault at its location and stop mentioning it after the fix?",
+  ["C04-R3", "C06-R4", "C06-R1"], [R + "163"],
+  "Planted-fault pairs (faulted vs original) with labels from construction. Arms: independent critic at the shipped "
+  "threshold 0.15 (primary), thresholds 0.10/0.25 (ablation), guard-fact detector (brief bands), mock commentary "
+  "carrying the findings (plumbing check). Baseline: random-locator critic (findings shuffled over bars, 1,000 "
+  "permutations). Replay arm not applicable (stored critiques have no counterfactual pair).",
+  "24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; Wilson half-width about 0.14 per class at rate 0.5 "
+  "(n=48), about 0.06 overall.",
+  "Fault recall: share of faulted songs whose critique mentions the expected metric family at the planted locator, "
+  "per fault class at threshold 0.15.",
+  "Post-fix persistence rate; recall by fault size; recall vs random-locator baseline; guard-fact arm recall; "
+  "threshold ablation; mock commentary carry-through rate.",
+  "Wilson 95% intervals per class; exact binomial test of recall > baseline per class with Holm across the 6 classes; "
+  "persistence with Wilson intervals.",
+  "Fixed set; no interim looks.", "offline",
+  "Recall below 0.5 for a fault class whose metric is in the default critic set, or post-fix persistence upper Wilson "
+  "bound above 0.2.",
+  "C04/C06 may cite measured critic recall and persistence per fault class with intervals.",
+  "Rates reported with wide intervals; the paper says the critic's sensitivity is unmeasured beyond these classes.",
+  "The critic misses planted faults or keeps flagging fixed ones: C04-R3/C06-R4 are narrowed and the typicality "
+  "design is named as the cause where the guard-fact arm succeeds.")
+
+X(48, "Unsupported-statement rate and explanation consistency of critiques",
+  "What share of stored and mock critique statements is not supported or contradicted by the measured facts they "
+  "cite, and do critic findings flip when their local facts do not change?",
+  ["C04-R3", "C05-R1", "C06-R4"], [R + "164"],
+  "Stage 1 checker validation: mock scripts with planted supported, contradicted and unsupported statements (labels "
+  "from construction). Stage 2 arms: replay corpus of stored Round 5 critiques (R6-160) against the facts they were "
+  "given; faithful mock commentary; deterministic critic text (sanity, expected 100% supported). Secondary: critic "
+  "findings over 5 seeds per R6-004 song for the flip-without-local-change rate; repeat identity.",
+  "Validation: 600 labelled statements (200 per label). Replay: all stored items (count frozen at registration; if "
+  "fewer than 100 checkable statements the arm is descriptive). Consistency: 24 songs x 10 seed pairs.",
+  "Unsupported-or-contradicted statement rate in the replay arm, with cluster bootstrap 95% CI by critique item.",
+  "Checker recall of planted unsupported/contradicted statements and false-flag rate (Wilson); per-arm rates; "
+  "not-checkable share; flip-without-local-change rate; repeat identity count.",
+  "Stage 2 is interpreted only if stage 1 passes (recall >= 0.9 and false-flag upper Wilson bound <= 0.05). Rates with "
+  "Wilson intervals and cluster bootstrap (10,000, seed 20261203); arms described, not tested against each other.",
+  "Fixed sets; the replay count is frozen at registration.", "offline",
+  "Checker validation fails, or the replay unsupported-or-contradicted rate has a CI lower bound above 0.5.",
+  "C04/C05/C06 may cite the measured share of critique statements backed by facts and the stability of findings.",
+  "The paper reports the rate with its interval and says support of LLM critique text is not established at this n.",
+  "Stored critiques are mostly unsupported or findings flip without fact changes: C04-R3/C06-R4 narrowed; the "
+  "commentary guard is proposed as default.")
