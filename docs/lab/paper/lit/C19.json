@@ -319,76 +319,98 @@
     {
      "finding": "links Foscarin: directness indirect (restated); finding overstated how many scores were compared",
      "response": "Directness already indirect; stays partial and uncounted.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "links Souza: the note undersells it as an overhead result",
      "response": "Accepted.",
-     "action": "argument_note cites backward/forward lineage queries"
+     "action": "argument_note cites backward/forward lineage queries",
+     "answer_type": "c"
     },
     {
      "finding": "links Morreale: partial; keep as context or move to R2 contrary",
      "response": "Accepted.",
-     "action": "moved to C19-R2 contrary with bearing; verdict_proposed contrary"
+     "action": "moved to C19-R2 contrary with bearing; verdict_proposed contrary",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Li: cached copy is arXiv v2, not the EMNLP version; model labels rotated",
      "response": "Accepted.",
-     "action": "version and finding corrected; source_url added (sha256 verified)"
+     "action": "version and finding corrected; source_url added (sha256 verified)",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Li/Cooper/Basu: no source_url",
      "response": "Added after downloading each URL and recomputing sha256 equal to the record.",
-     "action": "source_url on 3 entries"
+     "action": "source_url on 3 entries",
+     "answer_type": "c"
     },
     {
      "finding": "provenance_check: Foscarin contrary duplicate carries no source fields",
      "response": "Accepted.",
-     "action": "cache_source_url, cache_sha256, cache_file copied from the link"
+     "action": "cache_source_url, cache_sha256, cache_file copied from the link",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: drop 'awaiting re-review' markers; Souza finding",
      "response": "Accepted.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "finding": "reason comment: R1 passes the why test only as feasibility; MidiGenesis recording rests on X1/X4 and code",
      "response": "Accepted and stated in the note.",
-     "action": "revised_text uses the review wording"
+     "action": "revised_text uses the review wording",
+     "answer_type": "b"
     },
     {
      "finding": "no_direct_search: '6 Crossref' counted a twin check",
      "response": "Accepted.",
-     "action": "string corrected (5 + 1 twin check + 2 DataCite, top 10 each; red team 9 more)"
+     "action": "string corrected (5 + 1 twin check + 2 DataCite, top 10 each; red team 9 more)",
+     "answer_type": "c"
     },
     {
      "finding": "no_direct_search: OpenAlex repeat still pending",
      "response": "OpenAlex returned HTTP 429 again on 2026-12-03 (keyed probe).",
-     "action": "RP-110 T019 left open"
+     "action": "RP-110 T019 left open",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[16]: OpenAlex 429 again; T019 closed by substitution (arXiv API, Europe PMC)"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "redteam answer code: Morreale move coded d",
      "response": "Accepted: one link moved, the reason kept; code changed to c.",
-     "action": "redteam_response answer_type"
+     "action": "redteam_response answer_type",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URL for Souza et al.",
      "response": "Accepted: source_url now https://arxiv.org/pdf/2010.00330v3; download sha256 equal to cache_sha256.",
-     "action": "source_url"
+     "action": "source_url",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: HAL URL serves a bot-check page to scripts (Foscarin et al.)",
      "response": "Recorded on the link and its contrary duplicate: PDF fetched by browser; cached hash matches.",
-     "action": "cache_source_note"
+     "action": "cache_source_note",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[14]: cache_source_note x2 reworded (scripted download succeeded, sha256 equal)"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "node warrant cites Miles et al. for querying and differencing",
      "response": "Accepted: the node's R1 warrant now cites Souza et al.; Miles et al. stays a counted requirements analysis.",
-     "action": "argument-nodes/C19.md (RP-136)"
+     "action": "argument-nodes/C19.md (RP-136)",
+     "answer_type": "c"
     },
     {
      "round": "review-round5-C19",
@@ -842,79 +864,101 @@
     {
      "finding": "links Deng: partial; headline contrary; move to contrary",
      "response": "Accepted; finding corrected (Result 2 is computational; the listening study shows only a similar trend).",
-     "action": "moved to contrary with bearing; verdict_proposed contrary"
+     "action": "moved to contrary with bearing; verdict_proposed contrary",
+     "answer_type": "c"
     },
     {
      "finding": "links Velardo: downgraded to partial; 'counted context only' is not an answer",
      "response": "Accepted; conceded in the redteam_response.",
-     "action": "verdict_proposed partial; scope_note"
+     "action": "verdict_proposed partial; scope_note",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Yuan: 'the largest independent symbolic test' is an unverified superlative",
      "response": "Accepted (Malandrino et al. used 50 held-out cases, by the method's authors).",
-     "action": "'an independent test' in revised_text, note, bearing and node"
+     "action": "'an independent test' in revised_text, note, bearing and node",
+     "answer_type": "b"
     },
     {
      "finding": "contrary Barron-Cedeno: 0.66 vs 0.48 compares two competitions with different corpora",
      "response": "Accepted.",
-     "action": "finding and bearing reworded as corpus-confounded"
+     "action": "finding and bearing reworded as corpus-confounded",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: say what the shipped screen compares",
      "response": "Verified in the code: screenOriginality has test callers only; diversity_search.cpp:219 passes an empty reference list; top-line 6-grams of interval (clamped to +/-12) and duration-ratio class.",
-     "action": "argument_note sentence 3; revised_text names re-rhythmed and re-harmonised borrowings"
+     "action": "argument_note sentence 3; revised_text names re-rhythmed and re-harmonised borrowings",
+     "answer_type": "b",
+     "superseded_by": {
+      "round": "review-round4-C19",
+      "action": "review_response[7]: revised_text drops 're-harmonised' (top line per track)"
+     }
     },
     {
      "finding": "contrary Yuan/Barron-Cedeno/Batlle-Roca: no source_url",
      "response": "Added after downloading and recomputing sha256 equal to the record.",
-     "action": "source_url on 3 entries"
+     "action": "source_url on 3 entries",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: stale 'awaiting re-review' markers",
      "response": "Accepted.",
-     "action": "removed (argument_note revision 6)"
+     "action": "removed (argument_note revision 6)",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note, revised_text: 're-harmonised' copies are not generally missed (top line per track)",
      "response": "Accepted: revised_text uses the review wording (re-rhythmed, ornamented, placed in an inner voice or outside the reference set); argument_note uses the review's code description, including the coarse ratio and interval classes.",
-     "action": "revised_text; argument_note; node qualifiers (RP-136); Barron-Cedeno entailment and bearing"
+     "action": "revised_text; argument_note; node qualifiers (RP-136); Barron-Cedeno entailment and bearing",
+     "answer_type": "b"
     },
     {
      "round": "review-round4-C19",
      "finding": "weaknesses of R2 to state openly",
      "response": "Accepted: the note states exactly two counted links, Malandrino self-evaluated, Yin not validated against copying ground truth, neither tests the MidiGenesis detector, eight contrary entries against two links.",
-     "action": "argument_note"
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "contrary Deng: Table 2 covers only the TheoryTab setting",
      "response": "Accepted: finding and bearing name the Anticipatory Music Transformer fine-tuned on TheoryTab; MAESTRO only in Table 1 and App. C (corrected in review-round5-C19; App. E reports TheoryTab only).",
-     "action": "finding; bearing"
+     "action": "finding; bearing",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[14]: 'App. E' corrected to 'Table 1 and the setup in App. C'"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URLs for Deng and Morreale",
      "response": "Accepted: v5 and v1; both downloads' sha256 equal cache_sha256.",
-     "action": "source_url"
+     "action": "source_url",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "redteam answer code: Deng move coded d",
      "response": "Accepted: changed to c.",
-     "action": "redteam_response answer_type"
+     "action": "redteam_response answer_type",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "must_answer still says flags are reported with reference set, detector and threshold",
      "response": "Accepted: reworded; a paper using the screen must report them itself, the report stores neither.",
-     "action": "redteam_response must_answer"
+     "action": "redteam_response must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Velardo contrary duplicate lacks cache_file",
      "response": "Added velardo2016.pdf.",
-     "action": "cache_file"
+     "action": "cache_file",
+     "answer_type": "c"
     },
     {
      "round": "review-round5-C19",
@@ -1312,56 +1356,70 @@
     {
      "finding": "argument_notes C19-R3: the MidiGenesis sentence does not match the code",
      "response": "Accepted and verified in the code (analysis.cpp:615-619, analysis.h:78-85, diversity.cpp:40-42 and 101-103, archive.cpp:50-53, package.cpp:47-50).",
-     "action": "revised_text, argument_note and must_answer response rewritten: labels are user declarations checked only for form; nothing recorded for references"
+     "action": "revised_text, argument_note and must_answer response rewritten: labels are user declarations checked only for form; nothing recorded for references",
+     "answer_type": "b"
     },
     {
      "finding": "links Stober and Dornis: partial (necessity, nothing measured)",
      "response": "Accepted.",
-     "action": "verdict_proposed partial; scope_note"
+     "action": "verdict_proposed partial; scope_note",
+     "answer_type": "c"
     },
     {
      "finding": "links Bandy and Vincent: supports only checked, retrospective documentation",
      "response": "Accepted.",
-     "action": "argument_note says 'after release'"
+     "action": "argument_note says 'after release'",
+     "answer_type": "c"
     },
     {
      "finding": "reason comment: 'at the point of use' unsupported",
      "response": "Accepted; every counted link is retrospective or a proposal.",
-     "action": "'at the point of use' removed from revised_text"
+     "action": "'at the point of use' removed from revised_text",
+     "answer_type": "b"
     },
     {
      "finding": "contrary Stalnaker/Lee/Liang: no source_url; Agnew contrary duplicate carries no source fields",
      "response": "Accepted.",
-     "action": "source_url added (sha256 verified); Agnew duplicate gets the link's cache_source_url and hash"
+     "action": "source_url added (sha256 verified); Agnew duplicate gets the link's cache_source_url and hash",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: Stober and Dornis now partial, not merged support; stale markers",
      "response": "Accepted.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "revised_text: 'only when an audit checks it' is stronger than the links",
      "response": "Accepted: 'reliably only when an audit checks it'; review wording adopted.",
-     "action": "revised_text"
+     "action": "revised_text",
+     "answer_type": "b"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note and must_answer: SoundFont rule applies only to approved entries",
      "response": "Accepted: 'approved SoundFont entries'; unapproved entries may carry any licence string (package.cpp:49).",
-     "action": "argument_note; must_answer"
+     "action": "argument_note; must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note: 'the only stored licence texts' is literally false",
      "response": "Accepted: 'the only licence texts attached to material'; extension and worker manifests (extensions.cpp:30-39, worker.cpp:90) carry code and model licences, equally unverified; the conclusion stands.",
-     "action": "argument_note; must_answer"
+     "action": "argument_note; must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URL (Bandy and Vincent); OJS bot-check (Agnew); Longpre contrary cache_file",
      "response": "Accepted: v1 URL, download sha256 equal; Agnew noted as fetched by browser; cache_file ax-2310.16787.pdf added.",
-     "action": "source_url; cache_source_note; cache_file"
+     "action": "source_url; cache_source_note; cache_file",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[10]: Agnew cache_source_note x2 reworded (scripted download succeeded)"
+     }
     },
     {
      "round": "review-round5-C19",
@@ -1754,44 +1812,52 @@
     {
      "finding": "links Pichot: no source_url or cache_source_url, so not counted; version should be accepted manuscript",
      "response": "Accepted; https://osf.io/wtd8n/download downloaded 2026-12-03 and its sha256 equals the cached docx.",
-     "action": "cache_source_url and version added"
+     "action": "cache_source_url and version added",
+     "answer_type": "c"
     },
     {
      "finding": "links Ritchie: directness restated indirect",
      "response": "Already relabelled in lit/C19.json.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "links Madison and Schiolde: novelty is unfamiliarity through repetition",
      "response": "Accepted.",
-     "action": "scope_note; argument_note"
+     "action": "scope_note; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Miles: overall effect small (d = 0.289); d = 0.96 is only the chorus-to-chorus difference",
      "response": "Accepted; verified in Results (Cohen's d = 0.289; 0.960).",
-     "action": "finding, bearing, locator corrected; note gives d = 0.29"
+     "action": "finding, bearing, locator corrected; note gives d = 0.29",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Miles/Song: no source_url",
      "response": "Added after downloading and recomputing sha256 equal to the record.",
-     "action": "source_url on 2 entries"
+     "action": "source_url on 2 entries",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: stale markers; Pichot reliance",
      "response": "Accepted; Pichot now carries a source and counts once integrated.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Pichot venue lacks volume and pages",
      "response": "Added 34(1):2-13 with the published twin DOI.",
-     "action": "venue"
+     "action": "venue",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Pichot redteam action says 'not counted'",
      "response": "Updated: counted (indirect) now that cache_source_url is recorded; R4 7 counted / 4 direct.",
-     "action": "redteam_response action"
+     "action": "redteam_response action",
+     "answer_type": "c"
     }
    ]
   }
@@ -1844,7 +1910,8 @@
   "2026-12-03 review-round5-C19 issue 4 C19-R3.argument_note: replaced; previous wording: \"src/qt/worker.cpp:92\"",
   "2026-12-03 review-round5-C19 issue 4 C19-R3.review_response[SoundFont/licence item].response: replaced; previous wording: \"worker.cpp:92\"",
   "2026-12-03 review-round5-C19 issue 5 C19.revised_claim: replaced; previous wording: \"and in each export bundle's manifest)\"",
-  "2026-12-03 review-round5-C19 issue T019 C19-R1.no_direct_search: replaced; previous wording: \"OpenAlex repeat pending (RP-110 T019; HTTP 429 on 2026-12-03); trail in search-log-C19.jsonl.\""
+  "2026-12-03 review-round5-C19 issue T019 C19-R1.no_direct_search: replaced; previous wording: \"OpenAlex repeat pending (RP-110 T019; HTTP 429 on 2026-12-03); trail in search-log-C19.jsonl.\"",
+  "2026-12-03 RP-136 (redteam-register legacy items): answer_type coded for 49 legacy review items (b 8, c 41); superseded_by added where a later review round replaced the action; no other field changed."
  ],
  "redteam_response": [
   {
@@ -1880,17 +1947,20 @@
   {
    "finding": "claim_wording: 'licence fields record an unverified user declaration' inaccurate for references; screen has no shipped user path",
    "response": "Accepted and verified in the code.",
-   "action": "revised_claim takes the review's proposed wording"
+   "action": "revised_claim takes the review's proposed wording",
+   "answer_type": "b"
   },
   {
    "finding": "node_review: R3 warrant mis-cites Longpre; 'reported with references, detector and threshold' not done by the code; superlative; pending markers; screen scope; X1/X4 detail",
    "response": "Accepted; OriginalityReport (analysis.h:85) holds matches, maxOverlap, flagged and disclaimer only.",
-   "action": "node rewritten"
+   "action": "node rewritten",
+   "answer_type": "c"
   },
   {
    "finding": "redteam_answer_review: not_really_answered items (Morreale, Deng, Velardo, R3 must_answer, Ritchie)",
    "response": "Morreale and Deng moved to contrary; Velardo conceded partial; R3 must_answer corrected against the code; Ritchie already indirect.",
-   "action": "per-reason redteam_response and review_response"
+   "action": "per-reason redteam_response and review_response",
+   "answer_type": "c"
   },
   {
    "round": "review-round5-C19",
