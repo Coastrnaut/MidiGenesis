@@ -88,10 +88,10 @@
    "identity": "ok (arXiv 2405.09901v1, 3 authors; comment gives ICLR 2024)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
-   "verdict": "partial",
+   "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (cached PDF read; sha256 matches)",
-   "notes": "Sec 5.2-5.3 and Table 2 confirmed (chord ILS 1.32 vs 0.52/0.68). But both baselines are flat generators given the same phrase labels (Sec 5.2), so the study shows a cascaded multi-level hierarchy beats flat generation with labels; it does not show that conditioning on an explicit top-level form/phrase-label layer is what helps. Read strictly, the labelled flat baselines' low ILS cuts against the 'form/phrase labels' wording of R1. The link's own counterevidence field says the same. Becomes 'supports' if R1 is reworded to 'cascaded/hierarchical conditioning on a whole-song form layer outperforms flat generation given the same labels'."
+   "notes": "Re-judged against the reworded C02-R1 (commit 1c9e61c7: hierarchical or cascaded generation conditioned on a whole-song form layer vs flat generation). Sec 5.2 says both baselines are flat phrase-level generators given the same phrase labels (Polyffusion+ph.l. is explicitly called an ablation of the cascaded design). Sec 5.3 / Table 2 confirm significantly higher chord and accompaniment ILS for the cascade (chord 1.32 vs 0.52/0.68; ground truth 1.42), and the Sec 5.3 listening study (57 participants, Fig. 3) reports significantly better whole-song structure ratings. This matches the new reason directly, and the labelled flat baselines support its 'labels alone did not produce structure' clause. Earlier verdict 'partial' is withdrawn. Caveats: ILS is the authors' own metric; the melody ILS advantage is not claimed; trained diffusion models on POP909 with form copied from real songs. The link's entailment ('making form an explicit top layer...') still credits the form layer rather than the cascade; align it with the counterevidence field."
   },
   {
    "reason": "C02-R1",
@@ -304,8 +304,8 @@
   },
   {
    "id": "C02-R1",
-   "countable_links": 1,
-   "comment": "BLOCKED as worded: only MELONS counts; Wang et al. is partial because its baselines also get phrase labels. Naruse (contrary here) and Wang's labelled flat baselines both show phrase labels alone do not give structure, so 'form/phrase labels' in R1 is overstated. Fix: reword R1 to hierarchical/cascaded conditioning on a whole-song form layer versus flat generation; then Wang supports (2 links). Record the PopMNet result in MELONS as counterevidence."
+   "countable_links": 2,
+   "comment": "After the coordinator's rewording (commit 1c9e61c7) Wang et al. 2024 supports and MELONS still supports: 2 countable, gate ok but thin. MELONS is a two-stage structure-graph-then-melody system, so it fits 'hierarchical' only loosely. Its CP-Transformer comparison also changes architecture, and its PopMNet counterpoint is now in the reason text."
   },
   {
    "id": "C02-R2",
@@ -370,7 +370,7 @@
   },
   {
    "id": "C02",
-   "comment": "Re-review: R1 is blocked (1 countable) unless reworded to hierarchical/cascaded conditioning. The claim should also note that explicit labels alone did not give repetition (Naruse Sec 4.6) and that PopMNet's explicit graph was rated below an unconditioned model (MELONS Table 3)."
+   "comment": "Re-review (updated): with R1 reworded to hierarchical/cascaded vs flat generation, R1 has 2 countable links. The claim should keep the point that explicit labels alone did not produce structure."
   },
   {
    "id": "C03",
@@ -418,7 +418,7 @@
  "duplicates": "No work appears twice as support within one reason. Same work as both support and contrary within one reason (different findings): ChatMusician in C01-R2 and Dai-Yu-Dannenberg 2022 in C02-R3. Both are acceptable but should be described as separate findings. Bouthillier in C03-R4 contrary is moot after narrowing. Non-independence: Kamoi (survey) partly summarizes Huang 2024 in C02-R4; Dai 2020 and Dai 2022 (C02-R3) come from one lab and one dataset. MorpheuS supports 4 reasons from one example piece.",
  "totals": {
   "links_rereviewed": 25,
-  "countable": 22,
-  "partial": 3
+  "countable": 23,
+  "partial": 2
  }
 }
