@@ -53,7 +53,8 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which edges are named? → A: C13 (objectives are diagnostics, not quality; C14 depends on it), C06 (bounded revision
   selects among candidates; C14 qualifies its selection step), C05 (tools produce the metrics being ranked), and P5
   membership with C19 named only if supported; each confirmed or corrected.
-- Q: What is the file format? → A: Markdown, heading `## C14`, six bold-labelled fields in the house order (`Final
+- Q: What is the file format? → A: Markdown, heading `### C14 (RP-131) - <short title>` (2026-12-03, RP-002 T049:
+  was `## C14`; all 20 nodes now use the `### C## (RP-1xx) - <short title>` form), six bold-labelled fields in the house order (`Final
   wording.`, `Warrant.`, `Qualifiers.`, `Counterargument.`, `Experiments.`, `Edges.`) as in C01/C03/C05, with
   "(unreviewed)" after each revision-3 merged work, ready for the lead to paste.
 - Q: Which sources, counterargument and edges govern after the later review rounds? (checklist review 2026-12-03)

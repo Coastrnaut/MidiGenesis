@@ -110,3 +110,11 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T044 Node Check: "round-6 re-review applied"; node <= 275 words (state the counting rule) per review-round6-C12 W6 (partial)
 - [X] T045 Add claim-level redteam_response item CL-04 (answer_type c) answering the round-6 review findings (1)-(5) per reconcile brief answer codes (missing)
 - [X] T046 Append a round-6 section to `specs/rp-129-c12-argument/trace.md` (changed node sentences, sources, word count, counts per reason) per plan: trace (missing)
+
+## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T047 Node Warrant: reasons restated as "claim (Rn: sources)" and one closing "So, jointly, caller caps and shares bound spend (R1-R2), shipped paths never auto-resend uncertain calls (R3; a tests-only policy retries HTTP 500/502/503 twice), and stop reasons expose incompleteness (R4)" replaces the R3-only "so" — done
+- [X] T048 Node Edges: remove stale "(C05, C06 unreciprocated)" and "(records; unreciprocated)" (C05, C06, C09 now state the edges; RP-002 T054/T055); append a trace.md section; six fields 260 -> 271 words — done
+- [X] T049 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done

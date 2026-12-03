@@ -110,3 +110,17 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T032 Node docs/lab/paper/argument-nodes/C19.md: Experiments say no experiment measures screening error and that RQ19 is deferred (experiments.md §1 Blocked arms); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Experiments begin "no experiment measures screening error (RQ19 deferred)"; 272 words
 - [X] T033 trace.md: row 17 matches the restored sentence; append a checklist-review section with the word count — done: row 17 updated and section C1-C2 appended
 - [X] T034 Run `python -I scripts/quality_gate.py scan` (T10 clean) — done: quality_gate scan 0 wording hits
+
+## Phase 13: Legacy review-response answer codes (redteam-register, 2026-12-03)
+
+**Goal**: every review-response item of C19 carries an answer_type (a rebuttal, b narrower scope, c concession, d drop or replace) matching the action actually taken. **Independent test**: integrate.py run on a scratch copy of docs/lab/paper lists 0 C19 findings without an answer type and still counts 366 links.
+
+- [X] T035 Add `answer_type` to the 49 legacy items of lit/C19.json `review_response` (46 reason-level, 3 claim-level) after checking each response and action against the current field text and wording_log; where a later review round replaced the action, add `superseded_by` {round, action}; change no other field (verdict, access, source_url, cache_sha256, directness); add one wording_log entry "answer_type coded for 49 legacy review items"; keep indent 1, key order and trailing newline — done: 49 coded (b 8, c 41), 5 superseded_by {round, action}; semantic diff shows only answer_type/superseded_by keys and one wording_log entry added
+- [X] T036 Run tools/integrate.py on a scratch copy of docs/lab/paper (not in the repo): C19 shows 0 review items without an answer type and the counted-link total is unchanged (366); check `git diff --stat` adds lines only; run `python -I scripts/quality_gate.py scan` (T10 clean) — done: C19 review-response 60 items, no answer_type 0; counted 366; no unknown shapes; diff lines changed are only the trailing commas on the preceding `action` lines; quality_gate scan 0 wording hits
+
+## Phase 14: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T037 Node Warrant: add "Jointly: R1-R2 supply record and screen, R3-R4 their limits." from C19-R1..R4 revised_text; T023 R3 wording kept; trims: Qualifiers "top lines" (Claim keeps "a track's top line"), Response "awaits RQ19" (Experiments keeps the screening-error sentence), Experiments "support only R1's premise, not the screen"; lit/C19.json not edited; trace.md rows J1-J4; six fields 272 -> 275 words — done
+- [X] T038 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done

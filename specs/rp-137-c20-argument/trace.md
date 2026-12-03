@@ -178,3 +178,13 @@ statuses checked read-only against the target nodes:
 
 The node states the statuses in its Edges field; justifications stay in rows 18-24. Six fields 273 words (whitespace
 tokens of the six bulleted fields with their bold labels; heading and Check line excluded).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| # | Field | Statement | Source |
+|---|---|---|---|
+| J1 | Warrant | Jointly, R1-R2 make the path re-executable, R3-R4 inspectable | lit/C20.json `revised_claim` ("re-executable and inspectable"); C20-R1 (pinning removes a failure class), R2 (fixed interface), R3 (negatives reported with configuration and runs), R4 (recorded code and trails make audit possible) `revised_text` |
+| J2 | Edges | Label "Edges" (was "Edges (proposed)"); every listed edge is reciprocated (RP-002 T054/T055) | Checklist-review node fixes table above |
+
+Six fields 268 -> 275 words (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
+excluded).

@@ -144,3 +144,11 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - [X] T038 Node docs/lab/paper/argument-nodes/C17.md: give each edge a short justification (C01 plan layer; C03 engines realise sections, MorpheuS shared; C02 R1, R3 with shared Dai 2022, Museformer, Yin et al.; C15 motif recurrence; C13 diagnostics; C18 album plans; C16 energy, X3), per SC-005 and FR-010; six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Edges name a justification for every target; shared Dai 2022, Museformer, Yin et al. (C02) and MorpheuS (C03) disclosed; 270 words
 - [X] T039 Node C17.md: Experiments cover X1 (repeatable realisation only) and say X4, X5, X7 do not bear, per the spec clarification; record edge reciprocity in Open items — done: Experiments add "X1 (72/72, 60/60): repeatable realisation only. X4, X5, X7 do not bear."; reciprocity line in Open items (C13, C16 proposed)
 - [X] T040 Append a checklist-review section to trace.md checking every row against the current counterargument, experiments and edges; run `python -I scripts/quality_gate.py scan` (T10 clean) — done: trace.md "Checklist-review node fixes" section; quality_gate scan 0 wording hits
+
+## Phase 15: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T041 Node Warrant: add "Jointly, R2-R4 give R1's plan checkable targets." from C17-R1..R4 revised_text; trim: R4 "separable fields" (Qualifiers keep "R4 score-level") — done
+- [X] T042 Node Edges label "Edges" (was "Edges (proposed)") and Open items reciprocity note updated: C13 qualifies C17 and C16 relates to C17, so all edges are reciprocated (RP-002 T054/T055); trace.md section; six fields 270 -> 275 words — done
+- [X] T043 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done

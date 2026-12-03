@@ -141,3 +141,11 @@ Word count: 275 (wc -w, heading included). Counted links (integrate.py load_revi
 
 data-model.md refreshed to match delivery: 250 target / 275 hard limit by `wc -w` of the whole node block, and
 the current edge list (depends on C01 proposed; supported by C03, C17; related to C19 proposed; C16 sibling).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant | Jointly, R1-R3 give measurable counterparts for palette, motifs and order, and R4 a near-duplicate bound, so each could be checked | `lit/C18.json` revised_claim ("could state ... and check each"; "Only counterparts are measurable in real collections"); C18-R1..R3 revised_text (album spectral similarity, tune-family recurrence, order regularities against shuffles), C18-R4 revised_text ("bounds near-verbatim duplication only") |
+
+Six fields 254 -> 274 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).

@@ -138,3 +138,13 @@ Check line excluded); <= 275. Counts R1 10/5, R2 6/4, R3 6/2, R4 7/5 (unchanged)
 
 contracts/node.md refreshed to match delivery: words are counted over the six field bodies with bold labels
 (heading and Check line excluded), as in review-round5/6-C12; "counted over the whole block" superseded.
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant | Reasons reordered "claim (Rn: sources)"; one closing "So, jointly, caller caps and shares bound spend (R1-R2), shipped paths never auto-resend uncertain calls (R3; a tests-only policy retries HTTP 500/502/503 twice), and stop reasons expose incompleteness (R4)" replaces the R3-only "so" | lit/C12.json revised_claim; C12-R1..R4 revised_text (caller cap before dispatch, per-role share by construction, no automatic duplicate execution, explicit stop reasons); review-round6-C12 W3 (tests-only retry wording kept) |
+| Edges | "qualifies C04-C06 (roles spend); depends on C09 (records), C11 (caps)": stale "(C05, C06 unreciprocated)" and "(records; unreciprocated)" removed (RP-002 T054/T055) | C05.md and C06.md Edges "qualified by ... C12 (bounds)"; C09.md Edges "supports ... C12 (spend records)" |
+
+Six fields 260 -> 271 words (RP-002 counting rule: whitespace tokens of the six bulleted fields with bold labels;
+heading and Check excluded).

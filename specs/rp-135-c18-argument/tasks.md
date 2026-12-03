@@ -92,3 +92,14 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T042 Correct lit/C18.json gaps code-alignment sentence (gating status with batch gate 20261203T181655Z; duplication-screen scope with album.cpp:167, 664 and diversity.h:70-88; tempo band and key set checked, album.cpp:666-690; RQ18 offline arms only); wording_log, per issues 2-5 (contradicts)
 - [X] T043 Append dated round-6 addenda to CL-02 (album layer merged after the pin; conclusion unchanged; '(awaiting re-review)' -> '(reviewed, rounds 4-6)') and CL-03 (adaptation (1) superseded by the code alignment); add CL-07 answering review-round6-C18 (answer_type b), per issue 7 (partial)
 - [X] T044 Append a 'Round 6 revision' section to trace.md for the changed node sentences, run the counting-field check and the in-memory count (expected R1 4/3, R2 4/2, R3 4/0, R4 5/4) and `python -I scripts/quality_gate.py scan`, per SC-002 and the brief (partial)
+
+## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T045 Node Warrant: add "Jointly, R1-R3 give measurable counterparts for palette, motifs and order, and R4 a near-duplicate bound, so each could be checked." from C18-R1..R4 revised_text and revised_claim ("could", "only counterparts"); no trims; trace.md section; six fields 254 -> 274 words — done
+- [X] T046 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 14: Convergence
+
+- [ ] T047 Replace FR-007/SC-003's whole-block `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers and Check excluded; the node is 274 by that rule, 294 by whole-file `wc -w`), with a dated note, per FR-007 and SC-003 (contradicts)

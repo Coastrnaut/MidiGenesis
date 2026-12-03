@@ -86,3 +86,10 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 - [X] T033 Decide review-round6-C15 fix 5 (optional Qualifiers rewrite "(MidiGenesis matches exact forms only)" offset by dropping "; X1-X5 do not bear"): check it against FR-011 (Experiments names X1-X5 as not bearing) and the 275-word limit; record the decision as claim-level CL-03 with answer_type (partial)
 - [X] T034 Confirm `lit/C15.json` and `argument-nodes/C15.md` carry no "not yet gated" for MG-622, MG-629, MG-630 or MG-637 (all pass on origin/main a3408665); report the paper-wide stale phrases (fix 4) to the lead without editing files outside C15 scope (stale)
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits), check `lit/C15.json` parses and the node word count (missing)
+
+## Phase 14: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T036 Node Warrant: add "Jointly: R1-R3, controllable, checkable melody structure; R4, part separation." from C15-R1..R4 revised_text and the two-part revised_claim; trims: R3 "repetition is measurable, its realisation generator-dependent", Qualifiers "timbre also matters" dropped (Claim keeps "one segregation cue among several"); X1-X5 mapping kept (FR-011); six fields 272 -> 275 words; trace.md rows 59-61 — done
+- [X] T037 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
