@@ -10,12 +10,17 @@
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/theory/theory.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
+
+RomanView romanNumeralOf(const Composition&, const ChordEvent& chord) {  // MG-627 red-phase stub
+    return {chord.roman, chord.roman.empty() ? "none" : "score"};
+}
 
 namespace {
 
