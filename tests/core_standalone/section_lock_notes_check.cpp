@@ -112,24 +112,31 @@ MG_TEST_MAIN(section_lock_notes_check) {
         CHECK(!r.ok() && r.error().code == "ws.service.locked" && r.error().message.find("section:chorus") != std::string::npos);
         CHECK(svc.snapshot("main").value().token.str() == head.token.str());
 
-        // The same whole score through the command contract for every host: ws.service.locked.
+        // An agent (the MCP host binds callers as agents) works on a draft branch from the locked version.
+        const auto agent = ws::Actor::agent("arranger");
+        auto branch = svc.createBranch("draft/arranger", ws::BranchKind::Draft, head.revision.id.str(), agent).take();
+        auto draft = svc.snapshot(branch.name).take();
+
+        // The same whole score through the shared command contract: the person on main (cli, gui hosts) and an agent
+        // patch on the draft branch (mcp host). All refused with ws.service.locked.
         for (auto host : {ws::Host::Cli, ws::Host::Gui, ws::Host::Mcp}) {
+            const bool mcp = host == ws::Host::Mcp;
             Json p = Json::object();
-            p["branch"] = "main";
-            p["base"] = head.token.str();
-            p["kind"] = "manual_edit";
+            p["branch"] = mcp ? branch.name : std::string("main");
+            p["base"] = mcp ? draft.token.str() : head.token.str();
+            p["kind"] = mcp ? "agent_patch" : "manual_edit";
             p["reason"] = "whole-score edit";
             p["score"] = toJson(edited);
             const Json resp = ws::executeCommand(svc, ws::makeCommand("change.commit", p), ws::hostActor(host));
+            if (resp["ok"].asBool(false) || resp["error"]["code"].asString() != "ws.service.locked")
+                std::fprintf(stderr, "host %d: %s\n", static_cast<int>(host), resp.dump().c_str());
             CHECK(!resp["ok"].asBool(false));
             CHECK(resp["error"]["code"].asString() == "ws.service.locked");
         }
         CHECK(svc.history("main", 100).value().size() == versions);
+        CHECK(svc.snapshot(branch.name).value().token.str() == draft.token.str());
 
-        // An agent patch on a draft branch touching the locked bars is refused too.
-        const auto agent = ws::Actor::agent("arranger");
-        auto branch = svc.createBranch("draft/arranger", ws::BranchKind::Draft, head.revision.id.str(), agent).take();
-        auto draft = svc.snapshot(branch.name).take();
+        // An agent patch through the service API touching the locked bars is refused too.
         auto ap = svc.commit(change(draft, edited, ws::ChangeKind::AgentPatch), agent);
         CHECK(!ap.ok() && ap.error().code == "ws.service.locked");
         // ... while the agent's edit outside the locked bars is accepted.
