@@ -354,8 +354,20 @@ def self_test() -> int:
         p.write_text(s.replace(body, new_body, 1), encoding="utf-8")
 
     def round4_open_id(root):
+        # A Round 4 record that is not pass and is listed under "## Open work". Once every Round 4 record passes
+        # (2026-12-03), the fixture ledger reopens the last Round 4 record that the handoff still lists, so the
+        # mutation keeps testing H10.
         d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
-        return next(f["id"] for f in d["features"] if int(f["id"][3:]) > 581 and f["state"] != "pass")
+        open_ids = [f["id"] for f in d["features"] if int(f["id"][3:]) > 581 and f["state"] != "pass"]
+        if open_ids:
+            return open_ids[0]
+        body = section((root / HANDOFF4).read_text(encoding="utf-8"), "## Open work") or ""
+        listed = [f for f in d["features"] if int(f["id"][3:]) > 581 and f"| {f['id']} |" in body]
+        if not listed:
+            raise AssertionError("self-test: the Round 4 handoff lists no Round 4 record under Open work")
+        listed[-1].update(state="pending", checks=[], evidence=[], source_revision=None)
+        (root / LEDGER).write_text(json.dumps(d), encoding="utf-8")
+        return listed[-1]["id"]
 
     def newer_checkpoint(root):
         (root / CHECKPOINTS / "2099-01-01-01.md").write_text("# Checkpoint\n\nNothing.\n", encoding="utf-8")
