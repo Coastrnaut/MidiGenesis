@@ -168,7 +168,7 @@ def main():
         err("batches do not cover every feature exactly once")
     # themes and coverage
     themes = prop["themes"]
-    for t in ["T%d" % k for k in range(1, 15)]:
+    for t in sorted(themes, key=lambda x: int(x[1:])):
         if not any(f["theme"] == t for f in feats):
             err("theme %s has no feature" % t)
     for f in feats:

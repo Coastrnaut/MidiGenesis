@@ -398,7 +398,9 @@ def render_plan(feats, bl, gap):
          "Round 6 ends with one release in which every reason of every paper claim (inventory.md rows C01-R1..C20-R4) is "
          "backed by a preregistered experiment that was executed autonomously, or by a shipped, tested instrument; the "
          "results (including null and contrary ones) are rendered automatically from the result files into the paper's "
-         "tables by the evidence bridge (R6-058), and R6-060 reconciles the release. Nothing in the release depends on "
+         "tables by the evidence bridge (R6-058) and the results-to-paper generator (R6-082); the release itself "
+         "(manifest, hashed bundle, lineage, claim-status dashboard, paper-update proposals) is produced by R6-090 "
+         "\"Round 6 evidence release\", and R6-060 reconciles it. Nothing in the release depends on "
          "a listening judgement, a participant, or a model call made during Round 6.", "",
          "## Rules for every feature", "",
          "- Full autonomy: every feature is completable end to end by an engineering agent with no owner or human step. "
