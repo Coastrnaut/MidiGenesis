@@ -1,0 +1,64 @@
+# MG-632 red phase: stub implementations (pref.loop.not_implemented), tests written first. rev 583abbb5abc73c6ab5d26011a5a044b79b02530b + uncommitted tests/stubs
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start 1088: cli.listening_loop_package
+      Start 1082: core.preference_loop
+      Start 1083: cli.listening_loop_rank_blank
+      Start 1084: cli.listening_loop_rank_synthetic
+      Start 1085: cli.listening_loop_rank_json
+      Start 1086: cli.listening_loop_rank_bad_provenance
+      Start 1087: cli.listening_loop_rank_other_package
+      Start 1091: cli.listening_loop_usage
+ 1/10 Test #1088: cli.listening_loop_package ...............   Passed    0.80 sec
+      Start 1089: cli.listening_loop_package_write
+ 2/10 Test #1082: core.preference_loop .....................***Failed  Required regular expression not found. Regex=[preference_loop_check: OK
+]  0.21 sec
+preference_loop_check: FAIL pref::planListeningPackage(design(1, 0)).error().code == "pref.loop.variants" (line 79)
+
+ 3/10 Test #1083: cli.listening_loop_rank_blank ............***Failed  Required regular expression not found. Regex=[package lp-5e7a1c0de0000632 provenance=none owner_listening=no rated=0/8
+[^
+]*no data[^
+]*
+consistency: unknown (0 of 0 repeated pairs)
+side_a_share: unknown (0 of 0 decisive choices)
+1. v1 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0
+2. v2 weight=unknown
+]  0.11 sec
+error: [pref.loop.not_implemented] not implemented
+
+ 4/10 Test #1084: cli.listening_loop_rank_synthetic ........***Failed  Required regular expression not found. Regex=[package lp-5e7a1c0de0000632 provenance=synthetic-test owner_listening=no rated=8/8
+[^
+]*synthetic fixture only[^
+]*
+consistency: 0.500 (1 of 2 repeated pairs)
+side_a_share: 0.500 (4 of 8 decisive choices)
+1. v1 weight=[0-9.]+ preferred_over_average=[0-9.]+ strength=[0-9.]+ comparisons=4
+2. v3 weight=.*note: synthetic-test ratings are a labelled fixture, not owner listening
+]  0.06 sec
+error: [pref.loop.not_implemented] not implemented
+
+ 5/10 Test #1085: cli.listening_loop_rank_json .............***Failed  Required regular expression not found. Regex=["consistencyRate":0.5,.*"ownerListening":false,.*"schema":"mg.listening.rank/1",.*"synthetic":true
+]  0.05 sec
+error: [pref.loop.not_implemented] not implemented
+
+ 6/10 Test #1086: cli.listening_loop_rank_bad_provenance ...   Passed    0.04 sec
+ 7/10 Test #1087: cli.listening_loop_rank_other_package ....   Passed    0.03 sec
+ 8/10 Test #1091: cli.listening_loop_usage .................   Passed    0.02 sec
+ 9/10 Test #1089: cli.listening_loop_package_write .........***Failed  Required regular expression not found. Regex=[package lp-[0-9a-f]+ trials=8 repeats=2 max_side_imbalance=[01] 
+]  0.03 sec
+error: [pref.loop.not_implemented] not implemented
+
+      Start 1090: cli.listening_loop_package_key_inside
+10/10 Test #1090: cli.listening_loop_package_key_inside ....   Passed    0.02 sec
+
+50% tests passed, 5 tests failed out of 10
+
+Total Test time (real) =   1.09 sec
+
+The following tests FAILED:
+	1082 - core.preference_loop (Failed)
+	1083 - cli.listening_loop_rank_blank (Failed)
+	1084 - cli.listening_loop_rank_synthetic (Failed)
+	1085 - cli.listening_loop_rank_json (Failed)
+	1089 - cli.listening_loop_package_write (Failed)
+Errors while running CTest
+exit=8

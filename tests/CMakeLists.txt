@@ -1954,6 +1954,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
 
+# Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
+
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
 

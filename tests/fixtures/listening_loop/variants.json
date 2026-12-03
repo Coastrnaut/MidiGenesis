@@ -1,0 +1,9 @@
+{
+ "note": "MG-632 synthetic test variants: placeholder clips (not audio, not music); no listening is implied.",
+ "variants": [
+  {"id": "v1", "clip": "clips/v1.clip"},
+  {"id": "v2", "clip": "clips/v2.clip"},
+  {"id": "v3", "clip": "clips/v3.clip"},
+  {"id": "v4", "clip": "clips/v4.clip"}
+ ]
+}
