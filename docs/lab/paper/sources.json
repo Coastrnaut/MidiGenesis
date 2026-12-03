@@ -20,7 +20,7 @@
   "contrary_entries": 454,
   "counted_links": 366,
   "counted_links_with_pdf_url": 345,
-  "counted_links_hash_verified": 358,
+  "counted_links_hash_verified": 362,
   "verdicts": {
    "counted": 366,
    "contrary": 454,
@@ -38,16 +38,16 @@
    "acl": 3
   },
   "cache_status": {
-   "hash-verified": 574,
+   "hash-verified": 576,
    "name-only": 20,
-   "hash-not-found": 4,
+   "hash-not-found": 2,
    "not-cached": 7,
    "hash-mismatch": 1
   },
-  "hash_verified": 574,
+  "hash_verified": 576,
   "cache_root": {
-   "../../../docs/pdf": 595,
-   "none": 11
+   "../../../docs/pdf": 597,
+   "none": 9
   },
   "venue_type": {
    "conference": 268,
@@ -14226,14 +14226,14 @@
    "license": "cc-by",
    "oa_status": "gold",
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
+   "cache_file": "zenodo-23117392-seraedit_softwarex.md",
+   "cache_root": "../../../docs/pdf",
    "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
    "cache_sha256_all": [
     "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91"
    ],
-   "sha_match": false,
-   "cache_status": "hash-not-found",
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [
@@ -14311,7 +14311,7 @@
    "license": null,
    "oa_status": null,
    "access": "full_text",
-   "cache_file": "collins2016-aiedam-style.pdf",
+   "cache_file": "C17-R2-collins.pdf",
    "cache_root": "../../../docs/pdf",
    "cache_sha256": "467623eb931608ecd705bc1e11aea2dfc9b4b26644d6d18f2f0e34f083cb4872",
    "cache_sha256_all": [
@@ -16408,18 +16408,18 @@
    "landing_url": "https://www.cs.virginia.edu/~evans/cs551/saltzer/",
    "pdf_url": "",
    "pdf_url_method": "none",
-   "pdf_url_none_reason": "OpenAlex: not open access",
+   "pdf_url_none_reason": "OpenAlex: not open access; cached copy is .html",
    "license": null,
    "oa_status": "closed",
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
+   "cache_file": "doi_10.1109_proc.1975.9939.html",
+   "cache_root": "../../../docs/pdf",
    "cache_sha256": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
    "cache_sha256_all": [
     "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b"
    ],
-   "sha_match": false,
-   "cache_status": "hash-not-found",
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
