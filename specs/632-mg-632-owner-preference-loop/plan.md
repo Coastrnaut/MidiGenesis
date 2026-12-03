@@ -81,11 +81,13 @@ reuses unchanged); orchestration layer for the workspace import (beside MG-504, 
 1. Validate: 2..32 variants, ids 1..128 bytes of `[A-Za-z0-9._:@-]`, unique; clip path non-empty. Pairs: explicit list
    (each distinct, known, no self pair, no duplicate unordered pair) or all unordered pairs in variant order.
    `pairs + repeats` at most 200; `repeats <= pairs`.
-2. Orientation: Euler orientation of the pair multigraph (add a virtual vertex joined to each odd-degree vertex, walk
+2. Repeats first: the first `repeats` pairs of a seeded permutation are repeated with sides swapped. An original and
+   its swapped repeat add one A and one B to each of its two variants, so they are balance-neutral (implementation
+   finding: swapping a repeat after orienting every pair broke balance for K4 with 2 repeats).
+3. Orientation: Euler orientation of the remaining (non-repeated) pairs (add a virtual vertex joined to each odd-degree vertex, walk
    an Euler circuit per component with Hierholzer, orient edges along the walk, drop virtual edges) gives
    |A - B| <= 1 for every variant. Starting vertex and adjacency order follow the seeded stream so the orientation is
    reproducible.
-3. Repeats: the first `repeats` pairs of a seeded permutation are repeated with sides swapped (keeps balance).
 4. Order: seeded Fisher-Yates over all trials, then up to 2000 re-draws until (a) no two adjacent trials share a pair
    and (b) every repeat comes at least 2 positions after its original; if none satisfies, a deterministic constructive
    fallback places originals first (shuffled, no adjacent equal pair) and repeats after; if constraints still fail,

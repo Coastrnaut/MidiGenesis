@@ -268,8 +268,8 @@ int rankSection(const pref::LoopPackage& key, const fs::path& fixtures) {
     // Oracle: an independent fit on hand-written comparisons.
     const std::vector<pref::Comparison> oracle = {
         {"v1", "v2", 1, "", pref::Provenance::Synthetic},  {"v3", "v4", 1, "", pref::Provenance::Synthetic},
-        {"v2", "v3", -1, "", pref::Provenance::Synthetic}, {"v4", "v1", -1, "", pref::Provenance::Synthetic},
-        {"v1", "v3", 1, "", pref::Provenance::Synthetic},  {"v4", "v2", -1, "", pref::Provenance::Synthetic},
+        {"v2", "v3", -1, "", pref::Provenance::Synthetic}, {"v1", "v4", 1, "", pref::Provenance::Synthetic},
+        {"v3", "v1", -1, "", pref::Provenance::Synthetic},  {"v4", "v2", -1, "", pref::Provenance::Synthetic},
         {"v2", "v1", -1, "", pref::Provenance::Synthetic}, {"v4", "v3", 1, "", pref::Provenance::Synthetic}};
     auto fit = pref::fitBradleyTerry(oracle).take();
     double z = 0.0;
@@ -433,7 +433,7 @@ int importSection() {
     btext.replace(btext.find("_B.wav,\n"), 8, "_B.wav,A\n");
     auto bsheet = pref::parseListeningSheet(bpkg, btext).take();
     auto br = orch::importListeningSheet(song, ids, bpkg, bsheet, orch::TaskActor::user(), ws::UtcTime{1700000900000});
-    CHECK(!br.ok() && br.error().code.rfind("cand.", 0) == 0);
+    CHECK(!br.ok() && (br.error().code.rfind("cand.", 0) == 0 || br.error().code.rfind("ws.", 0) == 0));  // unknown record: the blob store refuses
     CHECK(events(store) == e0 + 4);
     return 0;
 }
@@ -449,7 +449,7 @@ int runAll(int argc, char** argv) {
     if (filesSection(fixtures, scratch) != 0) return 1;
     auto key = pref::parseLoopKey(readFile(fixtures / "key.json"));
     if (!key.ok()) std::printf("%s %s\n", key.error().code.c_str(), key.error().message.c_str());
-    CHECK(key.ok() && key.value().id == "lp-5e7a1c0de0000632" && key.value().trials.size() == 8 && key.value().maxSideImbalance <= 1);
+    CHECK(key.ok() && key.value().id == "lp-5e7a1c0de0000632" && key.value().trials.size() == 8 && key.value().maxSideImbalance == 0);
     if (sheetSection(key.value(), fixtures) != 0) return 1;
     if (rankSection(key.value(), fixtures) != 0) return 1;
     if (importSection() != 0) return 1;
