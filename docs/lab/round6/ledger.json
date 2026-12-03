@@ -40,7 +40,7 @@
    "title": "Round 6 ledger proposal",
    "kind": "plan",
    "priority": "P1",
-   "acceptance": "docs/lab/round6/ledger-proposal.json: R6-NNN features in the exact .autonomy/ledger.json feature schema, with phase, predecessors, scope, acceptance, evidence expected, dependency order and a batch plan for about 6 parallel agents on disjoint files.",
+   "acceptance": "docs/lab/round6/ledger-proposal.json: R6-NNN features in the exact .autonomy/ledger.json feature schema, with phase, predecessors, scope, acceptance, evidence expected, dependency order and a batch plan for about 6 parallel agents on disjoint files. Each feature carries a field pointing to its eight Spec Kit prompts (prompts/R6-NNN.md, one anchor per skill).",
    "status": "pending",
    "evidence": [],
    "blockers": [
@@ -56,7 +56,7 @@
    "title": "Round 6 agent prompts",
    "kind": "plan",
    "priority": "P1",
-   "acceptance": "docs/lab/round6/prompts/R6-NNN.md: one brief per feature (goal, files, claim served, preregistered hypothesis and analysis, acceptance ctest -R, fixtures, null result definition, all eight Spec Kit skills).",
+   "acceptance": "docs/lab/round6/prompts/R6-NNN.md: one file per feature with eight ready-to-paste prompts, one per Spec Kit skill in order (owner 2026-12-03): /speckit-specify (goal, paper claim served, scope, users, constraints), /speckit-clarify (open questions with documented default answers), /speckit-plan (architecture, files, Qt-free core boundary, data, experiment design and analysis), /speckit-checklist (requirement-quality topics: scientific validity, measurement, reproducibility, privacy/offline, accessibility where relevant), /speckit-tasks (breakdown hints, test-first, ctest names), /speckit-analyze (cross-artifact checks incl. preregistration vs analysis), /speckit-implement (guidance, Release + core-release presets, -j 8, no Debug core), /speckit-converge (done criteria, evidence files, feedback to the paper claim, null-result handling).",
    "status": "pending",
    "evidence": [],
    "blockers": [
@@ -89,6 +89,10 @@
   {
    "date": "2026-12-03",
    "event": "ledger created; RP-158 started"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "owner requirement via research lead: eight Spec Kit prompts per R6 feature (RP-160, RP-161 acceptance updated)"
   }
  ]
 }
