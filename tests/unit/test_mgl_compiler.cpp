@@ -22,6 +22,7 @@
 #include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/parser.h"
 
 using namespace mg;
@@ -135,6 +136,7 @@ private slots:
     void recompileRefusesLockConflicts();
     void requestProjection();
     void randomPlansProperty();
+    void themeNotesAreTaggedAndRegistered();  // MG-615
 };
 
 void TestMglCompiler::exactOracle() {
@@ -555,6 +557,51 @@ void TestMglCompiler::randomPlansProperty() {
     const auto ms = one.elapsed();
     qInfo("reference plan compile: %lld ms", static_cast<long long>(ms));
     QVERIFY2(ms < 1000, "reference compile must stay under 1 s (plan performance goal)");
+}
+
+// MG-615: played THEMEs and PHRASEs become project motifs (id = name, first use over unmuted cells) and every tiled note
+// carries the motif id; engine notes stay untagged; unplayed and muted-only themes are not registered.
+void TestMglCompiler::themeNotesAreTaggedAndRegistered() {
+    const auto d = parseOk(R"MGL(MGL 1
+COMPOSITION "Theme tags"
+KEY C_MAJOR
+TEMPO 100
+SECTION A 2 BARS
+SECTION B 2 BARS
+HARMONY { C | F | G | C }
+THEME MAIN { MOTIF C5 R E5 F#5 G4; RHYTHM 1/4 1/4 1/4 1/8 1/8 }
+THEME SPARE { MOTIF D5 E5; RHYTHM 1/2 1/2 }
+THEME HUSH { MOTIF A4 B4; RHYTHM 1/2 1/2 }
+PHRASE LINE { MAIN; REST 1/2 }
+TRACK LEAD { ROLE LEAD; THEME MAIN }
+TRACK ECHO { ROLE LEAD; THEME LINE; SECTIONS B }
+TRACK QUIET { ROLE LEAD; THEME HUSH; IN A { MUTE }; SECTIONS A }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+)MGL");
+    const auto r = compileOk(d, 3);
+    const Composition& c = *r.composition;
+    std::vector<std::string> ids;
+    for (const auto& m : c.motifs) ids.push_back(m.id);
+    QCOMPARE(ids, (std::vector<std::string>{"MAIN", "LINE"}));
+    const MotifDef& main = c.motifs[0];
+    // pitched notes only; diatonic offsets from C5 in C major (F#5 is chromatic -> degree of F5); ticks at PPQ 480
+    QCOMPARE(main.degrees, (std::vector<int>{0, 2, 3, -3}));
+    QCOMPARE(main.durations, (std::vector<Tick>{480, 480, 240, 240}));
+    QVERIFY2(main.provenance.rfind("mgl theme MAIN mot1-", 0) == 0, main.provenance.c_str());
+    QVERIFY2(c.motifs[1].provenance.rfind("mgl phrase LINE mot1-", 0) == 0, c.motifs[1].provenance.c_str());
+    const Track* lead = track(c, "LEAD");
+    const Track* echo = track(c, "ECHO");
+    const Track* bass = track(c, "BASS");
+    QVERIFY(lead && echo && bass);
+    QVERIFY(!lead->notes.empty() && !echo->notes.empty() && !bass->notes.empty());
+    for (const auto& n : lead->notes) QCOMPARE(n.motifId, std::string("MAIN"));
+    for (const auto& n : echo->notes) QCOMPARE(n.motifId, std::string("LINE"));
+    for (const auto& n : bass->notes) QVERIFY(n.motifId.empty());
+    // deterministic: same plan and seed give identical motifs and tags
+    QCOMPARE(dump(*compileOk(d, 3).composition), dump(c));
+    // engine-only plans register nothing
+    const auto e = compileOk(parseOk("MGL 1\nSECTION A 2 BARS\nHARMONY { C | G }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\n"), 1);
+    QVERIFY(e.composition->motifs.empty());
 }
 
 MG_QTEST_GUILESS_MAIN(test_mgl_compiler, TestMglCompiler)
