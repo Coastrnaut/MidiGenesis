@@ -47,3 +47,9 @@ US2 depends on US1's merge decisions; US3 records US1's calls.
 ## Implementation strategy
 MVP = US1 (merge decisions). Then US2 note and open item, US3 logs, polish. Writes limited to lit/C15.json,
 lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T015 Replace C15-R3.revised_text in lit/C15.json with the review's proposed wording (scope to the unconstrained generator measured among the links counted here; MeloForm: meeting a repetition target did not by itself improve listening scores), add a wording_log entry, and record in the note that Dai et al. 2022 (arXiv 2209.00182, counted under C17-R1/C02-R3) also reports repetition shortfalls of deep generators so no claim of a single study is made, per FR-012 and claim_wording.r3_narrowing (contradicts)
+- [X] T016 Mark van Balen et al. 2013 (doi:10.5281/zenodo.1415623) partial, not counted: features measured independently of repetition (Sec 5); reword finding so "below repetition-based detectors" is the authors' unquantified assertion; correct entailment to section-function context per FR-011 (contradicts)
+- [X] T017 Fix Richards' R3 finding to "among the grammatical themes (74% of 482)", correct the motto-theme counterevidence, add the by-ear/boundary-case caveat and record review_status (supports, indirect, counted) per FR-009 (partial)
+- [X] T018 Rewrite C15-R3.argument_note: counted Dai 2020, Jazz Transformer, MeloForm (direct) and Richards (indirect); van Balen context only; concede MeloForm's POP909_lm result (100% phrase-label control with poorer listening scores) so hitting a repetition target is not merit; drop "pending"; validate JSON per FR-006/FR-013 (partial)
