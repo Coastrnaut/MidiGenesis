@@ -86,3 +86,16 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 12: Convergence
 
 - [ ] T037 Lead: independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)
+
+## Phase 13: Convergence
+
+- [X] T038 Add M6(GPT)3 (doi:10.1109/icmew68306.2025.11152218, arXiv 2409.12638v3) to C03 closest_work and screening after own verification; reword "untested for training-free realisers" in revised_claim, gaps and node to "tested once, weakly" per review-round6-C03.json missed_closest_work and wording_proposals (contradicts)
+- [X] T039 Narrow revised_claim per redteam-C03-R3.json claim_verdict and proposed_claim_wording (constraints held by construction; surface constraints of any output checkable; key, harmony and sections not reliably checkable on arbitrary note output), combined with review-round6 revised_claim_clause; record adoption in wording_log (contradicts)
+- [X] T040 Answer redteam-C03-R3.json claim_level_comment, claim_verdict, strongest_counterargument and proposed_claim_wording in the claim-level redteam_response (CL-04.., answer_type a-d) and update the counterargument field (missing)
+- [X] T041 Rewrite argument-nodes/C03.md: remove "(Text2Score, pending re-review)", add M6(GPT)3 per proposed_final_wording, restore the poorly documented affect qualifier, R3 warrant narrowed to surface constraints, counterargument response per proposed_counterargument_response updated for the red team; <=275 words per review-round6-C03.json node_review (partial)
+- [X] T042 Fix Text2Score entries: directness scoped (direct for LLM plan + realiser vs LLM-only, indirect for the training-free scope), p = 0.003 vs text "<0.001" inconsistency, subjective study on three systems with ComposerX-valid prompts only, plan-quality ablation and cost in how_it_compares, clear review_status per review-round6-C03.json contrary_reviews[claim arxiv:2605.13431] (partial)
+- [X] T043 Add answer_type to the five claim-level and six displaced-R3 redteam_response items per review-round6-C03.json structural_check (partial)
+
+## Phase 14: Convergence
+
+- [ ] T044 Lead: independent re-review of the round-6 revision-3 merges (M6(GPT)3 closest_work; Vasileva R3 link; 8 R3 red-team contraries) and of the narrowed revised_claim and node, then clear review_status per FR-004 and redteam-C03-R3.json/review-round6-C03.json (partial; lead-owned, not implementable by the worker)
