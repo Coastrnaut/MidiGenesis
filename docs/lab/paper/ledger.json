@@ -2317,7 +2317,7 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ],
-    "speckit": "round-3 review and RP-155 answered; 9 merges and Savage awaiting re-review"
+    "speckit": "C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
    },
    "spec": "specs/rp-106-c18-r1-evidence"
   },
@@ -2345,7 +2345,7 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ],
-    "speckit": "round-3 review and RP-155 answered; 9 merges and Savage awaiting re-review"
+    "speckit": "C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
    },
    "spec": "specs/rp-107-c18-r2-evidence"
   },
@@ -2373,7 +2373,7 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ],
-    "speckit": "round-3 review and RP-155 answered; 9 merges and Savage awaiting re-review"
+    "speckit": "C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
    },
    "spec": "specs/rp-108-c18-r3-evidence"
   },
@@ -2401,7 +2401,7 @@
      "claim-evidence-matrix.csv",
      "lit/C18.json"
     ],
-    "speckit": "round-3 review and RP-155 answered; 9 merges and Savage awaiting re-review"
+    "speckit": "C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
    },
    "spec": "specs/rp-109-c18-r4-evidence"
   },
@@ -2914,7 +2914,7 @@
    ],
    "spec": "specs/rp-135-c18-argument",
    "progress": {
-    "speckit": "round-3 review and RP-155 answered; 9 merges and Savage awaiting re-review"
+    "speckit": "C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
    }
   },
   {
@@ -3864,6 +3864,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-090,RP-091,RP-092,RP-093,RP-131: implemented_awaiting_review - C14 round-4 review applied; counts R1 2/1 R2 5/2 R3 3/1 R4 4/0; Nordmoen awaits re-review"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-106,RP-107,RP-108,RP-109,RP-135: implemented_awaiting_review - C18 round-4 review applied; R1 narrowed; counts R1 5/3 R2 4/2 R3 4/0 R4 5/4; awaits re-review"
   }
  ]
 }
