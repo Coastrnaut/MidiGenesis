@@ -194,7 +194,13 @@ function New-UnattendXml([string]$Password) {
 "@
 }
 $password = New-GuestPassword
-$cred = New-Object System.Management.Automation.PSCredential("$GuestUser", (ConvertTo-SecureString $password -AsPlainText -Force))
+# The SecureString is built with .NET instead of ConvertTo-SecureString: that cmdlet lives in Microsoft.PowerShell.Security,
+# which Windows PowerShell cannot autoload when it inherits a PowerShell 7 PSModulePath (pwsh terminal, CI runner), and the
+# -DryRun must work there too.
+$securePassword = New-Object System.Security.SecureString
+foreach ($ch in $password.ToCharArray()) { $securePassword.AppendChar($ch) }
+$securePassword.MakeReadOnly()
+$cred = New-Object System.Management.Automation.PSCredential("$GuestUser", $securePassword)
 $vhd = Join-Path (Join-Path $VmRoot $VmName) "$VmName.vhdx"
 
 Step "remove an earlier VM named $VmName only if it carries this script's marker and -Recreate was given" {
