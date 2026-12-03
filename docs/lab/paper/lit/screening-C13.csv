@@ -49,3 +49,4 @@ arxiv:2611.33398,Best-of-N Test-Time Steering Can Lead to Reward Hacking in Visi
 arxiv:2610.34477,Finite-Sample Sensitivity of Kernel Metrics for Generative Evaluation,2026,full_text,include,"red team RP-150 R4: Abstract, Sec. 4.1, 4.4, Table 1 read; direct symbolic link",C13-R4
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"red team RP-150 R4: Abstract, Sec. 1, Sec. 4 read; bounding contrary (images)",C13-R4
 arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R4: Sec. 3.3, Fig. 1 read; link (sample-size bias)",C13-R4
+arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"review-round4-C13: moved from bounding contrary to R4 link (supports, indirect); Sec. 4.1, 4.4 read",C13-R4

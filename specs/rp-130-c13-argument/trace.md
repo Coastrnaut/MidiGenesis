@@ -96,3 +96,22 @@ Lerch dropped from the R1 warrant (now indirect).
 | Response | conceded for system ranking; per-piece agreement only for audio evaluators; no symbolic per-piece validation | contrary merges / gap | MuQ-Eval utterance SRCC 0.838; arxiv:2311.01616 (Gui, per-song FAD); lit/C13.json `gaps` | - |
 | Experiments | X6, X7 (0.68 vs 0.70), X1-X5 none | experiment result | experiments.md X6, X7, X1-X5 | unchanged |
 | Edges | C05, C06, C14, C19 | unchanged | rows above | unchanged |
+
+## Round 4 revision (2026-12-03, review-round4-C13; supersedes the rows above where they differ)
+
+Node: 278 words by `wc -w` on the whole file, 262 for the six fields (limit 275). Counts after the round-4 fixes
+(counted once re-reviewed): R1 6/1, R2 7/5 (Gui reworded), R3 5/2, R4 9/3 (Radzikowski corrected; Dufour moved from
+contrary into links). The ten-candidate premise is withdrawn: src/evolution ships evolution.cpp, local_refinement.cpp
+(hill climbing, beam, annealing, Pareto), diversity_search.cpp, campaign.cpp and staged_campaign.cpp, and MG-622
+melody_guards.cpp cites the docs/lab/mcp-trial.md evolve_search gaming case (read 2026-12-03).
+
+| field | statement | source type | source id | locator |
+|---|---|---|---|---|
+| Warrant | uncertainty changes comparisons | counted link | C13-R4 arxiv:2108.13264 (Agarwal); doi:10.1007/s10994-023-06309-w (Yin) | Radzikowski removed until re-review |
+| Qualifiers | construct capture checked only in X6 | experiment | experiments.md X6 | - |
+| Qualifiers | several music studies report listener gains | contrary entries | C13-R3 arxiv:2504.16839 (SMART); arxiv:2506.14723 (ReaLchords, reward > distillation alone) | Sec. 4.3; Sec. 5.1 |
+| Qualifiers | one ranking of ten moves at most about 1.4 nats; evolutionary search iterates selection | qualifier entry / repository | C13-R3 contrary arxiv:2401.01879 (Beirami); src/evolution; docs/lab/mcp-trial.md | ln 10 - 0.9 = 1.4026 |
+| Qualifiers | gaps of a few percent can be seed artefacts | link (moved, pending re-review) | C13-R4 arxiv:2606.20536 (Dufour) | Sec. 4.1 (per-seed means span about 5%) |
+| Counterargument | distribution metrics ranked systems as listeners did; learned evaluator per clip | contrary entries | C13-R1 arxiv:2511.07268 (FMD exact, KLD/OA close); arxiv:2506.19085 (every FAD variant, 7,800 preferences); arxiv:2603.22677 (MuQ-Eval, learned per-sample) | Table 1; Fig. 5; Sec. 5 |
+| Response | conceded for system ranking; no symbolic per-piece validation was found | claim-level | lit/C13.json `counterargument`, `redteam_response` CL-02, CL-04 | - |
+| Edges | C14 wording shortened (X7: no sign of discarded trade-offs) | unchanged meaning | experiments.md X7 | - |
