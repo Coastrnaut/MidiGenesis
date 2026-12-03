@@ -55,3 +55,16 @@ T002 and T003 touch different resources; T004 and T007 read different PDFs and m
 ## Implementation strategy
 
 MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the reason with the honest note.
+
+## Phase 7: Convergence
+
+- [X] T013 Correct the Chen and Li (doi:10.1145/3514233) `finding` to "In 540 two-objective cases on 30 systems (of 604 cases on 38), NSGA-II-based Pareto search beat its best weighted-sum counterpart, judged by the weighted score, in 77% (70% significant)" and set `status` partial (search quality under the weights, not trade-off retention) per review-round3-C14.json worker_field_fixes (contradicts)
+- [X] T014 Fix the Emmerich and Deutz (doi:10.1007/s11047-018-9685-y) `locator` to "Sec 4.1, Proposition 9 and Fig. 2 (article p. 591, PDF p. 7); Fig. 3 (Chebychev)" and mark it countable (supports, indirect) per review-round3-C14.json (partial)
+- [X] T015 Set directness per the C14 rule: Akhter et al. (arxiv:2405.01480) direct -> indirect; Freitas and Guimaraes (R2) indirect -> direct for the first conjunct only; Kapoor et al. (arxiv:2407.01502) indirect -> direct (first conjunct only), each with a `directness_note` per review-round3-C14.json totals.directness_changed (contradicts)
+- [X] T016 Add to the Golovin and Zhang contrary entry the nuance that the method still returns the set of evaluated points scored by hypervolume per review-round3-C14.json contrary_reviews (partial)
+- [X] T017 Rewrite C14-R2 `argument_note` with the review's replacements (Emmerich and Deutz Proposition 9/Fig. 2 and Chebyshev; Chen and Li partial clause; drop "unreviewed" for Xin et al. and Golovin and Zhang; Golovin set nuance; X7 "nearly unrelated objectives (median |rho| <= 0.22; strongest pair weakly negative)"); stop reading conflict from 0.68 vs 0.70; <= 4 sentences; bump `argument_note_revision` per FR-007 (contradicts)
+- [X] T018 Validate `docs/lab/paper/lit/C14.json` parses and that only C14-R2 changed in this phase per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T019 Append to the Chen and Li (doi:10.1145/3514233) `limitations` a round-3 correction that 77% is the NSGA-II win rate on the 540 two-objective cases (421/540; 377 significant, 70%), not a maximum across all 604, so the earlier worker gloss is superseded per review-round3-C14.json worker_field_fixes (contradicts)

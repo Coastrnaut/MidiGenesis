@@ -55,3 +55,12 @@ are sequential.
 ## Implementation strategy
 
 MVP = US1 (independent support). US2 closes the direct-evidence gap honestly; US3 writes the note.
+
+## Phase 7: Convergence
+
+- [X] T013 Set Kulesza and Taskar (doi:10.1561/2200000044) `status` partial (no quality-only top-k baseline; 'begin' is lead sentences; lr+dpp vs dpp-greedy isolates learning; formal repulsion concerns similarity to chosen items, not one elite per region) and correct its locator to Sec 4.2.1, Table 4 (PDF p. 56) per review-round3-C14.json (contradicts)
+- [X] T014 Set Neumann et al. (doi:10.1145/3321707.3321796) `status` partial (diversity EAs compared with each other; no quality-only baseline; spread is the optimized quantity; same defect as Jonsson) per review-round3-C14.json (contradicts)
+- [X] T015 Set QDAIF (arxiv:2310.13032) directness direct under the C14 rule with a `directness_note` (LLM creative text, not music) and Jonsson et al. (arxiv:2606.09780) directness direct -> indirect (evolved sound synthesis) per review-round3-C14.json worker_field_fixes (contradicts)
+- [X] T016 Rewrite C14-R3 `argument_note` with the review's replacements: QDAIF "(LLM creative text; direct under the C14 rule, not music)", the Kulesza/Neumann partial sentence ("neither is counted"), entailment opening "Mouret and Clune, Pugh et al. and QDAIF jointly entail ..."; keep the two-independent-sources and measure-validity concessions; <= 4 sentences; bump revision per FR-007 (contradicts)
+- [X] T017 Append to C14-R3 `no_direct_search` "; one LLM creative-text study (QDAIF) is direct under the C14 rule" per review-round3-C14.json no_direct_search_review (partial)
+- [X] T018 Validate `docs/lab/paper/lit/C14.json` parses and only C14-R3 changed in this phase per FR-010 (partial)
