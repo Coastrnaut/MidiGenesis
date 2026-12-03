@@ -214,6 +214,14 @@ const InstrumentProfile& defaultInstrumentFor(TrackRole r) {
     return instruments().front();
 }
 
+ResolvedInstrument instrumentForTrack(TrackRole role, int program) {
+    for (const auto& i : instruments())
+        if (i.role == role && i.program == program) return {&i, RangeSource::Program};
+    return {&defaultInstrumentFor(role), RangeSource::RoleDefault};
+}
+
+std::string midiPitchName(int pitch) { return spellPitchClass(((pitch % 12) + 12) % 12, false) + std::to_string(pitch / 12 - 1); }
+
 std::vector<InstrumentIssue> checkInstrument(const Track& t, const InstrumentProfile& p) {
     std::vector<InstrumentIssue> out;
     for (const auto& n : t.notes) {
