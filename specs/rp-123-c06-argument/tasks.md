@@ -1,0 +1,51 @@
+# Tasks: Argument node C06 (RP-123)
+
+**Input**: Design documents from `specs/rp-123-c06-argument/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: none beyond the quickstart checks (research feature).
+
+**Gate**: Phase B only, after the lead's "proceed" and after RP-058..RP-061 are implemented (their reason texts and
+notes are final in `docs/lab/paper/lit/C06.json`).
+
+Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-123-c06-argument`,
+`SPECIFY_FEATURE_NO_PERSIST=1`.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm RP-058..RP-061 converge sections report "implemented, awaiting re-review" in `specs/rp-058-c06-r1-evidence/tasks.md` .. `specs/rp-061-c06-r4-evidence/tasks.md`; otherwise stop
+- [ ] T002 Create directory `docs/lab/paper/argument-nodes/` if missing (do not touch `docs/lab/paper/argument-map.md`)
+
+## Phase 2: Foundational
+
+- [ ] T003 Extract from `docs/lab/paper/lit/C06.json` the final `revised_claim`, each reason's `revised_text` and `argument_note`, and which links are counted vs "awaiting re-review", into scratch `sk-c06/rp123-inputs.md`
+- [ ] T004 [P] Extract the C06 entry of `docs/lab/paper/counterarguments.md` and the X4 and X6 results and the blocked-arm list from `docs/lab/paper/experiments.md` into `sk-c06/rp123-inputs.md`
+
+## Phase 3: User Story 1 - Complete C06 node (P1)
+
+**Goal**: six-field block per `specs/rp-123-c06-argument/contracts/node.md`.
+**Independent test**: quickstart steps 1-5.
+
+- [ ] T005 [US1] Write `docs/lab/paper/argument-nodes/C06.md` with heading `### C06 (RP-123) - Bounded critique and revision` and fields: Claim (final) per research D1 (aesthetics untested); Warrant per D2 ("C06, because R1 ...; R2 ...; R3 ...; R4 ... Together ..."); Qualifiers (code, reasoning and text evidence, no music study; oracle locations; verifier-plus-resampling caveat)
+- [ ] T006 [US1] Add Strongest counterargument (C06 register entry) with **Response:** partial concession per research D3 in `docs/lab/paper/argument-nodes/C06.md`
+- [ ] T007 [US1] Add Experiments per research D4 in `docs/lab/paper/argument-nodes/C06.md`: no X tests revision (LLM arms blocked); X4 80/80 refusals per class as substrate for R2/R4; X6 5/5 testable pitch metrics passed, 2 misassigned, accent alignment failed velocity invariance, as a limit for R4; no quality claims
+- [ ] T008 [US1] Mark any statement resting on merged links awaiting re-review "(pending re-review)" and ensure each also cites a counted link, in `docs/lab/paper/argument-nodes/C06.md`
+
+## Phase 4: User Story 2 - Edges (P2)
+
+**Independent test**: quickstart step 2 (Edges field) and contract item 3.
+
+- [ ] T009 [US2] Add Edges in `docs/lab/paper/argument-nodes/C06.md`: depends on C05 (executable tools supply specific feedback), depends on C09 (versioned state allows rollback of a damaging round), qualified by C13 (checks are diagnostics); each "proposed, for the lead's thesis step"; no circular support
+- [ ] T010 [US2] Add the line `- **Check:** pending adversarial check (lead)` in `docs/lab/paper/argument-nodes/C06.md`
+
+## Phase 5: Polish
+
+- [ ] T011 Run quickstart checks in `specs/rp-123-c06-argument/quickstart.md` (fields 6, words <= 275, no quality claims, argument-map.md untouched) and do the sentence-by-sentence trace audit, recording the trace table in `sk-c06/rp123-trace.md`
+- [ ] T012 Trim to about 250 words if over, keeping all six fields, in `docs/lab/paper/argument-nodes/C06.md`
+
+## Dependencies
+
+Setup → Foundational → US1 → US2 → Polish. T003 and T004 can run in parallel (different sources).
+
+## Implementation strategy
+
+MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges; then audit and trim.
