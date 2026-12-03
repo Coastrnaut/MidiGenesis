@@ -77,3 +77,10 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 ## Phase 11: Convergence
 
 - [X] T033 Add a row to `trace.md` for the code-alignment C13 node change: Qualifiers clause (MG-622 guards cover MCP evolve tools only; CLI campaign unguarded), sourced to lit/C13.json gaps and C13-R3 argument_note (src/evolution/campaign.cpp:160-164), so every node sentence stays traced per quickstart trace audit (partial)
+
+## Phase 12: Convergence (review-round5-C13)
+
+- [X] T034 Update lit/C13.json revised_claim and counterargument to the narrow-margin and correlation wording for Lehmkuhl and Grotschla with wording_log entries per review-round5-C13 issue 3 (contradicts)
+- [X] T035 Change the node's strongest counterargument to 'ranked systems roughly as listener panels did' and keep the six fields <= 275 words (six-field count including bold labels) per review-round5-C13 issue 5 and node_review (partial)
+- [X] T036 Correct gaps: MG-622 guards 'gated 2026-12-03'; CLI analyze reports 39 baseline plus 8 song-level metrics (src/cli/main.cpp:219-226 verified at origin/main); RP-150 merges re-reviewed with round-5 counts R1 6/1, R2 7/5, R3 5/2, R4 9/3 per review-round5-C13 issues 6, 7 and closure (contradicts)
+- [X] T037 Add a top-level round5_review_response in lit/C13.json answering every review-round5-C13 issue with answer_type a/b/c/d, append a round-5 section to trace.md, run the T10 scan and the links source_url/access check and simulate integrate.py counts per reconcile-brief (missing)
