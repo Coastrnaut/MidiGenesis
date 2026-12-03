@@ -148,3 +148,14 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
 - Flagged for the lead (not edited): argument-map.md line 27 ("keep accepted work intact and reproducible"), lines 32-33
   ("pinned artifacts (C20) make outputs repeatable for a fixed plan and seed") lack the deterministic-path and
   one-machine/one-build scope, and line 69 still shows C20's original claim text as pending.
+
+## Round 5 (review-round5-C20, 2026-12-03)
+
+- Required fixes applied: W1 (Kapoor and Narayanan entailment/bearing: model info sheets are the authors' argument,
+  not a tested detection; Sec 3.4 caveat), W2 (C20-R4 argument_note revision 7), W4-W6 (gaps: counts after
+  review-round5-C20; store.h:265-289 and transcripts.cpp:63-64 at origin/main a3408665; deviations.md item 18).
+  Optional applied: W3 (Kapoor locator), W7 (Check line), W8 (MARBLE proceedings_doi, pages, cache_file).
+- Node: 269 words by this file's count (bold labels counted, heading and Check line excluded; limit 275). Only the
+  Check line changed; the node never named model info sheets.
+- Counts unchanged (simulated integrate.py rules): R1 4/3, R2 4/4, R3 4/4, R4 6/2.
+- Still flagged for the lead (not edited): argument-map.md lines 27, 32-33 and 69 (C20 scope).

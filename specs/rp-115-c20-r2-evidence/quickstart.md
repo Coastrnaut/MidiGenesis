@@ -50,3 +50,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
   revision-3 links keep source_url (revision<3 mir_eval, Musgrave, MusPy have no source_url field, pre-existing).
 - Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.
 - Phase 9 (T029, review-round4-C20): MARBLE music_domain true.
+
+## Results (2026-12-03, RP-115 round 5, review-round5-C20)
+
+- W8 (optional): MARBLE link gains proceedings_doi 10.52202/075280-1722, pages 39626-39647 (Crossref NeurIPS 36 per
+  the review) and cache_file arxiv-2306.10548.pdf (sha256 b89593b9... matches docs/pdf copy); partial and indirect
+  unchanged, not counted. reasons[C20-R2].round5_review_response (1 item, answer_type c). R2 counts 4/4 unchanged.

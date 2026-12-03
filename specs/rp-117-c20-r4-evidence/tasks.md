@@ -96,3 +96,12 @@ MVP: US1. Then US2 and US3. Stop at "implemented, awaiting re-review".
 - [X] T035 Add to the Kapoor and Narayanan contrary bearing/entailment that model info sheets detected the leakage in every civil-war case (Sec 4, App. C) and that the 329 papers are a lower bound mostly found from paper content (Sec 2), per FR-003 and review-round4-C20 contrary C20-R4 (partial)
 - [X] T036 Set music_domain false on the Raff 2019 link and contrary entries and on the Gundersen and Kjensmo contrary entry; make its finding say 325 empirical papers of 400 surveyed, per FR-004 and review-round4-C20 (missing)
 - [X] T037 Add round4_review_response to C20-R4 and a wording_log entry; validate (parses; R1-R3 unchanged by this feature; counting fields intact; note at most 4 sentences) and append results to quickstart.md, per SC-006 (missing)
+
+## Phase 10: Round-5 review (review-round5-C20, 2026-12-03)
+
+**Goal**: the Kapoor and Narayanan contrary entry and the R4 note state model info sheets as the authors' argument, not an observed detection. **Independent test**: no "detected the leakage" wording remains in C20-R4; counting fields intact; counts R4 6/2 unchanged.
+
+- [X] T038 Replace the model-info-sheet clause in the Kapoor and Narayanan contrary entailment and bearing with W1's text (authors argue the sheets would enable detection; App. C maps leakage types to sheet questions, an argument, not a test; Sec 3.4 sheet claims unverifiable without computational reproducibility), after re-reading Sec 4, Fig. 1 caption, Sec 3.4 and App. C in arxiv-2207.07048.pdf, per FR-003 and review-round5-C20 W1 (required)
+- [X] T039 Replace the C20-R4 argument_note parenthesis with W2's text (revision 7), per FR-008 and review-round5-C20 W2 (required)
+- [X] T040 Extend the Kapoor locator with Sec 2, Sec 3.4, Sec 4 Finding 1 and Fig. 1 caption, App. C, per FR-003 and review-round5-C20 W3 (optional)
+- [X] T041 Add reasons[C20-R4].round5_review_response (answer_type per item) and wording_log entries with previous wording; validate C20.json (parses; every R4 link has source_url, access full_text, cache_sha256), per SC-006

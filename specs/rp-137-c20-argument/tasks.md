@@ -106,3 +106,11 @@ manuscript update belong to the lead.
 - [X] T034 Verify the code facts of paper-code-mismatches item(s) 4, 16 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64 (hashes by default, transcripts opt-in); .github/workflows/windows-ci.yml (windows-2022, vs2022 presets) vs CMakePresets.json (VS 2026); artifact-manifest.json compiler without version
 - [X] T035 Correct `docs/lab/paper/lit/C20.json` to match the code, neutrally and without product promises: `revised_claim` (what is recorded), `gaps` (CI cross-compiler signal, manifest compiler version); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T036 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C20.json` parses
+
+## Phase 12: Round-5 review (review-round5-C20, 2026-12-03)
+
+**Goal**: gaps pointers and the node Check line are current. **Independent test**: gaps names review-round5-C20, store.h:265-289, transcripts.cpp:63-64 and deviations.md item 18; node <=275 words.
+
+- [X] T037 In lit/C20.json gaps apply W4 (counts after review-round5-C20), W5 (store.h:265-289 transcript-free audit row; transcripts.cpp:63-64; verified at origin/main a3408665) and W6 ('(deviations.md item 18)'), with a wording_log entry carrying the previous wording, per FR-005 and review-round5-C20 W4-W6 (required)
+- [X] T038 Replace the node Check line with "review-round5-C20 confirmed round-4 fixes and code alignment; Kapoor info-sheet wording fixed" (outside the word count), per FR-007 and review-round5-C20 W7 (optional)
+- [X] T039 Add claim-level round5_review_response (answer_type per item, argument-map.md flag carried to the lead) and a round-5 section in trace.md with the node word count; run `python -I scripts/quality_gate.py scan`, per SC-006
