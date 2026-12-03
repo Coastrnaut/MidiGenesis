@@ -69,3 +69,7 @@ MVP = US1 (verified merges); then the note (US2); logging and polish close the f
 ## Phase 10: Convergence
 - [X] T027 Restore the inconsistent-detection reading of Sturm and Maruri-Aguilar after verifying Table 2 with pdftotext -raw (3745 marked P by judge A; 4589 judges A and D; 6951 judges A, B and C; 98 only in the third stage): reword C18-R4.revised_text, the Sturm entailment and C18-R4.argument_note with the reviewer's wording, record the Sec 4.1 text vs Table 2 / Sec 3.1 contradiction in the link, and correct the Sturm redteam_response item; wording_log, per FR-004/FR-006 and review-round5-C18 links C18-R4 Sturm and argument_notes C18-R4 (contradicts)
 - [X] T028 Add source_url, cache_file, cache_sha256 and access to the revision-3 contrary arxiv:2407.14364 (same work and cache as the counted Batlle-Roca link; mark it a cross-reference), per SC-003 and review-round5-C18 provenance_review (missing)
+
+## Phase 11: Round 6 review (review-round6-C18, 2026-12-03)
+- [X] T029 Optional review-round6-C18 fix 8: add 'Table 2 rows 4589, 98, 6951, 3745' and 'Sec 4.1 (3745)' to the Sturm link locator (doi:10.5920/jcms.950) after re-reading Table 2 with pdftotext -raw; keep every counting field; wording_log, per SC-003 (partial)
+- [X] T030 Append a round-6 addendum to the C18-R4 must_answer redteam_response: the album layer has no similarity screen; the core MG-270 within-batch duplicate rate (include/midigenesis/analysis/diversity.h:70-88) exists but is not wired to albums, per review-round6-C18 redteam_answer_review (partial)

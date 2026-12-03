@@ -82,3 +82,13 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 ## Phase 11: Convergence
 
 - [X] T039 Add a row to `trace.md` for the code-alignment C18 node change: Qualifiers sentence (album layer merged, not gated; motif recurrence and one fixed arc only), the Response wording and the Experiments RQ18 status, sourced to lit/C18.json revised_claim, counterargument and gaps (src/composer/album.cpp:254, :266-284; src/cli_ws/ws_cli.cpp:994-1001), so every node sentence stays traced per quickstart trace audit (partial)
+
+## Phase 12: Round 6 review (review-round6-C18, 2026-12-03)
+
+**Goal**: apply review-round6-C18 fixes 1-7 (wording and code status only; counts unchanged). **Independent test**: node <= 275 words by `wc -w` (heading included); every changed C18.json text field has a wording_log entry with its previous wording; each code fact has a file:line on origin/main a3408665.
+
+- [X] T040 Replace argument-nodes/C18.md with review-round6-C18 node_review.proposed_node_275_words (Qualifiers drop the album-layer sentence; Response names what the unevaluated album layer checks; Experiments 'RQ18 offline arms runnable, not run'); confirm 275 words by wc -w, per review-round6-C18 issue 1 and FR-007 (contradicts)
+- [X] T041 Replace lit/C18.json revised_claim sentence 2 and last clause with the review's wording (gated on main, MG-629/630 pass; tempo band, key set and neighbour distinctness checked; no similarity-based duplication screen in the album layer; 'Since the build pinned ... has gained'; offline arms only, LLM-planned arm needs a provider cap); keep the old text in revised_claim_before_round6; wording_log, per issues 2-6 (contradicts)
+- [X] T042 Correct lit/C18.json gaps code-alignment sentence (gating status with batch gate 20261203T181655Z; duplication-screen scope with album.cpp:167, 664 and diversity.h:70-88; tempo band and key set checked, album.cpp:666-690; RQ18 offline arms only); wording_log, per issues 2-5 (contradicts)
+- [X] T043 Append dated round-6 addenda to CL-02 (album layer merged after the pin; conclusion unchanged; '(awaiting re-review)' -> '(reviewed, rounds 4-6)') and CL-03 (adaptation (1) superseded by the code alignment); add CL-07 answering review-round6-C18 (answer_type b), per issue 7 (partial)
+- [X] T044 Append a 'Round 6 revision' section to trace.md for the changed node sentences, run the counting-field check and the in-memory count (expected R1 4/3, R2 4/2, R3 4/0, R4 5/4) and `python -I scripts/quality_gate.py scan`, per SC-002 and the brief (partial)
