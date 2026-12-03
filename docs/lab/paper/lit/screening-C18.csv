@@ -1,0 +1,18 @@
+work_key,title,year,stage,decision,reason,claim_reason
+ismir:2013-210,Empirical Analysis of Track Selection and Ordering in Electronic Dance Music,2013,full_text,include,albums have smallest timbral transitions; key not significant,C18-R1;C18-R3 (contrary)
+ismir:2007-341,A Closer Look on Artist Filters for Musical Genre Classification,2007,full_text,include,same-artist nearest neighbours 48.84%,C18-R1
+ismir:2005-053,Improvements of Audio-Based Music Similarity and Genre Classification,2005,full_text,exclude,album/artist effect only speculated,C18-R1
+doi:10.1007/978-3-031-34732-0_24,Understanding and Compressing Music with Maximal Transformable Patterns,2023,full_text,include,transformation-aware patterns link tune-family members,C18-R2
+doi:10.5334/tismir.116,Towards Leitmotif Activity Detection in Opera Recordings,2021,full_text,include,cross-work motif recurrence; detector fragility,C18-R2
+doi:10.1080/09298215.2017.1316292,Finding Occurrences of Melodic Segments in Folk Songs Employing Symbolic Similarity Measures,2017,abstract,exclude,OA PDF not retrievable by script; not read,C18-R2
+doi:10.1080/09298215.2024.2423610,The algorithmic nature of song-sequencing,2023,full_text,include,order regularities vs shuffles,C18-R3
+ismir:2017-bittner,Automatic Playlist Sequencing and Transitions,2017,full_text,include,sequence objective; fewer abrupt pairs,C18-R3
+doi:10.1371/journal.pone.0316963,An album is a story: Feature arcs in sequences of tracks,2025,full_text,include,position arcs; pairwise contrast random,C18-R3
+arxiv:2411.07772,Automatic Album Sequencing,2024,full_text,exclude,late-breaking demo without quantitative results,C18-R3
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,intra-set distance as diversity,C18-R4
+doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,corpus self-originality baseline,C18-R4
+arxiv:2509.13658,SSIMuse,2025,full_text,include,bar-level replication detection,C18-R4
+ismir:2015-janssen,A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments,2015,full_text,include,annotated cross-melody segment occurrences detected with measured error,C18-R2
+doi:10.1080/09298215.2016.1208666,Evaluating the Role of Repeated Patterns in Folk Song Classification and Compression,2016,title,exclude,publisher PDF blocked; not read,C18-R2
+doi:10.1177/1029864912448329,Melodic similarity among folk songs: An annotation study,2012,title,exclude,repository PDF behind bot challenge; not read,C18-R2
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,exclude,revision 2 (for R4 only): diversity not duplication,C18-R4

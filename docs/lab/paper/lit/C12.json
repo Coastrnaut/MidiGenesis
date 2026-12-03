@@ -1,0 +1,330 @@
+{
+ "claim": "C12",
+ "claim_text": "Budget reservation and bounded calls can improve operational predictability.",
+ "revised_claim": "Budget reservation, per-role shares, at-most-once dispatch and explicit stop reasons can make spending and incompleteness of LLM calls predictable and visible; the literature supports each mechanism in its home field, not a measured predictability gain for LLM music tools.",
+ "reasons": [
+  {
+   "id": "C12-R1",
+   "text": "Because pre-dispatch accounting limits overspend.",
+   "revised_text": "Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, so spend must be accounted and capped by the caller before dispatch.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2305.05176",
+     "title": "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance",
+     "authors": "Lingjiao Chen; Matei Zaharia; James Zou",
+     "year": 2023,
+     "venue": "arXiv preprint v1 (later journal version not read)",
+     "doi": "",
+     "arxiv": "2305.05176",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2305.05176",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 1, Table 1 (p. 1); Sec 2 problem statement (p. 3)",
+     "finding": "Prices of 12 commercial LLM APIs differ by up to two orders of magnitude, and the authors formulate API use as maximizing performance subject to the average cost staying below a user-defined budget.",
+     "entailment": "Shows per-call cost varies widely and that a budget can be imposed as an explicit constraint on the dispatcher.",
+     "context": "Cascade over commercial LLM APIs on classification/QA datasets.",
+     "limitations": "Bounds expected (average) cost, not a hard per-request ceiling; preprint v1 read.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473"
+    },
+    {
+     "work_key": "arxiv:2407.01502",
+     "title": "AI Agents That Matter",
+     "authors": "Sayash Kapoor; Benedikt Stroebl; Zachary S. Siegel; Nitya Nadgir; Arvind Narayanan",
+     "year": 2024,
+     "venue": "arXiv preprint v1 (OpenAlex lists Transactions on Machine Learning Research 2025; that version not read)",
+     "doi": "",
+     "arxiv": "2407.01502",
+     "openalex": "W4400337927",
+     "url": "https://arxiv.org/abs/2407.01502",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 2.2 and Fig. 1 (pp. 3-4)",
+     "finding": "On HumanEval, agents with substantially similar accuracy differed in cost by almost two orders of magnitude, and LATS cost over 50 times more than a simple baseline, yet cost was not a reported metric.",
+     "entailment": "Agent-style call patterns make spend hard to predict unless it is measured and controlled, supporting explicit accounting.",
+     "context": "Coding and QA agent benchmarks with GPT-4/GPT-3.5.",
+     "limitations": "Evaluates research agents; does not test reservation mechanisms; preprint v1 read.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-acl.1274",
+     "title": "Token-Budget-Aware LLM Reasoning",
+     "authors": "Tingxu Han; Zhenting Wang; Chunrong Fang; Shiyu Zhao; Shiqing Ma; Zhenyu Chen",
+     "year": 2025,
+     "venue": "Findings of ACL 2025 (per OpenAlex; arXiv v6 read)",
+     "doi": "10.18653/v1/2025.findings-acl.1274",
+     "arxiv": "2412.18547",
+     "openalex": "W4412944599",
+     "url": "https://arxiv.org/abs/2412.18547",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 1 (p. 2) and Sec 4 \"Token Elasticity\", Fig. 2 (pp. 4-5)",
+     "finding": "When a small token budget is stated in the prompt, LLMs often ignore it and the real token use can exceed that of larger budgets (token elasticity).",
+     "entailment": "A model asked to stay within a budget does not reliably do so, so a caller-side cap and accounting before dispatch is needed.",
+     "context": "Math reasoning benchmarks with GPT-4o-mini and others.",
+     "limitations": "Concerns chain-of-thought length, not billing caps; arXiv v6 read. Concerns budgets stated in the prompt; the provider max_tokens parameter does bound output per call, which weakens \"not reliably bounded\" for single calls (it does not bound input size or number of calls).",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
+     "revision": 2,
+     "change": "limitation added (reviewer): the API max_tokens parameter does bound output per call"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2305.05176",
+     "title": "FrugalGPT",
+     "locator": "Sec 4, Table 3",
+     "finding": "Routing to cheaper models saved 50-98% cost at matched accuracy.",
+     "bearing": "Cost control can come from model selection rather than reservation; reservation is one of several mechanisms."
+    }
+   ],
+   "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output."
+  },
+  {
+   "id": "C12-R2",
+   "text": "Because per-role limits mitigate starvation.",
+   "revised_text": "Because per-consumer resource shares insulate consumers from one another's overuse.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2401.00588",
+     "title": "Fairness in Serving Large Language Models",
+     "authors": "Ying Sheng; Shiyi Cao; Dacheng Li; Banghua Zhu; Zhuohan Li; Danyang Zhuo; Joseph E. Gonzalez; Ion Stoica",
+     "year": 2024,
+     "venue": "18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 2024), pp. 965-988",
+     "doi": "",
+     "arxiv": "2401.00588",
+     "openalex": "W4390529219",
+     "url": "https://arxiv.org/abs/2401.00588",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1 (p. 1); Sec 3; Sec 5.2, Fig. 9 isolation experiment (p. 11)",
+     "finding": "With first-come-first-served LLM serving, one client sending disproportionate requests degrades service for all others; the proposed Virtual Token Counter kept a well-behaved client's response time roughly unchanged while an ill-behaved client ramped past half of capacity.",
+     "entailment": "By transfer from server-side GPU scheduling: per-client token accounting insulated a well-behaved client from an ill-behaved one.",
+     "context": "Multi-tenant LLM serving (S-LoRA based), synthetic and real traces.",
+     "limitations": "Server-side GPU scheduling, not a client application budget split across agent roles; arXiv preprint v2 read, not the OSDI proceedings PDF.",
+     "directness": "indirect",
+     "counterevidence": "Shows hard per-client request-per-minute limits under-utilize resources when few clients are active (Sec 2.2, p. 3).",
+     "cache_sha256": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da",
+     "revision": 2,
+     "change": "published OSDI 2024 version recorded (USENIX page found by web search; preprint v2 read); entailment no longer says direct"
+    },
+    {
+     "work_key": "openalex:W2111087562",
+     "title": "Lottery scheduling: flexible proportional-share resource management",
+     "authors": "Carl A. Waldspurger; William E. Weihl",
+     "year": 1994,
+     "venue": "Operating Systems Design and Implementation (OSDI 1994)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "W2111087562",
+     "url": "https://www.usenix.org/legacy/publications/library/proceedings/osdi/full_papers/waldspurger.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3 \"Modular Resource Management\" (p. 2) and Sec 5.5 \"Load Insulation\", Fig. 9 (p. 7)",
+     "finding": "Ticket currencies insulate groups of tasks: starting a new task that doubled the tickets in currency B slowed only the B tasks, while A tasks were unaffected (aggregate ratio 1.01:1 before and 1.00:1 after).",
+     "entailment": "Shows that giving each group its own share contains one group's demand growth within that group.",
+     "context": "Mach 3.0 microkernel CPU scheduling prototype.",
+     "limitations": "CPU time, not monetary LLM budgets; proportional shares are work-conserving, unlike fixed caps.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "af3cdbe26be2aa057bffbab2084e8f921cde03f83682f97a4a5b3fbcdeeaebc1"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2401.00588",
+     "title": "Fairness in Serving Large Language Models",
+     "locator": "Sec 2.2 (RPM limits), Fig. 13",
+     "finding": "Fixed per-client rate limits leave capacity idle and hurt client experience when demand is low.",
+     "bearing": "Fixed per-role caps can waste budget a busy role could use; work-conserving shares may be preferable."
+    }
+   ],
+   "note": "'Starvation' narrowed to insulation; only two verified works; a third (Demers et al. 1989 fair queueing) not read."
+  },
+  {
+   "id": "C12-R3",
+   "text": "Because checkpoints prevent silent duplicate dispatch.",
+   "revised_text": "Because after an uncertain failure the caller cannot know whether a remote call executed, so recording the request before dispatch and refusing automatic resend prevents silent duplicate (billable) execution.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1145/2080.357392",
+     "title": "Implementing remote procedure calls",
+     "authors": "Andrew D. Birrell; Bruce Jay Nelson",
+     "year": 1984,
+     "venue": "ACM Transactions on Computer Systems 2(1):39-59",
+     "doi": "10.1145/2080.357392",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://web.eecs.umich.edu/~mosharaf/Readings/RPC.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1 \"Requirements\" (p. 11 of PDF) and Sec 3.2 call identifiers (p. 12)",
+     "finding": "The RPC design guarantees exactly-once execution only when the call returns; on an exception the procedure was invoked once or not at all and the caller is not told which; call identifiers let the callee discard retransmitted duplicates.",
+     "entailment": "Establishes that uncertain failures leave execution status unknown and that duplicate suppression needs recorded identifiers, motivating no-automatic-resend.",
+     "context": "Cedar RPC package at Xerox PARC.",
+     "limitations": "LLM provider APIs may not deduplicate requests as RPC callees do; MidiGenesis cannot rely on callee-side tables. The paper's remedy is callee-side duplicate elimination, not refusing to resend.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "20982d07692fd62d199e2b3357f4578250c1e05808512966a3fce2a959eed8a1",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): RPC transferred to HTTP LLM APIs; its own remedy is callee-side deduplication"
+    },
+    {
+     "work_key": "doi:10.1145/568522.568525",
+     "title": "A survey of rollback-recovery protocols in message-passing systems",
+     "authors": "E. N. (Mootaz) Elnozahy; Lorenzo Alvisi; Yi-Min Wang; David B. Johnson",
+     "year": 2002,
+     "venue": "ACM Computing Surveys 34(3):375-408",
+     "doi": "10.1145/568522.568525",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.cs.utexas.edu/~lorenzo/papers/SurveyFinal.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2.3 \"Interactions with the Outside World\" (pp. 4-5 of PDF)",
+     "finding": "Effects on the outside world cannot be rolled back, so before sending output to it the system must ensure the sending state is recoverable (the output commit problem).",
+     "entailment": "A paid provider call is an irreversible external effect; persisting state before dispatch is the output-commit discipline the reason describes.",
+     "context": "Survey of rollback-recovery protocols in message-passing systems.",
+     "limitations": "Survey; models external effects abstractly; no LLM-specific evaluation.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "d79b15a00c200e487b40d787d6749c65f2c2f3735d93b508e1f94e9e82be60bd"
+    },
+    {
+     "work_key": "doi:10.1145/2429069.2429100",
+     "title": "Fault tolerance via idempotence",
+     "authors": "Ganesan Ramalingam; Kapil Vaswani",
+     "year": 2013,
+     "venue": "Proceedings of the 40th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2013), pp. 249-262",
+     "doi": "10.1145/2429069.2429100",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/popl38-ramalingam.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1 (p. 1), footnote 1",
+     "finding": "Failure detection triggers retries and resends, which produce duplicate requests; correctness under retry requires idempotent services, and conservative failure detection itself causes duplicated computation.",
+     "entailment": "Retries after failure detection produce duplicate requests; if a remote LLM call is not idempotent (our premise, not the paper's finding), duplicates mean duplicate billable work.",
+     "context": "Formal language and idempotence monad for cloud workflows (Azure).",
+     "limitations": "Its own remedy is idempotent retry, an alternative design to refusing resend.",
+     "directness": "indirect",
+     "counterevidence": "Argues retry plus idempotence gives fault tolerance \"for free\", i.e. resend can be safe when operations are idempotent.",
+     "cache_sha256": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b",
+     "revision": 2,
+     "change": "entailment clarified (reviewer): \"LLM calls are not idempotent\" is our premise, not the paper's finding"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1145/2429069.2429100",
+     "title": "Fault tolerance via idempotence",
+     "locator": "Sec 1-3",
+     "finding": "Idempotent retries tolerate process failures without coordination.",
+     "bearing": "If providers offered idempotency keys, automatic resend could be safe; no-resend trades availability for spend safety."
+    }
+   ],
+   "note": "Narrowed from 'checkpoints prevent' to the at-most-once rationale."
+  },
+  {
+   "id": "C12-R4",
+   "text": "Because stop reasons expose incomplete results.",
+   "revised_text": "Because interrupted or bounded computations return partial results whose quality must be reported, and unrecognised termination is a common failure in LLM agent systems.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1609/aimag.v17i3.1232",
+     "title": "Using anytime algorithms in intelligent systems",
+     "authors": "Shlomo Zilberstein",
+     "year": 1996,
+     "venue": "AI Magazine 17(3)",
+     "doi": "10.1609/aimag.v17i3.1232",
+     "arxiv": "",
+     "openalex": "W2163316275",
+     "url": "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/1232",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Section \"Desired Properties of Anytime Algorithms\" (PDF p. 2)",
+     "finding": "Lists measurable and recognizable quality (the quality of an approximate result can be determined, ideally at run time) and interruptibility among the desired properties of anytime algorithms.",
+     "entailment": "A bounded run that stops early is only usable if its incompleteness is measurable and reported, which stop reasons provide.",
+     "context": "Survey of anytime algorithms and meta-level control.",
+     "limitations": "Numerical quality profiles, not categorical stop reasons; no LLM context.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "08834d09d27865279bd3f23a9a22eb4b14dbd7e92d670d6d0f592facb0650d43"
+    },
+    {
+     "work_key": "aaai:AAAI88-009",
+     "title": "An Analysis of Time-Dependent Planning",
+     "authors": "Thomas Dean; Mark Boddy",
+     "year": 1988,
+     "venue": "Proceedings of AAAI-88",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://cdn.aaai.org/AAAI/1988/AAAI88-009.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (PDF p. 1)",
+     "finding": "Introduces anytime algorithms as computations that can be interrupted at any point to return a result whose utility depends on the computation time spent.",
+     "entailment": "Founding definition that results under a time bound are partial by design, so the bound reached must be known to interpret them.",
+     "context": "Time-dependent planning in AI.",
+     "limitations": "Definitional; read only the opening sections in detail.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "6559c7f4933aa178cb0de5d716c3fb3526c24b837997f31235a013aeaab56102"
+    },
+    {
+     "work_key": "doi:10.52202/085713-4082",
+     "title": "Why Do Multi-Agent LLM Systems Fail?",
+     "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
+     "year": 2025,
+     "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 header and OpenAlex)",
+     "doi": "10.52202/085713-4082",
+     "arxiv": "2503.13657",
+     "openalex": "W7196981818",
+     "url": "https://arxiv.org/abs/2503.13657",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 4 \"The Multi-Agent System Failure Taxonomy\", FC1 and FC3 (pp. 7-8), Fig. 1",
+     "finding": "In 1600+ annotated multi-agent LLM traces, step repetition (15.7%), not recognising task completion (12.4%) and premature termination (6.2%) were among the frequent failure modes.",
+     "entailment": "Termination is unreliable in LLM agent systems, so an explicit recorded stop reason is needed to distinguish finished from cut-off work.",
+     "context": "MAST taxonomy over 7 multi-agent frameworks; human IAA kappa 0.88 and o1 LLM annotator.",
+     "limitations": "Coding/QA agents, not music; LLM-annotated portion may carry annotator error.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1609/aimag.v17i3.1232",
+     "title": "Using anytime algorithms in intelligent systems",
+     "locator": "Desired properties: contract algorithms",
+     "finding": "Non-interruptible contract algorithms with a fixed allocation are also useful.",
+     "bearing": "Fixing the budget in advance (contract) can matter more than reporting stop reasons."
+    }
+   ],
+   "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications."
+  }
+ ],
+ "counterargument": "Predictability may come mostly from provider-side limits (max_tokens, rate limits) and from choosing cheaper models (FrugalGPT), not from client-side reservation; strict caps and no-resend can also reduce completion and availability, so predictability is bought with lower throughput. Ramalingam and Vaswani (POPL 2013) show that idempotent retry gives fault tolerance without coordination; refusing automatic resend is one design choice, trading availability for spend safety, not the only safe one.",
+ "closest_work": [
+  {
+   "work_key": "arxiv:2305.05176",
+   "how_it_compares": "Budget-constrained model selection over average cost; MidiGenesis reserves a hard per-call amount before dispatch and does not route automatically."
+  },
+  {
+   "work_key": "arxiv:2401.00588",
+   "how_it_compares": "Per-client token fairness in a server; MidiGenesis applies per-role budget limits in a client."
+  }
+ ],
+ "gaps": "No literature evaluates reservation-before-dispatch or no-resend policies for LLM APIs; C12-R2 has two works only; NSDI/OSDI fair-queueing classics (Demers et al. 1989) not read; provider idempotency features are documentation, excluded."
+}

@@ -1,0 +1,22 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1145/289.291,Principles of transaction-oriented database recovery,1983,full_text,include,supports reason (direct),C09-R1
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (direct),C09-R1
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications,2014,full_text,include,supports reason (direct),C09-R1
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications,2014,full_text,include,contrary evidence,C09-R1
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (direct),C09-R2
+doi:10.14778/2947618.2947619,Decibel: The Relational Dataset Branching System,2016,full_text,include,supports reason (direct),C09-R2
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,full_text,include,supports reason (indirect),C09-R2
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,contrary evidence,C09-R2
+doi:10.14778/2947618.2947619,Decibel: The Relational Dataset Branching System,2016,full_text,include,supports reason (direct),C09-R3
+arxiv:1703.02475,OrpheusDB: Bolt-on Versioning for Relational Databases,2017,full_text,include,supports reason (direct),C09-R3
+doi:10.1145/3359591.3359737,"Local-first software: you own your data, in spite of the cloud",2019,full_text,include,supports reason (indirect),C09-R3
+doi:10.3233/DS-210053,Packaging research artefacts with RO-Crate,2022,full_text,include,supports reason (direct),C09-R4
+doi:10.1145/2723872.2723882,An introduction to Docker for reproducible research,2015,full_text,include,supports reason (indirect),C09-R4
+doi:10.3233/DS-210053,Packaging research artefacts with RO-Crate,2022,full_text,include,contrary evidence,C09-R4
+arxiv:1409.0798,DataHub: Collaborative Data Science & Dataset Version Management at Scale,2014,full_text,exclude,vision paper; Decibel/OrpheusDB give concrete systems,C09-R3
+url:reprozip,ReproZip (Chirigati et al. 2016),2016,title,exclude,full text not obtained,C09-R4
+url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf,CDE: Using System Call Interposition to Automatically Create Portable Software Packages,2011,full_text,include,revision 2: measured portability of self-contained packages; indirect,C09-R4
+doi:10.29173/iq969,"Reproducibility, preservation, and access to research with ReproZip and ReproServer",2020,full_text,exclude,revision 2: tool description without evaluation,C09-R4
+doi:10.1145/2882903.2899401,ReproZip: Computational Reproducibility With Ease,2016,title,exclude,revision 2: ACM PDF blocked (403); not read,C09-R4
+doi:10.14778/3115404.3115417,OrpheusDB: Bolt-on Versioning for Relational Databases (PVLDB 2017),2017,full_text,include,revision 2: published version of arxiv:1703.02475,C09-R3
+doi:10.1145/3359591.3359737,Local-first software,2019,full_text,exclude,revision 2: moved from support to contrary per review,C09-R3

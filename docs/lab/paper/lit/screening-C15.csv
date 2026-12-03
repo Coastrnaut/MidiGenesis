@@ -1,0 +1,24 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1080/09298215.2021.1873392,Automatic melody harmonization with triad chords: A comparative study,2021,full_text,include,defines melody-chord metrics; Table 1,C15-R1
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,include,inter-track tonal distance; shuffle control,C15-R1
+arxiv:2010.07518,"Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",2020,full_text,include,chord/position-conditioned melody statistics; repetition coverage,C15-R1;C15-R3
+doi:10.1109/tmm.2022.3161851,Theme Transformer,2023,full_text,include,theme conditioning improves measured consistency,C15-R2
+arxiv:2208.14345,MeloForm,2022,full_text,include,motif development; form/pitch-span control accuracy,C15-R2;C15-R3;C15-R4
+ismir:2013-161,SIARCT-CFP,2013,full_text,include,detects inexact/transformed recurrences,C15-R2
+arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,structureness indicator; missing long-term repetition,C15-R3
+arxiv:1612.01010,DeepBach,2017,full_text,include,per-voice range constraints,C15-R4
+arxiv:2011.03028,From Note-Level to Chord-Level Neural Network Models for Voice Separation,2020,full_text,include,crossing definition; rare in corpus,C15-R4
+arxiv:1703.10847,MidiNet,2017,full_text,exclude,chord conditioning evaluated only by small user study; no pitch-relation metric,C15-R1
+arxiv:2109.00663,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,structure results mainly subjective; superseded by Dai 2020 for corpus measures,C15-R3
+arxiv:1809.04281,Music Transformer,2018,abstract,exclude,not needed; relative attention claims not tied to explicit plans,C15-R3
+arxiv:2006.13329,Bach or Mock? A Grading Function for Chorales,2020,full_text,exclude,no voice crossing/range criterion found,C15-R4
+doi:10.1525/mp.2001.19.1.1,Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles,2001,title,exclude,no lawful full text accessible (paywalled),C15-R4
+temperley2007-popular-music,The melodic-harmonic divorce in rock,2007,title,exclude,not accessible in full text; possible contrary evidence for R1; identity not verified (no DOI resolved),C15-R1
+doi:10.1109/access.2021.3065831,Chord Conditioned Melody Generation With Transformer Based Decoders,2021,full_text,include,chord tone ratio computed against given chords; separates models from human reference,C15-R1
+arxiv:1907.05208,Explicitly Conditioned Melody Generation: A Case Study with Interdependent RNNs,2019,full_text,include,chord-conditioning ablation with significant effect on pitch features,C15-R1
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,exclude,revision 2: no explicit chord context; moved to contrary,C15-R1
+arxiv:2011.03028,From Note-Level to Chord-Level Neural Network Models for Voice Separation,2020,full_text,exclude,revision 2: single qualitative sentence; unrefereed,C15-R4
+arxiv:2208.14345,MeloForm,2022,full_text,exclude,revision 2 (for R4 only): AVGPITCH/SPAN token accuracy is not per-part range or collision,C15-R4
+doi:10.1525/mp.2021.38.5.473,Instrument Timbre Enhances Perceptual Segregation in Orchestral Music,2021,full_text,include,score-based pitch separation and crossing predict rated segregation,C15-R4
+doi:10.30535/mto.28.3.6,A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception,2022,full_text,include,perceptual rationale for registral separation of same-timbre parts,C15-R4
+doi:10.18061/1811/29394,On the Role of Embellishment Tones in the Perceptual Segregation of Concurrent Musical Parts,2007,title,exclude,repository link returned HTML; not read,C15-R4

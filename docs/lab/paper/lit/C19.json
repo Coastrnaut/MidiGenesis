@@ -1,0 +1,264 @@
+{
+ "claim": "C19",
+ "claim_text": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality.",
+ "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance and licensing evidence comes from scientific-workflow and text-dataset studies, not music. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "reasons": [
+  {
+   "id": "C19-R1",
+   "text": "Because provenance traces transformations.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "doi:10.1007/s10723-006-9055-3",
+     "title": "The Requirements of Using Provenance in e-Science Experiments",
+     "authors": "Simon Miles; Paul Groth; Miguel Branco; Luc Moreau",
+     "year": 2007,
+     "venue": "Journal of Grid Computing 5(1):1-25 (accepted manuscript read)",
+     "doi": "10.1007/s10723-006-9055-3",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://kclpure.kcl.ac.uk/ws/files/8788886/Miles_Requirements_2007_2294203.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2.1 (Use Cases 1-2, Technical Requirement 1), accepted manuscript pp. 9-10",
+     "finding": "Use cases from several sciences require recording service interactions, actor state and relationships between data items so a result can be traced to intermediate data and to configuration or algorithm changes.",
+     "entailment": "Provenance records of process steps let a user trace how an output was derived and which transformation changed it.",
+     "context": "e-Science experiments in biology, chemistry, physics and computer science.",
+     "limitations": "Requirements analysis, not a music system; no error rates.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e"
+    },
+    {
+     "work_key": "doi:10.1002/cpe.3035",
+     "title": "Provenance and data differencing for workflow reproducibility analysis",
+     "authors": "Paolo Missier; Simon Woodman; Hugo Hiden; Paul Watson",
+     "year": 2016,
+     "venue": "Concurrency and Computation: Practice and Experience 28:995-1015 (online 2013); arXiv:1406.0905 read",
+     "doi": "10.1002/cpe.3035",
+     "arxiv": "1406.0905",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1406.0905",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 3.1 (PDIFF, Algorithm 1), Sec 5",
+     "finding": "Comparing workflow provenance traces identifies whether a run was reproduced and, if not, the specific points of divergence in the derivation graph.",
+     "entailment": "Traced transformations make differences between outputs attributable to specific steps, i.e. auditable.",
+     "context": "Scientific workflows on e-Science Central.",
+     "limitations": "Demonstrated on example workflows; preprint version read.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6"
+    }
+   ],
+   "contrary": [],
+   "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found."
+  },
+  {
+   "id": "C19-R2",
+   "text": "Because similarity flags possible overlap.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "doi:10.1007/s42979-022-01220-y",
+     "title": "Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing",
+     "authors": "Zongyu Yin; Federico Reuben; Susan Stepney; Tom Collins",
+     "year": 2022,
+     "venue": "SN Computer Science 3:340",
+     "doi": "10.1007/s42979-022-01220-y",
+     "arxiv": "",
+     "openalex": "W4283077020",
+     "url": "https://doi.org/10.1007/s42979-022-01220-y",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Discussion (pp. 15-16); Figs. 6-8",
+     "finding": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline and copied increasingly distinctive training excerpts at later epochs.",
+     "entailment": "Similarity screening detects potential overlap between generated and source music.",
+     "context": "Classical string quartets, MAESTRO.",
+     "limitations": "Flags are relative to a chosen similarity score and corpus baseline.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac"
+    },
+    {
+     "work_key": "doi:10.1007/s10618-022-00835-2",
+     "title": "An adaptive meta-heuristic for music plagiarism detection based on text similarity and clustering",
+     "authors": "Delfina Malandrino; Roberto De Prisco; Mario Ianulardo; Rocco Zaccagnino",
+     "year": 2022,
+     "venue": "Data Mining and Knowledge Discovery 36:1301-1334",
+     "doi": "10.1007/s10618-022-00835-2",
+     "arxiv": "",
+     "openalex": "W4280630572",
+     "url": "https://doi.org/10.1007/s10618-022-00835-2",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1, Tables 4-6",
+     "finding": "On held-out real cases a combined similarity meta-heuristic classified 22/25 plagiarism and 23/25 non-plagiarism cases correctly; edit distance performed worst.",
+     "entailment": "Similarity measures can flag likely overlap with measurable false positives/negatives.",
+     "context": "164 US court cases where melody was decisive.",
+     "limitations": "Labels include alleged cases; risk of overfitting acknowledged.",
+     "directness": "direct",
+     "counterevidence": "Non-zero false positives and negatives.",
+     "cache_sha256": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91"
+    },
+    {
+     "work_key": "doi:10.1162/comj_a_00359",
+     "title": "Symbolic Melodic Similarity: State of the Art and Future Challenges",
+     "authors": "Valerio Velardo; Mauro Vallati; Steven Jan",
+     "year": 2016,
+     "venue": "Computer Music Journal 40(2):70-83",
+     "doi": "10.1162/comj_a_00359",
+     "arxiv": "",
+     "openalex": "W2275530639",
+     "url": "https://doi.org/10.1162/comj_a_00359",
+     "version": "published",
+     "access": "full_text",
+     "locator": "p. 70 (plagiarism as application); pp. 79-80 (no common ground truth)",
+     "finding": "Surveys symbolic melodic similarity algorithms, names plagiarism detection as a practical use, and stresses the lack of an agreed definition or shared ground truth for melodic similarity.",
+     "entailment": "Similarity flags possible overlap but cannot settle it; supports 'flag, not proof'.",
+     "context": "Survey of MIREX-era symbolic similarity systems.",
+     "limitations": "Survey; mostly monophonic methods.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "46e393074ea040d8290093daa77a1929abb05c37a617b36f52ec003e71de781f"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1162/comj_a_00359",
+     "title": "Symbolic Melodic Similarity: State of the Art and Future Challenges",
+     "locator": "pp. 79-80",
+     "finding": "No widely approved definition or ground truth for melodic similarity.",
+     "bearing": "Similarity scores are not proof of copying or originality."
+    }
+   ],
+   "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted."
+  },
+  {
+   "id": "C19-R3",
+   "text": "Because licensing metadata documents reference origins.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "doi:10.1038/s42256-024-00878-8",
+     "title": "A large-scale audit of dataset licensing and attribution in AI",
+     "authors": "Shayne Longpre; Robert Mahari; Anthony Chen; Naana Obeng-Marnu; Damien Sileo; William Brannon; Niklas Muennighoff; Nathan Khazam; Jad Kabbara; Kartik Perisetla; Xinyi Wu; Enrico Shippole; Kurt Bollacker; Tongshuang Wu; Luis Villa; Sandy Pentland; Sara Hooker",
+     "year": 2024,
+     "venue": "Nature Machine Intelligence 6:975-987; preprint arXiv:2310.16787v3 read",
+     "doi": "10.1038/s42256-024-00878-8",
+     "arxiv": "2310.16787",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2310.16787",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 2 (Data Provenance Explorer/Card), Sec 3.1, Table 2 (preprint)",
+     "finding": "Auditing 1,800+ text datasets, license metadata on aggregators was missing for 69-72% and often wrong, and manual provenance tracing reduced 'unspecified' licenses to 30%.",
+     "entailment": "Recorded license and source metadata is what allows origins to be documented; absent metadata makes origins unknowable.",
+     "context": "Text fine-tuning datasets.",
+     "limitations": "Text, not music; shows metadata is often unreliable.",
+     "directness": "indirect",
+     "counterevidence": "Existing metadata frequently wrong.",
+     "cache_sha256": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df"
+    },
+    {
+     "work_key": "doi:10.1145/3458723",
+     "title": "Datasheets for datasets",
+     "authors": "Timnit Gebru; Jamie Morgenstern; Briana Vecchione; Jennifer Wortman Vaughan; Hanna Wallach; Hal Daumé III; Kate Crawford",
+     "year": 2021,
+     "venue": "Communications of the ACM 64(12):86-92; arXiv:1803.09010v8 read",
+     "doi": "10.1145/3458723",
+     "arxiv": "1803.09010",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1803.09010",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 3.3 (collection process), Sec 3.6 (distribution: license/ToU questions)",
+     "finding": "Proposes that every dataset be accompanied by a datasheet documenting its collection process and any copyright/IP license or terms of use.",
+     "entailment": "Supports structured license/origin metadata as the documentation mechanism.",
+     "context": "General ML datasets.",
+     "limitations": "Proposal; no measured effect.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1038/s42256-024-00878-8",
+     "title": "A large-scale audit of dataset licensing and attribution in AI",
+     "locator": "Sec 3.1",
+     "finding": "Aggregator licenses were wrong or too permissive in a large fraction of cases.",
+     "bearing": "Licensing metadata documents origins only if verified; it is not self-validating."
+    }
+   ],
+   "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins)."
+  },
+  {
+   "id": "C19-R4",
+   "text": "Because novelty differs from aesthetic merit.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "doi:10.1007/s11023-007-9066-2",
+     "title": "Some Empirical Criteria for Attributing Creativity to a Computer Program",
+     "authors": "Graeme Ritchie",
+     "year": 2007,
+     "venue": "Minds and Machines 17:67-99 (author repository copy read; its own page numbering)",
+     "doi": "10.1007/s11023-007-9066-2",
+     "arxiv": "",
+     "openalex": "W2170238612",
+     "url": "https://aura.abdn.ac.uk/bitstreams/4d8a4913-6567-4559-a06d-a6568d3445a2/download",
+     "version": "published",
+     "access": "full_text",
+     "locator": "'Essential Properties' (novelty, quality, typicality); Criteria 1-8",
+     "finding": "Treats novelty (via untypicality) and quality (value) as separate ratings of generated items and defines criteria that combine them, e.g. untypical-but-high-value items.",
+     "entailment": "Novelty and merit are distinct dimensions, so a low-overlap (novel) output is not thereby good.",
+     "context": "Conceptual framework for evaluating creative programs.",
+     "limitations": "Framework; ratings typically human-supplied.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25"
+    },
+    {
+     "work_key": "arxiv:2405.00492",
+     "title": "Is Temperature the Creativity Parameter of Large Language Models?",
+     "authors": "Max Peeperkorn; Tom Kouwenhoven; Dan Brown; Anna Jordanous",
+     "year": 2024,
+     "venue": "arXiv preprint (conference version not verified)",
+     "doi": "",
+     "arxiv": "2405.00492",
+     "openalex": "W4396624257",
+     "url": "https://arxiv.org/abs/2405.00492",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract; Results (temperature vs novelty, coherence)",
+     "finding": "Raising LLM sampling temperature weakly increased novelty but moderately increased incoherence, with no relation to typicality or cohesion.",
+     "entailment": "Empirically, more novelty can come with lower quality, so novelty and merit dissociate.",
+     "context": "LLAMA 2-chat stories with fixed prompt; computational measures and human ratings.",
+     "limitations": "Text narratives, not music; preprint read; partly human ratings.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb"
+    }
+   ],
+   "contrary": [],
+   "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted. Revision 2: Colton 2008 removed (concerns perception of creativity of a process, not novelty vs merit of an artefact)."
+  }
+ ],
+ "counterargument": "Similarity screening can give false assurance: originality is relative to the reference corpus searched, similarity lacks a ground truth, and legal infringement also depends on distinctiveness and access, so a clean screen cannot prove originality and a flag cannot prove copying.",
+ "closest_work": [
+  {
+   "work_key": "doi:10.1007/s42979-022-01220-y",
+   "how_it_compares": "Originality report with corpus baseline for generators; MidiGenesis adds provenance and licensing metadata and screens its own outputs."
+  },
+  {
+   "work_key": "arxiv:2509.13658",
+   "how_it_compares": "Polyphonic symbolic replication measure with controlled positives; a candidate screen for MidiGenesis."
+  }
+ ],
+ "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence comes from scientific workflows; licensing evidence from text datasets."
+}
