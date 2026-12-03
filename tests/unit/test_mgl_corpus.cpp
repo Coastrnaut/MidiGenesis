@@ -117,6 +117,7 @@ private slots:
     void originalityGuards();
     void everyPlanPassesGateAndLeadsStayInTwoOctaves();
     void preRepairPopCopyIsPinned();
+    void changedPinsRecordOldHashAndReason();
 };
 
 void TestMglCorpus::manifestIsCompleteAndConsistent() {
@@ -282,6 +283,23 @@ void TestMglCorpus::preRepairPopCopyIsPinned() {
         ++checked;
     }
     QCOMPARE(checked, std::size_t(1));
+}
+
+// MG-616: a pin changed by a repair keeps its previous value and the reason beside it (fixture hashes change explicitly).
+void TestMglCorpus::changedPinsRecordOldHashAndReason() {
+    Json root;
+    manifest(&root);
+    std::size_t changed = 0;
+    for (const auto& e : root["entries"].asArray()) {
+        const std::string prev = e["previous_midi_sha256"].asString();
+        const std::string why = e["pin_change"].asString();
+        QVERIFY2(prev.empty() == why.empty(), (e["file"].asString() + ": previous hash and reason come together").c_str());
+        if (prev.empty()) continue;
+        ++changed;
+        QVERIFY2(prev.size() == 64 && prev != e["midi_sha256"].asString(), e["file"].asString().c_str());
+        QVERIFY2(why.rfind("MG-616 ", 0) == 0, e["file"].asString().c_str());
+    }
+    QCOMPARE(changed, std::size_t(10));  // the nine songs and exercise ex11
 }
 
 MG_QTEST_APPLESS_MAIN(test_mgl_corpus, TestMglCorpus)
