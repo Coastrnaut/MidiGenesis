@@ -77,6 +77,56 @@
      "cache_sha256": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
      "revision": 2,
      "change": "counterevidence 'none found' replaced with the reviewer-identified TR pp.9-10 passage (re-read in cache gray1981.txt lines 353-355)"
+    },
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
+     "authors": "Yuan Gao",
+     "year": 2026,
+     "venue": "SoftwareX 36:103158 (2026); read as the author's R1 manuscript in Zenodo deposit doi:10.5281/zenodo.23117392",
+     "doi": "10.1016/j.softx.2026.103158",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/records/23117392",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "R1 manuscript Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding precedes cloning), Sec 3 (stale fingerprint rejects and rolls back the whole patch), Sec 3.2 (constructed-error families); VALIDATOR_DETECTION_REPORT.md table (stale_source 20/20)",
+     "finding": "Each music-edit proposal is bound to a SHA-256 fingerprint of the score state it was made against, and a fingerprint mismatch is refused before any change is applied. In the constructed-fault study the stale-source family was detected with the designated error code in 20/20 cases.",
+     "entailment": "A music-domain editor that validates a proposal against its base state at commit time detects proposals made against a superseded state, as the reason states.",
+     "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
+     "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks; granularity is the whole score fingerprint, so any intervening change makes the proposal stale",
+     "directness": "direct",
+     "counterevidence": "Sec 3.1: the full validated pipeline erroneously refused 34/110 executable tasks (vs 5/110 for full rewrite), so commit-time validation costs completion",
+     "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+     "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
+     "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1145/568513.568515",
+     "title": "Cooperative visual manipulation of music notation",
+     "authors": "P. Bellini; P. Nesi; M. B. Spinu",
+     "year": 2002,
+     "venue": "ACM Transactions on Computer-Human Interaction 9(3):194-237",
+     "doi": "10.1145/568513.568515",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.3 pp. 208-210 (collisions; commands serialized through a central master score); Sec 5 pp. 222-223 (filtering of additional command lists removes commands that conflict, such as a change on a deleted symbol)",
+     "finding": "MOODS routes every edit as a command through one coordinating master copy, and when command lists are combined into a new score version its filter detects and drops commands that no longer apply, such as a change to a symbol another user has deleted.",
+     "entailment": "In a music-score editor, checking each change against the current master state catches edits invalidated by an intervening change, the lost-update case the reason names.",
+     "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
+     "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; conflicting commands are dropped silently during filtering rather than refused back to the proposer",
+     "directness": "direct",
+     "counterevidence": "Sec 3.3 p. 209: the authors chose single-symbol granularity because a lockable music section is hard to define, so conflicts are detected only at symbol level",
+     "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+     "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
+     "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -118,9 +168,22 @@
      "bearing": "Validate-and-refuse schemes pay restart (redo) costs under contention; the benefit depends on workload, so refusal cost must be measured in-system. Read via a course-hosted copy (web.eecs.umich.edu), cache sha256 d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8; Crossref identity verified.",
      "revision": 2,
      "change": "reviewer candidate read in full and added as contrary"
+    },
+    {
+     "work_key": "url:zenodo.org/records/924191",
+     "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)",
+     "locator": "Sec 1.4 p. 2; Sec 3",
+     "finding": "The authors observe that nearly all music-notation software assumes a single user and that version control for collaborative music editing has been handled only implicitly; their own evidence is one worked MEI example.",
+     "bearing": "Direct music-domain evidence on detecting invalidated edits is thin; the R1 support rests on a few systems (MOODS, SeraEdit) plus the database analogy.",
+     "cache_sha256": "c69d0400f41c80a4db13c4a55c16abd4c206502f94fcffcfb154eea633d91fbb",
+     "cache_path": "out/paper-cache/antila2017-tenor-hierarchic-diff.pdf",
+     "source_url": "https://zenodo.org/records/924191/files/21_Antila_tenor2017.pdf",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
-   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only."
+   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only.",
+   "argument_note": "Kung and Robinson, and Berenson et al. establish the mechanism: validating at commit time against the state a transaction read detects writes invalidated by intervening commits. Gray adds version-based (time-domain) addressing. MOODS and SeraEdit show the same check in music editors. SeraEdit binds every proposal to a score fingerprint and refused all 20 constructed stale proposals; MOODS filters out commands that conflict with the master score. The strongest counterevidence is conceded, not answered. Detection is only as fine as the unit checked (write skew in Berenson; a whole-score fingerprint in SeraEdit). Refusal has a cost: SeraEdit wrongly refused 34/110 tasks. Merging (Ellis and Gibbs; local-first CRDTs) is a credible alternative."
   },
   {
    "id": "C07-R2",
@@ -196,6 +259,56 @@
      "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e",
      "revision": 2,
      "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); entailment toned down and Sec 4.4.1 qualifier added per review"
+    },
+    {
+     "work_key": "arxiv:2611.29225",
+     "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
+     "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv preprint 2611.29225v1 (AAAI demonstration format)",
+     "doi": "",
+     "arxiv": "2611.29225",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2611.29225",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "p. 2 'State Control' and 'Safety Control'; p. 2 'Validation' (200/200 state consistency); App. A p. 4, Table 3",
+     "finding": "Each symbolic mutation is applied transactionally to the current project revision: a successful edit creates a new revision, while a failed operation leaves the previous state unchanged. Over 200 turns run through the real MCP path the authors report 100% state consistency (200/200).",
+     "entailment": "A music workspace that commits LLM-proposed edits as whole transactions recorded no partially applied edit, which supports the reason for this setting.",
+     "context": "Web DAW with persistent multitrack SongProject; Qwen-Max calls MCP editing primitives; 20 ten-turn sessions (200 turns) over 5 rule-generated pop projects",
+     "limitations": "Five-page demo preprint, not peer reviewed; scoring by the authors; one model; persistence and crash behaviour of revisions not described. Author Yan Gao (Central Conservatory of Music) is a different person and lab from SeraEdit's Yuan Gao (Zhejiang Conservatory); 'state consistency' is defined by the authors, and no crash or storage-fault injection was done",
+     "directness": "direct",
+     "counterevidence": "15/160 mutation turns did not complete (3 target-binding errors, 12 downstream failures), so atomicity guarantees integrity, not task success",
+     "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+     "cache_path": "out/paper-cache/arxiv-2611.29225.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.29225v1",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
+     "authors": "Yuan Gao",
+     "year": 2026,
+     "venue": "SoftwareX 36:103158 (2026); read as the author's R1 manuscript in Zenodo deposit doi:10.5281/zenodo.23117392",
+     "doi": "10.1016/j.softx.2026.103158",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/records/23117392",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "R1 manuscript Sec 2.2 (pre-apply checks precede cloning; post-apply checks precede commit; atomic execution); Sec 3 (a failed check rolls back the whole patch); Sec 3.2 (all 183 rejected transactions kept their original fingerprints)",
+     "finding": "Patches are applied to a clone and committed only after all post-apply checks pass, so a failed check rolls back the whole patch. In the constructed-fault study every one of the 183 rejected transactions returned the original score fingerprint.",
+     "entailment": "Measured on music scores, an apply-to-clone-then-commit design left no partial edit behind in any rejected case.",
+     "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
+     "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks; in-memory transaction; durability on disk was not tested",
+     "directness": "direct",
+     "counterevidence": "3/20 valid controls were also rejected (round-trip limitation), so all-or-nothing commit also discards some valid edits",
+     "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+     "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
+     "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -225,7 +338,8 @@
      "change": "added from review missed_contrary"
     }
    ],
-   "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented."
+   "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented.",
+   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo or redo that enforce it. Pillai et al. show this holds only if the storage stack honours ordering and durability, hence the reason's 'correctly implemented'. IteraSong and SeraEdit observe the property directly in music workspaces: no partially applied edit in 200/200 IteraSong turns, and all 183 SeraEdit rejections returned the original fingerprint. Both music results are in-memory and untested under crashes, so the storage-level caveat rests on Pillai et al. and is conceded, not answered."
   },
   {
    "id": "C07-R3",
@@ -299,6 +413,56 @@
      "cache_sha256": "529b5cd8ada1e6fd4c297e149fa2d83bad46e886399886f94b5b64821b9fa73c",
      "revision": 2,
      "change": "counterevidence now states the same-work contrary bearing, per review (present once with both bearings)"
+    },
+    {
+     "work_key": "doi:10.1145/568513.568515",
+     "title": "Cooperative visual manipulation of music notation",
+     "authors": "P. Bellini; P. Nesi; M. B. Spinu",
+     "year": 2002,
+     "venue": "ACM Transactions on Computer-Human Interaction 9(3):194-237",
+     "doi": "10.1145/568513.568515",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.3 pp. 208-209 (locked sections, granularity; 'lockable section' in music); Sec 4 pp. 221-222 (permission profiles per lectern, part and symbol family); Sec 6 p. 232 (profiles in rehearsal assessment)",
+     "finding": "Each lectern is bound to one part and a permission table that limits which symbols and actions its musician may edit, so other parts stay out of reach. The authors note that music has many candidate lockable units (part, voice, measure, chord) and chose symbol-level control; in rehearsals, profiles restricting musicians to annotations were judged satisfactory.",
+     "entailment": "A music-score editor protects units such as a part from other actors through per-unit access control, and its authors treat the choice of unit as the protection-versus-editing tradeoff the reason describes.",
+     "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
+     "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; access control is per role and part, configured in advance, rather than user-set locks on tracks or notes",
+     "directness": "direct",
+     "counterevidence": "Sec 6 p. 232: orchestra etiquette sometimes needs more permissive profiles, so fixed protections can block wanted edits",
+     "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+     "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
+     "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
+     "authors": "Yuan Gao",
+     "year": 2026,
+     "venue": "SoftwareX 36:103158 (2026); read as the author's R1 manuscript in Zenodo deposit doi:10.5281/zenodo.23117392",
+     "doi": "10.1016/j.softx.2026.103158",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/records/23117392",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 and VALIDATOR_DETECTION_REPORT.md (protected_edit 20/20)",
+     "finding": "Each patch declares a protected scope whose content is compared event by event after preview, and any difference rejects the patch. Constructed protected-scope edits were detected in 20/20 cases, and the validated pipeline produced no score with a measured non-target change (0/73), against 17/105 for full rewriting.",
+     "entailment": "On music scores, declared protection of units outside the edit target measurably prevented changes to those units, which is the protection half of the reason.",
+     "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
+     "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks",
+     "directness": "direct",
+     "counterevidence": "Same table: 34/110 erroneous refusals for the protected pipeline, the edit-permission cost the reason concedes",
+     "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+     "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
+     "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -319,7 +483,8 @@
      "change": "added from review missed_contrary"
     }
    ],
-   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so links are indirect."
+   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so links are indirect.",
+   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing in groupware. MOODS shows the same design in a music-score editor: per-part, per-symbol permission profiles, and an explicit discussion of which musical unit should be lockable. SeraEdit measures the protection: 0/73 outputs with changes outside the target, and 20/20 constructed protected-scope edits refused. Counterevidence is conceded: protection costs permitted edits (34/110 erroneous refusals; MOODS orchestras sometimes needed more permissive profiles). MOODS and SeraEdit protect per role or per patch rather than with persistent user locks, so transfer to track and note locks is close but not exact."
   },
   {
    "id": "C07-R4",
@@ -418,6 +583,56 @@
      "cache_sha256": "b08a2aa3f5cebfd07e1d8c2f30c5855295feffeedd589e6f27f77f2f8856e702",
      "change": "new distinct work for R4 (review: R4 reused only R1/R2 works)",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
+     "authors": "Yuan Gao",
+     "year": 2026,
+     "venue": "SoftwareX 36:103158 (2026); read as the author's R1 manuscript in Zenodo deposit doi:10.5281/zenodo.23117392",
+     "doi": "10.1016/j.softx.2026.103158",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/records/23117392",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "R1 manuscript Sec 3.2 (200 caller inputs unchanged; 183 rejected transactions kept original fingerprints); Fig. 3 (rejected instruction, apply disabled, score unchanged); VALIDATOR_DETECTION_REPORT.md 'Design and results'",
+     "finding": "Across 200 constructed cases the caller's score objects were never modified, and all 183 rejected transactions returned the original fingerprint. The interface disables apply for a rejected instruction and the score stays as it was.",
+     "entailment": "This directly measures the property in the reason: in a music editor, refused proposals left the accepted score unchanged in every tested case.",
+     "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
+     "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks",
+     "directness": "direct",
+     "counterevidence": "Sec 3.1: 34/110 executable tasks were wrongly refused, so preservation came with lower completion",
+     "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+     "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
+     "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "arxiv:2611.29225",
+     "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
+     "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv preprint 2611.29225v1 (AAAI demonstration format)",
+     "doi": "",
+     "arxiv": "2611.29225",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2611.29225",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "p. 2 'Safety Control' (requests failing checks are rejected without modifying the project); p. 2 'Validation' (100% safe rejection, 40/40); App. A p. 4, Table 3 (turns 6-7 rejected, revision stays at 5)",
+     "finding": "Invalid requests (non-existent section, out-of-range transposition) were rejected before any mutation in 40/40 cases, and in the recorded session the revision number did not advance on the rejected turns.",
+     "entailment": "In an LLM-driven music workspace, refused edits left the committed project and its revision unchanged, which is the reason's claim.",
+     "context": "Web DAW with persistent multitrack SongProject; Qwen-Max calls MCP editing primitives; 20 ten-turn sessions (200 turns) over 5 rule-generated pop projects",
+     "limitations": "Five-page demo preprint, not peer reviewed; scoring by the authors; one model; persistence and crash behaviour of revisions not described. Author Yan Gao (Central Conservatory of Music) is a different person and lab from SeraEdit's Yuan Gao (Zhejiang Conservatory); only 40 constructed invalid requests",
+     "directness": "direct",
+     "counterevidence": "App. A: 3 Chinese requests bound to the wrong section were also rejected, so refusal guards state but not intent",
+     "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+     "cache_path": "out/paper-cache/arxiv-2611.29225.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.29225v1",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -431,11 +646,12 @@
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2026)",
-     "locator": "Abstract (abstract only, provisional)",
-     "finding": "SeraEdit, a scoped and validated MusicXML editing system, reports no measured non-target changes in 73 outputs but 34 erroneous refusals of executable tasks.",
-     "bearing": "Closest music-domain evidence: preservation is bought with false rejections. Abstract only; full text not accessible (403).",
-     "revision": 2,
-     "change": "title filled from Crossref (identity verified by reviewer); still abstract-only, provisional"
+     "locator": "R1 manuscript Sec 3.1 table; Sec 3.2 (controls)",
+     "finding": "With one DeepSeek alias on 110 executable tasks, the validated pipeline reached 63/110 strict successes against 72/110 for full rewriting and wrongly refused 34/110 tasks; 3/20 valid constructed edits were also rejected because of MusicXML round-trip losses.",
+     "bearing": "Refusal-based preservation has a measured completion cost in music editing; the claim must keep the tradeoff explicit. Now read in full (author R1 manuscript).",
+     "revision": 3,
+     "change": "upgraded from abstract-only to full text (author R1 manuscript, Zenodo 23117392); evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "access": "full_text"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -456,7 +672,8 @@
      "change": "reviewer candidate read in full and added as contrary"
     }
    ],
-   "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here."
+   "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here.",
+   "argument_note": "Kung and Robinson, and Bernstein et al. (intentions lists, shadow versions), show that designs which defer writes until commit leave the committed state intact when a transaction is refused. SeraEdit and IteraSong supply direct measurements in music editing. SeraEdit: all 200 caller inputs unchanged and all 183 rejected transactions with their original fingerprints. IteraSong: 40/40 invalid requests rejected without mutation and no revision advance. The two music results are independent systems from different groups. The main counterevidence, SeraEdit's 34/110 wrongful refusals, is conceded: the reason claims preservation, not completion."
   }
  ],
  "counterargument": "State preservation may come from conservatism rather than revision awareness: any system that refuses most proposals preserves state, so the relevant metric is the protection-versus-completion tradeoff (false refusals), which no full-text work found here measures (SeraEdit's abstract reports 34 erroneous refusals, abstract only). Optimistic validate-and-refuse schemes also degrade under contention (Agrawal et al. 1987; Gray 1981 'waits are aborts'), and merging approaches (OT, CRDTs; Ellis and Gibbs 1989; Kleppmann et al. 2019) preserve concurrent work without rejection, so rejection-based contracts are one option among several.",
@@ -470,8 +687,9 @@
    "how_it_compares": "Local-first software with CRDTs merges concurrent edits instead of refusing stale ones; MidiGenesis instead refuses stale revisions."
   }
  ],
- "gaps": "No peer-reviewed full-text study of revision-checked edit contracts for AI-proposed music edits was found; SeraEdit (the closest system) is abstract-only. The false-refusal and completion rates of refusal-based contracts are unmeasured in the literature found here and must come from the paper's own experiment, labelled as such. All transaction, recovery and groupware links are indirect (analogy); direct countable links: 0. Fekete et al. 2005 (Making snapshot isolation serializable) and Reed 1978 were not read; ARIES not read in full. Track-lock evidence concerns concurrency locks, not policy locks.",
+ "gaps": "No peer-reviewed full-text study of revision-checked edit contracts for AI-proposed music edits was found; SeraEdit (the closest system) is abstract-only. The false-refusal and completion rates of refusal-based contracts are unmeasured in the literature found here and must come from the paper's own experiment, labelled as such. All transaction, recovery and groupware links are indirect (analogy); direct countable links: 0. Fekete et al. 2005 (Making snapshot isolation serializable) and Reed 1978 were not read; ARIES not read in full. Track-lock evidence concerns concurrency locks, not policy locks. Revision 3 (evidence round 2): direct music-domain links added: SeraEdit (author R1 manuscript, full text) for R1-R4, IteraSong (preprint) for R2 and R4, and MOODS (TOCHI 2002) for R1 and R3. These replace 'abstract-only' and 'direct countable links: 0' above once re-reviewed. No music-domain study of crash-time atomicity or of persistent user-set track locks was found. Wording proposal for the lead: the revised claim's sentence that all support is indirect, and the sentence that SeraEdit was read as abstract only, no longer hold if the revision-3 links pass re-review.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
+  "2026-12-03 worker ev2-d: revision-3 links and argument notes added; claim wording left to the lead (see gaps)"
  ]
 }

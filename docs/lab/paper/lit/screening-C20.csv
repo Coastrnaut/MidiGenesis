@@ -23,3 +23,6 @@ doi:10.1093/gigascience/giad113,Computational reproducibility of Jupyter noteboo
 doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,abstract,exclude,revision 2: tool for restoring environments; two empirical studies suffice; arXiv PDF cached but not used,C20-R1
 arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,revision 2: contrary/counterargument (LLM outputs not repeatable),C20-R1
 doi:10.1145/2812803,Repeatability in computer systems research,2016,title,exclude,revision 2: CACM full text 403; not read,C20-R1
+arxiv:2306.10548,MARBLE: Music Audio Representation Benchmark for Universal Evaluation,2023,full_text,include,revision 3: direct; fixed probe and splits isolate encoder effects,C20-R2
+arxiv:1909.06674,A Step Toward Quantifying Independently Reproducible Machine Learning Research,2019,full_text,include,revision 3: indirect support (documented settings) and contrary (code release not significant),C20-R4
+arxiv:2203.03022,HEAR: Holistic Evaluation of Audio Representations,2022,full_text,exclude,revision 3: redundant with MARBLE for R2 (audio not music); not added,C20-R2

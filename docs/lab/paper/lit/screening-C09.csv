@@ -20,3 +20,11 @@ doi:10.29173/iq969,"Reproducibility, preservation, and access to research with R
 doi:10.1145/2882903.2899401,ReproZip: Computational Reproducibility With Ease,2016,title,exclude,revision 2: ACM PDF blocked (403); not read,C09-R4
 doi:10.14778/3115404.3115417,OrpheusDB: Bolt-on Versioning for Relational Databases (PVLDB 2017),2017,full_text,include,revision 2: published version of arxiv:1703.02475,C09-R3
 doi:10.1145/3359591.3359737,Local-first software,2019,full_text,exclude,revision 2: moved from support to contrary per review,C09-R3
+doi:10.1145/568513.568515,Cooperative visual manipulation of music notation (MOODS),2002,full_text,include,revision 3: direct; versions rebuilt from command lists over a Neutral Version; alternative versions,C09-R2;C09-R3
+doi:10.1145/3635636.3656195,SHARP: Exploring Version Control Systems in Live Coding Music,2024,full_text,include,revision 3: direct; backtracking and branching variants in music practice,C09-R2;C09-R3
+arxiv:2611.29225,IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW,2026,full_text,include,revision 3: direct; revision history and undo restore earlier musical state,C09-R2
+doi:10.29173/iq969,"Reproducibility, preservation, and access to research with ReproZip and ReproServer",2020,full_text,include,revision 3: indirect; portable bundle with machine-readable environment,C09-R4
+url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai,Torturing Databases for Fun and Profit,2014,full_text,exclude,revision 3: contrary (SQLite lost committed transactions under power faults),C09-R1
+url:hal.science/hal-01161037,Authenticity Issue in Performing Arts using Live Electronics,2007,full_text,exclude,revision 3: contrary/caveat; position paper with cases,C09-R4
+doi:10.1145/1367080.1367086,"The preservation, emulation, migration, and virtualization of live electronics for performing arts",2008,title,exclude,"revision 3: closed access (OpenAlex), no repository copy",C09-R4
+doi:10.1145/3290605.3300322,Towards Effective Foraging by Data Scientists to Find Past Analysis Choices (Verdant),2019,title,exclude,revision 3: no lawful OA full text located,C09-R2
