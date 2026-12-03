@@ -2,7 +2,7 @@
 // never reaches a server); no provider is contacted.
 // - Install: one window per studio window; Tools > Settings... (Ctrl+,) opens it; openSection for every section id;
 //   an unknown id is refused.
-// - Catalogue: every item homed in Settings (docs/round4/ux/ia-catalogue.json) is reachable from the window: its entry
+// - Catalogue: every item homed in Settings (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) is reachable from the window: its entry
 //   row is in the catalogue's section, and its control is bound to the window's own command (or its page exists after
 //   the section is shown). No catalogue item is served twice.
 // - Bindings: theme radio buttons and the reduced-motion and external-MIDI check boxes show the commands' state and

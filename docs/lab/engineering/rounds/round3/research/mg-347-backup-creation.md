@@ -1,7 +1,7 @@
 # MG-347 Backup creation: research notes
 
-Round 3 research note (one file per feature). New sources S700 and S701 are registered in docs/research/sources.json
-and docs/research/source-register.md (read live on 2026-12-01, read-only page fetches). Claims are paraphrased. Nothing
+Round 3 research note (one file per feature). New sources S700 and S701 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md (read live on 2026-12-01, read-only page fetches). Claims are paraphrased. Nothing
 was downloaded or committed. Existing sources reused: S360/S361 (WAL, synchronous FULL), S363 (online backup API),
 S368 (how to corrupt: never copy a live database with its journal).
 

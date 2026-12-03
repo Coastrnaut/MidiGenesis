@@ -1,6 +1,6 @@
 # MG-515 Instrument browser: research notes
 
-This is a Round 3 research note. Its sources are registered in docs/research/sources.json and source-register.md: S484 is new, and S151 and S482 now also inform MG-515. Each source was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
+This is a Round 3 research note. Its sources are registered in docs/lab/engineering/research/sources.json and source-register.md: S484 is new, and S151 and S482 now also inform MG-515. Each source was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

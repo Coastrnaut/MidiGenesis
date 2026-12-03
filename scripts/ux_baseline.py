@@ -9,7 +9,7 @@ Usage:
 
 The tool (tests/tools/ux_baseline.cpp) replays the MG-303 journeys J1..J6 on the real studio window offscreen and
 prints raw JSON. `write` adds environment provenance, timing statistics and a keystroke-level-model prediction and
-writes docs/round3/ux/usability-baseline.json plus the Markdown rendering. `check` reruns the tool and compares every
+writes docs/lab/engineering/rounds/round3/ux/usability-baseline.json plus the Markdown rendering. `check` reruns the tool and compares every
 count, outcome, discoverability flag, assist and probe with the committed baseline, then applies `verify`. `verify`
 needs no tool: label, Markdown freshness, MG-302 inventory references, agreement with the MG-303 plan tables,
 derived values, timing ceilings and path leaks. Every defect prints one 'DEFECT ...' line; exit 0 ok, 1 defects,
@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UX = ROOT / "docs" / "round3" / "ux"
+UX = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
 JSON_PATH = UX / "usability-baseline.json"
 MD_PATH = UX / "usability-baseline.md"
 TASKS = UX / "task-analysis.md"

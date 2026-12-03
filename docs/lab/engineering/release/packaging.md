@@ -7,7 +7,7 @@ today, the Qt modules it uses, the legal holds that govern distribution and the 
 of a binary package without the owner's separate, explicit authorization. Nothing in this document is a release
 announcement. The current engineering verdict per area is in the [release readiness report](release-readiness.md)
 (MG-571); the record of distribution claims and owner decisions is the
-[packaging review](../licenses/packaging-review.md) (MG-299).
+[packaging review](../licenses-review/packaging-review.md) (MG-299).
 
 ## 1. Building the package
 
@@ -32,7 +32,7 @@ excluded). The Visual C++ runtime DLLs are added by `InstallRequiredSystemLibrar
 | `plugins\` | Qt plugins deployed by windeployqt (platform, styles, image formats, multimedia, `sqldrivers\qsqlite.dll`) |
 | `share\midigenesis\` | LICENSE (MIT), README, THIRD_PARTY_NOTICES, Qt/FFmpeg license texts, Qt third-party attribution page |
 
-Never shipped (each a `not-shipped` claim in `docs/licenses/distribution-claims.json`): FluidSynth and its libraries,
+Never shipped (each a `not-shipped` claim in `docs/lab/engineering/licenses-review/distribution-claims.json`): FluidSynth and its libraries,
 SoundFonts, libprojectM and presets, GLEW, model weights, API keys or key files, account data, raw provider
 transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
@@ -41,7 +41,7 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 - The song workspace command line `midigenesis_ws.exe` (MG-332) and the MCP server `midigenesis_mcp.exe` are built but
   **not installed** in the package; only `midigenesis.exe` and `midigenesis_studio.exe` are. Adding them needs new
   install rules, a staged package rebuild, `check_package.py`, `sbom.py` and `distribution_check.py` re-runs; recorded
-  as a backlog item in the [Round 3 handoff](../round3/handoff.md) (MG-581).
+  as a backlog item in the [Round 3 handoff](../rounds/round3/handoff.md) (MG-581).
 - No package was rebuilt for this document. The optional OpenGL modules (below) are expected to add `Qt6OpenGL.dll` and
   `Qt6OpenGLWidgets.dll` to `bin\` when the Qt kit provides them; this is unverified until the next staged package check.
 
@@ -68,7 +68,7 @@ table with them.
 
 ## 4. Legal holds and owner decisions
 
-From the [packaging review](../licenses/packaging-review.md); nothing new is decided here.
+From the [packaging review](../licenses-review/packaging-review.md); nothing new is decided here.
 
 - **OD-1** Qt 6 and FFmpeg corresponding source (LGPL): a **written offer** in the notices, valid at least three years
   from the last distribution, for the exact versions shipped, at no more than the cost of distribution, requested
@@ -98,7 +98,7 @@ The MIT license of the original code is unchanged.
 ## Owner-only checks
 
 Separate from automation; none of these has been performed unless the ledger records real evidence. Procedures:
-[owner validation guide](../guides/owner-validation.md).
+[owner validation guide](../reports/owner-validation.md).
 
 | Check | Script or procedure | Ledger sub-gate | State |
 |---|---|---|---|
@@ -107,8 +107,8 @@ Separate from automation; none of these has been performed unless the ledger rec
 | Virtual hard power-off during workspace writes | `scripts/owner/hyperv-clean-vm.ps1` (power-cycle step) | MG-351 | owner-pending |
 | MIDI input and output devices (loopMIDI round trip, then a physical device) | `scripts/owner/midi-device-check.ps1` | MG-521, MG-523 | owner-pending |
 | GPU path at the physical console and over Remote Desktop | `scripts/owner/gpu-console-check.ps1` | MG-429 | owner-pending |
-| Speaker listening with the approved SoundFont | procedure in `docs/round3/evaluation/owner-walkthrough.md` | MG-294, MG-526 | owner-pending |
-| Narrator and high contrast walkthrough | procedure in `docs/round3/evaluation/keyboard-journey.md` | MG-540, MG-541 | owner-pending |
+| Speaker listening with the approved SoundFont | procedure in `docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md` | MG-294, MG-526 | owner-pending |
+| Narrator and high contrast walkthrough | procedure in `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` | MG-540, MG-541 | owner-pending |
 | Distribution rights sign-off (OD-3, counsel review of OD-1) | owner decision | MG-579 | owner-pending |
 
 ### Windows Sandbox (manual alternative to the clean VM)

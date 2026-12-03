@@ -12,7 +12,7 @@
    "hypothesis": "The failure is a resolver defect (gen::formTemplate accepted only template names while the song engine and genre profiles already accept inline lists); resolving inline lists removes every form-lookup failure without changing any named-template result.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
      "locator": "Findings to act on, item 1"
     },
     {
@@ -42,11 +42,11 @@
    "hypothesis": "The algorithmic planner never fills PlanSection::harmony, and the legacy migration converts only harmony strings that exist, so the MGL document has no HARMONY block; supplying the preset progression per section would make O1/O2 computable for A1/A2.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/comparisons/0/note"
     },
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
      "locator": "Findings to act on, item 2"
     },
     {
@@ -77,19 +77,19 @@
    "hypothesis": "The gap comes from how the MGL compiler realises section energy (density/velocity per section) relative to the planned arc, not from critique refinement: A2 (no critique) is indistinguishable from A1 on O3 while A3 (no MGL planning) is higher.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/comparisons/2/mean_difference"
     },
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/comparisons/7/p"
     },
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/comparisons/12/mean_difference"
     },
     {
-     "path": "docs/protocol/preregistration-v1.json",
+     "path": "docs/lab/engineering/protocol/preregistration-v1.json",
      "locator": "/hypotheses/1/statement"
     }
    ],
@@ -113,11 +113,11 @@
    "hypothesis": "The metric needs a planned arc (section energies) that the constructed reference pieces do not carry; pieces with sections and energy targets would make it computable.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/known_groups/2/verdict"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/invariance/2/unknown"
     }
    ],
@@ -140,11 +140,11 @@
    "hypothesis": "Gap fill and post-skip reversal are largely a register (regression-to-the-mean) effect: inside a fixed range any random pitch order after a large leap tends to move back, so the metric does not separate shaped from unshaped melody.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/known_groups/4/verdict"
     },
     {
-     "path": "docs/metrics/validity-study.md",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.md",
      "locator": "section 3, row O5 gap fill"
     }
    ],
@@ -169,15 +169,15 @@
    "hypothesis": "As for gap fill, leap recovery mostly measures register constraints; a search can satisfy it with small back-steps after any leap at the expense of contour and chord fit.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/known_groups/5/verdict"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/gaming/5/flag"
     },
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/fitness/metrics"
     }
    ],
@@ -202,11 +202,11 @@
    "hypothesis": "The metric rewards velocity placement on strong beats, which mutation can satisfy by shifting velocities or onsets without regard to phrasing.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/gaming/7/flag"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/known_groups/7/verdict"
     }
    ],
@@ -229,11 +229,11 @@
    "hypothesis": "The unchanged pieces have too few phrases or too short motifs for the metric to register a change; the metric is valid where it is defined and undefined elsewhere.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/known_groups/3/verdict"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/gaming/3/flag"
     }
    ],
@@ -257,17 +257,17 @@
    "hypothesis": "Critique-driven gains on fitness members do not transfer to the non-fitness outcomes; A1 vs A2 differences on O3/O4 come from the refinement's side effects, not targeted improvement.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/fitness/overlap_with_outcomes"
     },
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/comparisons/9/mean_difference"
     }
    ],
    "counterevidence": "A2 vs A1 on O4 shows A2 slightly higher, so refinement may lower phrase development, consistent with side effects; but with one budget and one fitness no causal reading is possible.",
    "planned_change": "Exclude O5 from the fitness (or exclude gap fill from the outcomes) in the next protocol draft; version the benchmark configuration.",
-   "module": "src/evolution/comparative_benchmark.cpp; docs/protocol/preregistration-v2.json (draft)",
+   "module": "src/evolution/comparative_benchmark.cpp; docs/lab/engineering/protocol/preregistration-v2.json (draft)",
    "scope": "in-scope",
    "status": "open",
    "next_experiment": "Tuning-set run with a fitness without gap fill; compare A1 vs A2 on O5 and O4 between the two fitness versions.",
@@ -285,15 +285,15 @@
    "hypothesis": "Full-ranking stability is dominated by near-ties between arms (A1/A2 on O3); a handful of added prompts is enough to flip it, so rank stability of a complete ordering is the wrong summary for arms whose paired difference is near zero.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/rank_stability/3/bootstrap_agreement"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/rank_stability/4/bootstrap_agreement"
     },
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/rank_stability/2/bootstrap_agreement"
     }
    ],
@@ -317,11 +317,11 @@
    "hypothesis": "At least the stable, known-groups-valid metrics (chord-tone ratio, O3 once computable) will correlate positively with blinded coherence ratings.",
    "evidence": [
     {
-     "path": "docs/metrics/validity-study.json",
+     "path": "docs/lab/engineering/metrics-studies/validity-study.json",
      "locator": "/human/metric_vs_human_correlation"
     },
     {
-     "path": "docs/protocol/human-evidence.json",
+     "path": "docs/lab/engineering/protocol/human-evidence.json",
      "locator": "/status"
     }
    ],
@@ -346,7 +346,7 @@
    "hypothesis": "A planner that writes harmony and energy explicitly (A4) would close RB-002 and change RB-003; this is untested.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/blocked_arms"
     }
    ],
@@ -369,11 +369,11 @@
    "hypothesis": "The MGL compiler's instrument-family check classifies the GM choir program as 'other' and refuses it for a chords role, while the round-1 engine accepts it; the check is stricter than the preset catalogue it compiles.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/cells"
     },
     {
-     "path": "docs/research/round2-iteration-1.md",
+     "path": "docs/lab/engineering/research/round2-iteration-1.md",
      "locator": "New findings, P010"
     }
    ],
@@ -394,7 +394,7 @@
    "hypothesis": "The MGL path realises this preset's melody with no large leaps (gap fill undefined) and no repeated phrase material, so both metrics report the absence of melodic content rather than poor shaping.",
    "evidence": [
     {
-     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "locator": "/cells"
     }
    ],

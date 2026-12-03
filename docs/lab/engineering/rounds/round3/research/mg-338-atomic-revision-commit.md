@@ -1,7 +1,7 @@
 # MG-338 Atomic revision commit: research notes
 
-Round 3 research note (one file per feature). New source S553 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S459 (atomic commit), S376
+Round 3 research note (one file per feature). New source S553 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S459 (atomic commit), S376
 (transactions, BEGIN IMMEDIATE), S551 and S552 (limits). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

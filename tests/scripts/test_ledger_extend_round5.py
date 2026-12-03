@@ -44,7 +44,7 @@ def pre_extend_ledger() -> dict:
 
 
 def manifest() -> dict:
-    return json.loads((ROOT / "docs" / "round5" / "ledger-append.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "docs" / "lab" / "engineering" / "rounds" / "round5" / "ledger-append.json").read_text(encoding="utf-8"))
 
 
 def head() -> str:
@@ -126,9 +126,9 @@ class ExtendCliTest(unittest.TestCase):
         # the HEAD captured at extend time, i.e. a full commit id that is HEAD or one of its ancestors.
         assert_head_or_ancestor(self, r5["baseline_revision"])
         self.assertEqual(r5["plan"], "autocreator.md")
-        self.assertEqual(r5["historical_plan"], "docs/archive/autocreator-round4.md")
-        self.assertEqual(r5["append_manifest"], "docs/round5/ledger-append.json")
-        self.assertEqual(r5["owner_plan"], "docs/round5/round5-plan.md")
+        self.assertEqual(r5["historical_plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
+        self.assertEqual(r5["append_manifest"], "docs/lab/engineering/rounds/round5/ledger-append.json")
+        self.assertEqual(r5["owner_plan"], "docs/lab/engineering/rounds/round5/round5-plan.md")
         digest = hashlib.sha256(canon(self.pre["features"]).encode("utf-8")).hexdigest()
         self.assertEqual(r5["baseline_records_sha256"], digest)
         for k in ("round2", "round3", "round4", "current", "schema", "spec", "created_utc"):
@@ -387,7 +387,7 @@ class ReportsTest(unittest.TestCase):
             self.assertIn(f"| {fid} |", post)
 
     def test_evidence_index_unchanged_before_extend(self):
-        committed = (ROOT / "docs" / "guides" / "feature-evidence.md").read_text(encoding="utf-8")
+        committed = (ROOT / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md").read_text(encoding="utf-8")
         live = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
         if "round5" in live:
             self.skipTest("repository ledger already extended")
@@ -431,7 +431,7 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["scope"]["last"], "MG-611")
             self.assertEqual(r["planned"]["ids"], "MG-612..MG-643")
             self.assertEqual(r["planned"]["count"], 32)
-            self.assertEqual(r["rounds"][3]["plan"], "docs/archive/autocreator-round4.md")
+            self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
@@ -439,7 +439,7 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4, 5])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32])
             self.assertEqual(r["rounds"][4]["plan"], "autocreator.md")
-            self.assertEqual(r["rounds"][3]["plan"], "docs/archive/autocreator-round4.md")
+            self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             self.assertIn("round5", r["spec_dirs"])
             # until the lead regenerates the evidence index, only the 32 new IDs are missing from it

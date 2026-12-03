@@ -88,7 +88,7 @@ preregistered hypothesis H2; that hypothesis is tested only on the holdout.
 
 ## Held-out final evaluation (owner-run, not run)
 
-`compare_tool final-evaluation docs/protocol/prompts/holdout.json --confirm-sealed-run --out <file>` reads the
+`compare_tool final-evaluation docs/lab/engineering/protocol/prompts/holdout.json --confirm-sealed-run --out <file>` reads the
 holdout file only after its LF-normalised SHA-256 equals `holdout_sha256` of the frozen preregistration v1, and only
 for a set labelled `holdout`. Development runs refuse a holdout set (`bench.sealed`). No test and no development run
 reads the holdout file. The owner runs the final evaluation once, after any tuning is finished, and the results then

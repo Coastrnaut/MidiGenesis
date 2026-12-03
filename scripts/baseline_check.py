@@ -4,7 +4,7 @@
   freeze [--snapshot REV] [--force]     write .autonomy/baseline/round1-records.json from the snapshot ledger
   check  [--root DIR] [--no-git]        verify MG-001..MG-136 against the frozen digest (and the snapshot if readable)
                                         and re-hash every evidence file the historical records cite
-  report [--check-stale]                write (or verify) docs/round2-baseline.md and .autonomy/baseline/reconciliation.json
+  report [--check-stale]                write (or verify) docs/lab/engineering/rounds/round2/baseline.md and .autonomy/baseline/reconciliation.json
 
 Exit codes: 0 ok, 1 integrity failure or stale report, 2 usage/IO error. Never modifies the ledger.
 """
@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parent.parent
 HIST = [f"MG-{i:03d}" for i in range(1, 137)]
 DIGEST_REL = Path(".autonomy/baseline/round1-records.json")
 RECON_REL = Path(".autonomy/baseline/reconciliation.json")
-REPORT_REL = Path("docs/round2-baseline.md")
+REPORT_REL = Path("docs/lab/engineering/rounds/round2/baseline.md")
 SUPERSEDED = [f"MG-{i:03d}" for i in range(69, 76)] + ["MG-128"]
 
 

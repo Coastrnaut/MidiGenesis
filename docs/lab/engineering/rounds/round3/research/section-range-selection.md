@@ -1,6 +1,6 @@
 # Research notes: MG-435 Section range selection
 
-Sources: S510, S513 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S510, S513 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

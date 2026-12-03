@@ -3,7 +3,7 @@
 Status: design, not built UI. Nothing here describes behaviour that exists today unless it says "today". Step
 counts are design targets, not measurements; no usability study was run (owner decision: no participant study).
 Every existing capability is placed in [capability-map.md](capability-map.md), checked by CTest `ux.capability_map`.
-Terms follow the MG-310 glossary (docs/round3/ux/glossary.md, the next feature in this series).
+Terms follow the MG-310 glossary (docs/lab/engineering/rounds/round3/ux/glossary.md, the next feature in this series).
 
 ## 1. Model: one song, many views
 

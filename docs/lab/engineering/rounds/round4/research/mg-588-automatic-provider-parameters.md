@@ -6,7 +6,7 @@ Sources:
 - S1032: the Claude models overview
 - S1033: the Effort documentation
 
-The full entries are in `docs/research/sources.json` and `docs/research/source-register.md`. Each source was read once,
+The full entries are in `docs/lab/engineering/research/sources.json` and `docs/lab/engineering/research/source-register.md`. Each source was read once,
 read-only, on 2026-12-01. No API request was made.
 
 ## Questions and findings

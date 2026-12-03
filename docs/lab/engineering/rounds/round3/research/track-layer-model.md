@@ -1,6 +1,6 @@
 # Research notes: MG-409 Track layer model
 
-Sources: S426 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S426 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

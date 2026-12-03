@@ -1,6 +1,6 @@
 # Research notes: MG-425 Scale and chord guides
 
-Sources: S618, S619 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S618, S619 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

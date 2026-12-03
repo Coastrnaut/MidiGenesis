@@ -1,7 +1,7 @@
 # MG-501 Loop region audition: research notes
 
-Round 3 research note. One new source (S884) informs MG-501; it is recorded in docs/research/sources.json and
-docs/research/source-register.md.
+Round 3 research note. One new source (S884) informs MG-501; it is recorded in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

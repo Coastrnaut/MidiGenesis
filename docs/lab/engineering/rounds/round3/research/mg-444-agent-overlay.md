@@ -1,7 +1,7 @@
 # MG-444 Agent overlay: research notes
 
 Round 3 research note. One new source (S622) and one registered source (S310) inform MG-444; both are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

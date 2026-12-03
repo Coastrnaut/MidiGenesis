@@ -62,7 +62,7 @@ build\windows-msvc\Release\mg_qt_tests.exe bench_tool compose 50
 ## Core workload profile and budgets (MG-289)
 
 Tool: `profile_tool` (`tests/tools/profile_tool.cpp`, Qt-free, links `mg_core` only plus Windows `psapi`).
-Baseline: `docs/benchmarks/perf-baseline-v1.json` (Release, measured 2026-11-30 on the machine in the table above:
+Baseline: `docs/lab/engineering/benchmarks/perf-baseline-v1.json` (Release, measured 2026-11-30 on the machine in the table above:
 Intel Core i9-14900K, 32 logical processors, 64 GB, Windows 11 Pro build 26300, MSVC 19.51 (`_MSC_FULL_VER`
 195136260)). Raw check outputs are in `.autonomy/evidence/MG-289/measurements/`.
 
@@ -114,5 +114,5 @@ links no network code).
 ```powershell
 cmake --build --preset windows-msvc-release --target profile_tool
 build\windows-msvc\Release\mg_core_tests.exe profile_tool check . --tier ceiling
-build\windows-msvc\Release\mg_core_tests.exe profile_tool baseline . --out docs\benchmarks\perf-baseline-v2.json --revision <sha> --load-note "<load>"
+build\windows-msvc\Release\mg_core_tests.exe profile_tool baseline . --out docs\lab\engineering\benchmarks\perf-baseline-v2.json --revision <sha> --load-note "<load>"
 ```

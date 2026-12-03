@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "round4_research_check.py"
-NOTE_REL = Path("docs") / "round4" / "research" / "onboarding-and-ia.md"
-REG_REL = Path("docs") / "research" / "sources.json"
+NOTE_REL = Path("docs") / "lab" / "engineering" / "rounds" / "round4" / "research" / "onboarding-and-ia.md"
+REG_REL = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
 
 
 def sub_row(text, did, col, value):

@@ -1,7 +1,7 @@
 # MidiGenesis final reconciliation report (MG-136)
 
-Date: 2026-11-30. Scope: historical round 1, the 136-feature [archived AutoCreator](archive/autocreator-round1.md). Historical ledger snapshot: [6de8bf2](https://github.com/Coastrnaut/MidiGenesis/blob/6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb/.autonomy/ledger.json) (`python -I scripts/ledger.py validate` passed at that snapshot). Per-feature tests and evidence:
-[feature-evidence.md](guides/feature-evidence.md).
+Date: 2026-11-30. Scope: historical round 1, the 136-feature [archived AutoCreator](../rounds/archive/autocreator-round1.md). Historical ledger snapshot: [6de8bf2](https://github.com/Coastrnaut/MidiGenesis/blob/6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb/.autonomy/ledger.json) (`python -I scripts/ledger.py validate` passed at that snapshot). Per-feature tests and evidence:
+[feature-evidence.md](feature-evidence.md).
 
 ## 1. Reconciliation of all 136 IDs
 
@@ -83,7 +83,7 @@ All 15 steps passed from an empty build tree. Evidence: `.autonomy/evidence/MG-1
 **SBOM** (`scripts/sbom.py`): 0 unresolved files in the package.
 
 **Release hold:** remains until the license actions in
-[review-register.md](licenses/review-register.md) are resolved:
+[review-register.md](../licenses-review/review-register.md) are resolved:
 - the LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg 7.1.3;
 - confirmation of the VC++ redistribution terms.
 
@@ -95,7 +95,7 @@ All 15 steps passed from an empty build tree. Evidence: `.autonomy/evidence/MG-1
 - **Studio:** the studio is functional (timeline, piano roll, chords, tracks, transport, variations, library, extensions, local-LLM gating). A first-time-user usability review has not been done.
 - **Testing order:** for GUI-only features MG-107–109, 114–119 and 122, the tests were written after the widgets. The ledger records this as a test-first divergence.
 - **Wiring gaps, now fixed:** the MG-126 documentation review found studio wiring gaps (recovery prompt, variations, library, export request, LLM path, extensions UI). They were fixed and re-gated in MG-134.
-- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](architecture/portability.md).
+- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](../../../architecture/portability.md).
 
 ## 6. Owner actions (consolidated)
 
@@ -117,4 +117,4 @@ manifest was removed on 2026-12-03; the endpoint is gated by loopback validation
 with the model identity and timings.
 
 
-> This report is historical round-1 evidence. The active round-2 plan and appended pending ledger are described in [round2-migration.md](round2-migration.md); this report does not claim any round-2 implementation or current release readiness.
+> This report is historical round-1 evidence. The active round-2 plan and appended pending ledger are described in [round2-migration.md](../rounds/round2/migration.md); this report does not claim any round-2 implementation or current release readiness.

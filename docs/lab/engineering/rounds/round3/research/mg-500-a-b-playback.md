@@ -1,7 +1,7 @@
 # MG-500 A/B playback: research notes
 
 Round 3 research note. One new source (S883) and four registered sources (S038, S151, S480, S604) inform MG-500; all
-are recorded in docs/research/sources.json and docs/research/source-register.md.
+are recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

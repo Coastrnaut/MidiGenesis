@@ -1,6 +1,6 @@
 # MG-487 Payload inspector: research notes
 
-Round 3 research note. Sources are registered in docs/research/sources.json and source-register.md (S436, S437). Each
+Round 3 research note. Sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S436, S437). Each
 was read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased. The MG-179 research (redaction,
 retention disclosure) remains the basis for what the payload contains.
 

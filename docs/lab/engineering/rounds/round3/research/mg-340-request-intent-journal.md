@@ -1,7 +1,7 @@
 # MG-340 Request intent journal: research notes
 
-Round 3 research note (one file per feature). New source S556 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S084 (RFC 9110 method
+Round 3 research note (one file per feature). New source S556 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S084 (RFC 9110 method
 properties), S071/S400 (Anthropic API errors), S553 (crash testing), S554/S555 (TerminateProcess, QProcess), S459.
 Claims are paraphrased. Nothing was downloaded or committed.
 

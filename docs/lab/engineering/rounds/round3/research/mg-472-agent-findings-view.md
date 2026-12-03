@@ -1,7 +1,7 @@
 # MG-472 Agent findings view: research notes
 
 Round 3 research note. Two new sources (S850, S851) and two registered sources (S310, S744) inform MG-472; all are
-recorded in docs/research/sources.json and docs/research/source-register.md.
+recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

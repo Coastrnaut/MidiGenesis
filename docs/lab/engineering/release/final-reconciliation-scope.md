@@ -21,7 +21,7 @@ native Windows check, exit 0, logs and digests, source revision); R5 real-valida
 not-applicable reasons and blocked notes; R7 mock evidence labelled real; R8 blockers, release hold, MG-135, tags; R9
 commit messages (no attribution, no forbidden wording); R10 next actions. Extended scope adds:
 
-- R11: `docs/guides/feature-evidence.md` exists and lists every ID. A stale index (its generator's `--check` fails) is a
+- R11: `docs/lab/engineering/reports/feature-evidence.md` exists and lists every ID. A stale index (its generator's `--check` fails) is a
   next action, not an error.
 - R12: the MG-571 release readiness gate runs without integrity errors. Its verdict (go, pending, no-go per area) and
   the release decision (HOLD) are reported; a no-go area does not change the reconciliation result.

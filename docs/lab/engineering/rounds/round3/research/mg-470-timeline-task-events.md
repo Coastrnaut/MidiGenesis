@@ -1,6 +1,6 @@
 # Research notes: MG-470 Timeline task events
 
-Sources: S844 (new); S510 (reused) (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S844 (new); S510 (reused) (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

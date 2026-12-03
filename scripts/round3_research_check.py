@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""MG-304..MG-308: offline checker for the Round 3 human-factors research notes (docs/round3/research/*.md).
+"""MG-304..MG-308: offline checker for the Round 3 human-factors research notes (docs/lab/engineering/rounds/round3/research/*.md).
 
 Usage: python -I scripts/round3_research_check.py [--feature MG-304|...|all] [--root DIR]
 
 Common rules (every feature): the note exists; required sections are present; the Evidence status section carries
 the marker sentence; no wording presents design intent as observed MidiGenesis user evidence; every cited S### exists
-in docs/research/sources.json; every cited Round 3 source (S310..S349) lists the feature in `informs` and carries the
+in docs/lab/engineering/research/sources.json; every cited Round 3 source (S310..S349) lists the feature in `informs` and carries the
 Round 3 fields; every register source in S310..S349 that informs the feature is cited; every profile-required source
 is cited. Each feature then has its own profile (traceability completeness).
 Exit 0 all OK, 1 violations (one 'ERROR <feature> ...' line each), 2 unreadable input. Never touches the network.
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REGISTER = Path("docs/research/sources.json")
+REGISTER = Path("docs/lab/engineering/research/sources.json")
 ROUND3_SRC = range(310, 350)
 ROUND3_FEATURES = range(302, 582)
 MARKER = "No statement in this note is observed MidiGenesis user evidence."
@@ -464,18 +464,18 @@ def profile_mg308(ctx):
 
 
 FEATURES = {
-    "MG-304": {"doc": "docs/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
+    "MG-304": {"doc": "docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
                "sections": ("## Traceability matrix", "## Trade-offs"), "profile": profile_mg304},
-    "MG-305": {"doc": "docs/round3/research/usability-heuristics.md", "sources": ("S313", "S315", "S316", "S317"),
+    "MG-305": {"doc": "docs/lab/engineering/rounds/round3/research/usability-heuristics.md", "sources": ("S313", "S315", "S316", "S317"),
                "sections": ("## Heuristic coverage", "## Findings", "## Positive observations"),
                "profile": profile_mg305},
-    "MG-306": {"doc": "docs/round3/research/daw-editing.md", "sources": ("S320", "S321", "S322", "S323", "S325"),
+    "MG-306": {"doc": "docs/lab/engineering/rounds/round3/research/daw-editing.md", "sources": ("S320", "S321", "S322", "S323", "S325"),
                "sections": ("## Convention comparison", "## Alternatives", "## Assets and copying"),
                "profile": profile_mg306},
-    "MG-307": {"doc": "docs/round3/research/music-co-creation.md",
+    "MG-307": {"doc": "docs/lab/engineering/rounds/round3/research/music-co-creation.md",
                "sources": ("S326", "S327", "S328", "S329", "S330", "S331", "S332"),
                "sections": ("## Studies", "## Synthesis"), "profile": profile_mg307},
-    "MG-308": {"doc": "docs/round3/research/accessibility.md",
+    "MG-308": {"doc": "docs/lab/engineering/rounds/round3/research/accessibility.md",
                "sources": ("S335", "S336", "S337", "S340", "S341", "S342"),
                "sections": ("## Desktop checklist", "## Contrast measurements"), "profile": profile_mg308},
 }

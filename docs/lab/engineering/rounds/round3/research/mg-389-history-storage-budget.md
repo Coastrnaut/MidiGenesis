@@ -1,7 +1,7 @@
 # MG-389 History storage budget: research notes
 
-Round 3 research note (one file per feature). Sources S872 and S873 are registered in docs/research/sources.json and
-docs/research/source-register.md; each was read live on 2026-12-01 as a read-only page fetch. S652 (content addressing,
+Round 3 research note (one file per feature). Sources S872 and S873 are registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; each was read live on 2026-12-01 as a read-only page fetch. S652 (content addressing,
 MG-377) also informs the deduplication measure. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

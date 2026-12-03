@@ -4,7 +4,7 @@
 Usage: python -I scripts/accessibility_claims_check.py [--root DIR]
        python -I scripts/accessibility_claims_check.py --self-test
 
-Scans every Markdown file under docs/ (except docs/archive/ and fixture folders), README.md, the specs of the
+Scans every Markdown file under docs/ (except docs/lab/engineering/rounds/archive/ and fixture folders), README.md, the specs of the
 accessibility phase (specs/527..541) and the translatable strings tr("...") of src/gui/*.cpp. A sentence that
 claims conformance or compliance, full accessibility, or a verified screen-reader / high-contrast result is rejected
 unless it negates the claim; the `## Forbidden claims` / `## Forbidden wording` sections that define the patterns are
@@ -54,7 +54,7 @@ def files(root):
     docs = root / "docs"
     for p in sorted(docs.rglob("*.md")) if docs.is_dir() else []:
         rel = p.relative_to(root).as_posix()
-        if rel.startswith("docs/archive/") or "/fixtures/" in rel:
+        if rel.startswith("docs/lab/engineering/rounds/archive/") or "/fixtures/" in rel:
             continue
         yield p, "md"
     if (root / "README.md").is_file():
@@ -85,20 +85,20 @@ def check(root):
 
 def self_test():
     cases = {
-        "doc compliance": ("docs/round3/ux/x.md", "# X\n\nThe studio is WCAG 2.2 compliant.\n"),
+        "doc compliance": ("docs/lab/engineering/rounds/round3/ux/x.md", "# X\n\nThe studio is WCAG 2.2 compliant.\n"),
         "doc full": ("docs/guides/x.md", "The editor is fully accessible.\n"),
-        "doc narrator": ("docs/round3/evaluation/x.md", "Narrator verified the whole journey.\n"),
+        "doc narrator": ("docs/lab/engineering/rounds/round3/evaluation/x.md", "Narrator verified the whole journey.\n"),
         "doc conforms": ("README.md", "MidiGenesis conforms to WCAG.\n"),
         "spec claim": ("specs/541-mg-541-accessibility-gate/x.md", "The gate passes accessibility.\n"),
         "ui string": ("src/gui/x.cpp", 'auto s = tr("This studio is accessible to everyone");\n'),
-        "high contrast": ("docs/round3/ux/y.md", "High contrast verified on all themes.\n"),
+        "high contrast": ("docs/lab/engineering/rounds/round3/ux/y.md", "High contrast verified on all themes.\n"),
     }
     allowed = {
-        "negated": ("docs/round3/ux/ok.md", "WCAG 2.2 is a design target, not a WCAG compliance claim.\n"),
-        "exempt": ("docs/round3/ux/ok2.md", "## Forbidden claims\n\nNever write fully accessible.\n\n## Next\n\nFine.\n"),
-        "archive": ("docs/archive/old.md", "The studio is fully accessible.\n"),
+        "negated": ("docs/lab/engineering/rounds/round3/ux/ok.md", "WCAG 2.2 is a design target, not a WCAG compliance claim.\n"),
+        "exempt": ("docs/lab/engineering/rounds/round3/ux/ok2.md", "## Forbidden claims\n\nNever write fully accessible.\n\n## Next\n\nFine.\n"),
+        "archive": ("docs/lab/engineering/rounds/archive/old.md", "The studio is fully accessible.\n"),
         "other spec": ("specs/400-mg-400-x/spec.md", "fully accessible\n"),
-        "quoted mention": ("docs/round3/ux/ok3.md", 'The checker rejects claims such as "WCAG compliant" in records.\n'),
+        "quoted mention": ("docs/lab/engineering/rounds/round3/ux/ok3.md", 'The checker rejects claims such as "WCAG compliant" in records.\n'),
     }
     missed = []
     for label, (rel, body) in {**cases, **allowed}.items():

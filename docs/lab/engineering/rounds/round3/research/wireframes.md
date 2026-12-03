@@ -1,6 +1,6 @@
 # Research notes: MG-311 Wireframes
 
-Sources: S382, S387, S388 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S382, S387, S388 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Sources: S382, S387, S388 (docs/research/sources.json). Paraphrased; design inpu
   follow one responsive rule; the checker fails on any drift between the specification and the SVG files. The
   request said "hand-authored SVG"; this divergence is deliberate and recorded in the spec clarifications.
 - The annotation legend overlays the drawing in the corner that covers the fewest annotated targets; callout
-  numbers are never covered. The full annotation table is in docs/round3/ux/wireframes.md.
+  numbers are never covered. The full annotation table is in docs/lab/engineering/rounds/round3/ux/wireframes.md.
 
 ## Limits
 

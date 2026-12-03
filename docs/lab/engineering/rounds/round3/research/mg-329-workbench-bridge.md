@@ -1,7 +1,7 @@
 # MG-329 Workbench bridge: research notes
 
 Round 3 research note (one file per feature). Source S523 (RFC 9110 section 13.1.1, registered with MG-327 and MG-329
-in docs/research/sources.json and docs/research/source-register.md) was read live on 2026-11-30. Claims are
+in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md) was read live on 2026-11-30. Claims are
 paraphrased. Design basis: ADR R3-0001 ownership table (workbench proposals become persisted candidates; approve =
 commit request) and the autocreator.md section 5 commit protocol (persist a validated candidate before it is shown).
 

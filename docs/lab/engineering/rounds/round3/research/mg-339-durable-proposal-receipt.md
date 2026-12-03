@@ -1,7 +1,7 @@
 # MG-339 Durable proposal receipt: research notes
 
-Round 3 research note (one file per feature). New sources S554 and S555 are registered in docs/research/sources.json
-and docs/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S459 (atomic commit),
+Round 3 research note (one file per feature). New sources S554 and S555 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S459 (atomic commit),
 S553 (SQLite crash testing runs the operation in a child process), S551/S552 (limits). Claims are paraphrased. Nothing
 was downloaded or committed.
 

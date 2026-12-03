@@ -4,8 +4,8 @@ Round 5 research note for MG-635 (research EP-14 in docs/lab/engineering-plan.md
 [song-craft-register.md](song-craft-register.md)). The engineering plan found that none of the 52 genre profiles
 covered pop, rock, lofi/hip-hop, R&B or trap. This note lists, for each new preset, every documented convention with
 the register source and locator it rests on, or labels it a general practice convention. Every source was verified by
-one read-only page fetch on 2026-12-03; full entries are in docs/research/sources.json and
-docs/research/source-register.md (S1250..S1258, plus S1120 and S1121 from MG-613).
+one read-only page fetch on 2026-12-03; full entries are in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (S1250..S1258, plus S1120 and S1121 from MG-613).
 
 The presets are starting points for generation. They do not define a genre, and they make no claim of authenticity
 and no listening claim. No artist, song or recording is named in the presets or fixtures, and nothing is imitated or

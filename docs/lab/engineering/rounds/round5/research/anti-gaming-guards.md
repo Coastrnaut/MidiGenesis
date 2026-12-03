@@ -19,7 +19,7 @@ measurements and the metric registry's typical bands, and they stay heuristic un
   default guard objectives.
 - Research proposal EP-5 (`docs/lab/engineering-plan.md`): calibrated melody target bands (stepwise about 0.6-0.75,
   interval entropy at least 0.5, range) as default guard objectives and an optional gate-pass requirement.
-- Register row: `docs/round5/research/song-craft-register.md` (MG-622): S1108 (corpus percentiles are descriptive),
+- Register row: `docs/lab/engineering/rounds/round5/research/song-craft-register.md` (MG-622): S1108 (corpus percentiles are descriptive),
   S032 and S033 (symbolic metrics have limited perceptual meaning), plus the two lab documents above.
 
 ## Guard bands

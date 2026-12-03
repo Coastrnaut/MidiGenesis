@@ -1,7 +1,7 @@
 # MG-325 Per-project locking: research notes
 
 Round 3 research note (one file per feature). Sources S471, S474, S475 and S476 are registered in
-docs/research/sources.json and docs/research/source-register.md. Each was read live on 2026-11-30 as a read-only page
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md. Each was read live on 2026-11-30 as a read-only page
 fetch. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

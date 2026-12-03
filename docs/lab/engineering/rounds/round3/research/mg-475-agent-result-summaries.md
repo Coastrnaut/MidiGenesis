@@ -1,7 +1,7 @@
 # MG-475 Agent result summaries: research notes
 
 Round 3 research note. One new source (S854) and two registered sources (S744, S813) inform MG-475; all are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

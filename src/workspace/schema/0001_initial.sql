@@ -1,5 +1,5 @@
 -- MidiGenesis workspace schema, migration 0001 (MG-319). Contract: specs/319-mg-319-workspace-schema/contracts/schema.md.
--- Decision: docs/round3/adr/0001-workspace.md. Applied inside one transaction by the workspace adapter after it has set
+-- Decision: docs/lab/engineering/rounds/round3/adr/0001-workspace.md. Applied inside one transaction by the workspace adapter after it has set
 -- journal_mode=WAL, synchronous=FULL and foreign_keys=ON on the connection (those pragmas are connection settings and are
 -- deliberately not part of this file). All tables are STRICT (SQLite >= 3.37.0). Identifiers are typed MG-318 ids
 -- ("<prefix>_<uuid v7>", 40 characters); hashes are lowercase SHA-256 hex (64 characters) naming rows of blobs.

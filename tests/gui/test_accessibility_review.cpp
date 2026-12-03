@@ -1,5 +1,5 @@
 // MG-540 owner Narrator walkthrough preparation: the review document's expected-announcement table
-// (docs/round3/evaluation/accessibility-review.md) must match what the live studio exposes to assistive technology.
+// (docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md) must match what the live studio exposes to assistive technology.
 // For each row the widget is found by object name in the listed shell(s) (studio2, or both studio2 and classic), its
 // accessible interface is queried and its role (QAccessible::Role key) and accessible name are compared with the row.
 // The keyboard reference is opened first because its controls exist only on demand. This is automated evidence about

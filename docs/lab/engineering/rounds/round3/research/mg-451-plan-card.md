@@ -1,7 +1,7 @@
 # MG-451 Plan card: research notes
 
 Round 3 research note. Two new sources (S806, S807) and one registered source (S310) inform MG-451; all are recorded
-in docs/research/sources.json and docs/research/source-register.md.
+in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

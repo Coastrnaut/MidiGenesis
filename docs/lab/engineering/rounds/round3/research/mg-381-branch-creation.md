@@ -1,7 +1,7 @@
 # MG-381 Branch creation: research notes
 
-Round 3 research note (one file per feature). Source S656 is registered in docs/research/sources.json and
-docs/research/source-register.md; S652 (Pro Git, Git Objects) was registered with MG-377 and also informs this
+Round 3 research note (one file per feature). Source S656 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; S652 (Pro Git, Git Objects) was registered with MG-377 and also informs this
 feature. Each was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased. Nothing was downloaded or
 committed.
 

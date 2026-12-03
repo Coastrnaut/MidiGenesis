@@ -1,7 +1,7 @@
 # MG-536 Reduced motion: research note
 
 Round 3 research note. Access date for the new source: 2026-12-01. Related: [keyboard.md](../ux/keyboard.md),
-[accessibility.md](accessibility.md) (MG-308 checklist A11Y-09, A11Y-20), [specs/536](../../../specs/536-mg-536-reduced-motion/spec.md).
+[accessibility.md](accessibility.md) (MG-308 checklist A11Y-09, A11Y-20), [specs/536](../../../../../../specs/536-mg-536-reduced-motion/spec.md).
 
 ## Scope and non-goals
 

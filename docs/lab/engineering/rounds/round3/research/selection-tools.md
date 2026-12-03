@@ -1,6 +1,6 @@
 # Research notes: MG-419 Selection tools
 
-Sources: S566, S567 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S566, S567 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

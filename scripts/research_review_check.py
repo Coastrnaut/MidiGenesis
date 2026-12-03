@@ -3,9 +3,9 @@
 
 Usage: python -I scripts/research_review_check.py [--sources PATH] [--review PATH] [--plan PATH]
 
-Checks the Round 3 part of docs/research/sources.json (IDs S300 and above, three or four digits since MG-583) against
-docs/research/../round3/research/research-review.md and the section-3 evidence table of the Round 3 plan
-(docs/archive/autocreator-round3.md since the Round 4 activation, MG-582):
+Checks the Round 3 part of docs/lab/engineering/research/sources.json (IDs S300 and above, three or four digits since MG-583) against
+docs/lab/engineering/research/../round3/research/research-review.md and the section-3 evidence table of the Round 3 plan
+(docs/lab/engineering/rounds/archive/autocreator-round3.md since the Round 4 activation, MG-582):
   count       >= 40 Round 3 sources whose verification level is not "bibliographic record", and >= 40 distinct
               URLs among them (duplicate registrations do not count twice)
   fields      every Round 3 source has url, access_date (YYYY-MM-DD), locator, verification_level, limitations
@@ -26,9 +26,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "docs" / "research" / "sources.json"
-REVIEW = ROOT / "docs" / "round3" / "research" / "research-review.md"
-PLAN = ROOT / "docs" / "archive" / "autocreator-round3.md"  # MG-582: the Round 3 plan is archived
+SOURCES = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research" / "research-review.md"
+PLAN = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: the Round 3 plan is archived
 MIN_VERIFIED = 40
 MIN_COCREATION = 5
 UNVERIFIED = "bibliographic record"

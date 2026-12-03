@@ -1,6 +1,6 @@
 # Research notes: MG-404 Session view restore
 
-Sources: S764, S765 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S764, S765 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

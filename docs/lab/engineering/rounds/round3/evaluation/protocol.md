@@ -2,7 +2,7 @@
 
 Status: protocol only. Every walkthrough, accessibility check and optional session below is `pending`. Validate with
 `python -I scripts/evaluation_protocol_check.py` (CTest `governance.evaluation_protocol`; negative self-test
-`governance.evaluation_protocol_negative`). Sources: S410..S413 in [the source register](../../research/source-register.md);
+`governance.evaluation_protocol_negative`). Sources: S410..S413 in [the source register](../../../research/source-register.md);
 research note: [evaluation-protocol.md](../research/evaluation-protocol.md).
 
 ## Purpose and owner decision
@@ -161,7 +161,7 @@ decision are stored in history.
 
 ## Record form
 
-Copy the block below into `docs/round3/evaluation/records/W<n>-<YYYY-MM-DD>.md` (one file per run; see the
+Copy the block below into `docs/lab/engineering/rounds/round3/evaluation/records/W<n>-<YYYY-MM-DD>.md` (one file per run; see the
 records [README](records/README.md)). Leave fields empty rather than guessing. Status is `pending`, `performed`, or
 `not performed (reason)`. A `performed` record needs Date, Source revision (commit hash) and Performer role.
 Performer role is `owner` or a pseudonym `P<n>`; never a name, e-mail address or user-profile path.
@@ -232,7 +232,7 @@ into one checklist with an owner feedback section: [owner-walkthrough.md](owner-
 
 - Off by default and owner-started only. MidiGenesis has no telemetry and this protocol adds none.
 - Allowed during a walkthrough: a manual stopwatch and action tally written into the record, or a local log file the
-  owner creates and keeps next to the record in `docs/round3/evaluation/records/` (or outside the repository).
+  owner creates and keeps next to the record in `docs/lab/engineering/rounds/round3/evaluation/records/` (or outside the repository).
 - Any future in-app measurement (MG-314, MG-545) writes only to a local file the owner chooses, makes no network
   connection, contains no prompt text, credentials, names or user-profile paths, and can be deleted by deleting the
   file.
@@ -243,7 +243,7 @@ into one checklist with an owner feedback section: [owner-walkthrough.md](owner-
 
 | ID | Decision | Source and date | Effect |
 |---|---|---|---|
-| OD-E1 | No human-participant study is required. | Owner decision 2026-11-30 recorded in docs/round2-owner-review.md (MG-286 row); restated in autocreator.md acceptance for MG-315 and MG-569 | Owner walkthroughs are the only planned human evaluation; no gate waits for participants. |
+| OD-E1 | No human-participant study is required. | Owner decision 2026-11-30 recorded in docs/lab/engineering/rounds/round2/owner-review.md (MG-286 row); restated in autocreator.md acceptance for MG-315 and MG-569 | Owner walkthroughs are the only planned human evaluation; no gate waits for participants. |
 | OD-E2 | Optional sessions with other people are allowed only with a prior consent record and pseudonyms. | This protocol; default chosen autonomously 2026-11-30 (reversible, owner may change) | Participant data never enters the repository except pseudonymous records. |
 | OD-E3 | The owner decides if and when to run each walkthrough; there is no deadline and no agent performs one on the owner's behalf. | This protocol; default chosen autonomously 2026-11-30 (reversible) | Records exist only for walkthroughs the owner actually ran; downstream gates cite them as pending otherwise. |
 

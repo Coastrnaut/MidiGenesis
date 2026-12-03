@@ -1,7 +1,7 @@
 # MG-342 Manual edit autosave: research notes
 
-Round 3 research note (one file per feature). New sources S640 and S641 are registered in docs/research/sources.json
-and docs/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S463 (response-time
+Round 3 research note (one file per feature). New sources S640 and S641 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S463 (response-time
 limits). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

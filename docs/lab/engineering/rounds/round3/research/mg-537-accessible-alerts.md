@@ -1,7 +1,7 @@
 # MG-537 Accessible alerts: research note
 
 Round 3 research note. Access date for the new source: 2026-12-01. Related: [keyboard.md](../ux/keyboard.md),
-[accessibility.md](accessibility.md) (MG-308 checklist A11Y-15, A11Y-17), [specs/537](../../../specs/537-mg-537-accessible-alerts/spec.md).
+[accessibility.md](accessibility.md) (MG-308 checklist A11Y-15, A11Y-17), [specs/537](../../../../../../specs/537-mg-537-accessible-alerts/spec.md).
 
 ## Scope and non-goals
 

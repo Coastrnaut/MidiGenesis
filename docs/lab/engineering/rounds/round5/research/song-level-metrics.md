@@ -23,7 +23,7 @@ against the plan or a harmonic convention; a high value says nothing about how g
 | `song.energy_curve_fit` | guard | does the measured energy follow the shape of the plan's ENERGY values; which section departs most | EP-4, S1121 |
 
 Sources: S1114 Hooked (Burgoyne et al. 2013), S1115 Van Balen et al. 2015, S1116 Margulis 2013, S1120 Temperley
-2007, S1121 Temperley and de Clercq 2013 (all already in `docs/research/sources.json`; register row MG-623 in
+2007, S1121 Temperley and de Clercq 2013 (all already in `docs/lab/engineering/research/sources.json`; register row MG-623 in
 `song-craft-register.md`). Lab evidence: `docs/lab/songs/fit.py`, `docs/lab/songs/TRIAL.md`,
 `docs/lab/ai-songwriting-agenda.md` (F6).
 

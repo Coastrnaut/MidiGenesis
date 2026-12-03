@@ -1,7 +1,7 @@
 # MG-452 Plan editing: research notes
 
 Round 3 research note. One new source (S810) and two registered sources (S310, S680) inform MG-452; all are recorded
-in docs/research/sources.json and docs/research/source-register.md.
+in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

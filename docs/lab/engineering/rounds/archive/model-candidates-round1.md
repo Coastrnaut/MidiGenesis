@@ -1,5 +1,5 @@
 > **Historical (round 1).** Specialized neural-model candidates were removed from active scope in round 2
-> (MG-138). The entries are preserved in `docs/archive/round1-neural-candidates.json`. Nothing here is used by
+> (MG-138). The entries are preserved in `docs/lab/engineering/rounds/archive/round1-neural-candidates.json`. Nothing here is used by
 > the application, and no rights review or inference was ever performed.
 
 # Optional model candidates (MG-063, MG-070..MG-074)

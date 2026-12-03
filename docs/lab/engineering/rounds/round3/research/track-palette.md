@@ -1,7 +1,7 @@
 # Research notes: MG-410 Track palette
 
 Sources: S427 (new), S388, S390, S391 (registered by MG-312; MG-410 added to their informs lists).
-Paraphrased; design inputs only. The palette values are MG-312's (docs/round3/design/tokens.json); MG-410 adds none.
+Paraphrased; design inputs only. The palette values are MG-312's (docs/lab/engineering/rounds/round3/design/tokens.json); MG-410 adds none.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

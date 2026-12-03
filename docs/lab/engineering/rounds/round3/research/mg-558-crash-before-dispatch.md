@@ -1,6 +1,6 @@
 # MG-558 Crash before dispatch: research notes
 
-New sources S910, S911, S912 (registered in docs/research/sources.json and source-register.md); reused S554
+New sources S910, S911, S912 (registered in docs/lab/engineering/research/sources.json and source-register.md); reused S554
 (TerminateProcess API), S459 (SQLite atomic commit), S556 and S791 (idempotency keys: a provider without idempotency
 support cannot deduplicate a resent request, so a crash around dispatch must be treated as uncertain).
 

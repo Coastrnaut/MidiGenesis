@@ -1,6 +1,6 @@
 # Research notes: MG-415 Overlap selection
 
-Sources: S503, S505 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S503, S505 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

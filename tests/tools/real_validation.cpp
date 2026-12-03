@@ -1536,7 +1536,7 @@ int cmdBench(const Args& a) {
         arms.push_back(ra->id);
     }
     if (arms.empty()) return 2;
-    QFile pf(QDir(a.get("repo", ".")).filePath("docs/protocol/prompts/tuning.json"));
+    QFile pf(QDir(a.get("repo", ".")).filePath("docs/lab/engineering/protocol/prompts/tuning.json"));
     if (!pf.open(QIODevice::ReadOnly)) return 4;
     auto set = bench::loadPromptSet(pf.readAll().toStdString(), "", bench::PromptMode::Development);
     if (!set.ok()) {

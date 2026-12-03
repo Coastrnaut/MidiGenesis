@@ -7,7 +7,7 @@ owner check below is `pending`. This is automation and an owner checklist, not a
 human-participant study is required (owner decision OD-E1 in [protocol.md](protocol.md)). Validate with
 `python -I scripts/keyboard_journey_check.py` (CTest `governance.keyboard_journey`, negative self-test
 `governance.keyboard_journey_negative`); the journey is CTest `test_keyboard_journey`. Feature notes:
-[specs/568-mg-568-accessibility-usability-test](../../../specs/568-mg-568-accessibility-usability-test/spec.md).
+[specs/568-mg-568-accessibility-usability-test](../../../../../../specs/568-mg-568-accessibility-usability-test/spec.md).
 
 ## How to run
 
@@ -142,7 +142,7 @@ paths. Under Issues, list each step that failed with its KJ step ID, so it can b
 | Check | Evidence class | Where |
 |---|---|---|
 | `test_keyboard_journey`: this journey, both shells, 0 pointer events | automated | `.autonomy/evidence/MG-568/` |
-| `test_accessibility_gate`: no keyboard traps, Space on buttons, names, cues, contrast (MG-541) | automated | `docs/round3/ux/accessibility-gate.md` |
+| `test_accessibility_gate`: no keyboard traps, Space on buttons, names, cues, contrast (MG-541) | automated | `docs/lab/engineering/rounds/round3/ux/accessibility-gate.md` |
 | `test_first_run_accessibility`: first song with keys only in the Studio 2.0 shell (MG-539) | automated | `.autonomy/evidence/MG-539/` |
 | `test_accessibility_review`: expected announcements equal the accessibility tree (MG-540) | automated | `accessibility-review.md` |
 | Axe.Windows CLI 2.4.2 rule scan of both shells' first window, owner-approved tool run by an automation agent (40 tab Invoke-pattern findings and 12 empty table-corner rectangles in Qt's UI Automation bridge; no missing names or unreachable controls) | automated | `.autonomy/evidence/MG-541/owner-axe-20261201/` |

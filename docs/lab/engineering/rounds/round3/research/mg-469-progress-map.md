@@ -1,6 +1,6 @@
 # Research notes: MG-469 Progress map
 
-Sources: S843 (new); S622, S691 (reused) (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S843 (new); S622, S691 (reused) (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

@@ -1,12 +1,12 @@
 # Round 4 handoff and next steps (MG-610)
 
 Written 2026-12-02 and updated 2026-12-03 at the end of the Round 4 campaign (AI-first studio, MG-582..MG-610 plus the owner amendment
-MG-611). The Round 3 handoff stays the record of Round 3: [docs/round3/handoff.md](../round3/handoff.md). The open-work
+MG-611). The Round 3 handoff stays the record of Round 3: [docs/lab/engineering/rounds/round3/handoff.md](../round3/handoff.md). The open-work
 and owner-action lists below are checked against the live ledger by `python -I scripts/handoff_check.py` (CTest
 `governance.handoff`, rules H10..H12): a Round 4 record that is not passed but missing here fails the check, and items
 that pass after this was written are reported as information. Current numbers always come from the ledger and the
-generated reports ([final reconciliation](../release/final-reconciliation.md),
-[release readiness](../release/release-readiness.md)), not from this page.
+generated reports ([final reconciliation](../../release/final-reconciliation.md),
+[release readiness](../../release/release-readiness.md)), not from this page.
 
 ## Status
 
@@ -68,15 +68,15 @@ gh run list --branch main --limit 5
 ```
 
 Then start Claude Code in the repository and paste the one-shot prompt below. The newest checkpoint is
-[2026-12-03-01](../../.autonomy/checkpoints/2026-12-03-01.md).
+[2026-12-03-01](../../../../../.autonomy/checkpoints/2026-12-03-01.md).
 
 ## One-shot prompt for the next session
 
 ```text
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
-newest checkpoint under .autonomy/checkpoints/, docs/round4/handoff.md, docs/round4/round4-plan.md,
-docs/release/release-readiness.md and docs/release/final-reconciliation.md. Round 4 (MG-582..MG-610 plus MG-611) is the
+newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round4/handoff.md, docs/lab/engineering/rounds/round4/round4-plan.md,
+docs/lab/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 4 (MG-582..MG-610 plus MG-611) is the
 active scope. Do not re-append ledger entries or rewrite historical records.
 
 1. Round 4 is complete apart from owner-only checks. Run the resume commands; if any Round 4 record is not pass,
@@ -117,7 +117,7 @@ The earlier owner sub-gates (MG-092 .. MG-579) remain listed in the Round 3 hand
 |---|---|---|
 | MG-608 | owner Narrator checks | NR-R4, HC-R4 and AX-R4 below |
 | MG-609 | owner visual review of native screenshots | look at `.autonomy/evidence/MG-609/native-20261203T030258Z` (after the dock tab strip fix; the first capture `native-20261203T012311Z` shows the defect) and record the review |
-| NR-R4 | Narrator over the Round 4 surfaces (MG-608) | protocol in `docs/round4/accessibility-gate.md` |
+| NR-R4 | Narrator over the Round 4 surfaces (MG-608) | protocol in `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | HC-R4 | High-contrast walk-through (MG-608) | studio High contrast theme and a Windows contrast theme |
 | AX-R4 | Axe.Windows or FastPass scan (MG-608) | the owner installs the tool; nothing downloads automatically |
 | SCREENSHOT-REVIEW | Visual review of the native screenshots (MG-609) | same as MG-609 |
@@ -155,12 +155,12 @@ no musical-quality claim. The spend ledger `.autonomy/evidence/real-runs-2026120
 | Topic | Limitation | Evidence |
 |---|---|---|
 | Real-provider runs | The per-role tool sets (MG-611) are exercised by one real Claude run (35 tool calls) and one Qwen run (no tool calls); no quality benefit is claimed. The AI song flow runs only the coordinator's six roles. | `.autonomy/evidence/MG-607/real-claude-aisong/README.md` `docs/lab/engineering-plan.md` |
-| Tool loop resume | An interrupted tool loop is resumable by the person (Resume interrupted run); single requests outside a tool loop are sent again on resume. | `docs/round2-owner-review.md` |
-| Accessibility | Narrator, high-contrast and Axe.Windows checks of the Round 4 surfaces are owner-pending; contrast on the custom-drawn Edit and Arrange pages and stylesheet-only colours is not measured. | `docs/round4/accessibility-gate.md` |
+| Tool loop resume | An interrupted tool loop is resumable by the person (Resume interrupted run); single requests outside a tool loop are sent again on resume. | `docs/lab/engineering/rounds/round2/owner-review.md` |
+| Accessibility | Narrator, high-contrast and Axe.Windows checks of the Round 4 surfaces are owner-pending; contrast on the custom-drawn Edit and Arrange pages and stylesheet-only colours is not measured. | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | Screenshots | Native screenshots were re-captured (MG-609); their visual review is owner-only. | `.autonomy/evidence/MG-609/native-20261203T030258Z/README.md` |
 | Hosted CI | `test_local_detect` and `test_real_validation_connect` fail only on the hosted runner (Qt 6.8.3); cause not yet named. | `.github/workflows/windows-ci.yml` |
-| Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `docs/release/release-readiness.md` |
-| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/guides/owner-validation.md` |
+| Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `docs/lab/engineering/release/release-readiness.md` |
+| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/engineering/reports/owner-validation.md` |
 
 ## Future backlog
 
@@ -171,4 +171,4 @@ In priority order; each item names its source. Nothing here starts before the ow
 3. Research engineering plan `docs/lab/engineering-plan.md` (proposals EP-1..EP-26, no MG IDs yet). P0 items: EP-1 run the melody, bass, rhythm, orchestrator and form roles in the AI song flow; EP-2 harmony-aware themes; EP-3 the theme-recurrence metric reads 0 for MGL songs; EP-5 anti-gaming guards for search and ranking; EP-6 degenerate corpus leads; EP-7 MCP compile, refine and export gaps. Also EP-20 melody metrics over every lead, EP-21 gate ranges from REGISTER/PROGRAM, EP-22 chord-aware lead engines, EP-23 product prompts vs the prompt kit, EP-24 plan lint, EP-26 keep refused plan text (EP-25, the brief tempo and metre from the prose, was fixed in Round 4 on 2026-12-03 at the owner's request).
 4. Song and album production strategy `docs/lab/production-strategy.md` (Claude for the high-leverage stages, Qwen for volume, the owner listens blind); needs its own owner spend cap.
 5. Build proposals not yet taken: a compiler cache (sccache) and further project-count reduction (each test program is still its own OBJECT library); compare the Release ctest time of the consolidated runners with the earlier 500 s baseline (`tests/CMakeLists.txt`).
-6. Carry over the Round 3 backlog items still open in `docs/round3/handoff.md` (performance, packaging, CI Qt version).
+6. Carry over the Round 3 backlog items still open in `docs/lab/engineering/rounds/round3/handoff.md` (performance, packaging, CI Qt version).

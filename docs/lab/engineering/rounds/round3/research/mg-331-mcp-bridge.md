@@ -1,7 +1,7 @@
 # MG-331 MCP bridge: research notes
 
-Round 3 research note (one file per feature). Source S525 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. The MCP security best
+Round 3 research note (one file per feature). Source S525 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. The MCP security best
 practices page of the same revision is already registered as S076 (MG-196) and was re-read on 2026-11-30 for this
 feature (sections "Local MCP Server Compromise", "Scope Minimization"). Claims are paraphrased.
 

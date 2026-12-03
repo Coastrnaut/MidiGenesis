@@ -165,7 +165,7 @@ std::vector<MetricSpec> baselineSpecs() {
 }
 
 // MG-275: per-metric source statement, assigned per family from that family's research (register ids from
-// docs/research/source-register.md; no new claims). Implementations are original project code.
+// docs/lab/engineering/research/source-register.md; no new claims). Implementations are original project code.
 std::string familySource(const std::string& family) {
     if (family.rfind("baseline.", 0) == 0)
         return "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031";

@@ -12,7 +12,7 @@ Three new sources (S970..S972), official documentation read once each on 2026-12
 Findings applied:
 
 - The MG-299 module list predates MG-429: Qt OpenGL and OpenGLWidgets are now linked optionally; the packaging review
-  and license register gained a Round 3 amendment, and `docs/release/packaging.md` carries the checked list.
+  and license register gained a Round 3 amendment, and `docs/lab/engineering/release/packaging.md` carries the checked list.
 - The package installs only `midigenesis.exe` and `midigenesis_studio.exe`; the Round 3 workspace CLI and the MCP server
   are not installed (known gap, backlog).
 - Tension recorded, not resolved: OD-2 ships app-local CRT DLLs (allowed by S200) while S970 and S971 recommend the

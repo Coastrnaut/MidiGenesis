@@ -1,7 +1,7 @@
 # MG-343 Periodic checkpoint: research notes
 
-Round 3 research note (one file per feature). New sources S642 and S643 are registered in docs/research/sources.json
-and docs/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S640 (QTimer). Claims
+Round 3 research note (one file per feature). New sources S642 and S643 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S640 (QTimer). Claims
 are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

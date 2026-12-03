@@ -1,6 +1,6 @@
 # MG-483 Provider profile IDs: research notes
 
-Round 3 research note. Sources are registered in docs/research/sources.json and source-register.md (S403-S405). Each
+Round 3 research note. Sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S403-S405). Each
 was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

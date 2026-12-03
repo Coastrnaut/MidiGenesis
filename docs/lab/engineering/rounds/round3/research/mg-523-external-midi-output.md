@@ -1,6 +1,6 @@
 # MG-523 External MIDI output: research notes
 
-These are Round 3 research notes. On 2026-11-30 the pages listed below were fetched read-only, and the exact sections named were read. All claims are paraphrased. S602 and S151 were already registered; their informs lists now include MG-523. The output uses WinMM, the same interface MG-521 uses for input; the reasons are in docs/round3/research/mg-521-midi-input.md.
+These are Round 3 research notes. On 2026-11-30 the pages listed below were fetched read-only, and the exact sections named were read. All claims are paraphrased. S602 and S151 were already registered; their informs lists now include MG-523. The output uses WinMM, the same interface MG-521 uses for input; the reasons are in docs/lab/engineering/rounds/round3/research/mg-521-midi-input.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

@@ -1,7 +1,7 @@
 # MG-530 Custom piano accessibility: research note
 
 Round 3 research note. Access date for every new source: 2026-12-01. Related: [keyboard.md](../ux/keyboard.md),
-[accessibility.md](accessibility.md) (MG-308 checklist A11Y-06, A11Y-13, A11Y-16), [specs/530](../../../specs/530-mg-530-custom-piano-accessibility/spec.md).
+[accessibility.md](accessibility.md) (MG-308 checklist A11Y-06, A11Y-13, A11Y-16), [specs/530](../../../../../../specs/530-mg-530-custom-piano-accessibility/spec.md).
 
 ## Scope and non-goals
 

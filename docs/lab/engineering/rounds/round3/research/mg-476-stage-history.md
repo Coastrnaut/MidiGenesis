@@ -1,7 +1,7 @@
 # MG-476 Stage history: research notes
 
 Round 3 research note. One new source (S855) and one registered source (S744) inform MG-476; both are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

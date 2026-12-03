@@ -1,7 +1,7 @@
 # MG-330 Composer session bridge: research notes
 
-Round 3 research note (one file per feature). Source S524 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
+Round 3 research note (one file per feature). Source S524 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
 Design basis: ADR R3-0001 ownership table and autocreator.md sections 2 (panel owns state and coordinator separately;
 approval copies the score), 5 (persist validated candidates and decisions; resume from a committed boundary; no
 automatic network on reopen) and 6 (truthful task states such as interrupted).

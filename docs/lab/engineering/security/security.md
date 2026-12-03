@@ -3,8 +3,8 @@
 MidiGenesis is a local desktop tool. This page lists what it trusts, what it does not, and which
 tests enforce each rule.
 
-The full threat model (MG-144) is [security/threat-model.md](security/threat-model.md), generated from
-the machine-readable [security/threat-register.json](security/threat-register.json). Every mitigation
+The full threat model (MG-144) is [security/threat-model.md](threat-model.md), generated from
+the machine-readable [security/threat-register.json](threat-register.json). Every mitigation
 it calls implemented cites a registered test, and open risks name the feature that closes them. CTest
 `governance.threat_model` checks the register and the tool-surface policy: no command shells, and
 process launches or network transports only in the allowlisted worker host, extension sandbox and
@@ -130,7 +130,7 @@ guarded LLM transport.
 
 Provider data flow in workspace projects, optional encrypted transcripts and their retention, archive, backup and
 export exclusions, credential controls and the project audit are described in the
-[privacy and security guide](guides/privacy-security.md) (MG-576). Its threat table maps the Round 3 register threats
+[privacy and security guide](../../../guides/privacy-security.md) (MG-576). Its threat table maps the Round 3 register threats
 (T26 to T32) to their tests and is checked against the register by CTest `docs.guide_privacy_security`.
 
 ## Untrusted inputs and how they are bounded

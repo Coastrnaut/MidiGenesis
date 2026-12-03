@@ -1,6 +1,6 @@
 # Research notes: MG-313 Error and trust language
 
-Sources: S380, S327, S310, S396, S397, S398 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S380, S327, S310, S396, S397, S398 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

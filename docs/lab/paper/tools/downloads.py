@@ -1,4 +1,4 @@
-"""Download the paper's source PDFs listed in sources.json (tools/build_sources.py) into docs/pdf (gitignored).
+"""Download the paper's source PDFs listed in sources.json (tools/build_sources.py) into docs/lab/pdf (gitignored).
 
 Only the pdf_url values recorded in sources.json are fetched. An arXiv work with no recorded URL is resolved through
 OpenAlex (doi 10.48550/arXiv.<id>; optional API key read from --openalex-key-file or OPENALEX_KEY_FILE and sent only
@@ -31,7 +31,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAPER = os.path.dirname(HERE)
 REPO = os.path.abspath(os.path.join(PAPER, "..", "..", ".."))
-DEFAULT_OUT = os.path.join(REPO, "docs", "pdf")  # gitignored (docs/pdf/.gitignore); never git-add it
+DEFAULT_OUT = os.path.join(REPO, "docs", "lab", "pdf")  # gitignored (docs/lab/pdf/.gitignore); never git-add it
 DEFAULT_REPORT = os.path.join(os.environ.get("TEMP", PAPER), "downloads-report.json")
 UA = "MidiGenesis-research-downloader/1.0"
 ARXIV_HOSTS = ("arxiv.org", "export.arxiv.org", "www.arxiv.org")
@@ -134,7 +134,7 @@ def openalex_arxiv(aid, key_file, timeout):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--sources", default=os.path.join(PAPER, "sources.json"))
-    ap.add_argument("--out", default=DEFAULT_OUT, help="target folder (default docs/pdf)")
+    ap.add_argument("--out", default=DEFAULT_OUT, help="target folder (default docs/lab/pdf)")
     ap.add_argument("--dry-run", action="store_true", help="show what would be fetched; no network")
     ap.add_argument("--verify", action="store_true", help="hash-check existing files only; no network")
     ap.add_argument("--only", nargs="+", metavar="WORK_KEY")

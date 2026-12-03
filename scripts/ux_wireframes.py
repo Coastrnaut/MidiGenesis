@@ -4,7 +4,7 @@
 Usage:
   python -I scripts/ux_wireframes.py render [--root DIR]   # screens.json -> 14 SVGs + generated section of wireframes.md
   python -I scripts/ux_wireframes.py check  [--root DIR]   # validate files; exit 0 ok, 1 defects, 2 unreadable input
-The layout specifications in docs/round3/ux/wireframes/screens.json are written by hand; this script only draws them
+The layout specifications in docs/lab/engineering/rounds/round3/ux/wireframes/screens.json are written by hand; this script only draws them
 with the documented responsive rules. Output is deterministic; check re-renders in memory and fails on any drift.
 Neutral greys only, text >= 12 px. No network, standard library only.
 """
@@ -300,7 +300,7 @@ def doc_section(spec):
 
 
 def paths(root):
-    ux = Path(root) / "docs" / "round3" / "ux"
+    ux = Path(root) / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
     return ux / "wireframes" / "screens.json", ux / "wireframes", ux / "wireframes.md", ux / "capability-map.md"
 
 

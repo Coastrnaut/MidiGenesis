@@ -1,6 +1,6 @@
 # MG-365 Conflict resolution: research notes
 
-Round 3 research note. New source S634 is registered in docs/research/sources.json and source-register.md (read live
+Round 3 research note. New source S634 is registered in docs/lab/engineering/research/sources.json and source-register.md (read live
 on 2026-11-30 as a read-only page fetch; claims paraphrased). S520 (optimistic offline lock) and S633 (declared
 prerequisites, MG-364) are reused.
 

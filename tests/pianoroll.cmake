@@ -25,7 +25,7 @@ set_tests_properties(core.pianoroll_layers PROPERTIES PASS_REGULAR_EXPRESSION "p
 # MG-410: track palette from the embedded MG-312 tokens; contrast/CVD, cues, label ink, custom colours.
 mg_test_program(mg_core_tests pianoroll_palette_check core_standalone/pianoroll_palette_check.cpp)
 target_link_libraries(pianoroll_palette_check PRIVATE mg_core)
-target_compile_definitions(pianoroll_palette_check PRIVATE MG_TOKENS_FILE="${PROJECT_SOURCE_DIR}/docs/round3/design/tokens.json")
+target_compile_definitions(pianoroll_palette_check PRIVATE MG_TOKENS_FILE="${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round3/design/tokens.json")
 mg_apply_flags(pianoroll_palette_check)
 add_test(NAME core.pianoroll_palette COMMAND mg_core_tests pianoroll_palette_check)
 set_tests_properties(core.pianoroll_palette PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_palette_check: OK" TIMEOUT 300)

@@ -1,7 +1,7 @@
 # MG-332 CLI bridge: research note
 
 Feature: workspace-enabled command line `midigenesis_ws` and MCP host `midigenesis_ws_mcp`. Spec:
-specs/332-mg-332-cli-bridge/. Decision context: ADR R3-0001 decision B (docs/round3/adr/0001-workspace.md).
+specs/332-mg-332-cli-bridge/. Decision context: ADR R3-0001 decision B (docs/lab/engineering/rounds/round3/adr/0001-workspace.md).
 
 | Source | Claim used (paraphrase) | Decision | Test |
 |---|---|---|---|

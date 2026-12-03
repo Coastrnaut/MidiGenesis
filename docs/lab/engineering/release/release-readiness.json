@@ -48,42 +48,42 @@
       "holds": [],
       "findings": [
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop an...",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen bas...",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "notes100k whole-song zoom misses 33 ms on the raster path (MG-544).",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "Archive import takes seconds to tens of seconds on every size (MG-550).",
           "blocking": true
         },
         {
-          "source": "docs/round3/performance/gate-manifest.json",
+          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
           "text": "The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large.",
           "blocking": true
         }

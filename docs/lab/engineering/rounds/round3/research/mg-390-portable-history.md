@@ -1,7 +1,7 @@
 # MG-390 Portable history: research notes
 
-Round 3 research note (one file per feature). Source S874 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. MG-347/MG-353 sources cover
+Round 3 research note (one file per feature). Source S874 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. MG-347/MG-353 sources cover
 the consistent snapshot and the archive container. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

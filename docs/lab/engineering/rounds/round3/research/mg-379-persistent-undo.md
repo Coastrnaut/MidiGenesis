@@ -1,7 +1,7 @@
 # MG-379 Persistent undo: research notes
 
-Round 3 research note (one file per feature). Source S654 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. S521 (QUndoStack, MG-327)
+Round 3 research note (one file per feature). Source S654 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. S521 (QUndoStack, MG-327)
 is reused for the redo rule. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

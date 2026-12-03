@@ -1,6 +1,6 @@
 # Keyboard action map (MG-527)
 
-Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../specs/527-mg-527-keyboard-action-map/spec.md), [research note](../research/keyboard-action-map.md).
+Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../../../../specs/527-mg-527-keyboard-action-map/spec.md), [research note](../research/keyboard-action-map.md).
 
 ## Conventions
 
@@ -249,7 +249,7 @@ Automated evidence only. The table shows that the key paths exist and work in Qt
 The Studio 2.0 shell (MG-393 onward; the default since the MG-406 parity gate, with the classic studio behind
 `--shell=classic`) has every binding of the table above, unchanged, plus the commands below. Key overrides are one map
 for both shells (`keymap/` settings); CTest `test_shell_parity` compares every classic menu command's keys, default
-and overridden, with the Studio 2.0 window (docs/round3/ux/shell-parity.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
+and overridden, with the Studio 2.0 window (docs/lab/engineering/rounds/round3/ux/shell-parity.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
 compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
 transport stay as they are.
 

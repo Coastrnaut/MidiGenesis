@@ -1,7 +1,7 @@
 # MG-378 Revision metadata: research notes
 
-Round 3 research note (one file per feature). Source S653 is registered in docs/research/sources.json and
-docs/research/source-register.md. It was read live on 2026-11-30 as a read-only page fetch (about two thirds of the
+Round 3 research note (one file per feature). Source S653 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md. It was read live on 2026-11-30 as a read-only page fetch (about two thirds of the
 page). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

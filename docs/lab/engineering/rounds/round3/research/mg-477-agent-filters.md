@@ -1,7 +1,7 @@
 # MG-477 Agent filters: research notes
 
-Round 3 research note. Two new sources (S860, S861) inform MG-477; both are recorded in docs/research/sources.json and
-docs/research/source-register.md.
+Round 3 research note. Two new sources (S860, S861) inform MG-477; both are recorded in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

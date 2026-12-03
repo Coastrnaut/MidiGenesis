@@ -24,7 +24,7 @@ Field rules (contract: specs/309-mg-309-information-architecture/contracts/capab
 
 Cross-reference hooks:
 
-- MG-302 (baseline UX inventory, produced concurrently): when `docs/round3/ux/*inventory*.json` is merged, the
+- MG-302 (baseline UX inventory, produced concurrently): when `docs/lab/engineering/rounds/round3/ux/*inventory*.json` is merged, the
   checker also requires every `objectName` in it to be mapped. Until then it prints "MG-302 cross-check: skipped".
 - MG-303 (task analysis): verify discovery paths against the journey flows when merged; duplicated provider controls
   flagged below are input for consolidation.

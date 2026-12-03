@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate docs/guides/feature-evidence.md from .autonomy/ledger.json (MG-126). Standard library only.
+"""Generate docs/lab/engineering/reports/feature-evidence.md from .autonomy/ledger.json (MG-126). Standard library only.
 
 Usage:
-  python scripts/feature_evidence.py            write docs/guides/feature-evidence.md
+  python scripts/feature_evidence.py            write docs/lab/engineering/reports/feature-evidence.md
   python scripts/feature_evidence.py --check    exit 1 if the file is out of date
   python scripts/feature_evidence.py --stdout   print instead of writing
 
@@ -21,7 +21,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LEDGER = ROOT / ".autonomy" / "ledger.json"
-OUT = ROOT / "docs" / "guides" / "feature-evidence.md"
+OUT = ROOT / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md"
 LINK_PREFIX = "../../"  # from docs/guides/ to the repository root
 TEST_DIRS = ("tests/unit", "tests/qt", "tests/gui", "tests/oracles", "tests/scripts", "tests/cmake")
 

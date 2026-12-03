@@ -44,7 +44,7 @@ test oracle that executes the schema DDL (MG-319); it is never a runtime depende
 
 ## Alternatives
 
-Cells cite sources from docs/research/source-register.md (S360..S377) or the local availability table above.
+Cells cite sources from docs/lab/engineering/research/source-register.md (S360..S377) or the local availability table above.
 
 | Option | Durability (local disk) | Multi-table transactions | Referential integrity | Consistent live backup | Payload bounds | Licence | Version pinning | Qt dependence | Offline availability now | CLI/MCP impact |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -168,5 +168,5 @@ creates a new revision in a workspace and never overwrites the original file.
 S360 WAL; S361 pragmas; S362 foreign keys; S363 online backup; S364 SQLite copyright; S365 Qt SQL drivers;
 S366 Qt threads and SQL; S367 RFC 9562; S368 how to corrupt; S369 limits; S370 RFC 8785; S371 FIPS 180-4;
 S372 Git objects; S373 Git hash transition; S374 SQLite over a network; S375 SQLite as application file format;
-S376 BEGIN TRANSACTION; S377 STRICT tables. Full entries: docs/research/source-register.md; research note:
-docs/round3/research/workspace-storage.md.
+S376 BEGIN TRANSACTION; S377 STRICT tables. Full entries: docs/lab/engineering/research/source-register.md; research note:
+docs/lab/engineering/rounds/round3/research/workspace-storage.md.

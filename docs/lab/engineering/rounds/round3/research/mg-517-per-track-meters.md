@@ -1,6 +1,6 @@
 # MG-517 Per-track meters: research notes
 
-Round 3 research note. Sources are registered in docs/research/sources.json and source-register.md (S540 new; S480 registered by MG-512 and reused, its informs list extended).
+Round 3 research note. Sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S540 new; S480 registered by MG-512 and reused, its informs list extended).
 Each was read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

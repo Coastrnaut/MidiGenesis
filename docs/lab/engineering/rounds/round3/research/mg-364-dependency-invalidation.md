@@ -1,6 +1,6 @@
 # MG-364 Dependency invalidation: research notes
 
-Round 3 research note. New source S633 is registered in docs/research/sources.json and source-register.md (read live
+Round 3 research note. New source S633 is registered in docs/lab/engineering/research/sources.json and source-register.md (read live
 on 2026-11-30 as a read-only page fetch; claims paraphrased). The footprint and lock definitions are reused from
 MG-206 and MG-202; S520 (optimistic offline lock, MG-327) remains the basis for stale refusal at approval time.
 

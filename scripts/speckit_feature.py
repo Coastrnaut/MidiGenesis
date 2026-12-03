@@ -19,7 +19,7 @@ DEP = re.compile(r"^\*\*Dependency:\*\* ([^.]+)\. \*\*Spec slug:\*\* ([a-z0-9-]+
 
 
 def plan_files(root: Path) -> list:
-    return [root / "autocreator.md", *sorted((root / "docs").glob("round*/round*-plan.md"))]
+    return [root / "docs/lab/engineering/autocreator.md", *sorted((root / "docs" / "lab" / "engineering" / "rounds").glob("round*/round*-plan.md"))]
 
 
 def plan_entry(fid: str, root: Path = ROOT):

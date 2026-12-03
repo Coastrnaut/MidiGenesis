@@ -107,7 +107,7 @@ Round 2 uses general-purpose language models as planners for MidiGenesis' own en
 - **MCP.** The `midigenesis_mcp` server lets an MCP host call MidiGenesis tools directly ([API and MCP setup](api-mcp-setup.md)).
 - **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis does not ship, download or
   connect symbolic-music neural models and has no model tokenizer. The historical round-1 candidate list is kept in
-  [docs/archive/round1-neural-candidates.json](../archive/round1-neural-candidates.json). Old requests or projects
+  [docs/lab/engineering/rounds/archive/round1-neural-candidates.json](../lab/engineering/rounds/archive/round1-neural-candidates.json). Old requests or projects
   that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
   "legacy neural engine removed (round 2)".
 - **SoundFonts / FluidSynth.** None bundled (the package ships no SoundFont and no SoundFont manifest). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and

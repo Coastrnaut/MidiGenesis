@@ -1,6 +1,6 @@
 # Research notes: MG-434 Track lanes
 
-Sources: S510, S427 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S510, S427 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

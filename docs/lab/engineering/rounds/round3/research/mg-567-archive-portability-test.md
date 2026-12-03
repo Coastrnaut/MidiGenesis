@@ -1,7 +1,7 @@
 # MG-567 Archive portability test: research notes
 
 Round 3 research note. One new source (S925) informs MG-567 and one earlier source is reused (S081); both are recorded
-in docs/research/sources.json and docs/research/source-register.md.
+in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

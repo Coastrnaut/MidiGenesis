@@ -12,7 +12,7 @@ all-go engineering verdict still reads "release: HOLD".
 
 ```powershell
 python -I scripts/release_readiness.py verify   # print; exit 1 on an integrity error, 2 on a missing input
-python -I scripts/release_readiness.py write    # docs/release/release-readiness.json and .md
+python -I scripts/release_readiness.py write    # docs/lab/engineering/release/release-readiness.json and .md
 python -I scripts/release_readiness.py check    # committed report equals a recomputation
 ```
 
@@ -26,7 +26,7 @@ not a CTest because every ledger record would make it stale.
 |---|---|---|---|
 | Workspace and durability | MG-317..MG-356 | MG-351 power cut | - |
 | Provider safety and privacy | MG-357..MG-376, MG-566, MG-576 | MG-286, MG-375 full real comparison, MG-496 | - |
-| Performance | MG-542..MG-551 | MG-429 GPU and Remote Desktop | every `blockers` entry of `docs/round3/performance/gate-manifest.json` |
+| Performance | MG-542..MG-551 | MG-429 GPU and Remote Desktop | every `blockers` entry of `docs/lab/engineering/rounds/round3/performance/gate-manifest.json` |
 | Accessibility | MG-537..MG-541, MG-568 | MG-540 Narrator, MG-541 walkthrough | - |
 | Fault suites | MG-558..MG-567 | MG-567 clean machine transfer | - |
 | Journeys | MG-466, MG-481, MG-511, MG-552..MG-557 | MG-431, MG-569 owner walkthrough | - |
@@ -60,7 +60,7 @@ pending, else go.
 
 ## Owner decisions reflected
 
-From [packaging-review.md](../licenses/packaging-review.md): OD-1 written source offer for Qt and FFmpeg, requested by
+From [packaging-review.md](../licenses-review/packaging-review.md): OD-1 written source offer for Qt and FFmpeg, requested by
 an issue in the GitHub repository; OD-2 Visual C++ runtime verified, then shipped; OD-3 Qt third-party attribution
 completeness (open); OD-4 hold; OD-5 Qwen named as the tested local model. Other owner decisions relayed by the lead
 and recorded in the ledger notes: real provider runs approved up to a 30 USD cap; REAPER installed (MG-104/MG-295 DAW

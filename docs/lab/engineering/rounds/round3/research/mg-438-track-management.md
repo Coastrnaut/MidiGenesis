@@ -1,6 +1,6 @@
 # MG-438 Track management: research notes
 
-This is a Round 3 research note. Its sources are registered in docs/research/sources.json and in source-register.md. S571 is new, and S505 now also informs MG-438. Both were read live on 2026-11-30 as read-only page fetches, and the claims below are paraphrased.
+This is a Round 3 research note. Its sources are registered in docs/lab/engineering/research/sources.json and in source-register.md. S571 is new, and S505 now also informs MG-438. Both were read live on 2026-11-30 as read-only page fetches, and the claims below are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

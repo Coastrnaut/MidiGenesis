@@ -1,6 +1,6 @@
 # MG-513 Tempo and meter playback: research notes
 
-This is a Round 3 research note. Its sources are registered in docs/research/sources.json and source-register.md (S481 and S085). S481 was read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased. S085 is the existing Round 2 entry, at bibliographic level only: the RP-001 PDF requires a member download, and it was neither fetched nor committed.
+This is a Round 3 research note. Its sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S481 and S085). S481 was read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased. S085 is the existing Round 2 entry, at bibliographic level only: the RP-001 PDF requires a member download, and it was neither fetched nor committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

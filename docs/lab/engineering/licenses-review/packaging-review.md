@@ -44,7 +44,7 @@ when the Qt kit provides them (optional accelerated piano-roll surface; the soft
 package built with them is expected to contain `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` (unmodified, dynamically
 linked, same LGPL-3.0 terms and written offer as the other Qt modules). This is not yet verified on a staged package;
 `check_package.py`, `sbom.py`, `distribution_check.py` and the OD-3 attribution coverage must be re-run before any
-release. `opengl32sw.dll` stays excluded. The module list is maintained in `docs/release/packaging.md`.
+release. `opengl32sw.dll` stays excluded. The module list is maintained in `docs/lab/engineering/release/packaging.md`.
 
 Change in MG-299: `THIRD_PARTY_NOTICES.md` now has the section "Qt and FFmpeg (LGPL): relinking and corresponding
 source" with each statement the checker requires (dynamic linking, unmodified, replace/relink, versions, source

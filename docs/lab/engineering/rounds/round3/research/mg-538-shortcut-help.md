@@ -1,7 +1,7 @@
 # MG-538 Shortcut help: research note
 
 Round 3 research note. Access date for the new source: 2026-12-01. Related: [keyboard.md](../ux/keyboard.md),
-[keyboard-action-map.md](keyboard-action-map.md) (MG-527), [specs/538](../../../specs/538-mg-538-shortcut-help/spec.md).
+[keyboard-action-map.md](keyboard-action-map.md) (MG-527), [specs/538](../../../../../../specs/538-mg-538-shortcut-help/spec.md).
 
 ## Scope and non-goals
 

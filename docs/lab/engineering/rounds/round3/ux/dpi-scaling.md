@@ -25,7 +25,7 @@ What the first run found (red phase):
     size; it scrolls inside the dock instead.
   - Consequence: in the 1400x900 default window, some Composer workbench controls now start scrolled out of view.
     Before the fix they were "visible" only because the window was taller than the screen. The MG-314 usability
-    baseline was re-recorded for this reason (`docs/round3/ux/usability-baseline.*`).
+    baseline was re-recorded for this reason (`docs/lab/engineering/rounds/round3/ux/usability-baseline.*`).
 - A tab bar's own scroll arrows, sized by the style, appeared as below their minimum size, and their shared name
   "Scroll Right" showed up as a duplicate in the MG-529 naming scan. They are now treated as parts of their tab bar,
   as spin-box arrows already were.

@@ -1,7 +1,7 @@
 # MG-480 Reviewer dashboard: research notes
 
 Round 3 research note. One new source (S866) and one registered source (S807) inform MG-480; both are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

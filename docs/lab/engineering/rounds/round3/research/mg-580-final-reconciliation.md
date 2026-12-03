@@ -1,7 +1,7 @@
 # MG-580 Final reconciliation: research notes
 
 No new external source. The extension builds on the repository's own MG-301 reconciliation (rules R1..R10, its
-53-case suite), the ledger's Round 3 activation record (`round3` block; provenance `docs/round3/ledger-append.json`),
+53-case suite), the ledger's Round 3 activation record (`round3` block; provenance `docs/lab/engineering/rounds/round3/ledger-append.json`),
 the evidence index and owner review generators, and the MG-571 release readiness gate.
 
 | Decision | Basis | Alternative rejected | Test |

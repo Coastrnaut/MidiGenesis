@@ -1,6 +1,6 @@
 // MG-600 Review hub in a Studio 2.0 window (offscreen) over a real temporary song workspace.
 // - Default and preference: Approvals first; the chosen section is stored per user and restored; unknown -> Approvals.
-// - Reachability (SC-001/SC-002): every item homed on Review in docs/round4/ux/ia-catalogue.json is walked from a
+// - Reachability (SC-001/SC-002): every item homed on Review in docs/lab/engineering/rounds/round4/ux/ia-catalogue.json is walked from a
 //   freshly shown hub with key presses only (Alt+section, then the action letter) and its view, inner tab or command
 //   button is shown after at most 2 steps; 0 pointer events. Commands that open modal dialogs are not pressed here: the
 //   button is checked to be shown and bound to the window's own action; the key path of a command is checked on a bare

@@ -6,7 +6,7 @@ failed, and how long the scripted run took on one loaded development host. They 
 rates, satisfaction or learnability.
 
 Tool: `task_success_harness` (tests/tools/task_harness), checker `scripts/task_success_check.py`, contract
-[specs/552-mg-552-task-success-harness/contracts/task-success-report.md](../../../specs/552-mg-552-task-success-harness/contracts/task-success-report.md),
+[specs/552-mg-552-task-success-harness/contracts/task-success-report.md](../../../../../../specs/552-mg-552-task-success-harness/contracts/task-success-report.md),
 research notes [task-success-harness.md](../research/task-success-harness.md) (S930, S931; S430, S431, S432 reused).
 
 ## Method
@@ -167,7 +167,7 @@ configured and no network object existed.
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 None in the re-recorded runs. The three gaps of the first recording were closed by follow-ups of their owning features
-(2026-12-01, docs/round3/migration.md "Follow-up amendments"):
+(2026-12-01, docs/lab/engineering/rounds/round3/migration.md "Follow-up amendments"):
 
 | Journey | Step (first recording) | Now | Owner |
 |---|---|---|---|

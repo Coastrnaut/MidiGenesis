@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "access_date": "2026-11-30",
-  "description": "MG-140 research source register. Every entry was verified by live retrieval on the access date; claims are paraphrased and limited to the recorded verification level. Human-readable view: docs/research/source-register.md. Validate: python -I scripts/research_check.py",
+  "description": "MG-140 research source register. Every entry was verified by live retrieval on the access date; claims are paraphrased and limited to the recorded verification level. Human-readable view: docs/lab/engineering/research/source-register.md. Validate: python -I scripts/research_check.py",
   "sources": [
     {
       "id": "S001",
@@ -3217,7 +3217,7 @@
       "method": "Four phases: affinity clustering of 168 candidate recommendations from industry, public articles and scholarship into 20 guidelines; an internal modified heuristic evaluation by 11 team members on 13 AI products reducing them to 18; a heuristic-evaluation style user study with 49 HCI practitioners on 20 products in 10 categories (785 examples, with clarity ratings); and an expert review of revised wordings by 11 UX/HCI experts.",
       "limitations": "Authors note a generality/specialization trade-off (weaker fit for non-GUI products and high-risk domains), deliberate exclusion of model-level principles not visible in the interface, trade-offs between guidelines (e.g. G13 vs G16), only light treatment of fairness and ethics, participants largely from one company, and some guidelines (G10, G14) hard to observe in a single session. The guidelines are not specific to music or creative tools.",
       "provenance_license": "Paper cited and paraphrased; no text, tables or figures copied; PDF not committed.",
-      "decision": "Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).",
+      "decision": "Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md).",
       "alternatives": "Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.",
       "test": "python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).",
       "informs": [
@@ -3295,7 +3295,7 @@
       "method": "Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.",
       "limitations": "General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.",
       "provenance_license": "NN/g article cited and paraphrased; heuristic names only; no text copied.",
-      "decision": "Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/round3/research/usability-heuristics.md).",
+      "decision": "Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/lab/engineering/rounds/round3/research/usability-heuristics.md).",
       "alternatives": "Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.",
       "test": "python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).",
       "informs": [
@@ -7315,7 +7315,7 @@
       "decision": "MG-337: durability evidence is limited to process kill and simulated I/O faults; the save status says saved after a verified commit, and no power-cut or hardware guarantee is claimed (consistent with S368).",
       "design_hypothesis": "Separating process-level evidence from hardware behaviour keeps the saved indicator truthful without overclaiming.",
       "alternatives": "Claiming zero data loss (rejected: not provable by software tests); adding write-through file flags (rejected: the engine already syncs on commit in FULL mode, S361).",
-      "test": "docs/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions",
+      "test": "docs/lab/engineering/rounds/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions",
       "informs": [
         "MG-337",
         "MG-338"
@@ -8224,7 +8224,7 @@
       "decision": "MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.",
       "design_hypothesis": "WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.",
       "alternatives": "Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).",
-      "test": "docs/round3/research/mg-521-midi-input.md (API decision)",
+      "test": "docs/lab/engineering/rounds/round3/research/mg-521-midi-input.md (API decision)",
       "informs": [
         "MG-521",
         "MG-523"
@@ -11572,7 +11572,7 @@
       "decision": "MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.",
       "design_hypothesis": "A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.",
       "alternatives": "DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).",
-      "test": "none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)",
+      "test": "none (deferred design recorded in docs/lab/engineering/rounds/round3/research/mg-355-portable-transcripts.md)",
       "informs": [
         "MG-355"
       ]
@@ -13959,7 +13959,7 @@
       "authors": "The Qt Company",
       "category": "api-spec",
       "claim": "windeployqt collects the Qt libraries, plugins and runtime dependencies of an executable by scanning it for its Qt dependencies; it copies the compiler runtime unless --no-compiler-runtime is given, and the page advises that end-user systems get the official Microsoft Visual C++ Redistributable rather than loose runtime DLLs from a developer machine.",
-      "decision": "MG-579: docs/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.",
+      "decision": "MG-579: docs/lab/engineering/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.",
       "design_hypothesis": "Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.",
       "doi": "none",
       "id": "S970",
@@ -13995,7 +13995,7 @@
       "locator": "Install the redistributable packages; Install individual redistributable files",
       "method": "Official documentation.",
       "provenance_license": "Documentation paraphrased; nothing copied.",
-      "test": "scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/release/packaging.md section 4",
+      "test": "scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/lab/engineering/release/packaging.md section 4",
       "title": "Redistribute Visual C++ Files",
       "url": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files",
       "venue": "Microsoft Learn (C++ documentation)",
@@ -14020,7 +14020,7 @@
       "locator": "Overview; Windows edition and licensing requirements",
       "method": "Official documentation.",
       "provenance_license": "Documentation paraphrased; nothing copied.",
-      "test": "docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)",
+      "test": "docs/lab/engineering/reports/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)",
       "title": "Windows Sandbox",
       "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-overview",
       "venue": "Microsoft Learn (Windows security documentation)",
@@ -15697,7 +15697,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "A lo-fi hip-hop preset should default to a slow tempo band of about 60-84 BPM, sparse drums and a short diatonic chord loop.",
       "alternatives": "A general hip-hop tempo band (85-100 BPM).",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 lofi_hiphop tempo band 60-84 BPM (default 74), sparse loop form.",
       "informs": [
         "MG-635"
@@ -15722,7 +15722,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "Treat lofi hip hop as a distinct, documented genre rather than a variant of downtempo or general hip hop.",
       "alternatives": "Fold it into the existing downtempo profile.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 separate lofi_hiphop profile.",
       "informs": [
         "MG-635"
@@ -15747,7 +15747,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "Sample-based hip-hop beats use light sixteenth swing; a ratio near 1.2:1 maps to the swing_16th groove at amount 0.25 (ratio 1.18:1).",
       "alternatives": "Triplet (2:1) swing; no swing.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 lofi_hiphop groove swing_16th at 0.25.",
       "informs": [
         "MG-635"
@@ -15772,7 +15772,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "Hip-hop and R&B presets use laid-back or swung placement with generous humanization; the trap preset stays on the grid with little humanization.",
       "alternatives": "Identical straight timing for every urban-pop preset.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 rnb laid_back groove; lofi_hiphop humanization; trap straight groove with low humanization.",
       "informs": [
         "MG-635"
@@ -15797,7 +15797,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "A trap preset programs about 140 BPM with a half-time snare, straight (unswung) timing and a triplet percussion layer over the hi-hat grid.",
       "alternatives": "Programming at the felt tempo of about 70 BPM.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 trap tempo 130-160 (default 140), drums_half_time, straight groove, rg_hemiola percussion.",
       "informs": [
         "MG-635"
@@ -15822,7 +15822,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "A trap preset keeps the beat sparse and slow-feeling and gives triplet figures a place in the texture.",
       "alternatives": "Dense sixteenth-note textures.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 trap sparse roles and triplet (hemiola) layer.",
       "informs": [
         "MG-635"
@@ -15847,7 +15847,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "An R&B preset uses short fixed loops of extended (seventh and ninth) chords from the jazz grammar with an independent bass line.",
       "alternatives": "Triadic pop harmony.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 rnb jazz grammar, one chord per bar, anticipating bass.",
       "informs": [
         "MG-635"
@@ -15872,7 +15872,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "Pop and rock presets use verse, prechorus, chorus and bridge sections, with chorus energy and texture above the verse.",
       "alternatives": "Strophic or AABA forms.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 pop form intro, verse, prechorus, chorus x2, bridge, chorus, outro; rock verse-chorus with solo.",
       "informs": [
         "MG-635"
@@ -15897,7 +15897,7 @@
       "provenance_license": "Cited and paraphrased only; no text copied.",
       "design_hypothesis": "Pop and rock presets favour the diatonic major grammar with frequent IV, one chord per bar.",
       "alternatives": "Modal (dorian/mixolydian) harmony as default.",
-      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md",
+      "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
       "decision": "MG-635 pop and rock use the pop grammar in major keys.",
       "informs": [
         "MG-635"
@@ -18526,11 +18526,11 @@
     },
     "MG-568": {
       "sources": [],
-      "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/round3/research/mg-568-accessibility-usability-test.md)."
+      "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/lab/engineering/rounds/round3/research/mg-568-accessibility-usability-test.md)."
     },
     "MG-569": {
       "sources": [],
-      "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/round3/research/mg-569-owner-walkthrough-protocol.md)."
+      "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/lab/engineering/rounds/round3/research/mg-569-owner-walkthrough-protocol.md)."
     },
     "MG-570": {
       "sources": [
@@ -18642,7 +18642,7 @@
     },
     "MG-571": {
       "sources": [],
-      "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/round3/research/mg-571-release-readiness-gate.md."
+      "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/lab/engineering/rounds/round3/research/mg-571-release-readiness-gate.md."
     },
     "MG-579": {
       "sources": [
@@ -18653,11 +18653,11 @@
     },
     "MG-580": {
       "sources": [],
-      "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/round3/research/mg-580-final-reconciliation.md."
+      "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/lab/engineering/rounds/round3/research/mg-580-final-reconciliation.md."
     },
     "MG-581": {
       "sources": [],
-      "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/round3/research/mg-581-handoff-and-next-steps.md."
+      "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/lab/engineering/rounds/round3/research/mg-581-handoff-and-next-steps.md."
     },
     "MG-583": {
       "sources": [

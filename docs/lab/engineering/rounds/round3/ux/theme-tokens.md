@@ -22,7 +22,7 @@ words and the save state: window renders made on the host's Windows platform, `.
 
 ## Semantic icons
 
-The only icons are the 16 original MG-312 drawings (`docs/round3/design/icons/`), embedded at build time and drawn as
+The only icons are the 16 original MG-312 drawings (`docs/lab/engineering/rounds/round3/design/icons/`), embedded at build time and drawn as
 vectors in the text colour of the control that shows them, at the display's device pixel ratio. An icon never stands
 alone:
 

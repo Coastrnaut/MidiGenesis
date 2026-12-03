@@ -1,7 +1,7 @@
 # MG-388 Candidate promotion: research notes
 
-Round 3 research note (one file per feature). Source S871 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. S652 (content addressing)
+Round 3 research note (one file per feature). Source S871 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. S652 (content addressing)
 and S656 (branch creation) were registered earlier and also inform this feature. Claims are paraphrased. Nothing was
 downloaded or committed.
 

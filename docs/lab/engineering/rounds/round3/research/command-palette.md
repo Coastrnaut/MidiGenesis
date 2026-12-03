@@ -1,7 +1,7 @@
 # MG-401 Command palette: research notes
 
-Round 3 research note (one file per feature). New source S725 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-12-01, read-only page fetch). S380 (NN/g heuristics) and the MG-527
+Round 3 research note (one file per feature). New source S725 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-12-01, read-only page fetch). S380 (NN/g heuristics) and the MG-527
 Windows keyboard sources were registered earlier. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

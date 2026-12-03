@@ -1,7 +1,7 @@
 # MG-449 Prompt templates: research notes
 
 Round 3 research note. Two new sources (S802, S803) and three registered sources (S439, S441, S800) inform MG-449; all
-are recorded in docs/research/sources.json and docs/research/source-register.md.
+are recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

@@ -1,7 +1,7 @@
 # MG-465 Composer accessibility: research notes
 
 Round 3 research note. New source S833, read live on 2026-12-01 as a read-only page fetch (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused without new entries: S781 (Windows keyboard
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused without new entries: S781 (Windows keyboard
 conventions as used by MG-539..541), S723 (dock consolidation), S310 (Amershi et al.).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

@@ -1,7 +1,7 @@
 # MG-463 Cost and token view: research notes
 
 Round 3 research note. New source S831, read live on 2026-12-01 as a read-only page fetch (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused without new entries: S065 (Messages API
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused without new entries: S065 (Messages API
 `usage` object), S074 (Claude pricing), S396 (NN/g error-message guidelines).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
