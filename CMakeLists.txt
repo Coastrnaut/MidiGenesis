@@ -24,6 +24,7 @@ option(MIDIGENESIS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MidiGenesisCompilerFlags)
+include(MidiGenesisCompilerCache)
 
 if(MIDIGENESIS_BUILD_QT)
     include(MidiGenesisQt)
@@ -42,3 +43,9 @@ if(MIDIGENESIS_BUILD_TESTS)
 endif()
 
 include(MidiGenesisInstall)
+
+# MG-639: no Qt code generation (AUTOGEN helper projects) for targets that link no Qt.
+if(MIDIGENESIS_BUILD_QT)
+    include(MidiGenesisAutogen)
+    mg_disable_autogen_without_qt()
+endif()

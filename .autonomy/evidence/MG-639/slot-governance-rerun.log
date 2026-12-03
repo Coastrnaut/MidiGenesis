@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 616: governance.round2_audit
+1/2 Test #616: governance.round2_audit ....................   Passed  491.60 sec
+    Start 630: governance.ledger_extend_round5_negative
+2/2 Test #630: governance.ledger_extend_round5_negative ...   Passed  549.71 sec
+
+100% tests passed out of 2
+
+Total Test time (real) = 1041.66 sec

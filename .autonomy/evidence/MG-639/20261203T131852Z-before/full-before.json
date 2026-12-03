@@ -1,0 +1,218 @@
+﻿{
+    "label":  "full-before",
+    "preset":  "windows-msvc",
+    "configuration":  "Release",
+    "target":  "",
+    "configure_args":  "",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "df3281c47d7212e0ddecbf779f5c8c528045b421",
+    "source_dirty":  false,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f",
+    "logical_processors":  32,
+    "vs_projects":  2329,
+    "autogen_projects":  3100,
+    "compiler_cache_status":  null,
+    "steps":  [
+                  {
+                      "step":  "configure",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --preset windows-msvc -B C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T13:18:57Z",
+                      "seconds":  443.2,
+                      "host_before":  {
+                                          "cpu_load_percent":  82,
+                                          "cl":  5,
+                                          "link":  0,
+                                          "msbuild":  96
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  100,
+                                         "cl":  24,
+                                         "link":  1,
+                                         "msbuild":  96
+                                     },
+                      "samples":  36,
+                      "cpu_load_mean":  86.9,
+                      "cpu_load_max":  100,
+                      "cl_max":  34,
+                      "msbuild_max":  112,
+                      "log":  "full-before-configure.log"
+                  },
+                  {
+                      "step":  "clean-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T13:26:28Z",
+                      "seconds":  4870.7,
+                      "host_before":  {
+                                          "cpu_load_percent":  100,
+                                          "cl":  22,
+                                          "link":  0,
+                                          "msbuild":  96
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  85,
+                                         "cl":  4,
+                                         "link":  0,
+                                         "msbuild":  48
+                                     },
+                      "samples":  426,
+                      "cpu_load_mean":  95.2,
+                      "cpu_load_max":  100,
+                      "cl_max":  33,
+                      "msbuild_max":  97,
+                      "log":  "full-before-clean-build.log"
+                  },
+                  {
+                      "step":  "noop-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T14:47:42Z",
+                      "seconds":  107.2,
+                      "host_before":  {
+                                          "cpu_load_percent":  100,
+                                          "cl":  7,
+                                          "link":  0,
+                                          "msbuild":  48
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  97,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  47
+                                     },
+                      "samples":  10,
+                      "cpu_load_mean":  98.4,
+                      "cpu_load_max":  100,
+                      "cl_max":  14,
+                      "msbuild_max":  56,
+                      "log":  "full-before-noop-build.log"
+                  },
+                  {
+                      "step":  "touch-test",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T14:49:32Z",
+                      "seconds":  78.9,
+                      "host_before":  {
+                                          "cpu_load_percent":  94,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  47
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  82,
+                                         "cl":  4,
+                                         "link":  0,
+                                         "msbuild":  47
+                                     },
+                      "samples":  8,
+                      "cpu_load_mean":  97.4,
+                      "cpu_load_max":  100,
+                      "cl_max":  4,
+                      "msbuild_max":  55,
+                      "log":  "full-before-touch-test.log"
+                  },
+                  {
+                      "step":  "touch-core",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T14:50:54Z",
+                      "seconds":  154.2,
+                      "host_before":  {
+                                          "cpu_load_percent":  93,
+                                          "cl":  4,
+                                          "link":  0,
+                                          "msbuild":  47
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  100,
+                                         "cl":  4,
+                                         "link":  1,
+                                         "msbuild":  48
+                                     },
+                      "samples":  14,
+                      "cpu_load_mean":  94.6,
+                      "cpu_load_max":  100,
+                      "cl_max":  5,
+                      "msbuild_max":  56,
+                      "log":  "full-before-touch-core.log"
+                  },
+                  {
+                      "step":  "touch-ast",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T14:53:31Z",
+                      "seconds":  3995.2,
+                      "host_before":  {
+                                          "cpu_load_percent":  100,
+                                          "cl":  3,
+                                          "link":  2,
+                                          "msbuild":  48
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  100,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  40
+                                     },
+                      "samples":  354,
+                      "cpu_load_mean":  94.5,
+                      "cpu_load_max":  100,
+                      "cl_max":  28,
+                      "msbuild_max":  64,
+                      "log":  "full-before-touch-ast.log"
+                  },
+                  {
+                      "step":  "ctest-list",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f -C Release -N",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T16:00:09Z",
+                      "seconds":  2.5,
+                      "host_before":  {
+                                          "cpu_load_percent":  100,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  40
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  100,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  40
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  100,
+                      "cpu_load_max":  100,
+                      "cl_max":  3,
+                      "msbuild_max":  40,
+                      "log":  "full-before-ctest-list.log"
+                  },
+                  {
+                      "step":  "ctest",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\f -C Release -j 8 --timeout 600 --output-on-failure --no-tests=error",
+                      "exit_code":  8,
+                      "started_utc":  "2026-12-03T16:00:14Z",
+                      "seconds":  2253.6,
+                      "host_before":  {
+                                          "cpu_load_percent":  100,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  40
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  60,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  46
+                                     },
+                      "samples":  201,
+                      "cpu_load_mean":  92.7,
+                      "cpu_load_max":  100,
+                      "cl_max":  26,
+                      "msbuild_max":  56,
+                      "log":  "full-before-ctest.log"
+                  }
+              ]
+}

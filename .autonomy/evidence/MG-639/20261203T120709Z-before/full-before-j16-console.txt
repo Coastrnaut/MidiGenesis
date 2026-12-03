@@ -1,0 +1,17 @@
+# MG-639 first before run (superseded policy): scripts/build_timing.ps1 at df3281c4, preset windows-msvc, Release,
+# fresh dir build/mg639-before-full, -j 16, normal priority, started 2026-12-03T12:07Z on a host shared with about six
+# agent builds. The script's console lines are copied verbatim below. The JSON was not written: the ctest step's
+# stderr line ("Errors while running CTest", 2 failing tests) raised a PowerShell NativeCommandError under
+# ErrorActionPreference=Stop and ended the script (fixed afterwards: commands now run through cmd start with output
+# redirected by cmd). The ctest wall time below is ctest's own "Total Test time (real)" from full-before-ctest.log.
+# The matching core run was stopped after its configure step when the lead changed the build policy to -j 8 at
+# below-normal priority; its partial logs were removed. These numbers are kept for reference only; the before/after
+# comparison uses the runs under the new policy.
+configure          exit=0     68.9 s  load mean 79.3% max 100%  cl max 26
+clean-build        exit=0  2,579.1 s  load mean 91.6% max 100%  cl max 47
+noop-build         exit=0     71.1 s  load mean 96.6% max 100%  cl max 20
+touch-test         exit=0     34.5 s  load mean 92.5% max 97%  cl max 7
+touch-core         exit=0     63.3 s  load mean 91.5% max 100%  cl max 19
+ctest-list         exit=0      1.6 s  load mean 93% max 93%  cl max 17
+ctest              exit=8   1196.35 s (ctest Total Test time)  1102 tests, 2 failed: core.melody_guards, test_studio
+projects: 2329 .vcxproj in build/mg639-before-full/MidiGenesis.slnx, of which 1550 autogen helpers
