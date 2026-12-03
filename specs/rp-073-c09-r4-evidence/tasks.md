@@ -112,3 +112,17 @@ Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R4 (ver
 - [X] T032 Answer must_answer: archive contents and readability without the app, the export-import tests that exist (MG-353, MG-390, MG-567) and what is untested (second machine, older or newer app version) per RP-146 must_answer (partial)
 - [X] T033 Record answers to overstated_links (ReproZip), directness_disputes (Hentschel), base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
 - [X] T034 Append screening rows and one search-log line (tag RP-073 redteam) per FR-005 (missing)
+
+## Phase 10: Convergence
+
+Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R4 links[Ryan 2014],
+contrary_reviews[Shabani, Berweck], argument_notes[C09-R4], engineering_citation_audit.minor[0],
+no_direct_search_review[C09-R4], claim_wording.r4_revised_text_proposal). Every fact re-read in the cached PDFs.
+
+- [X] T035 Fix the Ryan 2014 link: entailment per the reviewer's text (single formats, not archives); limitations add two Delphi panels of 12 and 13 experts, the 50 formats are the most frequent extensions in NARA federal-agency records (no music formats), compression and aggregation containers (zip, tar) deliberately excluded so the ZIP container is not covered, and six experts' note that XML text stays readable while its meaning may not; verdict "supports (indirect; expert opinion, formats only)"; remove the pending marker; update locator and verification per review-round4 links[Ryan 2014] (contradicts)
+- [X] T036 Replace C09-R4 `revised_text` with the reviewer's proposal (re-executing code or environments fail elsewhere or later; reading the tables needs the documented schema; second machine and other app versions untested) with a `wording_log` entry per review-round4 claim_wording.r4_revised_text_proposal and argument_notes[C09-R4] (contradicts)
+- [X] T037 Fix the C09-R4 `argument_note` and `note`: Ryan sentence without "(pending re-review)" as expert opinion on single formats (containers such as ZIP not rated); "executable archives" -> "re-executing code or environments"; add the schema condition; counts 3 counted (RO-Crate, CDE, Ryan), 0 direct per review-round4 argument_notes[C09-R4] and reasons[C09-R4] (contradicts)
+- [X] T038 Shabani et al.: limitations and bearing say recipe rebuilds on the authors' infrastructure over time, not transfers between machines per review-round4 contrary_reviews[Shabani] (partial)
+- [X] T039 Berweck 2012: locator printed p. 170; limitations say the figures are third-hand, reported via Gagne's InterPARES 2 overview of Longton's 2004 survey per review-round4 contrary_reviews[Berweck] (partial)
+- [X] T040 `redteam_response[10]`: cite blob addressing as MG-321 with the hash defined under MG-320; `redteam_response[8]`: drop "pending re-review" for Ryan per review-round4 engineering_citation_audit.minor[0] (partial)
+- [X] T041 Append "red team RP-146: 0 of 218 screened" to C09-R4 `no_direct_search`, update the Ryan screening row, and append one search-log line (tag RP-073 review-round4) per review-round4 no_direct_search_review[C09-R4] and FR-005 (missing)

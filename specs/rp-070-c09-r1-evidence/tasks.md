@@ -106,3 +106,16 @@ red-team item; answers are recorded in a `redteam_response` list on C09-R1 in `d
 - [X] T030 Record answers to the directness dispute (agreed) and the base-rate comment, and the claim-level strongest counterargument as it bears on R1, in `redteam_response` per RP-146 audit.directness_disputes, base_rate_comment, strongest_counterargument (partial)
 - [X] T031 Record that C09-R1 now has 2 counted links (both principle papers, 0 direct), below the FR-001 target of 3, with the reason (Pillai moved to contrary) rather than adding a weak link per FR-001/SC-002 (partial)
 - [X] T032 Append search-log and screening rows for the RP-146 merges (tag RP-070 redteam) per FR-005 (missing)
+
+## Phase 10: Convergence
+
+Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R1 contrary_reviews,
+argument_notes, engineering_citation_audit, no_direct_search_review). Code facts are re-verified read-only in the
+worktree source before any wording is written.
+
+- [X] T033 Replace C09-R1 `revised_text` with the reviewer's proposal (disk-full via the database page limit, lock, read-only and permission errors; not power loss or failed fsyncs) and log it in `wording_log` citing review round 4 per review-round4 claim_wording.r1_revised_text_proposal and engineering_citation_audit.overstatements[1] (contradicts)
+- [X] T034 Fix the C09-R1 `argument_note`: "real disk-full" -> disk-full provoked via the SQLite page limit; lock and read-only file under MG-350, permission (deny ACE) and other-process lock under MG-563; one writing process per workspace (MG-325) and one writer thread in the studio (MG-324); default WAL with synchronous FULL and an explicit opt-in rollback-journal fallback per review-round4 argument_notes[C09-R1] and engineering_citation_audit.overstatements[2] (contradicts)
+- [X] T035 Correct `redteam_response[1]` and `[9]`: replace "all writes go through one writer queue (MG-324)" with the per-project lock (MG-325) plus per-process writer queue (MG-324) and BEGIN IMMEDIATE; CLI and MCP refuse writes while another process holds the project per review-round4 engineering_citation_audit.overstatements[0] (contradicts)
+- [X] T036 Fill Zheng et al. FAST 2013 `verification.identity` with the OpenAlex re-query (W1444959585: title, 4 authors, 2013, FAST) done with the bearer header, falling back to the reviewer's re-query record if OpenAlex refuses per review-round4 contrary_reviews[Zheng 2013] (partial)
+- [X] T037 Append "red team RP-146: 0 of 197 screened" to C09-R1 `no_direct_search` per review-round4 no_direct_search_review[C09-R1] (partial)
+- [X] T038 Append one search-log line (tag RP-070 review-round4) recording the identity re-query and the code checks per FR-005 (missing)
