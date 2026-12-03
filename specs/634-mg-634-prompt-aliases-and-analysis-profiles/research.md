@@ -32,7 +32,7 @@
   Alternative (Unicode folding): out of scope; prompts in other scripts fall back with the announcement.
 - **R3 Matching**: whole-word sequence match of the phrase's words in the prompt's words. Winner: smallest start
   word index; ties -> most words. Other matched presets (distinct, in order of first appearance, excluding the
-  winner and excluding phrases fully inside the winner's span) are "also matched". Deterministic, O(words x
+  winner and excluding phrases fully inside an earlier accepted match's span) are "also matched". Deterministic, O(words x
   phrases x phrase-length).
 - **R4 Table**: auto entries from each preset id (underscores -> spaces, origin `id`) and display name normalised
   (origin `name`), plus curated synonyms (origin `synonym`). Self-check: every phrase non-empty, unique, maps to a
@@ -59,3 +59,8 @@
   campaigns and package export now get weights for the 42 presets that had none (previously an error or empty).
 - **R9 CLI analyze**: composite gains `basis` and `source`; default case adds `profileNote`; unknown explicit name
   prints `compositeError`. Exit status unchanged (0).
+- **R10 (found in implementation)**: the lead composer (orchestration) accepted only the ten historical presets, so a
+  brief text resolving to a newer preset ("pop song") was refused as an unknown genre (test_composer_journey). Its
+  genre lookup now covers every catalogued profile. The frozen Round 2 comparative benchmark keeps the genre reading it
+  was run with (the earlier 17-entry substring table, local to the benchmark), so its committed report cells stay
+  reproducible (prompt P030 "Lo-fi study loop" would otherwise now select lofi_hiphop).

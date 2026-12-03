@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -75,8 +76,28 @@ double fitnessOf(const Composition& c) {
 // comparable across the version 2 export change (owner 2026-12-01).
 std::string midiHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V1))); }
 
+// The Round 2 comparative protocol is frozen: its prompts keep the genre reading they were run with (the 17-entry
+// substring table that preceded the MG-634 alias table), so committed report cells stay reproducible.
+std::optional<std::string> round2Genre(const std::string& text) {
+    std::string s = text;
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    static const std::vector<std::pair<std::string, std::string>> genres = {
+        {"progressive trance", "progressive_trance"}, {"progressive rock", "progressive_rock"}, {"prog rock", "progressive_rock"}, {"piano solo", "piano_solo"},
+        {"solo piano", "piano_solo"}, {"synthwave", "synthwave"}, {"retrowave", "synthwave"}, {"trance", "progressive_trance"}, {"techno", "techno"},
+        {"ambient", "ambient"}, {"orchestral", "classical"}, {"classical", "classical"}, {"cinematic", "cinematic"}, {"film score", "cinematic"},
+        {"jazz", "jazz"}, {"rock", "progressive_rock"}, {"experimental", "experimental"}};
+    std::optional<std::string> out;
+    std::size_t bestPos = std::string::npos;
+    for (const auto& [kw, id] : genres) {
+        auto pos = s.find(kw);
+        if (pos != std::string::npos && (bestPos == std::string::npos || pos < bestPos)) { bestPos = pos; out = id; }
+    }
+    return out;
+}
+
 ai::ConstraintSet constraintsFor(const Prompt& p) {
     auto c = ai::compilePrompt(p.text);
+    c.genre = round2Genre(p.text);
     if (!c.tempo && p.tempoHint) c.tempo = *p.tempoHint;
     if (!c.genre && p.genreHint && gen::findPreset(*p.genreHint)) c.genre = *p.genreHint;
     return c;
