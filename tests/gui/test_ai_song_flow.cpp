@@ -8,6 +8,7 @@
 // Fallback: with no connection the reason is announced in the step tab and Continue offline appears; the offline
 // planner runs only after that choice.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QDockWidget>
 #include <QLabel>
 #include <QPushButton>
@@ -25,6 +26,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
 #include "composer_tabs.h"
@@ -210,6 +212,17 @@ void TestAiSongFlow::journey() {
         QVERIFY2(open > 0, qPrintable(composer->statusText()));
         QCOMPARE(svc->snapshot("main").value().token.str(), mainBefore);  // nothing applied without the person
         QVERIFY(flow->statusText().contains(QStringLiteral("Step 5 of 5")));
+        // MG-614: the generation ran the specialists too (within the 32-call budget) and the status names the staged counts.
+        {
+            const orch::Coordinator* coord = composer->coordinator();
+            QVERIFY(coord);
+            const auto& order = coord->roleOrder();
+            for (const auto& r : orch::specialistRoles())
+                QVERIFY2(std::find(order.begin(), order.end(), r) != order.end(), r.c_str());
+            QVERIFY(coord->usage().providerCalls <= 32);
+            QVERIFY2(flow->statusText().contains(QStringLiteral("Staged per role: ")) && flow->statusText().contains(QStringLiteral("melody_specialist")),
+                     qPrintable(flow->statusText()));
+        }
         // One approval changes main by one version, by the person.
         QVERIFY2(composer->approveRow(approvable), qPrintable(composer->statusText()));
         const auto head = svc->snapshot("main").value();

@@ -1,0 +1,8 @@
+MG-615 CLI spot check (Release build of this branch; temp paths shown as <tmp>)
+$ midigenesis mgl compile tests/fixtures/mgl/corpus/songs/pop_bright_window.mgl --seed 1 --out <tmp>/pop.mid --project <tmp>/pop.mgproj
+wrote <tmp>/pop.mid tracks=6 notes=4005 bars=140 seed=1 (exit 0)
+$ midigenesis analyze <tmp>/pop.mgproj   -> longform.theme_recurrence:
+{"confidence": 1.0, "explanation": "theme HOOK present in 3 of 10 sections", "unknown": false, "value": 0.3}
+composite {"coverage": 1.0, "profile": "progressive_trance", "score": 0.5213210690544244}
+sha256(<tmp>/pop.mid) = 3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e
+corpus.json pin   = 3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e

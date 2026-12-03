@@ -1,0 +1,245 @@
+{
+ "folk_hill_country": {
+  "gate": true,
+  "midi_sha256": "7ee02e5979384e36ce1a086a1b06f6b6655cd9ef40a490915837743a75d9d573",
+  "pinned": "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
+  "tracks": {
+   "GUITAR": {
+    "role": "piano",
+    "notes": 1920,
+    "range": [
+     59,
+     76
+    ],
+    "span": 17,
+    "distinct": 9,
+    "stepwise": 0.015,
+    "interval_entropy": 0.539,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 96,
+      "range": [
+       62,
+       76
+      ],
+      "span": 14,
+      "distinct": 8,
+      "stepwise": 0.022,
+      "interval_entropy": 0.527
+     },
+     "VERSE_A": {
+      "notes": 384,
+      "range": [
+       62,
+       76
+      ],
+      "span": 14,
+      "distinct": 8,
+      "stepwise": 0.021,
+      "interval_entropy": 0.533
+     },
+     "CHORUS_A": {
+      "notes": 288,
+      "range": [
+       59,
+       76
+      ],
+      "span": 17,
+      "distinct": 9,
+      "stepwise": 0.0,
+      "interval_entropy": 0.512
+     },
+     "VERSE_B": {
+      "notes": 384,
+      "range": [
+       62,
+       76
+      ],
+      "span": 14,
+      "distinct": 8,
+      "stepwise": 0.021,
+      "interval_entropy": 0.533
+     },
+     "CHORUS_B": {
+      "notes": 288,
+      "range": [
+       59,
+       76
+      ],
+      "span": 17,
+      "distinct": 9,
+      "stepwise": 0.0,
+      "interval_entropy": 0.512
+     },
+     "OUTRO": {
+      "notes": 480,
+      "range": [
+       62,
+       76
+      ],
+      "span": 14,
+      "distinct": 8,
+      "stepwise": 0.021,
+      "interval_entropy": 0.534
+     }
+    }
+   },
+   "BASS": {
+    "role": "bass",
+    "notes": 320,
+    "range": [
+     38,
+     50
+    ],
+    "span": 12,
+    "distinct": 7,
+    "stepwise": 0.255,
+    "interval_entropy": 0.614,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "INTRO": {
+      "notes": 16,
+      "range": [
+       38,
+       50
+      ],
+      "span": 12,
+      "distinct": 5,
+      "stepwise": 0.273,
+      "interval_entropy": 0.531
+     },
+     "VERSE_A": {
+      "notes": 64,
+      "range": [
+       38,
+       50
+      ],
+      "span": 12,
+      "distinct": 5,
+      "stepwise": 0.319,
+      "interval_entropy": 0.54
+     },
+     "CHORUS_A": {
+      "notes": 48,
+      "range": [
+       40,
+       50
+      ],
+      "span": 10,
+      "distinct": 6,
+      "stepwise": 0.146,
+      "interval_entropy": 0.583
+     },
+     "VERSE_B": {
+      "notes": 64,
+      "range": [
+       38,
+       50
+      ],
+      "span": 12,
+      "distinct": 5,
+      "stepwise": 0.319,
+      "interval_entropy": 0.54
+     },
+     "CHORUS_B": {
+      "notes": 48,
+      "range": [
+       40,
+       50
+      ],
+      "span": 10,
+      "distinct": 6,
+      "stepwise": 0.146,
+      "interval_entropy": 0.583
+     },
+     "OUTRO": {
+      "notes": 80,
+      "range": [
+       38,
+       50
+      ],
+      "span": 12,
+      "distinct": 5,
+      "stepwise": 0.322,
+      "interval_entropy": 0.54
+     }
+    }
+   },
+   "FIDDLE": {
+    "role": "strings",
+    "notes": 192,
+    "range": [
+     69,
+     78
+    ],
+    "span": 9,
+    "distinct": 5,
+    "stepwise": 0.67,
+    "interval_entropy": 0.336,
+    "strong_beat_chord_tones": 0.333,
+    "sections": {
+     "CHORUS_A": {
+      "notes": 96,
+      "range": [
+       69,
+       78
+      ],
+      "span": 9,
+      "distinct": 5,
+      "stepwise": 0.674,
+      "interval_entropy": 0.334
+     },
+     "CHORUS_B": {
+      "notes": 96,
+      "range": [
+       69,
+       78
+      ],
+      "span": 9,
+      "distinct": 5,
+      "stepwise": 0.674,
+      "interval_entropy": 0.334
+     }
+    }
+   },
+   "WHISTLE": {
+    "role": "lead",
+    "notes": 597,
+    "range": [
+     74,
+     86
+    ],
+    "span": 12,
+    "distinct": 8,
+    "stepwise": 0.681,
+    "interval_entropy": 0.597,
+    "strong_beat_chord_tones": 1.0,
+    "sections": {
+     "VERSE_A": {
+      "notes": 296,
+      "range": [
+       74,
+       86
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.684,
+      "interval_entropy": 0.598
+     },
+     "VERSE_B": {
+      "notes": 301,
+      "range": [
+       74,
+       86
+      ],
+      "span": 12,
+      "distinct": 8,
+      "stepwise": 0.682,
+      "interval_entropy": 0.593
+     }
+    }
+   }
+  }
+ }
+}

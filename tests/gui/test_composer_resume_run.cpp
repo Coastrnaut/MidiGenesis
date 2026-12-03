@@ -16,6 +16,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
@@ -202,6 +203,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         p.useProvider = true;
         p.useTools = true;
         p.providerCalls = 32;
+        p.roles = orch::aiSongSessionRoles();  // MG-614: the AI song flow's roles, kept in the resume record
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first), qPrintable(svc.statusText()));
         run = svc.runId();
         QVERIFY(orch::validRoleLoopRunId(run.toStdString()));
@@ -245,6 +247,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     // The person resumes the run.
     QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
     QCOMPARE(svc2.runId(), run);
+    QVERIFY(svc2.coordinator() && svc2.coordinator()->roleOrder().size() == orch::aiSongSessionRoles().size());  // MG-614: same roles
     waitIdle(svc2);
     const auto loops = runLoops(*doc2.workspaceService(), dt.task, run);
     QVERIFY(!loops.empty());

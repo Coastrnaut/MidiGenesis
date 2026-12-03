@@ -25,6 +25,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -69,6 +70,9 @@ public:
         // MG-611: provider roles use their musical tools when the provider reports tool use (default on). A tool loop
         // makes up to orch::kDefaultRoleToolTurns provider calls per role, within providerCalls.
         bool useTools = true;
+        // MG-614: coordinator roles of the session (empty = the default session); the AI song flow adds the generation
+        // specialists (orch::aiSongSessionRoles()).
+        std::vector<std::string> roles;
     };
     // MG-611: one-line cost note shown next to every tools switch.
     static QString toolCostNote();

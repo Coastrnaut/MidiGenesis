@@ -4,17 +4,21 @@
 // titles outside a deny list of well-known works, no free text but titles, theme material unique within the corpus and
 // distinct from every other fixture). Guards are not proof of non-infringement; the plans are original material written for
 // MidiGenesis (provenance in the manifest). Slots are defined out of line.
+// MG-616 corpus repair: every plan passes the default hard gate and every LEAD-role track spans at most two octaves
+// (24 semitones, a lab rule from research EP-6); the unchanged pre-repair pop song stays pinned for MG-620.
 #include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QtTest>
 
+#include <algorithm>
 #include <cstring>
 #include <map>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
@@ -28,6 +32,22 @@ namespace mgl = mg::mgl;
 
 namespace {
 const QString kCorpus = QString(MG_FIXTURE_DIR) + "/mgl/corpus";
+const QString kPreRepair = QString(MG_FIXTURE_DIR) + "/round5/pre-repair";
+constexpr int kMaxLeadSpan = 24;  // two octaves (MG-616)
+static_assert(kMaxLeadSpan == 24, "MG-616 acceptance: leads stay within 2 octaves");
+
+struct LeadSpan { std::string track; int lo = 127, hi = 0; int span() const { return hi - lo; } };
+// Pitch span of every LEAD-role track that has notes.
+std::vector<LeadSpan> leadSpans(const Composition& c) {
+    std::vector<LeadSpan> out;
+    for (const auto& t : c.tracks) {
+        if (t.role != TrackRole::Lead || t.notes.empty()) continue;
+        LeadSpan s{t.name};
+        for (const auto& n : t.notes) { s.lo = std::min(s.lo, int(n.pitch)); s.hi = std::max(s.hi, int(n.pitch)); }
+        out.push_back(s);
+    }
+    return out;
+}
 
 std::string readFile(const QString& path) {
     QFile f(path);
@@ -95,6 +115,10 @@ private slots:
     void songsLastFiveMinutesAndExercisesAreShort();
     void everyPlanCompilesAndReproducesItsPin();
     void originalityGuards();
+    void everyPlanPassesGateAndLeadsStayInTwoOctaves();
+    void preRepairPopCopyIsPinned();
+    void changedPinsRecordOldHashAndReason();
+    void themeRecurrenceIsMeasured();  // MG-615
 };
 
 void TestMglCorpus::manifestIsCompleteAndConsistent() {
@@ -211,6 +235,107 @@ void TestMglCorpus::originalityGuards() {
         }
     }
     QVERIFY(compared >= 5);
+}
+
+void TestMglCorpus::everyPlanPassesGateAndLeadsStayInTwoOctaves() {
+    std::size_t plans = 0, leads = 0;
+    for (const auto& e : manifest()) {
+        auto p = mgl::parseText(e.text);
+        QVERIFY2(p.ok(), e.file.c_str());
+        mgl::CompileOptions o;
+        o.seed = e.seed;
+        auto c = mgl::compile(*p.document, o);
+        QVERIFY2(c.ok(), (e.file + "\n" + joined(c.diagnostics)).c_str());
+        ++plans;
+        const auto gate = analysis::hardGate(*c.composition, {});
+        QVERIFY2(gate.passed, (e.file + " fails the hard gate:\n" + formatDiagnostics(gate.diagnostics)).c_str());
+        for (const auto& s : leadSpans(*c.composition)) {
+            ++leads;
+            QVERIFY2(s.span() <= kMaxLeadSpan, (e.file + ": LEAD track " + s.track + " spans " + std::to_string(s.lo) + ".." + std::to_string(s.hi) + " (" +
+                                                std::to_string(s.span()) + " semitones, at most " + std::to_string(kMaxLeadSpan) + ")").c_str());
+        }
+    }
+    QVERIFY(plans >= 20);
+    QVERIFY(leads >= 9);
+}
+
+void TestMglCorpus::preRepairPopCopyIsPinned() {
+    auto j = Json::parse(readFile(kPreRepair + "/pre_repair.json"));
+    QVERIFY2(j.ok(), "pre_repair.json missing or invalid");
+    QCOMPARE(j.value()["version"].asInt(), std::int64_t(1));
+    std::size_t checked = 0;
+    for (const auto& e : j.value()["entries"].asArray()) {
+        const std::string file = e["file"].asString();
+        const std::string text = readFile(kPreRepair + "/" + QString::fromStdString(file));
+        QVERIFY2(!text.empty(), file.c_str());
+        QVERIFY2(sha256Hex(text) == e["text_sha256"].asString(), (file + ": the pre-repair copy was edited").c_str());
+        auto p = mgl::parseText(text);
+        QVERIFY2(p.ok(), file.c_str());
+        mgl::CompileOptions o;
+        o.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
+        auto c = mgl::compile(*p.document, o);
+        QVERIFY2(c.ok(), (file + "\n" + joined(c.diagnostics)).c_str());
+        const std::string sha = midiSha(*c.composition);
+        QVERIFY2(sha == e["midi_sha256"].asString(), (file + ": pinned " + e["midi_sha256"].asString() + ", compiled " + sha).c_str());
+        // negative oracle: the pre-repair copy keeps the failure that the repair removed
+        const std::string oracle = e["negative_oracle"].asString();
+        if (oracle == "lead_span") {
+            int widest = 0;
+            for (const auto& s : leadSpans(*c.composition)) widest = std::max(widest, s.span());
+            QVERIFY2(widest > kMaxLeadSpan, (file + ": expected the pre-repair lead to exceed two octaves").c_str());
+        } else {
+            QVERIFY2(oracle == "hard_gate", (file + ": unknown negative_oracle '" + oracle + "'").c_str());
+            QVERIFY2(!analysis::hardGate(*c.composition, {}).passed, (file + ": expected the pre-repair copy to fail the hard gate").c_str());
+        }
+        ++checked;
+    }
+    QCOMPARE(checked, std::size_t(2));
+}
+
+// MG-616: a pin changed by a repair keeps its previous value and the reason beside it (fixture hashes change explicitly).
+void TestMglCorpus::changedPinsRecordOldHashAndReason() {
+    Json root;
+    manifest(&root);
+    std::size_t changed = 0;
+    for (const auto& e : root["entries"].asArray()) {
+        const std::string prev = e["previous_midi_sha256"].asString();
+        const std::string why = e["pin_change"].asString();
+        QVERIFY2(prev.empty() == why.empty(), (e["file"].asString() + ": previous hash and reason come together").c_str());
+        if (prev.empty()) continue;
+        ++changed;
+        QVERIFY2(prev.size() == 64 && prev != e["midi_sha256"].asString(), e["file"].asString().c_str());
+        QVERIFY2(why.rfind("MG-616 ", 0) == 0, e["file"].asString().c_str());
+    }
+    QCOMPARE(changed, std::size_t(10));  // the nine songs and exercise ex11
+}
+
+// MG-615 acceptance (research EP-3): written themes are measured. The pop song's chorus HOOK plays in 3 of 10 sections
+// (>= 0.3); every corpus song that plays a THEME or PHRASE reports a known theme recurrence above 0.
+void TestMglCorpus::themeRecurrenceIsMeasured() {
+    std::size_t withThemes = 0;
+    for (const auto& e : manifest()) {
+        if (e.kind != "song") continue;
+        auto p = mgl::parseText(e.text);
+        QVERIFY(p.ok());
+        mgl::CompileOptions o;
+        o.seed = e.seed;
+        auto r = mgl::compile(*p.document, o);
+        QVERIFY2(r.ok(), e.file.c_str());
+        const auto m = analysis::findMetric(analysis::computeMetrics(*r.composition), "longform.theme_recurrence");
+        QVERIFY(m.has_value());
+        const bool playsTheme = std::any_of(p.document->tracks.begin(), p.document->tracks.end(), [](const mgl::TrackStmt& t) { return t.theme && !t.engine; });
+        if (!playsTheme) {
+            QVERIFY2(m->unknown, (e.file + ": engine-only song must report unknown").c_str());
+            continue;
+        }
+        ++withThemes;
+        QVERIFY2(!m->unknown && m->value > 0.0, (e.file + ": " + m->explanation).c_str());
+        if (e.file == "songs/pop_bright_window.mgl") {
+            QVERIFY2(m->value >= 0.3 - 1e-9, m->explanation.c_str());
+            QVERIFY2(m->explanation.find("HOOK") != std::string::npos && m->explanation.find("3 of 10") != std::string::npos, m->explanation.c_str());
+        }
+    }
+    QCOMPARE(withThemes, std::size_t(4));
 }
 
 MG_QTEST_APPLESS_MAIN(test_mgl_corpus, TestMglCorpus)

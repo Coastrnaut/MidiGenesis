@@ -257,6 +257,7 @@ class AuditTest(unittest.TestCase):
         extra.update(id="MG-582", name="Round 4 tooling bootstrap", predecessors=["MG-581"])
         self.x["ledger"]["features"] = [f for f in self.x["ledger"]["features"] if int(f["id"][3:]) <= 581] + [extra]
         self.x["ledger"].pop("round4", None)
+        self.x["ledger"].pop("round5", None)
         self.assertFails("MG-582", "unexpected")
         self.x["ledger"]["round4"] = {"baseline_count": 581, "new_count": 1}
         r = self.assertPasses()
@@ -306,7 +307,8 @@ class Round3LedgerChangesTest(unittest.TestCase):
 
     def test_owner_review_title_is_cumulative(self):
         # MG-582: the title names Round 4 once the ledger declares it
-        title = f"# Cumulative owner review (Rounds 1–{4 if 'round4' in self.d else 3})"
+        # MG-612: and Round 5 once the ledger declares that
+        title = f"# Cumulative owner review (Rounds 1–{max(3, ledger_tool.newest_round(self.d) or 3)})"
         self.assertEqual(ledger_tool.render_owner_review(self.d).splitlines()[0], title)
         committed = (ROOT / "docs" / "round2-owner-review.md").read_text(encoding="utf-8").splitlines()[0]
         self.assertEqual(committed, title)

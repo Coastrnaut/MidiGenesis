@@ -15,6 +15,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -172,6 +173,8 @@ public:
     const SessionConfig& config() const { return config_; }
     const std::vector<std::string>& roleOrder() const { return order_; }
     std::optional<CriticReport> lastCritique() const { return critique_; }
+    // MG-614: proposals staged (or re-staged) for approval per role; every role of the order except the reviewer.
+    std::map<std::string, int> stagedByRole() const;
     Json toJson() const;
 
 private:

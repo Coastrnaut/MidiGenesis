@@ -14,6 +14,68 @@ namespace mg::analysis {
 using theory::pc;
 
 // ---------------- MG-077 ----------------
+namespace {
+std::string pitchLabel(int p) { return theory::midiPitchName(p) + " (" + std::to_string(p) + ")"; }
+
+// MG-618: every out-of-range note of one track (up to the cap, then a summary), naming the instrument range used, where it
+// came from (the track's PROGRAM or the role default) and any REGISTER the plan declared.
+void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, std::vector<Diagnostic>& out) {
+    const theory::ResolvedInstrument ri = theory::instrumentForTrack(t.role, t.program);
+    const theory::InstrumentProfile& inst = *ri.profile;
+    const std::string prog = "PROGRAM " + std::to_string(t.program);
+    std::string range = inst.name + " range " + theory::midiPitchName(inst.low) + ".." + theory::midiPitchName(inst.high) + " (" +
+                        std::to_string(inst.low) + ".." + std::to_string(inst.high) + ", " +
+                        (ri.source == theory::RangeSource::Program
+                             ? "from " + prog
+                             : "role default for " + roleName(t.role) + "; " + prog + " is not a catalogued " + roleName(t.role) + " instrument") +
+                        ")";
+    if (auto it = cfg.declaredRegisters.find(t.name); it != cfg.declaredRegisters.end() && it->second.low <= it->second.high)
+        range += "; REGISTER " + it->second.text;
+    const std::string label = "track " + (t.name.empty() ? roleName(t.role) : t.name);
+    const int cap = std::max(1, cfg.maxRangeReasonsPerTrack);
+    int count = 0, listed = 0, lo = 128, hi = -1;
+    Tick firstOmitted = -1;
+    for (const auto& n : t.notes) {
+        if (n.pitch >= inst.low && n.pitch <= inst.high) continue;
+        ++count;
+        lo = std::min(lo, n.pitch);
+        hi = std::max(hi, n.pitch);
+        if (listed < cap) {
+            const int bar = c.timeMap.tickToBar(n.start).bar + 1;
+            out.push_back({Severity::Error, "gate.range",
+                           label + ": note " + pitchLabel(n.pitch) + " at bar " + std::to_string(bar) + " is " + (n.pitch < inst.low ? "below " : "above ") + range,
+                           t.id, n.id, n.start});
+            ++listed;
+        } else if (firstOmitted < 0) {
+            firstOmitted = n.start;
+        }
+    }
+    if (count > listed)
+        out.push_back({Severity::Error, "gate.range",
+                       label + ": " + std::to_string(count) + " notes outside " + range + "; " + std::to_string(count - listed) +
+                           " not listed; lowest " + pitchLabel(lo) + ", highest " + pitchLabel(hi),
+                       t.id, 0, firstOmitted});
+}
+}  // namespace
+
+Json gateReasonsJson(const Composition& c, const GateResult& g) {
+    Json out = Json::array();
+    for (const auto& d : g.diagnostics) {
+        if (d.severity != Severity::Error) continue;
+        std::string track;
+        if (d.trackId != 0)
+            for (const auto& t : c.tracks)
+                if (t.id == d.trackId) { track = t.name; break; }
+        Json e = Json::object();
+        e["code"] = d.code;
+        e["message"] = d.message;
+        e["track"] = track;
+        e["tick"] = static_cast<std::int64_t>(d.tick);
+        out.push(e);
+    }
+    return out;
+}
+
 GateResult hardGate(const Composition& c, const GateConfig& cfg) {
     GateResult r;
     r.diagnostics = validateComposition(c, cfg.validation);
@@ -27,12 +89,7 @@ GateResult hardGate(const Composition& c, const GateConfig& cfg) {
         for (const auto& t : c.tracks) {
             if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
             if (std::find(cfg.rangeExceptions.begin(), cfg.rangeExceptions.end(), t.role) != cfg.rangeExceptions.end()) continue;
-            const auto& inst = theory::defaultInstrumentFor(t.role);
-            for (const auto& n : t.notes)
-                if (n.pitch < inst.low || n.pitch > inst.high) {
-                    r.diagnostics.push_back({Severity::Error, "gate.range", "note outside playable range of " + inst.name, t.id, n.id, n.start});
-                    break;
-                }
+            rangeReasons(c, t, cfg, r.diagnostics);
         }
     if (cfg.lockReference) {
         for (const auto& rt : cfg.lockReference->tracks) {
@@ -426,15 +483,26 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
         double rv = pearson(secEnergy, secVelocity);
         put("expression.dynamic_arc_fit", (rv + 1.0) / 2.0, conf(secDensity.size(), 6), "energy/velocity correlation " + std::to_string(rv).substr(0, 5));
     }
+    // MG-615: the main theme is the recorded motif heard in the most sections (ties: first recorded); with no note tagged
+    // by any recorded motif the value is unknown, never 0 (imported MIDI and engine-only plans carry no theme evidence).
     if (c.motifs.empty() || c.sections.empty()) unk("longform.theme_recurrence", "no motif or sections");
+    else if (std::none_of(all.begin(), all.end(), [&](const Note* n) {
+                 return !n->motifId.empty() && std::any_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& m) { return m.id == n->motifId; });
+             }))
+        unk("longform.theme_recurrence", "no notes tagged with a motif");
     else {
-        const std::string& id = c.motifs.front().id;
-        int with = 0;
-        for (const auto& s : c.sections) {
-            Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
-            if (std::any_of(all.begin(), all.end(), [&](const Note* n) { return n->motifId == id && n->start >= a && n->start < b; })) ++with;
+        const std::string* best = nullptr;
+        int bestWith = -1;
+        for (const auto& m : c.motifs) {
+            int with = 0;
+            for (const auto& s : c.sections) {
+                Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+                if (std::any_of(all.begin(), all.end(), [&](const Note* n) { return n->motifId == m.id && n->start >= a && n->start < b; })) ++with;
+            }
+            if (with > bestWith) { bestWith = with; best = &m.id; }
         }
-        put("longform.theme_recurrence", double(with) / double(c.sections.size()), conf(c.sections.size(), 6), "theme present in " + std::to_string(with) + " of " + std::to_string(c.sections.size()) + " sections");
+        put("longform.theme_recurrence", double(bestWith) / double(c.sections.size()), conf(c.sections.size(), 6),
+            "theme " + *best + " present in " + std::to_string(bestWith) + " of " + std::to_string(c.sections.size()) + " sections");
     }
     if (c.chords.empty()) { unk("longform.final_resolution", "no chord map"); unk("longform.tension_resolution", "no chord map"); }
     else {

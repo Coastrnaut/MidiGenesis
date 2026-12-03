@@ -14,6 +14,8 @@
 #include "../support/mcp_test_support.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/parser.h"
 
 using namespace mg;
 namespace mcp = mg::mcp;
@@ -81,6 +83,7 @@ private slots:
     void outputAndHandlerFailuresBecomeErrors();
     void annotationsAndOrder();
     void mglToolsEndToEnd();
+    void mglLintTool();  // MG-619
 };
 
 void TestMcpRegistry::registrySchemaExportValidates() {
@@ -291,6 +294,44 @@ void TestMcpRegistry::mglToolsEndToEnd() {
     args["form"] = Json("yaml");
     auto badForm = reg.call("mgl.format", args, ctx);
     QVERIFY(badForm && badForm->isError);
+}
+
+// MG-619: one strict read-only lint tool whose findings equal the core lint result.
+void TestMcpRegistry::mglLintTool() {
+    const auto reg = mcp::builtinRegistry();
+    const auto* spec = reg.find("mgl.lint");
+    QVERIFY(spec);
+    QCOMPARE(spec->sideEffect, mcp::SideEffect::ReadOnly);
+    QCOMPARE(spec->capabilities, std::vector<std::string>{"mgl.read"});
+    QVERIFY(!spec->inputSchema["additionalProperties"].asBool(true));
+    QVERIFY(!spec->outputSchema["additionalProperties"].asBool(true));
+    const std::string plan = mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mgl/lint/p0/r0_01_ignition.mgl");
+    QVERIFY(!plan.empty());
+    mcp::ToolContext ctx;
+    Json args = Json::object();
+    args["source"] = Json(plan);
+    auto r = reg.call("mgl.lint", args, ctx);
+    QVERIFY(r && !r->isError);
+    QVERIFY(mcp::validate(spec->outputSchema, r->structured).empty());
+    QVERIFY(r->structured["parseOk"].asBool(false));
+    QVERIFY(!r->structured["ok"].asBool(true));
+    const auto core = mgl::lintPlan(*mgl::parseAny(plan).document);
+    QCOMPARE(r->structured["findings"].size(), core.findings.size());
+    for (std::size_t i = 0; i < core.findings.size(); ++i) {
+        const Json& f = r->structured["findings"].asArray()[i];
+        QCOMPARE(QString::fromStdString(f["rule"].asString()), QString::fromStdString(core.findings[i].rule));
+        QCOMPARE(QString::fromStdString(f["hint"].asString()), QString::fromStdString(core.findings[i].hint));
+        QCOMPARE(f["line"].asInt(), std::int64_t{core.findings[i].location.line});
+    }
+    args["source"] = Json("this is not { valid mgl");
+    auto bad = reg.call("mgl.lint", args, ctx);
+    QVERIFY(bad && !bad->isError);
+    QVERIFY(!bad->structured["parseOk"].asBool(true) && !bad->structured["ok"].asBool(true));
+    QVERIFY(bad->structured["findings"].size() >= 1);
+    QVERIFY(mcp::validate(spec->outputSchema, bad->structured).empty());
+    args["extra"] = Json(1);
+    auto strict = reg.call("mgl.lint", args, ctx);
+    QVERIFY(strict && strict->isError);
 }
 
 MG_QTEST_APPLESS_MAIN(test_mcp_registry, TestMcpRegistry)
