@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-038",
- "next_action": "Evidence round 2 (RP-038..RP-117, P1 first: reasons with <3 verified or 0 direct links), then argument nodes RP-118..RP-137 in argument-map.md toward the combined thesis.",
+ "current": "RP-038..RP-117 (in progress as one batch, spec specs/rp-001-evidence-round2)",
+ "next_action": "Apply round-2 review fixes to argument notes and wording (rp-001 T023-T027 follow-up); merge scout candidates into lit/C##.json and re-review them (T042); rerun integrate.py (T043); close RP-038..RP-117 with final counts (T044); then RP-118..RP-137 via specs/rp-002-argument-nodes.",
  "features": [
   {
    "id": "RP-001",
@@ -399,9 +399,21 @@
     "direct": 1
    },
    "acceptance": "Raise C01-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C01.json"
+    ]
+   }
   },
   {
    "id": "RP-039",
@@ -413,9 +425,21 @@
     "direct": 1
    },
    "acceptance": "Raise C01-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C01.json"
+    ]
+   }
   },
   {
    "id": "RP-040",
@@ -427,9 +451,21 @@
     "direct": 0
    },
    "acceptance": "Raise C01-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C01.json"
+    ]
+   }
   },
   {
    "id": "RP-041",
@@ -441,9 +477,21 @@
     "direct": 0
    },
    "acceptance": "Raise C01-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C01.json"
+    ]
+   }
   },
   {
    "id": "RP-042",
@@ -455,9 +503,21 @@
     "direct": 0
    },
    "acceptance": "Raise C02-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C02.json"
+    ]
+   }
   },
   {
    "id": "RP-043",
@@ -469,9 +529,21 @@
     "direct": 1
    },
    "acceptance": "Raise C02-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C02.json"
+    ]
+   }
   },
   {
    "id": "RP-044",
@@ -483,9 +555,21 @@
     "direct": 1
    },
    "acceptance": "Raise C02-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C02.json"
+    ]
+   }
   },
   {
    "id": "RP-045",
@@ -497,9 +581,21 @@
     "direct": 0
    },
    "acceptance": "Raise C02-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C02.json"
+    ]
+   }
   },
   {
    "id": "RP-046",
@@ -511,9 +607,21 @@
     "direct": 3
    },
    "acceptance": "Raise C03-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C03.json"
+    ]
+   }
   },
   {
    "id": "RP-047",
@@ -525,9 +633,21 @@
     "direct": 1
    },
    "acceptance": "Raise C03-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C03.json"
+    ]
+   }
   },
   {
    "id": "RP-048",
@@ -539,9 +659,21 @@
     "direct": 1
    },
    "acceptance": "Raise C03-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C03.json"
+    ]
+   }
   },
   {
    "id": "RP-049",
@@ -553,9 +685,21 @@
     "direct": 0
    },
    "acceptance": "Raise C03-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C03.json"
+    ]
+   }
   },
   {
    "id": "RP-050",
@@ -567,9 +711,21 @@
     "direct": 0
    },
    "acceptance": "Raise C04-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C04.json"
+    ]
+   }
   },
   {
    "id": "RP-051",
@@ -581,9 +737,21 @@
     "direct": 0
    },
    "acceptance": "Raise C04-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C04.json"
+    ]
+   }
   },
   {
    "id": "RP-052",
@@ -595,9 +763,21 @@
     "direct": 1
    },
    "acceptance": "Raise C04-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C04.json"
+    ]
+   }
   },
   {
    "id": "RP-053",
@@ -609,9 +789,21 @@
     "direct": 0
    },
    "acceptance": "Blocked reason: search again for any study testing whether explicit scheduling/staging reveals conflicts (music, multi-agent LLM, collaborative editing, CI/merge-conflict literature); reach >=2 verified links or reword/retire the reason with the evidence. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C04.json"
+    ]
+   }
   },
   {
    "id": "RP-054",
@@ -623,9 +815,21 @@
     "direct": 1
    },
    "acceptance": "Raise C05-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C05.json"
+    ]
+   }
   },
   {
    "id": "RP-055",
@@ -637,9 +841,21 @@
     "direct": 1
    },
    "acceptance": "Raise C05-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C05.json"
+    ]
+   }
   },
   {
    "id": "RP-056",
@@ -651,9 +867,21 @@
     "direct": 2
    },
    "acceptance": "Raise C05-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C05.json"
+    ]
+   }
   },
   {
    "id": "RP-057",
@@ -665,9 +893,21 @@
     "direct": 2
    },
    "acceptance": "Raise C05-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C05.json"
+    ]
+   }
   },
   {
    "id": "RP-058",
@@ -679,9 +919,21 @@
     "direct": 2
    },
    "acceptance": "Raise C06-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C06.json"
+    ]
+   }
   },
   {
    "id": "RP-059",
@@ -693,9 +945,21 @@
     "direct": 0
    },
    "acceptance": "Raise C06-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C06.json"
+    ]
+   }
   },
   {
    "id": "RP-060",
@@ -707,9 +971,21 @@
     "direct": 2
    },
    "acceptance": "Raise C06-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C06.json"
+    ]
+   }
   },
   {
    "id": "RP-061",
@@ -721,9 +997,21 @@
     "direct": 1
    },
    "acceptance": "Raise C06-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C06.json"
+    ]
+   }
   },
   {
    "id": "RP-062",
@@ -735,9 +1023,21 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C07.json"
+    ]
+   }
   },
   {
    "id": "RP-063",
@@ -749,9 +1049,21 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C07.json"
+    ]
+   }
   },
   {
    "id": "RP-064",
@@ -763,9 +1075,21 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 5,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C07.json"
+    ]
+   }
   },
   {
    "id": "RP-065",
@@ -777,9 +1101,21 @@
     "direct": 0
    },
    "acceptance": "Raise C07-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C07.json"
+    ]
+   }
   },
   {
    "id": "RP-066",
@@ -791,9 +1127,21 @@
     "direct": 3
    },
    "acceptance": "Raise C08-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C08.json"
+    ]
+   }
   },
   {
    "id": "RP-067",
@@ -805,9 +1153,21 @@
     "direct": 1
    },
    "acceptance": "Raise C08-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C08.json"
+    ]
+   }
   },
   {
    "id": "RP-068",
@@ -819,9 +1179,21 @@
     "direct": 2
    },
    "acceptance": "Raise C08-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C08.json"
+    ]
+   }
   },
   {
    "id": "RP-069",
@@ -833,9 +1205,21 @@
     "direct": 3
    },
    "acceptance": "Raise C08-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C08.json"
+    ]
+   }
   },
   {
    "id": "RP-070",
@@ -847,9 +1231,21 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C09.json"
+    ]
+   }
   },
   {
    "id": "RP-071",
@@ -861,9 +1257,21 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 5,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C09.json"
+    ]
+   }
   },
   {
    "id": "RP-072",
@@ -875,9 +1283,21 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C09.json"
+    ]
+   }
   },
   {
    "id": "RP-073",
@@ -889,9 +1309,21 @@
     "direct": 0
    },
    "acceptance": "Raise C09-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C09.json"
+    ]
+   }
   },
   {
    "id": "RP-074",
@@ -903,9 +1335,21 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C10.json"
+    ]
+   }
   },
   {
    "id": "RP-075",
@@ -917,9 +1361,21 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C10.json"
+    ]
+   }
   },
   {
    "id": "RP-076",
@@ -931,9 +1387,21 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C10.json"
+    ]
+   }
   },
   {
    "id": "RP-077",
@@ -945,9 +1413,21 @@
     "direct": 0
    },
    "acceptance": "Raise C10-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C10.json"
+    ]
+   }
   },
   {
    "id": "RP-078",
@@ -959,9 +1439,21 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C11.json"
+    ]
+   }
   },
   {
    "id": "RP-079",
@@ -973,9 +1465,21 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C11.json"
+    ]
+   }
   },
   {
    "id": "RP-080",
@@ -987,9 +1491,21 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C11.json"
+    ]
+   }
   },
   {
    "id": "RP-081",
@@ -1001,9 +1517,21 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C11.json"
+    ]
+   }
   },
   {
    "id": "RP-082",
@@ -1015,9 +1543,21 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C12.json"
+    ]
+   }
   },
   {
    "id": "RP-083",
@@ -1029,9 +1569,21 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C12.json"
+    ]
+   }
   },
   {
    "id": "RP-084",
@@ -1043,9 +1595,21 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C12.json"
+    ]
+   }
   },
   {
    "id": "RP-085",
@@ -1057,9 +1621,21 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C12.json"
+    ]
+   }
   },
   {
    "id": "RP-086",
@@ -1071,9 +1647,21 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C13.json"
+    ]
+   }
   },
   {
    "id": "RP-087",
@@ -1085,9 +1673,21 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C13.json"
+    ]
+   }
   },
   {
    "id": "RP-088",
@@ -1099,9 +1699,21 @@
     "direct": 1
    },
    "acceptance": "Raise C13-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C13.json"
+    ]
+   }
   },
   {
    "id": "RP-089",
@@ -1113,9 +1725,21 @@
     "direct": 0
    },
    "acceptance": "Raise C13-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C13.json"
+    ]
+   }
   },
   {
    "id": "RP-090",
@@ -1127,9 +1751,21 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C14.json"
+    ]
+   }
   },
   {
    "id": "RP-091",
@@ -1141,9 +1777,21 @@
     "direct": 1
    },
    "acceptance": "Raise C14-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C14.json"
+    ]
+   }
   },
   {
    "id": "RP-092",
@@ -1155,9 +1803,21 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C14.json"
+    ]
+   }
   },
   {
    "id": "RP-093",
@@ -1169,9 +1829,21 @@
     "direct": 0
    },
    "acceptance": "Raise C14-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C14.json"
+    ]
+   }
   },
   {
    "id": "RP-094",
@@ -1183,9 +1855,21 @@
     "direct": 2
    },
    "acceptance": "Raise C15-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C15.json"
+    ]
+   }
   },
   {
    "id": "RP-095",
@@ -1197,9 +1881,21 @@
     "direct": 3
    },
    "acceptance": "Raise C15-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C15.json"
+    ]
+   }
   },
   {
    "id": "RP-096",
@@ -1211,9 +1907,21 @@
     "direct": 3
    },
    "acceptance": "Raise C15-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C15.json"
+    ]
+   }
   },
   {
    "id": "RP-097",
@@ -1225,9 +1933,21 @@
     "direct": 1
    },
    "acceptance": "Raise C15-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C15.json"
+    ]
+   }
   },
   {
    "id": "RP-098",
@@ -1239,9 +1959,21 @@
     "direct": 2
    },
    "acceptance": "Raise C16-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C16.json"
+    ]
+   }
   },
   {
    "id": "RP-099",
@@ -1253,9 +1985,21 @@
     "direct": 0
    },
    "acceptance": "Raise C16-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C16.json"
+    ]
+   }
   },
   {
    "id": "RP-100",
@@ -1267,9 +2011,21 @@
     "direct": 2
    },
    "acceptance": "Raise C16-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C16.json"
+    ]
+   }
   },
   {
    "id": "RP-101",
@@ -1281,9 +2037,21 @@
     "direct": 1
    },
    "acceptance": "Raise C16-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C16.json"
+    ]
+   }
   },
   {
    "id": "RP-102",
@@ -1295,9 +2063,21 @@
     "direct": 0
    },
    "acceptance": "Raise C17-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C17.json"
+    ]
+   }
   },
   {
    "id": "RP-103",
@@ -1309,9 +2089,21 @@
     "direct": 1
    },
    "acceptance": "Raise C17-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C17.json"
+    ]
+   }
   },
   {
    "id": "RP-104",
@@ -1323,9 +2115,21 @@
     "direct": 0
    },
    "acceptance": "Raise C17-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C17.json"
+    ]
+   }
   },
   {
    "id": "RP-105",
@@ -1337,9 +2141,21 @@
     "direct": 1
    },
    "acceptance": "Raise C17-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C17.json"
+    ]
+   }
   },
   {
    "id": "RP-106",
@@ -1351,9 +2167,21 @@
     "direct": 0
    },
    "acceptance": "Raise C18-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 4,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C18.json"
+    ]
+   }
   },
   {
    "id": "RP-107",
@@ -1365,9 +2193,21 @@
     "direct": 1
    },
    "acceptance": "Raise C18-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C18.json"
+    ]
+   }
   },
   {
    "id": "RP-108",
@@ -1379,9 +2219,21 @@
     "direct": 1
    },
    "acceptance": "Raise C18-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C18.json"
+    ]
+   }
   },
   {
    "id": "RP-109",
@@ -1393,9 +2245,21 @@
     "direct": 2
    },
    "acceptance": "Raise C18-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C18.json"
+    ]
+   }
   },
   {
    "id": "RP-110",
@@ -1407,9 +2271,21 @@
     "direct": 0
    },
    "acceptance": "Raise C19-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 0,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C19.json"
+    ]
+   }
   },
   {
    "id": "RP-111",
@@ -1421,9 +2297,21 @@
     "direct": 3
    },
    "acceptance": "Raise C19-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C19.json"
+    ]
+   }
   },
   {
    "id": "RP-112",
@@ -1435,9 +2323,21 @@
     "direct": 0
    },
    "acceptance": "Raise C19-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C19.json"
+    ]
+   }
   },
   {
    "id": "RP-113",
@@ -1449,9 +2349,21 @@
     "direct": 1
    },
    "acceptance": "Raise C19-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C19.json"
+    ]
+   }
   },
   {
    "id": "RP-114",
@@ -1463,9 +2375,21 @@
     "direct": 3
    },
    "acceptance": "Raise C20-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C20.json"
+    ]
+   }
   },
   {
    "id": "RP-115",
@@ -1477,9 +2401,21 @@
     "direct": 2
    },
    "acceptance": "Raise C20-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 2,
+    "direct": 2,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C20.json"
+    ]
+   }
   },
   {
    "id": "RP-116",
@@ -1491,9 +2427,21 @@
     "direct": 3
    },
    "acceptance": "Raise C20-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 3,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C20.json"
+    ]
+   }
   },
   {
    "id": "RP-117",
@@ -1505,9 +2453,21 @@
     "direct": 1
    },
    "acceptance": "Raise C20-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
-   "blockers": []
+   "blockers": [],
+   "progress": {
+    "date": "2026-12-03",
+    "verified": 3,
+    "direct": 1,
+    "argument_note": true,
+    "reviewed": "lit/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "evidence": [
+     "claim-evidence-matrix.csv",
+     "lit/C20.json"
+    ]
+   }
   },
   {
    "id": "RP-118",
@@ -1712,6 +2672,10 @@
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
  "history": [
-  "2026-12-03: owner asked for 100 new research features: more open-access PDF evidence per reason and a combined argument across the 20 claims."
+  "2026-12-03: owner asked for 100 new research features: more open-access PDF evidence per reason and a combined argument across the 20 claims.",
+  {
+   "date": "2026-12-03",
+   "event": "Synced ledger to evidence round 2: workers and 5 independent re-reviews done for all 80 reasons; integrate.py 248 verified links (from 201), 80/80 reasons >=2, 70 >=3, 16 without a direct link; RP-038..RP-117 set in_progress pending review fixes and scout merge."
+  }
  ]
 }
