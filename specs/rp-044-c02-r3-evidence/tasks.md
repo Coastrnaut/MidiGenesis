@@ -95,3 +95,12 @@ MVP is US1 plus the US2 attribution fix. End state: "implemented, awaiting re-re
 - [X] T028 Correct Dai, Yu and Dannenberg 2022 entailment and limitations: the measured marking is the melodic tonic (and scale-degree entropy), and the VAE's fixed-length outputs were assumed to be phrases, per review-round4-C02 links[Dai 2022] (contradicts)
 - [X] T029 Reword C02-R3 clause (b) to "one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases)" and update argument_note, per claim_wording.r3_revised_text (contradicts)
 - [X] T030 Update redteam_response R3-F1 (predicate fixed) and recode R3-F5 from a to c, and log "RP-044 round-4 fix" with quickstart Results, per redteam_response_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T031 Rewrite C02-R3 revised_text clause (c): Naruse's timeline let listeners locate boundaries at the designated positions and end pieces with rated closure more often than ablations (no tonic or note-length measure), per review-round5-C02 W1 (contradicts)
+- [X] T032 Rewrite the C02-R3 argument_note clause (c) sentence with closure 3.00-3.28 of 4 vs 1.29 and 'it measured no tonic or note lengths', per review-round5-C02 W2 (contradicts)
+- [X] T033 Reword the Naruse link entailment to listener-judged boundaries and closure (no objective marking measure), per review-round5-C02 W4 (partial)
+- [X] T034 Update redteam_response R3-F3 and must_answer to note clause (c) now matches Naruse; record a round-5 review_response, wording_log entries and search-log note "RP-044 round-5 fix"; update quickstart Results (missing)
+
+Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).
