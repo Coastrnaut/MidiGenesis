@@ -1,0 +1,230 @@
+{
+ "reviewer": "independent-review-round5-C19",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of every change to lit/C19.json and argument-nodes/C19.md since review-round4-C19 was committed (91ba7eaa): commit 2866b21d (round-4 fixes: R2 revised_text and argument_note top-line scope wording, R3 revised_text 'reliably only when' and 'licence texts attached to material', R3 argument_note and must_answer precision, Deng finding and bearing, versioned arXiv URLs for Souza, Morreale, Deng, Bandy and Vincent, cache_source_note on Foscarin and Agnew, cache_file on the Velardo and Longpre contrary duplicates, Pichot venue and redteam action, answer_type d->c for the Morreale and Deng moves, node warrant R1 -> Souza, node qualifiers 'inner-voice') and commit 1d809e76 (code alignment item 8: application version per workspace in revised_claim, R1 revised_text and R1 argument_note; R2 argument_note sentence on OriginalityReport and the reference label; gaps sentence on X4 and code facts). No link or contrary entry was added or removed and no verdict or directness changed in this window. Sorts after review-round4-*, so its link entries override earlier ones for the same reason+work_key; the five links whose records changed are restated with unchanged verdicts so integrate.py counts them as before.",
+ "method": "Diff: git diff 91ba7eaa HEAD -- lit/C19.json argument-nodes/C19.md. Identity: OpenAlex with bearer header resolved W3160645827 (10.1080/10400419.2021.1997176, 2021), W4389707967 (10.48550/arxiv.2312.06646, 2023) and W4416401403 (10.48550/arxiv.2510.08062, 2025); Crossref for 10.1080/10400419.2021.1997176 (Creativity Research Journal 34(1):2-13, online 2021-11-08, Pichot, Bonetto, Pavani, Arciszewski, Bonnardel, Weisberg), 10.1002/cpe.6544 (CCPE 34, 2021, Souza, Azevedo, Lourenco, Soares ...), 10.1609/aies.v8i1.36528 (AIES 8, pp. 26-40, 2025, Agnew, Barnett, Chu, Hong ...), 10.1145/3358664.3358671 (DLfM 2019, pp. 58-64, Foscarin, Jacquemard, Fournier-S'niehotta); DataCite for 10.48550/arXiv.2105.05241 (Bandy, Vincent, 2021). OpenAlex keyword search for the five RP-110 direct-link queries returned HTTP 429 on every query (single-work lookups returned 200); no keyless fallback; T019 stays open. sha256 recomputed for every cache_file in lit/C19.json against C:/GIT/MidiGenesis/docs/pdf: all 34 equal the records. Versioned URLs downloaded by script: arxiv.org/pdf/2010.00330v3, 2510.08062v1, 2312.06646v5, 2105.05241v1 all byte-identical to cache_sha256. The HAL (Foscarin) and OJS (Agnew) cache_source_url were also downloaded by script today: both returned 200 application/pdf with sha256 equal to cache_sha256 (b17cf901..., fa0e2b3a...). Text: pdftotext -layout for Deng v5 (Sec 4.3, Tables 1-2, App. C and E), Souza v3 (Sec 2 query directions, Sec 5: 393 nodes, 946 GPUs, 0.67%), Bandy v1 (7,185 of 11,038), Agnew (Sec 3.1, Table 1, Lakh MIDI paragraph), Foscarin (Abstract, Sec 1); Pichot docx read as text from word/document.xml (nothing executed). Code: git show origin/main (a3408665, 2026-12-03 13:45) for include/midigenesis/workspace/store.h, include/midigenesis/workspace/envelope.h, include/midigenesis/core/score.h, include/midigenesis/ai/audit.h, include/midigenesis/analysis/analysis.h, src/analysis/analysis.cpp, src/analysis/diversity.cpp, src/evolution/diversity_search.cpp, src/export/package.cpp, src/workspace/archive.cpp, src/workspace/plan_bridge.cpp, src/qt/extensions.cpp, src/qt/worker.cpp, plus git grep for callers of screenOriginality, ReferenceCorpus and analyzeBatchDiversity in src, include, tests, plugins, scripts, examples, tools and apps. Experiments: experiments.md X1 (lines 36-40) and X4 (lines 152-180). Node words by the rp-136 quickstart command. Counts recomputed in memory with tools/integrate.py functions (load_reviews, countable and the provenance rule) over the current lit/C19.json and all review files including this one (no files written).",
+ "links": [
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1002/cpe.6544",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (Crossref 10.1002/cpe.6544, Concurrency and Computation: Practice and Experience 34, 2021, Souza et al.; arXiv 2010.00330v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: https://arxiv.org/pdf/2010.00330v3 downloaded today, sha256 f147a3e9... equals cache_sha256 and arxiv-2010.00330.pdf; Sec 2 (forward and backward query directions, Q1-Q7), Sec 5 (393 nodes, 946 GPUs; 8.6 s on 21.3 min = 0.67%) re-read",
+   "notes": "Only change in this window: versioned source_url (round-4 fix) - applied correctly. Restated so the counted verdict stays. Scientific-workflow evidence, indirect."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (Crossref: DLfM 2019, pp. 58-64, Foscarin, Jacquemard, Fournier-S'niehotta)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: https://inria.hal.science/hal-02267454/document downloaded by script today (200, application/pdf), sha256 b17cf901... equals cache_sha256; Abstract and Sec 1 (diff for collaborative editing and version control) re-read",
+   "notes": "Partial and uncounted as before: a score diff, not provenance. The new cache_source_note ('the host serves a bot-check page to scripted clients, so the URL cannot be re-downloaded by script') is no longer true: the scripted download succeeded today with identical bytes. Reword (issue 2)."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (Crossref: Proceedings of AIES 8, pp. 26-40, 2025, Agnew, Barnett, Chu, Hong ...)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: https://ojs.aaai.org/index.php/AIES/article/download/36528/38666 downloaded by script today (200, application/pdf), sha256 fa0e2b3a... equals cache_sha256; Sec 3.1 and Table 1 (percent likely infringing, two-author evaluation), Lakh MIDI paragraph (derived from the Million Song Dataset; non-commercial use) re-read",
+   "notes": "Supports only the narrowed reading (expert tracing recovers inherited licences such as Lakh MIDI's); its main finding is carried in contrary, as before. Same stale cache_source_note as Foscarin (issue 2)."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "arxiv:2105.05241",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2105.05241, Bandy and Vincent, 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: https://arxiv.org/pdf/2105.05241v1 downloaded today, sha256 7f8c4367... equals cache_sha256; Sec 4.2 (only 7,185 unique books of 11,038) re-read",
+   "notes": "Only change: versioned source_url, applied correctly. Retrospective recovery only, as the scope_note says."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.31234/osf.io/wtd8n",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (OpenAlex W3160645827 -> 10.1080/10400419.2021.1997176; Crossref: Creativity Research Journal 34(1):2-13, online 2021-11-08, six authors as recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: psyarxiv-wtd8n.docx sha256 ae3ce16c... equals the record; 'largely independent' (Abstract), 'Independence of Novelty and Value: Implications', and 'The explained variance argument' (novelty 79%, other criteria including value 3%) re-read",
+   "notes": "Venue now carries 34(1):2-13 with the published twin; matches Crossref. Year 2022 is the issue year (online 2021); acceptable. Redteam action updated to 'counted'. Indirect (everyday objects; proponents of a novelty-only definition)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2312.06646",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (OpenAlex W4389707967; DataCite 10.48550/arXiv.2312.06646)",
+   "locator_checked": "yes (https://arxiv.org/pdf/2312.06646v5 downloaded, sha256 d5911ab8... equal; Sec 4.3, Table 1, Table 2, App. C and App. E read)",
+   "accurate": "partly",
+   "verdict": "contrary (valid placement)",
+   "directness": "direct",
+   "notes": "The round-4 fix is right in substance (Table 2 = TheoryTab + Anticipatory Music Transformer, 28,000 training pieces, 500 generations; MERT 0.016, CLAP 0.014, PMI 0.068) but carries an error the round-4 review itself introduced: 'MAESTRO enters only the attribution validation, Table 1 and App. E'. App. E (Tables 4-5, test-set targets) reports only the TheoryTab setting; MAESTRO appears in Table 1 (TDA vs retraining: 5,000 train, 178 generations) and in the setup of App. C. Write 'Table 1 and App. C' (issue 1). Same correction in the R2 review_response item 'MAESTRO only in Table 1 and App. E'. Bearing wording is correct."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2510.08062",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (OpenAlex W4416401403; DataCite 10.48550/arXiv.2510.08062)",
+   "locator_checked": "yes (https://arxiv.org/pdf/2510.08062v1 downloaded, sha256 f1a7c372... equal)",
+   "accurate": "yes",
+   "verdict": "contrary (valid placement)",
+   "directness": "indirect",
+   "notes": "Versioned URL applied; answer_type now c. No other change."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/coli_a_00153",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (acl-J13-4005.pdf sha256 equal)",
+   "accurate": "yes",
+   "notes": "Entailment and bearing now say 're-rhythmed, ornamented or inner-voice borrowing'; consistent with the code description and the analogy is still flagged as text and corpus-confounded."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/comj_a_00359",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (cache_file velardo2016.pdf added; sha256 46e39307... equal)",
+   "accurate": "yes",
+   "notes": "Round-4 nit fixed."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok",
+   "locator_checked": "yes (foscarin2019-hal-02267454.pdf sha256 equal)",
+   "accurate": "yes",
+   "notes": "Contrary duplicate carries the same stale cache_source_note (issue 2)."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok",
+   "locator_checked": "yes (agnew2025-soundcheck-aies.pdf sha256 equal)",
+   "accurate": "yes",
+   "notes": "Contrary duplicate carries the same stale cache_source_note (issue 2)."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1038/s42256-024-00878-8",
+   "reviewer": "independent-review-round5-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (cache_file ax-2310.16787.pdf added; sha256 6766e913... equal)",
+   "accurate": "yes",
+   "notes": "Round-4 nit fixed."
+  }
+ ],
+ "reasons": [
+  {"id": "C19-R1", "countable_links": 3, "direct_links": 0, "comment": "Miles 2007, Missier 2016, Souza et al. (all indirect); Foscarin partial. Why test unchanged: passes only as 'recorded lineage can be queried and compared'. Code alignment checked on origin/main: the application version is a WorkspaceRecord field (include/midigenesis/workspace/store.h:35-41, appVersion at 40), not a RevisionRecord field (store.h:53-67); the per-revision envelope holds score, plan, constraints and locks (include/midigenesis/workspace/envelope.h:3-8), and the score carries the seed (include/midigenesis/core/score.h:122), so 'plan, seed, validated edits' per revision is true. Export bundles write engineVersion into generation_settings.json (src/export/package.cpp:409, 522). Not mentioned: each AI session audit also records the application version (include/midigenesis/ai/audit.h:62; src/ai/audit.cpp:101); optional wording (issue 5)."},
+  {"id": "C19-R2", "countable_links": 2, "direct_links": 2, "comment": "Yin 2022 and Malandrino 2022; unchanged. The note now states its own weakness (minimum two links, self-evaluation, no ground truth, no test of the MidiGenesis detector, eight contrary entries: counted, Velardo, Flexer, Daikoku, Yuan, Barron-Cedeno, Batlle-Roca, Morreale, Deng = 8). Code alignment verified: OriginalityReport (include/midigenesis/analysis/analysis.h:85) holds matches, maxOverlap, flagged and a disclaimer, no threshold or detector id; ReferenceCorpus::add (src/analysis/analysis.cpp:615-619) checks the label and stores only fingerprint(melody, 6, source); screenOriginality (analysis.cpp:622-642) is called only from tests/unit/test_analysis.cpp:245,250 and tests/unit/test_diversity.cpp:212; src/evolution/diversity_search.cpp:219 passes {} as references (the only non-unit caller with references is the test tool tests/tools/metric_tool.cpp:214). New code fact the note omits (issue 3): overlap is the share of the reference's distinct 6-grams found in the top line (analysis.cpp:635) and the default flag threshold is 0.35 (analysis.h:86; analysis.cpp:640), so a short near-literal quotation from a long reference is listed in matches but can stay below the flag."},
+  {"id": "C19-R3", "countable_links": 4, "direct_links": 1, "comment": "Longpre, Gebru, Agnew (direct), Bandy and Vincent; Stober and Dornis partial. revised_text now 'reliably only when an audit checks it' and 'licence texts attached to material (archive assets, approved SoundFonts)': matches the links and the code. Code verified on origin/main: archive licence 1-300 bytes, no control characters (src/workspace/archive.cpp:50-53), kept in the manifest (archive.cpp:278); SoundFont rule only for approved entries (src/export/package.cpp:49-50); extension manifest licence non-empty check (src/qt/extensions.cpp:30, 39); worker licence object read without check (src/qt/worker.cpp:90, not 92 as cited). Conceded reason, honest."},
+  {"id": "C19-R4", "countable_links": 7, "direct_links": 4, "comment": "Ritchie, Peeperkorn, Pichot (indirect); Madison and Schiolde, O'Toole and Horvat, Zioga, Albury (direct under the C19 rule). Only change: Pichot venue and redteam action; both correct."}
+ ],
+ "argument_notes": [
+  {"reason": "C19-R1", "verdict": "follows from counted links; code-alignment edit correct", "comment": "The replaced clause 'records plan, seed and validated edits (and the application version once per workspace, not per revision)' matches store.h:35-41 and 53-67 and score.h:122. No change needed; issue 5 optional."},
+  {"reason": "C19-R2", "verdict": "follows from counted links; round-4 code-description fix applied correctly; one omission", "comment": "The top-line description now matches analysis.cpp:591-640 (interval clamp +/-12 at 604, log2 ratio class clamped +/-2 at 591-595, top note per onset at 628). The appended sentence on OriginalityReport and the reference label is true. Omission (issue 3): the flag compares the share of a reference's distinct 6-grams found with a 0.35 default threshold, so short quotations from long references pass unflagged; the note's 'a flag marks possible near-literal overlap' implies more sensitivity than the code has. Also the report does carry a fixed disclaimer (analysis.cpp:624); 'carries the matches, the maximum overlap and a flag' should add 'and a fixed disclaimer'."},
+  {"reason": "C19-R3", "verdict": "follows; round-4 precision fixes applied", "comment": "Both fixes in (approved SoundFont entries; 'the only licence texts attached to material', extension and worker manifests named). Line cite src/qt/worker.cpp:92 should be :90 on origin/main (issue 4, cosmetic)."},
+  {"reason": "C19-R4", "verdict": "follows from counted links", "comment": "Unchanged."}
+ ],
+ "no_direct_search_review": [
+  {"reason": "C19-R1", "verdict": "accurate", "comment": "Unchanged string; still true. This review retried the five Crossref direct-link query strings on OpenAlex search with the bearer key: HTTP 429 on all five (work lookups 200). T019 stays open; the worker should log this attempt in search-log-C19.jsonl when it next edits C19."}
+ ],
+ "redteam_answer_review": {
+  "answer_type_check": "Every redteam_response item in lit/C19.json has answer_type: R1 10, R2 10, R3 11, R4 10, claim level CL-01..CL-04. Every redteam-C19.json audit item (R1 7, R2 7, R3 8, R4 5 plus 2 evidence items), verdict and must_answer has a matching response. Only one red-team file exists (lit/redteam-C19.json).",
+  "answered": "All findings are answered in substance. Round-4 code corrections applied: Morreale and Deng moves now 'c'; R2 must_answer reworded (a paper using the screen must report reference set, detector and threshold itself; the report stores neither - true per analysis.h:85); R3 must_answer adds approved-only SoundFonts and extension/worker licences; R4 Pichot action says counted.",
+  "issues": [
+   "R2 must_answer (recall and false-alarm rate on transformed copies) is answered 'unknown, RQ19 deferred' - honest, but the response should also name the reference-normalised 0.35 threshold (issue 3), since it bounds recall for partial quotations even before RQ19."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "ok",
+  "comment": "All 34 cache hashes equal the records; the four versioned arXiv URLs are byte-identical to the caches. The HAL and OJS URLs downloaded by script today with identical hashes, so the new cache_source_note text on four entries (Foscarin R1 link and contrary; Agnew R3 link and contrary) states something no longer true; record instead that a scripted request was refused once (review-round4) and succeeded with an equal hash in review-round5."
+ },
+ "code_alignment_review": {
+  "base": "origin/main a3408665 (2026-12-03 13:45:51 -0500); text was aligned to 753a1b38; cited lines unchanged in between",
+  "verified": [
+   "include/midigenesis/workspace/store.h:35-41 WorkspaceRecord.appVersion (40); RevisionRecord 53-67 has no version field - claim and R1 text correct",
+   "src/export/package.cpp:409 engineVersion in reproducibilityManifest, written as generation_settings.json at 522 - correct ('export bundle's manifest' = the reproducibility manifest)",
+   "include/midigenesis/analysis/analysis.h:84-86 OriginalityMatch, OriginalityReport (matches, maxOverlap, flagged, disclaimer), screenOriginality(threshold 0.35) - 'neither the threshold nor a detector identifier' correct",
+   "src/analysis/analysis.cpp:615-619 label checked, only grams and source stored - correct",
+   "src/analysis/analysis.cpp:622-642 screenOriginality; tests-only callers (tests/unit/test_analysis.cpp:245,250; tests/unit/test_diversity.cpp:212) - correct; gaps cites 622-640 (ends at 642)",
+   "src/analysis/diversity.cpp:40-42 approvedProvenance; src/evolution/diversity_search.cpp:219 passes {} - correct",
+   "src/workspace/archive.cpp:50-53 and 278; src/export/package.cpp:47-50; src/qt/extensions.cpp:30-39 - correct",
+   "src/qt/worker.cpp:92 cited for the worker licence field: the line is 90 (info.license = o[\"license\"].toObject())",
+   "experiments.md X4 invalid class: exit 4 ws.command.param 56, exit 5 ws.envelope.ids 24 (lines 161, 175-176) - gaps sentence correct"
+  ],
+  "not_stated": [
+   "include/midigenesis/ai/audit.h:62 and src/ai/audit.cpp:101: SessionAudit records app_version per AI session audit",
+   "src/analysis/analysis.cpp:635 overlap normalised by the reference's distinct 6-grams; analysis.cpp:640 flag at >= threshold (default 0.35)"
+  ]
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C19.md",
+  "word_count": "275 by the rp-136 quickstart command (limit 275): passes at the limit; any change must be word-neutral.",
+  "follows_from_counted_links": "yes",
+  "experiments": "X1 72/72 and 60/60 and X4 80/80 per class match experiments.md (lines 37, 39, 158-161). X4's 56 exit-4 refusals are carried in gaps for the paper text, not in the node; acceptable.",
+  "issues": [
+   "Warrant R1 now cites Souza et al. (counted) - fixed.",
+   "Qualifiers 'catching transposed but not re-rhythmed or inner-voice copies' - fixed and true. It omits the reference-normalised 0.35 threshold (issue 3); at 275 words a word-neutral option is: replace 'it compares each track's top line, catching transposed but not re-rhythmed or inner-voice copies.' with 'it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies.' (18 words for 14: +4, so it needs a 4-word cut elsewhere, e.g. 'at an in-sample cutoff' -> 'in-sample'; recount). Optional: the note and paper text carry it if the node cannot.",
+   "Claim does not mention the application version; it need not (the node says 'deterministic part of composition').",
+   "Counterargument and response honest; edges unchanged."
+  ],
+  "verdict": "acceptable as is; one optional precision edit (+4 words, needs an offsetting cut)"
+ },
+ "claim_wording": {
+  "claim": "C19",
+  "revised_claim_current_issue": "Correct against the code. Optional (issue 5): '... stored once per workspace, not per revision, and in each export bundle's reproducibility manifest and AI session audit)'.",
+  "reason_wording": {
+   "C19-R2": "No change to revised_text required; 'near-literal overlap ... at an error rate unmeasured' remains true."
+  }
+ },
+ "wording_proposals": [
+  {"issue": 1, "field": "reasons[C19-R2].contrary[arxiv:2312.06646].finding", "replace": "MAESTRO enters only the attribution validation, Table 1 and App. E", "with": "MAESTRO enters only the attribution validation (Table 1) and the setup in App. C"},
+  {"issue": 1, "field": "reasons[C19-R2].review_response[round review-round4-C19, 'contrary Deng: Table 2 covers only the TheoryTab setting'].response", "replace": "MAESTRO only in Table 1 and App. E.", "with": "MAESTRO only in Table 1 and App. C (corrected in review-round5-C19; App. E reports TheoryTab only)."},
+  {"issue": 2, "field": "cache_source_note on reasons[C19-R1].links[doi:10.1145/3358664.3358671], reasons[C19-R1].contrary[doi:10.1145/3358664.3358671], reasons[C19-R3].links[doi:10.1609/aies.v8i1.36528], reasons[C19-R3].contrary[doi:10.1609/aies.v8i1.36528]", "with": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19)."},
+  {"issue": 3, "field": "reasons[C19-R2].argument_note (after '... so the screen is not strictly literal either.')", "with": "Overlap is the share of a reference's distinct 6-grams found in the top line and the default flag threshold is 0.35 (src/analysis/analysis.cpp:635, 640; include/midigenesis/analysis/analysis.h:86), so a short near-literal quotation from a long reference is listed among the matches but can stay unflagged."},
+  {"issue": 3, "field": "reasons[C19-R2].argument_note", "replace": "The screen's report carries the matches, the maximum overlap and a flag, but neither", "with": "The screen's report carries the matches, the maximum overlap, a flag and a fixed disclaimer, but neither"},
+  {"issue": 3, "field": "reasons[C19-R2].redteam_response[must_answer].response (append)", "with": "Even before RQ19, recall for partial quotations is bounded by design: the flag needs 35% of a reference's distinct 6-grams (analysis.cpp:635, 640)."},
+  {"issue": 3, "field": "gaps (append to the code-alignment sentence)", "with": "the overlap is normalised by the reference's 6-grams with a 0.35 default flag threshold (analysis.cpp:635, 640), so short quotations from long references can pass unflagged."},
+  {"issue": 4, "field": "reasons[C19-R3].argument_note and reasons[C19-R3].review_response (round-4 SoundFont/licence item)", "replace": "src/qt/worker.cpp:92", "with": "src/qt/worker.cpp:90"},
+  {"issue": 4, "field": "gaps", "replace": "screenOriginality (src/analysis/analysis.cpp:622-640)", "with": "screenOriginality (src/analysis/analysis.cpp:622-642)"},
+  {"issue": 5, "field": "revised_claim (optional)", "replace": "and in each export bundle's manifest)", "with": "and in each export bundle's reproducibility manifest and AI session audit)"},
+  {"issue": 6, "field": "argument-nodes/C19.md Qualifiers (optional; +4 words, offset by Qualifiers 'at an in-sample cutoff' -> 'in-sample' (-3) and one more word; recount to <= 275)", "replace": "it compares each track's top line, catching transposed but not re-rhythmed or inner-voice copies.", "with": "it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies."}
+ ],
+ "claims": [
+  {"id": "C19", "comment": "Round 5: counts after integration with this file R1 3/0, R2 2/2, R3 4/1, R4 7/4, equal to claim-evidence-matrix.csv (13:34). All round-4 fixes applied; versioned URLs and all cache hashes verified; code-alignment edits of 1d809e76 true on origin/main. Required fixes: (1) Deng finding 'App. E' -> 'App. C' (an error from the round-4 review's own wording); (2) the four cache_source_note strings claim scripted download is impossible, but it succeeded today with equal hashes; (3) R2 note omits that the flag is reference-normalised at a 0.35 default, so short quotations pass. Cosmetic: worker.cpp:92 -> 90, analysis.cpp:622-640 -> 622-642. Optional: AI session audit also records app version; node qualifier edit with offsetting cut. No count changes, no reason replaced or materially reworded: no new red team needed. C19 can close once fixes 1-3 are applied and checked by the lead (text-only; no further independent round required unless a reason text or a verdict changes)."}
+ ],
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 4,
+  "partial": 1,
+  "contrary_entries_reviewed": 7,
+  "contrary_accurate": {"yes": 6, "partly": 1, "no": 0},
+  "directness_changed": [],
+  "verdict_changed": [],
+  "verdicts_restated_for_integrate": ["C19-R1 Souza supports", "C19-R1 Foscarin partial", "C19-R3 Agnew supports (direct)", "C19-R3 Bandy and Vincent supports", "C19-R4 Pichot supports"],
+  "finding_corrections_required": ["C19-R2 contrary Deng et al. (App. E -> App. C)", "cache_source_note x4 (Foscarin, Agnew)", "C19-R2 argument_note, must_answer and gaps (reference-normalised 0.35 threshold; disclaimer)"],
+  "cosmetic_corrections": ["src/qt/worker.cpp:92 -> 90", "analysis.cpp:622-640 -> 622-642"],
+  "answer_type_corrections": []
+ }
+}
