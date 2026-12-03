@@ -1,12 +1,12 @@
 {
  "claim": "C16",
  "claim_text": "Explicit rhythmic and expressive parameters can improve control of measurable performance attributes.",
- "revised_claim": "Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction. In learned generators, explicit metre information and shared-context conditioning measurably change timing regularity and relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative soft reference ranges reported as fidelity, not quality. Listening results of cited works do not transfer to MidiGenesis.",
+ "revised_claim": "Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction. In learned generators, explicit metre information and shared-context conditioning measurably change timing regularity and relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy, and MidiGenesis sets it through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative soft reference ranges reported as fidelity, not quality. Listening results of cited works do not transfer to MidiGenesis.",
  "reasons": [
   {
    "id": "C16-R1",
    "text": "Because meter-aware patterns constrain timing.",
-   "revised_text": "Because explicit metre information (grid resolution, metre conditioning or description tokens) measurably changes the timing regularity of generated music in learned models, although bar/position tokens as such add little over a same-grid time-shift baseline, can add timing errors, and can push regularity above or below human data; timing targets must therefore be checked against human-referenced ranges.",
+   "revised_text": "Because explicit metre information (bar/position or beat-step grids, metre conditioning or description tokens) measurably changes the timing regularity of generated music in learned models, although bar/position tokens as such add little over a time-shift baseline, can allow invalid backward positions, and can push regularity above or below human data; timing targets must therefore be checked against human-referenced ranges.",
    "status": "narrowed",
    "links": [
     {
@@ -23,13 +23,15 @@
      "access": "full_text",
      "locator": "Sec 3 (REMI Bar/Position events), Sec 5.3, Table 3",
      "finding": "Bar/Position (REMI) events raised downbeat salience over all time-shift baselines (0.174-0.228 vs 0.170 for Baseline 3), but on beat/downbeat STD the first REMI row (0.0386/0.1376) equals the same-grid Baseline 3 (16th-note time-shift, no Bar/Position; 0.0396/0.1383); the STD drop from Baseline 1 (0.0968/0.3561) is credited by the authors to Note Duration replacing Note-Off, and the other REMI rows are further from the training data (Table 3).",
-     "entailment": "Explicit metre information measurably changes the timing statistics of generated output (downbeat salience with Bar/Position; regularity with a 16th-note grid and duration tokens), but Bar/Position tokens add nothing on beat STD over a same-grid time-shift baseline.",
+     "entailment": "Explicit metre information measurably changes the timing statistics of generated output (downbeat salience with Bar/Position), but Bar/Position tokens add nothing on beat/downbeat STD over a time-shift baseline; the regularity gain over Baseline 1 comes from duration tokens (no change from the 16th grid: Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383).",
      "context": "Pop piano transcriptions (775 songs), Transformer-XL, 1,000 generated sequences per model.",
-     "limitations": "Measures computed by an audio beat tracker on rendered audio; a 16th-note grid baseline was close. Beat metrics come from an audio beat tracker run on rendered symbolic output (direct: symbolic generation); the training reference is itself 16th-quantized; timing-consistency gains are due to the grid and duration tokens, not meter-awareness as such (red team RP-153).",
+     "limitations": "Beat metrics come from an audio beat tracker run on rendered symbolic output (direct: symbolic generation); the training reference is itself 16th-quantized; timing-consistency gains are due to duration tokens, not to the 16th grid or to meter-awareness as such (Table 3: Baseline 2 = Baseline 3; red team RP-153, review round 4). In the authors' favour, listeners preferred REMI over Baseline 3 in pairwise comparison (92 vs 60, p = 0.044, Table 5), a listening result for their system only.",
      "directness": "direct",
-     "counterevidence": "none found",
+     "counterevidence": "Same paper, recorded as a C16-R1 contrary entry: Baseline 3 equals REMI on beat/downbeat STD (Table 3).",
      "cache_sha256": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
-     "lead_fix": "red team RP-153: finding narrowed to downbeat salience; same-grid Baseline 3 contrast recorded; beat-tracker note"
+     "lead_fix": "red team RP-153: finding narrowed to downbeat salience; same-grid Baseline 3 contrast recorded; beat-tracker note; review round 4: entailment and limitations credit duration tokens only (Baseline 2 = Baseline 3), counterevidence points to the contrary entry, Table 5 listener note, source_url added",
+     "source_url": "https://arxiv.org/pdf/2002.00212",
+     "directness_note": "Direct under the paper's music-claim rule (measured on symbolic music or music generation; lead decision 2026-12-03): symbolic generation, metrics from a beat tracker on rendered output."
     },
     {
      "work_key": "doi:10.1007/s00521-018-3708-6",
@@ -50,7 +52,8 @@
      "limitations": "Case-study figures; accepted manuscript read.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed"
+     "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed",
+     "source_url": "https://cir.di.ionio.gr/karydis/my_papers/MKPKarydisK2018%20-%20Conditional%20Neural%20Sequence%20Learners%20for%20Generating%20Drums%20Rhythms.pdf"
     },
     {
      "work_key": "arxiv:2201.10936",
@@ -76,7 +79,8 @@
      "cache_source_url": "https://arxiv.org/pdf/2201.10936v4",
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
-     "lead_fix": "red team RP-153: joint ablation does not isolate metre"
+     "lead_fix": "red team RP-153: joint ablation does not isolate metre",
+     "source_url": "https://arxiv.org/pdf/2201.10936v4"
     },
     {
      "work_key": "arxiv:2604.19532",
@@ -147,7 +151,7 @@
      "arxiv": "2002.00212",
      "locator": "Sec 5.3 and Table 3 (Baselines 1-3 and REMI rows), arXiv v3 p. 6",
      "finding": "On beat/downbeat STD the same-grid Baseline 3 (16th-note time-shift, no Bar/Position) scored 0.0396/0.1383, equal to the first REMI row (0.0386/0.1376); the authors call Baseline 3 a strong baseline and credit Note Duration for the STD drop.",
-     "bearing": "Timing regularity in this comparison comes from grid quantization and duration tokens, not from Bar/Position meter-awareness; R1 is narrowed accordingly.",
+     "bearing": "In this table the 16th grid contributes nothing to beat/downbeat STD (Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383); only duration tokens lower it, and Bar/Position adds downbeat salience only. The most ablated REMI row over-regularises (0.0199/0.0595 vs training 0.0607/0.2163). R1 is narrowed accordingly.",
      "directness": "direct",
      "access": "full_text",
      "cache_file": "2002.00212.pdf",
@@ -162,7 +166,9 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/2002.00212",
+     "review_fix": "review round 4: grid has no effect (Baseline 2 = Baseline 3); over-regularising REMI row; source_url"
     },
     {
      "work_key": "arxiv:2310.08497",
@@ -174,9 +180,9 @@
      "arxiv": "2310.08497",
      "openalex": "W4387635857",
      "locator": "Sec 4 and Table 2 (prediction error ratios); Sec 5 and Table 3 (classification)",
-     "finding": "With the same model, Bar+Position tokenizations had time-error ratios of 0.113 (Pos+Dur) and 0.127 (Pos+NOff) of predicted tokens in autoregressive generation versus none for TimeShift tokenizations; Bar tokens also gave unexpected rests at bar ends; TimeShift+Duration was best on classification by about one point (0.973 vs 0.969, Pos+Dur).",
-     "bearing": "Explicit metre tokens did not tighten timing in a learned model; they introduced timing errors that time-shift tokens avoid, so meter-awareness of the representation is not by itself a timing constraint.",
-     "limitations": "Error ratios measure token-sequence validity, not musical timing quality; classical piano data; one model size; position tokens did slightly better on contrastive sequence representation.",
+     "finding": "With the same model on POP909, Bar+Position tokenizations predicted invalid backward or stationary Position values (TSEtime) in 0.113 (Pos+Dur) and 0.127 (Pos+NOff) of predicted tokens; for TimeShift tokenizations this error is not applicable (the table's dash, 'interpreted as 0'), i.e. impossible by construction, not measured as zero. Bar tokens also gave unexpected rests at bar ends. On classification TimeShift+Duration led by 0.4 points on top-20 composers (0.973 vs 0.969) and 1.4-2.0 points on top-100 composers and emotion.",
+     "bearing": "Bar/Position tokens allowed invalid backward or stationary positions in 11-13% of predicted tokens, an error time-shift tokens cannot produce; meter-aware tokens are therefore not by themselves a timing constraint in a learned model. This is a token-syntax error, not a measure of timing regularity.",
+     "limitations": "Error ratios measure token-sequence validity, not musical timing quality; generation on POP909 (pop piano), GiantMIDI (classical) used only for classification and representation; one model size; position tokens did slightly better on contrastive sequence representation.",
      "directness": "direct",
      "access": "full_text",
      "cache_file": "2310.08497.pdf",
@@ -191,7 +197,9 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/2310.08497",
+     "review_fix": "review round 4: 'cannot produce' (by construction), POP909, classification gaps; source_url"
     },
     {
      "work_key": "arxiv:2008.01307",
@@ -204,8 +212,8 @@
      "openalex": "W3047325651",
      "locator": "Sec 5.2 (grooving pattern similarity) and Table 2",
      "finding": "With beat-based Bar/Position/Tempo events, generated pieces had grooving pattern similarity 0.69-0.76 across checkpoints vs 0.86 for real compositions, i.e. less consistent bar-to-bar rhythm than human data.",
-     "bearing": "A meter-aware representation under-regularised here while Pop Music Transformer and Theme Transformer over-regularise, so the direction of the effect on timing regularity is not fixed by the representation.",
-     "limitations": "Jazz lead sheets (Weimar Jazz Database) with quantized short notes; no ablation against a non-metric representation; GS is a bar-similarity proxy.",
+     "bearing": "A meter-aware representation under-regularised here while Pop Music Transformer and Theme Transformer over-regularise; the comparison spans different data and models (no non-metric ablation), so it is a qualifier that the direction is not fixed, not a controlled result.",
+     "limitations": "Weimar Jazz Database solos with chords (64th-note durations), not lead sheets in the usual sense; quantized short notes; no ablation against a non-metric representation; GS is a bar-similarity proxy.",
      "directness": "direct",
      "access": "full_text",
      "cache_file": "arxiv-2008.01307.pdf",
@@ -220,7 +228,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/2008.01307"
     },
     {
      "work_key": "doi:10.1007/s00521-018-3758-9",
@@ -247,79 +256,93 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/1808.03715",
+     "finding_note": "Sec 3.1 also states that a grid cannot represent melody staggered from accompaniment (review round 4)."
     }
    ],
    "note": "Revision 2: Gomez-Marin et al. (Bridges 2005) removed as support: it defines syncopation relative to meter (measurement), not evidence that meter-aware patterns constrain timing.",
-   "argument_note": "Explicit metre information measurably changes the timing statistics of learned generators: Bar/Position raised downbeat salience (Huang et al.), metre conditioning shaped drum onsets (Makris et al. 2019), FIGARO's joint removal of description tokens lowered time-signature accuracy from 0.996 to 0.795, and BEAT's beat-step grid brought groove consistency closer to real music than event tokens. Meter-awareness as such is not shown: Huang et al.'s same-grid time-shift Baseline 3 matched REMI on beat STD, FIGARO's ablation is joint, BEAT's comparator REMI is itself meter-aware, and Fradet et al. found Bar/Position tokens added timing errors that time-shift tokens avoid. The direction is not fixed either: Pop Music Transformer and Theme Transformer over-regularise while the Jazz Transformer under-regularises, and Oore et al. note that a grid removes rubato and swing, so the reason claims that metre information changes measurable timing, with targets checked against human-referenced ranges, not that it improves timing. All evidence is from learned models; a deterministic engine that writes onsets on a grid constrains timing by construction, which is conceded at claim level.",
+   "argument_note": "Explicit metre information measurably changes the timing statistics of learned generators: Bar/Position raised downbeat salience (Huang et al.), metre conditioning shaped drum onsets (Makris et al. 2019), FIGARO's joint removal of description tokens lowered time-signature accuracy from 0.996 to 0.795, and BEAT's beat-step grid brought groove consistency closer to real music than event tokens. Meter-awareness as such is not shown: Huang et al.'s time-shift baselines matched REMI on beat STD with or without the 16th grid (Baseline 2 = Baseline 3), so only duration tokens lowered it, FIGARO's ablation is joint, BEAT's comparator REMI is itself meter-aware, and Fradet et al. found Bar/Position tokens allowed invalid backward or stationary positions (11-13% of predicted tokens), an error time-shift tokens cannot produce. The direction is not fixed either: Pop Music Transformer and Theme Transformer over-regularise while the Jazz Transformer under-regularises, and Oore et al. note that a grid removes rubato and swing, so the reason claims that metre information changes measurable timing, with targets checked against human-referenced ranges, not that it improves timing. All evidence is from learned models; a deterministic engine that writes onsets on a grid constrains timing by construction, which is conceded at claim level.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Fradet et al. 2023 (Bar+Position time errors 0.113-0.127)",
-     "response": "Verified (OpenAlex W4387635857, sha256 303791d2..., Table 2) and conceded: metre tokens can add timing errors.",
-     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed"
+     "response": "Verified (OpenAlex W4387635857, sha256 303791d2..., Table 2) and conceded: Bar/Position tokens allowed invalid backward positions (11-13% of predicted tokens), an error time-shift tokens cannot produce (POP909).",
+     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Jazz Transformer (GS 0.69-0.76 vs 0.86)",
      "response": "Verified (OpenAlex W3047325651, sha256 81a86b0c..., Table 2) and conceded: the direction of the effect is not fixed by the representation.",
-     "action": "merged as contrary; argument_note states under- and over-regularisation"
+     "action": "merged as contrary; argument_note states under- and over-regularisation",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Pop Music Transformer Baseline 3 and finer-grid remark",
      "response": "Verified (Table 3, Sec 4): Baseline 3 equals the first REMI row on beat/downbeat STD; the fine-grid remark is answered under C16-R3.",
-     "action": "link finding corrected; contrary entry added"
+     "action": "link finding corrected; contrary entry added",
+     "answer_type": "b"
     },
     {
      "finding": "missed_contrary: Oore et al. Sec 3.1 Metric Abstraction",
      "response": "Verified (sha256 aa1d0a6a..., Sec 3.1) and conceded: constraint and expressiveness trade off; R1 claims change in measurable timing, not expressive coverage.",
-     "action": "merged as contrary"
+     "action": "merged as contrary",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Huang et al. cited for the favourable REMI vs Baseline 1 contrast",
-     "response": "Conceded: the timing-consistency gain over Baseline 1 comes from the 16th grid and duration tokens; Bar/Position adds downbeat salience only.",
-     "action": "link finding, entailment and limitations rewritten"
+     "response": "Conceded: the timing-consistency gain over Baseline 1 comes from duration tokens (Baseline 2, without the 16th grid, equals Baseline 3; review round 4 correction); Bar/Position adds downbeat salience only.",
+     "action": "link finding, entailment and limitations rewritten",
+     "answer_type": "b"
     },
     {
      "finding": "overstated_links: Huang finding",
-     "response": "Conceded as above.",
-     "action": "finding narrowed"
+     "response": "Conceded as above (duration tokens, not the grid).",
+     "action": "finding narrowed",
+     "answer_type": "b"
     },
     {
      "finding": "overstated_links: FIGARO ablation is joint",
      "response": "Conceded: it shows control by explicit description tokens, not meter-awareness as such.",
-     "action": "entailment narrowed; argument_note says 'joint'"
+     "action": "entailment narrowed; argument_note says 'joint'",
+     "answer_type": "b"
     },
     {
      "finding": "directness_disputes: Huang metrics from an audio beat tracker",
      "response": "Agreed: direct (symbolic generation), noted.",
-     "action": "limitations note"
+     "action": "limitations note",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: 245 screened, 8 opposes, 17 supports; contrary set missed the mechanism",
      "response": "Accepted: the contrary set now covers the mechanism (Fradet; Baseline 3), both directions of regularity and the grid trade-off (Oore); supports remain mostly system papers, so R1 is kept narrow.",
-     "action": "4 contrary entries added"
+     "action": "4 contrary entries added",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: narrow",
      "response": "Accepted.",
-     "action": "revised_text set to the red team's proposed wording; status narrowed"
+     "action": "revised_text set to the red team's proposed wording; status narrowed",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: if meter-aware tokens do not beat a same-grid baseline, what in R1 is due to meter-awareness rather than grid quantization?",
-     "response": "Only downbeat salience (Huang et al.) and the metre-conditioned drum onsets of Makris et al. 2019; the rest is grid resolution and description tokens, which the narrowed R1 names as 'explicit metre information (grid resolution, metre conditioning or description tokens)'.",
-     "action": "revised_text and argument_note"
+     "response": "Only downbeat salience (Huang et al.) and the metre-conditioned drum onsets of Makris et al. 2019; in Huang et al.'s Table 3 the beat-STD gain is due to duration tokens, not to grid quantization (Baseline 2 = Baseline 3), so the narrowed R1 names 'explicit metre information (bar/position or beat-step grids, metre conditioning or description tokens)' and claims change in timing statistics, not a grid effect.",
+     "action": "revised_text and argument_note (review round 4 correction)",
+     "answer_type": "b"
     },
     {
      "finding": "strongest_counterargument (claim level): true by construction for a deterministic engine",
      "response": "Conceded for R1: the literature is about learned models; MidiGenesis grid onsets are constrained by construction, and the claim is scoped to 'set and measured' (see claim wording_log).",
-     "action": "argument_note last sentence; revised_claim (RP-133)"
+     "action": "argument_note last sentence; revised_claim (RP-133)",
+     "answer_type": "c"
     }
    ]
   },
   {
    "id": "C16-R2",
    "text": "Because role rhythms coordinate tracks.",
-   "revised_text": "Because, in learned generators, conditioning a part on shared context yields measurable relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), although some symbolic cross-part metrics separate real from randomly re-paired tracks only weakly and stronger coupling can overshoot human values; no study measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
-   "status": "narrowed",
+   "revised_text": "Because cross-part relations have metrics that separate systems by more than their noise (chord agreement under shared chords, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), provided each metric is checked against a shuffled or unconditioned baseline, since some symbolic cross-part metrics separate real from randomly re-paired tracks only weakly; no study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+   "status": "replaced",
    "links": [
     {
      "work_key": "doi:10.1145/3394171.3413721",
@@ -342,7 +365,9 @@
      "counterevidence": "none found",
      "cache_sha256": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
      "revision": 2,
-     "lead_fix": "directness per C16 rule (round-3 review)"
+     "lead_fix": "directness per C16 rule (round-3 review)",
+     "directness_note": "Direct: symbolic accompaniment generation, cross-part chord relation measured on symbolic output (review round 4; lead decision 2026-12-03). It shows a representation contrast under identical chord conditioning, not a conditioning effect.",
+     "source_url": "https://arxiv.org/pdf/2008.07703"
     },
     {
      "work_key": "arxiv:2210.06007",
@@ -361,11 +386,13 @@
      "entailment": "Conditioning a rhythm part on the other parts' beat information yields a measurable, much higher rhythmic alignment between the parts.",
      "context": "Audio-domain drum generation; 457 multitrack recordings from source-separation datasets.",
      "limitations": "Audio and learned models, not symbolic role rhythms; alignment is measured against the human drum track as a proxy for the input; F1 values are low overall; MOS results are human ratings.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Mid- and high-level beat conditions were less effective (F1 0.212, 0.132).",
      "cache_sha256": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
      "revision": 2,
-     "lead_fix": "directness per C16 rule (round-3 review)"
+     "lead_fix": "directness per C16 rule (round-3 review); review round 4: relabelled indirect (follows the reviewers)",
+     "directness_note": "Indirect: audio drum generation measured by beat F1 on audio, no symbolic parts; every independent review round (2, 3, 4) labels it indirect and integrate.py takes directness from the reviews (lead decision 2026-12-03).",
+     "source_url": "https://arxiv.org/pdf/2210.06007"
     },
     {
      "work_key": "arxiv:2603.01101",
@@ -387,7 +414,8 @@
      "directness": "indirect",
      "counterevidence": "Generated tracks remain less synchronised than real tracks.",
      "cache_sha256": "052a327081aeacbb51205874444a0daccdc42e0fbb55277e361a0362907b309f",
-     "revision": 2
+     "revision": 2,
+     "source_url": "https://arxiv.org/pdf/2603.01101"
     },
     {
      "work_key": "doi:10.1109/waspaa.2019.8937261",
@@ -412,7 +440,8 @@
      "cache_file": "lattner2019-1908.00948.pdf",
      "cache_source_url": "https://arxiv.org/pdf/1908.00948v1",
      "revision": 3,
-     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
+     "source_url": "https://arxiv.org/pdf/1908.00948v1"
     },
     {
      "work_key": "doi:10.1007/978-3-031-03789-4_12",
@@ -487,7 +516,7 @@
      "arxiv": "1709.06298",
      "locator": "'Objective Metrics for Evaluation' (TD definition and shuffled-training check) and Table 2",
      "finding": "The authors validate inter-track tonal distance (TD) by randomly re-pairing training bars between tracks: real vs shuffled TD were 1.57 vs 1.59 (B-G), 1.58 vs 1.59 (B-S), 1.51 vs 1.56 (B-P), 1.10 vs 1.14, 1.02 vs 1.12 and 1.04 vs 1.13.",
-     "bearing": "The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10, so 'measurable cross-part relations' rests partly on weakly discriminating measures.",
+     "bearing": "The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10, while generated models differ from the training value by more than that (scratch composer 1.37 vs train 1.57 for the first track pair), so TD separates systems from data more than real from random pairings; 'measurable cross-part relations' needs a per-metric baseline.",
      "limitations": "Harmonic (tonal) relation, not rhythmic; GAN-era model; complements the existing MuseGAN contrary entry (overshoot and drum ratios).",
      "directness": "direct",
      "access": "full_text",
@@ -503,15 +532,17 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/1709.06298",
+     "review_fix": "review round 4: system-vs-data gap added; source_url"
     },
     {
      "work_key": "arxiv:2207.06983",
      "title": "Multitrack Music Transformer",
      "authors": "Hao-Wen Dong; Ke Chen; Shlomo Dubnov; Julian McAuley; Taylor Berg-Kirkpatrick",
      "year": 2023,
-     "venue": "ICASSP 2023 (arXiv 2207.06983v4)",
-     "doi": "10.48550/arXiv.2207.06983",
+     "venue": "ICASSP 2023, pp. 1-5",
+     "doi": "10.1109/icassp49357.2023.10094628",
      "arxiv": "2207.06983",
      "openalex": "W4372259826",
      "locator": "Sec 4.2 and Table 2 (listening test); Sec 4.3 and Table 3 (pitch class entropy, scale consistency, groove consistency)",
@@ -520,7 +551,7 @@
      "cache_file": "2207.06983.pdf",
      "cache_sha256": "fb163d6248cb7c2f414945ab561e1b407eb53fb81464f19a60728b71ecda9288",
      "finding": "Groove consistency was 93.05% (ground truth), 91.90% (MMM), 92.90% (REMI+) and 92.09% (MMT), all within about 1.2 points of the reference; MMM was closer to the ground truth than MMT on pitch-class entropy and scale consistency yet scored lower in listening (overall 3.17 vs 3.33); MMT predicts its output fields independently and cannot model their interdependencies.",
-     "bearing": "Reference-relative rhythm metrics barely separate multitrack systems, and closeness to the reference ranked systems differently from listeners, so measurable cross-part or multitrack statistics are not evidence of coordination.",
+     "bearing": "Groove consistency put all systems within 1.2 points of the reference, and its closeness order (REMI+ 92.90 > MMT 92.09 > MMM 91.90) matched the listener order (3.77 > 3.33 > 3.17); only pitch-class entropy and scale consistency disagreed (MMM vs MMT). Groove consistency is within-track on unconditioned output, so this bears on R2 only weakly: a multitrack statistic being measurable is not evidence of coordination between parts.",
      "limitations": "Unconditioned generation on orchestral SOD data; groove consistency is within-track; 9 listeners; listening results concern that work only.",
      "verified": {
       "identity": "OpenAlex W4372259826 and DataCite 10.48550/arxiv.2207.06983: title, Dong/Chen/Dubnov/McAuley/Berg-Kirkpatrick match",
@@ -532,66 +563,80 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "doi_arxiv": "10.48550/arXiv.2207.06983",
+     "source_url": "https://arxiv.org/pdf/2207.06983",
+     "review_fix": "review round 4: groove order agrees with listeners; published DOI; source_url"
     }
    ],
-   "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16).",
-   "argument_note": "PopMAG (chord agreement 0.647 vs 0.181 across representations of the same model) and JukeDrummer (beat F1 0.34 vs 0.11 with and without beat conditioning, audio, against one reference drum part) show conditioning effects far larger than metric noise, and Makris et al. 2022 add one symbolic listener rating of rhythmic fit with no unconditioned control. Not every cross-part metric discriminates: MuseGAN's tonal distance differed by only 0.01-0.10 between real and randomly re-paired tracks, and MMT's reference-relative groove consistency barely separated systems and ranked them unlike listeners, so measurability must be shown per metric against a shuffled or unconditioned baseline. The rest of the counterevidence is conceded: MuseGAN coupling overshoots human values, Makris et al. 2019 found metre alone did as well, and Lattner and Grachten (partial, not counted) only regenerate a reference kick track. No study measures onset alignment between generated symbolic parts or tests rule-based role rhythms, so this reason gives MidiGenesis's role rhythms no literature support; it supports measuring cross-part relations, not coordinating parts.",
+   "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16). Revision 4 (review round 4, red team RP-153 'concede'): status replaced. Original reason: 'Because role rhythms coordinate tracks.' It is abandoned: no work tests rule-based role rhythms, and the evidence supports only that cross-part relations are measurable with metrics that discriminate, not that MidiGenesis role rhythms coordinate parts. The replacement gives why cross-part relations are measurable (discriminating metrics with baselines), not a restatement of the claim's effect sentence.",
+   "argument_note": "PopMAG's chord agreement separates representations of one chord-conditioned model widely (0.647 vs 0.181; a representation contrast under identical chord conditioning, not a conditioning effect), and JukeDrummer's beat conditioning raised beat F1 from 0.11 to 0.34 (audio, one reference drum part); both gaps are large relative to MuseGAN's 0.01-0.10 shuffle gap, and Makris et al. 2022 add one symbolic listener rating of rhythmic fit with no unconditioned control. Not every cross-part metric discriminates: MuseGAN's tonal distance differed by only 0.01-0.10 between real and randomly re-paired tracks, and MMT's groove consistency put all systems within 1.2 points of the reference (its order matched listeners), and its pitch-metric closeness disagreed with listeners for two of three systems, so measurability must be shown per metric against a shuffled or unconditioned baseline. The rest of the counterevidence is conceded: MuseGAN coupling overshoots human values, Makris et al. 2019 found metre alone did as well, and Lattner and Grachten (partial, not counted) only regenerate a reference kick track. No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms, so this reason gives MidiGenesis's role rhythms no literature support; it supports measuring cross-part relations, not coordinating parts.",
    "redteam_response": [
     {
      "finding": "missed_contrary: MuseGAN shuffled-pairing TD check",
      "response": "Verified (Crossref; sha256 78d6c79b...; train vs train (shuffled) rows) and conceded: TD separates real from random pairings by 0.01-0.10.",
-     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded"
+     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: MMT groove consistency and reference closeness vs listener ranking",
-     "response": "Verified (OpenAlex W4372259826; sha256 fb163d62...; Table 3 and Sec 4.3) and conceded; the red team's row attribution matches the raw PDF text.",
-     "action": "merged as contrary; argument_note requires per-metric baselines"
+     "response": "Verified (OpenAlex W4372259826, published DOI 10.1109/icassp49357.2023.10094628 via Crossref; sha256 fb163d62...; Tables 2-3, Sec 4.3) and partly conceded: groove closeness order matches listeners, pitch-metric closeness disagreed for two of three systems; groove consistency is within-track, so it bears mainly on R4.",
+     "action": "merged as contrary; argument_note requires per-metric baselines",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: doi:10.2307/843786 (conflicting metrical patterns between melody and accompaniment)",
      "response": "Not verified: paywalled and not read by the red team or by RP-099 (open access only), so not merged. The point that cross-part rhythmic non-alignment can be idiomatic is accepted as a reason not to treat alignment as a universal target.",
-     "action": "recorded here only; no entry"
+     "action": "recorded here only; no entry",
+     "answer_type": "b"
     },
     {
      "finding": "cherry_picking: reason about rule-based roles supported only by learned models; node says 'R2 extends it across parts'",
      "response": "Conceded: no work tests rule-based role rhythms; R2 supports measuring cross-part relations, not coordinating parts.",
-     "action": "revised_text and argument_note; node warrant changed in RP-133"
+     "action": "revised_text and argument_note; node warrant changed in RP-133",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: node 'R2 extends it [control] across parts'",
      "response": "Conceded.",
-     "action": "node warrant rewritten in RP-133"
+     "action": "node warrant rewritten in RP-133",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Makris 2022 groove consistency is not a cross-part measure",
      "response": "Already applied in round 3: only the Grooviness rating counts as cross-part.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: none (audio generation studies direct)",
-     "response": "Agreed: JukeDrummer direct stands under the convention; its limit is audio, not symbolic, alignment.",
-     "action": "none"
+     "response": "JukeDrummer relabelled indirect (audio drum generation, beat F1 on audio, no symbolic parts), following every independent review round; PopMAG stays direct (symbolic). R2 now 3 counted, 2 direct.",
+     "action": "JukeDrummer directness indirect with directness_note (review round 4)",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: 238 screened, 1 opposes, 24 supports, none with a with/without-conditioning control",
      "response": "Accepted: the support imbalance reflects reporting bias; R2 is conceded to measurability with per-metric baselines.",
-     "action": "revised_text conceded"
+     "action": "revised_text conceded",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: concede",
-     "response": "Accepted.",
-     "action": "revised_text conceded; status narrowed"
+     "response": "Accepted: the original reason ('role rhythms coordinate tracks') is abandoned and replaced by a measurability reason; status 'replaced' with the original text in note.",
+     "action": "status replaced; revised_text and note (review round 4)",
+     "answer_type": "d"
     },
     {
      "finding": "must_answer: why is a cross-part metric that moves 0.01-0.10 between real and random pairings evidence of measurable coordination?",
-     "response": "It is not; TD is conceded. The counted evidence rests on metrics whose conditioning effects are large relative to that gap (PopMAG chord accuracy 0.647 vs 0.181; JukeDrummer F1 0.34 vs 0.11) and on one listener rating; measurability must be shown per metric against a shuffled or unconditioned baseline.",
-     "action": "argument_note"
+     "response": "It is not; TD is conceded. The counted evidence rests on metrics whose gaps are large relative to that 0.01-0.10 shuffle gap: PopMAG's representation contrast under identical chord conditioning (0.647 vs 0.181, not a conditioning effect) and JukeDrummer's with/without beat conditioning (F1 0.34 vs 0.11, audio), plus one listener rating; measurability must be shown per metric against a shuffled or unconditioned baseline (review round 4 correction).",
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "strongest_counterargument (claim level): MuseGAN cross-part metrics barely separate real from random pairings",
      "response": "Conceded for TD as above.",
-     "action": "revised_claim (RP-133)"
+     "action": "revised_claim (RP-133)",
+     "answer_type": "c"
     }
    ]
   },
@@ -620,7 +665,8 @@
      "limitations": "Drums only; 16th-note grid; listening tests used crowd workers.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "b4710a65c864931fa41dd37a6f4b028c2fa6fdb05a0343590498be4f0acea0ab"
+     "cache_sha256": "b4710a65c864931fa41dd37a6f4b028c2fa6fdb05a0343590498be4f0acea0ab",
+     "source_url": "https://arxiv.org/pdf/1905.06118"
     },
     {
      "work_key": "doi:10.3389/fdigh.2018.00025",
@@ -635,14 +681,16 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.1.2.1 (p. 6)",
-     "finding": "Most data-driven performance models describe expressive dynamics by note-wise MIDI velocity and timing by inter-beat or inter-onset intervals or local tempo; most model parameters independently.",
+     "finding": "Most probabilistic performance models reviewed (Sec 3.1.2.1, Table 1) describe expressive dynamics by note-wise MIDI velocity, and timing by one of several descriptors (inter-beat or inter-onset intervals, local tempo, first differences); most model parameters independently.",
      "entailment": "Review evidence that velocity and timing are the standard encodings of expressive variation.",
      "context": "Survey of computational expressive performance models (mostly classical piano).",
      "limitations": "Review, not a primary study; notes long-range dependencies poorly modelled. Its own Sec 4.1.3 notes that the velocity-to-loudness mapping is not standardized (C16-R3 contrary, red team RP-153).",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
-     "lead_fix": "red team RP-153: directness indirect (review, descriptive statement); velocity-proxy limitation recorded"
+     "lead_fix": "red team RP-153: directness indirect (review, descriptive statement); velocity-proxy limitation recorded; review round 4: scope narrowed to the probabilistic models reviewed",
+     "directness_note": "Indirect: a review; the cited statement is descriptive and tests nothing (review round 4; lead decision 2026-12-03).",
+     "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
     },
     {
      "work_key": "doi:10.1007/s00521-018-3758-9",
@@ -661,11 +709,13 @@
      "entailment": "Velocity and fine timing are represented explicitly, with stated resolutions, to capture performance.",
      "context": "Piano-e-Competition MIDI performances, RNN.",
      "limitations": "Evaluation largely qualitative; authors warn log-likelihood can mislead. Its support for R3 is design rationale (10 ms steps, 32 velocity bins), not a test that these parameters control performance attributes; its Sec 3.1 argument against metrical grids bears on C16-R1 (contrary there).",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
      "revision": 2,
-     "lead_fix": "directness per C16 rule (round-3 review); red team RP-153: design rationale only"
+     "lead_fix": "directness per C16 rule (round-3 review); red team RP-153: design rationale only; review round 4: relabelled indirect (design rationale)",
+     "directness_note": "Indirect: supports R3 only through design rationale (stated 125 Hz timing and 32 velocity steps), which tests no mechanism; review round 4 and lead decision 2026-12-03 (supersedes the round-3 'direct per C16 rule' relabel).",
+     "source_url": "https://arxiv.org/pdf/1808.03715"
     },
     {
      "work_key": "doi:10.1038/s42005-022-00995-z",
@@ -809,7 +859,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
@@ -836,71 +887,84 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/2002.00212"
     }
    ],
    "note": "",
-   "argument_note": "Gillick et al. separate a score from its performance as per-note velocity and micro-timing and evaluate models on those quantities, Cancino-Chacón et al. (a review, indirect) find most data-driven performance models encode dynamics and timing in exactly these parameters, and Oore et al. state the resolutions their design uses; Nelias et al. add that one systematic onset pattern, delayed soloist downbeats with the rhythm-section offbeats moved too, raised expert swing ratings, while groove ratings moved much less. These show that velocity and timing are the standard measurable parameters, not that setting them controls perceived performance: the same review notes that the velocity-to-loudness mapping is not standardized and changes between instruments, so a velocity target fixes a number, not a dynamic level, and Pop Music Transformer's finer grid for swing gave fragmented output. Senn et al. and Datseris et al. (one research group with Nelias) found quantized timing rated as well as or slightly better than performed microtiming, and exaggerated deviations lowered ratings. The reason therefore supports measurement and setting of velocity and timing values, not quality gains or perceived dynamics.",
+   "argument_note": "Gillick et al. separate a score from its performance as per-note velocity and micro-timing and evaluate models on those quantities, Cancino-Chacón et al. (a review, indirect) find that most probabilistic performance models reviewed encode dynamics as note-wise MIDI velocity and timing by one of several interval or tempo descriptors, and Oore et al. state the resolutions their design uses (design rationale, indirect); Nelias et al. add that one systematic onset pattern, delayed soloist downbeats with the rhythm-section offbeats moved too, raised expert swing ratings, while groove ratings moved much less. These show that velocity and timing are the standard measurable parameters, not that setting them controls perceived performance: the same review notes that the velocity-to-loudness mapping is not standardized and changes between instruments, so a velocity target fixes a number, not a dynamic level, and Pop Music Transformer's finer grid for swing gave fragmented output. Senn et al. and Datseris et al. (one research group with Nelias) found quantized timing rated as well as or slightly better than performed microtiming, and exaggerated deviations lowered ratings. The reason therefore supports measurement and setting of velocity and timing values, not quality gains or perceived dynamics. In MidiGenesis no strategy exposes a parameter named velocity (deviations.md item 2): velocity is set per note or by PATCH VELOCITY in MGL, and section energy scales it at song level (song.cpp, velocity x (0.75 + 0.35 x energy)), so 'setting velocity values' refers to those routes, not to a strategy parameter.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Cancino-Chacón et al. 2018 Sec 4.1.3 (velocity mapping not standardized)",
      "response": "Verified (Crossref; sha256 9eae0baf...; Sec 4.1.3 and Sec 4.3.1 read) and conceded.",
-     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded"
+     "action": "contrary entry added (redteam-RP-153, awaiting re-review); revised_text conceded",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Pop Music Transformer Sec 4 finer grid fragmented",
      "response": "Verified (sha256 fc12c621...; Sec 4 paragraph read) and conceded: encoding finer variation does not make it usable.",
-     "action": "contrary entry added"
+     "action": "contrary entry added",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Davies et al. 2013 (doi:10.1525/mp.2013.30.5.497) and Frühauf et al. 2013 (doi:10.1177/1029864913486793)",
      "response": "Not verified: paywalled, abstracts only (open access only), so not merged. Their reported direction matches Senn and Datseris, which are already conceded, so the concession does not depend on them.",
-     "action": "recorded here only"
+     "action": "recorded here only",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Cancino-Chacón cited for the descriptive point, velocity-proxy and arbitrary-evaluation limits left out",
      "response": "Conceded.",
-     "action": "contrary entry; link limitations; argument_note"
+     "action": "contrary entry; link limitations; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Oore et al. support is design rationale",
      "response": "Conceded: Oore supports only that these parameters are represented at stated resolutions; its grid argument is recorded under C16-R1.",
-     "action": "link limitations; argument_note says 'state the resolutions'"
+     "action": "link limitations; argument_note says 'state the resolutions'",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Nelias needed rhythm-section offbeats moved; small groove effect; same group as Datseris",
      "response": "Already conceded in round 3 and kept.",
-     "action": "argument_note"
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: Cancino-Chacón is a review",
-     "response": "Accepted: relabelled indirect (it still counts as a reviewed link; R3 now 4 counted, 3 direct).",
-     "action": "directness indirect, lead_fix"
+     "response": "Accepted: relabelled indirect (a review). Oore et al. is also indirect (design rationale; review round 4), so R3 has 4 counted, 2 direct (Gillick, Nelias).",
+     "action": "directness indirect, lead_fix",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: Nelias outcome is listener ratings of rendered audio",
      "response": "Kept direct for the MIDI-onset manipulation under the C16 rule, with the outcome type stated; the round-3 reviewer also confirmed direct.",
-     "action": "limitations note"
+     "action": "limitations note",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: 251 screened, 3 opposes; velocity-proxy limitation missing",
      "response": "Accepted; the contrary side now includes the velocity-proxy limitation and the fine-grid failure.",
-     "action": "2 contrary entries"
+     "action": "2 contrary entries",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: concede",
-     "response": "Accepted.",
-     "action": "revised_text conceded; status narrowed"
+     "response": "Partly accepted: the control and perceived-effect readings are conceded; the encoding reason (velocity and onset timing are the standard measurable parameters) is kept, narrowed.",
+     "action": "revised_text narrowed; status narrowed (review round 4 wording)",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: concede that velocity targets are renderer-dependent and state which renderer or soundfont MidiGenesis velocity and energy measurements assume",
-     "response": "Conceded. The X3 velocity measurement uses MIDI velocity numbers in the generated events (mean velocity of each isolated 8-bar preview); no renderer or soundfont is involved, so it shows only whether the parameter changes the numbers (energy did not: rho >= 0.8 in 0 of 6), not perceived dynamics under any renderer.",
-     "action": "argument_note; node (RP-133)"
+     "response": "Conceded. X3 measures MIDI velocity numbers (mean velocity of each isolated 8-bar strategy preview); no renderer or soundfont is involved, so it says nothing about perceived dynamics under any renderer. X3 found that drum-strategy energy does not control mean velocity (rho >= 0.8 in 0 of 6), but energy is not a velocity parameter: no strategy exposes one (deviations.md item 2), and MidiGenesis applies the energy-to-velocity scaling at song level (song.cpp, velocity x (0.75 + 0.35 x energy)), which X3's isolated previews bypass. Velocity is set per note or by PATCH VELOCITY in MGL.",
+     "action": "argument_note; node Qualifiers (review round 4 correction)",
+     "answer_type": "c"
     },
     {
      "finding": "strongest_counterargument (claim level): velocity is a renderer-dependent proxy; performed variation not rated above quantized",
      "response": "Conceded as above.",
-     "action": "revised_claim (RP-133)"
+     "action": "revised_claim (RP-133)",
+     "answer_type": "c"
     }
    ]
   },
@@ -930,7 +994,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
-     "revision": 2
+     "revision": 2,
+     "source_url": "https://archives.ismir.net/ismir2004/paper/000151.pdf"
     },
     {
      "work_key": "ismir:2004-165",
@@ -951,7 +1016,8 @@
      "limitations": "Audio; dance genres.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "86772d4da9476fa1d3da9cba8a168031da5a970b9d1bcc1105e6bc5f2be58788"
+     "cache_sha256": "86772d4da9476fa1d3da9cba8a168031da5a970b9d1bcc1105e6bc5f2be58788",
+     "source_url": "https://archives.ismir.net/ismir2004/paper/000165.pdf"
     },
     {
      "work_key": "doi:10.1007/s00521-018-3849-7",
@@ -973,7 +1039,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
-     "lead_fix": "red team RP-153: entailment narrowed to reference-relative evaluation"
+     "lead_fix": "red team RP-153: entailment narrowed to reference-relative evaluation",
+     "source_url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf"
     },
     {
      "work_key": "doi:10.1038/s42005-022-00995-z",
@@ -1000,7 +1067,7 @@
      "verdict_proposed": "include",
      "revision": 3,
      "scout": "theory",
-     "directness_note": "direct: measured on symbolic transcriptions; within-style (tempo) only (FR-012)",
+     "directness_note": "Direct: measured on symbolic transcriptions (about 20 ms onset error), no generated music; under the paper's music-claim rule (lead decision 2026-12-03). Supports the tempo half of R4 only (within-style tempo dependence); the trend is unchanged across jazz sub-genres, which cuts against finer genre conditioning. Review round 4 records supports.",
      "merged_from": "scout-theory",
      "music_domain": true,
      "verified": {
@@ -1110,13 +1177,13 @@
      "title": "The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",
      "authors": "Bob L. Sturm",
      "year": 2013,
-     "venue": "arXiv 1306.1461v2 (journal version in Journal of New Music Research 2014)",
+     "venue": "arXiv 1306.1461v2 (2013 preprint)",
      "doi": "10.48550/arXiv.1306.1461",
      "arxiv": "1306.1461",
      "openalex": "W3102568015",
      "locator": "Sec 2.4 (mislabelings, Table 2); Sec 4.2 and Fig. 6 (effect of faults on estimated accuracy)",
-     "finding": "Finds 93 mislabelings (59 shown in Table 2) plus exact and recording repetitions in the 1,000-excerpt GTZAN genre benchmark; with artist filtering the estimated accuracy of one system (SRCAM) fell by 22 points (28%), and F-scores fell by at least 10% for all classes but Classical.",
-     "bearing": "Genre labels in a widely used corpus are noisy and confounded, so ranges derived from labelled corpora inherit label error; style ranges need label-quality checks.",
+     "finding": "Finds 93 mislabelings (59 shown in Table 2) plus exact and recording repetitions in the 1,000-excerpt GTZAN genre benchmark; with artist filtering and the repetitions removed, the estimated accuracy of one system (SRCAM) fell by 22 points (28%) and F-scores by at least 10% for all classes but Classical; relabelling the 59 mislabelled excerpts gave only 'further deterioration' (Fig. 6d).",
+     "bearing": "Genre labels in a widely used corpus are noisy (93 mislabelings), so ranges derived from labelled corpora inherit label error; the 22-point drop shows confounds (artist, repetitions), not the mislabels. MidiGenesis ranges are not corpus-derived, so this bears on R4 in general, not on MidiGenesis presets.",
      "limitations": "Audio genre recognition, not symbolic generation; one dataset; the C16-R4 wording already moved from genre to style- and tempo-conditioned ranges.",
      "directness": "indirect",
      "access": "full_text",
@@ -1132,20 +1199,22 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://arxiv.org/pdf/1306.1461",
+     "review_fix": "review round 4: 22-point drop attributed to artist filtering and repetitions; unverified JNMR journal-version claim dropped; source_url"
     },
     {
      "work_key": "arxiv:2207.06983",
      "title": "Multitrack Music Transformer",
      "authors": "Hao-Wen Dong; Ke Chen; Shlomo Dubnov; Julian McAuley; Taylor Berg-Kirkpatrick",
      "year": 2023,
-     "venue": "ICASSP 2023 (arXiv 2207.06983v4)",
-     "doi": "10.48550/arXiv.2207.06983",
+     "venue": "ICASSP 2023, pp. 1-5 (arXiv 2207.06983v4)",
+     "doi": "10.1109/icassp49357.2023.10094628",
      "arxiv": "2207.06983",
      "openalex": "W4372259826",
      "locator": "Sec 4.3 and Table 3; Sec 4.2 and Table 2",
      "finding": "With 'closer to ground truth is better' as the evaluation rule, MMM was closer than MMT to the ground truth on pitch-class entropy and scale consistency yet scored lower in listening (overall 3.17 vs 3.33); groove consistency of all systems lay within about 1.2 points of the reference (91.90-92.90 vs 93.05).",
-     "bearing": "Closeness to a reference range is fidelity, not quality: it ranked systems differently from listeners and barely separated them on a rhythm statistic.",
+     "bearing": "Closeness to the reference did not reliably track listener ratings: it agreed for the best system (REMI+) and on groove, and disagreed for MMM vs MMT on pitch-class entropy and scale consistency (9 listeners). Closeness to a reference is fidelity, not quality.",
      "limitations": "9 listeners; unconditioned orchestral generation; groove consistency is within-track; listening results concern that work only.",
      "directness": "direct",
      "access": "full_text",
@@ -1161,7 +1230,10 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "doi_arxiv": "10.48550/arXiv.2207.06983",
+     "source_url": "https://arxiv.org/pdf/2207.06983",
+     "review_fix": "review round 4: bearing reworded; published DOI; source_url"
     },
     {
      "work_key": "doi:10.5920/jcms.2017.12",
@@ -1189,66 +1261,78 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "awaiting re-review"
+     "review_status": "awaiting re-review",
+     "source_url": "https://www.jcms.org.uk/article/521/galley/44/download/",
+     "byline_note": "Crossref and OpenAlex list O'Neill first; the PDF byline is Loughran and O'Neill (kept)."
     }
    ],
-   "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch).",
-   "argument_note": "Timing statistics differ by style and tempo: one ballroom corpus (Gouyon and Dixon; Dixon et al.), Hindustani lay classes with overlapping boundaries (Srinivasamurthy et al.), Malian onset statistics that do not mirror metrical accent (London, Polak and Jacoby, a literature comparison) and tempo-dependent swing within jazz (Nelias et al.), while Yang and Lerch show that generated-music features are judged against a reference distribution; the four corpus lines do not test generated MIDI. This supports conditioning reference ranges on style and tempo instead of one universal threshold, not that being inside a range is good: MMT's closeness to the reference ranked systems unlike listeners, Loughran and O'Neill note that style-referenced targets assume human-made music is best, and Sturm shows that genre labels behind such ranges can be wrong. Ranges are therefore soft defaults reported as fidelity, and counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) is answered by tolerance and non-monotone targets. MidiGenesis's preset tempo ranges are hand-set general-practice conventions, not corpus-derived, and out-of-range tempos are allowed with a note, so no corpus label noise enters them, but neither are they validated against any corpus.",
+   "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch). Revision 4 (review round 4): 6 links in 5 independent lines (the two ballroom papers are one), 2 direct (Yang and Lerch; Nelias, tempo half only).",
+   "argument_note": "Timing statistics differ by style and tempo: one ballroom corpus (Gouyon and Dixon; Dixon et al., one line), Hindustani lay classes with overlapping boundaries (Srinivasamurthy et al.), Malian onset statistics that do not mirror metrical accent (London, Polak and Jacoby, a literature comparison) and tempo-dependent swing within jazz (Nelias et al., the tempo half only), while Yang and Lerch show that generated-music features are judged against a reference distribution; R4 has 6 links in 5 independent lines, 2 direct, and the four corpus lines do not test generated MIDI. This supports conditioning reference ranges on style and tempo instead of one universal threshold, not that being inside a range is good: MMT's closeness to the reference did not reliably track listener ratings, Loughran and O'Neill note that style-referenced targets assume human-made music is best, and Sturm shows that genre labels behind corpus-derived ranges can be wrong. Ranges are therefore soft defaults reported as fidelity; counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) argues for ranges rather than maxima and for tolerance. MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:55-70, 495-510), so one component treats the ranges as hard targets. No corpus label noise enters these ranges, but they are not validated against any corpus either.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Sturm 2013 GTZAN label faults",
-     "response": "Verified (OpenAlex W3102568015; sha256 ce8c32d8...; Sec 2.4 and Sec 4.2 read) and conceded: labelled-corpus ranges inherit label error.",
-     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed"
+     "response": "Verified (OpenAlex W3102568015; sha256 ce8c32d8...; Sec 2.4 and Sec 4.2 read) and conceded: GTZAN has 93 mislabelings, so corpus-derived ranges inherit label error; the 22-point SRCAM drop comes from artist filtering and removing repetitions, not from the mislabelings (review round 4). MidiGenesis ranges are not corpus-derived.",
+     "action": "merged as contrary (redteam-RP-153, awaiting re-review); revised_text narrowed",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: MMT reference closeness vs listener ranking",
-     "response": "Verified (OpenAlex W4372259826; sha256 fb163d62...) and conceded: closeness is fidelity, not quality.",
-     "action": "contrary entry added under R4"
+     "response": "Verified (OpenAlex W4372259826; published DOI 10.1109/icassp49357.2023.10094628; sha256 fb163d62...) and conceded: closeness is fidelity, not quality; it did not reliably track listener ratings (agreed for the best system and on groove; disagreed for MMM vs MMT on two pitch metrics; 9 listeners).",
+     "action": "contrary entry added under R4",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Loughran and O'Neill 2017 conformity assumption",
      "response": "Verified (Crossref and OpenAlex W2755104607; sha256 901119b9...; Sec 3 read) and conceded.",
-     "action": "merged as contrary"
+     "action": "merged as contrary",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: none beyond missing limits; ballroom is one corpus",
      "response": "Agreed; the ballroom pair stays one line of evidence.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Yang and Lerch supports reference-relative evaluation, not conditioned control",
      "response": "Conceded.",
-     "action": "entailment narrowed, lead_fix"
+     "action": "entailment narrowed, lead_fix",
+     "answer_type": "b"
     },
     {
      "finding": "directness_disputes: Nelias direct for R4 but one genre",
-     "response": "Kept direct (note-level transcriptions, borderline, stated in limitations); the one-genre limit is already stated and it counts only for tempo conditioning.",
-     "action": "none further"
+     "response": "Kept direct (note-level transcriptions, borderline, stated in limitations) and countable for the tempo half of R4 only (within-style tempo dependence; sub-genre invariance cuts against finer genre conditioning); lead decision 2026-12-03 and review round 4.",
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: 261 screened, 7 opposes attack label quality and the meaning of conformity",
      "response": "Accepted: style differences stand; label quality and conformity limits are now contrary entries and in revised_text.",
-     "action": "3 contrary entries; revised_text"
+     "action": "3 contrary entries; revised_text",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: narrow",
      "response": "Accepted.",
-     "action": "revised_text set to the red team's proposed wording; status narrowed"
+     "action": "revised_text set to the red team's proposed wording; status narrowed",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: how MidiGenesis style ranges are sourced and how label noise is handled; say that being inside a range is conformity",
-     "response": "Preset tempo ranges in the genre profiles are hand-set general-practice conventions (source label 'general practice convention'), not derived from labelled corpora; an out-of-range tempo is allowed with a note. No corpus label noise enters them, but they are not validated against any corpus either. Being inside a range is conformity (fidelity), not quality.",
-     "action": "argument_note; node (RP-133)"
+     "response": "MidiGenesis's genre ranges are hand-set, not corpus-derived: at the pinned source 6e97dd06, 24 of 52 genre profiles carry the label 'general practice convention' (19 of the 42 newer and 5 of the 10 historical ones) and 28 cite source-register entries that are theory, method or single-study sources, none a tempo corpus. Tolerance depends on the component: song generation allows an out-of-range tempo with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345), but the genre specialist scores the tempo target met or missed with a 0.01 BPM tolerance and its fix proposal clamps the tempo into the range (genre_specialist.cpp:55-70, 495-510), so one component treats the ranges as hard targets. Being inside a range is conformity (fidelity), not quality; the soft-range wording applies to song generation and the AI layer, while the genre specialist's met/missed scoring and clamping proposal are stated as they are (review round 4 correction).",
+     "action": "argument_note; node Qualifiers (review round 4)",
+     "answer_type": "c"
     },
     {
      "finding": "strongest_counterargument (claim level)",
      "response": "R4 contributes only soft, reference-relative targets reported as fidelity.",
-     "action": "revised_claim (RP-133)"
+     "action": "revised_claim (RP-133)",
+     "answer_type": "b"
     }
    ]
   }
  ],
- "counterargument": "Control over timing and velocity parameters may be trivially satisfied by a deterministic renderer; measured adherence then reflects the compiler, not musical rhythm quality, and grid-based constraints can over-regularize (lower rhythmic diversity than human data). Cross-part coupling can also overshoot: MuseGAN's shared-latent models fell below human inter-track tonal distance and lost drum-pattern regularity.",
+ "counterargument": "Red team RP-153: for a deterministic engine the claim is true by construction, so the literature adds little; meter-aware tokens add no beat-STD gain over a time-shift baseline and can allow invalid positions; some cross-part metrics barely separate real from shuffled pairings; velocity is a renderer-dependent proxy; performed microtiming was not rated above quantized timing. Answer: conceded and narrowed to 'settable and measurable'; measurement is still informative (X3: density levels 0.4 and 0.6 truncated to identical output; drum-strategy energy did not control mean velocity, rho >= 0.8 in 0 of 6). Earlier counterargument (rounds 1-3): measured adherence reflects the compiler, grid constraints can over-regularise, and MuseGAN coupling overshoots human values; all kept as conceded.",
  "closest_work": [
   {
    "work_key": "arxiv:1905.06118",
@@ -1259,7 +1343,7 @@
    "how_it_compares": "Conditions drums on metre and accompaniment; MidiGenesis uses rule-based role rhythms."
   }
  ],
- "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, Lattner and Grachten, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings.",
+ "gaps": "No study found measures onset alignment between generated symbolic parts or tests rule-based role rhythms; the symbolic cross-part evidence is PopMAG chord agreement and one listener rating of rhythmic fit (Makris et al. 2022, counted). Cross-part rhythmic alignment evidence is audio (JukeDrummer; Lattner and Grachten and SyncTrack, not counted). R4 rests on 5 independent lines, 4 of them audio or literature corpora, 2 direct. Groove perception (Witek et al. 2014) is an R4 contrary entry (moderate syncopation maximises groove), not support. Three paywalled red-team items were not read (doi:10.2307/843786; Davies et al. 2013; Fruhauf et al. 2013).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json",
   "2026-12-03 lead pass: C16-R1, C16-R2, C16-R4 notes revised (FIGARO removes all meta tokens; Lattner and Grachten reconstruction, not counted; 79% cited from another paper); FIGARO finding and Gouyon contrary corrected; claim wording unchanged per review-round2-C15-C16-C18-C19.json",
@@ -1272,23 +1356,32 @@
   "2026-12-03 RP-099 (red team RP-153): C16-R2 revised_text conceded per red team verdict 'concede' (proposed wording plus the counted Makris et al. 2022 listener rating): weak discrimination of symbolic cross-part metrics (MuseGAN shuffled pairings) and overshoot stated; no study of onset alignment between generated symbolic parts or of rule-based role rhythms. Previous: Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement in a symbolic system; beat alignment in an audio system; listener-rated rhythmic fit in a symbolic system); no symbolic onset-alignment measure between parts was found.",
   "2026-12-03 RP-100 (red team RP-153): C16-R3 revised_text conceded per red team verdict 'concede' (proposed wording; 'or random' added from Datseris and Senn): velocity is a renderer-dependent proxy (Cancino-Chacón et al. Sec 4.1.3); performed microtiming not rated above quantized timing. Previous: same",
   "2026-12-03 RP-101 (red team RP-153): C16-R4 revised_text narrowed to the red team's proposed wording (verdict narrow): soft defaults, noisy labels (Sturm 2013), closeness reported as fidelity, not quality (MMT; Loughran and O'Neill 2017). Previous: Because style- and tempo-conditioned reference ranges avoid universal thresholds.",
-  "2026-12-03 RP-133 (red team RP-153): revised_claim narrowed per claim_verdict 'narrow' and the red team's proposed claim wording: 'settable and measurable' (true by construction for a deterministic engine) instead of 'controllable'; changes in learned models not reliably toward human values; no support for symbolic onset alignment or rule-based role rhythms; velocity a renderer-dependent proxy; ranges reported as fidelity. Kept from round 3: the listener rating of fit and the exact microtiming concession. Previous: Explicit meter-aware rhythm representations and velocity/timing parameters make timing and density controllable and timing, density and dynamics measurable in learned generators (dynamics control shown only jointly with other meta tokens); conditioning a part on shared context gives measurable cross-part relations (chord agreement, symbolic; beat alignment, audio, against one reference drum track; perceived rhythmic fit, symbolic, one listener study with no unconditioned control). Adding performed or random microtiming did not raise rated groove or swing; one systematic jazz pattern did. Targets must be style- and tempo-relative soft ranges, not maxima. No quality claim for MidiGenesis output."
+  "2026-12-03 RP-133 (red team RP-153): revised_claim narrowed per claim_verdict 'narrow' and the red team's proposed claim wording: 'settable and measurable' (true by construction for a deterministic engine) instead of 'controllable'; changes in learned models not reliably toward human values; no support for symbolic onset alignment or rule-based role rhythms; velocity a renderer-dependent proxy; ranges reported as fidelity. Kept from round 3: the listener rating of fit and the exact microtiming concession. Previous: Explicit meter-aware rhythm representations and velocity/timing parameters make timing and density controllable and timing, density and dynamics measurable in learned generators (dynamics control shown only jointly with other meta tokens); conditioning a part on shared context gives measurable cross-part relations (chord agreement, symbolic; beat alignment, audio, against one reference drum track; perceived rhythmic fit, symbolic, one listener study with no unconditioned control). Adding performed or random microtiming did not raise rated groove or swing; one systematic jazz pattern did. Targets must be style- and tempo-relative soft ranges, not maxima. No quality claim for MidiGenesis output.",
+  "2026-12-03 RP-098 (review round 4): C16-R1 revised_text drops '(grid resolution, ...)' (no counted link varies grid resolution and measures regularity; Pop Music Transformer Baseline 2 = Baseline 3) and uses the reviewer's 'bar/position or beat-step grids'; 'can add timing errors' becomes 'can allow invalid backward positions' (Fradet). Previous: Because explicit metre information (grid resolution, metre conditioning or description tokens) measurably changes the timing regularity of generated music in learned models, although bar/position tokens as such add little over a same-grid time-shift baseline, can add timing errors, and can push regularity above or below human data; timing targets must therefore be checked against human-referenced ranges.",
+  "2026-12-03 RP-099 (review round 4): C16-R2 status 'replaced' (original 'Because role rhythms coordinate tracks.' abandoned, red team RP-153 concede); revised_text rewritten as a distinct because (discriminating cross-part metrics checked against shuffled or unconditioned baselines) and 'no study measures' -> 'no study found measures'. Previous: Because, in learned generators, conditioning a part on shared context yields measurable relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), although some symbolic cross-part metrics separate real from randomly re-paired tracks only weakly and stronger coupling can overshoot human values; no study measures onset alignment between generated symbolic parts or tests rule-based role rhythms.",
+  "2026-12-03 RP-133 (review round 4): revised_claim 'no study measures' -> 'no study found measures' (the search trail supports only 'not found'); adds that MidiGenesis sets velocity through MGL notes, PATCH VELOCITY and song-level section-energy scaling, not a strategy parameter (deviations.md item 2). Previous: Explicit timing, density and velocity parameters make these attributes settable and measurable; for a deterministic engine this holds by construction. In learned generators, explicit metre information and shared-context conditioning measurably change timing regularity and relations between parts (chord agreement, symbolic; beat alignment with a reference part, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control), though not reliably toward human values; no study measures onset alignment between generated symbolic parts or tests rule-based role rhythms. Velocity is a renderer-dependent proxy; performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Timing and velocity targets are style- and tempo-relative soft reference ranges reported as fidelity, not quality. Listening results of cited works do not transfer to MidiGenesis."
  ],
- "redteam_response_claim": [
+ "redteam_response": [
   {
+   "id": "CL-01",
    "finding": "claim_verdict: narrow",
    "response": "Accepted.",
-   "action": "revised_claim narrowed (wording_log)"
+   "action": "revised_claim narrowed (wording_log)",
+   "answer_type": "b"
   },
   {
+   "id": "CL-02",
    "finding": "strongest_counterargument: true by construction for a deterministic engine; literature adds little",
-   "response": "Conceded and scoped to 'parameters are set and measured'. The repository's own X3 shows the engine does not guarantee adherence for every parameter (energy did not move MIDI velocity, rho >= 0.8 in 0 of 6), so measuring adherence is informative; no claim of improved control or quality remains.",
-   "action": "revised_claim; node Claim and Response"
+   "response": "Conceded and scoped to 'parameters are set and measured'. Measurement is still informative: in X3, density levels 0.4 and 0.6 were truncated to the same integer and gave identical output, which only measurement revealed, and drum-strategy energy did not control mean velocity (rho >= 0.8 in 0 of 6). Energy is not a velocity parameter (deviations.md item 2), and the song-level energy-to-velocity scaling (song.cpp) is bypassed by X3's isolated previews, so X3 does not show that a velocity parameter fails to adhere (review round 4 correction).",
+   "action": "revised_claim; node Claim and Response",
+   "answer_type": "c"
   },
   {
+   "id": "CL-03",
    "finding": "proposed_claim_wording",
    "response": "Adopted in substance; the counted Makris et al. 2022 listener rating and the round-3 microtiming concession are kept.",
-   "action": "revised_claim"
+   "action": "revised_claim",
+   "answer_type": "b"
   }
  ]
 }
