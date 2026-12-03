@@ -109,4 +109,9 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 ## Phase 17: Convergence
 
 - [X] T042 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state in adversarial-review.md (review-round6-C15, revise, applied), with a dated note, per contracts/c15-node.md item 7 (contradicts) — done: data-model Check row gives the recorded form with a dated note
-- [ ] T043 Add the Check line to the C15 node (it has none) in the recorded form "- **Check:** review-round6-C15 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per contracts/c15-node.md item 7 and rp-002 FR-007 (missing) — open: C15 node edits are outside this pass's scope (lead)
+- [x] T043 Add the Check line to the C15 node (it has none) in the recorded form "- **Check:** review-round6-C15 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per contracts/c15-node.md item 7 and rp-002 FR-007 (missing) — open: C15 node edits are outside this pass's scope (lead) — done: Check line added to C15 (2026-12-03), word count unchanged (275)
+
+## Phase 18: Convergence
+
+- [X] T044 Replace quickstart steps 1-2 (labels 'Final wording' and 'Counterargument', which the node no longer uses; prose count) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers, Open items and Check excluded), with a dated note, per SC-001/SC-002 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 275'); step 2 marked merged
+- [X] T045 Update the data-model Check note "the node line is open, tasks.md T043" now that the node carries the Check line, per contracts/c15-node.md item 7 (partial) — done: data-model note reads "the node line was added 2026-12-03, tasks.md T043"

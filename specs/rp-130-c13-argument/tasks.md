@@ -94,3 +94,7 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 
 - [X] T040 Replace the Clarification word rule ("`wc -w` on the node file without its heading line and its `Check:` line, at most 275": the node counts 281 that way) by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded: 275; hard limit 275), with a dated note, per SC-001 and spec Clarifications (checklist review 2026-12-03) (contradicts) — done: spec.md Clarification word rule now states the RP-002 rule (275; hard limit 275) with a dated note on the old count (281)
 - [X] T041 Update the trace.md Warrant row "Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics" to the node text "Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic.", per contracts/node-c13.md (every statement traced) (partial) — done: trace.md Warrant row now quotes the node: "Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic."
+
+## Phase 15: Convergence
+
+- [X] T042 Replace quickstart step 2 (whole-file `\S+` count: prints 300) with the RP-002 six-field one-liner the spec Clarification names since T040 (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-001 and spec Clarifications (contradicts) — done: quickstart step 2 runs the RP-002 one-liner (prints '6 275') with a dated note

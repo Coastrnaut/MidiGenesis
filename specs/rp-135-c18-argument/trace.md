@@ -158,3 +158,13 @@ Supersedes the C19 rows above (row "C19 | related to (proposed)" in the edge tab
 |---|---|---|
 | C19 | relates to (reciprocated; non-inferential, RP-002 edge clarification) | C18.md Edges "relates to C19"; C19.md Edges "related to C13, C18 and C20 (C18, C20 reciprocated)" |
 | C16 | sibling (node wording, unchanged) | C16.md Edges now "relates to ... C18 (tempo)" (RP-133 T052); "sibling" is not an RP-002 label, so relabelling C18 to "relates to C16" is open for the C18 owner |
+
+## Edge relabel C16 (T052, convergence T055, 2026-12-03)
+
+Supersedes the C16 row above ("sibling (node wording, unchanged)").
+
+| Edge | Relation (node Edges) | Source |
+|---|---|---|
+| C16 | relates to (tempo; reciprocated; non-inferential, RP-002 edge clarification) | C18.md Edges "relates to C19, C16 (tempo)"; C16.md Edges "relates to C17 (energy), C18 (tempo)"; argument-map.md non-inferential row "C16 - C18" in the relates-to form |
+
+Word-neutral: six fields 273 by the RP-002 rule before and after.

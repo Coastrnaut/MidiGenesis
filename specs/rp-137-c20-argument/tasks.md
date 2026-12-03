@@ -137,3 +137,8 @@ manuscript update belong to the lead.
 - [X] T045 Node Warrant: add "Jointly, R1-R2 make the path re-executable, R3-R4 inspectable." from C20-R1..R4 revised_text and revised_claim; no trims; lit/C20.json not edited — done
 - [X] T046 Node Edges label "Edges" (was "Edges (proposed)"; every edge reciprocated, RP-002 T054/T055); trace.md rows J1-J2; six fields 268 -> 275 words — done
 - [X] T047 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 16: Convergence
+
+- [X] T048 Update the data-model field label "Edges (proposed)" to the node's "Edges" (T046), with a dated note, per FR-011 (contradicts) — done: data-model names **Edges** with a dated note
+- [ ] T049 Restyle the C20 node Check line ("RP-157 findings answered (trace.md); review-round5-C20 confirmed ...") to the recorded form "- **Check:** review-round5-C20 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (detail can move to trace.md), outside the word count, per rp-002 FR-007 (partial) — open: the C20 node edit was not in this pass's node touch-ups (lead decision)

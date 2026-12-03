@@ -116,4 +116,10 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 ## Phase 17: Convergence
 
 - [X] T051 Update FR-001, data-model (Edges row "depends on C01 (proposed) ... related to C19 (proposed)", Check row "pending (lead).") and the contract Check line to the node's current edges (depends on C01; relates to C19, reciprocated) and recorded Check form, with dated notes, per FR-001, SC-002 and contracts/node-c18.md (contradicts) — done: FR-001, data-model Edges and Check rows and the contract block updated with dated notes
-- [ ] T052 Relabel the C18 node edge "C16 sibling" to an RP-002 label ("relates to C16 (tempo)", matching C16's "relates to C18 (tempo)"), word-neutral, per spec edge clarification and rp-002 FR-007 (contradicts) — open: C18 node edits are outside this pass's scope (lead)
+- [x] T052 Relabel the C18 node edge "C16 sibling" to an RP-002 label ("relates to C16 (tempo)", matching C16's "relates to C18 (tempo)"), word-neutral, per spec edge clarification and rp-002 FR-007 (contradicts) — open: C18 node edits are outside this pass's scope (lead) — done: C18 Edges now read "relates to C19, C16 (tempo)" (2026-12-03), word count unchanged (273); argument-map.md C16 - C18 row relabelled to the relates-to form
+
+## Phase 18: Convergence
+
+- [X] T053 Replace quickstart step 1 (a `\w+` count of the whole file, heading and Check included) with the RP-002 six-field one-liner FR-007 names, with a dated note, per FR-007 and SC-003 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 273') with a dated note
+- [X] T054 Update the data-model Edges row ("C16 sibling ... relabel open for the C18 owner") to the node's current edge "relates to C16 (tempo)" (T052), with a dated note, per SC-004 (partial) — done
+- [X] T055 Append a trace.md edge row for the C16 relabel superseding "sibling (node wording, unchanged)", per SC-002/SC-004 (partial) — done: trace.md section "Edge relabel C16 (T052, convergence T055, 2026-12-03)"

@@ -105,3 +105,7 @@ Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275
 ## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
 
 - [X] T039 Review the T036 joining clause and trims against lit/C07.json, FR-002 and review-round3..5-C07 — done: "R1-R3 make refusals change nothing" blurred which reason refuses and which keeps state; now "Jointly, refusals change nothing (R1-R3) and R4 confines region edits." (R1 stale and R3 locked refusals, R2 all-or-nothing; R4 region operations; within Claim (final)); trims keep every review-required limit (whole older scores; no AI actor, concurrency, crash, false-refusal test); to stay at 275: Qualifiers "Section locks guard only metadata at commit" (section implied by the subject). Six fields 275 by the RP-002 rule
+
+## Phase 15: Convergence
+
+- [x] T040 Add the Check line to the C07 node (it has none) in the recorded form "- **Check:** review-round5-C07 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C07 node edits belong to the agent holding C03-C08 (lead) — done: Check line added to C07 (2026-12-03), word count unchanged (275)

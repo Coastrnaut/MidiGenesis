@@ -152,3 +152,8 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - [X] T041 Node Warrant: add "Jointly, R2-R4 give R1's plan checkable targets." from C17-R1..R4 revised_text; trim: R4 "separable fields" (Qualifiers keep "R4 score-level") — done
 - [X] T042 Node Edges label "Edges" (was "Edges (proposed)") and Open items reciprocity note updated: C13 qualifies C17 and C16 relates to C17, so all edges are reciprocated (RP-002 T054/T055); trace.md section; six fields 270 -> 275 words — done
 - [X] T043 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 16: Convergence
+
+- [X] T044 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state in adversarial-review.md Round 2 (node checks) (review-round6-C17, pass), with a dated note, per contracts/node.md and rp-002 FR-007 (contradicts) — done: data-model Check row gives the recorded state with a dated note
+- [ ] T045 Restyle the C17 node Check line ("review rounds 3, 4, 5 and 6 applied; red team RP-154 answered ...") to the recorded form "- **Check:** review-round6-C17 — pass; closed (adversarial-review.md, Round 2 (node checks))" (red-team detail can stay in Open items), outside the word count, per rp-002 FR-007 (partial) — open: the C17 node edit was not in this pass's node touch-ups (lead decision)
