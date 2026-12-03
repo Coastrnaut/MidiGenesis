@@ -18,42 +18,42 @@ Writes only to `docs/lab/paper/lit/C05.json`, `lit/search-log-C05.jsonl`, `lit/s
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the lead's "proceed" and that RP-055's edits to docs/lab/paper/lit/C05.json are finished
-- [ ] T002 [P] Extract docs/pdf/arxiv-2306.09541.pdf, docs/pdf/louie2020-chi-cococo-authorcopy.pdf, docs/pdf/arxiv-2404.12272.pdf and docs/pdf/arxiv-2406.12045.pdf with `pdftotext -layout` into SCRATCH/txt/ (reuse files already extracted by RP-054/RP-057)
+- [X] T001 Confirm the lead's "proceed" and that RP-055's edits to docs/lab/paper/lit/C05.json are finished
+- [X] T002 [P] Extract docs/pdf/arxiv-2306.09541.pdf, docs/pdf/louie2020-chi-cococo-authorcopy.pdf, docs/pdf/arxiv-2404.12272.pdf and docs/pdf/arxiv-2406.12045.pdf with `pdftotext -layout` into SCRATCH/txt/ (reuse files already extracted by RP-054/RP-057)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Recompute sha256 of the four cached PDFs and compare with the candidates' `cache_sha256` (lit/candidates/scout-hci/C05-R3.json, lit/candidates/scout-contra/C05.json); record in SCRATCH/verify-r3.md
-- [ ] T004 Resolve identities (Crossref 10.1145/3613904.3642495, 10.1145/3313831.3376739, 10.1145/3654777.3676450; OpenAlex for arXiv 2406.12045); log each lookup in docs/lab/paper/lit/search-log-C05.jsonl
+- [X] T003 Recompute sha256 of the four cached PDFs and compare with the candidates' `cache_sha256` (lit/candidates/scout-hci/C05-R3.json, lit/candidates/scout-contra/C05.json); record in SCRATCH/verify-r3.md
+- [X] T004 Resolve identities (Crossref 10.1145/3613904.3642495, 10.1145/3313831.3376739, 10.1145/3654777.3676450; OpenAlex for arXiv 2406.12045); log each lookup in docs/lab/paper/lit/search-log-C05.jsonl
 
 ## Phase 3: User Story 1 - Candidates screened against the mechanism (P1)
 
 **Independent Test**: quickstart steps 2 and 4.
 
-- [ ] T005 [US1] Read Ferdowsi et al. Sec 5.1 RQ1 (p4) and Sec 5.2 RQ2 (p4-5) in SCRATCH/txt/arxiv-2306.09541.txt; confirm wrong acceptances and rejections occurred only without live runtime values
-- [ ] T006 [US1] If verified, append Ferdowsi et al. to reasons[2].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "indirect"`, keeping the limitation "Human validation of code; small N; reliance difference not significant"
-- [ ] T007 [US1] Append screening rows (claim_reason C05-R3) to docs/lab/paper/lit/screening-C05.csv: Ferdowsi et al. (include as indirect, different method) and Cococo (exclude, "preference-based approval, not rejection of invalid proposals")
+- [X] T005 [US1] Read Ferdowsi et al. Sec 5.1 RQ1 (p4) and Sec 5.2 RQ2 (p4-5) in SCRATCH/txt/arxiv-2306.09541.txt; confirm wrong acceptances and rejections occurred only without live runtime values — verified with correction: the 3 under-reliance cases were validation timeouts, not wrong rejections
+- [X] T006 [US1] If verified, append Ferdowsi et al. to reasons[2].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "indirect"`, keeping the limitation "Human validation of code; small N; reliance difference not significant"
+- [X] T007 [US1] Append screening rows (claim_reason C05-R3) to docs/lab/paper/lit/screening-C05.csv: Ferdowsi et al. (include as indirect, different method) and Cococo (exclude, "preference-based approval, not rejection of invalid proposals")
 
 ## Phase 4: User Story 2 - Counterevidence answered (P1)
 
 **Independent Test**: quickstart steps 3 and 6.
 
-- [ ] T008 [US2] Read EvalGen Sec 1 (p1-2), Sec 5.2.2 (p6), Sec 7 (p7-9) in SCRATCH/txt/arxiv-2404.12272.txt; confirm criteria drift and the need to align LLM-implemented checks with human grades
-- [ ] T009 [US2] Read tau-bench Abstract and Sec 5.1 Table 2, Figure 4 in SCRATCH/txt/arxiv-2406.12045.txt; confirm under 50% success and pass^8 below 25% (retail)
-- [ ] T010 [US2] Append EvalGen (`merged_from: "scout-hci"`) and tau-bench (`merged_from: "scout-contra"`) to reasons[2].contrary of docs/lab/paper/lit/C05.json with all candidate fields and `revision: 3`; add their screening rows (include as contrary) to docs/lab/paper/lit/screening-C05.csv
-- [ ] T011 [US2] Rewrite reasons[2].argument_note in docs/lab/paper/lit/C05.json: at most 4 sentences; SWE-agent guardrail, Self-Debug, Kamoi et al. and Ferdowsi et al. (pending re-review); name EvalGen as the strongest contrary (validators reject only what their criteria capture) and concede tau-bench (validation bounds damage, not success or repeatability)
+- [X] T008 [US2] Read EvalGen Sec 1 (p1-2), Sec 5.2.2 (p6), Sec 7 (p7-9) in SCRATCH/txt/arxiv-2404.12272.txt; confirm criteria drift and the need to align LLM-implemented checks with human grades
+- [X] T009 [US2] Read tau-bench Abstract and Sec 5.1 Table 2, Figure 4 in SCRATCH/txt/arxiv-2406.12045.txt; confirm under 50% success and pass^8 below 25% (retail)
+- [X] T010 [US2] Append EvalGen (`merged_from: "scout-hci"`) and tau-bench (`merged_from: "scout-contra"`) to reasons[2].contrary of docs/lab/paper/lit/C05.json with all candidate fields and `revision: 3`; add their screening rows (include as contrary) to docs/lab/paper/lit/screening-C05.csv
+- [X] T011 [US2] Rewrite reasons[2].argument_note in docs/lab/paper/lit/C05.json: at most 4 sentences; SWE-agent guardrail, Self-Debug, Kamoi et al. and Ferdowsi et al. (pending re-review); name EvalGen as the strongest contrary (validators reject only what their criteria capture) and concede tau-bench (validation bounds damage, not success or repeatability)
 
 ## Phase 5: User Story 3 - Directness recorded honestly (P2)
 
 **Independent Test**: quickstart step 5.
 
-- [ ] T012 [US3] Run >= 6 no-direct queries over OpenAlex and Crossref ("LLM generated ABC notation syntax validity", "symbolic music generation constraint checking language model", "MIDI validity check LLM output", "music notation grammar constrained decoding", "music generation rule-based verifier feedback LLM", "self-correction symbolic music LLM"); log each in docs/lab/paper/lit/search-log-C05.jsonl
-- [ ] T013 [US3] Add reasons[2].no_direct_search to docs/lab/paper/lit/C05.json mirroring T012 (`{date, source, query, returned, examined, direct_found}`); log any plausible direct study in docs/lab/paper/lit/screening-C05.csv as "exclude: lead candidate, not merged in RP-056"
+- [X] T012 [US3] Run >= 6 no-direct queries over OpenAlex and Crossref ("LLM generated ABC notation syntax validity", "symbolic music generation constraint checking language model", "MIDI validity check LLM output", "music notation grammar constrained decoding", "music generation rule-based verifier feedback LLM", "self-correction symbolic music LLM"); log each in docs/lab/paper/lit/search-log-C05.jsonl — done as a music-domain gap trail
+- [X] T013 [US3] Add reasons[2].no_direct_search to docs/lab/paper/lit/C05.json mirroring T012 (`{date, source, query, returned, examined, direct_found}`); log any plausible direct study in docs/lab/paper/lit/screening-C05.csv as "exclude: lead candidate, not merged in RP-056" — adapted per lead decision 2026-12-03: no `no_direct_search` field (SWE-agent and Self-Debug direct under the C04-C06 label); trail in search-log tagged RP-056; lead candidates StruSpec, Libretto, MusicConstraintBench screened
 
 ## Phase 6: Polish
 
-- [ ] T014 Run quickstart.md checks 1-7; record in SCRATCH/verify-r3.md
-- [ ] T015 Report to the lead: merges and drops for C05-R3, the SWE-agent/Self-Debug label discrepancy; status "implemented, awaiting re-review"
+- [X] T014 Run quickstart.md checks 1-7; record in SCRATCH/verify-r3.md — PASS (step 4 superseded by lead decision; evidence.md 15 open by lead design)
+- [X] T015 Report to the lead: merges and drops for C05-R3, the SWE-agent/Self-Debug label discrepancy; status "implemented, awaiting re-review"
 
 ## Dependencies & Execution Order
 
@@ -70,3 +70,7 @@ T005 Ferdowsi locator || T008 EvalGen locator || T009 tau-bench locator || T012 
 ## Implementation Strategy
 
 MVP = US1 + US2 (both P1). US3 trail last.
+
+## Phase 7: Convergence
+
+- [ ] T016 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent and Self-Debug direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-056); if a field is still wanted, add a one-line `no_direct_search` to reasons[2] of docs/lab/paper/lit/C05.json per FR-007 (contradicts)

@@ -18,39 +18,39 @@ The only repository write is `docs/lab/paper/argument-nodes/C05.md`; `argument-m
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm RP-054..RP-057 are implemented (each tasks.md complete, quickstart passed) and record the post-merge state of docs/lab/paper/lit/C05.json (links per reason, which are revision 3) in SCRATCH/node-inputs.md
+- [X] T001 Confirm RP-054..RP-057 are implemented (each tasks.md complete, quickstart passed) and record the post-merge state of docs/lab/paper/lit/C05.json (links per reason, which are revision 3) in SCRATCH/node-inputs.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] Collect C05 counted links from docs/lab/paper/claim-evidence-matrix.csv (rows 57-67) and the C05 register entries from docs/lab/paper/counterarguments.md into SCRATCH/node-inputs.md
-- [ ] T003 [P] Collect X4 results and scope, §4 exploratory P1a observations and the blocked RQ05 arm from docs/lab/paper/experiments.md and docs/lab/paper/preregistration.json into SCRATCH/node-inputs.md
+- [X] T002 [P] Collect C05 counted links from docs/lab/paper/claim-evidence-matrix.csv (rows 57-67) and the C05 register entries from docs/lab/paper/counterarguments.md into SCRATCH/node-inputs.md
+- [X] T003 [P] Collect X4 results and scope, §4 exploratory P1a observations and the blocked RQ05 arm from docs/lab/paper/experiments.md and docs/lab/paper/preregistration.json into SCRATCH/node-inputs.md
 
 ## Phase 3: User Story 1 - Complete C05 argument in one block (P1)
 
 **Independent Test**: quickstart steps 1-5.
 
-- [ ] T004 [US1] Draft "Claim (final)" (at most 60 words, no stronger than `revised_claim` in docs/lab/paper/lit/C05.json; keeps "can", text/code-agent scope, untested-for-music clause unless CSyMR is counted) in SCRATCH/C05-node-draft.md
-- [ ] T005 [US1] Draft "Warrant" in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form citing only matrix-counted links; mark revision-3 links "(pending re-review)" in SCRATCH/C05-node-draft.md
-- [ ] T006 [US1] Draft "Qualifiers" (text/code and QA evidence; one-model and preprint limits; non-local edits; step attribution) in SCRATCH/C05-node-draft.md
+- [X] T004 [US1] Draft "Claim (final)" (at most 60 words, no stronger than `revised_claim` in docs/lab/paper/lit/C05.json; keeps "can", text/code-agent scope, untested-for-music clause unless CSyMR is counted) in SCRATCH/C05-node-draft.md
+- [X] T005 [US1] Draft "Warrant" in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form citing only matrix-counted links; mark revision-3 links "(pending re-review)" in SCRATCH/C05-node-draft.md
+- [X] T006 [US1] Draft "Qualifiers" (text/code and QA evidence; one-model and preprint limits; non-local edits; step attribution) in SCRATCH/C05-node-draft.md
 
 ## Phase 4: User Story 2 - Counterargument answered or conceded (P1)
 
 **Independent Test**: quickstart step 4 and the defeat count recorded.
 
-- [ ] T007 [US2] Apply the defeat-count rule (reasons defeated if true; ties: music evidence, then bearing on the claim itself) to the C05 register entries plus Phase B contrary entries; record counts in SCRATCH/node-inputs.md; draft "Strongest counterargument" + "Response" (expected: tool failure modes; partial concession) in SCRATCH/C05-node-draft.md
+- [X] T007 [US2] Apply the defeat-count rule (reasons defeated if true; ties: music evidence, then bearing on the claim itself) to the C05 register entries plus Phase B contrary entries; record counts in SCRATCH/node-inputs.md; draft "Strongest counterargument" + "Response" (expected: tool failure modes; partial concession) in SCRATCH/C05-node-draft.md — chosen: tool failure modes (defeats R1, R3; tie with extra-information broken by music evidence, CSyMR category 50.0 vs 73.1)
 
 ## Phase 5: User Story 3 - Experiments and edges stated honestly (P1)
 
 **Independent Test**: quickstart steps 6-7.
 
-- [ ] T008 [US3] Draft "Experiments": X4 (80/80 refusals per fault class; 24/80 if only semantic codes; no AI actor; single process) as limit/support for R3's system part; RQ05 blocked; P1a exploratory only; X1-X3, X5-X7 do not bear; in SCRATCH/C05-node-draft.md
-- [ ] T009 [US3] Draft "Edges": depends on C07 (transactional edits make proposals safe to apply); depends on C13 (diagnoses rest on diagnostic metrics, not quality); pillar P3 with C04, C06; plus "Check: pending lead adversarial check", in SCRATCH/C05-node-draft.md
+- [X] T008 [US3] Draft "Experiments": X4 (80/80 refusals per fault class; 24/80 if only semantic codes; no AI actor; single process) as limit/support for R3's system part; RQ05 blocked; P1a exploratory only; X1-X3, X5-X7 do not bear; in SCRATCH/C05-node-draft.md
+- [X] T009 [US3] Draft "Edges": depends on C07 (transactional edits make proposals safe to apply); depends on C13 (diagnoses rest on diagnostic metrics, not quality); pillar P3 with C04, C06; plus "Check: pending lead adversarial check", in SCRATCH/C05-node-draft.md
 
 ## Phase 6: Polish
 
-- [ ] T010 Build the trace table (sentence → matrix row | register entry | X result) in SCRATCH/C05-trace.md, trim the draft to <= 250 words (hard 275), then write docs/lab/paper/argument-nodes/C05.md with heading `### C05 (RP-122) - Executable musical tools` in the block format of specs/rp-002-argument-nodes/contracts/argument-node.md
-- [ ] T011 Run quickstart.md checks 1-7 against docs/lab/paper/argument-nodes/C05.md; record in SCRATCH/verify-node.md
-- [ ] T012 Report to the lead: node path, word count, chosen counterargument and its defeat count, edges, open items (adversarial check, counterarguments.md regeneration, manuscript alignment)
+- [X] T010 Build the trace table (sentence → matrix row | register entry | X result) in SCRATCH/C05-trace.md, trim the draft to <= 250 words (hard 275), then write docs/lab/paper/argument-nodes/C05.md with heading `### C05 (RP-122) - Executable musical tools` in the block format of specs/rp-002-argument-nodes/contracts/argument-node.md — written; 263 content words (target 250, hard 275); claim 60 words
+- [X] T011 Run quickstart.md checks 1-7 against docs/lab/paper/argument-nodes/C05.md; record in SCRATCH/verify-node.md — PASS 7/7 (argument.md 17 open by lead design)
+- [X] T012 Report to the lead: node path, word count, chosen counterargument and its defeat count, edges, open items (adversarial check, counterarguments.md regeneration, manuscript alignment)
 
 ## Dependencies & Execution Order
 

@@ -18,41 +18,41 @@ Writes only to `docs/lab/paper/lit/C05.json`, `lit/search-log-C05.jsonl`, `lit/s
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the lead's "proceed" and that RP-056's edits to docs/lab/paper/lit/C05.json are finished
-- [ ] T002 [P] Extract docs/pdf/arxiv-2110.01691.pdf, docs/pdf/arxiv-2503.02068.pdf, docs/pdf/louie2020-chi-cococo-authorcopy.pdf and docs/pdf/arxiv-2311.13057.pdf with `pdftotext -layout` into SCRATCH/txt/ (reuse existing extractions)
+- [X] T001 Confirm the lead's "proceed" and that RP-056's edits to docs/lab/paper/lit/C05.json are finished
+- [X] T002 [P] Extract docs/pdf/arxiv-2110.01691.pdf, docs/pdf/arxiv-2503.02068.pdf, docs/pdf/louie2020-chi-cococo-authorcopy.pdf and docs/pdf/arxiv-2311.13057.pdf with `pdftotext -layout` into SCRATCH/txt/ (reuse existing extractions)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Recompute sha256 of the four cached PDFs and compare with `cache_sha256` in lit/candidates/scout-hci/C05-R4.json; record in SCRATCH/verify-r4.md
-- [ ] T004 Resolve identities via Crossref (10.1145/3491102.3517582, 10.1145/3706598.3713581, 10.1145/3313831.3376739, 10.1145/3613904.3641895); confirm the Cococo copy's source URL (youralien.github.io, author page) is an author-posted copy; log each lookup in docs/lab/paper/lit/search-log-C05.jsonl
+- [X] T003 Recompute sha256 of the four cached PDFs and compare with `cache_sha256` in lit/candidates/scout-hci/C05-R4.json; record in SCRATCH/verify-r4.md
+- [X] T004 Resolve identities via Crossref (10.1145/3491102.3517582, 10.1145/3706598.3713581, 10.1145/3313831.3376739, 10.1145/3613904.3641895); confirm the Cococo copy's source URL (youralien.github.io, author page) is an author-posted copy; log each lookup in docs/lab/paper/lit/search-log-C05.jsonl
 
 ## Phase 3: User Story 1 - A music-domain attribution link, if it holds (P1)
 
 **Independent Test**: quickstart steps 2 and 5.
 
-- [ ] T005 [US1] Read Cococo "Identifying and Debugging Problematic AI Output" (p8) and "Building Up, Bit-by-Bit" (p7) in SCRATCH/txt/louie2020-chi-cococo-authorcopy.txt; confirm novices could attribute a discordant passage to one separately generated voice or chunk, but not when several voices were generated at once
-- [ ] T006 [US1] If verified, append Cococo to reasons[3].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "direct"`, and an `entailment` stating the analogy ("separately inspectable generation steps, not recorded traces"); otherwise drop, log, and run T012
+- [X] T005 [US1] Read Cococo "Identifying and Debugging Problematic AI Output" (p8) and "Building Up, Bit-by-Bit" (p7) in SCRATCH/txt/louie2020-chi-cococo-authorcopy.txt; confirm novices could attribute a discordant passage to one separately generated voice or chunk, but not when several voices were generated at once
+- [X] T006 [US1] If verified, append Cococo to reasons[3].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "direct"`, and an `entailment` stating the analogy ("separately inspectable generation steps, not recorded traces"); otherwise drop, log, and run T012 — merged with `directness: "indirect"` per lead decision 2026-12-03 (C04-C06 label: LLM agents/applications; Cococo uses a non-LLM model), `music_domain: true`
 
 ## Phase 4: User Story 2 - Supporting and weak candidates sorted (P1)
 
 **Independent Test**: quickstart steps 2-4.
 
-- [ ] T007 [US2] Read AI Chains Sec 5.2 (p10), Sec 5.3.4 (p12), Sec 5.3.6 (p13) in SCRATCH/txt/arxiv-2110.01691.txt; confirm step-as-unit-test debugging and ratings 5.4 vs 3.8
-- [ ] T008 [US2] If verified, append AI Chains to reasons[3].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "indirect"` (scout proposed "direct"; correction noted in `limitations`); C05-R4 links must stay <= 5
-- [ ] T009 [US2] Read AGDebugger Sec 4 (p5), Sec 6 (p9-10), Sec 6.5 (p11) in SCRATCH/txt/arxiv-2503.02068.txt; confirm long logs were hard to review and only 2 of 8 steered to the exact answer; append it to reasons[3].contrary of docs/lab/paper/lit/C05.json with `bearing` "trace inspection helps localize failures but stays laborious", `revision: 3`, `merged_from: "scout-hci"`
-- [ ] T010 [US2] Append 4 screening rows (claim_reason C05-R4) to docs/lab/paper/lit/screening-C05.csv: Cococo (include, direct), AI Chains (include, indirect, label corrected), AGDebugger (include as contrary), HaLLMark (exclude, "attributes authorship, not failures")
+- [X] T007 [US2] Read AI Chains Sec 5.2 (p10), Sec 5.3.4 (p12), Sec 5.3.6 (p13) in SCRATCH/txt/arxiv-2110.01691.txt; confirm step-as-unit-test debugging and ratings 5.4 vs 3.8
+- [X] T008 [US2] If verified, append AI Chains to reasons[3].links of docs/lab/paper/lit/C05.json with all candidate fields, `revision: 3`, `merged_from: "scout-hci"`, `directness: "indirect"` (scout proposed "direct"; correction noted in `limitations`); C05-R4 links must stay <= 5 — merged with `directness: "direct"` per lead decision 2026-12-03 (LLM application), restoring the scout label; links = 5
+- [X] T009 [US2] Read AGDebugger Sec 4 (p5), Sec 6 (p9-10), Sec 6.5 (p11) in SCRATCH/txt/arxiv-2503.02068.txt; confirm long logs were hard to review and only 2 of 8 steered to the exact answer; append it to reasons[3].contrary of docs/lab/paper/lit/C05.json with `bearing` "trace inspection helps localize failures but stays laborious", `revision: 3`, `merged_from: "scout-hci"`
+- [X] T010 [US2] Append 4 screening rows (claim_reason C05-R4) to docs/lab/paper/lit/screening-C05.csv: Cococo (include, direct), AI Chains (include, indirect, label corrected), AGDebugger (include as contrary), HaLLMark (exclude, "attributes authorship, not failures")
 
 ## Phase 5: User Story 3 - Argument note keeps the step-attribution concession (P1)
 
 **Independent Test**: quickstart step 6.
 
-- [ ] T011 [US3] Rewrite reasons[3].argument_note in docs/lab/paper/lit/C05.json: at most 4 sentences; ReAct, MAST, Who&When, plus Cococo and AI Chains (pending re-review); concede Who&When step-level accuracy and AGDebugger's cost of inspection
+- [X] T011 [US3] Rewrite reasons[3].argument_note in docs/lab/paper/lit/C05.json: at most 4 sentences; ReAct, MAST, Who&When, plus Cococo and AI Chains (pending re-review); concede Who&When step-level accuracy and AGDebugger's cost of inspection
 
 ## Phase 6: Polish
 
-- [ ] T012 Only if Cococo was dropped: run >= 6 no-direct queries over OpenAlex and Crossref (music co-creation debugging; symbolic music generation provenance; music AI explainability step attribution; interactive music generation inspect intermediate; MIDI generation trace; music agent failure analysis), log them in docs/lab/paper/lit/search-log-C05.jsonl and add reasons[3].no_direct_search
-- [ ] T013 Run quickstart.md checks 1-7; record in SCRATCH/verify-r4.md
-- [ ] T014 Report to the lead: merges and drops for C05-R4, the AI Chains relabel, MAST/Who&When label discrepancy; status "implemented, awaiting re-review"
+- [X] T012 Only if Cococo was dropped: run >= 6 no-direct queries over OpenAlex and Crossref (music co-creation debugging; symbolic music generation provenance; music AI explainability step attribution; interactive music generation inspect intermediate; MIDI generation trace; music agent failure analysis), log them in docs/lab/paper/lit/search-log-C05.jsonl and add reasons[3].no_direct_search — not needed: Cococo verified; MAST, Who&When, AI Chains direct under the label in use
+- [X] T013 Run quickstart.md checks 1-7; record in SCRATCH/verify-r4.md — PASS (evidence.md 14 open by lead design)
+- [X] T014 Report to the lead: merges and drops for C05-R4, the AI Chains relabel, MAST/Who&When label discrepancy; status "implemented, awaiting re-review"
 
 ## Dependencies & Execution Order
 
@@ -69,3 +69,7 @@ T005 Cococo locator || T007 AI Chains locator || T009 AGDebugger locator
 ## Implementation Strategy
 
 MVP = US1 (music link). Then US2, US3.
+
+## Phase 7: Convergence
+
+- [ ] T015 Lead: reconcile FR-005/SC-002 and the RP-057 clarify defaults (Cococo direct, AI Chains indirect) with the 2026-12-03 decision as applied in reasons[3] of docs/lab/paper/lit/C05.json (Cococo indirect + music_domain true; AI Chains direct under the C04-C06 label); confirm or swap the labels at re-review (contradicts)
