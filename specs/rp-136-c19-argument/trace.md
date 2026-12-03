@@ -104,3 +104,14 @@ C19-R2 contrary; Velardo et al. and Stober and Dornis partial; Ritchie and Fosca
 
 Node words (six fields, heading and Check line excluded, quickstart rule): 275 (limit 275). Untraced statements: 0.
 No "(pending re-review)" markers remain: every merged work was reviewed in review-round3-C19.
+
+## Review-round4-C19 revision (2026-12-03, T025)
+
+Counts per review-round4-C19: C19-R1 3 / 0; C19-R2 2 / 2; C19-R3 4 / 1; C19-R4 7 / 4 (Pichot et al. now counted,
+indirect). Word-neutral node fixes; node words 275 (limit 275).
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| Q2' | Warrant | Recorded lineage can be queried and compared (R1: Souza et al.) | matrix C19-R1 Souza et al. (doi:10.1002/cpe.6544, counted, indirect; backward and forward lineage queries); replaces Miles et al., a requirements analysis | counted |
+| Q8' | Qualifiers | Compares each track's top line, catching transposed but not re-rhythmed or inner-voice copies | src/analysis/analysis.cpp:598-640 (top line per onset; 6-grams of clamped interval and log2 duration-ratio class); a re-harmonised melody stays caught while it is its track's top line | code |
+| G1 | (gaps, not node) | X4 invalid class counts 56 exit-4 parameter refusals among 80 | experiments.md X4; lit/C19.json gaps | experiment result |

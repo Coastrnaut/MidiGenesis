@@ -44,7 +44,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Lead: independent re-review of the three revision-3 links in C03-R3 (Brown 2004 proposed direct; Collins et al. 2015 and Hsu and Greer 2023 indirect) and the two review-directness changes in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-009 (missing; owned by the lead)
+- [X] T013 Lead (covered by review-round5..8-C03.json): independent re-review of the three revision-3 links in C03-R3 (Brown 2004 proposed direct; Collins et al. 2015 and Hsu and Greer 2023 indirect) and the two review-directness changes in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-009 (missing; owned by the lead)
 
 ## Phase 7: Convergence
 
@@ -62,7 +62,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 9: Convergence
 
-- [ ] T022 Lead: independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T022 Lead (covered by review-round5..8-C03.json): independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
 
 ## Phase 10: Convergence
 
@@ -74,7 +74,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 11: Convergence
 
-- [ ] T028 Lead: independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)
+- [X] T028 Lead (covered by review-round5..8-C03.json): independent re-review of the replacement C03-R3 (checkability): links Liu and Tang 2026 (direct, preprint), Prismriver (indirect, doi:10.1145/3830435.3830954) and ComposerX Sec 4 (indirect), the MusicRLVR contrary, the no_direct_search trail (9 productive queries, Crossref/DataCite) and the why/because tests against revised_claim; confirm the displaced_reasons entry; then rerun integrate.py per lead decision 1 after review-round4-C03.json (missing; owned by the lead)
 
 ## Phase 12: Convergence
 
@@ -89,4 +89,41 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 13: Convergence
 
-- [ ] T037 Lead: independent re-review of the round-5 C03-R3 changes (reworded text/revised_text, Liu-Tang locator and 0.089 wording, reranking numbers in the contrary, Prismriver and ComposerX locators) and the new revision-3 contrary Meng et al. 2026 (arXiv 2604.18489, ICASSP 2026), then rerun integrate.py per review-round5-C03.json and the merge rule (missing; owned by the lead)
+- [X] T037 Lead (covered by review-round5..8-C03.json): independent re-review of the round-5 C03-R3 changes (reworded text/revised_text, Liu-Tang locator and 0.089 wording, reranking numbers in the contrary, Prismriver and ComposerX locators) and the new revision-3 contrary Meng et al. 2026 (arXiv 2604.18489, ICASSP 2026), then rerun integrate.py per review-round5-C03.json and the merge rule (missing; owned by the lead)
+
+## Phase 14: Convergence
+
+- [X] T038 Restrict C03-R3 "decided mechanically and reliably" to surface constraints (tempo, metre, length, range, leaps, literal repetition); state that key, chords and sections are checkable on arbitrary note output only through analysers of limited accuracy or against the generator's own labels; adopt the red team's proposed wording with round-6 corrections and log why per redteam-C03-R3.json verdict, must_answer and proposed_wording (contradicts)
+- [X] T039 Answer every redteam-C03-R3.json audit item, the verdict and must_answer in C03-R3 redteam_response (round tag redteam-RP-140-R3, answer_type a-d) and add answer_type to the older R3 item per redteam-C03-R3.json and review-round6-C03.json structural_check (missing)
+- [X] T040 Fix the Liu and Tang link: "the four zero-shot models in Table 52"; limitations add trained k = 4 rates (best 0.419, SFT 0.277) and the key family (content analysis agrees with headers on 0.750 of 400 tunes; hybrid rule 0.890; header alone gameable; Sec 3.2, Table 19) and validation without annotators per review-round6-C03.json links[R3] and redteam-C03-R3.json cherry_picking (partial)
+- [X] T041 Fix the Liu and Tang contrary: add the untrained Qwen3-8B matching its trained policy with 32-64 reranked samples and "training and selection are complementary"; scope "well below 1.0" to the 4B model; add the Table 57 variety cost (distinct-bar 0.313 vs 0.758; 22.9% of tunes with at most three pitches) per review-round6-C03.json contrary_reviews[R3] and redteam-C03-R3.json missed_contrary (partial)
+- [X] T042 Merge the red team's verified opposing works as C03-R3 contrary entries (tismir.65, arXiv 2307.03544, 1810.10002, mto.23.3.4, 2409.03055, 2610.19525, 2609.35677, 2611.21538), revision 3, merged_from "redteam-RP-140-R3", review_status "awaiting re-review", after own identity, sha256 and locator checks per redteam-C03-R3.json audit.missed_contrary (missing)
+- [X] T043 Add Vasileva 2026 (arXiv 2608.12426) as an indirect, non-music C03-R3 link supporting the accumulation premise, after own verification per redteam-C03-R3.json missed support (missing)
+- [X] T044 Reword "proofs of rule adherence" to a design demonstration of provable rule adherence (Prismriver) and scope "validated verifiers" to code-level validation per redteam-C03-R3.json overstated_links (partial)
+- [X] T045 Fix the Meng et al. contrary: limitations per meng_limitations_replacement, locator add Sec 3.1 (PDF p.3), venue pages 15112-15116, clear review_status and the "Unreviewed" marker per review-round6-C03.json contrary_reviews[R3 arxiv:2604.18489] (partial)
+- [X] T046 Rewrite the C03-R3 argument_note and note: 8B reranking result, trained models also fail at k = 4, analysis-dependent limits, cross-reference R1 Anticipation-RNN and rule-guided diffusion per review-round6-C03.json argument_notes[R3] and redteam-C03-R3.json prior_coverage (partial)
+- [X] T047 Add Text2Score's measured ComposerX pitch-range rate (85.11% vs 97.75%, valid files only) to the ComposerX R3 link per review-round6-C03.json links[R3 ComposerX] (partial)
+- [X] T048 Add cache_file to the displaced Carnovalini entry; add screening-C03.csv rows and search-log-C03.jsonl identity lines for the red-team works per review-round6-C03.json structural_check (partial)
+
+## Phase 15: Convergence
+
+- [X] T049 Lead (covered by review-round5..8-C03.json): independent re-review of the round-6 C03-R3 narrowing (surface constraints only), the eight revision-3 contrary entries merged from redteam-RP-140-R3, the Vasileva 2026 link (revision 3) and redteam_response R3S-01..R3S-23, then rerun integrate.py per redteam-C03-R3.json and the merge rule (missing; owned by the lead)
+
+## Phase 16: Convergence
+
+- [X] T050 Correct the Liu-Tang variety reading in the C03-R3 contrary finding/bearing, revised_text cost clause and argument_note with review-round7 wording_proposals (liu_tang_contrary_variety; r3_revised_text_cost_clause: corpus gap present in the untrained base 0.276; D.21 entropy 2.06 -> 2.15; Table 54 0.449 -> 0.381) and re-answer R3S-15 per review-round7-C03.json liu_tang_contrary_review (contradicts)
+- [X] T051 Restrict the Liu-Tang link entailment to surface families (wording_proposals liu_tang_link_entailment) per review-round7-C03.json redteam_response_review R3S-16 (partial)
+- [X] T052 Update the C03-R3 no_direct_search conclusion (four links incl. Vasileva; Prismriver a design demonstration; verifiers validated at code level; red team's 14 preregistered + 11 supplementary queries as the source of the eight merged contraries) and R3S-17/R3S-18 per review-round7-C03.json no_direct_search_review (partial)
+- [X] T053 Add the in-source remedies to Yoon et al. (CALIF) and Moya et al. (audit-based selective control); mark the key/chords/sections and relative-key-tolerance mappings in Moya and V et al. entailments as red-team inference/analogy; update R3S-08..R3S-10 per review-round7-C03.json contrary_reviews and contrary_bearing_comment (partial)
+- [X] T054 Fix Masada-Bunescu (full-chord 70.1-83.2%, previous best 77.2, root only 79.3-88.9%; venue TISMIR 2019 doi:10.5334/tismir.18, arXiv v2 read), Chen-Su (eight recognisers; locator Sec 4 Discussion PDF pp.8-9) and SymPAC (indirect for the 'reliably' point) per review-round7-C03.json contrary_reviews (contradicts)
+- [X] T055 Vasileva link: 41%/5.7% as 15-model averages (Fig. 1 p.6) with the Sec 5 caveat (wording_proposals vasileva_finding); argument_note 'averaged over 15 LLMs' and 'non-peer-reviewed' per review-round7-C03.json argument_notes (partial)
+- [X] T056 Update the stale top-level C03-R3 redteam_response.response ('checkable realisers' clause) per review-round7-C03.json reason_wording_review (contradicts)
+- [X] T057 Clear review_status 'awaiting re-review', 'Unreviewed until the lead re-review' verification text and 'pending re-review' markers on all C03-R3 entries reviewed in rounds 5-7; record SymPAC directness change only as set by the reviewer per review-round7-C03.json structural_check (partial)
+
+## Phase 17: Convergence
+
+- [X] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead)
+
+## Phase 18: Convergence
+
+- [X] T059 Apply review-round8-C03.json optional refinements to C03-R3: Vasileva limitations (training-route reading), CALIF trade-off in revised_text and argument_note, variety clause separated from "not free", Liu-Tang contrary diagnostic entropy 2.06 -> 1.89, Liu-Tang link limitations "not peer-reviewed", Masada openalex W2883116200 (verified), "tempo" marked as ours in R3 text/revised_text; counts, verdicts and directness unchanged per review-round8-C03.json wording_proposals/fixes_needed (partial)

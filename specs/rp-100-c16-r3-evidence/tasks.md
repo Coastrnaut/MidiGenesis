@@ -66,3 +66,6 @@ MVP: US1.
 - [X] T031 State in the R3 argument_note that MidiGenesis has no strategy parameter named velocity (deviations.md item 2): velocity is set per note or by PATCH VELOCITY in MGL and scaled by section energy at song level, per review-round4-C16 argument_notes C16-R3 (partial)
 - [X] T032 Add source_url to the two R3 merges (Cancino-Chacon Sec 4.1.3, Pop Music Transformer finer grid), per review-round4-C16 provenance_review (partial)
 - [X] T033 Record the round-4 changes in specs/rp-100-c16-r3-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 10: Convergence
+- [X] T034 Set review_status of the two R3 red-team contrary entries (Cancino-Chacon velocity proxy, Pop Music Transformer fine grid) from 'awaiting re-review' to reviewed (review rounds 4-5), and record it in research.md, per review-round7-C16 fixes_needed 8 (partial)

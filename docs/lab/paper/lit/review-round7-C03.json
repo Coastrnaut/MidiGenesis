@@ -1,0 +1,311 @@
+{
+ "reviewer": "independent-review-round7-C03",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of C03 (RP-046..RP-049, RP-120) after commit d4dc7a5e, which answers review-round6-C03.json and the supplementary R3 red team redteam-C03-R3.json (RP-140, verdict narrow): the narrowed C03-R3 (text, revised_text, note, argument_note), the Vasileva 2026 R3 link (revision 3), the eight R3 contrary entries merged from redteam-RP-140-R3, the Liu and Tang link/contrary changes, the M6(GPT)3 closest_work entry (revision 3), the narrowed revised_claim, counterargument, gaps and wording_log, the R3 redteam_response items R3S-01..R3S-23 and claim-level CL-04..CL-13 checked against lit/redteam-C03-R3.json and review-round6-C03.json, the screening and search-log additions, and argument-nodes/C03.md. Sorts after review-round6-C03.json, so its link verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity: arXiv API id_list for 2307.03544, 1810.10002, 2409.03055, 2608.12426, 2610.19525, 2609.35677, 2611.21538, 2409.12638 (titles, authors, versions and comments match the records; 2409.12638v3 journal_ref ICMEW 2025 pp.1-6 with DOI 10.1109/ICMEW68306.2025.11152218); Crossref works/10.5334/tismir.65 (TISMIR 4(1) pp.1-13, Chen and Su 2021), works/10.30535/mto.23.3.4 (MTO 23(3), Sep 2017, de Clercq), works/10.1109/icmew68306.2025.11152218 (ICMEW 2025 pp.1-6, Pocwiardowski, Modrzejewski, Tatara) and a bibliographic query for the Masada-Bunescu title, which returned the published version doi:10.5334/tismir.18 (TISMIR 2, 2019); OpenAlex with the bearer header (HTTP 200, no 429): W3129917041 (tismir.65), W2757114578 (mto.23.3.4), W4383860600 (2307.03544), W2883116200 (tismir.18), W4403589915 (2409.03055), W7222057064 (2610.19525), W7214720625 (2609.35677), W7235414597 (2611.21538), W7203474385 (2608.12426), W4414140891 (M6(GPT)3). sha256 recomputed for every cached copy: tismir-65-chen2021-attend-to-chords.pdf 4dd34e17..., arxiv-2307.03544.pdf 01f778c8..., arxiv-1810.10002.pdf e4eafbbd..., declercq2017-mto-form-ambiguity.pdf 81b5b9cd..., arxiv-2409.03055.pdf 6bf4c08a..., arxiv-2610.19525.pdf bdeeafac..., arxiv-2609.35677.pdf a3269d4b..., arxiv-2611.21538.pdf df407dfb..., arxiv-2608.12426.pdf 410f4fae..., arxiv-2409.12638v3.pdf 5f603d13..., arxiv-2609.23665.pdf 85a7f5a5..., arxiv-2605.13431.pdf d077cfa1..., arxiv-2606.19936.pdf 927fd441..., arxiv-2404.18081.pdf 2d03b3ea...: all equal to the records. Full text extracted with pdftotext -layout and split per page; every locator of the new entries read by the reviewer: Chen-Su Table 4 p.8 and Sec 4 pp.8-9; Karystinaios-Widmer Tables 1-2 p.5, Sec 5.3-5.4 p.6; Masada-Bunescu Tables 2-5 p.7; de Clercq Abstract and [1.1]-[1.2] p.1; SymPAC Abstract p.1, Sec 4.4 p.5; Yoon et al. Abstract p.1, Sec 1 and Fig. 1 p.2, Fig. 3 and Sec 3 p.4; Moya et al. Abstract and Sec 1 p.1; V et al. Abstract p.1; Vasileva Abstract p.1, Sec 1 p.2, Fig. 1 p.6, Sec 5 and Table 3 p.8; M6(GPT)3 Sec 7.1-7.3, Tables 5-7 pp.7-8; Liu-Tang Sec 3.2 p.4, Table 19 p.21 (and its p.19 restatement), Fig. 5 text p.7, D.21 and Tables 50/52 pp.33-35, Table 57 and D.22 text p.35, Tables 53-55 p.36; Text2Score Table 2 and text p.5 (ComposerX 85.11% vs 97.75% pitch range; 119 of 238 invalid). redteam_response items matched one by one to redteam-C03-R3.json (verdict, must_answer, audit.missed_contrary, cherry_picking, overstated_links, directness_disputes, base_rate_comment, prior_coverage, argument_note_check, claim_level_comment, claim_verdict, strongest_counterargument, proposed_claim_wording). Node words counted by script (275 including the '## C03' heading, 273 without). Countable/direct counts simulated with the tools/integrate.py rules over all lit/review-*.json files plus this one.",
+ "links": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round7-C03",
+   "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint v3; unchanged)",
+   "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 3.2 'Calibrating the key criterion' p.4; Table 19 p.21; Sec 5.2 p.6; Table 52 p.35)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.23665.pdf sha256 85a7f5a5... matches",
+   "notes": "Round-6 fixes applied correctly: 'the four zero-shot models in Table 52', trained k = 4 rates (MusicRLVR Direct 0.419, SFT 0.277; Table 52 p.35), key calibration (content analysis 0.750, relative-key tolerance and hybrid 0.890 on 400 IrishMAN tunes; Sec 3.2 p.4, Table 19 p.21) and code-level validation are all confirmed. Directness: direct stands for the narrowed reason (surface families and the accumulation premise); the red team's 'mixed' (R3S-19) applied to the old 'reliably' for all families, which the reason no longer claims. One fix needed: the link's entailment field still reads 'Explicit musical constraints can be checked mechanically and reliably on symbolic output', the overstated sentence R3S-16 says was narrowed; restrict it to surface families (length, metre, range, leaps, literal repetition) and say key is checkable only by a calibrated hybrid rule. The verification field still says 'Unreviewed until the lead re-review'; clear it."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1145/3830435.3830954",
+   "reviewer": "independent-review-round7-C03",
+   "identity": "ok (Crossref FARM '26 pp.47-58; DataCite arXiv 2606.19936 IsVersionOf; unchanged)",
+   "locator_checked": "yes (unchanged since round 6: Sec 5.1 p.7; Listings 10-12, Sec 5.1.2 p.8; Sec 6 p.9)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2606.19936.pdf sha256 927fd441... matches",
+   "notes": "Only the entailment changed: now 'a design demonstration of provable rule adherence, not routine proof', which answers R3S-17 correctly. The R3 no_direct_search conclusion still calls it 'proof of rule adherence'; reword there too."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "reviewer": "independent-review-round7-C03",
+   "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024; unchanged)",
+   "locator_checked": "yes (Sec 4 Discussion p.8, unchanged; added Text2Score figures checked at Text2Score Table 2 and text, PDF p.5)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2404.18081.pdf sha256 2d03b3ea... matches; docs/pdf/arxiv-2605.13431.pdf d077cfa1... matches",
+   "notes": "The round-6 addition is exact: ComposerX re-run on GPT-5.1 kept 85.11% of notes in instrument range against 97.75% for Text2Score, and 119 of 238 ComposerX prompts gave invalid output (Text2Score p.5). Correctly attributed as Text2Score's measurement on valid files only."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2608.12426",
+   "reviewer": "independent-review-round7-C03",
+   "identity": "ok (arXiv API 2608.12426v1, 12 Aug 2026, single author Mariya I. Vasileva, comment 'Reviewed in the ARR May 2026 cycle'; DataCite DOI 10.48550/arxiv.2608.12426; OpenAlex W7203474385)",
+   "locator_checked": "yes (Abstract p.1; Sec 1 p.2; Fig. 1 p.6; Sec 5 'Interventions' and Table 3 p.8)",
+   "finding_accurate": "yes, with one precision fix",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2608.12426.pdf sha256 410f4fae... matches",
+   "notes": "Supports the accumulation premise of R3 only (text constraints, 15 LLMs, 36 constraint types, deterministic verifiers, k = 1-12). 'Planning does not move the threshold' and 'self-correction and best-of-5 delay it by one to two constraints' are in Sec 5, p.8. Precision: '41% ... 5.7%' is the abstract's wording ('a model'), but Fig. 1 (p.6) shows both are averages over the 15 models (per-constraint mCSR 40.7% at k = 8 against 5.7% all-eight); reword 'averaged over 15 LLMs' and add Fig. 1 p.6 to the locator. Omitted in-source caveat: the author finds that only raising per-constraint reliability helps (Abstract), which is what verifier training does, so this source also points toward the training route. Indirect and music_domain false are correct. Clear review_status and the 'pending re-review' markers in the R3 note and argument_note."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.5334/tismir.65",
+   "identity": "ok (Crossref TISMIR 4(1) pp.1-13, 2021; OpenAlex W3129917041)",
+   "sha256": "match (4dd34e17...)",
+   "locator_checked": "yes (Table 4 p.8; Sec 4 pp.8-9)",
+   "accurate": "yes, one count error",
+   "directness_verdict": "direct for analysis accuracy on symbolic music (human-composed piano repertoire)",
+   "notes": "HT* row confirmed: chord-symbol accuracy 83.98% (BPS-FH) and 78.54% (Bach Preludes), key 79.07% and 56.28%, Roman numeral 41.74% and 25.95%; the 'equally viable' annotations remark is in Sec 4 (p.9; the section starts p.8). Context says 'Seven ... recognisers'; Table 4 lists eight (BTC, BTC-singleBi, BTC-FC, HT, HT-noW, HT-noReg, CRNN, HT*). Fix the count; locator 'Sec 4 Discussion (PDF pp.8-9)'."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2307.03544",
+   "identity": "ok (arXiv 2307.03544v2, comment ISMIR 2023; OpenAlex W4383860600)",
+   "sha256": "match (01f778c8...)",
+   "locator_checked": "yes (Table 2 p.5; Sec 5.3-5.4 p.6)",
+   "accurate": "yes",
+   "directness_verdict": "direct (Roman-numeral analysis accuracy, classical corpora)",
+   "notes": "Table 2: conventional RN chord-symbol recall 45.2-48.9 across five configurations; Sec 5.3: 53.5 with 14 tasks and Mozart data; Sec 5.4 shows a passage where the human annotation is questionable. Accurate. The 26-54% range in revised_text combines Chen-Su (25.95) and this paper (53.5), which is fair."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:1810.10002",
+   "identity": "ok (arXiv 1810.10002v2, Masada and Bunescu; published as TISMIR 2, 2019, doi:10.5334/tismir.18 per Crossref and OpenAlex W2883116200)",
+   "sha256": "match (e4eafbbd...)",
+   "locator_checked": "yes (Tables 2-5, p.7)",
+   "accurate": "partly: range overstated",
+   "directness_verdict": "direct (chord recognition on symbolic music; mild contrary)",
+   "notes": "Table 2 full-chord event accuracy of the semi-CRF is 83.2 (BaCh), 78.0 (TAVERN), 73.0 (KPCorpus), 70.1 (Rock), i.e. 70-83%; the upper bound 86 in 'about 70-86%' comes from root-only evaluation (79.3-88.9). Previous best on BaCh is 77.2 (HMPerceptron1; 77.0 is the original HMPerceptron2). Replace with 'full-chord event accuracy 70.1-83.2% across four corpora (83.2% on Bach chorales vs 77.2% for the previous best; root only 79.3-88.9%)'. Venue: the journal version exists (TISMIR 2019, doi:10.5334/tismir.18); record it and that the arXiv v2 author copy was read; 'journal version not checked' is no longer true."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.30535/mto.23.3.4",
+   "identity": "ok (Crossref MTO 23(3), Sep 2017; OpenAlex W2757114578)",
+   "sha256": "match (81b5b9cd...)",
+   "locator_checked": "yes (Abstract and [1.1]-[1.2], p.1)",
+   "accurate": "yes",
+   "directness_verdict": "indirect (theory, no measurement; agreed)",
+   "notes": "Graded membership and fuzzy boundaries (Abstract); two analysts give different forms for U2's 'One' ([1.1]); register, harmony, texture and lyric cues conflict ([1.2]). Accurate."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2409.03055",
+   "identity": "ok (arXiv 2409.03055v2, comment ISMIR 2024, eight authors; OpenAlex W4403589915)",
+   "sha256": "match (6bf4c08a...)",
+   "locator_checked": "yes (Abstract p.1; Sec 4.4 p.5)",
+   "accurate": "yes",
+   "directness_verdict": "mixed; indirect for 'reliably' (an author caveat, no checker accuracy measured), direct for constraint enforcement without an engine",
+   "notes": "FSM-constrained decoding in a trained model; section adherence estimated with an MSA algorithm whose predictions the authors say may be inaccurate (Sec 4.4). The label 'direct' overstates what the source shows about checker reliability: it states a caveat but measures nothing about the analyser's accuracy. Label it indirect for the 'reliably' point (informational; contrary entries are not counted)."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2610.19525",
+   "identity": "ok (arXiv 2610.19525v1, Yoon et al., eight authors; OpenAlex W7222057064)",
+   "sha256": "match (bdeeafac...)",
+   "locator_checked": "yes (Abstract p.1; Fig. 1 and Sec 1 p.2; Sec 3 and Fig. 3 p.4)",
+   "accurate": "yes, one in-source omission",
+   "directness_verdict": "indirect (text, LLM-judged quality; agreed)",
+   "notes": "Confirmed: across frontier models higher constraint satisfaction tends to go with lower response quality (Fig. 1a), and in all three matched OLMo 3 DPO/RLVR pairs the RLVR checkpoint gained satisfaction and lost quality (Fig. 3, Sec 3 p.4). Omitted: the paper's own remedy, CALIF, raised constraint satisfaction while keeping response quality near or above pre-RL levels (Abstract; p.2: IF-RLVR 26.98 -> 44.93 with quality 4.51 -> 2.96, CALIF 34.64 with quality 4.59). The cost is documented for plain verifier rewards but avoidable; add this to finding and bearing, and soften 'buys compliance at the expense of the unverified task' to 'plain verifier rewards did; a calibrated reward avoided it'."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2609.35677",
+   "identity": "ok (arXiv 2609.35677v1, Moya, Thornley, Lin; OpenAlex W7214720625)",
+   "sha256": "match (a3269d4b...)",
+   "locator_checked": "yes (Abstract and Sec 1, p.1)",
+   "accurate": "yes, one in-source omission",
+   "directness_verdict": "indirect (theory and toy experiments, not music; agreed)",
+   "notes": "Confirmed. Omitted: the same abstract reports a correction with audit feedback ('selective control') that lowers accepted errors and raises correctness; add it. The entailment's 'as for key, chords and sections' is the merger's inference, not the source's; mark it as such."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2611.21538",
+   "identity": "ok (arXiv 2611.21538v1, five authors; non-archival NeurIPS 2026 workshop version per comment; OpenAlex W7235414597)",
+   "sha256": "match (df407dfb...)",
+   "locator_checked": "yes (Abstract p.1)",
+   "accurate": "yes",
+   "directness_verdict": "indirect (authorization policies, not music; agreed)",
+   "notes": "0.940 proxy vs faithfulness 0.731 -> 0.667 (n = 96), damage positive in all 10 replication cells, magnitude not replicated: all in the abstract. The same abstract says ranking-preserving gaps do no harm; the entailment's mapping of Liu-Tang's relative-key tolerance onto an 'optimistic verifier' is the red team's analogy, not a finding; say so."
+  }
+ ],
+ "contrary_bearing_comment": "The three verifier-hacking preprints (Yoon, Moya, V et al.) are filed as R3 contraries, but what they oppose is the counterargument's alternative (training LLMs on verifier rewards), not R3's premise; as used in CL-06 and the node they cut in C03's favour. That is legitimate only if their own remedies (CALIF; audit-based selective control) are reported; without them the verifier-cost point is one-sided, the mirror of the round-6 '0.637 only' issue.",
+ "liu_tang_contrary_review": {
+  "reason": "C03-R3",
+  "work_key": "doi:10.48550/arxiv.2609.23665",
+  "locator_checked": "yes (Fig. 5 text p.7; D.21 p.34; Table 57 and D.22 text p.35; Tables 54-55 p.36)",
+  "accurate": "no: the variety cost is misattributed",
+  "notes": "Round-6 additions confirmed: untrained Qwen3-8B needs 32 to 64 reranked samples to match its trained policy, and the authors call training and selection complementary (p.7). But the new variety sentence is misread. Table 57 compares verifier-trained output with the corpus (distinct-bar 0.313 vs 0.758), not with the model before training. The same table gives the untrained base at 0.276, and the text beside it says MusicRLVR raises distinct-bar fraction from 0.276 to 0.313 (0.417 -> 0.426 under the length control of Table 56). D.21 (p.34) says Direct MusicRLVR, against its base, raises pitch-class entropy 2.06 -> 2.15 and cuts tunes with at most three pitches 28.9% -> 22.9% and repeated-note tunes 8.5% -> 1.2%. Only Table 54 (matched checkpoints, p.36; columns read by alignment with the D.21 text) shows a drop: distinct-bar 0.449 -> 0.381, distinct 4-grams 0.503 -> 0.434. So the before/after evidence is mixed, and the gap to the corpus already exists in the untrained 4B base (larger zero-shot models are far more varied, about 0.61-0.78 in Table 54). 'Verifier-trained compliance came with much less varied output' (bearing), 'gains compliance at a cost (less varied tunes ...)' (revised_text), 'at a cost in variety (distinct-bar 0.313 vs 0.758)' (argument_note) and 'costing variety' (node) all overstate this. The red team's cherry-picking finding (answered as R3S-15) is itself a selective reading, and the worker adopted it without checking the base row."
+ },
+ "missed_contrary": [],
+ "closest_work_review": [
+  {
+   "claim": "C03",
+   "work_key": "doi:10.1109/icmew68306.2025.11152218",
+   "identity": "ok (Crossref ICMEW 2025 pp.1-6, issued 2025-06-30, Pocwiardowski, Modrzejewski, Tatara; arXiv 2409.12638v3 journal_ref and DOI agree; OpenAlex W4414140891)",
+   "sha256": "match (5f603d13...)",
+   "locator_checked": "yes (Sec 7.1-7.2 and Table 5 p.7; Table 6, Sec 7.3 and Table 7 p.8)",
+   "accurate": "yes",
+   "directness_verdict": "direct for the architecture (untrained GPT-4 plan at temperature 0, training-free GA/Markov/rule realiser, vs LLM-only ComposerX); weak by design",
+   "notes": "Table 5: average 3.29 +/- 0.09 vs MMT 3.20 +/- 0.09 and ComposerX 2.97 +/- 0.10; best on 4 of 5 criteria; 23 participants with basic musical knowledge; five 'best examples' from each baseline's website mixed with the authors' five best (Sec 7.2); no significance test. Table 6: generations match their descriptions slightly worse than the MIDICaps songs (authors: they generally underperform). Limitations and counterevidence fields are complete and fair. Clear review_status 'awaiting re-review'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Unchanged by this commit."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Unchanged by this commit."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Vasileva 2026 now counts (indirect, non-music; supports the accumulation premise only). Liu-Tang stays the only direct link and the only measured music evidence for the premise (ComposerX is qualitative plus Text2Score's rate); the checkability half rests on Liu-Tang (surface families) and Prismriver (design)."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Unchanged by this commit."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv has been regenerated since round 6 (R3 rows list Liu-Tang, Prismriver and ComposerX) but lacks Vasileva, which had no review. Simulating tools/integrate.py over all lit/review-*.json files plus this one gives R1 3/0, R2 4/4, R3 4/1, R4 6/0 (countable/direct, direct by the latest reviewer label). Re-run integrate.py after this file is added.",
+ "argument_notes": [
+  {
+   "reason": "C03-R3",
+   "verdict": "follows from counted links and answers the red team, with two errors",
+   "comment": "The note now restricts 'reliably' to surface constraints, concedes analysis-dependent limits with the right numbers (0.750; 26-54%; disputed section labels), states the 4B and 8B reranking results and trained-model k = 4 failure, cross-references Anticipation-RNN and rule-guided diffusion, and states the one-preprint dependence. Errors: (1) 'at a cost in variety (distinct-bar 0.313 vs 0.758)' misattributes a corpus gap to training (see liu_tang_contrary_review); (2) 'Vasileva (2026, text, pending re-review) finds the same multiplicative collapse in 15 LLMs' carries a process marker and should say 'averaged over 15 LLMs'. 'one unreviewed two-author preprint' should read 'one non-peer-reviewed two-author preprint' to avoid confusion with this review process."
+  },
+  {
+   "reason": "C03-R1",
+   "verdict": "unchanged; follows",
+   "comment": "No change in this commit."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "unchanged; follows",
+   "comment": "No change in this commit."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "unchanged; follows",
+   "comment": "No change in this commit."
+  }
+ ],
+ "reason_wording_review": {
+  "reason": "C03-R3",
+  "verdict": "passes the because test for the narrowed claim; the verifier-cost clause needs correction",
+  "comment": "Text ('because zero-shot LLMs writing notes directly miss explicit musical constraints as they accumulate, while surface constraints written into a realiser ... can be checked mechanically against its output') is non-circular and now matches the evidence (Liu-Tang direct for both halves on surface families; Vasileva indirect for the first). It no longer gives a procedural-specific property, which the revised_claim and CL-04 concede honestly (the specific property is R1's hold-by-construction); R3 now supplies the need (LLM failure) and the neutral checkability clause of the revised_claim. revised_text is faithful except 'verifier-trained output gains compliance at a cost (less varied tunes ...)': for music the source does not show a cost relative to the untrained model (see liu_tang_contrary_review); keep 'lower response quality in text RLVR' and add that a calibrated reward avoided it. The top-level R3 redteam_response.response still says the reason supports the claim's 'checkable realisers' clause, which the claim no longer has; update it."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R3",
+   "verdict": "stale conclusion",
+   "comment": "No query trail was added in this commit; the conclusion still describes one direct link and two indirect ones, Prismriver as 'proof of rule adherence' and 'validated deterministic verifiers'. Update: four links (Vasileva from the red team's search), Prismriver a design demonstration, verifiers validated at code level, and the red team's 14 preregistered plus 11 supplementary queries (search-log-redteam-C03-R3.jsonl) as the source of the eight merged contraries. The search-log additions (arXiv API identity line; Crossref identity line; Text2Score correction line) are accurate; the correction line keeps the original, acceptable for an append-only log."
+  }
+ ],
+ "redteam_response_review": {
+  "coverage": "complete: every item of redteam-C03-R3.json has an answer (verdict -> R3S-01; must_answer -> R3S-02; audit.missed_contrary 10 items -> R3S-03..R3S-12, plus Masada-Bunescu from the evidence list -> R3S-13; cherry_picking 2 -> R3S-14, R3S-15; overstated_links 3 -> R3S-16..R3S-18; directness_disputes 3 -> R3S-19, R3S-20; base_rate_comment -> R3S-21; prior_coverage -> R3S-22; argument_note_check -> R3S-23; claim_level_comment -> CL-04; claim_verdict -> CL-05; strongest_counterargument -> CL-06; proposed_claim_wording -> CL-07). Every item has answer_type.",
+  "items_not_really_answered": [
+   "R3S-15 (variety cost): answered by adopting the red team's reading, which is itself selective; the source shows the corpus gap in the untrained base too and mixed before/after changes. Wrong in substance; redo as in liu_tang_contrary_review.",
+   "R3S-16 (overstated 'reliably'): revised_text narrowed, but the Liu-Tang link's entailment still says explicit musical constraints in general can be checked 'mechanically and reliably on symbolic output'.",
+   "R3S-17/R3S-18 (proofs; validated): fixed in revised_text and the Prismriver entailment, but the R3 no_direct_search conclusion still says 'proof of rule adherence' and 'validated deterministic verifiers'.",
+   "R3S-08..R3S-10 (verifier hacking): merged faithfully but without the same papers' remedies (CALIF; selective control), so the cost concession is overstated in the other direction.",
+   "R3S-13 (Masada-Bunescu): merged with an overstated accuracy range (70-86% mixes root-only results) and a stale venue."
+  ],
+  "items_answered_well": "R3S-01, R3S-02 (including the circularity concession: an engine checked against its own labels is R1's hold-by-construction), R3S-03, R3S-04..R3S-07, R3S-11 numbers, R3S-12, R3S-14, R3S-19 (direct kept for the narrowed scope; agreed), R3S-20..R3S-23, CL-04..CL-07 (first sentence of revised_claim is the red team's proposed wording verbatim, checked), CL-08..CL-13."
+ },
+ "claim_wording": {
+  "claim": "C03",
+  "revised_claim_verdict": "acceptable",
+  "issues": [
+   "First sentence is the red team's proposed_claim_wording verbatim (checked against redteam-C03-R3.json); later clauses carry the round-6 M6(GPT)3/Text2Score clause verbatim. Accurate and appropriately hedged.",
+   "Counterargument field: the round-6 red-team paragraph says verifier-trained compliance 'cost unverified variety'; correct as in liu_tang_contrary_review (text RLVR quality cost, avoidable with a calibrated reward; the music variety gap pre-exists training).",
+   "Gaps: fine; optionally add that the analysis-accuracy evidence is on human-composed classical repertoire, not on generated material."
+  ]
+ },
+ "fr005_decision": {
+  "question": "May the node's Final wording report the weak M6(GPT)3 listening test (specs/rp-120-c03-argument FR-005: the final wording MUST not claim better music or measured complementarity with LLMs)?",
+  "decision": "Yes, but not in the current form. Reporting it is allowed, and honesty requires it (the old 'untested' was false), provided the sentence (a) names its weakness (small, hand-picked pieces, no significance test) and (b) states that complementarity is not measured by it. The current sentence fails FR-005: 'favoured ... over LLM-only output; a trained realiser won more clearly (Text2Score, preprint)' reads as measured complementarity of an LLM plus a realiser, and 'more clearly' is a cross-study comparison neither source supports (different systems, raters and scales; only Text2Score tested significance). Text2Score belongs in the counterargument, where it already is. M6(GPT)3 is a closest_work entry, not a counted link; FR-004 allows it as a newly merged entry, now reviewed.",
+  "proposed_sentence": "Complementarity is unmeasured: one small listening test of hand-picked pieces, without significance tests, rated an LLM plan plus genetic-algorithm realiser above LLM-only output.",
+  "word_budget": "Word-neutral together with the two other node fixes in wording_proposals: the node stays at 275 words including the heading (273 without), checked by script."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C03.md",
+  "word_count": 275,
+  "word_count_without_heading": 273,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Final wording: FR-005 breach as described in fr005_decision; replace the last sentence.",
+   "Counterargument: 'costing variety' is not supported for music (see liu_tang_contrary_review); delete it (saves 2 words).",
+   "Qualifiers: 'R3 rests on one preprint, also its main contrary' is no longer exact now that Vasileva counts; write 'R3's music evidence is one preprint, also its main contrary'.",
+   "Warrant R3 is accurate (surface constraints only; four zero-shot LLMs at most 0.089). It no longer ties to anything in the Final wording; acceptable, since the revised_claim keeps the neutral checkability clause, but a reader may ask what R3 adds; optionally end it with 'so holding constraints by construction (R1) meets a measured need' if words allow.",
+   "Counterargument response is now balanced (4B 0.637 at 64; 8B matched training; a checked LLM never compared with procedural realisers). Good.",
+   "Experiments line matches experiments.md (72/72, 60/60, 3 distinct outputs for seeds 1-3; density rho 0.88-0.89, post hoc 0.97-0.98; energy weak and thresholded).",
+   "Edges unchanged in substance (reordered)."
+  ]
+ },
+ "wording_proposals": {
+  "node_final_wording_last_sentence": "Complementarity is unmeasured: one small listening test of hand-picked pieces, without significance tests, rated an LLM plan plus genetic-algorithm realiser above LLM-only output.",
+  "node_counterargument_first_sentence": "Measured gains mostly need training (ChatMusician; MIDI-LLM; Text2Score); verifiers also train LLMs (MusicRLVR, 0.160 to 0.797).",
+  "node_qualifier_r3": "R3's music evidence is one preprint, also its main contrary",
+  "liu_tang_link_entailment": "Surface families of explicit musical constraints (length, metre, range, leaps, literal repetition) can be checked mechanically on symbolic output, key only through a calibrated hybrid rule, and zero-shot LLMs writing notes directly miss most four-constraint requests, so a realiser that holds written constraints addresses a measured failure.",
+  "liu_tang_contrary_variety": "Verifier-trained output, like its untrained 4B base, is far less varied than the corpus (distinct-bar 0.313 vs 0.758; base 0.276; Table 57); against the base, training raised pitch-class entropy (2.06 -> 2.15) and cut tunes with at most three pitches (28.9% -> 22.9%; D.21) but lowered distinctness in the matched checkpoints (0.449 -> 0.381; Table 54).",
+  "r3_revised_text_cost_clause": "but verifier training is not free: in text RLVR plain verifier rewards lowered response quality (a calibrated reward avoided it), and verifier-trained tunes stay far less varied than the corpus, as the untrained model's were",
+  "masada_finding": "Full-chord event accuracy of the semi-CRF was 70.1-83.2% across four corpora (83.2% on Bach chorales vs 77.2% for the previous best; root only 79.3-88.9%).",
+  "vasileva_finding": "Averaged over 15 LLMs, per-constraint pass was about 41% at k = 8 but all eight held only 5.7% of the time (Abstract; Fig. 1, p.6); pre-generation planning did not move the threshold, and self-correction and best-of-5 delayed it by one to two constraints (Sec 5, Table 3, p.8).",
+  "yoon_finding_addition": "The paper's calibrated reward (CALIF) raised constraint satisfaction while keeping response quality near or above pre-RL levels (Abstract; p.2)."
+ },
+ "structural_check": {
+  "answer_type": "PASS: every redteam_response item in R3 and at claim level has answer_type.",
+  "revision3_provenance": "PASS: the nine new revision-3 entries (eight contraries, Vasileva link) and the M6(GPT)3 closest_work carry source_url, cache_file, cache_sha256 and access full_text; all hashes recomputed and equal.",
+  "review_status_markers": "Ten entries carry review_status 'awaiting re-review' and 'Unreviewed until the lead re-review' (eight contraries, Vasileva, M6(GPT)3); the Liu-Tang, Prismriver and ComposerX link verification fields also still say 'Unreviewed until the lead re-review' although reviewed in rounds 5-7. Clear all after this review; the R3 note and argument_note say 'pending re-review' for Vasileva and the red-team works.",
+  "screening": "PASS: ten new screening-C03.csv rows with clean identifiers; none contains the forbidden terms."
+ },
+ "fixes_needed": [
+  "Liu-Tang variety cost: correct the contrary finding/bearing, R3 revised_text, argument_note, counterargument field and node ('costing variety'): the corpus gap exists in the untrained base; before/after changes are mixed (Table 57 base 0.276 -> 0.313; D.21 entropy 2.06 -> 2.15, tunes with at most three pitches 28.9% -> 22.9%; Table 54 distinct-bar 0.449 -> 0.381). Revise the answer to R3S-15.",
+  "Node Final wording: replace the M6/Text2Score sentence with the FR-005-compliant sentence (fr005_decision); drop 'costing variety'; write 'R3's music evidence is one preprint'. Stays at 275 words.",
+  "Liu-Tang link entailment: restrict to surface families (R3S-16 not fully applied).",
+  "R3 no_direct_search conclusion: update links (four), drop 'proof of rule adherence' and 'validated deterministic verifiers', and point to the red team's query trail for the merged contraries.",
+  "Top-level R3 redteam_response.response: remove the reference to the claim's 'checkable realisers' clause.",
+  "Yoon et al. and Moya et al. contraries: add the in-source remedies (CALIF; audit-based selective control); mark the 'key, chords and sections' and 'relative-key tolerance' mappings as the red team's inference or analogy.",
+  "Masada-Bunescu: accuracy 70.1-83.2% full chord (not 70-86%), previous best 77.2; venue TISMIR 2019, doi:10.5334/tismir.18 (arXiv author copy read).",
+  "Chen-Su: eight recognisers, not seven; locator Sec 4 pp.8-9.",
+  "SymPAC: directness indirect for the 'reliably' point (caveat, no accuracy measured).",
+  "Vasileva: '41% ... 5.7%' are 15-model averages (Fig. 1 p.6); add the 'only raising per-constraint pass rate helps' caveat; clear 'pending re-review'.",
+  "Clear review_status and 'Unreviewed' markers on all entries reviewed here; argument_note 'unreviewed two-author preprint' -> 'non-peer-reviewed'.",
+  "Re-run integrate.py (Vasileva now counts: R3 4/1)."
+ ],
+ "integrate_py_note": "integrate.py counts only the 'links' entries above; contrary_reviews, liu_tang_contrary_review, closest_work_review and fr005_decision are informational. The four R3 link entries carry identity ok, locator yes, finding_accurate yes and verdict supports, so all four count; directness is recorded per link (Liu-Tang direct; Prismriver, ComposerX, Vasileva indirect).",
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 7: the red-team narrowing of R3 is adopted faithfully (surface constraints only; analysis-dependent constraints conceded; checking an engine against its own labels conceded as R1's hold-by-construction), every red-team item has an answer, and all ten new revision-3 entries pass identity (OpenAlex, Crossref or arXiv), sha256 and locator checks. Vasileva counts, so R1 3/0, R2 4/4, R3 4/1, R4 6/0. Substantive problems: (1) the variety cost of verifier training adopted from the red team misreads Liu-Tang (the corpus gap exists in the untrained base; before/after changes are mixed) and now appears in revised_text, argument_note, counterargument and node; (2) the node's Final wording breaches FR-005 ('favoured ... won more clearly' reads as measured complementarity; a sentence stating the test's weakness is proposed); (3) the verifier-hacking contraries omit their own remedies; (4) small accuracy errors in Masada-Bunescu (range), Chen-Su (count) and a stale venue; (5) residual overstated wording in the Liu-Tang entailment and the R3 no_direct_search conclusion."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 4,
+  "supports": 4,
+  "contrary_entries_reviewed": 9,
+  "closest_work_reviewed": 1,
+  "directness_changed": [
+   "arxiv:2409.03055 contrary: direct -> mixed, indirect for 'reliably' (informational)"
+  ],
+  "missed_works": 0,
+  "false_statements_found": 3,
+  "locator_fixes": 2
+ }
+}

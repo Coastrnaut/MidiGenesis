@@ -6,7 +6,7 @@
   {
    "id": "C12-R1",
    "text": "Because pre-dispatch accounting limits overspend.",
-   "revised_text": "Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length leaves calls truncated though charged up to the cap unless an answer is forced, so the cap must be set per model and task and the truncation rate reported.",
+   "revised_text": "Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length leaves calls cut off and charged up to the cap, without an answer unless one is forced at the cap, so the cap must be set per model and task and the truncation rate reported.",
    "status": "narrowed",
    "links": [
     {
@@ -472,7 +472,7 @@
      "access": "full_text",
      "locator": "Sec 2.3 \"Transfer to Other Tasks and Budget Forcing\" (Table 2, base-model truncation; Fig. 4, budget forcing); App. D Table 8 (AIME accuracy by evaluation budget)",
      "finding": "With the generated-token limit set to the evaluation budget, the Qwen3.5-4B base model was truncated on 100%, 100%, 95%, 66.67%, 33.33% and 6.67% of AIME problems at 2k, 4k, 8k, 16k, 32k and 64k tokens, and its AIME accuracy was 0.00%, 1.11%, 7.78%, 38.89%, 65.56% and 78.33% (truncated generations score zero by protocol). Budget forcing (inserting end-of-thinking and an answer cue at the cap) substantially improved low-budget accuracy: +8.9 pp AIME, +56.2 pp GPQA and +14.5 pp LCB-v6 at 4K (Fig. 4).",
-     "entailment": "A caller-side cap bounds spend by construction, but a plain cap below the model's natural reasoning length turns most calls into truncated calls without an answer, so the variance moves from spend to outcome; forcing an answer at the cap recovers much of the loss. That truncated calls are still charged is our inference for paid APIs (the paper runs local models and does not measure billing).",
+     "entailment": "A caller-side cap bounds spend by construction, but a plain cap below the model's natural reasoning length turns most calls into cut-off calls without an answer, so the variance moves from spend to outcome; forcing an answer at the cap recovers only part of the loss (AIME 4K +8.9 pp from 1.11%, still far below 78.33% at 64K; GPQA 4K +56.2 pp), and the same section notes that a budget written into the prompt is largely ignored by untrained models (App. B). That cut-off calls are still charged is our inference for paid APIs (the paper runs local models and does not measure billing).",
      "bearing": "contrary (cost side of plain hard caps), qualified by the same paper's budget-forcing result; does not deny that a cap bounds spend.",
      "context": "Evaluation of Qwen3.5-4B (and two other ~4B models) with the generated-token limit set to the evaluation budget (2k-64k) on AIME, GPQA-Diamond and LiveCodeBench v6.",
      "limitations": "Small open 4B models evaluated locally, not a paid API; Table 2 covers one model family; the paper is about training under fixed budgets; preprint.",
@@ -493,7 +493,8 @@
       "date": "2026-12-03"
      },
      "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
-     "round4_fix": "locator Sec 2.3 (not Sec 3); budget-forcing result added; \"billed\" labelled as inference (review-round4-C12)"
+     "round4_fix": "locator Sec 2.3 (not Sec 3); budget-forcing result added; \"billed\" labelled as inference (review-round4-C12)",
+     "round5_fix": "\"recovers much of the loss\" replaced by \"recovers only part\" with the AIME baseline (review-round5-C12)"
     },
     {
      "work_key": "arxiv:2604.07931",
@@ -546,7 +547,7 @@
      "access": "full_text",
      "locator": "Abstract (p. 1); Sec 3 \"Remaining length is linearly decodable\", Fig. 2; App. B.1",
      "finding": "Linear probes on frozen hidden states of 7-8B instruction-tuned models estimated total completion length from the prompt; on natural-language datasets the probe error was 0.57 to 0.88 of a statistical baseline's.",
-     "entailment": "Pre-dispatch length estimation is feasible: white-box probes beat a statistical baseline, and the paper cites earlier black-box prompt-only predictors using nonlinear methods, so the premise that cost cannot be estimated before dispatch is too strong. The limit is the per-prompt spread no prompt-only predictor can remove (Robust Length Prediction; this paper's own resampling check in Sec 3), and probe error stays above half the baseline's.",
+     "entailment": "Pre-dispatch length estimation is feasible: white-box probes beat a statistical baseline, and the paper cites earlier scheduling work that predicted length with nonlinear methods, so the premise that cost cannot be estimated before dispatch is too strong; prompt-only predictors are evaluated in Robust Length Prediction (2604.07931, Sec 3.2). The limit is the per-prompt spread no prompt-only predictor can remove (Robust Length Prediction; this paper's own resampling check in Sec 3), and probe error stays above half the baseline's.",
      "bearing": "contrary to the strong form of the premise (unpredictable before dispatch); estimation narrows but does not remove the need for a worst-case reservation.",
      "context": "Linear probes on frozen hidden states of 7-8B instruction-tuned models across seven datasets.",
      "limitations": "Requires hidden states (not exposed by hosted APIs); 7-8B open models only; estimation error, not billing.",
@@ -567,17 +568,18 @@
       "date": "2026-12-03"
      },
      "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
-     "round4_fix": "locator Sec 3/Fig. 2/App. B.1 (not Sec 4); black-box predictors added (review-round4-C12)"
+     "round4_fix": "locator Sec 3/Fig. 2/App. B.1 (not Sec 4); black-box predictors added (review-round4-C12)",
+     "round5_fix": "black-box prompt-only attribution removed; \"nonlinear methods\" as the paper says; prompt-only predictors cited to 2604.07931 Sec 3.2 (review-round5-C12)"
     }
    ],
    "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output. Evidence round 2: L1 and BATS added as direct LLM evidence (models do not bound own length; caller-side budget tracking cuts cost).",
-   "argument_note": "FrugalGPT and Kapoor et al. show LLM costs are large and heterogeneous, CoIn shows billed reasoning tokens often exceed answer tokens tenfold and are invisible to users, and the HPCA study shows agents make about nine times more calls than single-pass prompting with a heavy-tailed latency spread (heterogeneity measured as latency and GPU compute, not provider spend). Han et al. and L1 show models ignore or only approximately follow prompt budgets (L1: about 9% hard violations), Claude 3.7's thinking budget is significantly exceeded on a long tail of problems (Reasoning on a Budget), and two adversarial maxima, not typical cases, show what an uncapped loop can reach: OverThink's 12-46x decoy blow-ups and up to 14,293x cumulative billed input from retained tool returns under attack, contained in offline replay by host-side caps checked before each call; MidiGenesis's billed loop returns only its own musical-tool results. Together they entail that spend must be accounted and capped by the caller before dispatch, not left to the model; provider max_tokens bounds one call, not cumulative spend across calls. Conceded: a cap bounds spend by construction but moves variance to the outcome, since a plain cap below the natural length leaves calls truncated though charged up to the cap (95-100% of a 4B reasoner's AIME calls at 2k-8k tokens, recovered in part when an answer is forced: +8.9 pp AIME, +56.2 pp GPQA at 4K; Budget Internalization), and per-prompt length is heavy-tailed (max/median 2-4x, Robust Length Prediction), so only a worst-case reservation is safe and it over-reserves; white-box probes and black-box prompt-only predictors can estimate length but not remove the per-prompt spread; budget-constrained routing (FrugalGPT) is an alternative; caps rarely bind for strong models (BATS App. C.1); a strict cap charges an unfinished prefix while an advisory one overshoots (Budget Boundary Effects); and MidiGenesis sets caps as defaults, not from measured lengths, and has not measured how often calls end at the cap.",
-   "argument_note_revision": 7,
+   "argument_note": "FrugalGPT and Kapoor et al. show LLM costs are large and heterogeneous, CoIn shows billed reasoning tokens often exceed answer tokens tenfold and are invisible to users, and the HPCA study shows agents make about nine times more calls than single-pass prompting with a heavy-tailed latency spread (heterogeneity measured as latency and GPU compute, not provider spend). Han et al. and L1 show models ignore or only approximately follow prompt budgets (L1: about 9% hard violations), Claude 3.7's thinking budget is significantly exceeded on a long tail of problems (Reasoning on a Budget), and two adversarial maxima, not typical cases, show what an uncapped loop can reach: OverThink's 12-46x decoy blow-ups and up to 14,293x cumulative billed input from retained tool returns under attack, contained in offline replay by host-side caps checked before each call; MidiGenesis's billed loop returns only its own musical-tool results. Together they entail that spend must be accounted and capped by the caller before dispatch, not left to the model; provider max_tokens bounds one call, not cumulative spend across calls. Conceded: a cap bounds spend by construction but moves variance to the outcome, since a plain cap below the natural length leaves calls cut off and charged up to the cap (95-100% of a 4B reasoner's AIME calls at 2k-8k tokens), and forcing an answer at the cap recovers only part (AIME 4K +8.9 pp, far below the 64K accuracy; GPQA 4K +56.2 pp; Budget Internalization), and per-prompt length is heavy-tailed (max/median 2-4x, Robust Length Prediction), so only a worst-case reservation is safe and it over-reserves; white-box probes (How Much is Left?) and prompt-only predictors (Robust Length Prediction, Sec 3.2) can estimate length but not remove the per-prompt spread; budget-constrained routing (FrugalGPT) is an alternative; caps rarely bind for strong models (BATS App. C.1); a strict cap charges an unfinished prefix while an advisory one overshoots (Budget Boundary Effects); and MidiGenesis sets caps as defaults, not from measured lengths, and has not measured how often calls end at the cap.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "missed_contrary arxiv:2611.26172 (Table 2; App. Table 8): hard caps below natural length truncate 95-100% at 2k-8k",
-     "response": "Verified (OpenAlex W7237195458, sha256 match, Table 2 and Table 8 read). Conceded: a cap moves variance from spend to outcome. Round-4 correction: Table 2 is in Sec 2.3, and the same section shows that forcing an answer at the cap recovers much of the loss (+8.9 pp AIME, +56.2 pp GPQA at 4K); \"still billed\" is our inference for paid APIs, so the reason now says \"charged up to the cap unless an answer is forced\".",
-     "action": "merged as contrary (redteam-RP-149, awaiting re-review); revised_text and argument_note concede it; round 4: locator, forcing result and inference label added; revised_text per reviewer",
+     "response": "Verified (OpenAlex W7237195458, sha256 match, Table 2 and Table 8 read). Conceded: a cap moves variance from spend to outcome. Round-4 correction: Table 2 is in Sec 2.3, and the same section shows that forcing an answer at the cap recovers only part of the loss (+8.9 pp AIME from 1.11%, far below 78.33% at 64K; +56.2 pp GPQA at 4K; round-5 correction); \"still billed\" is our inference for paid APIs, so the reason now says \"charged up to the cap unless an answer is forced\".",
+     "action": "merged as contrary (redteam-RP-149, reviewed round 4); revised_text and argument_note concede it; round 4: locator, forcing result and inference label added; revised_text per reviewer",
      "answer_type": "c"
     },
     {
@@ -631,17 +633,23 @@
     {
      "finding": "evidence: arxiv:2507.02076 (Claude 3.7 thinking budget long tail) supports the premise",
      "response": "Verified (DataCite; OpenAlex no record, then 429; sha256 match; Sec 3.1 read).",
-     "action": "merged as link (awaiting re-review)",
+     "action": "merged as link (reviewed round 4)",
      "answer_type": "a"
     },
     {
      "finding": "evidence: arxiv:2607.05316 (length estimable from hidden states, error 0.57-0.88 of baseline)",
-     "response": "Verified (OpenAlex W7167622760; sha256 match; abstract and Sec 3, Fig. 2, App. B.1 read; the earlier \"Sec 4\" was wrong). Against the strong premise: white-box probes work, and the paper cites black-box prompt-only predictors; the remaining limit is per-prompt spread.",
-     "action": "merged as contrary (awaiting re-review)",
+     "response": "Verified (OpenAlex W7167622760; sha256 match; abstract and Sec 3, Fig. 2, App. B.1 read; the earlier \"Sec 4\" was wrong). Against the strong premise: white-box probes work, the paper cites earlier scheduling work that predicted length with nonlinear methods, and prompt-only predictors are evaluated in Robust Length Prediction (Sec 3.2) (round-5 correction); the remaining limit is per-prompt spread.",
+     "action": "merged as contrary (reviewed round 4)",
+     "answer_type": "c"
+    },
+    {
+     "finding": "redteam evidence doi:10.18653/v1/2025.findings-acl.1274 (Han et al., TALE): prompt-stated token budgets are often ignored (token elasticity)",
+     "response": "Already a counted link (indirect); used as the red team reads it: models ignore or only approximately follow budgets stated in the prompt, so the cap must be enforced by the caller.",
+     "action": "no change; answered item by item (round 5)",
      "answer_type": "c"
     }
    ],
-   "no_direct_search": "Direct links exist for \"not bounded by the model\" (L1, Reasoning on a Budget; two adversarial maxima); no study evaluates caller-side reservation before dispatch for LLM API billing: red team RP-149 ran 9 preregistered R1 queries (194 screened, 0 opposing) and our scout queries are in search-log-C12.jsonl."
+   "no_direct_search": "Direct links exist for \"not bounded by the model\" (L1, Reasoning on a Budget; two adversarial maxima); no study evaluates caller-side reservation before dispatch for LLM API billing: red team RP-149 ran 9 preregistered R1 queries (194 screened, 0 opposing) (red-team trail: search-log-redteam-C12.jsonl), and our scout queries are in search-log-C12.jsonl."
   },
   {
    "id": "C12-R2",
@@ -934,7 +942,7 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract (p. 1); Sec 1 contributions; Sec 5 baselines (Static, LLM-Judge Individual, LLM-Judge Multi-Turn) and agentic results (BFCL, Tau-Bench, Terminal-Bench)",
-     "finding": "Casting multi-turn reasoning as sequential allocation within a global per-problem token budget, a GRPO-trained Turn-Adaptive Budgets policy saved up to 35% tokens and 30% latency on hierarchical math and up to 20% tokens and 15% latency on agentic workflows, against static and off-the-shelf LLM-judge per-turn budget baselines together, at maintained accuracy. Against the best static allocation: BFCL 28.8% at 3.4k tokens vs 27.4% at 4.3k; Tau-Bench 29.2% at 11.3k vs 28.0% at 13.8k; Terminal-Bench 38.8% at 9.5k vs 38.9% at 11.7k.",
+     "finding": "Casting multi-turn reasoning as sequential allocation within a global per-problem token budget, a GRPO-trained Turn-Adaptive Budgets policy saved up to 35% tokens and 30% latency on hierarchical math and up to 20% tokens and 15% latency on agentic workflows, against static and off-the-shelf LLM-judge per-turn budget baselines together, at maintained accuracy. Against the best static allocation: BFCL 28.8% at 3.4k tokens vs 27.4% at 4.3k; Tau-Bench 29.2% at 11.3k vs 28.0% at 13.8k; Terminal-Bench 38.8% at 9.5k vs 38.9% at 11.7k. On Terminal-Bench TAB is 0.1 pp below the best static split, so \"maintained accuracy\" means about equal.",
      "entailment": "Inside one LLM application, a learned allocator under a global cap uses fewer tokens than fixed per-step splits at similar accuracy, so fixed per-role splits are not shown to be the best allocation; TAB keeps a cap, so it argues against fixed splits, not against caps.",
      "bearing": "contrary to fixed per-step (per-role) shares as an allocation; not to capping.",
      "context": "Multi-turn reasoning cast as sequential compute allocation under a global per-problem token constraint; learned Turn-Adaptive Budgets (TAB) compared with static and off-the-shelf budget baselines on hierarchical plan-and-execute math, then transferred to tool-use, user-agent dialogue and terminal tasks.",
@@ -956,7 +964,8 @@
       "date": "2026-12-03"
      },
      "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
-     "round4_fix": "savings are against static plus LLM-judge baselines; best-static comparisons added; global cap noted (review-round4-C12)"
+     "round4_fix": "savings are against static plus LLM-judge baselines; best-static comparisons added; global cap noted (review-round4-C12)",
+     "round5_fix": "Terminal-Bench about-equal caveat (review-round5-C12)"
     }
    ],
    "note": "'Starvation' narrowed to insulation; only two verified works; a third (Demers et al. 1989 fair queueing) not read. Evidence round 2: FairServe (preprint) added as direct LLM-serving evidence; Demers et al. still not read.",
@@ -966,7 +975,7 @@
     {
      "finding": "missed_contrary arxiv:2604.05164 TAB: static per-turn budgets lose up to 35% tokens vs adaptive allocation",
      "response": "Verified (OpenAlex W7151810064, sha256 match, abstract, baselines and agentic results read). Round-4 correction: the up-to 35% is against static and LLM-judge baselines together; against the best static split the gain is smaller (BFCL 3.4k vs 4.3k tokens). TAB allocates within a global cap, so it questions fixed per-role splits, not caps. Conceded: fixed shares are not shown to be the best allocation.",
-     "action": "merged as contrary (redteam-RP-149, awaiting re-review); revised_text and argument_note concede it",
+     "action": "merged as contrary (redteam-RP-149, reviewed round 4); revised_text and argument_note concede it",
      "answer_type": "c"
     },
     {
@@ -1012,7 +1021,7 @@
      "answer_type": "c"
     }
    ],
-   "no_direct_search": "Direct links measure the mechanism only (per-tenant shares in LLM serving, latency or throughput); no study measures spend shares between roles of one LLM application: red team RP-149 ran 9 preregistered R2 queries (157 screened) and found TAB (per-turn, contrary) as the closest analogue."
+   "no_direct_search": "Direct links measure the mechanism only (per-tenant shares in LLM serving, latency or throughput); no study measures spend shares between roles of one LLM application: red team RP-149 ran 9 preregistered R2 queries (157 screened) and found TAB (per-turn, contrary) as the closest analogue (red-team trail: search-log-redteam-C12.jsonl)."
   },
   {
    "id": "C12-R3",
@@ -1176,7 +1185,7 @@
      "cache_sha256": "f93ed6011aa6d0101d8e7bf64c039a6eb876a3357ebca7e3dff0ebec45661e1a",
      "cache_file": "docs/pdf/arxiv-2610.15884.pdf",
      "source_url": "https://arxiv.org/pdf/2610.15884",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "partial",
      "revision": 3,
      "scout": "sys",
      "merged_from": "scout-sys",
@@ -1255,7 +1264,7 @@
      "cache_sha256": "9d1b8fad67420c07116f46cf41b9a682fc367c38c56870a57ebdb3c9ef3f9874",
      "cache_file": "docs/pdf/usenix-osdi22-huang-metastable.pdf",
      "source_url": "https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "partial",
      "revision": 3,
      "scout": "sys",
      "merged_from": "scout-sys",
@@ -1312,7 +1321,7 @@
      "cache_sha256": "e3bad2caf7041a4a0db5b15fad343098742ba17221bbfd77716b43fba5916d94",
      "cache_file": "docs/pdf/arxiv-2609.29095.pdf",
      "source_url": "https://arxiv.org/pdf/2609.29095",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "contrary (concession)",
      "revision": 3,
      "scout": "sys",
      "merged_from": "scout-sys",
@@ -1352,7 +1361,7 @@
      "cache_sha256": "dee29b0250eb6d40677b1477184662073d995053f28ae111a98dc83b759b74ac",
      "cache_file": "docs/pdf/arxiv-2608.02645.pdf",
      "source_url": "https://arxiv.org/pdf/2608.02645",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "contrary (concession)",
      "revision": 3,
      "scout": "sys",
      "merged_from": "scout-sys",
@@ -1489,13 +1498,13 @@
     }
    ],
    "note": "Narrowed from 'checkpoints prevent' to the at-most-once rationale. Evidence round 2: Li 2026 (preprint) adds direct agent-tool evidence that blind retry after a lost reply duplicates effects.",
-   "argument_note": "Birrell and Nelson state that after an exception a remote call ran once or not at all and the caller cannot tell which, Elnozahy et al. give the output-commit rule for effects that cannot be rolled back, and Ramalingam and Vaswani show retries create duplicates unless services are idempotent; Li 2026 confirms on fault-injected tool backends, with no LLM in the loop, that blind retry violated acknowledged goals in 3 of 9 workflows, and two independent LLM-agent studies measure duplicated tool side effects, not duplicated billing: frontier models duplicated 56% of writes still in flight and 74% under redelivery, and agents reported success in 90% of duplicated episodes (Exactly-Once, same sole author as Li 2026), while an agent instructed to retry duplicated in up to 76% of runs (Mansoor et al., one model, two templates). Together they entail recording the request before dispatch and refusing automatic resend when the callee gives no idempotency guarantee; that this prevents automatic duplicate billing of LLM API calls is true by construction (design rationale, not a measured reduction). Conceded: keys at the callee, not a client policy, give exactly-once (duplicates 28% to 4%), and the home field prefers idempotency keys and jittered bounded retries of unreliable providers while avoiding non-idempotent retries (Resilient Microservices, mixed); public LLM APIs have incidents every couple of days at the median that clear in about an hour (Chu et al., Anthropic API medians 2.09 days and 0.77 h; that a delayed resend would then succeed is our inference), so refusal trades completion for spend safety, and neither the post-execution failure rate nor the fraction of work left incomplete is measured. In MidiGenesis an orchestration task with an uncertain outcome is shown as \"uncertain (a request may have been sent)\" and never resent automatically, a user retry requires acknowledging that it may charge again, and for billed remote calls automatic retry is limited to rate-limit refusals (at most 5); the local plan-and-compose path resends after any provider error, but only to a loopback model with no spend.",
-   "argument_note_revision": 7,
+   "argument_note": "Birrell and Nelson state that after an exception a remote call ran once or not at all and the caller cannot tell which, Elnozahy et al. give the output-commit rule for effects that cannot be rolled back, and Ramalingam and Vaswani show retries create duplicates unless services are idempotent; Li 2026 confirms on fault-injected tool backends, with no LLM in the loop, that blind retry violated acknowledged goals in 3 of 9 workflows, and two independent LLM-agent studies measure duplicated tool side effects, not duplicated billing: frontier models duplicated 56% of writes still in flight and 74% under redelivery, and agents reported success in 90% of duplicated episodes (Exactly-Once, same sole author as Li 2026), while an agent instructed to retry duplicated in up to 76% of runs (Mansoor et al., one model, two templates). Together they entail recording the request before dispatch and refusing automatic resend when the callee gives no idempotency guarantee; that this prevents automatic duplicate billing of LLM API calls is true by construction (design rationale, not a measured reduction). Conceded: keys at the callee, not a client policy, give exactly-once (duplicates 28% to 4%), and the home field prefers idempotency keys and jittered bounded retries of unreliable providers while avoiding non-idempotent retries (Resilient Microservices, mixed); public LLM APIs have incidents every couple of days at the median that clear in about an hour (Chu et al., Anthropic API medians 2.09 days and 0.77 h; that a delayed resend would then succeed is our inference), so refusal trades completion for spend safety, and neither the post-execution failure rate nor the fraction of work left incomplete is measured. In MidiGenesis an orchestration task with an uncertain outcome is shown as \"uncertain (a request may have been sent)\" and never resent automatically, a user retry requires acknowledging that it may charge again, and for billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals (at most 5), and a received but invalid structured reply may be re-asked with a repair hint (bounded); the local plan-and-compose path resends once after any provider error or invalid plan, but only to a loopback model with no spend.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "missed_contrary doi:10.1145/3676151.3719372 Chu et al. ICPE 2025 (MTTR 0.77 h, MTBF 2.09 days): cost side of no-resend",
      "response": "Reconsidered. Our RP-084 exclusion was on the why test: it does not show that resend causes duplicates, which holds for the premise. It does quantify the cost side (frequent, short incidents), so it is admitted as contrary. Verified: Crossref, sha256 match, Observations #5-#6 and MTBF paragraph read. Round-4 correction: the paper's 4-40 day range is the per-service mean MTBF (Table 6), not an inconsistency; that a delayed resend would usually succeed is our inference.",
-     "action": "merged as contrary (redteam-RP-149, awaiting re-review); new screening row; argument_note concedes it",
+     "action": "merged as contrary (redteam-RP-149, reviewed round 4); new screening row; argument_note concedes it",
      "answer_type": "c"
     },
     {
@@ -1536,12 +1545,12 @@
     },
     {
      "finding": "must_answer: what fraction of calls would no-resend leave incomplete, and why not a delayed, user-visible single retry after the incident clears",
-     "response": "The fraction is unmeasured (conceded, added to gaps). A user-visible single retry is the existing design for orchestration tasks: uncertain tasks are shown \"uncertain (a request may have been sent)\" (src/gui/queue_controls_panel.cpp:26; src/orchestration/agent_filters.cpp:72) and never resent automatically (src/orchestration/ai_activity.cpp:49), and the user may retry after acknowledging it may charge again (queue_controls_panel.cpp:49). For billed remote calls automatic retry is limited to rate-limit refusals, bounded 0-5 (src/ai/resilience.cpp, src/ai/budget.cpp); the local \"Plan with local LLM and compose\" action (src/gui/mainwindow.cpp:1412 planWithFallback -> src/ai/ai.cpp requestPlan) resends after any provider error, but only to a loopback model with no spend. No automatic delayed retry exists for billed calls, because the provider gives no key to make it safe.",
+     "response": "The fraction is unmeasured (conceded, added to gaps). A user-visible single retry is the existing design for orchestration tasks: uncertain tasks are shown \"uncertain (a request may have been sent)\" (src/gui/queue_controls_panel.cpp:26; src/orchestration/agent_filters.cpp:72) and never resent automatically (src/orchestration/ai_activity.cpp:49), and the user may retry after acknowledging it may charge again (queue_controls_panel.cpp:49). For billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals, bounded 0-5 (src/ai/resilience.cpp, src/ai/budget.cpp), and a received but invalid structured reply (schema, parse, semantic or isolated malformed JSON) may be re-asked with a repair hint, bounded (src/ai/structured.cpp:334-396, maxAttempts default 2, clamped 1-4); that is a known outcome, not an uncertain one. The local \"Plan with local LLM and compose\" action (src/gui/mainwindow.cpp:1412 planWithFallback(&provider, p, 2, ...) -> src/ai/ai.cpp requestPlan) resends once after any provider error or invalid plan, but only to a loopback model with no spend (panels.cpp approvedLlm/validateLoopbackUrl). No automatic resend exists for billed calls with an uncertain outcome, because the provider gives no key to make it safe.",
      "action": "argument_note and gaps record it",
      "answer_type": "c"
     }
    ],
-   "no_direct_search": "Direct links measure duplicated agent tool writes (Exactly-Once, Verified Tool Calls); no study measures duplicate billing of LLM API calls or post-execution failure rates: red team RP-149 ran 9 preregistered plus 2 supplementary R3 queries (163 screened) and found none."
+   "no_direct_search": "Direct links measure duplicated agent tool writes (Exactly-Once, Verified Tool Calls); no study measures duplicate billing of LLM API calls or post-execution failure rates: red team RP-149 ran 9 preregistered plus 2 supplementary R3 queries (163 screened) and found none (red-team trail: search-log-redteam-C12.jsonl)."
   },
   {
    "id": "C12-R4",
@@ -1725,7 +1734,7 @@
      "cache_sha256": "40f991380305f740b7504c4271dcfd9193f300e6ec712bb03fc9b24c0c3dff8f",
      "cache_file": "docs/pdf/arxiv-2603.03116.pdf",
      "source_url": "https://arxiv.org/pdf/2603.03116",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "partial",
      "revision": 3,
      "scout": "sys",
      "merged_from": "scout-sys",
@@ -1965,8 +1974,8 @@
     }
    ],
    "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications. Evidence round 2: AnytimeReasoner (NeurIPS 2025) and AgentBench (ICLR 2024, finish-reason categories) added as direct LLM evidence; still no test of stop-reason reporting in an LLM music tool.",
-   "argument_note": "Zilberstein (with Dean and Boddy as background, home field and indirect) defines anytime computations whose interrupted results have a quality that should be measurable, AnytimeReasoner shows budget-cut LLM reasoning yields usable answers whose accuracy depends on the budget, Truncated Reasoning finds forced answers at a 1,500-token cut lose 2.6 to 10.2 points, and Budget Boundary Effects shows the stopping rule decides which outputs are usable. Together they entail that a bounded run must report how it ended, and explicit stop reasons expose only mechanically detectable incompleteness: cap, timeout, cancellation and error. Conceded: the commonest incompleteness ends normally, since Cemri et al. and AgentBench find unrecognised completion and premature termination frequent and False Success finds completion claims contradicted by state in 44-52% of single-control tau2-bench failures and 75.8% of AppWorld failures with status claims; normal stop signals cannot see such faults, since on a designed fault grid the completion signal, self-check, heuristic and critic core each let 252 of 288 faulted runs complete (ECT); and model self-reports are miscalibrated, overconfident on math word problems for all models but GPT-4 and underconfident on sentiment (Groot and Valdenegro-Toro), overconfident mainly on hard questions (Chhikara), so completion must be checked against state; contract algorithms with a fixed budget are a valid alternative (Zilberstein). In MidiGenesis a plan reply that stops at max_tokens, a pause or the context limit is marked incomplete, while a normally ended reply is checked only structurally (MGL validates, lint, at least one section) and then approved by the person; no check compares it with the requested sections or length.",
-   "argument_note_revision": 7,
+   "argument_note": "Zilberstein (with Dean and Boddy as background, home field and indirect) defines anytime computations whose interrupted results have a quality that should be measurable, AnytimeReasoner shows budget-cut LLM reasoning yields usable answers whose accuracy depends on the budget, Truncated Reasoning finds forced answers at a 1,500-token cut lose 2.6 to 10.2 points, and Budget Boundary Effects shows the stopping rule decides which outputs are usable. Together they entail that a bounded run must report how it ended, and explicit stop reasons expose only mechanically detectable incompleteness: cap, timeout, cancellation and error. Conceded: the commonest incompleteness ends normally, since Cemri et al. find not recognising task completion in 12.4% and premature termination in 6.2% of annotated multi-agent failures and AgentBench finds such endings frequent and False Success finds completion claims contradicted by state in 44-52% of single-control tau2-bench failures and 75.8% of AppWorld failures with status claims; normal stop signals cannot see such faults, since on a designed fault grid the completion signal, self-check, heuristic and critic core each let 252 of 288 faulted runs complete (ECT); and model self-reports are miscalibrated, overconfident on math word problems for all models but GPT-4 and underconfident on sentiment (Groot and Valdenegro-Toro), overconfident mainly on hard questions (Chhikara), so completion must be checked against state; contract algorithms with a fixed budget are a valid alternative (Zilberstein). In MidiGenesis a plan reply that stops at max_tokens, a pause or the context limit is marked incomplete, while a normally ended reply is checked only structurally (MGL validates, lint, at least one section) and then approved by the person; no check compares it with the requested sections or length.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "missed_contrary arxiv:2608.23623 ECT (252/288 unsafe completions vs 0/288)",
@@ -2027,12 +2036,18 @@
      "response": "Conceded; no human study is in scope, so the paper does not claim that a reported stop reason is noticed or acted on; added to gaps.",
      "action": "gaps clause added (round 4)",
      "answer_type": "c"
+    },
+    {
+     "finding": "redteam evidence doi:10.52202/085713-4082 (Cemri et al., MAST; mixed): premature termination 6.2% and missing verification 8.2% of annotated failures",
+     "response": "Already a counted link (indirect); used as the red team reads it. The argument_note now cites the 12.4% not-recognising-completion share for \"frequent\", alongside premature termination 6.2%.",
+     "action": "argument_note revision 8 cites 12.4%; answered item by item (round 5)",
+     "answer_type": "c"
     }
    ],
-   "no_direct_search": "Direct links measure LLM stop or termination signals on benchmarks (AnytimeReasoner, AgentBench, False Success, Truncated Reasoning, Budget Boundary Effects); no study tests whether people notice or act on a reported stop reason: red team RP-149 preregistered R4 queries found none."
+   "no_direct_search": "Direct links measure LLM stop or termination signals on benchmarks (AnytimeReasoner, AgentBench, False Success, Truncated Reasoning, Budget Boundary Effects); no study tests whether people notice or act on a reported LLM stop reason: red team RP-149 ran 9 preregistered R4 queries (168 screened, search-log-redteam-C12.jsonl); alert-fatigue and automation-bias works oppose indirectly (warnings and AI output are often ignored or over-trusted) but were screened, not read."
   }
  ],
- "counterargument": "Red team RP-149: the four mechanisms make spend predictable by construction, so the claim is near-tautological for spend and unsupported for operations as a whole; each buys spend predictability by making completion less predictable (hard caps truncated 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens unless an answer was forced, Budget Internalization; fixed per-consumer limits cut multi-call interactions mid-way, FairServe; no-resend leaves work waiting during LLM API incidents that recur every two days at the median, Chu et al. 2025; the commonest incompleteness ends with a normal stop reason, False Success, and normal stop signals cannot see injected termination faults, ECT), and no study measures a net gain. Earlier counterarguments still stand: predictability may come from provider limits and cheaper models (FrugalGPT), and idempotent retry with callee keys is a safe alternative to refusing resend (Ramalingam and Vaswani 2013; Exactly-Once). Answer: conceded. The claim is narrowed to spend bounded by construction and mechanically detectable incompleteness; the completion cost, the cap-hit rate and the fraction of uncertain work are unmeasured, and no MidiGenesis check catches a normally ended but incomplete reply beyond structural validation and the person's approval.",
+ "counterargument": "Red team RP-149: the four mechanisms make spend predictable by construction, so the claim is near-tautological for spend and unsupported for operations as a whole; each buys spend predictability by making completion less predictable (hard caps cut off 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens, with forcing an answer at the cap recovering only part, Budget Internalization; fixed per-consumer limits cut multi-call interactions mid-way, FairServe; no-resend leaves work waiting during LLM API incidents that recur every two days at the median, Chu et al. 2025; the commonest incompleteness ends with a normal stop reason, False Success, and normal stop signals cannot see injected termination faults, ECT), and no study measures a net gain. Earlier counterarguments still stand: predictability may come from provider limits and cheaper models (FrugalGPT), and idempotent retry with callee keys is a safe alternative to refusing resend (Ramalingam and Vaswani 2013; Exactly-Once). Answer: conceded. The claim is narrowed to spend bounded by construction and mechanically detectable incompleteness; the completion cost, the cap-hit rate and the fraction of uncertain work are unmeasured, and no MidiGenesis check catches a normally ended but incomplete reply beyond structural validation and the person's approval.",
  "closest_work": [
   {
    "work_key": "arxiv:2305.05176",
@@ -2043,7 +2058,7 @@
    "how_it_compares": "Per-client token fairness in a server; MidiGenesis applies per-role budget limits in a client."
   }
  ],
- "gaps": "No literature evaluates reservation-before-dispatch or no-resend policies for LLM API billing; C12-R3's LLM-agent evidence comes from two independent groups (Li; Mansoor et al.); NSDI/OSDI fair-queueing classics (Demers et al. 1989) not read; provider idempotency features are documentation, excluded; unread leads cited in Exactly-Once: Sun (2026, Research Square) and IdempotencyBench (Gopnal Swamy 2026), logged as defer; MidiGenesis per-request output caps are fixed defaults (Claude 8,192 tokens after MG-375 saw answers cut off at 4,096; local reasoning models get twice the share of non-reasoning ones), not set from measured output-length distributions, and the cap-hit (truncation) rate is not reported (RP-149 C12-R1 must_answer); per-role shares are fixed counts, not compared with adaptive allocation (TAB), and a role's share is checked per call, not for a whole multi-call plan before it starts (RP-149 C12-R2 must_answer); no study measures how often LLM API calls fail after the provider executed and billed them, and the fraction of MidiGenesis calls that no-resend leaves incomplete is unmeasured (RP-149 C12-R3 must_answer); no MidiGenesis check compares a normally ended reply with the requested form (sections, length): plan replies are checked structurally (MGL validates, lint, at least one section) and approved by the person (RP-149 C12-R4 must_answer); whether people notice or act on a reported stop reason (cap, timeout, cancellation, error) is untested, since there is no human study (RP-149 C12-R4 red-team remark, review-round4-C12).",
+ "gaps": "No literature evaluates reservation-before-dispatch or no-resend policies for LLM API billing; C12-R3's LLM-agent evidence comes from two independent groups (Li; Mansoor et al.); NSDI/OSDI fair-queueing classics (Demers et al. 1989) not read; provider idempotency features are documentation, excluded; unread leads cited in Exactly-Once: Sun (2026, Research Square) and IdempotencyBench (Gopnal Swamy 2026), logged as defer; MidiGenesis per-request output caps are fixed defaults (Claude 8,192 tokens after MG-375 saw answers cut off at 4,096; local reasoning models get twice the share of non-reasoning ones), not set from measured output-length distributions, and the cap-hit (truncation) rate is not reported (RP-149 C12-R1 must_answer); per-role shares are fixed counts, not compared with adaptive allocation (TAB), and a role's share is checked per call, not for a whole multi-call plan before it starts (RP-149 C12-R2 must_answer); no study measures how often LLM API calls fail after the provider executed and billed them, and the fraction of MidiGenesis calls that no-resend leaves incomplete is unmeasured (RP-149 C12-R3 must_answer); no MidiGenesis check compares a normally ended reply with the requested form (sections, length): plan replies are checked structurally (MGL validates, lint, at least one section) and approved by the person (RP-149 C12-R4 must_answer); whether people notice or act on a reported stop reason (cap, timeout, cancellation, error) is untested, since there is no human study (RP-149 C12-R4 red-team remark, review-round4-C12); alert-fatigue and automation-bias works oppose indirectly (warnings and AI output are often ignored or over-trusted) but were screened, not read (review-round5-C12).",
  "wording_log": [
   "2026-12-03 lead pass: revised_claim 'home field' extended: spend caps and stop reasons also have LLM-specific evidence (L1, AnytimeReasoner, AgentBench), from review-round2-C10-C11-C12-C14.json",
   "2026-12-03 lead pass: C12-R1..R4 argument notes revised (Budget Tracker attribution and 0.8% at 50 calls; FairServe simulator; Li acknowledged-goal violations, no LLM; AgentBench overall); link fixes incl. FairServe finding (reviewer wording verbatim); FairServe RPM contrary added; from review-round2-C10-C11-C12-C14.json",
@@ -2062,7 +2077,10 @@
   "2026-12-03 RP-129 red team RP-149: counterargument replaced by the red team's strongest counterargument plus the earlier ones and the conceding answer; was: \"Predictability may come mostly from provider-side limits (max_tokens, rate limits) and from choosing cheaper models (FrugalGPT), not from client-side reservation; strict caps and no-resend can also reduce completion and availability, so predictability is bought with lower throughput. Ramalingam and Vaswani (POPL 2013) show that idempotent retry gives fault tolerance without coordination; refusing automatic resend is one design choice, trading availability for spend safety, not the only safe one.\"",
   "2026-12-03 RP-082 review-round4-C12: C12-R1 revised_text adopts the reviewer's proposal (\"truncated though charged up to the cap unless an answer is forced\"); was: \"Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length converts spend into truncated, still-billed calls, so the cap must be set per model and task and the truncation rate reported.\"",
   "2026-12-03 RP-085 review-round4-C12: gaps adds \"whether people notice or act on a reported stop reason is untested (no human study)\", answering the RP-149 C12-R4 red-team remark",
-  "2026-12-03 RP-129 review-round4-C12: counterargument adds \"unless an answer was forced\" (Budget Internalization), \"at the median\" (Chu et al.), and separates ECT (designed fault grid: normal stop signals cannot see injected faults) from False Success (frequency); node Claim adds \"unresolved dispatch\" and \"throughput\" and uses the reviewer's counterargument line"
+  "2026-12-03 RP-129 review-round4-C12: counterargument adds \"unless an answer was forced\" (Budget Internalization), \"at the median\" (Chu et al.), and separates ECT (designed fault grid: normal stop signals cannot see injected faults) from False Success (frequency); node Claim adds \"unresolved dispatch\" and \"throughput\" and uses the reviewer's counterargument line",
+  "2026-12-03 RP-082 review-round5-C12: C12-R1 revised_text adopts the round-5 reviewer wording (forcing yields an answer, it avoids neither the cut-off nor the charge); was: \"Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself, spend must be accounted and capped by the caller before dispatch; a cap bounds spend by construction, but a cap below the model's natural output length leaves calls truncated though charged up to the cap unless an answer is forced, so the cap must be set per model and task and the truncation rate reported.\"",
+  "2026-12-03 RP-085 review-round5-C12: gaps names the indirect alert-fatigue/automation-bias opposition (screened, not read); C12-R4 no_direct_search adopts the reviewer text with counts and the red-team trail file",
+  "2026-12-03 RP-129 review-round5-C12: counterargument and node say hard caps \"cut off\" 95-100% of AIME calls and forcing an answer at the cap \"recovered only part\" (forcing yields an answer, it does not prevent the cut-off); node Edges mark C05, C06, C09 unreciprocated and state C10 qualifies C12; Check \"round-5 re-review applied\""
  ],
  "redteam_response": [
   {

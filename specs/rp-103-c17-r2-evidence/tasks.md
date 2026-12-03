@@ -126,3 +126,7 @@ MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop an
 - review-round4-C17.json applied to C17-R2: three contrary entries narrowed (anecdote; greedy/beam decoding; music
   extrapolation); revised_text and argument_note reworded with the upper bound as a design caution; answer codes added.
   Counts unchanged: 2 counted / 1 direct (honest, not padded).
+
+## Phase 13: Convergence
+
+- [X] T036 Add source_url to the C17-R2 contrary entries Museformer (arxiv:2210.10349), Holtzman (arxiv:1904.09751) and Li (doi:10.52202/075280-3187), and append a round-5 sentence to the R2 note (argument_note follows; counts 2 / 1 unchanged), per review-round5-C17.json provenance contrary_hygiene (partial)

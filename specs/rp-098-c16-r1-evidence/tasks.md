@@ -64,3 +64,12 @@ US2 depends on US1's merge decision; US3 records US1's calls. MVP: US1.
 - [X] T030 Correct the Pop Music Transformer Baseline 3 contrary bearing (grid contributes nothing: Baseline 2 = Baseline 3; ablated REMI 0.0199/0.0595 over-regularises vs training 0.0607/0.2163), keep the Jazz Transformer bearing as a qualifier with data note, and add source_url to the 4 R1 merges, per review-round4-C16 contrary_reviews and provenance_review (partial)
 - [X] T031 Fix the R1 argument_note Fradet sentence and the cherry_picking and must_answer redteam_responses (duration tokens only), and add answer_type codes a-d to every R1 redteam_response item, per review-round4-C16 argument_notes C16-R1, redteam_coverage (1) and reconcile-brief legend (contradicts)
 - [X] T032 Record the round-4 changes in specs/rp-098-c16-r1-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 10: Convergence
+- [X] T033 Correct the Huang link limitations to 'listeners preferred REMI without Chord over Baseline 3 in pairwise comparison (92 vs 60, p = 0.0187, Table 5)', keeping all counting fields, per review-round5-C16 links C16-R1 (contradicts)
+- [X] T034 Change C16-R1 revised_text 'timing regularity' to 'timing statistics (downbeat salience, groove consistency, metre adherence)' with a wording_log entry, per review-round5-C16 wording_proposals.r1_revised_text (partial)
+- [X] T035 Make the Huang directness_note cite the umbrella definition in specs/rp-001-evidence-round2/spec.md (symbolic music or LLM-driven music generation; reviews and design arguments indirect), per review-round5-C16 links C16-R1 (partial)
+- [X] T036 Record the round-5 changes in specs/rp-098-c16-r1-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 11: Convergence
+- [X] T037 Set review_status of the four R1 red-team contrary entries (Pop Music Transformer Baseline 3, Fradet, Jazz Transformer, Oore grid) from 'awaiting re-review' to reviewed (review rounds 4-5), and record it in research.md, per review-round7-C16 fixes_needed 8 (partial)

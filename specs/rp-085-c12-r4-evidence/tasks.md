@@ -100,3 +100,11 @@ MVP = US1. Then the note, then the directness check. Stop and report on any iden
 - [X] T036 Set round-4 `review_status` on the three R4 red-team contrary entries; add `answer_type` to every C12-R4 `redteam_response` item; add a reply for the red team's "users notice" remark per reconcile brief answer codes (missing)
 - [X] T037 Add a one-line `no_direct_search` field to C12-R4 per review-round4-C12 no_direct_search_review (missing)
 - [X] T038 Append a round-4 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, 5 direct) per plan: audit trace (missing)
+
+## Phase 11: Convergence
+
+- [X] T039 Replace C12-R4 `no_direct_search` with the reviewer's text (9 preregistered R4 queries, 168 screened, search-log-redteam-C12.jsonl; alert-fatigue and automation-bias works oppose indirectly but were screened, not read) per review-round5-C12 no_direct_search_review (partial)
+- [X] T040 Extend the `gaps` clause on stop reasons to name the indirect alert-fatigue/automation-bias opposition (screened, not read), with a wording_log entry, per review-round5-C12 (partial)
+- [X] T041 Add a redteam_response item (c) for red-team evidence doi:10.52202/085713-4082 (Cemri et al., MAST, mixed): already a counted link, red-team figures premature termination 6.2% and missing verification 8.2%; cite the 12.4% not-recognising-completion share in the argument_note's "frequent" (revision 8) per review-round5-C12 redteam_response_review (missing)
+- [X] T042 Set `verdict_proposed` to "partial" on link doi:10.1007/978-3-032-37682-4_29 (The Illusion of Success) per review-round5-C12 verdict_proposed_audit (contradicts)
+- [X] T043 Append a round-5 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, direct 5) per plan: audit trace (missing)
