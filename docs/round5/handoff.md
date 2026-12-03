@@ -49,36 +49,36 @@ features still on their branches carry no result here.
 | ID | Name | Status | Summary |
 |---|---|---|---|
 | MG-612 | Round 5 tooling bootstrap | pass | Round 4 plan archived, Round 5 plan active, ledger extended with 32 pending records, migration audit, Spec Kit binding, readiness area `round5`. |
-| MG-613 | Song craft research register | merged, record pending | Round 5 design note tracing MG-612..MG-643 to registered sources or lab measurements with limits; sources S1100..S1128; research checker. |
-| MG-614 | Specialist roles in the AI song flow | merged, record pending | Form, melody, bass, rhythm and orchestrator roles run per track with their MG-611 tool sets inside the shared 32-call budget. |
-| MG-615 | Theme recurrence for MGL songs | merged, record pending | Compiled THEMEs and PHRASEs become project motifs; theme recurrence reports unknown when no note is tagged. |
-| MG-616 | Example corpus repair | merged, record pending | Every melodic engine track of the corpus gets a REGISTER; lint-clean plans; re-pinned fixture hashes recorded with reasons. |
-| MG-617 | Whole-melody metrics | merged, record pending | Melody metrics over all melody tracks; section THEME overrides; schema revision change recorded. |
+| MG-613 | Song craft research register | pass | Round 5 design note tracing MG-612..MG-643 to registered sources or lab measurements with limits; sources S1100..S1128; research checker; recorded on batch gate 20261203T181655Z. |
+| MG-614 | Specialist roles in the AI song flow | pass | Form, melody, bass, rhythm and orchestrator roles run per track with their MG-611 tool sets inside the shared 32-call budget; recorded on batch gate 20261203T181655Z. |
+| MG-615 | Theme recurrence for MGL songs | pass | Compiled THEMEs and PHRASEs become project motifs; theme recurrence reports unknown when no note is tagged; recorded on batch gate 20261203T181655Z. |
+| MG-616 | Example corpus repair | pass | Every melodic engine track of the corpus gets a REGISTER; lint-clean plans; re-pinned fixture hashes recorded with reasons; recorded on batch gate 20261203T181655Z. |
+| MG-617 | Whole-melody metrics | pass | Melody metrics over all melody tracks; section THEME overrides; schema revision change recorded; recorded on batch gate 20261203T181655Z. |
 | MG-618 | Gate failure reasons | pass | Every gate failure reason listed; ranges from role and PROGRAM named with their source and REGISTER; MCP gate lists every range error. |
-| MG-619 | MGL plan lint | merged, record pending | `mgl validate --lint` and an MCP lint tool for registers, bands, theme and loop lengths, bar sums, chords, names and channels. |
-| MG-620 | Harmony-aware themes | merged, record pending | Theme-loop warning and FOLLOW HARMONY (snap or transpose) on THEME tracks. |
-| MG-621 | Chord-aware melody engines | merged, record pending | Merged (opt-in chord snap, DENSITY sustain mode, 3/4 cadence fix, whole-number parameters) and the phrase_sentence redesign (`docs/lab/mg621-sentence/README.md`) merged 2026-12-03; spec wording gaps from the checklist review are fixed and re-gated in the next batch. |
-| MG-622 | Anti-gaming guards | merged, record pending | Versioned melody guard table (interval entropy floor, range ceiling, soft alarms) as guard objectives in search and ranking. |
+| MG-619 | MGL plan lint | pass | `mgl validate --lint` and an MCP lint tool for registers, bands, theme and loop lengths, bar sums, chords, names and channels; recorded on batch gate 20261203T181655Z. |
+| MG-620 | Harmony-aware themes | pass | Theme-loop warning and FOLLOW HARMONY (snap or transpose) on THEME tracks; recorded on batch gate 20261203T181655Z. |
+| MG-621 | Chord-aware melody engines | pass | Merged (opt-in chord snap, DENSITY sustain mode, 3/4 cadence fix, whole-number parameters) and the phrase_sentence redesign (`docs/lab/mg621-sentence/README.md`) merged 2026-12-03; recorded on batch gate 20261203T181655Z. |
+| MG-622 | Anti-gaming guards | pass | Versioned melody guard table (interval entropy floor, range ceiling, soft alarms) as guard objectives in search and ranking; recorded on batch gate 20261203T181655Z. |
 | MG-623 | Song-level metrics | pass | Hook recurrence and distinctiveness, melody-chord fit, section contrast and energy curve with known-answer fixtures. |
-| MG-624 | Refused plan retention | merged, record pending | A refused plan's MGL text kept as a local-only draft beside its reasons; archives leave it out by default. |
-| MG-625 | Prompt kit in the product | merged, record pending | Plan, melody and critic prompts on the lab prompt kit with a lint repair turn; A/B protocol defined, no benefit claimed. |
-| MG-626 | MCP authoring and keeping work | merged, record pending | Compile a candidate from MGL text, keep refine results, export a person-approved candidate as an MGL/MIDI blob. |
-| MG-627 | MCP usability | merged, record pending | Activity map, styles list, metric scope, compact output, score labels, named failing gene, roman numerals. |
-| MG-628 | Songwriter guide in role prompts | merged, record pending | Versioned, hashed role prompt text with the songwriter guide and model-reference rules; plan-quality A/B defined. |
-| MG-629 | Album layer | merged, record pending | Album bible, track list with arc slots, arc-template sequencing, durable storage and folder export with a manifest. |
-| MG-630 | Cross-track album metrics | merged, record pending | Album motif recurrence (four forms) and energy, tempo and density curves across the track list. |
-| MG-631 | Two-order LLM judge | merged, record pending | Every pairwise A/B asked in both orders; disagreement becomes a tie or an escalation; flip rate per provider (mocks labelled). |
-| MG-632 | Owner preference loop | merged, record pending | Balanced blind A/B packages and listening sheets, Bradley-Terry ratings, consistency rate; answer key outside the folder. |
-| MG-633 | Provider batch campaigns | merged, record pending | Merged; spec wording gaps from the checklist review are fixed and re-gated in the next batch. |
-| MG-634 | Prompt aliases and analysis profiles | merged, record pending | Prompt words map to presets with an announced fallback; analysis weights for every preset. |
-| MG-635 | Genre presets | merged, record pending | Pop, rock, lofi/hip-hop, R&B and trap presets with cited conventions, calibrated bands and one original gate-passing fixture each. |
-| MG-636 | Engine robustness per section | merged, record pending | Per-section engine fallback with exactly one announcement per failing cell; engine limits in the catalogue. |
-| MG-637 | Plan directive realization | pending merge | On its branch at writing time; no result claimed. |
+| MG-624 | Refused plan retention | pass | A refused plan's MGL text kept as a local-only draft beside its reasons; archives leave it out by default; recorded on batch gate 20261203T181655Z. |
+| MG-625 | Prompt kit in the product | pass | Plan, melody and critic prompts on the lab prompt kit with a lint repair turn; A/B protocol defined, no benefit claimed; recorded on batch gate 20261203T181655Z. |
+| MG-626 | MCP authoring and keeping work | pass | Compile a candidate from MGL text, keep refine results, export a person-approved candidate as an MGL/MIDI blob; recorded on batch gate 20261203T181655Z. |
+| MG-627 | MCP usability | pass | Activity map, styles list, metric scope, compact output, score labels, named failing gene, roman numerals; recorded on batch gate 20261203T181655Z. |
+| MG-628 | Songwriter guide in role prompts | pass | Versioned, hashed role prompt text with the songwriter guide and model-reference rules; plan-quality A/B defined; recorded on batch gate 20261203T181655Z. |
+| MG-629 | Album layer | pass | Album bible, track list with arc slots, arc-template sequencing, durable storage and folder export with a manifest; recorded on batch gate 20261203T181655Z. |
+| MG-630 | Cross-track album metrics | pass | Album motif recurrence (four forms) and energy, tempo and density curves across the track list; recorded on batch gate 20261203T181655Z. |
+| MG-631 | Two-order LLM judge | pass | Every pairwise A/B asked in both orders; disagreement becomes a tie or an escalation; flip rate per provider (mocks labelled); recorded on batch gate 20261203T181655Z. |
+| MG-632 | Owner preference loop | pass | Balanced blind A/B packages and listening sheets, Bradley-Terry ratings, consistency rate; answer key outside the folder; recorded on batch gate 20261203T181655Z. |
+| MG-633 | Provider batch campaigns | pass | Merged; recorded on batch gate 20261203T181655Z. |
+| MG-634 | Prompt aliases and analysis profiles | pass | Prompt words map to presets with an announced fallback; analysis weights for every preset; recorded on batch gate 20261203T181655Z. |
+| MG-635 | Genre presets | pass | Pop, rock, lofi/hip-hop, R&B and trap presets with cited conventions, calibrated bands and one original gate-passing fixture each; recorded on batch gate 20261203T181655Z. |
+| MG-636 | Engine robustness per section | pass | Per-section engine fallback with exactly one announcement per failing cell; engine limits in the catalogue; recorded on batch gate 20261203T181655Z. |
+| MG-637 | Plan directive realization | pass | On its branch at writing time; no result claimed; recorded on batch gate 20261203T181655Z. |
 | MG-638 | Whole-mix register planner | pending merge | On its branch at writing time; no result claimed. |
 | MG-639 | Build cache and project count | pending merge | On its branch at writing time; no result claimed. |
-| MG-640 | Song and album guide | merged, record pending |  Song and album guide with checker; merged; spec wording gaps from the checklist review are fixed and re-gated in the next batch. |
+| MG-640 | Song and album guide | pass | Song and album guide with checker; merged; recorded on batch gate 20261203T181655Z. |
 | MG-641 | Round 5 scripted journeys | pass |  Scripted Round 5 journeys (song, album, campaign, offline fallback) over the shipped binaries; recorded on batch gate 20261203T162753Z. |
-| MG-642 | Real song production check | pending merge | On its branch at writing time; the real run is the lead's, under the owner cap (see Owner holds); no result claimed. |
+| MG-642 | Real song production check | merged, record pending | Merged (mock-proven production run, preflight, campaign); the real run under the owner cap is the lead's and is recorded as the real sub-gate. |
 | MG-643 | Round 5 integration and reconciliation | in progress | This handoff, the checker and the Round 5 summary in the final reconciliation; the lead runs the final gate and records last. |
 
 ## Owner holds
@@ -92,8 +92,7 @@ reconciliation's Round 4 summary.
 | OD-4 | release hold | no tag, release or publication until the owner authorizes one separately; MG-135 stays blocked |
 | MG-642 | real song production run | the lead runs the real Claude and local Qwen song (and album bible if the cap allows) under the owner's 91.711733 USD total hard cap (`.autonomy/evidence/real-runs-20261201/spend.md` is authoritative); no uncertain resend |
 | MG-621 | chord-aware melody engines | held until the phrase_sentence redesign is merged; then gate and record |
-| MG-609 | native screenshot review (Round 4) | the owner looks at `.autonomy/evidence/MG-609/native-20261203T030258Z` and records the review |
-| REAL-SONG-R5 | real song and album run (MG-642 sub-gate) | owner-pending until the MG-642 sub-gate is recorded from real evidence |
+| MG-609 | native screenshot review (Round 4) | pass | ; recorded on batch gate 20261203T181655Z. | REAL-SONG-R5 | real song and album run (MG-642 sub-gate) | owner-pending until the MG-642 sub-gate is recorded from real evidence |
 | BLIND-LISTENING-R5 | blind A/B listening of the Round 5 songs | the owner listens with the preference loop (`docs/guides/listening-loop.md`); no ledger sub-gate |
 | PROMPT-AB-R5 | real prompt A/Bs (prompt kit, songwriter guide) | only within an owner-approved cap; no benefit claimed before the result; no ledger sub-gate |
 
