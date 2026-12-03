@@ -1,0 +1,6 @@
+# SHA-256 of the committed (LF-normalized) blob before and after MG-623. Interop expected files: only the metrics.catalog kind enum gained "guard". tool-catalog.md: metric count 110 -> 118. docs/metrics: eight song.* rows and the guard kind (regenerated with metric_tool write-docs).
+tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl old=47a4f977aa9dce4f3c64befd8392c98c36eccff6f8a6bd33aa37e4cb5acbb431 new=47bbf68d7f7188f5d35a662d352371238a3b9555f7aeb02937ce1a22f6e2ed05
+tests/fixtures/mcp/interop/modern_2026-07-28.expected.jsonl old=fc62aa74751a555e871ce164b16520368ab11ac02c5612f0b4f5e72b16505a0e new=7ed91c61c4212ef50dfb46eef4dab8f261c6b88d874c36929c26faab7272fa3b
+docs/mcp/tool-catalog.md old=0181927ddd66d9f870a21ae6a388bc5e1e886e08238fc9b7bb0cbefa558a15b3 new=d7527fd2563e476d0aeb4181b49a6191c5c6ddaf467d753cab988cd29a14969d
+docs/metrics/metric-catalog.md old=99c99fed4fa75ec534d245d879966f8a30adae6933a1d593d190a5e89b8a8761 new=1f3b3f8b97558069c3c8177bdb3bd27b49a6d6b25ea2ab31e58641adc787eaf1
+docs/metrics/metric-registry.json old=db7a6164b0fa39f6e80d56e96e9c9c3bd8ead27f857a577ea160104814a43ee0 new=f17ff481feedbf51240d521a317505f20d447dc78fc23fbf3baea1b445f8ab54
