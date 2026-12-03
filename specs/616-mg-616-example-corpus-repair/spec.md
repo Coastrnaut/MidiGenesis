@@ -40,7 +40,7 @@ Answered autonomously with documented, reversible defaults (Round 5 agent rules;
 ### User Story 1 - A person or AI learns MGL from a corpus song that passes its own gate (Priority: P1)
 
 Someone opens a shipped example song (the corpus under the MGL fixtures) to learn how a plan should look, compiles it
-and checks it. Today two songs fail the hard gate as shipped (bass notes below the default bass range), so the
+and checks it. Today three songs fail the hard gate as shipped (bass notes below the default bass range), so the
 examples teach plans that the product itself refuses.
 
 **Why this priority**: The corpus is the reference an AI songwriter and the documentation point to; an example that
@@ -123,7 +123,7 @@ pre-repair copy compiles to the old pop fingerprint.
 - **FR-002a**: Only plans failing FR-001, FR-002 or the degenerate-lead rule (a lead section with more than 24
   semitones, two or fewer distinct pitches, or stepwise above 0.95 with interval entropy below 0.3) change; all other
   plans keep their bytes and fingerprints.
-- **FR-003**: Each corpus song whose lead was degenerate (sweep over 2 octaves or a two-pitch trill) MUST get a
+- **FR-003**: Each corpus song whose lead was degenerate (FR-002a: sweep over 2 octaves, two-pitch line or trill) MUST get a
   REGISTER on its lead tracks and, where the register alone does not fix the line, a better-suited existing lead
   engine or existing engine parameters (no engine code changes).
 - **FR-004**: Bass parts that fall below the default bass range MUST get a REGISTER inside it.
@@ -146,6 +146,9 @@ pre-repair copy compiles to the old pop fingerprint.
   corpus test time budget (nine five-minute songs, a few seconds).
 - **NFR-002**: Compilation stays deterministic: two compiles of each repaired song give identical bytes.
 - **NFR-003**: No network, provider or model use; no listening is claimed; metrics are guards, not quality judgements.
+- **NFR-004**: Not applicable by scope, stated so reviewers need not look for them: workspace locks and revisions,
+  durability/checkpoints, consent, privacy of user data and keyboard access are untouched (no product code, UI or
+  stored user data changes; the plans are test fixtures read by tests and the documentation).
 
 ### Non-goals
 
@@ -166,9 +169,12 @@ pre-repair copy compiles to the old pop fingerprint.
 
 ### Measurable Outcomes
 
-- **SC-001**: 9 of 9 corpus songs pass the hard gate (before: 7 of 9 per the research trial).
-- **SC-002**: 100% of lead-role tracks in the corpus span at most 24 semitones (before: the pop lead spans 60).
-- **SC-003**: No repaired lead is a two-pitch line; every repaired lead's stepwise ratio lies between 0.3 and 0.95.
+- **SC-001**: 9 of 9 corpus songs pass the hard gate (before: 6 of 9 measured at seed 1 on main 01480aaf: lofi, jazz and
+  cinematic fail on bass range; the research trial inspected 4 songs and found 2).
+- **SC-002**: 100% of lead-role tracks in the corpus span at most 24 semitones (before: 7 of 9 songs have a lead
+  spanning 34-60 semitones; the pop lead spans 60).
+- **SC-003**: No repaired lead is a two-pitch line; every repaired lead-role engine track's stepwise ratio, measured over
+  the whole track, lies between 0.3 and 0.95 (sections are held to the FR-002a degenerate rule only).
 - **SC-004**: 100% of changed fingerprints are listed with old hash, new hash and reason.
 - **SC-005**: All previously passing corpus, robustness and CLI corpus tests still pass.
 
