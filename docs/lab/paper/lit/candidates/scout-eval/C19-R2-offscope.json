@@ -1,0 +1,29 @@
+[
+ {
+  "work_key": "arxiv:2312.06646",
+  "title": "Computational Copyright: Towards A Royalty Model for Music Generative AI",
+  "authors": "Junwei Deng; Xirui Jiang; Shiyuan Zhang; Shichang Zhang; Himabindu Lakkaraju; Ruijiang Gao; Chris Donahue; Jiaqi W. Ma",
+  "year": 2023,
+  "venue": "arXiv working paper (v5, Dec 2025)",
+  "doi": "10.48550/arXiv.2312.06646",
+  "arxiv": "2312.06646",
+  "openalex": "W4389707967",
+  "url": "https://arxiv.org/abs/2312.06646",
+  "version": "preprint (working paper)",
+  "access": "full_text",
+  "locator": "Abstract; Sec. 4.3 (pp. 12-14)",
+  "finding": "In an IRB-approved listening study and attribution experiments on music generation, perceived similarity captured the most influential training samples but missed broader causal data contributions; some samples had low perceived similarity yet high causal attribution.",
+  "entailment": "Similarity screening flags some overlap but is not a complete account of derivation - supports 'similarity flags possible overlap, not proof'.",
+  "context": "Music generative models; training-data attribution vs perceived-similarity proxies; economic simulations.",
+  "limitations": "Working paper (arXiv v5); concerns trained-model influence, not overlap between a deterministic engine's output and references.",
+  "directness": "direct",
+  "counterevidence": "none found",
+  "cache_sha256": "d5911ab889dab29bd9155d03dd9683c913620f23eac63db2847b7d14947e3b83",
+  "cache_file": "arxiv-2312.06646.pdf",
+  "source_url": "https://arxiv.org/pdf/2312.06646",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "eval",
+  "claim_reason": "C19-R2 (not assigned; found while searching C19-R3)"
+ }
+]
