@@ -1519,7 +1519,7 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1532,7 +1532,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C11.json"
-    ]
+    ],
+    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
    },
    "spec": "specs/rp-078-c11-r1-evidence"
   },
@@ -1546,7 +1547,7 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1559,7 +1560,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C11.json"
-    ]
+    ],
+    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
    },
    "spec": "specs/rp-079-c11-r2-evidence"
   },
@@ -1573,7 +1575,7 @@
     "direct": 2
    },
    "acceptance": "Raise C11-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1586,7 +1588,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C11.json"
-    ]
+    ],
+    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
    },
    "spec": "specs/rp-080-c11-r3-evidence"
   },
@@ -1600,7 +1603,7 @@
     "direct": 1
    },
    "acceptance": "Raise C11-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1613,7 +1616,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C11.json"
-    ]
+    ],
+    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
    },
    "spec": "specs/rp-081-c11-r4-evidence"
   },
@@ -2783,12 +2787,15 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-148 (lit/redteam-C11.json) is answered in the node and in lit/C11.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "pending",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [
     "RP-148 red team"
    ],
-   "spec": "specs/rp-128-c11-argument"
+   "spec": "specs/rp-128-c11-argument",
+   "progress": {
+    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+   }
   },
   {
    "id": "RP-129",
@@ -3272,6 +3279,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-106,RP-107,RP-108,RP-109,RP-135: specified - C18 Phase A committed; Phase B started; baselines stale R1 4/2, R4 3/3"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-078,RP-079,RP-080,RP-081,RP-128: implemented_awaiting_rereview - C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
   }
  ]
 }
