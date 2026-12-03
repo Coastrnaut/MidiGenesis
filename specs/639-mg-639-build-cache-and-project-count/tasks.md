@@ -61,7 +61,7 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T017 [P] Document the cache option, statuses, generator limit, /Z7 vs /Zi, code-generation default and the guard, and the measuring script in docs/guides/build.md (FR-011)
-- [ ] T018 Full Release ctest and core Release ctest on the slot trees; logs to .autonomy/evidence/MG-639/ (SC-003)
+- [X] T018 Full Release ctest on the after measurement tree (build/mg639-after-full) and core Release ctest on the after core tree and the slot core tree, plus `^(build|governance|docs)\.` on the slot Release tree after the final merge of main; logs to .autonomy/evidence/MG-639/ (SC-003)
 - [X] T019 Remove the measurement build dirs build/mg639-* (feature-owned, gitignored); leave the slot clean and committed
 
 ## Phase 7: Lead scope addition (parallel compile within projects) and policy change
