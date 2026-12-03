@@ -56,3 +56,14 @@ MVP = reviewer fixes plus verified merges (US1); then the note (US2).
 - [X] T024 Add a round-3 note to the TeamWATCH removed_links entry: treated as STALE is (visibility/contrast half only), removal stands, per review-round3 TeamWATCH (partial)
 - [X] T025 Update C04-R4.counting: counted_now NP-Bench and Brun; STALE and HMAS partial (contrast half / analogue), RoCo moved to R3, review count 2, per FR-001 (partial)
 - [X] T026 Add "in constructed tasks" to the contrast half of C04-R4.revised_text and log the change in wording_log, per review-round3 r4 wording (partial)
+
+## Phase 8: Convergence
+
+- [X] T027 Verify CooperBench (arxiv:2601.13295, Sec 5, Fig. 5: a first-turn plan message co-occurs with merge conflicts 29.4% vs 51.5%, observational; communication did not raise success; spatial vs semantic coordination) and merge it into C04-R4.links (spatial half) as revision 3, merged_from "redteam-RP-141", with its limits as counterevidence; answer RT4-03 (c) per redteam audit R4 missed_contrary (missing)
+- [X] T028 Reword C04-R4.revised_text (lead rule 4): declared scopes and a schedule expose and reduce spatial (same-file, same-line) conflicts only, not semantic ones, and avoiding conflicts did not raise task success; NP-Bench is 9 scripted scenarios by one author; log in wording_log; answer RT4-01 (b), RT4-02 (b), RT4-07 (b) per redteam proposed_wording and must_answer C04-R4 (missing)
+- [X] T029 Verify Owhadi-Kareshk et al. (doi:10.1109/esem.2019.8870173, read copy arXiv 1907.06274; precision 0.48-0.63) and merge into C04-R4.contrary; answer RT4-05 (c) per redteam audit R4 (missing)
+- [X] T030 Check Wu 2026 "Informed but Still Colliding" (doi:10.5281/zenodo.23113537): the record (resolves to 23467694) is a replication package (dataset) with no manuscript file; record it as unverified in lit/screening-C04.csv only and log the record lookup in lit/search-log-C04.jsonl; answer RT4-04 (c) per lead rule 5 (missing)
+- [X] T031 Add a directness_note to STALE (direct for communicating a finished change between parallel agents, not for explicit scheduling) and keep it contrast-half only; answer RT4-06 (b) and RT4-08 (b) per redteam audit R4 cherry_picking/directness_disputes (missing)
+- [X] T032 Rewrite C04-R4.argument_note (<= 4 sentences) and update `counting` for the spatial-only scope, CooperBench, the success concession and NP-Bench's n; answer RT4-09 (c) per redteam base_rate_comment R4 (missing)
+- [X] T033 Add C04-R4.redteam_response with one entry per finding RT4-01..RT4-09, per redteam-C04.json reasons C04-R4 (missing)
+- [X] T034 Append screening rows (claim_reason C04-R4) for CooperBench and Owhadi-Kareshk (include, verified) and Wu 2026 (unverified) to lit/screening-C04.csv (missing)
