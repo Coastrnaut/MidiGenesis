@@ -20,7 +20,7 @@
 -- Found WrapAtomic: TRUE
 -- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
 -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
--- Found Python3: C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
+-- Found Python3: %USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
 -- MidiGenesis: test runner mg_core_tests holds 274 test programs
 -- MidiGenesis: test runner mg_qt_tests holds 292 test programs
 -- MidiGenesis: test runner mg_studio_tests holds 195 test programs

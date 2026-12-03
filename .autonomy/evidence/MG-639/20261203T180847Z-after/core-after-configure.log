@@ -7,7 +7,7 @@
 -- Detecting CXX compile features - done
 -- MidiGenesis: parallel compile within projects (Multi-ToolTask, at most 8 compiler processes across builds)
 -- MidiGenesis: compiler cache absent
--- Found Python3: C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
+-- Found Python3: %USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
 -- MidiGenesis: test runner mg_core_tests holds 272 test programs
 -- Configuring done (24.1s)
 -- Generating done (17.8s)

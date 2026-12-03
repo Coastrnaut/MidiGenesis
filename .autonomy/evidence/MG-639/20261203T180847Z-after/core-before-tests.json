@@ -1,0 +1,68 @@
+﻿{
+    "label":  "core-before-tests",
+    "preset":  "windows-msvc-core",
+    "configuration":  "Release",
+    "target":  "",
+    "configure_args":  "",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "df3281c47d7212e0ddecbf779f5c8c528045b421",
+    "source_dirty":  false,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\c2",
+    "logical_processors":  32,
+    "vs_projects":  273,
+    "autogen_projects":  0,
+    "compiler_cache_status":  null,
+    "steps":  [
+                  {
+                      "step":  "ctest-list",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\c2 -C Release -N -E ^(governance|docs)\\.",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:36:29Z",
+                      "seconds":  0.8,
+                      "host_before":  {
+                                          "cpu_load_percent":  79,
+                                          "cl":  11,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  85,
+                                         "cl":  12,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  80,
+                      "cpu_load_max":  80,
+                      "cl_max":  11,
+                      "msbuild_max":  31,
+                      "log":  "core-before-tests-ctest-list.log"
+                  },
+                  {
+                      "step":  "ctest",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\b0\\build\\c2 -C Release -j 8 --timeout 600 --output-on-failure --no-tests=error -E ^(governance|docs)\\.",
+                      "exit_code":  8,
+                      "started_utc":  "2026-12-03T19:36:33Z",
+                      "seconds":  171.5,
+                      "host_before":  {
+                                          "cpu_load_percent":  80,
+                                          "cl":  11,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  13,
+                                         "cl":  2,
+                                         "link":  0,
+                                         "msbuild":  30
+                                     },
+                      "samples":  16,
+                      "cpu_load_mean":  41,
+                      "cpu_load_max":  100,
+                      "cl_max":  12,
+                      "msbuild_max":  31,
+                      "log":  "core-before-tests-ctest.log"
+                  }
+              ]
+}
