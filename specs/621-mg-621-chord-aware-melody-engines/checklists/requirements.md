@@ -37,3 +37,6 @@
 - Agent self-review 2026-12-03 (owner amendment, US6 / FR-014..FR-018 / SC-006): all items judged to pass; 0
   [NEEDS CLARIFICATION] markers. Sentence vocabulary (basic idea, repetition, fragment, continuation) is the plan
   author's musical vocabulary. Boxes left unchecked for the lead's review.
+- Agent self-review 2026-12-03 (owner amendment, second: US7 / FR-019..FR-024 / SC-007, snap on for AI- and
+  template-written leads): all items judged to pass; 0 [NEEDS CLARIFICATION] markers. Path names (AI song flow, offline
+  planner, one-step AI plan) are product vocabulary. Boxes left unchecked for the lead's review.
