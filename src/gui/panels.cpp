@@ -1,6 +1,7 @@
 #include "panels.h"
 #include "text_scale.h"
 
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include "accessible_naming.h"
@@ -53,7 +54,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     prompt_->setPlaceholderText(tr("Describe the music, e.g. 'dark progressive trance at 128 BPM in D minor, 5 minutes'"));
     genre_ = new QComboBox(this);
     genre_->setAccessibleName(tr("Genre"));
-    for (const auto& p : gen::genrePresets()) genre_->addItem(QString::fromStdString(p.name), QString::fromStdString(p.id));
+    // MG-634: every catalogued profile, so a prompt that resolves to a newer preset selects it (never a silent keep).
+    for (const auto& g : gen::genreProfiles()) genre_->addItem(QString::fromStdString(g.preset.name), QString::fromStdString(g.preset.id));
     key_ = new QComboBox(this);
     key_->setAccessibleName(tr("Key"));
     for (int k = 0; k < 12; ++k) key_->addItem(QString::fromStdString(theory::spellPitchClass(k, k == 1 || k == 3 || k == 6 || k == 8 || k == 10)), k);
@@ -110,6 +112,10 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(tr("Creativity"), creativity_);
     form->addRow(tr("Instruments"), instruments_);
     form->addRow(QString(), estimate_);
+    presetNote_ = new QLabel(this);
+    presetNote_->setWordWrap(true);
+    presetNote_->setAccessibleName(tr("Genre from the prompt"));
+    form->addRow(QString(), presetNote_);
     form->addRow(QString(), llm_);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
@@ -152,6 +158,10 @@ void CompositionWizard::applyPrompt() {
     conflicts_.clear();
     for (auto& s : c.conflicts) conflicts_ << QString::fromStdString(s);
     if (c.genre) { int i = genre_->findData(QString::fromStdString(*c.genre)); if (i >= 0) genre_->setCurrentIndex(i); }
+    // MG-634: say which words chose the genre, or that none matched and the genre field was left as it is.
+    presetNote_->setText(c.presetResolution.fallback
+                             ? tr("No genre word in the prompt matched a preset; the genre stays %1.").arg(genre_->currentText())
+                             : tr("Genre from the prompt: %1.").arg(QString::fromStdString(c.presetResolution.announcement)));
     if (c.tempo) tempo_->setValue(static_cast<int>(std::lround(*c.tempo)));
     if (c.key) { key_->setCurrentIndex(c.key->tonic); int s = scale_->findData(QString::fromStdString(c.key->scale)); if (s >= 0) scale_->setCurrentIndex(s); }
     if (c.durationSeconds) duration_->setValue(static_cast<int>(std::lround(*c.durationSeconds)));

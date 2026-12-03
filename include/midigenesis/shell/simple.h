@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/preset_alias.h"
 #include "midigenesis/generators/song.h"
 
 namespace mg::shell {
@@ -32,7 +33,9 @@ struct SimpleSettings {
 // The compiled brief. Errors: shell.simple.empty_brief (no prompt text and no setting), shell.simple.prompt_too_long,
 // shell.simple.genre (unknown preset), shell.simple.tempo, shell.simple.length, shell.simple.key (tonic or scale),
 // shell.simple.plan (planner failure, with its message).
-Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& settings);
+// MG-634: `resolution` (optional) receives how the description's genre words chose the preset, or the announced
+// fallback; when a style is chosen explicitly it names that style and is never a fallback.
+Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& settings, gen::PresetResolution* resolution = nullptr);
 
 enum class FlowState : std::uint8_t { Empty, Ready, Creating, Created, Listened, Failed, Cancelled };
 std::string_view flowStateId(FlowState s);  // "empty", "ready", "creating", "created", "listened", "failed", "cancelled"
