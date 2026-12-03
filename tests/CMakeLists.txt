@@ -111,6 +111,14 @@ target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(melody_guards_check)
 add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
+# gate-passing compose and MGL fixtures; every preset incl. core-only).
+mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)
+target_link_libraries(genre_presets_check PRIVATE mg_core)
+target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(genre_presets_check)
+add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
+set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1535,6 +1543,9 @@ set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PR
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
+# MG-617: analyze reports which tracks formed the melody line.
+add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
+set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
@@ -1916,6 +1927,11 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
 # Round 5 refused plan retention (MG-624).
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
+# Round 5 prompt kit in the product (MG-625).
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_prompt_kit.cmake")
+
+# Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

@@ -3,6 +3,7 @@
 #include "midigenesis/orchestration/llm_song_plan.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <map>
 #include <utility>
@@ -12,8 +13,10 @@
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -37,9 +40,10 @@ std::string clip(std::string_view s, std::size_t max) {
     return std::string(s.substr(0, n));
 }
 
-void addReason(std::vector<PlanReason>& out, std::string code, std::string where, std::string_view message) {
+void addReason(std::vector<PlanReason>& out, std::string code, std::string where, std::string_view message, std::string_view hint = {}) {
     if (out.size() >= kMaxLlmPlanReasons) return;
-    out.push_back(PlanReason{clip(code, 64), clip(where, 64), mgl::sanitizeText(message, kMaxLlmPlanReasonBytes - 8)});
+    out.push_back(PlanReason{clip(code, 64), clip(where, 64), mgl::sanitizeText(message, kMaxLlmPlanReasonBytes - 8),
+                             hint.empty() ? std::string() : mgl::sanitizeText(hint, kMaxLlmPlanReasonBytes - 8)});
 }
 
 std::string trimmed(std::string_view s) {
@@ -56,6 +60,7 @@ Json reasonsToJson(const std::vector<PlanReason>& rs) {
         o["code"] = Json(r.code);
         o["where"] = Json(r.where);
         o["message"] = Json(r.message);
+        if (!r.hint.empty()) o["hint"] = Json(r.hint);  // MG-625: only when set, so earlier records hash the same
         a.push(o);
     }
     return a;
@@ -65,7 +70,7 @@ std::vector<PlanReason> reasonsFromJson(const Json& a) {
     std::vector<PlanReason> out;
     if (!a.isArray()) return out;
     for (const auto& r : a.asArray())
-        if (r.isObject()) out.push_back(PlanReason{r["code"].asString(), r["where"].asString(), r["message"].asString()});
+        if (r.isObject()) out.push_back(PlanReason{r["code"].asString(), r["where"].asString(), r["message"].asString(), r["hint"].asString()});
     return out;
 }
 
@@ -93,14 +98,124 @@ PlanProvenance provenanceFromJson(const Json& j) {
     return p;
 }
 
-std::string systemPrompt() {
-    return "You are the lead composer planning a song session in MidiGenesis. Reply with exactly one plan in MGL (the text "
-           "form that starts with the line 'MGL 1') and nothing else. Give the song a COMPOSITION title, a KEY, one TEMPO, "
-           "one METER and between 1 and 64 SECTION statements (name and length in bars) that fit the brief; HARMONY and "
-           "TRACK statements are optional. Use only the constructs of the reference below. Write original music: never "
-           "imitate an artist or an existing song.\n\n" +
-           mgl::modelReference();
+// MG-625: the plan prompts live in the versioned catalogue (plan.system v1 = the MG-593 text, v2 = the kit rules).
+std::string systemPrompt(int version) { return findPrompt("plan.system", version)->text + "\n\n" + mgl::modelReference(); }
+
+std::string render(const char* id, int version, const std::map<std::string, std::string>& values) {
+    auto r = renderPrompt(*findPrompt(id, version), values);
+    return r.ok() ? r.value() : std::string();
 }
+
+std::string upper(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return s;
+}
+std::string lower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+int harmonyBars(const std::vector<mgl::HarmonyBar>& bars) {
+    int n = 0;
+    for (const auto& b : bars) n += b.group.empty() ? 1 : b.repeat * harmonyBars(b.group);
+    return n;
+}
+
+std::string at(const mgl::SourceLocation& l) { return l.known() ? std::to_string(l.line) + ":" + std::to_string(l.column) : std::string(); }
+
+// The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
+std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
+    std::vector<PlanReason> out;
+    auto add = [&](const char* code, std::string where, std::string message, std::string hint) {
+        addReason(out, code, std::move(where), message, hint);
+    };
+    if (doc.harmonies.empty()) add("plan.kit.no_harmony", "", "the plan has no HARMONY", "add one 4-bar HARMONY loop per section type and name it in its sections");
+    bool bass = false, lead = false, harmonyPart = false;
+    static const std::vector<std::string> harmonyRoles = {"pad", "piano", "chords", "strings", "arpeggio", "keys", "organ", "guitar"};
+    for (const auto& t : doc.tracks) {
+        const std::string role = lower(t.role.value_or(""));
+        bass = bass || role == "bass";
+        lead = lead || role == "lead" || role == "melody";
+        harmonyPart = harmonyPart || std::find(harmonyRoles.begin(), harmonyRoles.end(), role) != harmonyRoles.end();
+        if (role != "drums" && role != "percussion" && !t.registerLow)
+            add("plan.kit.no_register", at(t.loc), "track '" + t.name + "' has no REGISTER", "give every non-drum TRACK a REGISTER band planned for the whole mix");
+        auto avoid = [&](const std::optional<std::string>& engine, const std::string& where) {
+            if (!engine) return;
+            const auto& list = planAvoidEngines();
+            if (std::find(list.begin(), list.end(), *engine) != list.end())
+                add("plan.kit.avoid_engine", where, "track '" + t.name + "' uses engine " + *engine + ", which is on the avoid list",
+                    "choose another engine for the role");
+        };
+        avoid(t.engine, at(t.loc));
+        for (const auto& o : t.overrides) avoid(o.engine, at(t.loc));
+        bool unrealised = t.follow.has_value() || t.variation.has_value();
+        for (const auto& o : t.overrides) unrealised = unrealised || o.variation.has_value();
+        if (unrealised)
+            add("plan.kit.unrealised", at(t.loc), "track '" + t.name + "' uses FOLLOW or VARIATION, which are recorded but not realised",
+                "create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead");
+    }
+    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", "add a TRACK with ROLE BASS and a REGISTER at or above E1");
+    if (!lead) add("plan.kit.no_lead", "", "the plan has no LEAD track", "add a TRACK with ROLE LEAD and a REGISTER");
+    if (!harmonyPart) add("plan.kit.no_harmony_part", "", "the plan has no harmony part", "add a PAD, PIANO, CHORDS, STRINGS or ARPEGGIO track");
+    for (const auto& h : doc.harmonies)
+        if (h.voicing)
+            add("plan.kit.unrealised", at(h.loc), "HARMONY " + h.name + " uses VOICING, which is recorded but not realised", "leave VOICING out");
+    for (const auto& sec : doc.sections) {
+        const std::string type = upper(sec.type.value_or(""));
+        const bool edge = type == "INTRO" || type == "OUTRO";
+        const bool okLength = sec.bars % 4 == 0 && sec.bars <= 16 && (sec.bars >= 8 || (edge && sec.bars == 4));
+        if (!okLength)
+            add("plan.kit.section_length", at(sec.loc), "section " + sec.name + " is " + std::to_string(sec.bars) + " bars",
+                std::string("8 to 16 bars, a multiple of 4") + (edge ? " (4 allowed for an INTRO or OUTRO)" : ""));
+        if (sec.energyTo)
+            add("plan.kit.unrealised", at(sec.loc), "section " + sec.name + " uses ENERGY ... TO, which is recorded but not realised",
+                "set one ENERGY per section");
+        if (sec.harmony) {
+            for (const auto& h : doc.harmonies) {
+                if (h.name != *sec.harmony) continue;
+                const int loop = harmonyBars(h.bars);
+                if (loop > 0 && sec.bars % loop != 0)
+                    add("plan.kit.loop_length", at(sec.loc),
+                        "section " + sec.name + " (" + std::to_string(sec.bars) + " bars) does not divide by its HARMONY " + h.name + " loop of " +
+                            std::to_string(loop) + " bars",
+                        "make the section a multiple of " + std::to_string(loop) + " bars");
+            }
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+const std::vector<std::string>& planKitRules() {
+    static const std::vector<std::string> v = {"plan.kit.no_harmony", "plan.kit.no_bass", "plan.kit.no_lead", "plan.kit.no_harmony_part",
+                                               "plan.kit.no_register", "plan.kit.section_length", "plan.kit.loop_length",
+                                               "plan.kit.avoid_engine", "plan.kit.unrealised"};
+    return v;
+}
+
+std::string planLintText(const mgl::LintReport& r, std::size_t maxFindings) {
+    const std::size_t e = r.errors(), w = r.warnings();
+    std::string out = "Lint report (MG-619): " + std::to_string(e) + (e == 1 ? " error, " : " errors, ") + std::to_string(w) +
+                      (w == 1 ? " warning" : " warnings");
+    std::size_t shown = 0;
+    for (const auto& f : r.findings) {
+        if (shown >= maxFindings) break;
+        const std::string line = "\n" + mgl::formatLintFinding(f);
+        if (out.size() + line.size() > kMaxPlanLintTextBytes - 200) break;
+        out += line;
+        ++shown;
+    }
+    if (shown < r.findings.size()) out += "\n(" + std::to_string(r.findings.size() - shown) + " more findings not shown)";
+    for (const auto& [rule, why] : r.rulesSkipped) {
+        const std::string line = "\nskipped " + rule + ": " + why;
+        if (out.size() + line.size() > kMaxPlanLintTextBytes) break;
+        out += line;
+    }
+    return out;
+}
+
+namespace {
 
 }  // namespace
 
@@ -155,15 +270,34 @@ Json PlanProvenance::toJson() const {
 // ---------------- pure helpers ----------------
 
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons) {
+    PlanPromptOptions v1;
+    v1.version = kPlanPromptVersionMg593;
+    v1.reasoning.clear();
+    return llmPlanRequest(base, model, maxTokens, repairReasons, v1);
+}
+
+ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
+                                     const PlanPromptOptions& options, const std::string& lintText) {
+    const int version = options.version == kPlanPromptVersionMg593 ? kPlanPromptVersionMg593 : kPlanPromptVersionKit;
     ai::StructuredRequest r;
     r.model = model;
-    r.system = systemPrompt();
+    r.system = systemPrompt(version);
     r.maxTokens = maxTokens > 0 ? maxTokens : kDefaultLlmPlanMaxTokens;
+    r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     std::string user = "Brief for the song session:\n" + planBriefText(base) + "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
-        user += "\n\nYour previous reply was rejected:";
-        for (const auto& x : repairReasons) user += "\n- " + x.code + (x.where.empty() ? std::string() : " at " + x.where);
-        user += "\nReply with a corrected, complete MGL plan only.";
+        if (version == kPlanPromptVersionMg593) {
+            std::string codes;
+            for (const auto& x : repairReasons) codes += (codes.empty() ? "" : "\n") + ("- " + x.code + (x.where.empty() ? std::string() : " at " + x.where));
+            user += "\n\n" + render("plan.repair", 1, {{"FAILED_CODES", codes}});
+        } else {
+            std::string checks;
+            for (const auto& x : repairReasons)
+                checks += (checks.empty() ? "" : "\n") + ("- " + x.code + " | " + x.where + " | " + x.message + " | required: " +
+                                                          (x.hint.empty() ? std::string("a plan that passes this check") : x.hint));
+            const std::string lint = lintText.empty() ? std::string("No lint report: the reply held no plan that loaded.") : lintText;
+            user += "\n\n" + render("plan.repair", 2, {{"FAILED_CHECKS", checks}, {"LINT_REPORT", lint}});
+        }
     }
     r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});
     return r;
@@ -174,6 +308,7 @@ std::string llmPlanRequestDigest(const ai::StructuredRequest& req) {
     j["model"] = Json(req.model);
     j["system"] = Json(req.system);
     j["maxTokens"] = Json(req.maxTokens);
+    if (!req.reasoning.empty()) j["reasoning"] = Json(req.reasoning);  // MG-625: only when set (MG-593 digests unchanged)
     Json turns = Json::array();
     for (const auto& t : req.turns) {
         Json o = Json::object();
@@ -214,7 +349,9 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     return std::nullopt;
 }
 
-LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) {
+LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) { return checkLlmPlanReply(reply, base, PlanCheckOptions{}); }
+
+LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options) {
     LlmPlanCheck out;
     if (reply.size() > kMaxLlmPlanReplyBytes) {
         addReason(out.reasons, "plan.llm.too_large", "", "The reply is larger than 64 KiB.");
@@ -234,10 +371,34 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) {
     for (const auto& d : check.diagnostics) {
         if (d.severity != mgl::Severity::Error) continue;
         std::string where = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column) : d.path;
-        addReason(out.reasons, d.code, where, d.message);
+        addReason(out.reasons, d.code, where, d.message, d.hint);
     }
+    // MG-625: the MG-619 lint report of every plan that loaded, and the kit rule findings.
+    std::vector<PlanReason> lintErrors, kit;
+    if (check.document) {
+        const mgl::LintReport lint = mgl::lintPlan(*check.document);
+        out.linted = true;
+        out.lintErrors = lint.errors();
+        out.lintWarnings = lint.warnings();
+        out.lintText = planLintText(lint);
+        for (const auto& f : lint.findings) {
+            const std::string where = f.location.known() ? at(f.location) : f.path;
+            if (f.severity == mgl::Severity::Error) addReason(lintErrors, f.rule, where, f.message, f.hint);
+            else addReason(out.advisories, f.rule, where, f.message, f.hint);
+        }
+        kit = kitFindings(*check.document);
+        for (const auto& k : kit)
+            if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
+    }
+    const auto addPolicy = [&]() {
+        if (options.lintErrorsRefuse)
+            for (const auto& r : lintErrors) addReason(out.reasons, r.code, r.where, r.message, r.hint);
+        if (options.enforceKit)
+            for (const auto& r : kit) addReason(out.reasons, r.code, r.where, r.message, r.hint);
+    };
     if (!check.ok() || !check.document) {
         if (out.reasons.empty()) addReason(out.reasons, "mgl.invalid", "", "The MGL plan does not validate.");
+        addPolicy();
         return out;
     }
     const mgl::Document& doc = *check.document;
@@ -260,6 +421,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) {
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
     for (const auto& p : validatePlanDraft(d))
         if (p.severity == PlanSeverity::Error) addReason(out.reasons, p.code, p.field, p.message);
+    addPolicy();
     if (!out.reasons.empty()) return out;
     out.ok = true;
     out.draft = std::move(d);
@@ -309,7 +471,8 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.base = base;
     ask.briefHash = std::move(briefHash);
     ask.who = who;
-    ask.request = llmPlanRequest(base, who.model, maxTokens);
+    ask.options = options_;
+    ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
     ask.digest = llmPlanRequestDigest(ask.request);
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who);
     if (!id.ok()) return id.error();
@@ -357,14 +520,16 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.failureKind = "incomplete";
         out.failureCode = "provider." + ai::stopReasonName(reply.stopReason);
     } else {
-        auto check = checkLlmPlanReply(reply.text, ask.base);
+        // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
+        auto check = checkLlmPlanReply(reply.text, ask.base,
+                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit});
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
         } else if (ask.turn <= kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
-            ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons);
+            ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
             const std::string digest = llmPlanRequestDigest(next);
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
             if (!rec.ok()) return rec.error();

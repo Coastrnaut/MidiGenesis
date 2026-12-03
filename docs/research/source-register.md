@@ -7462,6 +7462,116 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-640 song and album guide.
 - Informs: MG-640
 
+### Round 5 genre preset sources (MG-635)
+
+**S1250** Adam Scott Neal (2022). *Lo-fi Today*. Organised Sound 27(1), 32-40 (Cambridge University Press). DOI 10.1017/S1355771822000188; <https://www.cambridge.org/core/journals/organised-sound/article/lofi-today/73B4DDB240C2B2DC0A0E64249AB44325>. Accessed 2026-12-03; verification: full text (One read-only page fetch on 2026-12-03 (MG-635 research))
+
+- Claim (1. Introduction; 2.1 Meaning through production values; 3.1 'Floating Away'): Lo-fi hip hop is described as sparse beats between about 60 and 80 BPM with deliberate imperfections (record-dust noise, rolled-off highs); the analysed track sits near 80 BPM with dry, close drums and a diatonic major four-chord loop; today's practice is mostly digital, recreating the sound of sampled records.
+- Method: Analytical essay with case studies of individual tracks.
+- Limitations / opposing findings: Few case studies; tempo range stated as description, not measured over a corpus; no swing measurement.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A lo-fi hip-hop preset should default to a slow tempo band of about 60-84 BPM, sparse drums and a short diatonic chord loop.
+- Alternatives: A general hip-hop tempo band (85-100 BPM).
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 lofi_hiphop tempo band 60-84 BPM (default 74), sparse loop form.
+- Informs: MG-635
+
+**S1251** Emma Winston; Laurence Saywood (Crossref lists 'Lawrence') (2019). *Beats to Relax/Study To: Contradiction and Paradox in Lofi Hip Hop*. IASPM Journal 9(2), 40-54. DOI 10.5429/2079-3871(2019)v9i2.4en; <https://iaspmjournal.net/index.php/IASPM_Journal/article/view/949>. Accessed 2026-12-03; verification: abstract (One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record for pages and DOI)
+
+- Claim (Abstract): An introductory study defines lofi hip hop stylistically and aesthetically as an internet-born genre and examines its relation to nostalgia; listeners navigate its paradoxes with ease.
+- Method: Cultural and stylistic study.
+- Limitations / opposing findings: Abstract-level verification; no musical parameters were read.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Treat lofi hip hop as a distinct, documented genre rather than a variant of downtempo or general hip hop.
+- Alternatives: Fold it into the existing downtempo profile.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 separate lofi_hiphop profile.
+- Informs: MG-635
+
+**S1252** Andrew V. Frane (2017). *Swing Rhythm in Classic Drum Breaks From Hip-Hop's Breakbeat Canon*. Music Perception 34(3), 291-302. DOI 10.1525/mp.2017.34.3.291; <https://api.crossref.org/works/10.1525/mp.2017.34.3.291>. Accessed 2026-12-03; verification: abstract (One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract)
+
+- Claim (Abstract): In 30 classic drum breaks, sixteenth-note swing was common but usually subtle, with a median swing ratio of about 1.2:1; swing did not correlate with tempo; a delayed backbeat snare appeared often on beat 2 and rarely on beat 4.
+- Method: Timing measurement of 30 recorded drum breaks.
+- Limitations / opposing findings: Source breaks, not finished productions; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Sample-based hip-hop beats use light sixteenth swing; a ratio near 1.2:1 maps to the swing_16th groove at amount 0.25 (ratio 1.18:1).
+- Alternatives: Triplet (2:1) swing; no swing.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 lofi_hiphop groove swing_16th at 0.25.
+- Informs: MG-635
+
+**S1253** Anne Danielsen; Mats Johansson; Ragnhild Brovig; Bjornar Sandvik; Kjetil Klette Bohler (2023). *Shaping rhythm: timing and sound in five groove-based genres*. Popular Music 42(1), 20-41. DOI 10.1017/S0261143023000041; <https://www.cambridge.org/core/product/BBC410F9849DB982AEBFACEA14D38F32/core-reader>. Accessed 2026-12-03; verification: full text (One read-only page fetch on 2026-12-03 (MG-635 research))
+
+- Claim ('The elastic feel of hip-hop: choosing, combining, manipulating and moving sounds'; 'Five genres - five ways of shaping microrhythm'): Hip-hop and contemporary R'n'B producers shape an elastic feel by moving sounds early or late against the grid, giving wide beat bins; one producer reports keeping some styles off the grid while southern trap stays close to quantized.
+- Method: Interviews with producers and musicians across five genres.
+- Limitations / opposing findings: Interview-based, Norwegian practitioners; no measured offsets for hip-hop.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Hip-hop and R&B presets use laid-back or swung placement with generous humanization; the trap preset stays on the grid with little humanization.
+- Alternatives: Identical straight timing for every urban-pop preset.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 rnb laid_back groove; lofi_hiphop humanization; trap straight groove with low humanization.
+- Informs: MG-635
+
+**S1254** Ethan Hein (NYU Music Experience Design Lab) (2016). *Visualizing trap beats with the Groove Pizza*. NYU Music Experience Design Lab blog (wp.nyu.edu/musedlab), 27 July 2016. No DOI; <https://wp.nyu.edu/musedlab/?p=60>. Accessed 2026-12-03; verification: official page (One read-only page fetch on 2026-12-03 (MG-635 research))
+
+- Claim (Paragraphs on the common skeleton, the doubled-tempo workaround, syncopation, and the closing paragraph on triplets and sound design (the post has no subheadings)): Trap beats are programmed at double the felt tempo (about 70 BPM felt, 140 programmed), which places the snare on beat three of the programmed bar; hi-hats run in 32nd notes with rolls and triplets; trap uses syncopation rather than swing.
+- Method: Educator's analysis of example beats on a rhythm-visualisation tool.
+- Limitations / opposing findings: University lab blog post, not peer reviewed; a few examples.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A trap preset programs about 140 BPM with a half-time snare, straight (unswung) timing and a triplet percussion layer over the hi-hat grid.
+- Alternatives: Programming at the felt tempo of about 70 BPM.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 trap tempo 130-160 (default 140), drums_half_time, straight groove, rg_hemiola percussion.
+- Informs: MG-635
+
+**S1255** Ben Duinker (2019). *Good things come in threes: triplet flow in recent hip-hop music*. Popular Music 38(3), 423-456. DOI 10.1017/S026114301900028X; <https://www.cambridge.org/core/journals/popular-music/article/good-things-come-in-threes-triplet-flow-in-recent-hiphop-music/99BC46987A0BF369A0A3CCFC54F1CDBB>. Accessed 2026-12-03; verification: abstract (One read-only page fetch on 2026-12-03 (MG-635 research))
+
+- Claim (Abstract): Triplet flow is among the most salient features of contemporary hip hop and is tied to the popularity of trap music, which is characterized by sparse, slow beats; a 50-song mini-corpus surveys its traits.
+- Method: Corpus survey (50 songs) and two analyses.
+- Limitations / opposing findings: About vocal flow, not beats; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A trap preset keeps the beat sparse and slow-feeling and gives triplet figures a place in the texture.
+- Alternatives: Dense sixteenth-note textures.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 trap sparse roles and triplet (hemiola) layer.
+- Informs: MG-635
+
+**S1256** Stephen Hudson (2023). *Reverse Extensions and Multi-Layered Experiences of Harmony in Drake's Harmonic Loops*. Current Musicology 109/110, 74-99. DOI 10.52214/cm.v109i.10139; <https://api.crossref.org/works?query.bibliographic=Reverse+Extensions+Multi-Layered+Experiences+of+Harmony+Harmonic+Loops+Hudson&rows=3>. Accessed 2026-12-03; verification: abstract (One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract (publisher page refused automated access))
+
+- Claim (Abstract): In fixed harmonic loops of contemporary hip-hop/R&B, the bass often moves a third or more below the chord root, so the loop can be heard as extended chords or as separate harmonic and bass layers; chord identity draws on jazz chord-substitution ideas.
+- Method: Music-theoretic analysis of one recording catalogue.
+- Limitations / opposing findings: One catalogue; abstract-level verification; the work is analysed, never imitated.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: An R&B preset uses short fixed loops of extended (seventh and ninth) chords from the jazz grammar with an independent bass line.
+- Alternatives: Triadic pop harmony.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 rnb jazz grammar, one chord per bar, anticipating bass.
+- Informs: MG-635
+
+**S1257** Trevor de Clercq (2017). *Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991*. Music Theory Online 23(3). DOI 10.30535/mto.23.3.4; <https://www.mtosmt.org/ojs/index.php/mto/article/view/117/108>. Accessed 2026-12-03; verification: full text (One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record for the DOI)
+
+- Claim (Paragraphs 1.2, 1.7, 2.3, 2.4, 2.6): Verse-chorus form was the dominant pop/rock blueprint by 1982; the chorus is thicker in texture, higher in register and repeats its lyric and title; a prechorus is a transitional, less stable section; a bridge is a contrasting, often unstable section before the final chorus.
+- Method: Music-theoretic analysis of a repertoire with competing readings.
+- Limitations / opposing findings: 1982-1991 repertoire; section lengths vary by song (examples of 4-, 8- and 16-bar sections).
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Pop and rock presets use verse, prechorus, chorus and bridge sections, with chorus energy and texture above the verse.
+- Alternatives: Strophic or AABA forms.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 pop form intro, verse, prechorus, chorus x2, bridge, chorus, outro; rock verse-chorus with solo.
+- Informs: MG-635
+
+**S1258** Trevor de Clercq; David Temperley (2011). *A corpus analysis of rock harmony*. Popular Music 30(1), 47-70. DOI 10.1017/S026114301000067X; <https://api.crossref.org/works?query.bibliographic=A+corpus+analysis+of+rock+harmony+de+Clercq+Temperley&rows=2>. Accessed 2026-12-03; verification: abstract (One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract)
+
+- Claim (Abstract): In a 100-song rock corpus (top 20 per decade, 1950s-1990s) analysed by two analysts with over 90 percent agreement, IV is the most common chord after I and is especially frequent immediately before the tonic.
+- Method: Corpus study with statistical analysis.
+- Limitations / opposing findings: Song list from one magazine ranking; abstract-level verification; no copied material used.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Pop and rock presets favour the diatonic major grammar with frequent IV, one chord per bar.
+- Alternatives: Modal (dorian/mixolydian) harmony as default.
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Decision: MG-635 pop and rock use the pop grammar in major keys.
+- Informs: MG-635
+
 ### Round 5 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -7483,7 +7593,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-631 | S1117, S1118, S1119 |
 | MG-632 | S1114, S1122 |
 | MG-633 | S1103, S1127 |
-| MG-635 | S1120, S1121 |
+| MG-635 | S1120, S1121, S1250, S1251, S1252, S1253, S1254, S1255, S1256, S1257, S1258 |
 | MG-637 | S1101 |
 | MG-639 | S1123, S1124, S1125 |
 | MG-640 | S1128 |

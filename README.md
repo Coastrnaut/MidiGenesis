@@ -18,7 +18,7 @@ HTTPS providers such as the Claude API). See [security](docs/security.md).
 
 - **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
   groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
-  expression, transitions) and <!--count:presets-->52 genre profiles. See the [engines guide](docs/guides/engines.md).
+  expression, transitions) and <!--count:presets-->57 genre profiles. See the [engines guide](docs/guides/engines.md).
 - **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
   ([MGL reference](docs/mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->126 constructs.
 - **Evaluation.** <!--count:metrics-->110 explained metrics with calibration, multiobjective ranking and an evaluation

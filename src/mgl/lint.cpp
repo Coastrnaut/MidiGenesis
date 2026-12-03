@@ -413,11 +413,12 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
     for (const auto& cell : a.cells) {
         if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size()) continue;
         const auto& t = doc.tracks[cell.track];
-        if (t.engine || !t.theme) continue;
+        if (t.engine || cell.theme.empty()) continue;  // MG-617: the cell's theme (section override THEME, else track THEME)
+        const std::string* theme = &cell.theme;
         const auto& sec = a.sections[cell.section];
         SourceLocation loc;
         std::string path;
-        const auto* notes = motifNotes(m, *t.theme, loc, path, doc);
+        const auto* notes = motifNotes(m, *theme, loc, path, doc);
         if (!notes || notes->empty()) continue;
         const Rational bar = barLength(doc, sec.startBar);
         const Rational lenBars = totalLength(*notes) / bar;
@@ -429,20 +430,20 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
             if (loop > 0 && !themeFitsLoop(lenBars, Rational(loop, 1))) {
                 const std::string len = wholeBars ? std::to_string(lenBars.num) : ratText(lenBars);
                 c.add(kLoop, Severity::Warning, loc, path,
-                      "THEME " + *t.theme + " is " + len + " bars but harmony " + hname + " loops every " + std::to_string(loop) +
+                      "THEME " + *theme + " is " + len + " bars but harmony " + hname + " loops every " + std::to_string(loop) +
                           " bars, so the melody drifts against the chords (track '" + t.name + "')",
                       "make the theme " + std::to_string(loop) + " bars (or a multiple or divisor of it), or change the harmony loop" +
                           std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to the track"),
-                      t.name, sec.name, *t.theme, *t.theme + "|" + hname);
+                      t.name, sec.name, *theme, *theme + "|" + hname);
             }
         }
         if (wholeBars && sec.bars % lenBars.num != 0)
             c.add(kSectionLength, Severity::Warning, cell.section < doc.sections.size() ? doc.sections[cell.section].loc : loc,
                   "/sections/" + std::to_string(cell.section),
                   "section " + sec.name + " is " + std::to_string(sec.bars) + " bars, not a whole number of " + std::to_string(lenBars.num) + "-bar THEME " +
-                      *t.theme + " cycles, so the theme is cut mid-phrase (track '" + t.name + "')",
-                  "make the section a multiple of " + std::to_string(lenBars.num) + " bars or use a theme that fits it", t.name, sec.name, *t.theme,
-                  sec.name + "|" + *t.theme);
+                      *theme + " cycles, so the theme is cut mid-phrase (track '" + t.name + "')",
+                  "make the section a multiple of " + std::to_string(lenBars.num) + " bars or use a theme that fits it", t.name, sec.name, *theme,
+                  sec.name + "|" + *theme);
         // strong beats: tile the theme from the section start as the compiler does; a FOLLOW HARMONY theme track is
         // checked on its realized pitches (MG-620, the compiler's realization).
         struct Tiled { Tick pos; std::size_t k; };
@@ -494,11 +495,11 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                                 std::vector<std::string> tones;
                                 for (int pc : span->pitchClasses) tones.push_back(pcName(pc));
                                 c.add(kStrongBeat, Severity::Warning, loc, path,
-                                      "THEME " + *t.theme + " note " + std::to_string(k + 1) + " (" + pitchName(pitch) + ") falls on a strong beat over " +
+                                      "THEME " + *theme + " note " + std::to_string(k + 1) + " (" + pitchName(pitch) + ") falls on a strong beat over " +
                                           span->symbol + " in section " + sec.name + " (bar " + std::to_string(b.bar) + ", beat " + beatToString(b.beat) +
                                           ") and is not a chord tone",
                                       "use a chord tone (" + join(tones) + ") there, move the note off the strong beat, or change the chord", t.name,
-                                      sec.name, *t.theme, *t.theme + "|" + std::to_string(k));  // once per theme note (first chord it clashes with)
+                                      sec.name, *theme, *theme + "|" + std::to_string(k));  // once per theme note (first chord it clashes with)
                             }
                         }
                     }

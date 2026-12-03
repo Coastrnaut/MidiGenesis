@@ -51,6 +51,20 @@ const std::vector<MetricInfo>& metricCatalog();  // >= 30 named metrics
 std::vector<MetricResult> computeMetrics(const Composition& c);
 std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
 
+// MG-617 whole-song melody line shared by every melody metric. Melody tracks: every non-empty pitched Lead-role track;
+// without one, every non-empty pitched non-Bass track holding a note tagged with a theme or motif id; without those,
+// the pitched track with the highest mean pitch (first on ties). The line merges the melody tracks keeping the highest
+// note per onset (equal pitch: the earlier track in score order).
+enum class MelodySourceKind { Lead, Theme, Fallback, None };
+struct MelodySource {
+    MelodySourceKind kind = MelodySourceKind::None;
+    std::vector<std::string> tracks;  // melody track names in score order
+    std::string note;                 // says "no Lead-role track" for Theme, Fallback and None
+};
+std::string melodySourceKindName(MelodySourceKind k);  // lead | theme | fallback | none
+MelodySource melodySource(const Composition& c);
+std::vector<Note> melodyNotes(const Composition& c);
+
 // Utility used by metrics and adherence: Krumhansl-Schmuckler key estimate.
 struct KeyEstimate { KeySignature key; double correlation; };
 KeyEstimate estimateKey(const Composition& c);

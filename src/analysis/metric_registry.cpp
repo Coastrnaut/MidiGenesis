@@ -29,7 +29,8 @@ std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descr
 namespace {
 using K = MetricKind;
 constexpr const char* kRatio = "ratio 0..1 (normalized; raw = value)";
-constexpr const char* kMelodyLine = "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)";
+constexpr const char* kMelodyLine =
+    "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass tracks playing a theme, else the pitched track with the highest mean pitch; top note per onset)";
 
 MetricSpec baselineSpec(const std::string& id, K kind, std::string formula, std::string direction, double lo, double hi, std::string scope,
                         std::string confidence, std::string unknownWhen, std::string overlap, std::string fixture) {

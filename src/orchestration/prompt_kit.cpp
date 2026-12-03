@@ -1,0 +1,514 @@
+// Prompt kit (MG-625). See the header and specs/625-mg-625-prompt-kit-in-the-product/contracts/prompt-kit.md.
+// Texts marked "lab" adapt the project-authored research drafts in docs/lab/prompt-kit/ (MIT, same repository): the
+// entry's labSource names the file. v1 texts reproduce the earlier product prompts byte for byte.
+#include "midigenesis/orchestration/prompt_kit.h"
+
+#include <algorithm>
+#include <cctype>
+#include <set>
+#include <utility>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::orch {
+
+namespace {
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+// ---- plan (lab K4: docs/lab/prompt-kit/04-s1-mgl-plan.md; product rules from the songwriter guide and P0/P1) ----
+const char* kPlanSystemV1 =
+    "You are the lead composer planning a song session in MidiGenesis. Reply with exactly one plan in MGL (the text "
+    "form that starts with the line 'MGL 1') and nothing else. Give the song a COMPOSITION title, a KEY, one TEMPO, "
+    "one METER and between 1 and 64 SECTION statements (name and length in bars) that fit the brief; HARMONY and "
+    "TRACK statements are optional. Use only the constructs of the reference below. Write original music: never "
+    "imitate an artist or an existing song.";
+
+const char* kPlanSystemV2 =
+    "You are the lead composer planning a song session in MidiGenesis. Reply with exactly one plan in MGL (the text "
+    "form that starts with the line 'MGL 1') and nothing else: no prose and no code fences. Write original music: "
+    "never imitate an artist or an existing song, and never quote existing melodies.\n"
+    "\n"
+    "Plan rules (all are checked; a plan that breaks one is sent back with the findings):\n"
+    "1. Give the song a COMPOSITION title, a KEY, one TEMPO, one METER and SECTIONs that play in order from bar 1, "
+    "each with TYPE and ENERGY (SECTION VERSE1 8 BARS { TYPE VERSE; ENERGY 0.5; HARMONY verse }). Follow the key, "
+    "tempo, metre and length the brief gives.\n"
+    "2. Section lengths: every section is 8 to 16 bars and a multiple of 4; only an INTRO or OUTRO may be 4 bars. "
+    "Never pad a song with one long section; repeat sections instead.\n"
+    "3. Harmony is required: one HARMONY loop of 4 bars per section type, used by its sections. A loop's length must "
+    "divide the length of every section that uses it.\n"
+    "4. Tracks are required: a BASS track, at least one harmony part (PAD, PIANO, CHORDS, STRINGS or ARPEGGIO) and a "
+    "LEAD; add DRUMS unless the brief excludes them. Every TRACK has ROLE and REGISTER (drums need no REGISTER).\n"
+    "5. Register layout for the whole mix: the bass stays at or above E1; every accompaniment part spans at least 24 "
+    "semitones (a bi_* bass engine at least 15); two sustained harmony parts never share a band (only the LEAD may "
+    "overlap one accompaniment part); keep each part inside its role's range.\n"
+    "6. A melody THEME lasts exactly its harmony loop (or a whole multiple of it): every bar of its RHYTHM sums to the "
+    "metre, no note crosses a bar line, and notes on strong beats are chord tones of the chord sounding there. The "
+    "chorus peak is higher than any verse note.\n"
+    "7. Contrast between sections comes from harmony, register and density: use IN <SECTION> { ENGINE ...; DENSITY "
+    "...; MUTE } overrides. Mute the drums in the intro.\n"
+    "8. Avoid list: never use the engines cpx_contrary_motion, vl_register_aware, vl_contrary_outer, "
+    "cnf_fugal_exposition or expect_phrase_arch, and do not rely on FOLLOW, VARIATION, DEVELOPMENT, VOICING or "
+    "ENERGY ... TO (they are recorded but not realised).\n"
+    "9. No URLs, paths, code or copied music.\n"
+    "Use only the constructs of the reference below.";
+
+const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
+
+const char* kPlanRepairV2 =
+    "Your plan was rejected. Each line gives the check, where, what was found and what is required:\n"
+    "{{FAILED_CHECKS}}\n"
+    "\n"
+    "{{LINT_REPORT}}\n"
+    "\n"
+    "Fix exactly these problems and change nothing else; keep following the plan rules. Reply with the complete "
+    "corrected MGL plan only.";
+
+// ---- melody hooks (v1: MG-202 melody specialist; v2: lab K5 docs/lab/prompt-kit/05-s2-hook-themes.md) ----
+const char* kMelodySystemV1 =
+    "You are the melody specialist role of an offline-first MIDI composition tool. Propose original short hooks as scale degrees "
+    "(0 = tonic, negative below) with note values as fractions of a whole note that fill the given bars exactly. Answer with one JSON "
+    "object only: {\"hooks\": [{\"degrees\": [integers], \"rhythm\": [\"1/8\", ...]}]}. Never quote existing melodies or songs.";
+
+const char* kMelodySystemV2 =
+    "You are the melody specialist role of an offline-first MIDI composition tool. Propose original short hooks as scale degrees "
+    "(0 = tonic, negative below) with note values as fractions of a whole note. Answer with one JSON object only: "
+    "{\"hooks\": [{\"degrees\": [integers], \"rhythm\": [\"1/8\", ...]}]}. Never quote existing melodies or imitate an artist.\n"
+    "Melody rules (all are checked; a hook that breaks one is not used):\n"
+    "1. LENGTH: the note values fill the given bars exactly; no note crosses a bar line.\n"
+    "2. STRONG BEATS: every note that starts on a strong beat is a chord tone of the chord sounding there (the chords "
+    "per beat are listed; 9ths, 11ths and 13ths count when the symbol has them).\n"
+    "3. STEPS: most moves are steps (1 or 2 semitones), with passing and neighbour tones on weak beats; do not outline "
+    "chords note by note and do not run only steps.\n"
+    "4. SHAPE: include one contour gesture (a leap of 3 to 7 semitones up, then a fall back by step); avoid "
+    "chant-only lines.\n"
+    "5. RANGE: stay inside the degree range given.\n"
+    "Give each hook a different rhythm profile.";
+
+const char* kMelodyUserV2 =
+    "Key: {{KEY}}\nMeter: {{METER}}\nBars: {{BARS}}\nHooks wanted: {{COUNT}}\nDegree range: {{RANGE}}\n"
+    "Chords per beat:\n{{CHORD_SLOTS}}\nReply with the hooks JSON only.";
+
+// ---- critic MGL diff (lab K6: docs/lab/prompt-kit/06-s5-critique-diff.md) ----
+const char* kCriticSystem =
+    "You revise one MidiGenesis song by editing its MGL plan. You do not write prose reviews. Answer with one JSON "
+    "object matching this contract and nothing else:\n"
+    "{\"schema\": \"mg.critic.mgl_diff/1\", \"base_revision\": string, \"changes\": [{\"op\": \"replace\" | \"add\" | "
+    "\"remove\", \"statement\": \"TRACK name\" | \"THEME name\" | \"HARMONY name\" | \"SECTION name\", \"new\": the full "
+    "new statement (absent for remove), \"evidence\": [fact ids], \"expected\": the measured value it should move}]}\n"
+    "Rules:\n"
+    "- Work only from the FACTS given (and from tool results you obtain). Every change cites fact ids (F1, F2, ...) "
+    "marked ! and the measured value it should move. Never claim something you did not measure; you have not heard "
+    "the song.\n"
+    "- Change at most 3 statements. Prefer, in order: register bands, engine choice per section (IN <SECTION> "
+    "ENGINE), DENSITY or MUTE per section, a theme rewrite (it must keep the melody rules), section lengths.\n"
+    "- Never touch locked items: {{LOCKS}}.\n"
+    "- Metrics are alarms, not goals: fix values outside their bands; do not push in-band values further.\n"
+    "- If no fact is marked !, return an empty change list.\n"
+    "- Write original music only: no artist names, no copied music.";
+
+const char* kCriticUser =
+    "Current plan (revision {{REV}}):\n{{MGL_PLAN}}\n\nFACTS (computed offline; ! = outside its band):\n{{FACTS_BLOCK}}\n"
+    "Reply with the change JSON only.";
+
+const char* kCriticRepair =
+    "Your change list was not applied: {{REASON}}\nReturn the JSON again with that change fixed or removed. Keep the "
+    "other changes as they were.";
+
+// ---- album bible (lab K1: docs/lab/prompt-kit/01-album-bible.md) ----
+const char* kAlbumBibleSystem =
+    "You plan an original album for MidiGenesis, an offline MIDI composition tool. You write the album bible only: "
+    "no songs, no notes beyond the album motifs. Never imitate an artist, a band or an existing song, and never quote "
+    "existing melodies. Answer with one JSON object that matches this contract and nothing else:\n"
+    "{\"schema\": \"mg.album.bible/1\", \"title\": string (at most 64), \"concept\": string (at most 400, words only), "
+    "\"tempo_band\": [lo, hi] (40..220, hi - lo <= 40), \"meter_default\": \"4/4\" | \"3/4\" | \"6/8\", \"key_set\": "
+    "[\"D_MINOR\", ...] (3 to 5), \"harmonic_signature\": {\"romans\": \"bVI bVII i\", \"use\": string}, \"palette\": "
+    "[{\"part\": NAME, \"role\": ROLE, \"program\": 0..127, \"register\": \"E1..G2\"}] (4 to 8), \"motifs\": [{\"name\": "
+    "\"ALB_A\", \"motif\": \"D4 F4 E4 R A4\", \"rhythm\": \"1/4 1/8 1/8 1/4 1/4\", \"bars\": 1 | 2, \"character\": "
+    "string}] (2 or 3), \"transforms_allowed\": [\"TRANSPOSE\", \"INVERT\", \"RETROGRADE\", \"AUGMENT\"]}\n"
+    "Rules:\n"
+    "- Tempo band: a range of at most 40 BPM. Key set: 3 to 5 related keys written TONIC_MODE.\n"
+    "- Harmonic signature: a short chord shape in roman numerals that tracks may reuse.\n"
+    "- Palette: 4 to 8 parts, each with a role (LEAD, BASS, PAD, PIANO, CHORDS, ARPEGGIO, STRINGS, BRASS, DRUMS), a "
+    "GM program and a REGISTER band. Plan registers for the whole mix: bands may touch but not overlap except LEAD "
+    "with one accompaniment part. Bass lowest note E1. Accompaniment parts need at least 24 semitones. Keep each "
+    "band inside its role's range: bass 28..67, lead 36..96, pad 36..96, strings 28..103, brass 34..84, piano "
+    "21..108, chords 28..103, arpeggio 48..96 (MIDI note numbers).\n"
+    "- Album motifs: 2 or 3, each 1 to 2 bars in 4/4, MGL MOTIF and RHYTHM tokens. Each bar sums to a whole note. "
+    "Strong beats (1 and 3) on chord tones of the signature's first chord; 60-75% of moves are steps.";
+
+const char* kAlbumBibleUser =
+    "Album brief: {{ALBUM_BRIEF}}\nNumber of tracks: {{N_TRACKS}}\nOptional mood words: {{MOOD_WORDS}}\n"
+    "Reply with the album bible JSON only.";
+
+const char* kAlbumBibleRepair =
+    "Your album bible was rejected by these checks:\n{{FAILED_CHECKS}}\nFix only those fields and return the complete "
+    "JSON again. Keep every field that passed unchanged.";
+
+// ---- track list and arc (lab K2: docs/lab/prompt-kit/02-tracklist-arc.md) ----
+const char* kTrackListSystem =
+    "You sequence an original album for MidiGenesis from its approved album bible. Answer with one JSON object that "
+    "matches this contract and nothing else. Do not name artists or existing songs.\n"
+    "{\"schema\": \"mg.album.track_list/1\", \"tracks\": [{\"slot\": 1..N, \"working_title\": string (at most 48), "
+    "\"energy\": 0..1, \"brightness\": 0..1, \"tempo\": integer inside the tempo band, \"key\": one of the key set, "
+    "\"meter\": \"4/4\" | \"3/4\" | \"6/8\", \"form_template\": name, \"length_bars\": 32..160, \"album_motif\": name, "
+    "\"transform\": \"TRANSPOSE 5\" | \"INVERT\" | ..., \"role_in_arc\": string (at most 120)}]}\n"
+    "Arc template (follow it):\n"
+    "- Track 1 has the highest energy and brightness of the first half.\n"
+    "- Energy alternates up and down between neighbouring tracks (no three rising or three falling in a row).\n"
+    "- Tempo peaks in the middle third of the album.\n"
+    "- The last track is calmer than the album mean but not the lowest energy of all.\n"
+    "- Neighbouring tracks never share all three of key, tempo (within 4 BPM) and form template.\n"
+    "- Key flow between neighbours is a tie-break only; do not order by similarity.\n"
+    "Every track reuses at least one album motif with one allowed transform; every album motif is used at least once. "
+    "Write original music only.";
+
+const char* kTrackListUser =
+    "Album bible (approved): {{BIBLE_JSON}}\nForm templates you may use: {{FORM_TEMPLATES}}\nReply with the track list JSON only.";
+
+const char* kTrackListRepair =
+    "The track list breaks these arc rules: {{FAILED_ARC_RULES}} (values: {{ARC_TABLE}}).\n"
+    "Change energy, tempo or slot only for the tracks named. Return the complete JSON again.";
+
+// ---- pairwise judge (lab K7: docs/lab/prompt-kit/07-pairwise-judge.md) ----
+const char* kJudgeSystem =
+    "You compare two versions of the same original song from measured facts. You have not heard them and must not "
+    "claim to. First list evidence for each version, then give a verdict. Answer with one JSON object matching this "
+    "contract and nothing else: {\"schema\": \"mg.judge.pairwise/1\", \"evidence\": {\"<label>\": [string] (1 to 5 "
+    "each, at most 120 characters, citing only the facts given)}, \"verdict\": \"<label>\" | \"tie\", \"confidence\": "
+    "\"low\" | \"medium\" | \"high\", \"decisive_fact\": string}. Version labels are arbitrary; their order means nothing.\n"
+    "Judge, in this order: the hook (repetition in every chorus, distinctiveness, chorus peak), melody-chord fit, "
+    "melodic shape bands, section contrast, register clarity. Metric values inside their bands are equally good; do not "
+    "prefer a version for being further inside a band.";
+
+const char* kJudgeUser =
+    "Brief: {{BRIEF}}\nVersion {{L1}}:\n{{FACTS_1}}\nVersion {{L2}}:\n{{FACTS_2}}\nReply with the verdict JSON only.";
+
+const char* kJudgeFormatRepair = "Your reply was not the JSON object required. Reply with the verdict JSON only.";
+
+constexpr const char* kLabPlan = "docs/lab/prompt-kit/04-s1-mgl-plan.md";
+
+std::vector<PromptEntry> buildCatalogue() {
+    std::vector<PromptEntry> v = {
+        {"album.bible.repair", 1, "repair turn of the album bible (one line per failed check)", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleRepair},
+        {"album.bible.system", 1, "album bible: concept, tempo band, key set, signature, palette, motifs (JSON)", "docs/lab/prompt-kit/01-album-bible.md",
+         kAlbumBibleSystem},
+        {"album.bible.user", 1, "album bible user turn", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleUser},
+        {"album.tracklist.repair", 1, "repair turn of the track list (arc rules)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListRepair},
+        {"album.tracklist.system", 1, "track list with arc slots (JSON)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListSystem},
+        {"album.tracklist.user", 1, "track list user turn", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListUser},
+        {"critic.mgl_diff.repair", 1, "repair turn of a critic diff that was not applied", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticRepair},
+        {"critic.mgl_diff.system", 1, "critic answers with an MGL statement diff citing facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticSystem},
+        {"critic.mgl_diff.user", 1, "critic user turn: plan and numbered facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticUser},
+        {"judge.pairwise.format_repair", 1, "format repair of a judge reply", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeFormatRepair},
+        {"judge.pairwise.system", 1, "pairwise judge from facts, both orders", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeSystem},
+        {"judge.pairwise.user", 1, "pairwise judge user turn", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeUser},
+        {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
+        {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
+        {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
+        {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
+        {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
+        {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
+    };
+    std::sort(v.begin(), v.end(), [](const PromptEntry& a, const PromptEntry& b) { return a.id != b.id ? a.id < b.id : a.version < b.version; });
+    return v;
+}
+
+bool placeholderChar(char c) { return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
+
+// Calls f(start, end, name) for every {{NAME}} occurrence.
+template <class F>
+void forEachPlaceholder(std::string_view t, F&& f) {
+    std::size_t pos = 0;
+    while ((pos = t.find("{{", pos)) != std::string_view::npos) {
+        std::size_t end = t.find("}}", pos + 2);
+        if (end == std::string_view::npos) return;
+        const std::string_view name = t.substr(pos + 2, end - pos - 2);
+        if (!name.empty() && std::all_of(name.begin(), name.end(), placeholderChar)) {
+            f(pos, end + 2, std::string(name));
+            pos = end + 2;
+        } else {
+            pos += 2;
+        }
+    }
+}
+
+std::string renderOrDie(const char* id, int version, const std::map<std::string, std::string>& values) {
+    const PromptEntry* e = findPrompt(id, version);
+    if (!e) return {};
+    auto r = renderPrompt(*e, values);
+    return r.ok() ? r.value() : std::string();
+}
+
+std::string trim(std::string_view s) {
+    std::size_t a = 0, b = s.size();
+    while (a < b && std::isspace(static_cast<unsigned char>(s[a]))) ++a;
+    while (b > a && std::isspace(static_cast<unsigned char>(s[b - 1]))) --b;
+    return std::string(s.substr(a, b - a));
+}
+
+// Statement keys ("KEYWORD NAME") of a plan text, by line: TRACK, THEME, HARMONY (no name = main) and SECTION.
+std::set<std::string> statementKeys(std::string_view plan) {
+    std::set<std::string> keys;
+    std::size_t start = 0;
+    while (start < plan.size()) {
+        std::size_t end = plan.find('\n', start);
+        if (end == std::string_view::npos) end = plan.size();
+        const std::string line = trim(plan.substr(start, end - start));
+        start = end + 1;
+        for (const char* kw : {"TRACK", "THEME", "HARMONY", "SECTION"}) {
+            const std::string k(kw);
+            if (line.rfind(k + " ", 0) != 0 && line.rfind(k + "{", 0) != 0) continue;
+            std::string rest = trim(std::string_view(line).substr(k.size()));
+            std::string name;
+            for (char c : rest) {
+                if (std::isspace(static_cast<unsigned char>(c)) || c == '{') break;
+                name += c;
+            }
+            keys.insert(k + " " + (name.empty() ? std::string("main") : name));
+        }
+    }
+    return keys;
+}
+
+bool validKeyword(const std::string& statement) {
+    for (const char* kw : {"TRACK ", "THEME ", "HARMONY ", "SECTION "})
+        if (statement.rfind(kw, 0) == 0 && statement.size() > std::string(kw).size()) return true;
+    return false;
+}
+
+std::string nameOf(const std::string& statement) {
+    const auto sp = statement.find(' ');
+    return sp == std::string::npos ? statement : statement.substr(sp + 1);
+}
+
+Json criticDiffSchema() {
+    return Json::parse(R"({"type":"object","properties":{"schema":{"type":"string"},"base_revision":{"type":"string"},)"
+                       R"("changes":{"type":"array","maxItems":3,"items":{"type":"object","properties":{)"
+                       R"("op":{"type":"string","enum":["replace","add","remove"]},"statement":{"type":"string"},"new":{"type":"string"},)"
+                       R"("evidence":{"type":"array","items":{"type":"string"}},"expected":{"type":"string"}},)"
+                       R"("required":["op","statement","evidence","expected"],"additionalProperties":false}}},)"
+                       R"("required":["schema","base_revision","changes"],"additionalProperties":false})")
+        .take();
+}
+
+ai::StructuredRequest simpleRequest(const std::string& model, std::string system, std::string user, int maxTokens) {
+    ai::StructuredRequest r;
+    r.model = model;
+    r.system = std::move(system);
+    r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});
+    r.maxTokens = maxTokens;
+    return r;
+}
+
+std::uint64_t splitmix(std::uint64_t& x) {
+    std::uint64_t z = (x += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
+
+}  // namespace
+
+std::string PromptEntry::hash() const { return sha256Hex(text); }
+
+const std::vector<PromptEntry>& promptCatalogue() {
+    static const std::vector<PromptEntry> v = buildCatalogue();
+    return v;
+}
+
+const PromptEntry* findPrompt(std::string_view id, int version) {
+    const PromptEntry* best = nullptr;
+    for (const auto& e : promptCatalogue()) {
+        if (e.id != id) continue;
+        if (version == 0 ? (!best || e.version > best->version) : e.version == version) best = &e;
+    }
+    return best;
+}
+
+Json promptCatalogueJson() {
+    Json a = Json::array();
+    for (const auto& e : promptCatalogue()) {
+        Json o = Json::object();
+        o["id"] = Json(e.id);
+        o["version"] = Json(e.version);
+        o["purpose"] = Json(e.purpose);
+        o["labSource"] = Json(e.labSource);
+        o["hash"] = Json(e.hash());
+        o["bytes"] = Json(static_cast<std::int64_t>(e.text.size()));
+        Json ph = Json::array();
+        for (const auto& p : promptPlaceholders(e.text)) ph.push(Json(p));
+        o["placeholders"] = ph;
+        a.push(o);
+    }
+    return a;
+}
+
+std::vector<std::string> promptPlaceholders(std::string_view text) {
+    std::set<std::string> s;
+    forEachPlaceholder(text, [&](std::size_t, std::size_t, std::string name) { s.insert(std::move(name)); });
+    return {s.begin(), s.end()};
+}
+
+Result<std::string> renderPrompt(const PromptEntry& entry, const std::map<std::string, std::string>& values) {
+    const auto names = promptPlaceholders(entry.text);
+    for (const auto& n : names)
+        if (!values.count(n)) return fail("orch.prompt.missing_value", "prompt " + entry.id + " v" + std::to_string(entry.version) + " needs a value for {{" + n + "}}");
+    for (const auto& [k, v] : values)
+        if (std::find(names.begin(), names.end(), k) == names.end())
+            return fail("orch.prompt.unknown_value", "prompt " + entry.id + " v" + std::to_string(entry.version) + " has no placeholder {{" + k + "}}");
+    std::string out;
+    std::size_t last = 0;
+    forEachPlaceholder(entry.text, [&](std::size_t a, std::size_t b, const std::string& name) {
+        out.append(entry.text, last, a - last);
+        out += values.at(name);  // literal: never re-expanded
+        last = b;
+    });
+    out.append(entry.text, last, std::string::npos);
+    return out;
+}
+
+const std::vector<std::string>& planAvoidEngines() {
+    static const std::vector<std::string> v = {"cpx_contrary_motion", "vl_register_aware", "vl_contrary_outer", "cnf_fugal_exposition", "expect_phrase_arch"};
+    return v;
+}
+
+const std::vector<std::string>& planUnrealisedConstructs() {
+    static const std::vector<std::string> v = {"FOLLOW", "VARIATION", "DEVELOPMENT", "VOICING", "ENERGY ... TO"};
+    return v;
+}
+
+bool isStrongBeat(int beat, int beatsPerBar) { return beat == 1 || (beatsPerBar >= 4 && beat == 3); }
+
+std::string formatChordSlots(const std::vector<MelodyChordSlot>& slots, int beatsPerBar, bool flats) {
+    std::string out;
+    for (const auto& s : slots) {
+        out += "bar " + std::to_string(s.bar) + " beat " + std::to_string(s.beat) + (isStrongBeat(s.beat, beatsPerBar) ? " (strong)" : "") + ": " +
+               (s.symbol.empty() ? std::string("no chord") : s.symbol);
+        if (!s.pitchClasses.empty()) {
+            out += " (";
+            for (std::size_t i = 0; i < s.pitchClasses.size(); ++i) out += (i ? " " : "") + theory::spellPitchClass(((s.pitchClasses[i] % 12) + 12) % 12, flats);
+            out += ")";
+        }
+        out += "\n";
+    }
+    return out;
+}
+
+ai::StructuredRequest criticDiffRequest(std::string_view planMgl, std::string_view revision, const std::vector<CriticFact>& facts,
+                                        const std::vector<std::string>& locks, const std::string& model, int maxTokens) {
+    std::string lockText;
+    for (const auto& l : locks) lockText += (lockText.empty() ? "" : ", ") + l;
+    std::string factText;
+    for (const auto& f : facts) factText += f.id + (f.flagged ? " ! " : "   ") + f.text + "\n";
+    if (factText.empty()) factText = "(no facts)\n";
+    auto r = simpleRequest(model, renderOrDie("critic.mgl_diff.system", 1, {{"LOCKS", lockText.empty() ? std::string("none") : lockText}}),
+                           renderOrDie("critic.mgl_diff.user", 1,
+                                       {{"REV", std::string(revision)}, {"MGL_PLAN", std::string(planMgl)}, {"FACTS_BLOCK", factText}}),
+                           maxTokens);
+    r.outputSchema = criticDiffSchema();
+    return r;
+}
+
+CriticDiffCheck checkCriticDiff(const Json& reply, std::string_view planMgl, std::string_view revision, const std::vector<CriticFact>& facts,
+                                const std::vector<std::string>& locks) {
+    CriticDiffCheck out;
+    auto reject = [&](std::string why) {
+        out.ok = false;
+        out.changes.clear();
+        out.reasons.push_back(std::move(why));
+        return out;
+    };
+    if (!reply.isObject()) return reject("the reply is not a JSON object");
+    if (reply["schema"].asString() != kCriticDiffSchema) return reject(std::string("schema must be ") + kCriticDiffSchema);
+    if (reply["base_revision"].asString() != revision)
+        return reject("base_revision '" + reply["base_revision"].asString() + "' is not the current revision '" + std::string(revision) + "'");
+    const Json& changes = reply["changes"];
+    if (!changes.isArray()) return reject("changes must be an array");
+    if (changes.size() > kMaxCriticDiffChanges) return reject("at most 3 changes are allowed, got " + std::to_string(changes.size()));
+    const auto keys = statementKeys(planMgl);
+    std::size_t index = 0;
+    for (const auto& c : changes.asArray()) {
+        ++index;
+        const std::string at = "change " + std::to_string(index) + ": ";
+        if (!c.isObject()) return reject(at + "not an object");
+        CriticDiffChange ch;
+        ch.op = c["op"].asString();
+        ch.statement = trim(c["statement"].asString());
+        ch.newText = trim(c["new"].isString() ? c["new"].asString() : std::string());
+        ch.expected = c["expected"].isString() ? c["expected"].asString() : std::string();
+        if (ch.op != "replace" && ch.op != "add" && ch.op != "remove") return reject(at + "op must be replace, add or remove");
+        if (!validKeyword(ch.statement)) return reject(at + "statement must be TRACK, THEME, HARMONY or SECTION with a name");
+        const bool exists = keys.count(ch.statement) > 0;
+        if ((ch.op == "replace" || ch.op == "remove") && !exists) return reject(at + ch.statement + " is not in the plan");
+        if (ch.op == "add" && exists) return reject(at + ch.statement + " already exists; use replace");
+        if (ch.op == "remove" && !ch.newText.empty()) return reject(at + "remove takes no new statement");
+        if (ch.op != "remove") {
+            const std::string& k = ch.statement;
+            if (ch.newText.rfind(k, 0) != 0 || (ch.newText.size() > k.size() && !std::isspace(static_cast<unsigned char>(ch.newText[k.size()])) && ch.newText[k.size()] != '{'))
+                return reject(at + "the new statement must start with " + k);
+        }
+        if (ch.expected.empty() || ch.expected.size() > 200) return reject(at + "expected must name the measured value it should move (at most 200 characters)");
+        const Json& ev = c["evidence"];
+        if (!ev.isArray() || ev.size() == 0) return reject(at + "every change cites at least one fact id");
+        for (const auto& e : ev.asArray()) {
+            const std::string id = e.isString() ? e.asString() : std::string();
+            auto f = std::find_if(facts.begin(), facts.end(), [&](const CriticFact& x) { return x.id == id; });
+            if (f == facts.end()) return reject(at + "cites " + (id.empty() ? std::string("a non-string id") : id) + ", which is not a given fact");
+            if (!f->flagged) return reject(at + "cites " + id + ", which is in band (not marked !)");
+            ch.evidence.push_back(id);
+        }
+        for (const auto& l : locks)
+            if (ch.statement == l || nameOf(ch.statement) == l) return reject(at + ch.statement + " is locked");
+        out.changes.push_back(std::move(ch));
+    }
+    out.ok = true;
+    return out;
+}
+
+ai::StructuredRequest albumBibleRequest(std::string_view albumBrief, int tracks, std::string_view moodWords, const std::string& model, int maxTokens) {
+    return simpleRequest(model, findPrompt("album.bible.system", 1)->text,
+                         renderOrDie("album.bible.user", 1,
+                                     {{"ALBUM_BRIEF", std::string(albumBrief)},
+                                      {"N_TRACKS", std::to_string(tracks)},
+                                      {"MOOD_WORDS", moodWords.empty() ? std::string("none") : std::string(moodWords)}}),
+                         maxTokens);
+}
+
+ai::StructuredRequest trackListRequest(std::string_view bibleJson, std::string_view formTemplates, const std::string& model, int maxTokens) {
+    return simpleRequest(model, findPrompt("album.tracklist.system", 1)->text,
+                         renderOrDie("album.tracklist.user", 1, {{"BIBLE_JSON", std::string(bibleJson)}, {"FORM_TEMPLATES", std::string(formTemplates)}}),
+                         maxTokens);
+}
+
+std::array<JudgeRun, 2> pairwiseJudgeRequests(std::string_view brief, std::string_view factsA, std::string_view factsB, std::uint64_t labelSeed,
+                                              const std::string& model, int maxTokens) {
+    static const std::string alphabet = "CDEFGHJKMNPQRSTVWXYZ23456789";
+    std::uint64_t state = labelSeed;
+    std::vector<std::string> labels;
+    while (labels.size() < 4) {
+        const std::uint64_t r = splitmix(state);
+        std::string l = {alphabet[r % alphabet.size()], alphabet[(r / alphabet.size()) % alphabet.size()]};
+        if (std::find(labels.begin(), labels.end(), l) == labels.end()) labels.push_back(l);
+    }
+    std::array<JudgeRun, 2> runs;
+    for (int i = 0; i < 2; ++i) {
+        JudgeRun& run = runs[static_cast<std::size_t>(i)];
+        run.swapped = i == 1;
+        run.firstLabel = labels[static_cast<std::size_t>(2 * i)];
+        run.secondLabel = labels[static_cast<std::size_t>(2 * i + 1)];
+        run.request = simpleRequest(model, findPrompt("judge.pairwise.system", 1)->text,
+                                    renderOrDie("judge.pairwise.user", 1,
+                                                {{"BRIEF", std::string(brief)},
+                                                 {"L1", run.firstLabel},
+                                                 {"FACTS_1", std::string(run.swapped ? factsB : factsA)},
+                                                 {"L2", run.secondLabel},
+                                                 {"FACTS_2", std::string(run.swapped ? factsA : factsB)}}),
+                                    maxTokens);
+    }
+    return runs;
+}
+
+}  // namespace mg::orch
