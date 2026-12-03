@@ -1,0 +1,426 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+10.48550/arxiv.2206.01962,Formal Specifications from Natural Language,2022,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1016/j.knosys.2025.115177,NL2ACSL : Interactively translating natural language to ANSI C specification language with large language models,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-981-96-0617-7_1,NL2CTL: Automatic Generation of Formal Requirements Specifications via Large Language Models,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/icse55347.2025.00129,SpecGen: Automated Generation of Formal Program Specifications via Large Language Models,2025,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/qrs62785.2024.00029,Learning from Failures: Translation of Natural Language Requirements into Linear Temporal Logic with Large Language Models,2024,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3808332,Expecto: Extracting Formal Specifications from Natural Language Description for Trustworthy Oracles,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2310.14053,Beyond Accuracy: Evaluating Self-Consistency of Code Large Language Models with IdentityChain,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1038/s41586-026-10549-w,Evaluating large language models for accuracy incentivizes hallucinations,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-3-031-37703-7_18,nl2spec: Interactively Translating Unstructured Natural Language to Temporal Logics with Large Language Models,2023,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/tps-isa62245.2024.00048,Translating Natural Language Specifications into Access Control Policies by Leveraging Large Language Models,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/ase63991.2025.00104,Bridging Natural Language and Formal Specification–Automated Translation of Software Requirements to LTL via Hierarchical Semantics Decomposition Using LLMs,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/icra48891.2023.10161125,Data-Efficient Learning of Natural Language to Linear Temporal Logic Translators for Robot Task Specification,2023,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2309.03409,Large Language Models as Optimizers,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1145/3716550.3725163,A gray box approach for Large Language Model-guided Natural Language to Temporal Logic Automatic Translation,2025,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/ictai.2013.116,From Natural Language Requirements to Formal Specification Using an Ontology,2013,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2502.11167,SURGE: On the Potential of Large Language Models as General-Purpose Surrogate Code Executors,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2608.28481,NL2AGBench: Benchmarking LLM Auto-Formalization for AlphaGeometry,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2402.13740,From Text to CQL: Bridging Natural Language and Corpus Search Engine,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2510.05774,ConstraintLLM: A Neuro-Symbolic Framework for Industrial-Level Constraint Programming,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2507.04857,Supporting Software Formal Verification with Large Language Models: An Experimental Study,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2606.30441,Translating Natural Language to Strategic Temporal Specifications via LLMs,2026,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2607.18029,Natural Language Access to Domain-Specific Metadata: A Reusable Framework for LLM Query Generation,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2109.12211,Style Control for Schema-Guided Natural Language Generation,2021,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2505.20658,Enhancing Transformation from Natural Language to Signal Temporal Logic Using LLMs with Diverse External Knowledge,2025,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2503.15840,Automatic Generation of Safety-compliant Linear Temporal Logic via Large Language Model: A Self-supervised Framework,2025,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2408.00800,Chatbot-Based Ontology Interaction Using Large Language Models and Domain-Specific Standards,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2505.17136,Foundation Models for Geospatial Reasoning: Assessing Capabilities of Large Language Models in Understanding Geometries and Topological Spatial Relations,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.20537/2076-7633-2024-16-7-1703-1713,Generating database schema from requirement specification based on natural language processing and large language model,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-1-4757-1885-0_4,Formal Specification of the Algorithm,1986,C01-R3,irrelevant,exclude,not a study
+10.1017/cbo9780511897696.016,Model theoretic semantics and natural language,1975,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.5220/0002546104290433,A FORMAL LANGUAGE FOR MODEL TRANSFORMATION SPECIFICATION,2005,C01-R3,irrelevant,exclude,not a study
+10.1109/sp.1984.10008,Practical Experience with an Ada-Based Formal Specification/Language on a Large Project,1984,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/2026.mathnlp-main.14,Improving Natural-Language Combinatorial-Optimization Accuracy in Resource-Constrained Language Models via Formal Abstractions,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-1-4471-0791-0_2,Schema Language,1999,C01-R3,irrelevant,exclude,not a study
+10.1017/cbo9780511569777.011,Additional language constructs,1992,C01-R3,irrelevant,exclude,not a study
+10.1007/978-1-4419-0941-1_8,Formal Model for Program Analysis,2009,C01-R3,irrelevant,exclude,not a study
+10.1007/978-1-4615-5265-9_4,Language Definition,2000,C01-R3,irrelevant,exclude,not a study
+10.5353/th_b3120740,Formal data flow diagrams (FDFD) : a petri-net based requirements specification language,,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/11428817_45,Automatic Transition of Natural Language Software Requirements Specification into Formal Presentation,2005,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/cyberneticscom.2012.6381636,Translating software requirements from natural language to formal specification,2012,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.2139/ssrn.6874961,Token Pagination: A Formal Framework for Context-bounded Inference in Enterprise Large Language Model Systems,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.naacl-long.459,Mustango: Toward Controllable Text-to-Music Generation,2024,C01-R3,mixed,include,
+10.48550/arxiv.2302.04456,ERNIE-Music: Text-to-Waveform Music Generation with Diffusion Models,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/taslp.2024.3399026,Music ControlNet: Multiple Time-Varying Controls for Music Generation,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3714457,Natural Language Processing Methods for Symbolic Music Generation and Information Retrieval: A Survey,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1162/coli_a_00486,Measuring Attribution in Natural Language Generation Models,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/cai59869.2024.00146,JEN-1: Text-Guided Universal Music Generation with Omnidirectional Diffusion Models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.3390/electronics14061197,"AI-Enabled Text-to-Music Generation: A Comprehensive Review of Methods, Frameworks, and Future Directions",2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2602.17769,MusicSem: A Semantically Rich Language--Audio Dataset of Natural Music Descriptions,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1080/09298215.2018.1488878,Natural language processing for music knowledge discovery,2018,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/icassp49660.2025.10889289,Diffusion based Text-to-Music Generation with Global and Local Text based Conditioning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2411.12641,Improving Controllability and Editability for Pretrained Text-to-Music Generation Models,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2608.03999,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2611.00685,Text-to-music Generation via Structured Captions AND Interpretable Evaluation,2026,C01-R3,supports,include,
+10.18653/v1/w16-6617,Evaluative Pattern Extraction for Automated Text Generation,2016,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/w19-8604,Rethinking Text Attribute Transfer: A Lexical Analysis,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-94-009-3645-4_7,Rhetorical Structure Theory: Description and Construction of Text Structures,1987,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/icdim.2010.5664648,Text data compression ratio as a text attribute for a language-independent text art extraction method,2010,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.3115/1708322.1708375,From TUNA attribute sets to Portuguese text,2008,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.25236/ajcis.2024.071216,Integrating Natural Language Processing and Audio Generation: A Study on Text-to-Music Generation Models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2022.gem-1.20,Towards Attribute-Entangled Controllable Text Generation: A Pilot Study of Blessing Generation,2022,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.3115/1118253.1118276,Enriching partially-specified representations for text realization using an attribute grammar,2000,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.70675/21085252zf3b4z4a87z89e2z2cf7a292ea4b,Python code generation from a natural language description,,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-1-4612-3846-1_2,Text Generation: The Problem of Text Structure,1988,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1017/cbo9780511519857.008,Beyond Text Generation,2000,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2023.emnlp-main.512,Air-Decoding: Attribute Distribution Reconstruction for Decoding-Time Controllable Text Generation,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-94-009-3645-4_29,Metacomments in Text Generation,1987,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1075/nlp.5.c5,Chapter 5. Text mining,2007,C01-R3,irrelevant,exclude,not a study
+10.1075/nlp.5.c3,Chapter 3. Information extraction,2007,C01-R3,irrelevant,exclude,not a study
+10.48550/arxiv.2003.01200,Natural Language Processing Advancements By Deep Learning: A Survey,2020,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1016/j.neucom.2023.126232,A systematic review of hate speech automatic detection using natural language processing,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1038/s41398-023-02592-2,Natural language processing for mental health interventions: a systematic review and research framework,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.2139/ssrn.7446803,A Bilingual Synthetic Speech-to-Text-to-Indian Sign Language Error-Propagation Benchmark,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.5281/zenodo.24691637,Cascaded versus Direct Speech Translation: An Error-Propagation Study Across 22 Indian and Major Foreign Languages,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.3390/computers15040222,An Empirical Comparison of Cascade and Direct End-to-End Speech Translation for Low-Resource Language Pair,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1371/journal.pone.0112774,Negation’s Not Solved: Generalizability Versus Optimizability in Clinical Natural Language Processing,2014,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/taslp.2023.3328283,End-to-End Speech Recognition: A Survey,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.1904.00784,A Survey of Code-switched Speech and Language Processing,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.20944/preprints202602.1531.v1,End-to-End ASR Conformers: Revolutionizing Hearing-to-Speech-to-Writing Language Processing Frameworks,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2026.eacl-srw.41,Thesis Proposal: Development of End-to-End Speech Translation Models for Indian Languages,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2608.14588,The Hallucination Snowball: Modeling Error Propagation as State Transitions in Multi-Agent LLM Pipelines,2026,C01-R3,opposes,include,
+10.48550/arxiv.2010.00462,A survey on natural language processing (nlp) and applications in insurance,2020,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1186/s12911-015-0160-8,An end-to-end hybrid algorithm for automated medication discrepancy detection,2015,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.21437/interspeech.2024-103,Using Large Language Model for End-to-End Chinese ASR and NER,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2211.03511,End-to-End Evaluation of a Spoken Dialogue System for Learning Basic Mathematics,2022,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2007.01836,Pretrained Semantic Speech Embeddings for End-to-End Spoken Language Understanding via Cross-Modal Teacher-Student Learning,2020,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:1912.13415,End-to-end Named Entity Recognition and Relation Extraction using Pre-trained Language Models,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2105.04719,Speech2Slot: An End-to-End Knowledge-based Slot Filling from Speech,2021,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2002.10710,End-to-end Emotion-Cause Pair Extraction via Learning to Link,2020,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:1911.10750,Chinese Spelling Error Detection Using a Fusion Lattice LSTM,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2604.19221,UAF: A Unified Audio Front-end LLM for Full-Duplex Speech Interaction,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2602.07555,VISOR: VIsual Spatial Object Reasoning for Language-driven Object Navigation,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2601.03065,Towards Fine-Grained and Multi-Granular Contrastive Language-Speech Pre-training,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2110.00796,Aspect Sentiment Quad Prediction as Paraphrase Generation,2021,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2610.15459,When Messages Go Wrong: Understanding Communication Faults in LLM-Based Multi-Agent Systems,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2023.findings-emnlp.167,Large Language Models are Better Reasoners with Self-Verification,2023,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2025,C01-R3,mixed,include,
+10.18653/v1/2024.emnlp-main.714,Large Language Models Can Self-Correct with Key Condition Verification,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2601.18734,Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2409.12917,Training Language Models to Self-Correct via Reinforcement Learning,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3672456,Self-Planning Code Generation with Large Language Models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.naacl-long.52,A Closer Look at the Self-Verification Abilities of Large Language Models in Logical Reasoning,2024,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.52202/079017-1189,Plan-on-Graph: Self-Correcting Adaptive Planning of Large Language Model on Knowledge Graphs,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2404.14387,A Survey on Self-Evolution of Large Language Models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.findings-acl.924,Small Language Models Need Strong Verifiers to Self-Correct Reasoning,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2311.17311,Universal Self-Consistency for Large Language Model Generation,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.findings-acl.19,Are self-explanations from Large Language Models faithful?,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2401.10020,Self-Rewarding Language Models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2501.19306,SETS: Leveraging Self-Verification and Self-Correction for Improved Test-Time Scaling,2025,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2511.10621,SSR: Socratic Self-Refine for Large Language Model Reasoning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2506.10406,PAG: Multi-Turn Reinforced LLM Self-Correction with Policy as Generative Verifier,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2505.24230,ProofNet++: A Neuro-Symbolic System for Formal Proof Verification with Self-Correction,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2611.19122,Agent-Guided Process Verification for Mathematical Self-Correction,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2506.17417,Aha Moment Revisited: Are VLMs Truly Capable of Self Verification in Inference-time Scaling?,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2601.07180,Structured Reasoning for Large Language Models,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2506.04592,Safe: Enhancing Mathematical Reasoning in Large Language Models via Retrospective Step-aware Formal Verification,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2510.17498,Deep Self-Evolving Reasoning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2610.21151,CARE-SD: Explainable Reasoning Architecture for Local SLM Self-Disclosure Analysis in Textual Data,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2602.04413,History-Guided Iterative Visual Reasoning with Self-Correction,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2510.12157,Self-Verifying Reflection Helps Transformers with CoT Reasoning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2511.22570,DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2306.03872,Deductive Verification of Chain-of-Thought Reasoning,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1016/j.infsof.2021.106590,Automated formalization of structured natural language requirements,2021,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1007/978-3-642-14192-8_21,Ambiguity in Natural Language Software Requirements: A Case Study,2010,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/3-540-28244-0_11,Understanding Ambiguity in Requirements Engineering,2006,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+W2753794079,Using Requirement Templates to Automate Requirements Formalization,2017,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/s10515-021-00291-0,Natural language ambiguity resolution by intelligent semantic annotation of software requirements,2021,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/saner67736.2026.00099,Temporal Requirement Formalization Using Large Language Models,2026,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-3-030-44429-7_2,Generation of Formal Requirements from Structured Natural Language,2020,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/re57278.2023.00042,Towards Legal Contract Formalization with Controlled Natural Language Templates,2023,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+W851584644,Linguistic Analysis of Natural Language Engineering Requirements,2009,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2605.13817,Neurosymbolic Auditing of Natural-Language Software Requirements,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+W3166124558,Formalizing and Analyzing Requirements with FRET,2019,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-3-032-05073-1_16,From Natural Language Requirement Specifications to Logic Properties,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.13140/rg.2.2.17732.23687,Formalizing Embedded Systems Requirements in Stereotyped Natural Language,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1016/j.infsof.2026.108377,Automated formalization of probabilistic requirements from structured natural language,2026,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2609.20334,Structured Four-Stage Legal Translation: From Natural-Language Traffic Rules to PROLOG,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2606.24443,Verifiable Auto-Formalization of Mathematics Using a Relaxed Natural Formal Language,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2611.23259,Controlled Natural Language for Requirements Specification: A Systematic Literature Review,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2608.24749,From Natural Language Requirements to Graphical User Interfaces: Automated Prototyping and Verification with Pretrained Language Models,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2607.00711,ClarifyCodeBench: Evaluating LLMs on Clarifying Ambiguous Requirements for Code Generation,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:1908.04926,Reasoning-Driven Question-Answering for Natural Language Understanding,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2507.14330,Leveraging LLMs for Formal Software Requirements -- Challenges and Prospects,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2508.18675,Requirements Development and Formalization for Reliable Code Generation: A Multi-Agent Vision,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2207.00627,Interactive Learning from Natural Language and Demonstrations using Signal Temporal Logic,2022,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2611.22399,Plenty to FRET About: From Hazard Analysis to Formal Requirements for Robot-Assisted Dressing,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2211.09084,Technical Report on Neural Language Models and Few-Shot Learning for Systematic Requirements Processing in MDSE,2022,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:1911.05672,Resolvable Ambiguity,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2204.00498,Evaluating the Text-to-SQL Capabilities of Large Language Models,2022,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2306.00739,SQL-PaLM: Improved Large Language Model Adaptation for Text-to-SQL (extended),2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3737873,A Survey on Employing Large Language Models for Text-to-SQL Tasks,2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2024.findings-emnlp.481,DTS-SQL: Decomposed Text-to-SQL with Small Large Language Models,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/tkde.2025.3592032,"A Survey of Text-to-SQL in the Era of LLMs: Where Are We, and Where Are We Going?",2025,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2410.06011,Large Language Model Enhanced Text-to-SQL Generation: A Survey,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2409.02038,BEAVER: An Enterprise Benchmark for Text-to-SQL,2024,C01-R3,opposes,include,
+10.5753/stil.2025.37817,Benchmarking Large Language Models for Text-to-SQL in Brazilian Portuguese and English,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1609/aaai.v39i24.34770,CogSQL: A Cognitive Framework for Enhancing Large Language Models in Text-to-SQL Translation,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1145/3774904.3792212,SQL-Checker: Error Detection and Labeling for Text-to-SQL with Interpretability Analysis,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2023.findings-emnlp.996,Enhancing Text-to-SQL Capabilities of Large Language Models: A Study on Prompt Design Strategies,2023,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/case69030.2026.11704387,SQLBench: A Comprehensive Evaluation for Text-to-SQL Capabilities of Large Language Models,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3770855.3818164,E rror LLM: Modeling SQL Errors for Text-to-SQL Refinement,2026,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2401.12379,Analyzing the Effectiveness of Large Language Models on Text-to-SQL Synthesis,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2510.05318,BIRD-INTERACT: Re-imagining Text-to-SQL Evaluation for Large Language Models via Lens of Dynamic Interactions,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2604.21214,A Demonstration of SQLyzr: A Platform for Fine-Grained Text-to-SQL Evaluation and Analysis,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2607.06229,Spider 2.0-AIFunc: Extending Real-World Text-to-SQL to AI-Native SQL Workflows,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2512.17053,Knowledge Distillation with Structured Chain-of-Thought for Text-to-SQL,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2503.18596,LinkAlign: Scalable Schema Linking for Real-World Large-Scale Multi-Database Text-to-SQL,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2610.27720,Tracing Recurrent and Emergent Hallucination Patterns in Decomposed Text-to-SQL Generation,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2510.01887,FINCH: Financial Intelligence using Natural language for Contextualized SQL Handling,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2505.00060,Fact-Consistency Evaluation of Text-to-SQL Generation for Business Intelligence Using Exaone 3.5,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2510.21045,From Questions to Queries: An AI-powered Multi-Agent Framework for Spatial Text-to-SQL,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2605.02815,FlexSQL: Flexible Exploration and Execution Make Better Text-to-SQL Agents,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2602.11745,Text2GraphQuery-Bench: A Text to Graph Query Benchmark,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2609.16800,Smarter by the Moment: Environment-Driven Dynamic Policies for Continual LLM Improvement,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/access.2023.3274199,"Chat2VIS: Generating Data Visualizations via Natural Language Using ChatGPT, Codex and GPT-3 Large Language Models",2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.findings-emnlp.1003,To Know or Not To Know? Analyzing Self-Consistency of Large Language Models under Ambiguity,2024,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.5281/zenodo.19363445,The Picasso Effect: Interpretative Entropy and Ambiguity-Aware Generation in Large Language Models,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.3389/frai.2025.1622292,Survey and analysis of hallucinations in large language models: attribution to prompting strategies or model behavior,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/2026.findings-emnlp.2103,Localizing Prompt Ambiguity in Large Language Models with Probe-Targeted Attribution,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3617130,Language Models in the Loop: Incorporating Prompting into Weak Supervision,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2023.findings-emnlp.711,"Prompting and Evaluating Large Language Models for Proactive Dialogues: Clarification, Target-guided, and Non-collaboration",2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1016/j.tics.2024.01.011,Dissociating language and thought in large language models,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1162/tacl.a.24,Contextualized Evaluations: Judging Language Model Responses to Underspecified Queries,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2025.findings-emnlp.783,Social Bias Evaluation for Large Language Models Requires Prompt Variations,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.emnlp-main.119,Aligning Language Models to Explicitly Handle Ambiguity,2024,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3301275.3302270,Inferencing underspecified natural language utterances in visual analysis,2019,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2602.04297,Revisiting Prompt Sensitivity in Large Language Models for Text Classification: The Role of Prompt Underspecification,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1162/coli_a_00524,Bias and Fairness in Large Language Models: A Survey,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2308.10149,A Survey on Fairness in Large Language Models,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2509.16107,It Depends: Resolving Referential Ambiguity in Minimal Contexts with Commonsense Knowledge,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2603.05801,Ambiguity Collapse by LLMs: A Taxonomy of Epistemic Risks,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2302.02094,"Chat2VIS: Generating Data Visualisations via Natural Language using ChatGPT, Codex and GPT-3 Large Language Models",2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2506.00258,Hidden in Plain Sight: Reasoning in Underspecified and Misspecified Scenarios for Multimodal LLMs,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2606.04500,SANE Schema-aware Natural-language Evaluation of Biological Data,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2604.19821,JTPRO: A Joint Tool-Prompt Reflective Optimization Framework for Language Agents,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2607.18034,AdaHome: An Adaptive Smart Home Assistant using Local Small Language Models,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2603.21047,When Minor Edits Matter: LLM-Driven Prompt Attack for Medical VLM Robustness in Ultrasound,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2601.15330,ICPO: Illocution-Calibrated Policy Optimization for Multi-Turn Conversation,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2607.01953,Underspecification does not imply Incoherence: The Risks of Semantic Collapse in Coding Models,2026,C01-R3,opposes,include,
+arXiv:2509.04472,RECAP: REwriting Conversations for Intent Understanding in Agentic Planning,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2509.03329,SESGO: Spanish Evaluation of Stereotypical Generative Outputs,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+arXiv:2607.02333,Guiding Human Validation of LLM-Generated Code via Verifiable Literate Programming,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2301.11325,MusicLM: Generating Music From Text,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.52202/075280-2066,Simple and Controllable Music Generation,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/icmew69720.2026.11720759,"Academic Text-To-Music Grand Challenge: Datasets, Baselines, and Evaluation Methods",2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2024.findings-acl.624,InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2608.11899,Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music Generation,2026,C01-R3,mixed,include,
+10.48550/arxiv.2605.13431,Text2Score: Generating Sheet Music From Textual Prompts,2026,C01-R3,mixed,include,
+10.1109/wacv61042.2026.00838,PhyEduVideo: A Benchmark for Evaluating Text-to-Video Models for Physics Education,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2311.10057,The Song Describer Dataset: a Corpus of Audio Captions for Music-and-Language Evaluation,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2406.10970,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2510.05875,LARA-Gen: Enabling Continuous Emotion Control for Music Generation Models via Latent Affective Representation Alignment,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2409.03055,SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints,2024,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2604.08540,AVGen-Bench: A Task-Driven Benchmark for Multi-Granular Evaluation of Text-to-Audio-Video Generation,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2510.02987,TIT-Score: Evaluating Long-Prompt Based Text-to-Image Alignment via Text-to-Image-to-Text Consistency,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/access.2026.3750386,Causal Local Modeling for Bar-Level Rhythmic-Density Control in Symbolic Music Generation,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/tmm.2025.3590912,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2310.11954,MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models,2023,C01-R3,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/taslp.2023.3263797,The Power of Fragmentation: A Hierarchical Transformer Model for Structural Segmentation in Symbolic Music Generation,2023,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2506.10574,DanceChat: Large Language Model-Guided Music-to-Dance Generation,2025,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2609.33757,YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2509.05208,Symbolic Graphics Programming with Large Language Models,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.1810.12247,Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset,2018,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,C01-R3,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.70675/e61251fezad0fz421azbf48za7b1536aabd7,Interactive deep generative models for symbolic music,2018,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/v1/2026.acl-long.1898,Amadeus: Autoregressive Model with Bidirectional Attribute Modelling for Symbolic Music,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2604.12086,Robust Optimization for Mitigating Reward Hacking with Correlated Proxies,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2605.12474,Reward Hacking in Rubric-Based Reinforcement Learning,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2604.13602,"Reward Hacking in the Era of Large Models: Mechanisms, Emergent Misalignment, Challenges",2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2606.03238,"When RLHF Fails: A Mechanistic Taxonomy of Reward Hacking, Collapse, and Evaluator Gaming",2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2610.03196,Beyond Reward Hacking: Proxy Divergence Across Four Layers of a Staged Humanoid Learning Pipeline,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2402.06627,Feedback Loops With Language Models Drive In-Context Reward Hacking,2024,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.7551/mitpress/11087.001.0001,Gaming the Metrics: Misconduct and Manipulation in Academic Research,2020,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2611.35282,Prompt Optimization Makes Reward Hacking Legible,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2510.03231,Reward Models are Metrics in a Trench Coat,2025,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2026.findings-acl.513,Detecting Proxy Gaming in RL and LLM Alignment via Evaluator Stress Tests,2026,C01-R3,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2606.28955,Modification-Considering Value Learning for Reward Hacking Mitigation in RL,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.15662/ijsrat.2026.0905002,From Reward Hacking to Coordinated Misalignment: A Systems Analysis of Loss-of-Control Risk in Frontier AI Agents,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2604.01476,From Rebound to Remedy: Understanding and Mitigating Reward Hacking via Representation Engineering,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.48550/arxiv.2601.20103,Benchmarking Reward Hack Detection in Code Environments via Contrastive Analysis,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.18653/2026.findings-emnlp.2477,BAITBENCH: Measuring Agent Reward Hacking with Optional Shortcuts Planted in ML Tasks,2026,C01-R3,irrelevant,exclude,off-topic for C01-R3
+10.1109/access.2022.3169744,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2406.10970,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1609/aaai.v35i1.16117,Symbolic Music Generation with Transformer-GANs,2021,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/tmm.2025.3590912,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+W7139293886,From Shape to Music: Contour-Conditioned Symbolic Music Generation,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2407.15060,MusiConGen: Rhythm and Chord Control for Transformer-Based Text-to-Music Generation,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2402.14285,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,C01-R4,mixed,include,
+10.48550/arxiv.2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,C01-R4,mixed,include,
+10.3169/mta.14.110,[Paper] TPSMG: Text-Controllable Polyphonic Symbolic Music Generation,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/ijcnn64981.2025.11228274,Mamba-Diffusion Model with Learnable Wavelet for Controllable Symbolic Music Generation,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1186/s13636-023-00288-5,Variational Autoencoders for chord sequence generation conditioned on Western harmonic music complexity,2023,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2201.10936,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1609/aiide.v18i1.21960,Controlling Perceived Emotion in Symbolic Music Generation with Monte Carlo Tree Search,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2409.07467,Flexible Control in Symbolic Music Generation via Musical Metadata,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/taslp.2024.3399026,Music ControlNet: Multiple Time-Varying Controls for Music Generation,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2506.17497,From Generality to Mastery: Composer-Style Symbolic Music Generation via Large-Scale Pre-training,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/s40747-025-02210-2,A chord-controlled transformer for controllable and coherent music generation,2026,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.4324/9781351234542-2,Chord sequence generation with semiotic patterns,2018,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.05671,Chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.25918,Sixth chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.j144000,Extended chord,2003,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.28398,‘Tristan’ chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.06193,Common chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1007/s44163-026-02725-8,A lightweight natural language conditioning framework for controllable polyphonic music generation,2026,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1093/gmo/9781561592630.article.j085600,Chord symbol,2003,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.25523,Seventh chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.00682,Altered chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.19504,Mystic chord,2001,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.j085500,Chord progression,2003,C01-R4,irrelevant,exclude,not a study
+10.1093/gmo/9781561592630.article.10212,French sixth chord,2001,C01-R4,irrelevant,exclude,not a study
+10.24963/ijcai.2023/648,Discrete Diffusion Probabilistic Models for Symbolic Music Generation,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1145/3474085.3475195,Video Background Music Generation with Controllable Music Transformer,2021,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.18653/v1/2026.acl-long.1898,Amadeus: Autoregressive Model with Bidirectional Attribute Modelling for Symbolic Music,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5281/zenodo.3527935,Controlling Symbolic Music Generation based on Concept Learning from Domain Knowledge,2019,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/tcss.2024.3486536,AE-AMT: Attribute-Enhanced Affective Music Generation With Compound Word Representation,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.23919/eusipco63237.2025.11226365,On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/access.2026.3750386,Causal Local Modeling for Bar-Level Rhythmic-Density Control in Symbolic Music Generation,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/itnec.2019.8729266,An Emotional Symbolic Music Generation System based on LSTM Networks,2019,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.36948/ijfmr.2026.v08i05.89740,Audio Analysis and Symbolic Music Note Generation,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1002/symb.150,Talking About My Generation: A Sociology of Baby Boomer Music Fans,2015,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.2139/ssrn.6211879,Computational Creativity in Algorithmic Music Composition: Symbolic Deep Learning Generation Inspired by Beethoven,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/icassp55912.2026.11463443,ViTex: Visual Texture Control for Multi-Track Symbolic Music Generation via Discrete Diffusion Models,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/icngis54955.2022.10079872,Symbolic Domain Music Generation System Based on LSTM Architecture,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5220/0014201000004932,A Hybrid Ensemble Architecture for Symbolic and Acoustic Feature Fusion in AI-Based Music Generation,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.7717/peerj-cs.2491/fig-24,Figure 24: Accuracy of each attribute for all models.,,C01-R4,irrelevant,exclude,not a study
+10.1109/bigdata62323.2024.10825900,Integrating Machine Learning and Rule-Based Approaches in Symbolic Music Generation,2024,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1186/s13636-022-00267-2,A latent rhythm complexity model for attribute-controlled drum pattern generation,2023,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1076/jnmr.32.2.143.16743,Pitch Histograms in Audio and Symbolic Music Information Retrieval,2003,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1016/j.neucom.2025.132208,Symbolic music structure analysis with graph representations and changepoint detection methods,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1145/3678299.3678329,Real-Time Pattern Recognition of Symbolic Monophonic Music,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5281/zenodo.1416245,On The Impact Of Key Detection Performance For Identifying Classical Music Styles.,2015,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.13140/2.1.2935.2321,Improving Automatic Music Transcription Through Key Detection,2014,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.24425/aoa.2019.129260,A Key-Finding Algorithm Based on Music Signature,2019,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2407.12671,GraphMuse: A Library for Symbolic Music Graph Processing,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2405676253,IMPROVEMENTS OF SYMBOLIC KEY FINDING METHODS,2009,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2509.24603,"Discovering ""Words"" in Music: Unsupervised Learning of Compositional Sparse Code for Symbolic Music",2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/s10994-023-06309-w,Deep learning’s shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2107.05223,BERT-like Pre-training for Symbolic Piano Music Classification Tasks,2021,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1080/09298215.2013.870211,"A Hierarchical Approach to Makam Classification of Turkish Makam Music, Using Symbolic Data",2014,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2607.01849,Decomposer: Learning to Decompile Symbolic Music to Programs,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.24423/archacoust.2026.4416,Musical Key Detection Using a Triple Composite Signature of Fifths,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1250/ast.29.247,The music information retrieval evaluation exchange (2005-2007): A window into music information retrieval research,2008,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2508.19603,CompLex: Music Theory Lexicon Constructed by Autonomous Agents for Automatic Music Generation,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/tmm.2022.3161851,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1145/3597493,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,C01-R4,opposes,include,
+10.1145/3767308.3835589,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/s00521-018-3868-4,"Anticipation-RNN: enforcing unary constraints in sequence generation, with application to interactive music generation",2018,C01-R4,opposes,include,
+W7202011198,Exploring controllable symbolic music generation for real-time embodied interactions and performances,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2410.08435,Efficient Fine-Grained Guidance for Diffusion Model Based Symbolic Music Generation,2025,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/s00521-018-3813-6,Deep learning for music generation: challenges and directions,2018,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2017,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2608.03999,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1145/3108242,A Functional Taxonomy of Music Generation Systems,2017,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1016/j.eswa.2026.131173,"Fusing memory and attention: A study on LSTM, transformer and hybrid architectures for symbolic music generation",2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2607.11334,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1162/evco_a_00294,Shape-Constrained Symbolic Regression—Improving Extrapolation with Prior Knowledge,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/jproc.2023.3247480,Model-Based Deep Learning,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1017/atsip.2013.9,"A tutorial survey of architectures, algorithms, and applications for deep learning",2014,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1162/coli_a_00127,Learning Dependency-Based Compositional Semantics,2012,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/access.2020.2994287,Research on License Plate Recognition Algorithms Based on Deep Learning in Complex Environment,2020,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.1806.09729,A Universal Training Algorithm for Quantum Deep Learning,2018,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1002/jmri.29710,Visualizing Preosteoarthritis: Updates on UTE ‐Based Compositional MRI and Deep Learning Algorithms,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2109.05237,Physics-based Deep Learning,2021,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1080/03640210701802071,A Rational Analysis of Rule‐Based Concept Learning,2008,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.13140/rg.2.2.11390.13125,Mix-n-Match: Ensemble and Compositional Methods for Uncertainty Calibration in Deep Learning,2020,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1016/j.jhydrol.2023.129229,Soil water erosion susceptibility assessment using deep learning algorithms,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1016/j.jbusres.2020.09.068,"Augmenting organizational decision-making with deep learning algorithms: Principles, promises, and challenges",2020,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1038/s41598-022-06264-x,A promising deep learning-assistive algorithm for histopathological screening of colorectal cancer,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2167608136,Kernel Methods for Deep Learning,2009,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2303.03581,Neural Compositional Rule Learning for Knowledge Graph Reasoning,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2503.10466,SortingEnv: An Extendable RL-Environment for an Industrial Sorting Process,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W7214566767,Reinforcement Learning for Better Vibes: Steering Symbolic Music Generation with Composite Audio Rewards,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.24963/ijcai.2025/1134,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-3-031-37616-0_5,Multi-agent Reinforcement Learning for Structured Symbolic Music Generation,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.1703.10847,MidiNet: A Convolutional Generative Adversarial Network for Symbolic-domain Music Generation,2017,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2504.16839,SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1609/aaai.v34i01.5413,RL-Duet: Online Music Accompaniment Generation Using Deep Reinforcement Learning,2020,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/978-3-031-56992-0_3,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/cvpr52734.2025.02202,MIDI: Multi-Instance Diffusion for Single Image to 3D Scene Generation,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2610.32007,MI-MIDI 2: From Observation to Control with Sparse Autoencoders in Text-to-MIDI Generation,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2511.03942,MIDI-LLM: Improving Text-to-MIDI Music Generation via Adapting Large Language Models,2025,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2608.06638,"MI-MIDI: Mechanistic Interpretability of Text-to-MIDI Generation Models via Probing, Lenses and Steering",2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2610.20967,MIDI-REPA: Improving Text-to-Music Generation with Symbolic Representation Alignment,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5281/zenodo.14877465,MidiCaps: A Large-Scale MIDI Dataset With Text Captions,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.21437/ssw.2021-23,Text-to-Speech Synthesis Techniques for MIDI-to-Audio Synthesis,2021,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5281/zenodo.20717081,Perceptual Evaluation of Neural Source-Filter Waveform Models versus Tacotron for MIDI-to-Audio Synthesis,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.7717/peerj-cs.1410,A transformers-based approach for fine and coarse-grained classification and generation of MIDI songs and soundtracks,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2305.11605,MIDI-Draw: Sketching to Control Melody Generation,2023,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1155/2022/2140895,A Lightweight Deep Learning-Based Approach for Jazz Music Generation in MIDI Format,2022,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W1972684956,MIDI toolbox : MATLAB tools for music research,2004,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2602.22029,MIDI-Informed Singing Accompaniment Generation in a Compositional Song Pipeline,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W3179173265,Lyrics generation and evaluation modules,2019,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.82308/53805,Automatic genre classification of MIDI recordings,2004,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2507.08530,MIDI-VALLE: Improving Expressive Piano Performance Synthesis Through Neural Codec Language Modelling,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2611.38394,Text-to-Music Models for Chiptune Video Game Music Generation,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2502.08939,TokenSynth: A Token-based Neural Synthesizer for Instrument Cloning and Text-to-Instrument,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2409.12638,"M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic algorithms, Probabilistic methods and GPT Models in any Progression and Time Signature",2024,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2505.12669,Text2midi-InferAlign: Improving Symbolic Music Generation with Inference-Time Alignment,2025,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2608.10360,MazzikaAI: A knowledge-based performance-to-prompt compiler for real-time Arabic maqam accompaniment with a streaming text-to-music model,2026,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2610.34247,Does Notation Matter? MusicXML Tokenisation for Symbolic Music Generation and Understanding,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2412.16526,Text2midi: Generating Symbolic Music from Captions,2024,C01-R4,mixed,include,
+arXiv:2605.13431,Text2Score: Generating Sheet Music From Textual Prompts,2026,C01-R4,opposes,include,
+arXiv:2610.15960,TASTE: Taxonomy-Aware Symbolic Piano Generation from Textual Description,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:2609.04516,Pitch-class Steering for Diffusion-based Music Generation via Latent-space Probes,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.48550/arxiv.2407.04331,MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss,2024,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1007/978-981-96-6294-4_24,YNote: A Novel Music Notation for Fine-Tuning LLMs in Music Generation,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.17863/cam.21343,Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control,2016,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.5281/zenodo.5624386,MuseBERT: Pre-training Music Representation for Music Understanding and Controllable Generation,2021,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2409.09214,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1109/icsc.2018.00077,DeepJ: Style-Specific Music Generation,2018,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.18653/v1/2024.naacl-long.459,Mustango: Toward Controllable Text-to-Music Generation,2024,C01-R4,mixed,include,
+10.32920/24043233,Assessment of Fine-Tuned GPT2 for Lyric Generation,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2401.12179,DITTO: Diffusion Inference-Time T-Optimization for Music Generation,2024,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.28991/hij-2026-07-01-014,Heterogeneous Digital Music Generation Techniques Incorporating Fine-Grained Controls,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.3389/frai.2020.00014,Computational Creativity and Music Generation Systems: An Introduction to the State of the Art,2020,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.3778/j.issn.1673-9418.2507043,Multi-task Pre-training Framework for Emotional Music Generation,2026,C01-R4,mixed,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.52202/075280-2066,Simple and Controllable Music Generation,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2308.12982,A Survey of AI Music Generation Tools and Models,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2503.21254,Vision-to-Music Generation: A Survey,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2507.16869,Controllable Video Generation: A Survey,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,C01-R4,opposes,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.54097/00mxxz05,Creative Demands and Practical Limitations of Controllable Music Generation from the Human Perception Perspective,2026,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+10.1145/3672554,AI-Based Affective Music Generation Systems: A Review of Methods and Challenges,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.48550/arxiv.2408.14340,Foundation Models for Music: A Survey,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/cvpr52729.2023.00051,EDGE: Editable Dance Generation From Music,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2409.09378,Prevailing Research Areas for Music AI in the Era of Foundation Models,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2506.10274,Discrete Audio Tokens: More Than a Survey!,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1613/jair.3908,AI Methods in Algorithmic Composition: A Comprehensive Survey,2013,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W3131643527,"AI Methods for Algorithmic Composition: A Survey, a Critical View and Future Prospects",,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2398013672,A Brief Survey of Mapping in Algorithmic Composition.,2002,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/cscwd.2012.6221875,A survey on bio-inspired algorithms for web service composition,2012,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/s10626-023-00378-8,A survey on compositional algorithms for verification and synthesis in supervisory control,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2612713816,A Survey on Semantic Web Services and its Composition Algorithm,2014,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2381756525,Survey of Web Service Composition Based on Genetic Algorithm,2012,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W331918606,PROBLEMS OF ALGORITHMIC COMPOSITION OF SUBJECT INDEXES (BRIEF SURVEY OF FOREIGN LITERATURE),1966,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1145/3583133.3596301,A comprehensive and brief survey on interactive evolutionary computation in sound and music composition for algorithmic auditory and acoustic design with human-in-the-loop,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/tetci.2016.2642200,Computational Intelligence in Music Composition: A Survey,2016,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1109/conielecomp.2018.8327197,Algoritmic music composition based on artificial intelligence: A survey,2018,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1360/jos170209,Advances in Algorithmic Composition,2006,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.1007/s40745-015-0040-1,A Comprehensive Survey of Clustering Algorithms,2015,C01-R4,irrelevant,exclude,off-topic for C01-R4
+W2262643855,"The history and development of algorithms in music composition, 1957–1993",1994,C01-R4,irrelevant,exclude,off-topic for C01-R4
+10.3390/info10040150,Text Classification Algorithms: A Survey,2019,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:1412.3079,"Computoser - rule-based, probability-driven algorithmic music composition",2014,C01-R4,supports,exclude,relevant but not verified: mechanism covered by included works or no direct bearing on the reworded reason
+arXiv:astro-ph/0312018,Finding structures in photometric redshift galaxy surveys: An extended friends-of-friends algorithm,2003,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2402.09638,Multi-Fidelity Methods for Optimization: A Survey,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2302.01067,A Survey on Compositional Generalization in Applications,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:1306.5960,Computation of Diet Composition for Patients Suffering from Kidney and Urinary Tract Diseases with the Fuzzy Genetic System,2013,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2407.14662,Relational Composition in Neural Networks: A Survey and Call to Action,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2401.15320,A method of photometric data extraction for asteroids from time-domain surveys,2024,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2502.15652,Empowering LLMs with Logical Reasoning: A Comprehensive Survey,2025,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2602.11175,"Barriers to Discrete Reasoning with Transformers: A Survey Across Depth, Exactness, and Bandwidth",2026,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:1711.05266,A WISE view of the composite luminosity function of cluster members,2017,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2311.16065,A Survey on Vulnerability of Federated Learning: A Learning Algorithm Perspective,2023,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:1111.1215,A High Resolution Atlas of Composite SDSS Galaxy Spectra,2011,C01-R4,irrelevant,exclude,off-topic for C01-R4
+arXiv:2610.14038,From bits to atoms: A survey of cross-layer safety in Embodied AI,2026,C01-R4,irrelevant,exclude,off-topic for C01-R4

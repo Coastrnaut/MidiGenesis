@@ -100,3 +100,8 @@ awaiting re-review"; the lead re-reviews, counts and runs tools/integrate.py.
 ## Phase 10: Convergence
 
 - [X] T032 Replace the stale "awaiting re-review" markers in reasons[C19-R1].note and reasons[C19-R1].redteam_response[].action with "reviewed in review-round3-C19" (every merged work is covered by that review), in lit/C19.json per review-round3-C19 argument_notes and redteam_answer_review (partial)
+
+## Phase 11: Convergence
+
+- [X] T033 Change the Morreale et al. redteam_response answer_type from d to c (one link moved, reason kept), version the Souza et al. source_url to https://arxiv.org/pdf/2010.00330v3 (download sha256 equals cache_sha256) and note on the Foscarin et al. link and contrary duplicate that the HAL PDF was fetched by browser (HAL serves a bot-check page to scripts), in lit/C19.json per review-round4-C19 redteam_answer_review and provenance_review (partial)
+- [X] T034 Add round-4 items to reasons[C19-R1].review_response and a wording_log entry citing review-round4-C19, in lit/C19.json (missing)

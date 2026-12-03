@@ -109,3 +109,9 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - review-round4-C17.json applied: revised_claim restores per-section length, grammar fixed, TOMI clause corrected,
   M6(GPT)3 named; counterargument, closest_work, gaps and claim-level redteam_response (CL-01..CL-04 with answer codes)
   updated; node rewritten (268 words in the six fields), new round-4 merges marked pending re-review.
+
+## Phase 10: Convergence
+
+- [X] T025 Replace the revised_claim M6 clause with the reviewer's wording "M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs", per review-round5-C17.json claim_wording m6_clause (contradicts)
+- [X] T026 Counterargument "has no unplanned arm" -> "has no plan ablation"; closest_work M6(GPT)3: drop "(pending re-review)", add "CIs overlap", "no plan ablation"; gaps: mark "TOMI gave both LLM arms the plan" corrected in round 4 and fix the round-4 M6 sentence and "both await re-review"; CL-04 response: "no plan ablation", drop "awaiting re-review", per review-round5-C17.json claim_wording counterargument_field and stale_text (contradicts)
+- [X] T027 Node argument-nodes/C17.md: "has no plan ablation" without the pending marker; open items "reviewed in review-round5-C17 (partial / mixed)"; counts cite review-round5; keep <= 275 words in the six fields; wording_log entry, per review-round5-C17.json node_review (partial)

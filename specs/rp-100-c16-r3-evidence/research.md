@@ -83,3 +83,7 @@
   velocity x (0.75 + 0.35 x energy) at song level after the engine runs, which X3's isolated 8-bar previews bypass;
   velocity is set per note or by PATCH VELOCITY in MGL (src/mgl/parser.cpp patch ops).
 - source_url added to the Oore and Cancino-Chacon links and to both R3 merges; answer_type codes on every R3 item.
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T034.** The two R3 red-team contrary entries (Cancino-Chacon velocity proxy, Pop Music Transformer fine grid) now read 'reviewed (review rounds 4-5)'. Counts unchanged: R3 4/2.

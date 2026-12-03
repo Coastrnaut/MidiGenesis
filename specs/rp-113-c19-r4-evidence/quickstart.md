@@ -38,3 +38,7 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - R4 counts per review-round3-C19: 6 counted, 4 direct. Pichot et al. now has cache_source_url (OSF download, sha256 equal to the cached docx) and version "accepted manuscript (PsyArXiv)", so it can count as indirect once a review file sets its verdict.
 - Miles et al. corrected: overall effect small (Cohen's d = 0.289); d = 0.96 is only the chorus-to-chorus surprise difference. Miles and Song contrary entries carry verified source_url.
 - argument_note: stale markers removed; Madison and Schiolde's novelty is unfamiliarity through repetition.
+
+## Results (review-round4-C19)
+
+- Pichot et al. counted (indirect): R4 7 / 4. Venue now carries 34(1):2-13; R4 redteam action updated.

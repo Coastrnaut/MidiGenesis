@@ -140,3 +140,10 @@ MVP = US1 (verified merges). Then US2 note, US3 alignment, polish. Stop and repo
 ## Phase 13: Convergence
 
 - [X] T039 Mark Guo and Herremans (2025) "(pending re-review)" in the C17-R3 argument_note (newly merged, unreviewed), per FR-006 (partial)
+
+## Phase 14: Convergence
+
+- [X] T040 Fix the Guo and Herremans (2025) R3 link: limitations say the Herremans group is shared with Guo 2020 and MorpheuS in R4 while Ebrahimzadeh (Ebrahimzadeh, Bernardes, Stober) is independent; Tables 3-4 locator p.54883; review_status reviewed (partial, direct, not counted), per review-round5-C17.json links Guo and Herremans (contradicts)
+- [X] T041 Drop "; pending re-review" from the C17-R3 argument_note and the "awaiting re-review" wording in the Guo leads status and redteam_response action, per review-round5-C17.json argument_notes C17-R3 and claim_wording stale_text (partial)
+- [X] T042 Add Temperley note 5 (87% inter-analyst agreement with de Clercq) to the Temperley finding and locator and to the R3 argument_note ground-truth clause, per review-round5-C17.json argument_notes C17-R3 (partial)
+- [X] T043 Add source_url to the McFee et al. 2017 contrary entry and append a round-5 sentence to the R3 note (counts 7 / 5 unchanged), per review-round5-C17.json provenance contrary_hygiene (partial)

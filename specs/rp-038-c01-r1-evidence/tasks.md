@@ -78,3 +78,20 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T034 Re-anchor the twelve-tone harness (2607.11334) as a C01-R1 comparative link (closest published test: compiled brief, blueprint, symbolic realisation and verification beat raw LLM writing on 40 briefs x 4 models, 13.3 -> 48.1%; experts preferred it for adherence, CI .75-.95) with confounds stated (mechanism not isolated, ~157x tokens, temperature 0.2, serialism, 51.9% abstention) per lead decision 3 and review-round4 missed_support (missing)
 - [X] T035 Rewrite C01-R1 revised_text and argument_note: two preprints (MuseCoco; twelve-tone harness), main number from a counted link, MusicRLVR answer weakened by Table 3 (0.393 by inference-time reranking) per review-round4 argument_notes C01-R1 (partial)
 - [X] T036 Fix LilyBench author string (Antonio Rodà) and log the round-4 work as search-log lines tagged "RP-038 round4" per FR-007 and review-round4 displaced_reasons_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T037 Correct the Text2midi R1 contrary entry: CK 33.60 vs 13.70% and CKD 35.60 vs 14.59% (p < 0.0001); TB 39.70 vs 21.71% (p = 0.1102, not significant); Table 2, PDF p.7; add source_url and the recomputed cache_sha256 of docs/pdf/doi_10.1609_aaai.v39i22.34516.pdf per review-round5 contrary_reviews C01-R1 (contradicts)
+- [X] T038 Reword C01-R1 revised_text: MusicRLVR was never compared with a two-stage system; a music-trained single-stage model (Text2midi) agrees with the reference key more often than MuseCoco, and verifier training without a plan (MusicRLVR) reaches 0.797 per review-round5 claim_wording proposals and reasons C01-R1 (contradicts)
+- [X] T039 Add the expert-study limits (5 raters, 8 tasks, 40 judgements, Fleiss' kappa -.13 to .03, App. I p.15) to the twelve-tone R1 finding/limitations and argument_note, and restrict the argument_note's Text2midi clause to key agreement per review-round5 links C01-R1 and argument_notes C01-R1 (partial)
+- [X] T040 Replace the stale "relabelled indirect" change fields of FIGARO and Dai et al. with the round-5 restatement (direct under the C01 rule for "explicit attributes are followed" only) per review-round5 links C01-R1 (partial)
+- [X] T041 Log the round-5 R1 checks as search-log lines tagged "RP-038 round5", add a wording_log entry, validate C01.json and confirm every R1 link keeps source_url/access/sha256 per FR-007 and review-round5 fixes_needed (partial)
+
+## Phase 11: Convergence
+
+- [X] T042 Fix the MuseBarControl author string in the C01-R1 contrary entry ("Xu, Haiming" -> "Haiming Xu") to match the R4 fix per review-round5 links C01-R4 (partial)
+
+## Phase 12: Convergence
+
+- [X] T043 State MuseBarControl in the C01-R1 argument_note from the untrained base (40.63%, rising to 65.27-78.33% after targeted training) and add Text2midi TBT 65.80 vs 54.63% (p=0.2051) beside TB per review-round6-C01 fixes_needed and FR-006 (partial)
+- [X] T044 Rename `answer` to `answer_type` in the C01-R1 redteam_response items (codes a/b/c/d) per review-round6-C01 and FR-009 (partial)

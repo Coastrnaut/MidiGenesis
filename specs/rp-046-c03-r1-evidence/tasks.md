@@ -79,3 +79,7 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 - [X] T024 Fix the rule-guided diffusion contrary entry: lowest rule loss for 2 of 3 rules (pitch histogram: DPS-NN lower, Table 3), "random pitch" is the authors' hypothetical, measured version in appendix Tables 12-13; fix finding, bearing and R1 argument_note per review-round4-C03.json contrary_reviews (contradicts)
 - [X] T025 Correct the MUS-ROVER locator (Sec 4 and Figs 1-2 on PDF pp.3-4) per review-round4-C03.json contrary_reviews (partial)
 - [X] T026 Add music_domain fields to every C03-R1 link and contrary entry per review-round4-C03.json consistency_notes (missing)
+
+## Phase 12: Convergence
+
+- [X] T027 Add answer_type (equal to the recorded answer code) to the six C03-R1 redteam_response items that lack it per review-round6-C03.json structural_check (partial)

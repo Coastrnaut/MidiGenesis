@@ -63,3 +63,26 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T
 - [X] T029 Change 'no study measures' to 'no study found measures' in revised_claim and add that MidiGenesis sets velocity through MGL notes and PATCH VELOCITY and section-energy scaling, not a strategy parameter, with a wording_log entry; mirror in node Claim/Qualifiers, per review-round4-C16 claim_wording (1)(2) and node_review issues 5-6 (partial)
 - [X] T030 Keep the Warrant from presenting R2 as support for MidiGenesis role rhythms (R2 replaced: discriminating cross-part metrics), per review-round4-C16 node_review issue 7 (partial)
 - [X] T031 Keep the six field bodies <= 275 words and add the round-4 rows to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (partial)
+
+## Phase 11: Convergence
+- [X] T032 Replace revised_claim sentence 2 with the reviewer's wording (metre information changes timing statistics; relations between parts are measurable and move with the generation setup; chord agreement across representations under identical chord conditioning) and log it in wording_log, per review-round5-C16 claim_wording and wording_proposals.revised_claim_sentence_2 (contradicts)
+- [X] T033 Replace node Claim sentence 2 with the reviewer's node_claim, keeping the six field bodies word-neutral and <= 275, per review-round5-C16 node_review issue 1 and wording_proposals.node_claim (contradicts)
+- [X] T034 Update Open items: merged contrary entries reviewed in round 5 (drop 'pending re-review'), BandCondiNet R2 link awaiting re-review and not counted, counts unchanged at 17/10, narrow R2 red team pending, per review-round5-C16 node_review issue 6 (partial)
+- [X] T035 Add to C16.json gaps that BandCondiNet (screened full text) ablates cross-track context symbolically on chord agreement, not onset alignment, awaiting review, per review-round5-C16 missed_contrary and redteam_recommendation (partial)
+- [X] T036 Add round-5 rows and word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)
+
+## Phase 12: Convergence
+- [X] T037 Rewrite revised_claim sentence 2 so cross-part metrics are computable and responsive (checked against shuffled-pairing and real-music references), not a warrant by movement; label the counted measures part-to-condition (including the cross-track ablation), part-to-reference or ratings; extend the 'holds by construction' concession to cross-part alignment (rule conformance); wording_log entry, per redteam-C16-R2 claim_level_comment, proposed_claim_wording and review-round6 revised_claim_parenthesis (contradicts)
+- [X] T038 Replace 'soft reference ranges' in revised_claim with the component-specific behaviour (soft in song generation and the AI layer; a hard met/missed check at 0.01 BPM with a clamping proposal in the genre specialist, main 9f61236b), per lead paper-vs-code audit (contradicts)
+- [X] T039 Rewrite node Claim and Warrant (timing statistics (R1); R2 responsive cross-part metrics with references, not role rhythms; construction concession; tempo check), keeping the six field bodies <= 275 words, per review-round6 node_review issues 2 and 4, redteam-C16-R2 claim level and lead audit (contradicts)
+- [X] T040 Update Open items: Counted 18, 11 direct; R2 4 (3; JukeDrummer audio, indirect); BandCondiNet reviewed in round 6 and counted; supplementary red team answered with 5 contrary entries merged awaiting re-review, per review-round6 node_review issue 3 (partial)
+- [X] T041 Add claim-level redteam_response items CL-04..CL-07 (claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording) with round redteam-RP-153-R2 and answer_type, per redteam-C16-R2 (missing)
+- [X] T042 Update C16.json gaps (BandCondiNet counted; both chord links are part-to-condition; no counted link is part-to-part) and counterargument (supplementary red team's strongest counterargument with the answer), per review-round6 claim_wording (3) and redteam-C16-R2 strongest_counterargument (partial)
+- [X] T043 Add round-6 rows and the word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)
+
+## Phase 13: Convergence
+- [X] T044 Apply the reviewer's revised_claim_head, revised_claim_salem and revised_claim_tempo proposals, add 'with overlapping intervals' to the Makris above-real rating, and log it in wording_log, per review-round7-C16 fixes_needed 3 and 5 (contradicts)
+- [X] T045 Replace the gaps anchor sentence with the reviewer's gaps_anchor_sentence (MuseGAN and Salem are symbolic works with shuffled or ground-truth anchors), per review-round7-C16 fixes_needed 2 (contradicts)
+- [X] T046 Write 'FAD (CLAP)' in the C16.json counterargument, per review-round7-C16 fixes_needed 6 (partial)
+- [X] T047 Add the tempo exception path to the node Claim and set Open items to '5 contrary entries merged and reviewed in round 7' (with the 11 earlier merges reviewed), keeping the six field bodies <= 275 words, per review-round7-C16 fixes_needed 8 and 9 (partial)
+- [X] T048 Add round-7 rows and the word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)

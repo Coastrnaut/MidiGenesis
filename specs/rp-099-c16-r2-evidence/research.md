@@ -104,3 +104,58 @@ counts Makris et al. 2022 as a supporting symbolic link.
   system-vs-data gap (scratch composer 1.37 vs train 1.57, Table 2 read); source_url added to both merges and to the
   PopMAG and JukeDrummer links (counting fields kept).
 - redteam_responses: must_answer, directness_disputes, verdict and MMT corrected; answer_type codes on every item.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+- revised_text replaced by the reviewer's wording_proposals.r2_revised_text ('metrics that move with how the parts are
+  generated'; 'by more than their noise' dropped because JukeDrummer reports no spread).
+- argument_note: the reviewer's sentence (PopMAG about 20 times its spread; JukeDrummer no spread; Makris 2022 by a
+  small margin; MuseGAN TD moved 1-10%; a gap on one metric says nothing about another); MMT MMM vs MMT within
+  overlapping intervals; the red-team item doi:10.2307/843786 point stated (alignment is not a universal target), its
+  answer_type recoded c.
+- MuseGAN bearing: composer and hybrid models differ from data; jamming sits at the training value; authors read smaller
+  TD as better.
+- PopMAG entailment 'representation, under identical chord conditioning'; PopMAG and JukeDrummer directness notes cite
+  the umbrella definition (specs/rp-001-evidence-round2/spec.md).
+- JukeDrummer Sec 7 contrary entry: source_url, cache_sha256 and access added from the parent link.
+- BandCondiNet (arXiv 2407.10462v2; OpenAlex W4415445931; ESWA 2025, doi 10.1016/j.eswa.2025.130059): full text read
+  and cached (docs/pdf/arxiv-2407.10462.pdf, sha256 383528ab...). Table 6: w/o CTT lowers CA 0.4946 -> 0.4844 (32-bar)
+  and 0.4024 -> 0.3855 (64-bar); authors call the drop significant (one-tailed t-test). Table 4: CA below FIGARO on
+  32-bar. Added as a C16-R2 link (verdict_proposed supports, direct, revision 3, awaiting re-review); not counted until
+  a review records it. It is a harmonic, reference-relative metric, so the onset-alignment gap stays open.
+- Three round-4 search-log lines rewritten to the schema fields; two new lines and one screening row added.
+
+## Review round 6 and supplementary red team redteam-RP-153-R2 (2026-12-03)
+
+- **Review round 6** counts BandCondiNet as direct support, so R2 is now 4 counted, 3 direct. Changes applied (T048):
+  - locator corrected to Sec 5.1 (CA definition), plus Sec 3.1.1/Eq. 1 for the chord condition and Sec 4.1 for the four-track limit;
+  - finding, entailment and limitations taken from the reviewer's wording, which identifies CA as condition adherence and records no SD/CI and no correction across 8 metrics x 3 ablations;
+  - `source_url` pinned to https://arxiv.org/pdf/2407.10462v2; venue ESWA 299:130059;
+  - review_status set to reviewed; screening row updated.
+- **Red team** (verdict narrow; T045-T047, T049-T050): R2 `revised_text` was rewritten from the red team's proposed wording, with three changes:
+  - BandCondiNet added (counted);
+  - the Makris 2022 above-real ratings added;
+  - the SyncTrack sentence moved to the argument_note, since SyncTrack is a partial link and not counted.
+- The reason now claims computability and responsiveness, not validity. Counted measures are part-to-condition (PopMAG, BandCondiNet), part-to-reference (JukeDrummer) or ratings (Makris 2022), none part-to-part. Each cross-part metric is to be reported with a shuffled-pairing and a real-music reference. Deterministic role-rhythm alignment holds by construction (rule conformance).
+- Five works were merged as contrary entries (`merged_from` redteam-RP-153-R2, revision 3, awaiting re-review). Each was verified independently: OpenAlex id, download hash-identical to the cache, passages read.
+  - **Salem et al. 2025** (W4416235016): Unique PC Ratio was not separated from ground truth without chords. Their PCS did move with chord conditioning (0.248 -> 0.261-0.360; ground truth 0.402), so the response is narrowed (b), not a blanket concession.
+  - **COCOLA** (W4408345573): FAD (CLAP) was best for Random on both test sets. GMSDI scored below Random only on MoisesDB.
+  - **Jacoby, Polak and London 2021** (W3192385750): asynchrony 15.6-35.2 ms across traditions and 30-50 ms for European chamber music; role explains about 56-57% of variance. This also gives a verified source for the doi:10.2307/843786 point.
+  - **APA** (W6947885727): real and random anchors; 875 ratings of 100 segments.
+  - **Kader and Karmaker 2025** (W4416681998): survey; its misalignment claim is second-hand.
+- **Makris 2022** Table 4 verified: generated drums rated above real drums on Naturalness 3.34 vs 3.13, Grooviness 3.31 vs 3.17 and Coherence 3.39 vs 3.32 (intervals overlap).
+- The PopMAG entailment is now labelled part-to-condition and the JukeDrummer entailment part-to-reference.
+- 25 red-team items were answered with round tag redteam-RP-153-R2 (answer_type: 23 c, 2 b). The four claim-level items are answered in RP-133.
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T053 (Salem et al. 2025).** I re-checked Table 1 bold cells by reading the font switches in the decompressed page stream; pdftohtml is not installed here.
+  - In the Unique PC Ratio row, the second (bold) font covers only No Chord 0.853, Chord Ind. 0.836 and Mel-1st 0.839. Bass-1st 0.840, Co-Gen 0.864 and ground truth 0.820 are regular.
+  - For PCS only Chord Ind. 0.360 is bold.
+  - The finding (reviewer's wording), bearing, red-team item and argument_note are corrected. PCS is marked as means, with no test between models.
+- **T054 (base_rate response).** Recoded c -> a: MuseGAN (real and shuffled TD) and Salem et al. (held-out ground truth) are symbolic works with anchors, so the red team's 'only audio' count is wrong.
+- **T055 (R2 revised_text).** The head is now the reviewer's r2_revised_text_head; 'with overlapping intervals' added to the Makris rating; wording_log entry.
+- **T056 (COCOLA).** Published DOI 10.1109/ICASSP49660.2025.10888146 recorded; arXiv DOI kept as doi_arxiv. The argument_note says 'FAD (CLAP)'.
+- **T057 (Makris 2022).** Limitations now note the two Correctness ratings where generated drums were slightly below real: 3.56 vs 3.59 and 3.39 vs 3.42.
+- **T058 (review_status).** Five merged entries set to reviewed (review-round7-C16); the MuseGAN shuffle and MMT merges set to reviewed (review rounds 4-5).
+- Counts unchanged: R2 4/3.
