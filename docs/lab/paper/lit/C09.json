@@ -101,16 +101,17 @@
      "title": "Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)",
      "locator": "Abstract; Sec 5.1.3 'SQLite' p. 459; Sec 5.2 and Table 1 p. 459",
      "finding": "Under injected clean power faults all 8 tested databases misbehaved, and 12 of 15 database/file-system combinations violated an ACID property. SQLite in its default rollback-journal mode lost a committed transaction under every workload, and the authors also hit an atomicity error in WAL mode.",
-     "bearing": "This is the exact storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. Tests ran on Linux ext3/XFS, not Windows NTFS.",
+     "bearing": "This is the storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. SQLite was tested on Linux ext3/XFS, but a commercial database (SQL-C) tested on Windows 7 NTFS also showed durability violations. The WAL-mode atomicity error occurred without a power fault and was excluded from Table 1, so it is a bug report, not a crash-recovery result.",
      "cache_sha256": "4aaaa0eddce031668cfd5e083b239bcce20b4dfadbe992161e788814c40dc9e1",
      "cache_path": "out/paper-cache/zheng2014-osdi-torturing-databases.pdf",
      "source_url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-zheng_mai.pdf",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "note": "Narrowed to make the storage-stack condition explicit.",
-   "argument_note": "Haerder and Reuter, and Gray, show that a write-ahead log with undo and redo returns storage to the last transaction-consistent state after a crash. Pillai et al. show that applications, Git and Mercurial among them, break this when they mis-handle file-system ordering. The strongest counterevidence is the newly added contrary link: Zheng et al. found ACID violations in 12/15 database/file-system combinations under power faults, including committed SQLite transactions lost in rollback-journal mode. This is conceded through the reason's proviso and the claim's requirement of fault injection. No music-domain study of crash recovery was found, so every R1 link remains indirect."
+   "argument_note": "Haerder and Reuter, and Gray, show that a write-ahead log with undo and redo returns storage to the last transaction-consistent state after a crash; Pillai et al. show that applications, Git and Mercurial among them, break this when they mis-handle file-system ordering. Strongest counterevidence: Zheng et al. found ACID violations in 12/15 database/file-system combinations under power faults, including committed SQLite transactions lost in rollback-journal mode (on ext3/XFS) and durability violations of a commercial database on Windows NTFS; their WAL atomicity error occurred without a power fault. This is conceded through the reason's proviso and the claim's fault-injection requirement. No music-domain crash-recovery study was found; all R1 links are indirect."
   },
   {
    "id": "C09-R2",
@@ -282,7 +283,7 @@
     }
    ],
    "note": "",
-   "argument_note": "Gray (time-domain addressing) and Decibel (version graph with checkout of any commit) show that keeping versions lets any earlier state be rebuilt. Three music-domain systems show the same use. MOODS rebuilds score versions by replaying command lists over a fixed base. SHARP musicians backtracked to saved states in practice and in a recorded performance. IteraSong's undo restored earlier notes and harmony. These are design reports and a six-person qualitative study, not measured reconstruction fidelity. Pillai et al. (version stores can fail under crashes) is conceded and sent to C09-R1."
+   "argument_note": "Gray (time-domain addressing) and Decibel (version graph with checkout of any commit) show that keeping versions lets any earlier state be rebuilt. Three music systems show the same use qualitatively: MOODS rebuilds score versions by replaying command lists over a fixed base, SHARP musicians backtracked to saved states, and IteraSong's undo restored earlier notes and harmony. For persistence they are weak: SHARP did not keep version trees between sessions, IteraSong does not say whether its history survives a restart, and none measured reconstruction fidelity (design reports and a six-person study). Pillai et al. (version stores can fail under crashes) is conceded and sent to C09-R1."
   },
   {
    "id": "C09-R3",
@@ -399,7 +400,7 @@
     }
    ],
    "note": "Kleppmann et al. 2019 moved from support to contrary per review (essay; isolation implied only). Two countable links remain (Decibel, OrpheusDB), both indirect.",
-   "argument_note": "Decibel and OrpheusDB show branches and private checkouts keeping changes invisible to other versions until committed. In music, MOODS keeps alternative versions as separate command lists over an unchanged base, and SHARP let performers branch variations from earlier versions without disturbing what was playing, then compare them. The counterevidence is conceded: merging branches of non-text musical data is hard (local-first essay), and the music systems isolate per pattern or per operator rather than as full workspace branches."
+   "argument_note": "Decibel and OrpheusDB show branches and private checkouts keeping changes invisible to other versions until committed. In music, MOODS keeps alternative versions as separate command lists over an unchanged base, and SHARP let performers branch variations from earlier versions without disturbing what was playing, then compare them. MOODS supports R2 and R3 from the same Sec 5 design, so those two links do not confirm each other independently. The counterevidence is conceded: merging branches of non-text musical data is hard (local-first essay), and the music systems isolate per pattern or per operator rather than as full workspace branches."
   },
   {
    "id": "C09-R4",
@@ -487,8 +488,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 2.1 pp. 3-4 (packing and unpacking across operating systems); Sec 2.2 p. 4 ('Completeness': machine-readable configuration listing the environment; archival benefits); p. 5 (unpacker software still required; dynamic web content needed a separate prototype)",
-     "finding": "ReproZip traces a run and writes one bundle holding the needed files, software dependencies and a machine-readable description of the environment. Another user can unpack and rerun it on a different operating system. The authors note that unpacking still needs extra software, which they address with a web service.",
-     "entailment": "A self-contained archive of a captured state plus machine-readable metadata can be moved to another machine and reused, as the reason claims.",
+     "finding": "ReproZip traces a run and writes one bundle holding the needed files, software dependencies and a machine-readable description of the environment. The developers state that another user can unpack and rerun it on a different operating system, illustrated with a hypothetical example and attributed to an earlier demo paper; no evaluation is reported. Packing is Linux-only, and unpacking needs extra software, which they address with a web service.",
+     "entailment": "Describes, without evaluation, how a self-contained archive of a captured state plus machine-readable metadata could be moved to another machine and reused.",
      "context": "Research-software packaging: ReproZip traces an execution and writes one rpz bundle with files, dependencies and a machine-readable environment description; ReproServer reruns bundles in a browser",
      "limitations": "Tool description with examples, not a measured success rate; research software, not music projects; IASSIST Quarterly is a professional journal; same mechanism class as CDE (Guo and Engler) but an independent group (NYU)",
      "directness": "indirect",
@@ -497,7 +498,8 @@
      "cache_path": "out/paper-cache/iq969-reprozip.pdf (re-downloaded from the publisher 2026-12-03; identical sha256)",
      "source_url": "https://iassistquarterly.com/index.php/iassist/article/download/969/953 (CC BY-NC 4.0)",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "finding and entailment corrected: cross-OS unpacking is asserted with a hypothetical example, not evaluated, per review-round2-C07-C08-C09-C20.json"
     }
    ],
    "contrary": [
@@ -522,7 +524,7 @@
     }
    ],
    "note": "Narrowed (revision 2) to add the capture-completeness limit. Review counted only RO-Crate (Boettiger concerns environment images and is a perspective). Added Guo and Engler 2011 (CDE), which measured transfer of self-contained packages across six Linux distributions. Both works concern research software and data packages, not composition workspaces, so links are indirect. ReproZip (Steeves et al. 2020) was screened but is a tool description without evaluation.",
-   "argument_note": "RO-Crate shows packaging a captured state with machine-readable metadata for transfer. CDE and ReproZip show captured files plus dependencies rerunning on another machine, ReproZip across operating systems. The counterevidence is conceded rather than answered. Archives depend on unpackers and on what was captured (ReproZip p. 5; CDE limitations). In music, Guercio et al. warn that archived live-electronics implementations become obsolete and do not record intent, so descriptive metadata is necessary. No music-domain study of portable project archives was found; all supporting links are indirect."
+   "argument_note": "RO-Crate shows packaging a captured state with machine-readable metadata for transfer, and CDE shows captured files plus dependencies rerunning on another machine; these two indirect links are the only countable support. ReproZip (partial) is a tool description: cross-OS unpacking is asserted with a hypothetical example, not evaluated. Conceded: archives depend on unpackers and on what was captured (CDE limitations; ReproZip p. 5), and in music Guercio et al. warn that archived live-electronics implementations become obsolete and do not record intent, so descriptive metadata is necessary. No music-domain study of portable project archives was found."
   }
  ],
  "counterargument": "Recoverability may come from the database engine (SQLite) rather than from versioning, and even versioned stores (Git, Mercurial) have crash vulnerabilities (Pillai et al. 2014, Sec 4.2.2), so recoverability is an engineering property to test by fault injection, not something versioning confers. Versioning also records provenance only of changes made through the workspace, not of external influences (model versions, prompts).",
@@ -539,6 +541,7 @@
  "gaps": "No music-domain study of versioned composition workspaces found. All links are indirect (database, file-system, research-packaging analogies); direct countable links: 0. W3C PROV and BagIt are standards (not counted). Freire et al. 2008, VisTrails, ARIES and the ReproZip SIGMOD demo were not read in full. Pillai et al. and CDE tested Linux, not Windows/NTFS. Revision 3 (evidence round 2): direct music-domain links added for R2 (MOODS, SHARP, IteraSong) and R3 (MOODS, SHARP); ReproZip (IASSIST Quarterly 2020) read in full and added to R4. Zheng et al. (OSDI 2014) added as contrary to R1. Still missing: a music-domain or Windows/NTFS study of crash recovery (R1) and a music-domain study of portable project archives (R4). Wording proposal for the lead: 'All support is by analogy' in the revised claim holds for R1 and R4 only if the revision-3 links pass re-review.\n\n2026-12-03 round-2 re-review update: Direct countable links: R1 0, R2 3 (MOODS, SHARP, IteraSong; qualitative), R3 2 (MOODS, SHARP; qualitative), R4 0. ReproZip (IASSIST Quarterly 2020) is partial: a tool description without evaluation.",
  "wording_log": [
   "2026-12-03 worker ev2-d: revision-3 links, contrary evidence and argument notes added; claim wording left to the lead (see gaps)",
-  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json"
+  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 lead pass: argument notes R1-R4 revised (Zheng NTFS and WAL corrections, SHARP/IteraSong persistence limits, MOODS R2/R3 dependence, ReproZip partial); Zheng bearing and ReproZip finding corrected; from review-round2-C07-C08-C09-C20.json"
  ]
 }

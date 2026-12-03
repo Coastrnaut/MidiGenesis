@@ -1,12 +1,12 @@
 {
  "claim": "C02",
  "claim_text": "Hierarchical musical plans can improve explicit long-form structural control.",
- "revised_claim": "Explicit hierarchical structure (a whole-song form or structure layer, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), all music evidence uses hierarchies copied from real songs and executed by trained models, and evidence for automatic plan checking comes from non-music planning. Explicit labels alone, without a hierarchical generator, did not yield structure in the studies found.",
+ "revised_claim": "Explicit hierarchical structure (a whole-song upper layer such as a form plan or lead sheet, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), most music evidence uses hierarchies taken from real songs (one cascade, Compose & Embellish, generates its own whole-song lead sheet), all of it executed by trained models, the upper layer in the strongest cascade study is a lead sheet rather than a form plan, and evidence for automatic plan checking comes from non-music planning. Explicit labels alone, without a hierarchical generator, did not yield structure in the studies found.",
  "reasons": [
   {
    "id": "C02-R1",
    "text": "Because section hierarchy exposes global form.",
-   "revised_text": "Because hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better measured or rated whole-song structure than flat generation; explicit form or phrase labels alone, given to a flat generator, did not produce that structure, and one structure-graph-conditioned system (PopMNet) was rated slightly below an unconditioned baseline.",
+   "revised_text": "Because hierarchical or cascaded generation conditioned on a whole-song upper layer (a form plan or a lead sheet) is associated with better measured or rated whole-song structure than flat generation; explicit form or phrase labels alone, given to a flat generator, did not produce that structure, and one structure-graph-conditioned system (PopMNet) was rated slightly below an unconditioned baseline.",
    "status": "narrowed",
    "links": [
     {
@@ -139,12 +139,12 @@
      "revision": 2
     }
    ],
-   "argument_note": "Wang et al. (cascaded diffusion with a form layer) and Compose & Embellish (lead-sheet-then-performance cascade) both measure better whole-song structure for cascaded than for flat generation, and MELONS adds a structure-graph-then-melody system rated above a flat baseline. Jointly they make the association between a whole-song upper layer and measured structure consistent across three labs and representations. Answered in part: the Jazz Transformer, PopMNet and Museformer negative results show that structure labels or graphs alone did not help, and Compose & Embellish's own ablation agrees (phrase tokens added little), so the reason credits the hierarchy, not the labels."
+   "argument_note": "Wang et al. (form and reduced lead-sheet layers above the realisation) and Compose & Embellish (a generated whole-song lead sheet, then the performance) both measure better whole-song structure for cascaded than flat generation, and MELONS pairs a structure graph with a hierarchical melody generator and is rated above a flat baseline. Jointly they associate a whole-song upper layer with better structure across three labs. Partly answered: the Jazz Transformer, PopMNet and Museformer results show that labels or graphs given to a flat generator did not help, and Compose & Embellish's own ablation agrees (removing phrase tokens left most of the gain), so the evidence credits the hierarchy, often melody and harmony, not form labels. Compose & Embellish has one end-to-end baseline."
   },
   {
    "id": "C02-R2",
    "text": "Because named motifs specify recurrence.",
-   "revised_text": "Because explicitly given themes/motifs (rather than prompts) make their recurrence and development controllable and measurable.",
+   "revised_text": "Because explicitly given themes/motifs, developed with named development operations (rather than prompt continuation), make their recurrence and development controllable and measurable.",
    "status": "narrowed",
    "links": [
     {
@@ -451,7 +451,7 @@
      "access": "full_text",
      "locator": "Abstract (PDF p.1); Sec 4 (PDF p.5); Sec 5.1, Table 1 and Fig. 3 text (PDF p.6); Sec 6 (PDF p.7); App. G, Table 16 (PDF p.15)",
      "finding": "Raw LLM-written twelve-tone scores passed the full constraint check in 13.3% of 480 runs across four models; an external symbolic verifier with repair raised this to 48.1% and abstained on the rest. A prompt-only Self-Refine baseline accepted 18.3 points fewer candidates and passed an independent collision and serialisation check 33.3 points less often than the verifier harness.",
-     "entailment": "Music-domain evidence that LLM-written symbolic output frequently violates stated rules, that LLM self-refinement catches fewer violations than an external symbolic checker, and that checker feedback improves the delivered result.",
+     "entailment": "Music-domain evidence that LLM-written symbolic output frequently violates stated rules (13.3% full pass, 85.4% parseable). The full harness (planner, deterministic backbone, structured generation, verifier, repair, replan) beat a five-call Self-Refine baseline, but App. G states that this confounds external verification with about 128 times more calls (638 vs 5), and removing repair lowered process acceptance (-0.192) while the independent core check moved +0.050, so the gain is not attributable to validation feedback.",
      "context": "40 controlled twelve-tone tasks; DeepSeek V4 Pro/Flash, GPT-5 Nano and Qwen3 235B via one API, 3 seeds; ablations and Self-Refine on Qwen3 235B; 5-expert blind comparison.",
      "limitations": "Recent preprint; scores rather than plans; twelve-tone rules are crisp and formal, unlike most song-plan checks; costly (about 638 LLM calls and 823k tokens per run on Qwen3 235B); expert agreement low.",
      "directness": "direct",
@@ -459,7 +459,8 @@
      "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
      "source_url": "https://arxiv.org/pdf/2607.11334",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "lead_fix": "entailment narrowed (harness vs Self-Refine confounded with call count; repair did not raise the independent check), per review-round2-C01-C02-C03-C17.json"
     }
    ],
    "contrary": [
@@ -473,10 +474,19 @@
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
      "revision": 2,
      "change": "added missed contrary named by review"
+    },
+    {
+     "work_key": "arxiv:2607.11334",
+     "title": "Dai et al. 2026 (twelve-tone verifier harness), App. G no-repair ablation",
+     "locator": "App. G, Table 14 (no-repair ablation)",
+     "finding": "Removing repair lowered process acceptance by 0.192 but the independent collision and serialisation check changed by +0.050 [0.000, 0.100].",
+     "bearing": "The verifier's repair feedback raised acceptance without raising independently checked validity, which limits the 'feedback improves the plans' half of the reason.",
+     "revision": 3,
+     "source": "review-round2-C01-C02-C03-C17.json"
     }
    ],
    "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans.",
-   "argument_note": "Valmeekam et al. and Huang et al. show that LLM plans and answers contain errors that self-critique does not fix, Kamoi et al. survey when external feedback helps (partly restating Huang), and Dai et al. (2026) show the same pattern in symbolic music: an external rule checker with repair beat LLM Self-Refine on constraint violations. Jointly they entail that an external validator catches errors the LLM misses. Conceded: on easily verifiable constraints self-correction can work (Kamoi), external checking abstained on half the twelve-tone runs at high token cost, and the music evidence is a single recent preprint on scores rather than plans."
+   "argument_note": "Valmeekam et al. and Huang et al. show that LLM plans and answers contain errors that self-critique does not fix, and Kamoi et al. survey when external feedback helps (partly restating Huang); outside music, they entail that an external validator catches errors the LLM misses. Dai et al. (2026, partial, not counted) show in symbolic music that raw LLM scores often break stated rules (13.3% full pass); their full generate-verify-repair harness beat a five-call Self-Refine baseline, but with about 128 times more calls (638 vs 5) and the mechanism not isolated, and removing repair did not lower the independent validity check. Conceded: self-correction works on easily verifiable constraints (Kamoi), and no countable music evidence supports the feedback half."
   }
  ],
  "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned. The Jazz Transformer's own Table 2 shows structure events did not raise long-term structureness, and Museformer improves long-term structure with an attention prior instead of a plan.",
@@ -493,6 +503,9 @@
  "gaps": "No study of LLM-authored hierarchical plans; R4 is supported only by non-music planning/reasoning work; meter-boundary synchronization lacks direct evidence; Dai et al. 2024 journal version unread (publisher bot check). Evidence round 2: R1 gained Compose & Embellish (cascade vs flat, whole songs) but its upper layer is a lead sheet, not a form layer; R4 gained one music-domain preprint (twelve-tone verifier vs Self-Refine) on scores, not plans; still no study of LLM-authored song plans checked by a validator.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
-  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
+  "2026-12-03 lead pass: revised_claim 'all music evidence uses hierarchies copied from real songs' corrected to 'most' (Compose & Embellish generates its own upper layer); upper layer named as form plan or lead sheet, from review-round2-C01-C02-C03-C17.json",
+  "2026-12-03 lead pass: C02-R1 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
+  "2026-12-03 lead pass: C02-R2 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json"
  ]
 }

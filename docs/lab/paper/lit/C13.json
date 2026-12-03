@@ -152,7 +152,7 @@
      "venue": "Proceedings of the 5th International Conference on Music Information Retrieval (ISMIR 2004), Barcelona (ISMIR archive paper 000240; dblp conf/ismir/McKayF04)",
      "doi": "",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W1801907668",
      "url": "https://archives.ismir.net/ismir2004/paper/000240.pdf",
      "version": "published",
      "access": "full_text",
@@ -166,7 +166,8 @@
      "cache_sha256": "caf5d58ba9fe6b82966689ccee37cee4f8866d3a79a4b2b279940f3d1a73960d",
      "source_url": "https://archives.ismir.net/ismir2004/paper/000240.pdf",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "lead_fix": "OpenAlex ID W1801907668 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json"
     }
    ],
    "contrary": [],
@@ -180,7 +181,7 @@
      "change": "removed from links: reviewer verdict weak: differences come from models trained on different encodings (a generation-quality effect), not encoding-dependence of the metric; the why test fails."
     }
    ],
-   "argument_note": "Yang and Lerch show large folk-versus-jazz differences in absolute feature values, MusPy shows that length, tempo and key distributions vary greatly across eleven symbolic datasets, and McKay and Fujinaga show that 109 symbolic features separate MIDI genres with 90-98% accuracy. Jointly they establish that metric distributions are genre- and corpus-specific, so values need a matched reference. No counterevidence was found; the remaining gap, conceded in the reason's wording, is whether encoding alone shifts values."
+   "argument_note": "Yang and Lerch show large folk-versus-jazz differences in absolute feature values, and MusPy shows that length, tempo and key distributions vary greatly across eleven symbolic datasets; these per-metric results establish that metric distributions are genre- and corpus-specific, so values need a matched reference. McKay and Fujinaga add that 109 symbolic features jointly separate MIDI genres with 90-98% accuracy, which shows that joint feature distributions differ across genres, not that each metric's distribution does. No counterevidence was found; the remaining gap, conceded in the reason's wording, is whether encoding alone shifts values."
   },
   {
    "id": "C13-R3",
@@ -340,7 +341,7 @@
      "venue": "Proceedings of the 12th International Society for Music Information Retrieval Conference (ISMIR 2011), pp. 597-602",
      "doi": "",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2136449711",
      "url": "https://archives.ismir.net/ismir2011/paper/000023.pdf",
      "version": "published",
      "access": "full_text",
@@ -354,7 +355,8 @@
      "cache_sha256": "2518cbacbbb7c884795af89bca3294dd3afa413edfe703e9c0853893635fc5a7",
      "source_url": "https://archives.ismir.net/ismir2011/paper/000023.pdf",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "lead_fix": "OpenAlex ID W2136449711 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json"
     }
    ],
    "contrary": [],
@@ -375,6 +377,7 @@
  ],
  "gaps": "No perceptual validation of MidiGenesis metrics (out of scope by protocol); C13-R1 and C13-R4 have two works each; Sturm (horse/validity) and Theis et al. not read; metric-human disagreement studies in symbolic music are scarce. Encoding-dependence of metric values is unsupported (dropped from R2). Kilgour et al. (Interspeech 2019, Frechet Audio Distance vs human ratings) is an audio lead, not read.",
  "wording_log": [
-  "2026-12-03 evidence round 2 worker: one new link per reason (revision 3); argument notes added."
+  "2026-12-03 evidence round 2 worker: one new link per reason (revision 3); argument notes added.",
+  "2026-12-03 lead pass: C13-R2 argument_note narrowed (McKay and Fujinaga: joint feature sets, not per-metric distributions) from review-round2-C04-C05-C06-C13.json"
  ]
 }

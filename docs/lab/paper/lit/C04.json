@@ -1,12 +1,12 @@
 {
  "claim": "C04",
  "claim_text": "Specialized agents may improve multitrack coordination under matched inference budgets.",
- "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The scheduling reason is replaced in revision 3 by a narrower one supported from software engineering and one preprint on parallel LLM coding agents (explicit schedules expose declared conflicts before integration); no music study tests it.",
+ "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The scheduling reason is replaced in revision 3 by a narrower one (explicit schedules expose declared conflicts before integration), supported directly by one single-author preprint on parallel coding agents, with software-engineering evidence only that unscheduled conflicts persist; no music study tests it. Scheduling is a precondition for parallel role-split agents to integrate cleanly, not evidence that they beat a single agent, and in that preprint it beat reactive detection only under concurrent work.",
  "reasons": [
   {
    "id": "C04-R1",
    "text": "Because roles partition musical subproblems.",
-   "revised_text": "Because role prompts partition a task into subproblems that a single undifferentiated prompt handles less completely (evidence from code and symbolic-music agents, not budget-matched).",
+   "revised_text": "Because role prompts partition a task into subproblems that a single undifferentiated prompt handles less completely (evidence from text, code and symbolic-music agents, not budget-matched).",
    "status": "narrowed",
    "links": [
     {
@@ -89,7 +89,7 @@
      "url": "https://aclanthology.org/2024.naacl-long.15",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.1 and Table 2 (p. 260); Sec 3.4 and Fig. 6; Sec 4 \"Dynamic personas v.s. fixed personas\", Fig. 7b",
+     "locator": "Sec 3 baselines (p. 260); Sec 3.1 and Table 2 (p. 261); Sec 3.4 and Fig. 6; Sec 4 \"Dynamic personas v.s. fixed personas\", Fig. 7b",
      "finding": "In one GPT-4 call, prompting the model to identify task-specific personas and let them collaborate (SPP) raised Trivia Creative Writing scores from 74.6 to 79.9 (N=5) and from 77.0 to 84.7 (N=10) over standard prompting, beat one Self-Refine iteration that used three times more inferences, and beat a variant with two fixed generic personas on all tasks.",
      "entailment": "Isolates the role-partition mechanism: fine-grained, task-specific personas covered more of the required sub-answers than an undifferentiated prompt or generic personas, without extra agents or calls.",
      "context": "Knowledge-intensive creative writing (100 instances per N, string-matched trivia answers), Codenames and logic puzzles; GPT-4, GPT-3.5, Llama2-13b.",
@@ -99,7 +99,8 @@
      "cache_sha256": "d9f93d785a41f45652c63c57d7fde519b20afaa40ed73c67c71d2d5613251b30",
      "source_url": "https://aclanthology.org/2024.naacl-long.15.pdf",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "lead_fix": "locator page corrected: Sec 3.1 and Table 2 are on p. 261, not p. 260, per review-round2-C04-C05-C06-C13.json"
     }
    ],
    "contrary": [
@@ -119,7 +120,7 @@
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
-   "argument_note": "ComposerX (music), the ChatDev role ablation and Self-collaboration show that assigning roles changes and usually improves coverage of a decomposed task; SPP adds the cleanest mechanism test, since task-specific personas in a single GPT-4 call beat both a plain prompt and generic personas with no extra agents. Together they support role prompts as a way to partition a task, not separate agents as such. The strongest counterevidence (CoComposer: a single GPT-4o agent scored above ComposerX; Tran and Kiela 2026: single agents match multi-agent systems at equal thinking budgets) is conceded for multi-agent architectures: the reason is kept only for role partitioning, which SPP shows can live inside one agent at no extra budget, and only for strong models."
+   "argument_note": "ComposerX (music), the ChatDev role ablation and Self-collaboration show that assigning roles changes and usually improves coverage of a decomposed task; SPP adds the cleanest mechanism test, in text tasks: task-specific personas in one GPT-4 call beat a plain prompt and fixed generic personas. Together they support role prompts as a way to partition a task, not separate agents. Conceded: CoComposer (a single GPT-4o agent scored above ComposerX) and Tran and Kiela (single agents match multi-agent systems at equal thinking budgets) count against multi-agent architectures. SPP shows partitioning can live inside one agent without extra agents or calls, but with longer generations, so none of the evidence is token-matched, and SPP helped only GPT-4."
   },
   {
    "id": "C04-R2",
@@ -222,7 +223,7 @@
      "change": "removed from links: reviewer verdict weak: no ablation isolates the attribute plan; the largest gain comes from adding the trained TunesFormer-Plus generator (Table 5), so the because test fails. Kept as closest_work."
     }
    ],
-   "argument_note": "MetaGPT and Self-collaboration show, in code, that a plan or specification written by one role and consumed by the next improves the downstream result; Whole-Song Generation adds a music result in which a form and reduced lead-sheet plan conditions the accompaniment stage and yields far better phrase-level structure than flat generators. Jointly they support the sequential plan-to-realization handoff that MidiGenesis uses; none tests a plan coordinating parallel agents. The strongest counterevidence (MAST: inter-agent misalignment is 36.9% of failures; Tran and Kiela: handoffs lose information under fixed budgets) is conceded as a limit: plans help only when consumed faithfully, so the paper must check plan adherence rather than assume it."
+   "argument_note": "MetaGPT and Self-collaboration show, in code, that a plan or specification written by one role and consumed by the next improves the downstream result. Whole-Song Generation adds, by analogy only, a music cascade in which a learned form and reduced lead-sheet layer conditions later diffusion stages and gives better phrase-level structure for chords and accompaniment (the authors' own latent metric), not for melody rhythm; its plan is not a role handoff. Jointly they support the sequential plan-to-realization handoff MidiGenesis uses; none tests a plan coordinating parallel agents. Conceded: MAST (inter-agent misalignment is 36.9% of failures) and Tran and Kiela (handoffs lose information under fixed budgets) mean plans help only when consumed faithfully, so plan adherence must be checked."
   },
   {
    "id": "C04-R3",
@@ -374,8 +375,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec I and Table I (conflict frequencies in four projects); Sec VII and Tables III-IV (evaluation); Sec VIII threats",
-     "finding": "Encoding the team's tasks, their files and dependencies as scheduling constraints identified which tasks would conflict if run in parallel and produced task orders that, in a retrospective analysis of four open-source projects with frequent merge, build and test conflicts, would have avoided the majority of those conflicts.",
-     "entailment": "Making the task schedule explicit and checkable exposes conflicting task pairs before work starts, which reactive tools only find after the conflict exists.",
+     "finding": "In a retrospective analysis of four open-source projects, conflicts first identified by integrating the actual history were encoded, with the team's tasks, files and dependencies, as scheduling constraints, and a solver found task orders that would have avoided most of those known conflicts; the reordered histories could not be integrated because tasks were functionally dependent, so the avoided counts are predictions, and the study's goal is feasibility (solver time).",
+     "entailment": "Shows that scheduling around already-known conflicts is computationally feasible; it does not show that an explicit schedule exposes conflicts, since the conflicts came from retrospective integration.",
      "context": "Open-source projects (Perl, Storm, Jenkins, Voldemort), retrospective version histories, Z3 constraint solver; plus mutated high-conflict scenarios.",
      "limitations": "Retrospective and simulated: Sec VIII notes that tasks were assumed independent and reorderable, which was not true, so the reordered histories could not be integrated; avoided-conflict counts are predictions. Author copy from the second author's page. Software, not music or LLM agents.",
      "directness": "indirect",
@@ -383,7 +384,8 @@
      "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2",
      "source_url": "https://web.engr.oregonstate.edu/~sarmaa/wp-content/uploads/2020/08/2486788.2486884.pdf",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "lead_fix": "finding and entailment corrected: conflicts were not exposed by Cassandra but taken from retrospective integration, per review-round2-C04-C05-C06-C13.json"
     },
     {
      "work_key": "doi:10.1109/tse.2013.28",
@@ -421,7 +423,7 @@
      "url": "https://doi.org/10.1371/journal.pone.0193562",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 5.1.4 (subjects), Sec 5.2.2 and Fig. 12 (pp. 16-21)",
+     "locator": "Sec 5.1.4 (subjects, p. 14); Sec 5.2.2 and Fig. 12 (pp. 17-21)",
      "finding": "In a controlled experiment, student pairs who saw teammates' ongoing edits visualised detected and resolved potential conflicts before check-in significantly more often than pairs without the tool (Mann-Whitney U = 4.5, p <= 0.05), and several reordered their tasks to avoid them; control pairs mostly found conflicts only at check-in.",
      "entailment": "Making concurrent work explicit to the collaborators exposed conflicts earlier and let them reorder work.",
      "context": "24 CS students (10 treatment, 14 control) working in pairs on five tasks with four seeded conflicts per pair, version-controlled text files.",
@@ -431,7 +433,8 @@
      "cache_sha256": "3f0f94e2171592c0062f02be292ced5de62b1ed4848927fd987c9a8d11cd3900",
      "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0193562&type=printable",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "lead_fix": "locator pages corrected (Sec 5.1.4 on p. 14; Sec 5.2.2 and Fig. 12 on pp. 17-21), per review-round2-C04-C05-C06-C13.json"
     }
    ],
    "contrary": [
@@ -449,6 +452,15 @@
      "finding": "Workspace awareness tools detect conflicts early, but conflicts still occur and need resolution effort; detection alone is reactive.",
      "bearing": "Revealing a conflict does not by itself prevent it; the benefit depends on acting on the schedule.",
      "revision": 3
+    },
+    {
+     "work_key": "arxiv:2610.07261",
+     "title": "NP-Bench (Muku 2026), sequential-dependency scenarios",
+     "locator": "Sec 6.1; Sec 8",
+     "finding": "On sequential dependency scenarios reactive detection and the planner tie; the planner's advantage appears only under concurrent contention.",
+     "bearing": "Explicit scheduling beats detection only when work is truly concurrent; for a sequential plan-to-realization pipeline (as in C04-R2) it adds nothing over detection.",
+     "revision": 3,
+     "source": "review-round2-C04-C05-C06-C13.json"
     }
    ],
    "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
@@ -475,7 +487,7 @@
      "change": "removed from links: reviewer verdict reject: its headline finding (14.2% step-level attribution) undermines the reason; it stays in contrary only."
     }
    ],
-   "argument_note": "Brun et al. show that conflicts between concurrent lines of work are common and stay hidden for days unless checked explicitly; Cassandra shows that encoding the task schedule as constraints exposes conflicting task pairs before work starts; TeamWATCH shows in a small controlled study that making concurrent work visible lets people find conflicts earlier; NP-Bench directly shows that an up-front schedule for parallel LLM agents removed merge and contract conflicts that reactive warnings missed. Together they support the replaced reason for software and code agents; transfer to tracks and MGL proposals is an analogy. The strongest counterevidence is that NP-Bench is a single-author preprint whose plan arm bundles several factors with hand-seeded scopes, Cassandra's avoided conflicts are retrospective predictions, and automated failure attribution stays poor (Who&When, 14.2% step accuracy); the paper should claim that schedules expose declared conflicts, not undeclared ones."
+   "argument_note": "NP-Bench, a single-author preprint and the only direct test, shows that an up-front schedule of disjoint scopes and merge order let parallel coding agents integrate cleanly where uncoordinated and reactive arms did not; Brun et al. support only the contrast half: unscheduled conflicts are common (16% of merges) and persist for days. Cassandra (conflicts taken from retrospective integration; avoided counts unverified) and TeamWATCH (awareness, i.e. reactive detection) are partial. Conceded: NP-Bench's scripted 9/9 is largely by construction, its live arm bundles timing with exact contract information against a deliberately vague warning, and on sequential dependencies reactive detection tied the planner, so scheduling helps only for concurrent work and exposes only declared conflicts."
   }
  ],
  "counterargument": "Reported multi-agent gains are largely explained by extra inference (more calls, samples and votes) and better prompting rather than by role specialization; in the studies that matched budgets, single strong agents matched or beat multi-agent systems (Tran and Kiela 2026, a preprint; Wang et al. ACL 2024; Huang et al. ICLR 2024 Sec 4; Li et al. TMLR 2024 show accuracy scales with sampled agents alone), although these budget-matched results concern debate and reasoning rather than role specialization. In symbolic music a single GPT-4o agent scored above ComposerX and near CoComposer on all four AudioBox-Aesthetics axes except PC (CoComposer Table 2); this is the strongest in-domain contrary result and belongs in the paper text. Stechly et al. (2024) add that much of the benefit of critique loops comes from a sound verifier plus resampling, not from the critic's content.",
@@ -498,6 +510,9 @@
  "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; C04-R4 replaced in revision 3: evidence that explicit scheduling exposes conflicts comes from software engineering and one preprint on parallel LLM coding agents (NP-Bench), none from music; ComposerX ISMIR 2024 version identified via Zenodo, full text read from arXiv v2. One candidate (arXiv:2609.04217) excluded for an identity anomaly.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
-  "2026-12-03 evidence round 2 worker: C04-R4 replaced (was blocked) with 4 links; C04-R1 and C04-R2 gain one link each; revised_claim and gaps updated; new links marked revision 3."
+  "2026-12-03 evidence round 2 worker: C04-R4 replaced (was blocked) with 4 links; C04-R1 and C04-R2 gain one link each; revised_claim and gaps updated; new links marked revision 3.",
+  "2026-12-03 lead pass: revised_claim scheduling sentence narrowed to one single-author preprint plus software-engineering evidence of persisting conflicts; scheduling stated as a precondition, not evidence of multi-agent benefit, from review-round2-C04-C05-C06-C13.json",
+  "2026-12-03 lead pass: C04-R1 revised_text reworded to match counted evidence, from review-round2-C04-C05-C06-C13.json",
+  "2026-12-03 lead pass: C04-R1, C04-R2 and C04-R4 argument notes rewritten; link corrections (SPP locator, Cassandra finding, TeamWATCH locator); NP-Bench sequential-tie contrary added; from review-round2-C04-C05-C06-C13.json"
  ]
 }

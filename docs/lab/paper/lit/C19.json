@@ -1,7 +1,7 @@
 {
  "claim": "C19",
  "claim_text": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality.",
- "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance evidence comes mainly from scientific-workflow studies (one music-score diff method) and licensing evidence from text-dataset and audio/music-dataset audits. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance evidence comes from scientific-workflow studies (a music-score diff method shows version differences can be recovered, but is not provenance), and licensing evidence from a documentation framework and from text-dataset and audio/music-dataset audits. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C19-R1",
@@ -89,7 +89,7 @@
     }
    ],
    "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found. Revision 3: Foscarin et al. 2019 (music score diff) added as the first music-domain link.",
-   "argument_note": "Miles et al. set out provenance requirements for tracing how results were derived, Missier et al. show provenance traces can be differenced to locate where two workflow runs diverged, and Foscarin et al. show the analogous operation for music: edits between score versions recovered as an explicit list of operations. The counterevidence that after-the-fact reconstruction fails on malformed records is answered by recording provenance at edit time; two of three links are scientific-workflow studies."
+   "argument_note": "Miles et al. set out provenance requirements for tracing how results were derived, and Missier et al. show provenance traces can be differenced to locate where two workflow runs diverged; all countable evidence is from scientific workflows (indirect). A music-score diff (Foscarin et al., partial) shows only that version differences can be recovered after the fact, as a minimal-cost edit script, on well-formed encodings, with qualitative evaluation; it records no derivation, inputs or order of operations. The counterevidence that after-the-fact reconstruction fails on malformed records (many OMR scores could not be compared) is answered by recording provenance at edit time."
   },
   {
    "id": "C19-R2",
@@ -344,7 +344,7 @@
    ],
    "contrary": [],
    "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted. Revision 2: Colton 2008 removed (concerns perception of creativity of a process, not novelty vs merit of an artefact). Revision 3: Madison and Schiölde 2017 added (music listening; liking rose as novelty fell).",
-   "argument_note": "Ritchie separates novelty from value as distinct criteria for creative output, Peeperkorn et al. show higher sampling temperature only weakly raises novelty while making output less coherent, and Madison and Schiölde show listeners liked less novel, more familiar music more. No counterevidence that novelty predicts merit was found; the inverted-U literature (intermediate novelty preferred) is consistent with the reason."
+   "argument_note": "Ritchie separates novelty from value as distinct criteria for creative output, Peeperkorn et al. show higher sampling temperature only weakly raises novelty while making output less coherent, and Madison and Schiölde show listeners liked less novel, more familiar music more; novelty there is unfamiliarity to the listener, not dissimilarity from a reference corpus, and liking is not merit. Together they show novelty is not a proxy for judged value. No counterevidence that novelty predicts merit was found."
   }
  ],
  "counterargument": "Similarity screening can give false assurance: originality is relative to the reference corpus searched, similarity lacks a ground truth, and legal infringement also depends on distinctiveness and access, so a clean screen cannot prove originality and a flag cannot prove copying.",
@@ -360,6 +360,8 @@
  ],
  "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence is mainly from scientific workflows (one music-score diff method, qualitative evaluation); licensing evidence from text datasets plus one audio/music dataset audit. Gold et al. 2019 and Cheung et al. 2019 (novelty and musical pleasure) not read: no lawful PDF retrievable.",
  "wording_log": [
-  "2026-12-03 evidence round 2 (revision 3): revised_claim updated because Foscarin et al. (music score diff) and Agnew et al. (music dataset licensing audit) now support R1 and R3; needs re-review."
+  "2026-12-03 evidence round 2 (revision 3): revised_claim updated because Foscarin et al. (music score diff) and Agnew et al. (music dataset licensing audit) now support R1 and R3; needs re-review.",
+  "2026-12-03 lead pass: revised_claim Foscarin et al. no longer implied as music provenance support (diff, not provenance; partial); documentation framework named, from review-round2-C15-C16-C18-C19.json",
+  "2026-12-03 lead pass: correction to the evidence-round-2 entry above: Foscarin et al. does not support R1 (a score diff, not provenance; evaluated qualitatively; partial), while Agnew et al. does support R3; per review-round2-C15-C16-C18-C19.json"
  ]
 }

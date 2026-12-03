@@ -90,7 +90,7 @@
      "access": "full_text",
      "locator": "Abstract and Table 1 (p. 1); Sec 1 (p. 2)",
      "finding": "Published ARC-Challenge scores for the same models differed across references with different, often under-specified setups (shots, formulation, normalization); under one reference Llama2-13B and Llama3-8B looked similar, under another the gap exceeded 10 points.",
-     "entailment": "Shows that implementation choices outside the model change scores and even model rankings, which a fully specified common task contract removes.",
+     "entailment": "Shows that implementation choices outside the model change scores and the relative standing of models (the gap between two models), which a fully specified common task contract removes; Table 1 shows changed gaps, not an explicit rank reversal.",
      "context": "Multiple-choice QA benchmarks, open base models; comparison of published setups and new experiments.",
      "limitations": "Base models on multiple-choice QA, not hosted chat models on generation tasks.",
      "directness": "direct",
@@ -99,7 +99,8 @@
      "cache_file": "out/paper-cache/arxiv-2406.08446.pdf",
      "source_url": "https://arxiv.org/pdf/2406.08446",
      "revision": 3,
-     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
+     "lead_fix": "'even model rankings' softened to relative standing, per review-round2-C10-C11-C12-C14.json"
     }
    ],
    "contrary": [
@@ -135,13 +136,13 @@
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
-   "argument_note": "HELM, Biderman et al. and OLMES each show that evaluation implementation choices (scenarios, prompt style, formulation, normalization) change scores by large margins and can reorder models, and Kapoor et al. (partial) report non-standard re-implemented scripts in agent papers. Together they entail that a fixed common task contract removes this source of confounding. The strongest counterevidence (Sclar et al., Mizrahi et al., Tam et al., and OLMES's own per-model formulation choice) is conceded in the revised reason: one fixed prompt is itself a treatment, so comparisons should vary prompt wording and allow model-appropriate formats.",
+   "argument_note": "HELM, Biderman et al. and OLMES each show that evaluation implementation choices (scenarios, prompt style, formulation, normalization) change scores by large margins and change models' relative standing, and Kapoor et al. (partial) report non-standard re-implemented scripts in agent papers. Together they entail that a fixed common task contract removes this source of confounding. The strongest counterevidence (Sclar et al., Mizrahi et al., Tam et al., and OLMES's own per-model formulation choice) is conceded in the revised reason: one fixed prompt is itself a treatment, so comparisons should vary prompt wording and allow model-appropriate formats.",
    "argument_note_revision": 3
   },
   {
    "id": "C11-R2",
    "text": "Because capability checks prevent unsupported requests.",
-   "revised_text": "Because providers and model versions differ in which structured-output features and budget controls they actually support or enforce, so declared capabilities must be checked per provider and pinned version.",
+   "revised_text": "Because providers and model versions differ in which structured-output features they actually support and in the behaviour they serve under a declared model name (differences in budget-control enforcement are documented by providers, not measured), so declared capabilities must be checked per provider and pinned version.",
    "status": "narrowed",
    "links": [
     {
@@ -248,7 +249,7 @@
     }
    ],
    "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it. Evidence round 2: Gao et al. (ICLR 2025) added; provider endpoints under one model name serve different models.",
-   "argument_note": "JSONSchemaBench measures that structured-output engines support different subsets of JSON Schema; Chen et al. show the same named model changed its output formatting between versions; Gao et al. show 11 of 31 provider endpoints for the same named Llama model served different distributions, mostly undisclosed; Tran and Kiela (partial) report a thinking budget documented as a guide. Jointly they entail that declared capabilities and model names do not fix actual behaviour, so checks must be per provider and pinned version. Conceded: no study evaluates request-time capability gating itself, and some detected deviations were small in task terms.",
+   "argument_note": "JSONSchemaBench measures that structured-output engines support different subsets of JSON Schema; Chen et al. show the same named model changed its output formatting between versions; Gao et al. show 11 of 31 provider endpoints for the same named Llama models served different output distributions, mostly undisclosed (per-provider clause only). Jointly they entail that declared capabilities and model names do not fix actual behaviour, so checks must be per provider and pinned version. Budget controls rest only on provider documentation quoted by Tran and Kiela (partial), so they are stated as documented, not measured. Conceded: no study evaluates request-time capability gating itself, and some detected deviations were small in task terms.",
    "argument_note_revision": 3
   },
   {
@@ -352,7 +353,7 @@
     }
    ],
    "note": "",
-   "argument_note": "FrugalGPT and Kapoor et al. show API prices and agent costs differ by up to two orders of magnitude at similar accuracy, and Hybrid LLM shows routing between a small local-class and a large model trades cost against quality depending on the quality gap. Together they entail that only per-call cost and latency records reveal these trade-offs. The counterevidence is answered by scoping: raw latency mixes serving infrastructure with the model (HELM) and token counts are not comparable across tokenizers (Petrov et al.), so records should be normalised per task and treated as descriptive.",
+   "argument_note": "FrugalGPT and Kapoor et al. show API prices and agent costs differ by up to two orders of magnitude at similar accuracy, and Hybrid LLM shows routing between a small and a large model trades cost (the share of calls sent to the large model) against quality, depending on the quality gap. Together they entail that per-call cost records are needed to see these trade-offs; none of the links measures latency, so latency is recorded descriptively. The counterevidence is answered by scoping: raw latency mixes serving infrastructure with the model (HELM) and token counts are not comparable across tokenizers (Petrov et al.), so records are normalised per task.",
    "argument_note_revision": 3
   },
   {
@@ -463,6 +464,8 @@
  ],
  "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
+  "2026-12-03 lead pass: C11-R2 revised_text reworded to match counted evidence, from review-round2-C10-C11-C12-C14.json",
+  "2026-12-03 lead pass: C11-R1 note softened to relative standing; C11-R3 note limited to cost (no latency evidence); OLMES entailment corrected; from review-round2-C10-C11-C12-C14.json"
  ]
 }
