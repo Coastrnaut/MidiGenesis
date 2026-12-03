@@ -264,7 +264,7 @@
      "work_key": "arxiv:2509.00132",
      "title": "CoComposer: LLM Multi-agent Collaborative Music Composition",
      "locator": "Sec 3, Table 2 (Experiment 2)",
-     "finding": "A single GPT-4o agent scored above ComposerX on all four automatic AudioBox-Aesthetics dimensions by 0.12-0.20 points on the AudioBox-Aesthetics predictor (Tjandra et al. 2025) over 20 prompts (6.72/7.77/3.92/7.88 vs 6.52/7.61/3.72/7.76) and was near CoComposer, below it on production complexity (3.92 vs 4.13); no variance or significance test is reported (Table 2).",
+     "finding": "A single GPT-4o agent scored above ComposerX on all four dimensions of the AudioBox-Aesthetics predictor (Tjandra et al. 2025) by 0.12-0.20 points over 20 prompts (6.72/7.77/3.92/7.88 vs 6.52/7.61/3.72/7.76) and was near CoComposer, below it on production complexity (3.92 vs 4.13); no variance or significance test is reported (Table 2).",
      "bearing": "In symbolic music, a well-prompted single agent can match multi-role systems; role partitioning per se is not shown to help.",
      "limitations": "Preprint; automatic aesthetics predictor on rendered audio, not listeners; differences small and untested; not budget-matched; ComposerX's own listening test preferred it over single-agent prompting (57-77% of pairs). n = 20 prompts; ComposerX re-run on GPT-4o (its own listening test used GPT-4-Turbo), so the two music comparisons differ in backbone as well as metric (Sec 3).",
      "lead_fix": "margins, PC and no-variance note per review-round4-C04 (read docs/pdf/arxiv-2509.00132.pdf, sha256 e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a, Table 2)",
@@ -788,6 +788,14 @@
      "action": "link limitations",
      "answer_type": "c"
     }
+   ],
+   "round6_review_response": [
+    {
+     "finding": "Issue R6-3: CoComposer finding names AudioBox-Aesthetics twice",
+     "response": "Merged into one mention: 'on all four dimensions of the AudioBox-Aesthetics predictor (Tjandra et al. 2025) by 0.12-0.20 points over 20 prompts' (Sec 3 re-read); numbers unchanged.",
+     "action": "contrary finding",
+     "answer_type": "b"
+    }
    ]
   },
   {
@@ -1087,7 +1095,7 @@
      "arxiv": "2610.06481",
      "openalex": "W7220709587",
      "url": "https://arxiv.org/abs/2610.06481",
-     "source_url": "https://arxiv.org/pdf/2610.06481",
+     "source_url": "https://arxiv.org/pdf/2610.06481v2",
      "access": "full_text",
      "locator": "Abstract; Sec 5 (RQ1), Table 1",
      "finding": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
@@ -1108,12 +1116,13 @@
       "by": "RP-051"
      },
      "status": "merged from red team RP-141, verified; moved to links in round 4",
-     "bearing": "mixed: supports checked shared plans; free-form shared plans left teams below one agent (Team-Freedom about 0.41, implied, vs 0.471)",
+     "bearing": "mixed: supports checked shared plans; with the same plan, free-form messaging left the team below one agent (Team-Freedom about 0.41, implied, vs 0.471); test-gated central merges about level (Team-Integrator about 0.48, implied)",
      "counterevidence": "Free-form teams (Team-Freedom) scored below Single; the +10.6% came at 46% more tokens; Single ended on its own in 97% of runs; Team-Integrator (central test-gated merges) was also slightly above Single (implied 0.480).",
      "verdict_proposed": "supports",
      "moved_from": "C04-R2.contrary",
      "lead_fix": "moved from contrary to links with mixed bearing and cost stated (lead decision 2, review-round4-C04 links C04-R2 AECP)",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 1: source_url added; https://arxiv.org/pdf/2610.06481 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (5c9c3a5d...). Issue 8: Team-Integrator (test-gated central merges, implied 0.480 vs Single 0.471) named in R2 text; 46% is output tokens (Sec 5.1)."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 1: source_url added; https://arxiv.org/pdf/2610.06481 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (5c9c3a5d...). Issue 8: Team-Integrator (test-gated central merges, implied 0.480 vs Single 0.471) named in R2 text; 46% is output tokens (Sec 5.1).",
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2610.06481v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (5c9c3a5d...). Issue R6-1: bearing now says the same plan was used in every arm and names Team-Integrator about level (AECP Sec 4.3 and 5.1 re-read)."
     }
    ],
    "contrary": [
@@ -1328,7 +1337,7 @@
        "doi:10.1145/3672456",
        "arxiv:2610.06481"
       ],
-      "round4_completion": "Round 4 (review-round4-C04): reworded again because 'only when valid and checked' was contradicted by Self-Planning (unchecked model plans 48.1% to 60.3%): plans help, more when correct; shared across separate agents, only harness-checked commitments helped (AECP); invalid plans, hub cascades and broken commitments stay conceded."
+      "round4_completion": "Round 4 (review-round4-C04): reworded again because 'only when valid and checked' was contradicted by Self-Planning (unchecked model plans 48.1% to 60.3%): plans help, more when correct; shared across separate agents, only harness-checked commitments helped (AECP); invalid plans, hub cascades and broken commitments stay conceded. Narrowed in round 5 (review-round5-C04 issue 8): with the same plan, free-form messaging fell below one agent; checked coordination helped, most with harness-checked interface commitments (AECP); test-gated central merges about level."
      },
      {
       "id": "RT2-02",
@@ -1465,6 +1474,26 @@
      "finding": "Issue 13 / RT2-01 and RT2-02 base answers show retracted wording",
      "response": "Both prefixed 'Superseded in round 4 (see round4_completion)'.",
      "action": "redteam_response answers",
+     "answer_type": "c"
+    }
+   ],
+   "round6_review_response": [
+    {
+     "finding": "Issue R6-1: AECP link bearing still says 'free-form shared plans left teams below one agent'",
+     "response": "Bearing now says that with the same plan free-form messaging left the team below one agent (Team-Freedom about 0.41, implied) and test-gated central merges were about level (Team-Integrator about 0.48, implied); AECP Sec 4.3 (one plan reused across all configurations) and Sec 5.1 (0.471 to 0.521; +28.2% and +8.5%) re-read.",
+     "action": "link bearing",
+     "answer_type": "b"
+    },
+    {
+     "finding": "Issue R6-2: RT2-01 round4_completion still says 'only harness-checked commitments helped (AECP)'",
+     "response": "Round-5 narrowing appended as the review proposed (same plan, free-form messaging below one agent; checked coordination helped, most with harness-checked commitments; test-gated merges about level); the round-4 text is kept as history.",
+     "action": "RT2-01 round4_completion",
+     "answer_type": "b"
+    },
+    {
+     "finding": "Issue R6-4: pin AECP source_url to the version the hash belongs to",
+     "response": "source_url set to https://arxiv.org/pdf/2610.06481v2 after fetching it (HTTP 200, application/pdf) and confirming its sha256 equals cache_sha256 5c9c3a5d...; counting fields unchanged.",
+     "action": "link source_url",
      "answer_type": "c"
     }
    ]
@@ -2302,7 +2331,7 @@
      "arxiv": "2601.13295",
      "openalex": "W7125231248",
      "url": "https://arxiv.org/abs/2601.13295",
-     "source_url": "https://arxiv.org/pdf/2601.13295",
+     "source_url": "https://arxiv.org/pdf/2601.13295v2",
      "access": "full_text",
      "locator": "Sec 5 \"Communication reduces merge conflicts\" and \"Spatial vs. semantic coordination\", Fig. 5a-b",
      "finding": "In CooperBench's two-agent coding tasks, a controlled comparison with the communication tool banned ('no comm') showed that communication significantly reduced merge conflicts for Claude Sonnet 4.5, GPT-5, MiniMax M2 and Qwen Instruct (Fig. 5b) while the success difference was not statistically significant (Fig. 5a); observationally, a plan message in the first turn went with roughly half the merge-conflict rate (29.4% vs 51.5%; 7 of 8 difficulty buckets), and trajectories naming concrete line ranges and files avoided overlapping edits (Sec 5).",
@@ -2326,7 +2355,8 @@
      "counterevidence": "Communication did not improve cooperation success (Fig. 5a); Coop success stayed about 30% below Solo (Sec 4).",
      "counted_for": "spatial half only (channel contrast controlled, scope declarations observational)",
      "lead_fix": "controlled Fig. 5b result added per review-round4-C04 links C04-R4",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 2: source_url added; https://arxiv.org/pdf/2601.13295 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (70e02f3c...); counted_for states the controlled channel contrast vs observational scope declarations (Sec 5, Fig. 5b: significant for four of five models)."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 2: source_url added; https://arxiv.org/pdf/2601.13295 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (70e02f3c...); counted_for states the controlled channel contrast vs observational scope declarations (Sec 5, Fig. 5b: significant for four of five models).",
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2601.13295v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (70e02f3c...)."
     }
    ],
    "contrary": [
@@ -2721,6 +2751,14 @@
      "action": "revised_text, argument_note",
      "answer_type": "b"
     }
+   ],
+   "round6_review_response": [
+    {
+     "finding": "Issue R6-4: pin CooperBench source_url to the version the hash belongs to",
+     "response": "source_url set to https://arxiv.org/pdf/2601.13295v2 after fetching it (HTTP 200, application/pdf) and confirming its sha256 equals cache_sha256 70e02f3c...; counting fields unchanged.",
+     "action": "link source_url",
+     "answer_type": "c"
+    }
    ]
   }
  ],
@@ -2888,7 +2926,33 @@
    "field": "reasons[C04-R1].links[doi:10.5281/zenodo.14877425].limitations",
    "previous": "Full text read is arXiv v2; the ISMIR 2024 version was identified via its Zenodo record (title and 19 authors match) but not compared page by page. Preference and output length are not direct measures of subproblem completeness. Preference judgements are human listening tests (not usable as MidiGenesis evidence); no inference-budget matching (the multi-agent system makes many more calls, about 26k tokens per song, Sec 1); ABC not MIDI."
   },
-  "2026-12-03 RP-050..053, RP-121 round 5 (review-round5-C04.json issues 1-14): source_url on AECP (R2) and CooperBench (R4) after sha256 checks of the arXiv URLs; claim sentence 2 and counterargument no longer say separate agents add nothing (Kim et al. and AECP named as conditional exceptions; code review not budget-matched); Zhang heterogeneity qualified; R2 free-form messaging and Team-Integrator; R4 four of five models and channel vs scope; OneFlow, CoComposer, CooperBench, ComposerX wording; superseded red-team base answers marked. No verdict or directness change."
+  "2026-12-03 RP-050..053, RP-121 round 5 (review-round5-C04.json issues 1-14): source_url on AECP (R2) and CooperBench (R4) after sha256 checks of the arXiv URLs; claim sentence 2 and counterargument no longer say separate agents add nothing (Kim et al. and AECP named as conditional exceptions; code review not budget-matched); Zhang heterogeneity qualified; R2 free-form messaging and Team-Integrator; R4 four of five models and channel vs scope; OneFlow, CoComposer, CooperBench, ComposerX wording; superseded red-team base answers marked. No verdict or directness change.",
+  {
+   "round": "review-round6-C04",
+   "field": "reasons[C04-R2].links[arxiv:2610.06481].bearing",
+   "previous": "mixed: supports checked shared plans; free-form shared plans left teams below one agent (Team-Freedom about 0.41, implied, vs 0.471)"
+  },
+  {
+   "round": "review-round6-C04",
+   "field": "reasons[C04-R2].redteam_response.responses[RT2-01].round4_completion",
+   "previous": "Round 4 (review-round4-C04): reworded again because 'only when valid and checked' was contradicted by Self-Planning (unchecked model plans 48.1% to 60.3%): plans help, more when correct; shared across separate agents, only harness-checked commitments helped (AECP); invalid plans, hub cascades and broken commitments stay conceded."
+  },
+  {
+   "round": "review-round6-C04",
+   "field": "reasons[C04-R1].contrary[arxiv:2509.00132].finding",
+   "previous": "A single GPT-4o agent scored above ComposerX on all four automatic AudioBox-Aesthetics dimensions by 0.12-0.20 points on the AudioBox-Aesthetics predictor (Tjandra et al. 2025) over 20 prompts (6.72/7.77/3.92/7.88 vs 6.52/7.61/3.72/7.76) and was near CoComposer, below it on production complexity (3.92 vs 4.13); no variance or significance test is reported (Table 2)."
+  },
+  {
+   "round": "review-round6-C04",
+   "field": "reasons[C04-R2].links[arxiv:2610.06481].source_url",
+   "previous": "https://arxiv.org/pdf/2610.06481"
+  },
+  {
+   "round": "review-round6-C04",
+   "field": "reasons[C04-R4].links[arxiv:2601.13295].source_url",
+   "previous": "https://arxiv.org/pdf/2601.13295"
+  },
+  "2026-12-03 RP-050..053, RP-121 round 6 (review-round6-C04.json issues R6-1..R6-4): AECP bearing (same plan, free-form messaging below one agent, test-gated merges about level); RT2-01 round4_completion narrowed per round 5; CoComposer doubled AudioBox-Aesthetics mention merged; AECP and CooperBench source_url pinned to v2 after sha256 checks. R6-5 (integrate.py rerun) is the lead's step. No verdict, directness, access or cache_sha256 change."
  ],
  "round5_review_response": [
   {
@@ -2912,6 +2976,26 @@
   {
    "finding": "Engineering status (brief): MG-622, MG-629, MG-630, MG-637 are pass",
    "response": "No 'not yet gated' wording occurs in the C04 files; nothing to change.",
+   "action": "none",
+   "answer_type": "c"
+  }
+ ],
+ "round6_review_response": [
+  {
+   "finding": "review-round6-C04 closure: all 14 round-5 issues applied; can close; R6-1..R6-4 minor/optional",
+   "response": "R6-1..R6-4 applied (see the reason-level round6_review_response); no node change needed (node unchanged, 273 words by whitespace tokens of the whole file). Counts unchanged: R1 7/2, R2 8/3, R3 4/1, R4 3/2.",
+   "action": "reasons R1, R2, R4",
+   "answer_type": "c"
+  },
+  {
+   "finding": "Issue R6-5: claim-evidence-matrix.csv not regenerated (AECP, CooperBench shown uncounted)",
+   "response": "Lead action (python -I tools/integrate.py); outside this feature's write scope.",
+   "action": "none (lead)",
+   "answer_type": "c"
+  },
+  {
+   "finding": "OpenAlex identity pending (HTTP 429) for W7220709587 and W7125231248",
+   "response": "Not called this round (owner rule: no keyless call); arXiv API and DataCite agree per the review; stays 'openalex pending'.",
    "action": "none",
    "answer_type": "c"
   }

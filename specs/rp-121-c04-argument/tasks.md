@@ -72,3 +72,7 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T031 Replace the node Claim and Strongest counterargument lines with review-round5-C04 node_review.proposed_claim_line and proposed_counterargument_line (no 'add nothing demonstrated'; Kim et al. and AECP as conditional exceptions; code review not called matched), per review-round5-C04 issue 4 and FR-003/FR-006 (contradicts)
 - [X] T032 Change the R2 warrant 'shared across agents only when checked' to 'best when checked' so it matches the reworded C04-R2 (Team-Integrator about level), per review-round5-C04 issue 8 and FR-002 (partial)
 - [X] T033 Check that the node's R2 (AECP) and R4 (CooperBench) warrant citations are counted after the source_url additions, keep the node at 275 words or fewer (whole-file whitespace count), and update trace.md rows and word count, per FR-003, FR-007 and review-round5-C04 node_review (partial)
+
+## Phase 11: Convergence
+
+- [X] T034 Confirm the node needs no change after review-round6-C04 (node_review issues empty; R6-1..R6-4 touch lit/C04.json only), recheck that its R2/R4 citations stay counted with the v2 source_url pins, and record the round-6 word count (whole-file whitespace tokens, limit 275) in trace.md, per review-round6-C04 node_review and FR-003/FR-007 (missing)
