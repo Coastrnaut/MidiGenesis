@@ -27,6 +27,17 @@ it changes only the build description, a measuring script and documentation, and
 
 ## Clarifications
 
+### Session 2026-12-03 (lead scope addition and build policy)
+
+- Q: /MP or MSBuild Multi-ToolTask for parallel compile within a project? → A: Multi-ToolTask with
+  EnforceProcessCountAcrossBuilds: one compiler process per file with unchanged options (MSBuild adds /FS itself for a
+  shared /Zi PDB), one limit across projects and MSBuild instances on the host, no /m x /MP oversubscription; Ninja
+  and a compiler cache are unaffected.
+- Q: How are the timings taken after the lead's policy change to -j 8 at below-normal priority? → A: All compared
+  before/after pairs are re-measured under that policy; the earlier -j 16 normal-priority before run is kept for
+  reference only. The before tree is a local clone at df3281c4 inside the slot's ignored build directory so the slot
+  can be edited meanwhile.
+
 ### Session 2026-12-03
 
 Answered autonomously with documented, reversible defaults (owner rule: work autonomously); no owner approval is
@@ -171,6 +182,15 @@ every step with exit code, wall time, CPU load and concurrent compiler process c
   cache program or open any network connection.
 - **FR-013**: The timing records MUST be kept as raw evidence (per-step logs and JSON) and the summary MUST state the
   host load, the concurrency and that the idle-machine comparison with the 500 s baseline remains open for the lead.
+
+- **FR-014** (lead scope addition, 2026-12-03): With the Visual Studio generators the files of one project MUST
+  compile in parallel (MSBuild Multi-ToolTask) under one process limit that holds across projects and builds,
+  configurable (`MIDIGENESIS_VS_COMPILE_PROCESSES`) and opt-out (`MIDIGENESIS_VS_PARALLEL_COMPILE`), without changing
+  the compile options (compatible with a compiler cache and with /Z7 or /Zi).
+- **FR-015** (lead scope addition): Cold Release, a cold Debug subset (the `mg_core` critical path) and an incremental
+  rebuild after touching `include/midigenesis/mgl/ast.h` MUST be measured before and after with load conditions,
+  under the lead's build policy of 2026-12-03 (`-j 8`, below-normal priority).
+- **FR-016**: Targets that link no Qt anywhere in the tree (not only test programs) MUST NOT get Qt code generation.
 
 ### Non-goals
 

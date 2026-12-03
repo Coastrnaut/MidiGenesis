@@ -82,7 +82,7 @@ cmake/MidiGenesisCompilerCache.cmake            # new: detection, status, launch
 tests/cmake/MidiGenesisTestRunners.cmake        # generation off by default, guard, runners without generation
 tests/cmake/compiler_cache_test.cmake           # new: -P scenarios
 tests/cmake/autogen_guard_test.cmake            # new: -P scanner scenarios
-tests/fixtures/build/autogen/*                  # new: scanner fixture sources
+tests/fixtures/autogen_guard/*                  # new: scanner fixture sources
 tests/build.cmake                               # new: registers the two build.* tests (included from tests/CMakeLists.txt)
 scripts/build_timing.ps1                        # new: measuring script
 docs/guides/build.md                            # cache option, statuses, limits, measuring
@@ -111,6 +111,13 @@ docs/guides/build.md                            # cache option, statuses, limits
   cannot be cached; /Z7 puts debug info in each object, larger objects, same final PDB via the linker.
 - **No thread/transaction/workspace boundaries**: build-time only; no runtime, durable-workspace, lock, revision,
   provider, network, privacy or UI surface changes (accessibility not applicable: no UI).
+
+## Lead scope addition: parallel compile within projects
+
+`mg_apply_flags` sets `VS_GLOBAL_UseMultiToolTask=true`, `VS_GLOBAL_EnforceProcessCountAcrossBuilds=true` and
+optionally `VS_GLOBAL_CL_MPCount=<MIDIGENESIS_VS_COMPILE_PROCESSES>` on every target when the generator is Visual
+Studio and `MIDIGENESIS_VS_PARALLEL_COMPILE` is ON (default). No /MP. `cmake/MidiGenesisAutogen.cmake` turns Qt code
+generation off for all targets that link no Qt. Measurements follow the lead's 2026-12-03 policy (-j 8, below-normal).
 
 ## Proof of acceptance
 
