@@ -2667,14 +2667,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-140 (lit/redteam-C03.json) is answered in the node and in lit/C03.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [
     "RP-140 red team"
    ],
    "spec": "specs/rp-120-c03-argument",
    "progress": {
-    "speckit": "C03 round-5 review applied; counts R1 3/0 R2 4/4 R3 3/1 R4 6/0; Text2Score and Meng await re-review; new R3 needs blind red team"
+    "speckit": "closed: T050 integrate.py red-team side done (4edc693b); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
    }
   },
   {
@@ -3952,6 +3952,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-050,RP-051,RP-052,RP-053,RP-121,RP-141: done - closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-120: done - closed: T050 integrate.py red-team side done (4edc693b); C03 argument reviewed through review-round8-C03; R1 candidate 2607.06296 under separate review"
   }
  ]
 }
