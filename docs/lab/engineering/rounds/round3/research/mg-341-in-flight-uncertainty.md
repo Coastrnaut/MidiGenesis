@@ -1,7 +1,7 @@
 # MG-341 In-flight uncertainty: research notes
 
-Round 3 research note (one file per feature). New source S557 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S556 (Idempotency-Key draft),
+Round 3 research note (one file per feature). New source S557 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetch). Reused: S556 (Idempotency-Key draft),
 S084 (RFC 9110), S554/S555 (process kill). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

@@ -488,7 +488,7 @@
   },
   "errors": [],
   "next_actions": [
-    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
+    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
     "Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-639 (Build cache and project count); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending.",
@@ -517,11 +517,11 @@
     "Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason",
-    "Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/guides/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/engineering/reports/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).",
     "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).",
     "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).",
     "Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).",
@@ -542,7 +542,7 @@
     {
       "round": 1,
       "ids": "MG-001..MG-136",
-      "plan": "docs/archive/autocreator-round1.md",
+      "plan": "docs/lab/engineering/rounds/archive/autocreator-round1.md",
       "states": {
         "blocked": 2,
         "pass": 134
@@ -553,7 +553,7 @@
     {
       "round": 2,
       "ids": "MG-137..MG-301",
-      "plan": "docs/archive/autocreator-round2.md",
+      "plan": "docs/lab/engineering/rounds/archive/autocreator-round2.md",
       "states": {
         "pass": 165
       },
@@ -563,7 +563,7 @@
     {
       "round": 3,
       "ids": "MG-302..MG-581",
-      "plan": "docs/archive/autocreator-round3.md",
+      "plan": "docs/lab/engineering/rounds/archive/autocreator-round3.md",
       "states": {
         "pass": 280
       },
@@ -573,7 +573,7 @@
     {
       "round": 4,
       "ids": "MG-582..MG-611",
-      "plan": "docs/archive/autocreator-round4.md",
+      "plan": "docs/lab/engineering/rounds/archive/autocreator-round4.md",
       "states": {
         "pass": 30
       },
@@ -593,13 +593,13 @@
     }
   ],
   "evidence_index": {
-    "path": "docs/guides/feature-evidence.md",
+    "path": "docs/lab/engineering/reports/feature-evidence.md",
     "ids_listed": 643,
     "missing": [],
     "fresh": true
   },
   "owner_review": {
-    "path": "docs/round2-owner-review.md",
+    "path": "docs/lab/engineering/rounds/round2/owner-review.md",
     "fresh": true
   },
   "readiness": {
@@ -659,7 +659,7 @@
         "ids": [
           "MG-608"
         ],
-        "source": "docs/round4/accessibility-gate.md",
+        "source": "docs/lab/engineering/rounds/round4/accessibility-gate.md",
         "state": "owner-pending"
       },
       {
@@ -668,7 +668,7 @@
         "ids": [
           "MG-608"
         ],
-        "source": "docs/round4/accessibility-gate.md",
+        "source": "docs/lab/engineering/rounds/round4/accessibility-gate.md",
         "state": "owner-pending"
       },
       {
@@ -677,7 +677,7 @@
         "ids": [
           "MG-608"
         ],
-        "source": "docs/round4/accessibility-gate.md",
+        "source": "docs/lab/engineering/rounds/round4/accessibility-gate.md",
         "state": "owner-pending"
       },
       {
@@ -686,7 +686,7 @@
         "ids": [
           "MG-609"
         ],
-        "source": "docs/round4/handoff.md",
+        "source": "docs/lab/engineering/rounds/round4/handoff.md",
         "state": "owner-pending"
       },
       {
@@ -697,7 +697,7 @@
           "MG-127",
           "MG-294"
         ],
-        "source": "docs/guides/owner-validation.md",
+        "source": "docs/lab/engineering/reports/owner-validation.md",
         "state": "owner-pending"
       },
       {
@@ -791,7 +791,7 @@
         "ids": [
           "MG-642"
         ],
-        "source": "docs/round5/round5-plan.md",
+        "source": "docs/lab/engineering/rounds/round5/round5-plan.md",
         "state": "pass"
       },
       {

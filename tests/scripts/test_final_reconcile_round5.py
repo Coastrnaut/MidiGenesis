@@ -29,9 +29,9 @@ class FinalReconcileRound5SummaryTest(r4.FinalReconcileRound4SummaryTest):
 
     def setUp(self):
         super().setUp()
-        arch = self.repo / "docs" / "archive" / "autocreator-round4.md"
-        (self.repo / "autocreator.md").replace(arch)
-        (self.repo / "autocreator.md").write_text(plan_text(FIRST, LAST), encoding="utf-8", newline="\n")
+        arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"
+        (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
+        (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(FIRST, LAST), encoding="utf-8", newline="\n")
         for i in range(FIRST, LAST + 1):
             fid = f"MG-{i:03d}"
             spec = f"specs/{i:03d}-mg-{i:03d}-feature-{i}"
@@ -43,7 +43,7 @@ class FinalReconcileRound5SummaryTest(r4.FinalReconcileRound4SummaryTest):
                                        "checks": [], "evidence": [], "blocker": None, "spec_path": spec,
                                        "real_validation": rv, "predecessors": [f"MG-{i - 1:03d}"]})
         self.d["round5"] = {"baseline_count": 611, "new_count": 32, "plan": "autocreator.md"}
-        idx = self.repo / "docs" / "guides" / "feature-evidence.md"
+        idx = self.repo / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md"
         idx.write_text(idx.read_text(encoding="utf-8") + "".join(f"| MG-{i:03d} | Feature {i} | pending |\n"
                                                                   for i in range(FIRST, LAST + 1)), encoding="utf-8")
         self.save()
@@ -149,7 +149,7 @@ class FinalReconcileRound5SummaryTest(r4.FinalReconcileRound4SummaryTest):
 
     def test_markdown_section_and_next_actions(self):
         rep = self.report()
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("## Round 5 summary (MG-612..MG-643)", md)
         self.assertIn("## Round 4 summary (MG-582..MG-611)", md)
         sec = md.split("## Round 5 summary", 1)[1]

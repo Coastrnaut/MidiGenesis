@@ -1,7 +1,7 @@
 # MG-563 Disk full and access failure: research notes
 
 Round 3 research note. One new source (S920) informs MG-563 and one earlier source is reused (S550); both are recorded
-in docs/research/sources.json and docs/research/source-register.md.
+in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

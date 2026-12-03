@@ -1,6 +1,6 @@
 # Research notes: MG-408 Viewport coordinates
 
-Sources: S420, S424, S425, S428 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S420, S424, S425, S428 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

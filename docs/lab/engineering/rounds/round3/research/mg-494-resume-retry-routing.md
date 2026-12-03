@@ -1,7 +1,7 @@
 # MG-494 Resume/retry routing: research notes
 
 Round 3 research note. New sources S790-S792, read live on 2026-12-01 as read-only page fetches (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused without new entries (pages re-read on
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused without new entries (pages re-read on
 2026-12-01): S740 (Claude API errors), S556 (idempotency-key header draft), S631 (Claude handle tool calls), S651
 (SQLite atomic commit), S744 (event sourcing).
 

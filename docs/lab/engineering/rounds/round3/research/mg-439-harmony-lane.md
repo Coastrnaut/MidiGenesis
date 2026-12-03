@@ -1,6 +1,6 @@
 # MG-439 Harmony lane: research notes
 
-This is a Round 3 research note. Its source is registered in docs/research/sources.json and in source-register.md as S572, which is new. I read it live on 2026-11-30 as a read-only page fetch. The claims below are paraphrased.
+This is a Round 3 research note. Its source is registered in docs/lab/engineering/research/sources.json and in source-register.md as S572, which is new. I read it live on 2026-11-30 as a read-only page fetch. The claims below are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

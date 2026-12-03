@@ -1,7 +1,7 @@
 # Theme contrast audit (MG-533)
 
 The studio's light, dark and high-contrast themes take every audited colour role from the MG-312 design tokens
-(`docs/round3/design/tokens.json`). This audit reads the colours the studio window actually holds after
+(`docs/lab/engineering/rounds/round3/design/tokens.json`). This audit reads the colours the studio window actually holds after
 View > Light theme, Dark theme or High contrast, and computes WCAG 2.2 contrast ratios (unrounded) against design
 targets: 4.5:1 for normal text and 3:1 for focus, selection and control boundaries. These are design targets. The
 audit makes no claim that the studio, or any part of it, satisfies WCAG; it measures the listed pairs only.

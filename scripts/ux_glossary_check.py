@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""MG-310: glossary and label-consistency checker for docs/round3/ux.
+"""MG-310: glossary and label-consistency checker for docs/lab/engineering/rounds/round3/ux.
 
 Usage: python -I scripts/ux_glossary_check.py [--root DIR]
-Parses docs/round3/ux/glossary.md (terms with Label/Definition/Not/Avoid/Related, Today's labels, Relationships,
-Sample workflows) and scans label contexts of every docs/round3/ux/*.md for avoided words. The glossary's Avoid
+Parses docs/lab/engineering/rounds/round3/ux/glossary.md (terms with Label/Definition/Not/Avoid/Related, Today's labels, Relationships,
+Sample workflows) and scans label contexts of every docs/lab/engineering/rounds/round3/ux/*.md for avoided words. The glossary's Avoid
 fields are the single source of avoided words. Exit 0 ok, 1 defects ('ERROR <class> <where>: <reason>'), 2 unreadable.
 No network.
 """
@@ -164,7 +164,7 @@ def check_workflows(top, terms, avoid):
 
 
 def label_contexts(path, text):
-    """Yield (line_no, snippet) for every label context of a docs/round3/ux file."""
+    """Yield (line_no, snippet) for every label context of a docs/lab/engineering/rounds/round3/ux file."""
     is_map = path.name == "capability-map.md"
     is_gloss = path.name == "glossary.md"
     in_today = False
@@ -208,7 +208,7 @@ def scan_labels(ux_dir, avoid):
 
 
 def check(root):
-    ux = Path(root) / "docs" / "round3" / "ux"
+    ux = Path(root) / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
     text = (ux / "glossary.md").read_text(encoding="utf-8")
     terms, errs, top = parse_glossary(text)
     avoid = avoided(terms)

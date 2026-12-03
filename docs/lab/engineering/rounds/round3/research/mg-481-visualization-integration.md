@@ -1,7 +1,7 @@
 # MG-481 Visualization integration: research notes
 
-Round 3 research note. One new source (S867) informs MG-481; it is recorded in docs/research/sources.json and
-docs/research/source-register.md.
+Round 3 research note. One new source (S867) informs MG-481; it is recorded in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

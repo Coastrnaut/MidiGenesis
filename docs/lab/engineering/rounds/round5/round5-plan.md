@@ -23,7 +23,7 @@ offline engines can make a full-length song and then an album as MIDI.
 ## 2. Baseline (end of Round 4)
 
 - 609/611 pass, 2 owner holds (MG-010 withdrawn, MG-135 release hold); release readiness engineering no-go, release on
-  hold. Handoff: `docs/round4/handoff.md`; final reconciliation: `docs/release/final-reconciliation.md`.
+  hold. Handoff: `docs/lab/engineering/rounds/round4/handoff.md`; final reconciliation: `docs/lab/engineering/release/final-reconciliation.md`.
 - The AI song flow runs only the six coordinator roles; THEMEs loop verbatim and ignore chords; the theme-recurrence
   metric reads 0 for MGL songs; three of four corpus songs have degenerate leads; gate failures are silent about their
   reasons; nothing an agent does over MCP can leave the session; there is no album concept (research findings with

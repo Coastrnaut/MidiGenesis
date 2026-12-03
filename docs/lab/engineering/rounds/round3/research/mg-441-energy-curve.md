@@ -1,6 +1,6 @@
 # MG-441 Energy curve: research notes
 
-This is a Round 3 research note. I added no new source. Two registered sources now also inform MG-441, and both are recorded in docs/research/sources.json and in source-register.md:
+This is a Round 3 research note. I added no new source. Two registered sources now also inform MG-441, and both are recorded in docs/lab/engineering/research/sources.json and in source-register.md:
 
 - S310: Amershi et al. 2019, full text, verified for MG-304.
 - S062: Braga et al. 2025, abstract only.

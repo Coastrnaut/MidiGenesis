@@ -1,6 +1,6 @@
 # MG-440 Motif lane: research notes
 
-This is a Round 3 research note. Its source is registered in docs/research/sources.json and source-register.md: S573 is new. Only its Crossref bibliographic record was fetched, on 2026-11-30, so no content of the paper is claimed.
+This is a Round 3 research note. Its source is registered in docs/lab/engineering/research/sources.json and source-register.md: S573 is new. Only its Crossref bibliographic record was fetched, on 2026-11-30, so no content of the paper is claimed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

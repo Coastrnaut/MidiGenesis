@@ -1,6 +1,6 @@
 # Research notes: MG-421 Move and resize
 
-Sources: S610, S611 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S610, S611 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

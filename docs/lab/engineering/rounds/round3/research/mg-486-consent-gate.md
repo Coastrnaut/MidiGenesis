@@ -1,6 +1,6 @@
 # MG-486 Consent gate: research notes
 
-Round 3 research note. The source is registered in docs/research/sources.json and source-register.md (S435). It was
+Round 3 research note. The source is registered in docs/lab/engineering/research/sources.json and source-register.md (S435). It was
 read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased. The MG-171 consent research
 (specs/171-*/research.md) remains the basis for consent before any contact.
 

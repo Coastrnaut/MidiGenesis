@@ -1,6 +1,6 @@
 #pragma once
 // Workspace service (MG-322). Contract: specs/322-mg-322-workspace-service-api/contracts/service-api.md; decision:
-// docs/round3/adr/0001-workspace.md ("Commit path"). The single authority over a song's versions: create/open, read
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Commit path"). The single authority over a song's versions: create/open, read
 // snapshots, stage (validate without storing), commit, restore, branches, history and checkpoints. Every mutation -
 // manual edit, lock change, MGL compile, undo/redo/restore, agent patch, merge, approval - goes through one
 // compare-and-commit path: the request names the revision token it was prepared against, and inside the single write

@@ -1,6 +1,6 @@
 # Research notes: MG-414 Explicit multitrack edit
 
-Sources: S505, S501, S502, S504, S426 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S505, S501, S502, S504, S426 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

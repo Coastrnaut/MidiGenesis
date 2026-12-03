@@ -1,7 +1,7 @@
 # MG-442 Arrangement templates: research notes
 
 Round 3 research note. One new source (S620) and two registered sources (S322, S481) inform MG-442; all are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

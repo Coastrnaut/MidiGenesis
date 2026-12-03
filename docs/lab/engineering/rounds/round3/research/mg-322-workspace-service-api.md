@@ -1,7 +1,7 @@
 # MG-322 Workspace service API: research notes
 
-Round 3 research note (one file per feature). New source S473 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. Earlier sources S366, S367,
+Round 3 research note (one file per feature). New source S473 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-11-30 as a read-only page fetch. Earlier sources S366, S367,
 S373 and S376 (ADR R3-0001) also apply. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

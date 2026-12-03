@@ -1,6 +1,6 @@
 # Research notes: MG-430 Large-score indexing
 
-Sources: S668, S669 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S668, S669 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

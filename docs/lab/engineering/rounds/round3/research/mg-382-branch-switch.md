@@ -1,7 +1,7 @@
 # MG-382 Branch switch: research notes
 
-Round 3 research note (one file per feature). New source S730 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-12-01, read-only page fetch). S322 (Logic Pro project alternatives)
+Round 3 research note (one file per feature). New source S730 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-12-01, read-only page fetch). S322 (Logic Pro project alternatives)
 was already registered for the section-3 table and is reused, not re-registered. Claims are
 paraphrased. Nothing was downloaded or committed.
 

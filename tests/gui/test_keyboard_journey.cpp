@@ -1,6 +1,6 @@
 // MG-568 accessibility usability test (automated part): the MG-315 W7 keyboard-only journey in both studio shells
 // (classic window, Studio 2.0 shell), with key events only.
-// - Steps KJ-01..KJ-21 (catalogue in docs/round3/evaluation/keyboard-journey.md): first song, editor, track list and
+// - Steps KJ-01..KJ-21 (catalogue in docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md): first song, editor, track list and
 //   active track, piano-roll note cursor and active-track switch, play and stop, save, composer workbench (plan load,
 //   generate, select, compare, audition), reject, keyboard reference (open, search, close with focus returned).
 // - Every step is a soft check: it is recorded as passed or failed with what was observed and the journey goes on; a

@@ -1,7 +1,7 @@
 # MG-387 History search: research notes
 
-Round 3 research note (one file per feature). Source S870 is registered in docs/research/sources.json and
-docs/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. Claims are paraphrased.
+Round 3 research note (one file per feature). Source S870 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. Claims are paraphrased.
 Nothing was downloaded or committed. MG-377 (S650, S652) and MG-383 sources cover the graph and the identity diff that
 history search builds on.
 

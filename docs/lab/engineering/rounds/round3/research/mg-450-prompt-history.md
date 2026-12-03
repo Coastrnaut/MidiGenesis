@@ -1,7 +1,7 @@
 # MG-450 Prompt history: research notes
 
 Round 3 research note. Two new sources (S804, S805) and one registered source (S534) inform MG-450; all are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

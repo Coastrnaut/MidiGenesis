@@ -104,7 +104,7 @@ CASES = {
 class IaCatalogueCheck(unittest.TestCase):
     def make_repo(self, tmp, cat=None, inventory=INVENTORY, skip=()):
         root = Path(tmp)
-        files = {"docs/round3/ux/inventory.json": json.dumps(inventory), "docs/round4/round4-plan.md": PLAN, **SOURCES}
+        files = {"docs/lab/engineering/rounds/round3/ux/inventory.json": json.dumps(inventory), "docs/lab/engineering/rounds/round4/round4-plan.md": PLAN, **SOURCES}
         for rel, text in files.items():
             if rel in skip:
                 continue
@@ -157,7 +157,7 @@ class IaCatalogueCheck(unittest.TestCase):
 
     def test_missing_and_malformed_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root, gui = self.make_repo(tmp, skip=("docs/round3/ux/inventory.json",))
+            root, gui = self.make_repo(tmp, skip=("docs/lab/engineering/rounds/round3/ux/inventory.json",))
             code, out = self.run_check(root, gui, write_md=True)
             self.assertEqual(code, 1)
             self.assertIn("DEFECT input inventory", out)

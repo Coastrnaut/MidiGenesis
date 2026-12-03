@@ -121,7 +121,7 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
 
     const auto& all = gen::genreProfiles();
     const std::string registerText = readText(std::string(MG_DOCS_DIR) + "/research/sources.json");
-    check(!registerText.empty(), "docs/research/sources.json readable");
+    check(!registerText.empty(), "docs/lab/engineering/research/sources.json readable");
     std::set<std::string> catalogue;
     for (const auto& m : analysis::metricCatalog()) catalogue.insert(m.id);
     const auto& registry = gen::GeneratorRegistry::builtin();
@@ -155,7 +155,7 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
         check(!ids.empty(), id + ": sources name at least one register id");
         bool round5 = false;
         for (const auto& s : ids) {
-            check(registerText.find("\"id\": \"" + s + "\"") != std::string::npos, id + ": source " + s + " is in docs/research/sources.json");
+            check(registerText.find("\"id\": \"" + s + "\"") != std::string::npos, id + ": source " + s + " is in docs/lab/engineering/research/sources.json");
             int n = std::stoi(s.substr(1));
             round5 = round5 || (n >= 1250 && n <= 1279) || n == 1120 || n == 1121;
         }

@@ -1,6 +1,6 @@
 # MG-437 Section editing: research notes
 
-This is a Round 3 research note. Its source is registered in docs/research/sources.json and source-register.md: S570 is new. It was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
+This is a Round 3 research note. Its source is registered in docs/lab/engineering/research/sources.json and source-register.md: S570 is new. It was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

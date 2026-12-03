@@ -1,7 +1,7 @@
 # MG-323 SQLite adapter: research notes
 
 Round 3 research note (one file per feature). Sources S470, S471, S472 and S478 are registered in
-docs/research/sources.json and docs/research/source-register.md. Each was read live on 2026-11-30 as a read-only page
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md. Each was read live on 2026-11-30 as a read-only page
 fetch. ADR R3-0001 sources S360-S362, S376 and S377 also apply. Claims are paraphrased. Nothing was downloaded or
 committed.
 

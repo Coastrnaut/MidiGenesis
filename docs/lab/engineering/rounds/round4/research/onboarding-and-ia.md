@@ -14,7 +14,7 @@ owner's AI-first redesign (MG-584..MG-610). Checked by `scripts/round4_research_
   Guidebook, Nielsen Norman Group articles (named by the owner) and one peer-reviewed CHI survey. No provider API was
   called; API fields are taken from the reference pages, not from live responses. Nothing was downloaded into the
   repository. Claims are paraphrased.
-- New sources S990..S1009 are registered in `docs/research/sources.json` and `docs/research/source-register.md` with
+- New sources S990..S1009 are registered in `docs/lab/engineering/research/sources.json` and `docs/lab/engineering/research/source-register.md` with
   locator, claim, limits, design hypothesis, alternatives and test; already registered sources are reused by ID:
   HAX S310 (paper), S840 (guideline 1); NN/g S381 (progressive disclosure), S672 (tabs), S675 (empty states), S396
   (error messages), S398 (system status), S864 (defaults), S933 (flexibility and efficiency); Claude API S066

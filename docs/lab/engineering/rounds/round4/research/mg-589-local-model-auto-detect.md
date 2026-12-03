@@ -2,7 +2,7 @@
 
 Sources (read-only page reads on 2026-12-01; nothing downloaded): **S1040** LM Studio, "List Models" (REST v1,
 `GET /api/v1/models`); **S1041** LM Studio, "REST API v0" (`GET /api/v0/models`). Both are registered in
-`docs/research/sources.json` and `docs/research/source-register.md`.
+`docs/lab/engineering/research/sources.json` and `docs/lab/engineering/research/source-register.md`.
 
 | Decision | Basis | Alternative rejected | Test |
 |---|---|---|---|

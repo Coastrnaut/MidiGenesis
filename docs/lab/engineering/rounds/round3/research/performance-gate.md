@@ -12,7 +12,7 @@ range allocated to this branch was used up after the ID collision noted in async
 
 ## What was built
 
-- `docs/round3/performance/gate-manifest.json`: 60 gated metrics from six benchmark reports (MG-542 studio journeys,
+- `docs/lab/engineering/rounds/round3/performance/gate-manifest.json`: 60 gated metrics from six benchmark reports (MG-542 studio journeys,
   MG-544 frame budget on both render paths, MG-545 interaction latency after the drag-release fix, MG-546 workspace
   scale, MG-548 memory budgets, MG-550 startup/resume); each with its selector, unit, kind (time or memory), baseline
   read from the recorded report and, where section 7 sets one, its target (16.7 and 33 ms for raster frames, 100 ms for
@@ -30,7 +30,7 @@ range allocated to this branch was used up after the ID collision noted in async
 
 ## Recorded gate run
 
-Two runs on this host (`docs/round3/performance/gate.md`, `.autonomy/evidence/MG-551/run-*`):
+Two runs on this host (`docs/lab/engineering/rounds/round3/performance/gate.md`, `.autonomy/evidence/MG-551/run-*`):
 
 - run-20261201T175404Z, full: 60 metrics, no regressions, none missing; frame and interaction labelled contaminated by another agent's concurrent frame_budget_bench (reported, not compared); studio rows on the offscreen platform are 'different settings'.
 - run-20261201T183644Z, frame and interaction alone: 30 metrics measured, 30 not run; renderer changed to the hardware GPU since the baseline, so frame rows are 'different settings'.

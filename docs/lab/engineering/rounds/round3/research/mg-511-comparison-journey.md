@@ -1,7 +1,7 @@
 # MG-511 Comparison journey: research notes
 
-Round 3 research note (one file per feature). Source S906 is registered in docs/research/sources.json and
-docs/research/source-register.md; its arXiv abstract page was read live on 2026-12-01 as a read-only page fetch (the
+Round 3 research note (one file per feature). Source S906 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md; its arXiv abstract page was read live on 2026-12-01 as a read-only page fetch (the
 journal page refused automated access). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

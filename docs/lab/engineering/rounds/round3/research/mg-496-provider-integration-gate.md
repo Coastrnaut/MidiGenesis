@@ -1,7 +1,7 @@
 # MG-496 Provider integration gate: research notes
 
 Round 3 research note. New sources S793-S794, read live on 2026-12-01 as read-only page fetches (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused: S584 (LM Studio tool use), S631 (Claude
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused: S584 (LM Studio tool use), S631 (Claude
 handle tool calls), S651 (SQLite atomic commit), S792 (event history, MG-494).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

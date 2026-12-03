@@ -4,7 +4,7 @@
 Usage: python -I scripts/round5_research_check.py [--root DIR] [--note PATH] [--register PATH]
        python -I scripts/round5_research_check.py --self-test
 
-Checks docs/round5/research/song-craft-register.md against docs/research/sources.json:
+Checks docs/lab/engineering/rounds/round5/research/song-craft-register.md against docs/lab/engineering/research/sources.json:
   structure    required '## ' sections are present
   coverage     every Round 5 feature MG-612..MG-643 has exactly one traceability row
   row          decision, claim, limit and test cells are non-empty; feature IDs are Round 5 IDs
@@ -25,8 +25,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTE = Path("docs") / "round5" / "research" / "song-craft-register.md"
-REGISTER = Path("docs") / "research" / "sources.json"
+NOTE = Path("docs") / "lab" / "engineering" / "rounds" / "round5" / "research" / "song-craft-register.md"
+REGISTER = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
 
 ROUND5 = [f"MG-{n:03d}" for n in range(612, 644)]
 NEW_RANGE = (1100, 1149)
@@ -273,7 +273,7 @@ def self_test(root, note, reg):
         ("evidence", "unregistered source", _set_cell(text, "MG-631", 2, "S1148"), register),
         ("evidence", "missing path", _set_cell(text, "MG-616", 2, "`docs/lab/no-such-file.md`"), register),
         ("evidence", "no evidence", _set_cell(text, "MG-617", 2, "lab notes"), register),
-        ("evidence", "plan path only", _set_cell(text, "MG-641", 2, "`docs/round5/round5-plan.md`"), register),
+        ("evidence", "plan path only", _set_cell(text, "MG-641", 2, "`docs/lab/engineering/rounds/round5/round5-plan.md`"), register),
         ("range", "informs mismatch", text, reg_without_informs(register)),
         ("range", "feature map missing", text, reg_without_fmap(register)),
         ("range", "uncited new source", text, reg_extra_uncited(register)),

@@ -1,6 +1,6 @@
 # Research notes: MG-395 Professional mode
 
-Sources: S676, S677 (docs/research/sources.json); S383 (QMainWindow layouts by object name). Paraphrased; design
+Sources: S676, S677 (docs/lab/engineering/research/sources.json); S383 (QMainWindow layouts by object name). Paraphrased; design
 inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |

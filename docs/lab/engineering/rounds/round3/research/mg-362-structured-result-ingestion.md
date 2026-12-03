@@ -1,6 +1,6 @@
 # MG-362 Structured result ingestion: research notes
 
-Round 3 research note. New sources S630 and S631 are registered in docs/research/sources.json and
+Round 3 research note. New sources S630 and S631 are registered in docs/lab/engineering/research/sources.json and
 source-register.md; S068, S069, S439, S440, S442 and S444 were registered earlier (MG-173, MG-174, MG-489) and are
 reused here. Every new source was read live on 2026-11-30 as a read-only page fetch; claims are paraphrased.
 

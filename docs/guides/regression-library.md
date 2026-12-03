@@ -36,7 +36,7 @@ mutations on `good.reference` (seed 288, substream per mutation); a section cros
 a small evolution run (population 4, 2 generations, seed 288, pitch-72 landscape).
 
 By reference (read, never copied or re-pinned): round-1 songs `progressive_trance/2026`, `ambient/7`, `jazz/99`
-against `docs/benchmarks/round1-baseline.json` (hash and notes per role), and five catalog strategies against
+against `docs/lab/engineering/benchmarks/round1-baseline.json` (hash and notes per role), and five catalog strategies against
 `docs/catalog/fixtures.json`. A missing file or entry fails the check.
 
 **Tolerance:** metric values compare with absolute tolerance 1e-9; hashes, counts and flags exactly. Debug,

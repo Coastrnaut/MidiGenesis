@@ -1,6 +1,6 @@
 # Research notes: MG-392 Shared presentation model
 
-Sources: S670, S671 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S670, S671 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

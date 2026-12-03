@@ -17,7 +17,7 @@ namespace mg::gui {
 QList<KeyReferenceRow> fixedKeyRows() {
     const QString roll = QObject::tr("Piano roll");
     const QString focus = QObject::tr("Focus");
-    // Same operations and keys as the "Layered piano roll (MG-530)" table in docs/round3/ux/keyboard.md.
+    // Same operations and keys as the "Layered piano roll (MG-530)" table in docs/lab/engineering/rounds/round3/ux/keyboard.md.
     static const char* const kRoll[][2] = {
         {"Move the note cursor (selects it)", "Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord"},
         {"Extend or toggle the selection", "Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all"},

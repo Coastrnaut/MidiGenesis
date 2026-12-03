@@ -1,6 +1,6 @@
 #pragma once
 // MG-533 studio theme palette and contrast audit. The studio's light, dark and high-contrast themes take their colours
-// from the MG-312 design tokens (docs/round3/design/tokens.json, embedded in the build) following the token file's Qt
+// from the MG-312 design tokens (docs/lab/engineering/rounds/round3/design/tokens.json, embedded in the build) following the token file's Qt
 // role table, with one documented difference: the highlight role carries the `focus` token (and highlighted text
 // `textOnAccent`) because the custom canvases draw their focus outline in the highlight colour (MG-528).
 // The audit reads the colours a widget actually holds and computes WCAG 2.2 contrast ratios against design targets:

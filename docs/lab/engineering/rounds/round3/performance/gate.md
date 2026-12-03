@@ -86,7 +86,7 @@ Rerun of the two contaminated reports with no other benchmark running (host stil
 
 Same host, same settings for every pair below (offscreen interaction and startup, windows platform with the widget off the desktop for frames, hardware NVIDIA RTX A6000 OpenGL). "Before" executables are built from main at fba6c869 (with the 1M .mgproj import fix), "after" from this follow-up; both were run through `scripts/run-performance-gate.ps1 -Only frame,interaction,startup` (and `-Build` for the before executables) into `.autonomy/evidence/MG-551/followup-perf-20261201/{before,after}/`. Other agents built on the host throughout; every run's CPU load (before/after the benchmark) is given, and runs with load above about 0.3 are labelled loaded. The earlier MG-551 runs above are not compared with these (different load and revision).
 
-Changes (see `docs/round3/migration.md`): one head read per open (the recovery scan and Recover reuse the verified head), identical-result validation speedups (no million-node id trees, errors-only envelope check, current score read in place), incremental roll scene with identity-table reuse, lazy proposal fingerprint, draw-list batch memo, and exact border-strip outlines on the raster paint engine.
+Changes (see `docs/lab/engineering/rounds/round3/migration.md`): one head read per open (the recovery scan and Recover reuse the verified head), identical-result validation speedups (no million-node id trees, errors-only envelope check, current score read in place), incremental roll scene with identity-table reuse, lazy proposal fingerprint, draw-list batch memo, and exact border-strip outlines on the raster paint engine.
 
 | Metric (p95, ms) | Before | After | Runs (load) |
 |---|---:|---:|---|

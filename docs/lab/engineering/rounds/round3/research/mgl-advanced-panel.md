@@ -1,7 +1,7 @@
 # MG-464 MGL advanced panel: research notes
 
 Round 3 research note. New source S832, read live on 2026-12-01 as a read-only page fetch (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused without a new entry: S380 (NN/g usability
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused without a new entry: S380 (NN/g usability
 heuristics: error prevention, user control and freedom).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

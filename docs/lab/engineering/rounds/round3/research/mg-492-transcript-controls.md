@@ -1,6 +1,6 @@
 # MG-492 Transcript controls: research notes
 
-Round 3 research note. Reused sources registered in docs/research/sources.json and source-register.md (S454, S337).
+Round 3 research note. Reused sources registered in docs/lab/engineering/research/sources.json and source-register.md (S454, S337).
 The CryptProtectData remarks were re-read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

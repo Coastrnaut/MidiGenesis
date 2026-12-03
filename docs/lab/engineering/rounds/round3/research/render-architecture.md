@@ -1,6 +1,6 @@
 # Research notes: MG-407 Render architecture
 
-Sources: S420, S421, S422, S423, S424, S429 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S420, S421, S422, S423, S424, S429 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

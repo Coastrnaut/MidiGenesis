@@ -1,7 +1,7 @@
 # MG-337 Durability policy: research notes
 
 Round 3 research note (one file per feature). New sources S550, S551 and S552 are registered in
-docs/research/sources.json and docs/research/source-register.md; each was read live on 2026-11-30 as a read-only page
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md; each was read live on 2026-11-30 as a read-only page
 fetch. Reused: S360 (WAL), S361 (pragma statements: journal_mode, synchronous), S368 (how to corrupt), S459 (atomic
 commit). Claims are paraphrased. Nothing was downloaded or committed.
 

@@ -1,7 +1,7 @@
 # MG-505 Revision request: research notes
 
 Round 3 research note. One new source (S893) and registered sources (S327, S814, S438, S791) inform MG-505; all are
-recorded in docs/research/sources.json and docs/research/source-register.md.
+recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Research notes: MG-312 Design system
 
-Sources: S388..S395 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S388..S395 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

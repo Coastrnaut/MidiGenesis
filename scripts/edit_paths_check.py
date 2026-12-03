@@ -3,7 +3,7 @@
 
   python -I scripts/edit_paths_check.py [--root DIR]
 
-Reads docs/round3/architecture/edit-paths.md (table: Kind | Edit path | Entry file | Entry symbol | Service operation |
+Reads docs/lab/engineering/rounds/round3/architecture/edit-paths.md (table: Kind | Edit path | Entry file | Entry symbol | Service operation |
 Actor). Every entry file must exist and contain its entry symbol; every service operation must be one of commit,
 restore, createBranch, checkpoint, create, promoteCandidate, cleanupCandidates; every change kind named by changeKindName in src/workspace/service.cpp must
 appear in the Kind column. Exit 0 ("edit_paths_check: OK (<rows> paths, <kinds> change kinds)"), 1 drift (one
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-INVENTORY = Path("docs/round3/architecture/edit-paths.md")
+INVENTORY = Path("docs/lab/engineering/rounds/round3/architecture/edit-paths.md")
 SERVICE = Path("src/workspace/service.cpp")
 OPERATIONS = {"commit", "restore", "createBranch", "checkpoint", "create", "promoteCandidate", "cleanupCandidates"}  # MG-388 promoteCandidate, MG-389 cleanupCandidates
 KIND_RE = re.compile(r'case\s+ChangeKind::\w+:\s*return\s+"([a-z_]+)"')

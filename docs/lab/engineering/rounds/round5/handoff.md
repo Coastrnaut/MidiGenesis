@@ -1,12 +1,12 @@
 # Round 5 handoff and next steps (MG-643)
 
 Written 2026-12-03 during the Round 5 campaign (full songs and albums with Claude and Qwen, MG-612..MG-643, plan
-[round5-plan.md](round5-plan.md)). The Round 4 handoff stays the record of Round 4: [docs/round4/handoff.md](../round4/handoff.md).
+[round5-plan.md](round5-plan.md)). The Round 4 handoff stays the record of Round 4: [docs/lab/engineering/rounds/round4/handoff.md](../round4/handoff.md).
 `python -I scripts/round5_handoff_check.py` (CTest `docs.round5_handoff`) checks this page against the live ledger:
 every Round 5 ID has exactly one row with an allowed status, and no row says `pass` unless the ledger records pass.
 Rows the ledger has overtaken since this was written are reported as information. Current numbers always come from the
-ledger and the generated reports ([final reconciliation](../release/final-reconciliation.md),
-[release readiness](../release/release-readiness.md)), not from this page.
+ledger and the generated reports ([final reconciliation](../../release/final-reconciliation.md),
+[release readiness](../../release/release-readiness.md)), not from this page.
 
 ## Status
 
@@ -37,8 +37,8 @@ ledger and the generated reports ([final reconciliation](../release/final-reconc
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
   announced fallback and analysis weights for every preset (MG-634, `docs/guides/prompt-aliases.md`); five genre
   presets with cited conventions (MG-635).
-- Governance: Round 5 tooling bootstrap (MG-612, `docs/round5/migration.md`), research register and design note
-  (MG-613, `docs/round5/research/song-craft-register.md`), and the Round 5 summary in the final reconciliation plus
+- Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/round5/migration.md`), research register and design note
+  (MG-613, `docs/lab/engineering/rounds/round5/research/song-craft-register.md`), and the Round 5 summary in the final reconciliation plus
   this checked handoff (MG-643).
 
 ## Round 5 features
@@ -106,7 +106,7 @@ reconciliation's Round 4 summary.
 5. Regenerate the final reconciliation (it now has a Round 5 summary, MG-643), the evidence index and the owner review
    after the records; the committed reconciliation report is stale until then.
 6. Write a Round 5 checkpoint under `.autonomy/checkpoints/` that links this handoff with the first resume command.
-7. Carry over the Round 4 follow-ups: hosted-CI-only failures and owner checks (`docs/round4/handoff.md`).
+7. Carry over the Round 4 follow-ups: hosted-CI-only failures and owner checks (`docs/lab/engineering/rounds/round4/handoff.md`).
 
 ## Resume
 
@@ -129,8 +129,8 @@ gh run list --branch main --limit 5
 ```text
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every Round 5 feature not in state
-pass), the newest checkpoint under .autonomy/checkpoints/, docs/round5/handoff.md, docs/round5/round5-plan.md,
-docs/release/release-readiness.md and docs/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
+pass), the newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round5/handoff.md, docs/lab/engineering/rounds/round5/round5-plan.md,
+docs/lab/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
 scope. Do not re-append ledger entries or rewrite historical records.
 
 1. Run the resume commands. Merge the Round 5 branches still pending, run ONE gate on clean main with
@@ -138,7 +138,7 @@ scope. Do not re-append ledger entries or rewrite historical records.
    core-build-release,core-test-release" and record every merged Round 5 ID from that manifest.
 2. MG-642: the real run only within the owner's hard cap; MG-621: only after its redesign is merged.
 3. Record MG-643 last, regenerate the final reconciliation, the evidence index and the owner review, update the
-   statuses in docs/round5/handoff.md and keep python -I scripts/round5_handoff_check.py green.
+   statuses in docs/lab/engineering/rounds/round5/handoff.md and keep python -I scripts/round5_handoff_check.py green.
 4. Keep CI green: inspect gh run list --branch main; fix hosted failures in scoped commits.
 
 Rules that stay in force: offline by default, no provider call without the owner's approval and within the approved
@@ -156,4 +156,4 @@ unless the owner adds them as an amendment.
 2. Prompt A/Bs (MG-625, MG-628) and the album run with real providers under a new owner cap.
 3. Research proposals in `docs/lab/` that are not Round 5 features (for example the engineering proposals of the
    research paper handoff).
-4. Round 3 and Round 4 backlog items still open (`docs/round3/handoff.md`, `docs/round4/handoff.md`).
+4. Round 3 and Round 4 backlog items still open (`docs/lab/engineering/rounds/round3/handoff.md`, `docs/lab/engineering/rounds/round4/handoff.md`).

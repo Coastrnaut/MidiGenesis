@@ -6,7 +6,7 @@ The cap is built into the tool (`--cap` can only lower it); every Claude request
 spend file total under a cross-process lock before it is sent, and nothing more is sent after a failure or refusal.
 
 Update 2026-12-03 (MG-642): the owner approved another 20 USD, so the tool's hard cap is now **91.711733 USD**
-(`mgrv::kHardCapUsd`); see docs/round5/mg642-real-run.md. The MG-607 commands below are unchanged history.
+(`mgrv::kHardCapUsd`); see docs/lab/engineering/rounds/round5/mg642-real-run.md. The MG-607 commands below are unchanged history.
 
 These steps are run by the lead only, from the repository root, with a Release build of `real_validation`
 (`cmake --build --preset windows-msvc-release --target real_validation`). The harness itself and its tests send no

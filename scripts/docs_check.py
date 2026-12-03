@@ -40,7 +40,7 @@ COUNT_KINDS = ["strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"
 DOC_DIRS = ["docs/guides", "docs/mgl", "docs/mcp", "docs/catalog", "docs/metrics", "docs/samples"]
 DOC_FILES = ["README.md", "examples/README.md"]
 # Generated history (all 301 features incl. round-1 records): links are checked, the model rule is not applied.
-MODEL_EXEMPT = {"docs/guides/feature-evidence.md"}
+MODEL_EXEMPT = {"docs/lab/engineering/reports/feature-evidence.md"}
 REMOVAL_CONTEXT = ("removed", "retired", "historical", "legacy", "round-1", "round 1", "no longer", "archive")
 GENERATED = [("docs/mgl/model-reference.md", "examples"), ("docs/mgl/coverage-matrix.md", "coverage"),
              ("docs/mgl/mgl-1.schema.json", "schema")]

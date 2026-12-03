@@ -1,6 +1,6 @@
 # Research notes: MG-467 Role catalog view
 
-Sources: S840 (new); S720, S427 (reused) (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S840 (new); S720, S427 (reused) (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

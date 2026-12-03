@@ -1,6 +1,6 @@
 # Research notes: MG-413 Focus mode
 
-Sources: S502, S504, S426, S500 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S502, S504, S426, S500 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

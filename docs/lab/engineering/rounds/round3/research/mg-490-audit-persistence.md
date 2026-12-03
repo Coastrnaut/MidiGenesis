@@ -1,6 +1,6 @@
 # MG-490 Audit persistence: research notes
 
-Round 3 research note. The source is registered in docs/research/sources.json and source-register.md (S532). It was
+Round 3 research note. The source is registered in docs/lab/engineering/research/sources.json and source-register.md (S532). It was
 read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

@@ -1,7 +1,7 @@
 # MG-499 Side-by-side roll: research notes
 
 Round 3 research note. One new source (S882) and one registered source (S427) inform MG-499; both are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

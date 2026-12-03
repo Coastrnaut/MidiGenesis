@@ -4,7 +4,7 @@
 Usage:
   python -I scripts/ux_trust_check.py check  [--root DIR]  # exit 0 ok, 1 defects, 2 unreadable
   python -I scripts/ux_trust_check.py render [--root DIR]  # rewrite the generated section of trust-language.md
-Reads docs/round3/ux/messages.json (labels and messages, each message with a declared state) and refuses claims
+Reads docs/lab/engineering/rounds/round3/ux/messages.json (labels and messages, each message with a declared state) and refuses claims
 that the declared state does not justify, missing message parts, blame, automatic-resend promises, provider
 deletion and local-privacy promises, secret-shaped text and MG-310 glossary avoided words. Lexical and rule
 based: authors must use the catalog fields. No network.
@@ -145,7 +145,7 @@ def render_section(data):
 
 
 def paths(root):
-    ux = Path(root) / "docs" / "round3" / "ux"
+    ux = Path(root) / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
     return ux / "messages.json", ux / "trust-language.md", ux / "glossary.md"
 
 

@@ -18,17 +18,17 @@ TERMS = ["text2midi", "midi-llm", "midi_llm", "midi-gpt", "midi_gpt", "anticipat
          "neuraladapters", "neuraladapter", "tokenizerconfig", "tokenizereport", "detokenize(", "vocabularyjson"]
 
 INCLUDE_DIRS = ["src", "include", "plugins", "scripts", "tests", "cmake", ".github",
-                "docs/guides", "docs/licenses", "docs/research", "docs/architecture", "examples"]
+                "docs/guides", "docs/licenses", "docs/lab/engineering/research", "docs/architecture", "examples"]
 INCLUDE_FILES = ["README.md", "CLAUDE.md", "CMakeLists.txt", "CMakePresets.json"]
 TEXT_SUFFIXES = {".cpp", ".h", ".hpp", ".c", ".py", ".ps1", ".cmake", ".txt", ".json", ".md", ".yml", ".yaml", ".in"}
 
 # Generated historical views and the checker itself are excluded; everything else needs a justified allowlist entry.
-EXCLUDED = {"docs/guides/feature-evidence.md",      # generated index of all 301 features incl. round-1 history
+EXCLUDED = {"docs/lab/engineering/reports/feature-evidence.md",      # generated index of all 301 features incl. round-1 history
             "scripts/scope_check.py", "tests/scripts/test_scope_check.py"}  # must name the banned terms
 ALLOWLIST = {
     "scripts/ledger.py": "historical real-validation gate labels for MG-070..MG-074 (round-1 records)",
     "CLAUDE.md": "states the removal rule for agents",
-    "docs/research/round2-musical-intelligence.md": "round-2 policy statement naming the removed scope",
+    "docs/lab/engineering/research/round2-musical-intelligence.md": "round-2 policy statement naming the removed scope",
 }
 
 

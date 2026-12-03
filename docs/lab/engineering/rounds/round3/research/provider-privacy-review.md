@@ -1,7 +1,7 @@
 # MG-495 Provider privacy review
 
 Round 3 research note. Access date for every source: 2026-11-30 (one read-only fetch each; no request to any
-provider). User-facing result: [provider privacy notice](../../guides/provider-privacy-notice.md). Validate with
+provider). User-facing result: [provider privacy notice](../../../../../guides/provider-privacy-notice.md). Validate with
 `python -I scripts/provider_privacy_check.py` (CTest `governance.provider_privacy`; negative self-test
 `governance.provider_privacy_negative`).
 
@@ -33,7 +33,7 @@ that change provider paths must re-run the checker and update the notice.
 | S419 | LM Studio, Server Settings | full page read | no statement on request logging or retention |
 
 S414 supersedes the earlier reading registered as S072 (MG-179) for Round 3 purposes; S072 stays as historical
-evidence. Full register entries: [source-register.md](../../research/source-register.md).
+evidence. Full register entries: [source-register.md](../../../research/source-register.md).
 
 ## Method
 

@@ -13,13 +13,13 @@ are reported as information. Current numbers always come from the ledger and the
 - **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `6709f185`
   (branch of the MG-571..MG-581 closing agent, merged with main at that point).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release, no publication. See
-  [release and packaging](../release/packaging.md) and the [release readiness report](../release/release-readiness.md).
+  [release and packaging](../../release/packaging.md) and the [release readiness report](../../release/release-readiness.md).
 - Ledger (updated by the lead after gate 16, 2026-12-02): 581 features; 579 pass, 0 pending, 2 blocked (owner holds:
   MG-010 withdrawn, MG-135 release hold). Round 3: 280 of 280 pass.
 - Release readiness (MG-571) at writing time: engineering verdict **no-go** (performance targets missed, hosted CI
   refused, several areas pending their gate records); licensing area on hold (OD-3 open, MG-135 held).
 - Final reconciliation (MG-580): **complete** with 0 integrity errors after gate 16 (2026-12-02); the two blocked
-  records are owner holds ([scope and procedure](../release/final-reconciliation-scope.md)).
+  records are owner holds ([scope and procedure](../../release/final-reconciliation-scope.md)).
 - Owner decisions reflected: real provider runs approved up to a 30 USD cap (lead, 2026-12-01; recorded spend 1.45 USD
   in the MG-375 note); REAPER installed and its import observed (MG-104, MG-295); Qwen (`qwen/qwen3.8-27b` in LM Studio)
   named as the tested local model (OD-5); no human-participant study (human-only gates owner-pending or not
@@ -42,25 +42,25 @@ gh run list --branch main --limit 5
 ```
 
 Then start Claude Code in the repository and paste the one-shot prompt below. The newest checkpoint is
-[2026-12-01-01](../../.autonomy/checkpoints/2026-12-01-01.md).
+[2026-12-01-01](../../../../../.autonomy/checkpoints/2026-12-01-01.md).
 
 ## One-shot prompt for the next session
 
 ```text
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
-newest checkpoint under .autonomy/checkpoints/, docs/round3/handoff.md, docs/release/release-readiness.md and
-docs/release/final-reconciliation-scope.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
+newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, docs/lab/engineering/release/release-readiness.md and
+docs/lab/engineering/release/final-reconciliation-scope.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
 or rewrite historical records.
 
-1. Finish the open Round 3 features listed in docs/round3/handoff.md "Open work": merge any finished agent branches,
+1. Finish the open Round 3 features listed in docs/lab/engineering/rounds/round3/handoff.md "Open work": merge any finished agent branches,
    run ONE full gate per batch on clean main with scripts/run-gates.ps1 -Steps
    "configure,build-debug,build-release,test-release,core-configure,core-build,core-test", record each ID from the gate
    manifest, regenerate python -I scripts/feature_evidence.py and python scripts/ledger.py owner-review --write, push.
    Features without a spec directory (MG-552..MG-557) need the full eight-skill Spec Kit workflow first.
 2. Keep CI green: inspect gh run list --branch main; fix the hosted failures in scoped commits.
 3. After the last gate: python -I scripts/release_readiness.py write, python -I scripts/final_reconcile.py verify, then
-   write, commit, check; update docs/round3/handoff.md and add a new checkpoint.
+   write, commit, check; update docs/lab/engineering/rounds/round3/handoff.md and add a new checkpoint.
 4. Then work the "Future backlog" in priority order.
 
 Rules that stay in force: offline by default, no provider call without the owner's approval and within the approved
@@ -78,7 +78,7 @@ for the lead's gate record.
 |---|---|---|---|
 | MG-010 | Withdrawn feature | blocked | hold: withdrawn by owner decision; stays blocked |
 | MG-135 | Release candidate | blocked | hold: owner decision OD-4; needs a clean-machine install and the owner's release authorization |
-| MG-511 | Comparison journey | pending | merged; gate and record (journey divergences recorded in `docs/round3/comparison-journey.md`) |
+| MG-511 | Comparison journey | pending | merged; gate and record (journey divergences recorded in `docs/lab/engineering/rounds/round3/comparison-journey.md`) |
 | MG-552 | Task success harness | pending | being merged by the lead (no spec directory on this revision) |
 | MG-553 | New user workflow | pending | being merged by the lead |
 | MG-554 | Professional workflow | pending | being merged by the lead |
@@ -112,7 +112,7 @@ Nothing here has been performed by automation.
 |---|---|---|
 | MG-092 | real rendered audio comparison | cross-engine listening with approved instruments |
 | MG-099 | real audio device smoke | local speaker test (the remote-session smoke is not audibility) |
-| MG-123 | clean Windows VM launch | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/release/packaging.md` |
+| MG-123 | clean Windows VM launch | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/lab/engineering/release/packaging.md` |
 | MG-127 | human listening review | owner listening, optional (no participant study) |
 | MG-129 | real overnight campaign | an overnight real campaign run |
 | MG-135 | clean machine install | clean-machine install of the release ZIP, then the release decision (OD-4) |
@@ -128,10 +128,10 @@ Nothing here has been performed by automation.
 | MG-521 | actual MIDI input device | install loopMIDI, run `scripts/owner/midi-device-check.ps1` (virtual, then physical) |
 | MG-523 | actual MIDI output device | same script as MG-521 |
 | MG-526 | actual speaker/DAW validation | speaker listening and device-loss check (REAPER import already observed) |
-| MG-540 | owner Narrator walkthrough | Narrator NR1..NR5 and high contrast HC1..HC3 (`docs/round3/evaluation/keyboard-journey.md`) |
+| MG-540 | owner Narrator walkthrough | Narrator NR1..NR5 and high contrast HC1..HC3 (`docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md`) |
 | MG-541 | owner accessibility walkthrough | keyboard-only KB1, Narrator, FastPass tab stops |
 | MG-567 | clean machine transfer | move a portable archive to a second clean machine, if available |
-| MG-569 | owner feedback/listening, optional | owner walkthrough per `docs/round3/evaluation/owner-walkthrough.md` |
+| MG-569 | owner feedback/listening, optional | owner walkthrough per `docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md` |
 | MG-571 | owner release approvals and real validation | release decision after the items above (OD-4 stays hold until then) |
 | MG-579 | clean Windows VM and distribution rights | clean VM run plus OD-3 and counsel review of OD-1 |
 | OD-3 | Qt third-party attribution completeness | choose: ship the per-module attribution pages, or accept the overview on counsel advice |
@@ -145,13 +145,13 @@ Collected from the Round 3 evidence and divergence notes; each row cites where i
 |---|---|---|
 | CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 82906c99: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while native gates and the package use Qt 6.11.1; the owner decision of 2026-12-01 was to test 6.11.1 and the CI guide still says so, so CI does not test the shipped Qt version. | `.github/workflows/windows-ci.yml` `docs/guides/regression-and-ci.md` |
 | CI verdict | The newest recorded CI verification (MG-461 gate commit) was refused: 3 accessibility GUI tests failed or crashed on the hosted runner while passing natively; later runs failed installing Qt. | `.autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json` |
-| Performance targets | On the development host (not a designated reference host, loaded by parallel builds), notes1m frame and commit p95 miss the 33 ms and 100 ms targets, notes100k zoom misses 33 ms, studio rows are "different settings" (offscreen vs windows baseline); the 1M-note import row stays failed until re-measured. | `docs/round3/performance/gate.md` `docs/round3/performance/gate-manifest.json` |
-| Accessibility findings | Keyboard journey findings KJ-F1..KJ-F7 closed in a 2026-12-02 follow-up (classic roll note cursor and track keys, keyboard-reachable Reject, keyboard reference focus); the owner keyboard pass KB1 and Narrator checks stay pending; Axe.Windows reports 5 / 35 rule errors from Qt's UIA bridge. | `docs/round3/evaluation/keyboard-journey.md` `.autonomy/evidence/MG-541/README.md` |
-| Undocked panels | The MG-497..MG-506 comparison panels and the MG-454 approval inbox, MG-477 agent filters and MG-480 reviewer dashboard panels are not yet placed in the Studio 2.0 shell; the comparison journey is verified at workspace level and per panel. | `docs/round3/comparison-journey.md` `docs/round3/research/mg-480-reviewer-dashboard.md` |
-| Package contents | The package installs only the command line and the studio; the workspace CLI and the MCP server are not installed; the optional OpenGL DLLs are unverified until a staged package is rebuilt. | `docs/release/packaging.md` |
-| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/guides/owner-validation.md` `docs/release/packaging.md` |
+| Performance targets | On the development host (not a designated reference host, loaded by parallel builds), notes1m frame and commit p95 miss the 33 ms and 100 ms targets, notes100k zoom misses 33 ms, studio rows are "different settings" (offscreen vs windows baseline); the 1M-note import row stays failed until re-measured. | `docs/lab/engineering/rounds/round3/performance/gate.md` `docs/lab/engineering/rounds/round3/performance/gate-manifest.json` |
+| Accessibility findings | Keyboard journey findings KJ-F1..KJ-F7 closed in a 2026-12-02 follow-up (classic roll note cursor and track keys, keyboard-reachable Reject, keyboard reference focus); the owner keyboard pass KB1 and Narrator checks stay pending; Axe.Windows reports 5 / 35 rule errors from Qt's UIA bridge. | `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` `.autonomy/evidence/MG-541/README.md` |
+| Undocked panels | The MG-497..MG-506 comparison panels and the MG-454 approval inbox, MG-477 agent filters and MG-480 reviewer dashboard panels are not yet placed in the Studio 2.0 shell; the comparison journey is verified at workspace level and per panel. | `docs/lab/engineering/rounds/round3/comparison-journey.md` `docs/lab/engineering/rounds/round3/research/mg-480-reviewer-dashboard.md` |
+| Package contents | The package installs only the command line and the studio; the workspace CLI and the MCP server are not installed; the optional OpenGL DLLs are unverified until a staged package is rebuilt. | `docs/lab/engineering/release/packaging.md` |
+| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/engineering/reports/owner-validation.md` `docs/lab/engineering/release/packaging.md` |
 | Real-provider runs | The full MG-375 plan-only vs tool-use comparison (140 windows) and the MG-286 real-model arms are in progress in another session; only the reduced 7-window run and the smoke runs are recorded. | `.autonomy/evidence/MG-375/README.md` |
-| Release readiness | Engineering verdict no-go; release HOLD. | `docs/release/release-readiness.md` |
+| Release readiness | Engineering verdict no-go; release HOLD. | `docs/lab/engineering/release/release-readiness.md` |
 
 ## Future backlog
 

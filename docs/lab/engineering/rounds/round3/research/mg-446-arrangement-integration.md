@@ -1,7 +1,7 @@
 # MG-446 Arrangement integration: research notes
 
 Round 3 research note for the arrangement phase gate. One new source (S624) and one registered source (S085) inform
-MG-446; both are recorded in docs/research/sources.json and docs/research/source-register.md.
+MG-446; both are recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

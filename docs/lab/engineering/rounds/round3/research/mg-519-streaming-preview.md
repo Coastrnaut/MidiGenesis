@@ -1,7 +1,7 @@
 # MG-519 Streaming preview: research notes
 
 Round 3 research note. S543 is new. S480 was registered by MG-512 and is reused here, with its informs list extended. Both
-are in docs/research/sources.json and source-register.md. Each was read live on 2026-11-30 as a read-only page fetch,
+are in docs/lab/engineering/research/sources.json and source-register.md. Each was read live on 2026-11-30 as a read-only page fetch,
 and its claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

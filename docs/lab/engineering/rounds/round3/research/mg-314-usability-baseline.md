@@ -1,7 +1,7 @@
 # MG-314 research note: usability baseline
 
-Sources: S430..S434. The full records are in [sources.json](../../research/sources.json) and the
-[source register](../../research/source-register.md). The baseline itself is
+Sources: S430..S434. The full records are in [sources.json](../../../research/sources.json) and the
+[source register](../../../research/source-register.md). The baseline itself is
 [usability-baseline.md](../ux/usability-baseline.md). It is an automated measurement, not user research.
 
 | Source | Section | Paraphrase | Design hypothesis | Alternative considered | Test |

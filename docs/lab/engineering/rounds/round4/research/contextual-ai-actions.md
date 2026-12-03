@@ -1,6 +1,6 @@
 # MG-594 Contextual AI actions - research note
 
-Sources (register: docs/research/sources.json, docs/research/source-register.md): S1060, S1061, S1062.
+Sources (register: docs/lab/engineering/research/sources.json, docs/lab/engineering/research/source-register.md): S1060, S1061, S1062.
 
 | Source | Claim used (paraphrase) | Decision | Test |
 |---|---|---|---|

@@ -25,10 +25,10 @@ class ProtocolCheckTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="mg_protocol_"))
         self.write("docs/metrics/metric-registry.json", json.dumps({"metrics": [{"id": "harmony.cadence_strength"}, {"id": "melody.stepwise_ratio"}]}))
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 30), indent=2))
-        self.write("docs/protocol/prompts/holdout.json", json.dumps(prompts("holdout", 31, 10), indent=2))
-        self.write("docs/protocol/tuning/notes.md", "tuning notes for P001 only\n")
-        self.write("docs/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "pending", "studies": []}))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 30), indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/holdout.json", json.dumps(prompts("holdout", 31, 10), indent=2))
+        self.write("docs/lab/engineering/protocol/tuning/notes.md", "tuning notes for P001 only\n")
+        self.write("docs/lab/engineering/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "pending", "studies": []}))
         self.prereg = {
             "schema": "midigenesis.preregistration", "version": 1, "predecessor": None, "rationale": "initial",
             "hypotheses": [{"id": "H1", "statement": "A1 improves cadence strength over A0", "outcomes": ["O1"]}],
@@ -42,11 +42,11 @@ class ProtocolCheckTest(unittest.TestCase):
             "sample_size": {"min_pairs_per_comparison": 30, "seeds": 3},
             "analysis": {"test": "wilcoxon signed-rank", "alpha": 0.05, "correction": "holm", "effect_size": "rank-biserial", "bootstrap_resamples": 10000},
             "prompts": {"tuning": "prompts/tuning.json", "holdout": "prompts/holdout.json", "min_total": 40, "min_holdout_fraction": 0.25},
-            "holdout_sha256": sha((self.root / "docs/protocol/prompts/holdout.json").read_text(encoding="utf-8")),
-            "tuning_paths": ["docs/protocol/tuning"],
+            "holdout_sha256": sha((self.root / "docs/lab/engineering/protocol/prompts/holdout.json").read_text(encoding="utf-8")),
+            "tuning_paths": ["docs/lab/engineering/protocol/tuning"],
         }
         self.write_prereg()
-        self.write("docs/protocol/index.json", json.dumps({"schema": "midigenesis.protocol-index", "version": 1,
+        self.write("docs/lab/engineering/protocol/index.json", json.dumps({"schema": "midigenesis.protocol-index", "version": 1,
                                                           "versions": [{"version": 1, "file": "preregistration-v1.json", "status": "draft"}]}))
         r = self.run_tool("freeze", "1", "--by", "test")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -60,7 +60,7 @@ class ProtocolCheckTest(unittest.TestCase):
         p.write_text(text, encoding="utf-8")
 
     def write_prereg(self, n=1):
-        self.write(f"docs/protocol/preregistration-v{n}.json", json.dumps(self.prereg, indent=2))
+        self.write(f"docs/lab/engineering/protocol/preregistration-v{n}.json", json.dumps(self.prereg, indent=2))
 
     def run_tool(self, *args):
         return subprocess.run([sys.executable, "-I", str(TOOL), *args, "--root", str(self.root)], capture_output=True, text=True)
@@ -75,10 +75,10 @@ class ProtocolCheckTest(unittest.TestCase):
         """A draft v2 lets defects be seeded without editing frozen v1."""
         v2 = dict(self.prereg, version=2, predecessor=1, rationale="amendment")
         v2.update(overrides)
-        self.write("docs/protocol/preregistration-v2.json", json.dumps(v2, indent=2))
-        idx = json.loads((self.root / "docs/protocol/index.json").read_text(encoding="utf-8"))
+        self.write("docs/lab/engineering/protocol/preregistration-v2.json", json.dumps(v2, indent=2))
+        idx = json.loads((self.root / "docs/lab/engineering/protocol/index.json").read_text(encoding="utf-8"))
         idx["versions"].append({"version": 2, "file": "preregistration-v2.json", "status": "draft"})
-        self.write("docs/protocol/index.json", json.dumps(idx))
+        self.write("docs/lab/engineering/protocol/index.json", json.dumps(idx))
 
     # --- clean / freeze ---
     def test_clean_passes(self):
@@ -98,16 +98,16 @@ class ProtocolCheckTest(unittest.TestCase):
     def test_2_holdout_hash_mismatch(self):
         h = prompts("holdout", 31, 10)
         h["prompts"][0]["text"] = "a different original prompt in a bright major mood"
-        self.write("docs/protocol/prompts/holdout.json", json.dumps(h, indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/holdout.json", json.dumps(h, indent=2))
         self.assertFails("holdout", "sha256")
 
     def test_3a_holdout_id_leak(self):
-        self.write("docs/protocol/tuning/leak.md", "we tuned on P035 by mistake\n")
-        self.assertFails("leak", "docs/protocol/tuning/leak.md", "P035")
+        self.write("docs/lab/engineering/protocol/tuning/leak.md", "we tuned on P035 by mistake\n")
+        self.assertFails("leak", "docs/lab/engineering/protocol/tuning/leak.md", "P035")
 
     def test_3b_holdout_text_leak(self):
-        self.write("docs/protocol/tuning/leak2.md", "Original   Prompt number 33 in a calm modal mood\n")
-        self.assertFails("leak", "docs/protocol/tuning/leak2.md")
+        self.write("docs/lab/engineering/protocol/tuning/leak2.md", "Original   Prompt number 33 in a calm modal mood\n")
+        self.assertFails("leak", "docs/lab/engineering/protocol/tuning/leak2.md")
 
     def test_4_unknown_outcome_metric(self):
         self.add_version2(outcomes=[{"id": "O1", "kind": "metric", "metric": "nope.metric", "primary": True}])
@@ -116,13 +116,13 @@ class ProtocolCheckTest(unittest.TestCase):
     def test_5a_overlap_by_id(self):
         t = prompts("tuning", 1, 30)
         t["prompts"][0]["id"] = "P031"
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(t, indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(t, indent=2))
         self.assertFails("P031", "both")
 
     def test_5b_overlap_by_text(self):
         t = prompts("tuning", 1, 30)
         t["prompts"][0]["text"] = "ORIGINAL prompt number 31  in a calm modal mood"
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(t, indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(t, indent=2))
         self.assertFails("text", "both")
 
     def test_6_incomplete_manifest(self):
@@ -148,12 +148,12 @@ class ProtocolCheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_7a_machine_human_evidence(self):
-        self.write("docs/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "collected",
+        self.write("docs/lab/engineering/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "collected",
                                                                      "studies": [{"id": "S1", "provenance": "model-generated", "raters": 20, "results": {}}]}))
         self.assertFails("human-evidence", "owner-run")
 
     def test_7b_pending_with_results(self):
-        self.write("docs/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "pending",
+        self.write("docs/lab/engineering/protocol/human-evidence.json", json.dumps({"schema": "midigenesis.human-evidence", "status": "pending",
                                                                      "studies": [{"id": "S1", "provenance": "owner-run", "raters": 20, "results": {}}]}))
         self.assertFails("human-evidence", "pending")
 
@@ -161,7 +161,7 @@ class ProtocolCheckTest(unittest.TestCase):
     def study_status(self, **fields):
         st = {"schema": "midigenesis.human-study-status", "status": "owner-blocked", "participants": 0, "ratings": 0}
         st.update(fields)
-        self.write("docs/protocol/human-study/status.json", json.dumps(st))
+        self.write("docs/lab/engineering/protocol/human-study/status.json", json.dumps(st))
 
     def test_study_status_blocked_passes(self):
         self.study_status()
@@ -190,18 +190,18 @@ class ProtocolCheckTest(unittest.TestCase):
         self.assertFails("v2", "A2")
 
     def test_holdout_fraction_too_small(self):
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 40), indent=2))
-        self.write("docs/protocol/prompts/holdout.json", json.dumps(prompts("holdout", 41, 5), indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 40), indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/holdout.json", json.dumps(prompts("holdout", 41, 5), indent=2))
         self.assertFails("fraction")
 
     def test_too_few_prompts(self):
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 20), indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(prompts("tuning", 1, 20), indent=2))
         self.assertFails("at least 40")
 
     def test_empty_prompt(self):
         t = prompts("tuning", 1, 30)
         t["prompts"][3]["text"] = "  "
-        self.write("docs/protocol/prompts/tuning.json", json.dumps(t, indent=2))
+        self.write("docs/lab/engineering/protocol/prompts/tuning.json", json.dumps(t, indent=2))
         self.assertFails("P004", "empty")
 
     def test_new_version_needs_predecessor_and_rationale(self):

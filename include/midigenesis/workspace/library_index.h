@@ -1,6 +1,6 @@
 #pragma once
 // Workspace library index (MG-334). Contract: specs/334-mg-334-library-integration/contracts/library.md; decision:
-// docs/round3/adr/0001-workspace.md ("Library index: rebuildable index only, never authoritative").
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Library index: rebuildable index only, never authoritative").
 // One entry per workspace identity (MG-318), never per path or title. The index is derived from read-only sightings of
 // workspaces plus the remembered last-opened times, stored as a JSON file ("mg.workspace.library/1") that can be deleted
 // and rebuilt at any time; it never writes to a workspace. Resolution by identity: a moved workspace (one location) is

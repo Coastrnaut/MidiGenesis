@@ -1,7 +1,7 @@
 # MG-535 Resizable text: research note
 
 Round 3 research note. Access date for the new source: 2026-12-01. Related: [keyboard.md](../ux/keyboard.md),
-[accessibility.md](accessibility.md) (MG-308 checklist A11Y-19), [specs/535](../../../specs/535-mg-535-resizable-text/spec.md).
+[accessibility.md](accessibility.md) (MG-308 checklist A11Y-19), [specs/535](../../../../../../specs/535-mg-535-resizable-text/spec.md).
 
 ## Scope and non-goals
 

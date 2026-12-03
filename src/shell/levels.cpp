@@ -24,7 +24,7 @@ Level minimumLevel(const ItemFacts& f) {
 
 bool visibleAt(const ItemFacts& f, Level l) { return l == Level::Professional || minimumLevel(f) == Level::Simple; }
 
-// Generated from docs/round4/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
+// Generated from docs/lab/engineering/rounds/round4/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
 // compares both tables with the catalogue, so a catalogue change fails CTest until they are updated.
 const std::vector<std::string_view>& simpleItems() {
     static const std::vector<std::string_view> s = {

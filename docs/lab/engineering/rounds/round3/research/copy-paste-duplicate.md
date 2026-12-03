@@ -1,6 +1,6 @@
 # Research notes: MG-422 Copy paste duplicate
 
-Sources: S612, S613 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S612, S613 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

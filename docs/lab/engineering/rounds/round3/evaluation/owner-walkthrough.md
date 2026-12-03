@@ -28,7 +28,7 @@ negative self-test `governance.owner_walkthrough_negative`).
 | AU1 | Create a first song offline from a two-sentence brief and play it once from start to end without editing. | Length, tracks you hear, first impression in a sentence. | [protocol.md W1 and W8](protocol.md#w8---personal-audition-checklist) | pending |
 | AU2 | Listen again and mark the weakest places. | Sections that feel unfinished, transitions that jar, tracks that clash (bar numbers if you can). | [protocol.md W8](protocol.md#w8---personal-audition-checklist) | pending |
 | AU3 | Load a plan in the composer workbench (View > Composer workbench), generate proposals, compare one with the song and listen to both with Audition candidate and Audition current. | Which version you prefer for that passage and why; whether you approved or left it. | [keyboard-journey.md KJ-12..KJ-17](keyboard-journey.md#step-catalogue) | pending |
-| AU4 | Optional: export MIDI (File > Guided export...) and open it in your own DAW. | Which DAW and version; whether tracks, tempo and instruments arrived as expected. | [daw-compatibility.md](../../guides/daw-compatibility.md) | pending |
+| AU4 | Optional: export MIDI (File > Guided export...) and open it in your own DAW. | Which DAW and version; whether tracks, tempo and instruments arrived as expected. | [daw-compatibility.md](../../../../../guides/daw-compatibility.md) | pending |
 | AU5 | Optional: play the song on your MIDI device. | Device name; what you heard; anything stuck or missing. | `scripts/owner/midi-device-check.ps1` | pending |
 
 ## Part B - Usability walkthrough
@@ -61,9 +61,9 @@ negative self-test `governance.owner_walkthrough_negative`).
 
 | ID | Do | Write down | Reference | Status |
 |---|---|---|---|---|
-| HW1 | GPU console check at the machine's own screen (not over Remote Desktop). | GPU, driver and the summary line. | `scripts/owner/gpu-console-check.ps1`, [owner-validation.md](../../guides/owner-validation.md#gpu-console-checkps1-mg-429-mg-544) | pending |
-| HW2 | Clean Windows VM install check (administrator, Hyper-V). | Result lines and anything you did by hand with `-KeepVm`. | `scripts/owner/hyperv-clean-vm.ps1`, [owner-validation.md](../../guides/owner-validation.md#hyperv-clean-vmps1-mg-123-mg-299-mg-351) | pending |
-| HW3 | MIDI device check (output phrase, input keys, optional round trip). | Device, what it did, round-trip result. | `scripts/owner/midi-device-check.ps1`, [owner-validation.md](../../guides/owner-validation.md#midi-device-checkps1-mg-521-mg-523) | pending |
+| HW1 | GPU console check at the machine's own screen (not over Remote Desktop). | GPU, driver and the summary line. | `scripts/owner/gpu-console-check.ps1`, [owner-validation.md](../../../reports/owner-validation.md#gpu-console-checkps1-mg-429-mg-544) | pending |
+| HW2 | Clean Windows VM install check (administrator, Hyper-V). | Result lines and anything you did by hand with `-KeepVm`. | `scripts/owner/hyperv-clean-vm.ps1`, [owner-validation.md](../../../reports/owner-validation.md#hyperv-clean-vmps1-mg-123-mg-299-mg-351) | pending |
+| HW3 | MIDI device check (output phrase, input keys, optional round trip). | Device, what it did, round-trip result. | `scripts/owner/midi-device-check.ps1`, [owner-validation.md](../../../reports/owner-validation.md#midi-device-checkps1-mg-521-mg-523) | pending |
 
 The hardware scripts write their own evidence folders (`.autonomy/evidence/<ID>/owner-<UTC>/`); a short record here
 only needs to point to that folder.

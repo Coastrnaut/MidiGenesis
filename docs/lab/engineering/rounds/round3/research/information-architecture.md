@@ -1,6 +1,6 @@
 # Research notes: MG-309 Information architecture
 
-Sources are registered in docs/research/sources.json and docs/research/source-register.md (S380..S383; Round 3
+Sources are registered in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md (S380..S383; Round 3
 range S380..S399). Claims are paraphrased; verification level is recorded per source. These are design inputs, not
 evidence that the resulting layout is usable.
 

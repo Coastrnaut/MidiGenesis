@@ -1,7 +1,7 @@
 # MG-315 Evaluation protocol: research note
 
 Round 3 research note. Access date for every source: 2026-11-30 (read-only page fetches). The protocol itself is
-[docs/round3/evaluation/protocol.md](../evaluation/protocol.md); validate with
+[docs/lab/engineering/rounds/round3/evaluation/protocol.md](../evaluation/protocol.md); validate with
 `python -I scripts/evaluation_protocol_check.py` (CTest `governance.evaluation_protocol`).
 
 ## Scope and non-goals
@@ -20,7 +20,7 @@ apart. Non-goals: no participant study (owner decision), no product code, no acc
 | S413 | Nielsen, Thinking Aloud: The #1 Usability Tool (NN/g, 2012) | official page | method and limits of the optional consenting session |
 
 Full register entries (claim, locator, method, limitations, decision, alternatives, test) are in
-[source-register.md](../../research/source-register.md).
+[source-register.md](../../../research/source-register.md).
 
 ## Method
 

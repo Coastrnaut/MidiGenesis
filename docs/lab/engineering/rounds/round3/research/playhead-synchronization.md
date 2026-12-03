@@ -1,6 +1,6 @@
 # Research notes: MG-428 Playhead synchronization
 
-Sources: S664, S665 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S664, S665 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

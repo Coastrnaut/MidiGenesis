@@ -2,7 +2,7 @@
 
 Round 3 research note. Access date for every source: 2026-11-30. Validate with
 `python -I scripts/research_review_check.py` (CTest `research.review_gate`, negative suite
-`research.review_gate_negative`). Register: `docs/research/sources.json` and `docs/research/source-register.md`.
+`research.review_gate_negative`). Register: `docs/lab/engineering/research/sources.json` and `docs/lab/engineering/research/source-register.md`.
 
 ## Scope and method
 
@@ -718,7 +718,7 @@ low = presentation or traceability.
 | R-10 | S339, S393 | S339 is titled for QStyleHints and QAccessibilityHints but its URL is the QAccessibilityHints page; S393 is the QStyleHints page, so the pair overlaps | low | No change needed for decisions; recorded for traceability |
 | R-11 | S400, S403, S406 | Provider documentation is used for routing and retry decisions; it says nothing about musical quality and is a living page | low | Decisions using it are limited to protocol behaviour (D-509, D-521, D-602); no quality claim is derived |
 | R-12 | AutoCreator section 3, S453 | The plan cites QRhiWidget for Qt 6.8; the class exists since Qt 6.7 | low | The decision (research only under the 6.5 baseline) is unaffected; S453 records the 6.7 origin |
-| R-13 | Round 3 notes in docs/round3/research | A text search found no wording that presents design intent or automation as user evidence; the evidence-status marker sentence is enforced only for the MG-304..MG-308 notes, and eleven other notes (MG-302, MG-303, MG-309..MG-313, MG-317..MG-321 storage, MG-482..MG-484) do not carry it | low | Recorded for the lead; no other agent's note was rewritten here |
+| R-13 | Round 3 notes in docs/lab/engineering/rounds/round3/research | A text search found no wording that presents design intent or automation as user evidence; the evidence-status marker sentence is enforced only for the MG-304..MG-308 notes, and eleven other notes (MG-302, MG-303, MG-309..MG-313, MG-317..MG-321 storage, MG-482..MG-484) do not carry it | low | Recorded for the lead; no other agent's note was rewritten here |
 | R-14 | S335, S388, S410 | WCAG 2.2 is now registered three times (MG-308, MG-312, MG-315) | medium | Counted once by URL; future features should cite S335 |
 | R-15 | S344, S412 | Accessibility Insights overview registered twice (MG-308, MG-315) | low | Counted once by URL |
 | R-16 | S414, S419 | MG-316 had registered the same Anthropic retention and LM Studio settings pages (as S455, S462) in parallel with MG-495 | low | MG-316 withdrew its duplicates before merging and cites S414 and S419; the shared register needs a URL-uniqueness check for new entries |

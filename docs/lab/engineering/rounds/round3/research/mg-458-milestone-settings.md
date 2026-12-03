@@ -1,7 +1,7 @@
 # MG-458 Milestone settings: research notes
 
-Round 3 research note. Reused sources S310, S311 and S680 are registered in docs/research/sources.json and
-docs/research/source-register.md. Claims are paraphrased. No new source was added. The levels-of-automation paper by
+Round 3 research note. Reused sources S310, S311 and S680 are registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md. Claims are paraphrased. No new source was added. The levels-of-automation paper by
 Parasuraman, Sheridan and Wickens (2000) was found as a bibliographic record (Crossref, DOI 10.1109/3468.844354). Its
 abstract was not readable in this pass, so nothing here relies on it.
 

@@ -1,7 +1,7 @@
 # MG-462 Offline fallback choice: research notes
 
 Round 3 research note. New source S830, read live on 2026-12-01 as a read-only page fetch (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused without new entries: S310 (Amershi et al.,
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused without new entries: S310 (Amershi et al.,
 Guidelines for Human-AI Interaction), S396 (NN/g error-message guidelines).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

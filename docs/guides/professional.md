@@ -6,7 +6,7 @@ the [workspace format guide](workspace-format.md); AI composer sessions with pro
 
 Every workflow below names the automated tests that exercise it. CTest `docs.round3_guide_mg574` fails when a
 workflow cites no registered test, when a menu path is not in the studio's current command map, or when a key in a
-key box is not in the [keyboard map](../round3/ux/keyboard.md). The keyboard map has the complete key tables; this
+key box is not in the [keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md). The keyboard map has the complete key tables; this
 guide gives the keys you need per task. Automated evidence only: no person has been observed using these workflows
 (screen-reader and usability reviews are owner-pending, MG-540).
 

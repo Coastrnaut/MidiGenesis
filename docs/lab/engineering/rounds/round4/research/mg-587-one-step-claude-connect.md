@@ -1,7 +1,7 @@
 # MG-587 One-step Claude connect: research note
 
-Sources: S1030 (List Models API reference), S1031 (Claude API errors); full entries in `docs/research/sources.json` and
-`docs/research/source-register.md`. Both were read once, read-only, on 2026-12-01. No API request was made and no key was
+Sources: S1030 (List Models API reference), S1031 (Claude API errors); full entries in `docs/lab/engineering/research/sources.json` and
+`docs/lab/engineering/research/source-register.md`. Both were read once, read-only, on 2026-12-01. No API request was made and no key was
 used; the real connect check is MG-606 (owner cap).
 
 ## Questions and findings

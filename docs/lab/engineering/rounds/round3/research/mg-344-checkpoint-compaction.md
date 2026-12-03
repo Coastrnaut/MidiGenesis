@@ -1,7 +1,7 @@
 # MG-344 Checkpoint compaction: research notes
 
-Round 3 research note (one file per feature). New sources S644 and S645 are registered in docs/research/sources.json
-and docs/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S360 (write-ahead
+Round 3 research note (one file per feature). New sources S644 and S645 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md (read live on 2026-11-30, read-only page fetches). Reused: S360 (write-ahead
 logging), S361 (pragma reference). Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

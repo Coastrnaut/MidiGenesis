@@ -1,6 +1,6 @@
 # Research notes: MG-403 Theme tokens
 
-Sources: S762, S763 (docs/research/sources.json); earlier S343/S395 (Windows contrast themes), S389 (WCAG non-text
+Sources: S762, S763 (docs/lab/engineering/research/sources.json); earlier S343/S395 (Windows contrast themes), S389 (WCAG non-text
 contrast), S392/S393 (QPalette, QStyleHints), S427 (use of colour). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |

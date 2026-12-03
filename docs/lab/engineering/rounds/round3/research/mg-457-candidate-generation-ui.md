@@ -1,7 +1,7 @@
 # MG-457 Candidate generation UI: research notes
 
 Round 3 research note. New source S820 and reused sources S326, S327, S398 and S622 are registered in
-docs/research/sources.json and docs/research/source-register.md. S820 was read on 2026-12-01 as a read-only page
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md. S820 was read on 2026-12-01 as a read-only page
 fetch. Claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

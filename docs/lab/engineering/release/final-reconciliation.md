@@ -25,16 +25,16 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 | Round | IDs | Plan | Passed | States | Distinct source revisions |
 |---|---|---|---:|---|---:|
-| 1 | MG-001..MG-136 | `docs/archive/autocreator-round1.md` | 134 | blocked 2, pass 134 | 19 |
-| 2 | MG-137..MG-301 | `docs/archive/autocreator-round2.md` | 165 | pass 165 | 17 |
-| 3 | MG-302..MG-581 | `docs/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
-| 4 | MG-582..MG-611 | `docs/archive/autocreator-round4.md` | 30 | pass 30 | 6 |
+| 1 | MG-001..MG-136 | `docs/lab/engineering/rounds/archive/autocreator-round1.md` | 134 | blocked 2, pass 134 | 19 |
+| 2 | MG-137..MG-301 | `docs/lab/engineering/rounds/archive/autocreator-round2.md` | 165 | pass 165 | 17 |
+| 3 | MG-302..MG-581 | `docs/lab/engineering/rounds/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
+| 4 | MG-582..MG-611 | `docs/lab/engineering/rounds/archive/autocreator-round4.md` | 30 | pass 30 | 6 |
 | 5 | MG-612..MG-643 | `autocreator.md` | 29 | pass 29, pending 3 | 2 |
 
 ## Evidence index and owner review
 
-- Evidence index `docs/guides/feature-evidence.md`: 643 of 643 IDs listed; missing: none; current.
-- Owner review `docs/round2-owner-review.md`: current.
+- Evidence index `docs/lab/engineering/reports/feature-evidence.md`: 643 of 643 IDs listed; missing: none; current.
+- Owner review `docs/lab/engineering/rounds/round2/owner-review.md`: current.
 
 ## Release readiness (MG-571)
 
@@ -76,11 +76,11 @@ Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas:
 
 | Check | Title | Ledger sub-gates | State | Procedure |
 |---|---|---|---|---|
-| NR-R4 | Narrator over the Round 4 surfaces | MG-608 | owner-pending | `docs/round4/accessibility-gate.md` |
-| HC-R4 | High-contrast walk-through of the Round 4 surfaces | MG-608 | owner-pending | `docs/round4/accessibility-gate.md` |
-| AX-R4 | Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool) | MG-608 | owner-pending | `docs/round4/accessibility-gate.md` |
-| SCREENSHOT-REVIEW | Owner visual review of the native screenshots | MG-609 | owner-pending | `docs/round4/handoff.md` |
-| LISTENING | Owner listening with approved instruments and speakers | MG-092, MG-127, MG-294 | owner-pending | `docs/guides/owner-validation.md` |
+| NR-R4 | Narrator over the Round 4 surfaces | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
+| HC-R4 | High-contrast walk-through of the Round 4 surfaces | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
+| AX-R4 | Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool) | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
+| SCREENSHOT-REVIEW | Owner visual review of the native screenshots | MG-609 | owner-pending | `docs/lab/engineering/rounds/round4/handoff.md` |
+| LISTENING | Owner listening with approved instruments and speakers | MG-092, MG-127, MG-294 | owner-pending | `docs/lab/engineering/reports/owner-validation.md` |
 | MIDI-DEVICE | Actual MIDI input and output device (loopMIDI, then a physical device) | MG-521, MG-523 | owner-pending | `scripts/owner/midi-device-check.ps1` |
 | GPU-CONSOLE | GPU check at the physical console on a quiet host | MG-429 | owner-pending | `scripts/owner/gpu-console-check.ps1` |
 | CLEAN-VM | Clean Windows VM install and launch | MG-123, MG-299, MG-579 | owner-pending | `scripts/owner/hyperv-clean-vm.ps1` |
@@ -111,7 +111,7 @@ Release hold: no tag, no release and no publication without the owner's separate
 
 | Check | Title | Ledger sub-gates | State | Procedure |
 |---|---|---|---|---|
-| REAL-SONG-R5 | Real Claude and local Qwen song and album production run within the owner spend cap | MG-642 | pass | `docs/round5/round5-plan.md` |
+| REAL-SONG-R5 | Real Claude and local Qwen song and album production run within the owner spend cap | MG-642 | pass | `docs/lab/engineering/rounds/round5/round5-plan.md` |
 | BLIND-LISTENING-R5 | Owner blind A/B listening of the Round 5 songs with the preference loop | none | owner-pending | `docs/guides/listening-loop.md` |
 | PROMPT-AB-R5 | Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit claimed before the result) | none | owner-pending | `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md` |
 
@@ -207,7 +207,7 @@ None.
 
 ## Next actions
 
-1. Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/release/release-readiness.md. Release stays on HOLD.
+1. Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.
 2. Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 3. Lead: land, gate and record MG-639 (Build cache and project count); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 4. Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending.
@@ -236,11 +236,11 @@ None.
 27. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
 28. Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason
 29. Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason
-30. Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-31. Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-32. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-33. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
-34. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/guides/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
+30. Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+31. Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+32. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+33. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
+34. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/engineering/reports/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
 35. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).
 36. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).
 37. Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).

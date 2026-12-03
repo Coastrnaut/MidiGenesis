@@ -1,7 +1,7 @@
 # MG-380 Named versions: research notes
 
-Round 3 research note (one file per feature). Sources S655 and S657 are registered in docs/research/sources.json and
-docs/research/source-register.md. Each was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
+Round 3 research note (one file per feature). Sources S655 and S657 are registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md. Each was read live on 2026-11-30 as a read-only page fetch. Claims are paraphrased.
 Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

@@ -1,7 +1,7 @@
 # MG-400 Progress and notifications: research notes
 
-Round 3 research note (one file per feature). New source S724 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-12-01, read-only page fetch). S720 and S721 (MG-397) also apply.
+Round 3 research note (one file per feature). New source S724 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-12-01, read-only page fetch). S720 and S721 (MG-397) also apply.
 Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

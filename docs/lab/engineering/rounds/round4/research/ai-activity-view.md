@@ -1,6 +1,6 @@
 # MG-595 AI activity view - research note
 
-Sources (register: docs/research/sources.json, docs/research/source-register.md): S1062, S1063, S1064, S1065.
+Sources (register: docs/lab/engineering/research/sources.json, docs/lab/engineering/research/source-register.md): S1062, S1063, S1064, S1065.
 
 | Source | Claim used (paraphrase) | Decision | Test |
 |---|---|---|---|

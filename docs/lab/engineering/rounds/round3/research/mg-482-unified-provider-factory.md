@@ -1,7 +1,7 @@
 # MG-482 Unified provider factory: research notes
 
-Round 3 research note (one file per feature). The sources are registered in docs/research/sources.json and
-docs/research/source-register.md (S400-S403). Each one was read live on 2026-11-30 as a read-only page fetch. Claims
+Round 3 research note (one file per feature). The sources are registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (S400-S403). Each one was read live on 2026-11-30 as a read-only page fetch. Claims
 are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

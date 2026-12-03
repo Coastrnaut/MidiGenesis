@@ -1,7 +1,7 @@
 # MG-386 Revision restore: research notes
 
-Round 3 research note (one file per feature). New source S734 is registered in docs/research/sources.json and
-docs/research/source-register.md (read live on 2026-12-01, read-only page fetch); S322 (Logic Pro project alternatives
+Round 3 research note (one file per feature). New source S734 is registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md (read live on 2026-12-01, read-only page fetch); S322 (Logic Pro project alternatives
 and backups) was already registered and is reused. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

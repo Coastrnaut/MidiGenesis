@@ -1,8 +1,8 @@
 # MG-531 Accessible arrangement: research notes
 
 Round 3 research note for keyboard parity and textual task status in the arrangement timeline. Two new sources (S690,
-S691) and one registered source (S336) inform MG-531; all are recorded in docs/research/sources.json and
-docs/research/source-register.md.
+S691) and one registered source (S336) inform MG-531; all are recorded in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

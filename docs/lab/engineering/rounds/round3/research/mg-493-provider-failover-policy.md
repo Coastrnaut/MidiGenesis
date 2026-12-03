@@ -1,6 +1,6 @@
 # MG-493 Provider failover policy: research notes
 
-Round 3 research note. Reused sources registered in docs/research/sources.json and source-register.md (S400, S531).
+Round 3 research note. Reused sources registered in docs/lab/engineering/research/sources.json and source-register.md (S400, S531).
 S531 was read live on 2026-11-30 as a read-only page fetch. S400 was read for MG-482 on the same day. Claims are
 paraphrased.
 

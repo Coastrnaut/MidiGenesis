@@ -6,7 +6,7 @@ words are enough to describe the main journeys; they are a consistency check, no
 them (no participant study was run).
 
 Rules: one word per idea, sentence-case labels, plain definitions of at most 40 words. Words listed under Avoid are
-never used as labels anywhere in docs/round3/ux; the checker `python -I scripts/ux_glossary_check.py` (CTest
+never used as labels anywhere in docs/lab/engineering/rounds/round3/ux; the checker `python -I scripts/ux_glossary_check.py` (CTest
 `ux.glossary`) enforces this. Basis: users' language and consistency (S380), familiar mental models and clear labels
 (S384), alternatives and scoped AI material (S327), making clear what the AI did (S310).
 

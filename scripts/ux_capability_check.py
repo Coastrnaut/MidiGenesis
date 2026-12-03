@@ -3,10 +3,10 @@
 
 Usage: python -I scripts/ux_capability_check.py [--root DIR] [--map FILE] [--ia FILE]
 Extracts every named action, dock and control from src/gui (scripts/ux_gui_inventory.py), parses
-docs/round3/ux/capability-map.md and fails on orphans (extracted but unmapped), stale rows (mapped but not in source),
+docs/lab/engineering/rounds/round3/ux/capability-map.md and fails on orphans (extracted but unmapped), stale rows (mapped but not in source),
 duplicates, invalid fields and Professional-only rows without an AI-first route. Also requires the information
 architecture document to define the five workspaces, both levels and every global header element, and
-cross-checks an MG-302 inventory JSON (docs/round3/ux/*inventory*.json) when one exists.
+cross-checks an MG-302 inventory JSON (docs/lab/engineering/rounds/round3/ux/*inventory*.json) when one exists.
 Exit 0 ok, 1 defects (one 'ERROR <class> <object>: <reason>' line each), 2 unreadable input. No network.
 """
 import argparse
@@ -60,7 +60,7 @@ def parse_map(text):
 
 
 def find_inventory(root):
-    d = Path(root) / "docs" / "round3" / "ux"
+    d = Path(root) / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
     return sorted(p for p in d.glob("*inventory*.json")) if d.is_dir() else []
 
 
@@ -134,7 +134,7 @@ def check(root, map_text, ia_text):
             errs.append(f"ERROR field {o}: alias target {alias.group(1)} has no row")
     for name in sorted(set(extracted) - set(seen)):
         errs.append(f"ERROR orphan {name}: {extracted[name]['kind']} in {','.join(extracted[name]['files'])} has no capability row")
-    inv_note = "MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)"
+    inv_note = "MG-302 cross-check: skipped (no inventory JSON under docs/lab/engineering/rounds/round3/ux/)"
     inv = find_inventory(root)
     if inv:
         names = set()
@@ -157,8 +157,8 @@ def main(argv=None):
     ap.add_argument("--map", type=Path, default=None)
     ap.add_argument("--ia", type=Path, default=None)
     a = ap.parse_args(argv)
-    mp = a.map or a.root / "docs" / "round3" / "ux" / "capability-map.md"
-    ia = a.ia or a.root / "docs" / "round3" / "ux" / "information-architecture.md"
+    mp = a.map or a.root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "capability-map.md"
+    ia = a.ia or a.root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "information-architecture.md"
     try:
         map_text = mp.read_text(encoding="utf-8")
         ia_text = ia.read_text(encoding="utf-8")

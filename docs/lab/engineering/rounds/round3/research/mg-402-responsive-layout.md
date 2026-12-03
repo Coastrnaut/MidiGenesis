@@ -1,6 +1,6 @@
 # Research notes: MG-402 Responsive layout
 
-Sources: S760, S761 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S760, S761 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # MG-514 Instrument preview selector: research notes
 
-This is a Round 3 research note. Its sources are registered in docs/research/sources.json and source-register.md (S482 and S483). Each source was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
+This is a Round 3 research note. Its sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S482 and S483). Each source was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

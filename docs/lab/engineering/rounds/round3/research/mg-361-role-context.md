@@ -1,6 +1,6 @@
 # MG-361 Role context and per-role tools: research notes
 
-This Round 3 research note supports the owner amendment of 2026-12-01 (autocreator.md section 6). Its sources, S580 to S586, are registered in docs/research/sources.json and in source-register.md. Each source was read live on 2026-11-30 as a read-only page fetch. All claims below are paraphrased.
+This Round 3 research note supports the owner amendment of 2026-12-01 (autocreator.md section 6). Its sources, S580 to S586, are registered in docs/lab/engineering/research/sources.json and in source-register.md. Each source was read live on 2026-11-30 as a read-only page fetch. All claims below are paraphrased.
 
 ## Sources
 

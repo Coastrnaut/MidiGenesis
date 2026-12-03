@@ -1,7 +1,7 @@
 # MG-324 Single writer queue: research notes
 
-Round 3 research note (one file per feature). Sources S470 and S473 are registered in docs/research/sources.json and
-docs/research/source-register.md. Both were read live on 2026-11-30 as read-only page fetches. S376 (BEGIN IMMEDIATE,
+Round 3 research note (one file per feature). Sources S470 and S473 are registered in docs/lab/engineering/research/sources.json and
+docs/lab/engineering/research/source-register.md. Both were read live on 2026-11-30 as read-only page fetches. S376 (BEGIN IMMEDIATE,
 ADR R3-0001) also applies. Claims are paraphrased. Nothing was downloaded or committed.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

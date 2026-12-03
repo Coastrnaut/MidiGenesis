@@ -8,7 +8,7 @@ logs and their SHA-256 digests, the MG-551 performance gate manifest, the newest
 
 Commands (all accept --root DIR, default: this repository):
   verify   print the readiness per area; exit 1 on an integrity error, 2 when an input is missing or unreadable
-  write    write docs/release/release-readiness.json and .md
+  write    write docs/lab/engineering/release/release-readiness.json and .md
   check    recompute and compare with the committed report (exit 1 when stale)
 
 Area status (precedence no-go > pending > hold > go):
@@ -47,11 +47,11 @@ from final_reconcile import MOCK_WORD, ROUND4_AMENDMENTS, mock_marker  # noqa: E
 SCHEMA = "midigenesis.release_readiness"
 LEDGER = ".autonomy/ledger.json"
 EVIDENCE = ".autonomy/evidence"
-PERF_MANIFEST = "docs/round3/performance/gate-manifest.json"
+PERF_MANIFEST = "docs/lab/engineering/rounds/round3/performance/gate-manifest.json"
 WORKFLOWS = ".github/workflows"
-PACKAGING = "docs/licenses/packaging-review.md"
-OUT_JSON = "docs/release/release-readiness.json"
-OUT_MD = "docs/release/release-readiness.md"
+PACKAGING = "docs/lab/engineering/licenses-review/packaging-review.md"
+OUT_JSON = "docs/lab/engineering/release/release-readiness.json"
+OUT_MD = "docs/lab/engineering/release/release-readiness.md"
 REAL_KINDS = NON_MOCK_KINDS - {"native-windows"}
 OWNER_HOLDS = {"MG-010": "withdrawn by owner decision", "MG-135": "release candidate held by owner decision OD-4"}
 RELEASE_REASON = ("Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): hold. No tag, no release and no "

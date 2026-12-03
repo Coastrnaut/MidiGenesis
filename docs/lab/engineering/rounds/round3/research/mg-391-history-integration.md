@@ -2,7 +2,7 @@
 
 Round 3 research note (one file per feature). No new source: the gate exercises decisions already sourced for the
 phase - S650..S657 (MG-377..MG-381), S730..S734 (MG-382..MG-386) and S870..S874 (MG-387..MG-390) - all registered in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 ## Gate design
 

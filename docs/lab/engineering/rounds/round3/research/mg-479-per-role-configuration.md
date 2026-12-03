@@ -1,7 +1,7 @@
 # MG-479 Per-role configuration: research notes
 
 Round 3 research note. One new source (S864) and one registered source (S311) inform MG-479; both are recorded in
-docs/research/sources.json and docs/research/source-register.md.
+docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Research notes: MG-426 Drum lanes
 
-Sources: S660, S661 (docs/research/sources.json). Paraphrased; design inputs only.
+Sources: S660, S661 (docs/lab/engineering/research/sources.json). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

@@ -23,7 +23,7 @@ without REAPER, and requires the newest run to be version 2 with no findings.
 
 ### REAPER findings and their fix
 - Version 1 findings, now fixed in SMF export version 2 (owner decision 2026-12-01: "Fix both, versioned"; see
-  `docs/round3/migration.md`):
+  `docs/lab/engineering/rounds/round3/migration.md`):
   - Single-track files (stems, `tracks/NN_*.mid`) imported under the song title. Version 2 names their tempo track
     after the part.
   - Same-key overlapping notes were shortened by REAPER. Version 2 ends the earlier note one tick before the restart in

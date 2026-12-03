@@ -1,7 +1,7 @@
 # MG-460 Task next action: research notes
 
-Round 3 research note. New source S822 and reused sources S398 and S622 are registered in docs/research/sources.json
-and docs/research/source-register.md. S822 was read on 2026-12-01 as a read-only page fetch. Claims are paraphrased.
+Round 3 research note. New source S822 and reused sources S398 and S622 are registered in docs/lab/engineering/research/sources.json
+and docs/lab/engineering/research/source-register.md. S822 was read on 2026-12-01 as a read-only page fetch. Claims are paraphrased.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

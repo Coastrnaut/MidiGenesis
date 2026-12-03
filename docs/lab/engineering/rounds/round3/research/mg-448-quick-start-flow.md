@@ -1,7 +1,7 @@
 # MG-448 Quick-start flow: research notes
 
 Round 3 research note. One new source (S801) and three registered sources (S607, S674, S368) inform MG-448; all are
-recorded in docs/research/sources.json and docs/research/source-register.md.
+recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

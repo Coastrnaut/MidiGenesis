@@ -566,8 +566,8 @@
    "title": "Blinded listening study (preregistered, owner-run)",
    "kind": "owner",
    "status": "not required",
-   "waits_for": "consented ratings from the owner-run study in docs/protocol/human-evidence.json (status complete)",
-   "evidence_file": "docs/protocol/human-evidence.json",
+   "waits_for": "consented ratings from the owner-run study in docs/lab/engineering/protocol/human-evidence.json (status complete)",
+   "evidence_file": "docs/lab/engineering/protocol/human-evidence.json",
    "note": "Owner decision 2026-11-30: no study with human participants will be run (not required).",
    "unblock": "owner runs the MG-285 study under preregistration v2 and records the ratings; then the owner reviews them"
   },
@@ -577,7 +577,7 @@
    "kind": "owner",
    "status": "not required",
    "waits_for": "owner-recorded results of at least 5 sessions x 5 tasks",
-   "evidence_file": "docs/release/owner-evidence/usability.json",
+   "evidence_file": "docs/lab/engineering/release/owner-evidence/usability.json",
    "note": "Owner decision 2026-11-30: no usability sessions with participants will be run (not required).",
    "unblock": "owner runs the sessions on a clean install and records task outcomes without personal data"
   },
@@ -587,7 +587,7 @@
    "kind": "owner",
    "status": "blocked",
    "waits_for": "owner consent, credentials, endpoint and budget; recorded runs with cost",
-   "evidence_file": "docs/benchmarks/round2-comparative-tuning.json",
+   "evidence_file": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
    "note": "blocked arms: local-llm, claude-direct-mgl, claude-tools, A4",
    "unblock": "owner enables a provider and runs the blocked arms on the tuning set, then the holdout"
   },
@@ -597,7 +597,7 @@
    "kind": "owner",
    "status": "blocked",
    "waits_for": "the one-time owner-run final evaluation report",
-   "evidence_file": "docs/benchmarks/final-evaluation.json",
+   "evidence_file": "docs/lab/engineering/benchmarks/final-evaluation.json",
    "note": "no owner evidence",
    "unblock": "owner runs compare_tool final-evaluation once, after tuning is finished"
   },
@@ -607,7 +607,7 @@
    "kind": "owner",
    "status": "blocked",
    "waits_for": "owner-recorded install and first-run on a clean Windows machine",
-   "evidence_file": "docs/release/owner-evidence/clean-install.json",
+   "evidence_file": "docs/lab/engineering/release/owner-evidence/clean-install.json",
    "note": "no owner evidence",
    "unblock": "owner installs the package on a clean machine and records the result"
   },
@@ -617,7 +617,7 @@
    "kind": "owner",
    "status": "blocked",
    "waits_for": "owner-recorded imports of exported MIDI/MusicXML into named DAWs and notation programs",
-   "evidence_file": "docs/release/owner-evidence/daw-imports.json",
+   "evidence_file": "docs/lab/engineering/release/owner-evidence/daw-imports.json",
    "note": "no owner evidence",
    "unblock": "owner imports the reference exports and records what opened correctly"
   }
@@ -627,14 +627,14 @@
  "good_music_claim": "not permitted",
  "minimum_human_evidence": {
   "listening": {
-   "protocol": "docs/protocol/preregistration-v2.json (draft) on the frozen v1 outcomes and arms",
+   "protocol": "docs/lab/engineering/protocol/preregistration-v2.json (draft) on the frozen v1 outcomes and arms",
    "design": "blinded, loudness-matched, randomised order; anonymised stimulus codes; key opened once after all forms are locked",
    "raters": "at least 8 (target 12), consented",
    "pairs": "30 holdout prompt-seed pairs per comparison",
    "scales": "R1 coherence and R2 prompt fit, 7 levels (X1..X5 exploratory)",
    "decision": "a good-music claim needs A1 vs A0 on R1 rejected by the preregistered Holm-corrected Wilcoxon signed-rank test with a positive effect, Krippendorff alpha (interval) >= 0.667 on R1, and owner acceptance",
    "threshold_status": "0.667 is a project default, reversible by the owner; the rest is preregistered",
-   "evidence_file": "docs/protocol/human-evidence.json"
+   "evidence_file": "docs/lab/engineering/protocol/human-evidence.json"
   },
   "usability": {
    "sessions": "at least 5 owner-run sessions with distinct participants on a clean install",
@@ -648,7 +648,7 @@
    "decision": "each task completed without help by at least 4 of 5 participants",
    "privacy": "recorded consent; no personal data in the repository",
    "threshold_status": "project default, reversible by the owner",
-   "evidence_file": "docs/release/owner-evidence/usability.json"
+   "evidence_file": "docs/lab/engineering/release/owner-evidence/usability.json"
   },
   "sources": [
    "S033",

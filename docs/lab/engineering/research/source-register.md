@@ -1312,7 +1312,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 ### Round 3 UX and design system sources (MG-309..MG-313) (19)
 
 Added 2026-11-30 for the Round 3 information architecture, mental model, wireframes, design system and trust
-language features; counted separately from the Round 2 totals above. Feature notes: docs/round3/research/.
+language features; counted separately from the Round 2 totals above. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S380** Jakob Nielsen (Nielsen Norman Group) (1994 (updated 2020, reviewed 2024-01-30)). *10 Usability Heuristics for User Interface Design*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/ten-usability-heuristics/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
 
@@ -1486,7 +1486,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 
 ### Round 3 provider routing sources (MG-482..MG-484)
 
-Added 2026-11-30 for the unified provider factory, provider profile IDs and role routing; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for the unified provider factory, provider profile IDs and role routing; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S400** Anthropic (living document). *Claude API errors (HTTP errors, Retries)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research); the HTTP error list and the Retries section were read).
 
@@ -1573,7 +1573,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 
 ### Round 3 playback and instrument sources (MG-512..MG-516)
 
-Added 2026-11-30 for transport, tempo/meter playback, instrument preview selector, instrument browser and track mixer; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for transport, tempo/meter playback, instrument preview selector, instrument browser and track mixer; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S480** The Qt Company (living document). *QAudioSink Class (Qt Multimedia 6)*. doc.qt.io Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/qaudiosink.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 research)).
 
@@ -1651,7 +1651,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Method: Four phases: affinity clustering of 168 candidate recommendations from industry, public articles and scholarship into 20 guidelines; an internal modified heuristic evaluation by 11 team members on 13 AI products reducing them to 18; a heuristic-evaluation style user study with 49 HCI practitioners on 20 products in 10 categories (785 examples, with clarity ratings); and an expert review of revised wordings by 11 UX/HCI experts.
 - Limitations / opposing findings: Authors note a generality/specialization trade-off (weaker fit for non-GUI products and high-risk domains), deliberate exclusion of model-level principles not visible in the interface, trade-offs between guidelines (e.g. G13 vs G16), only light treatment of fairness and ethics, participants largely from one company, and some guidelines (G10, G14) hard to observe in a single session. The guidelines are not specific to music or creative tools.
 - Provenance / licence: Paper cited and paraphrased; no text, tables or figures copied; PDF not committed.
-- Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
+- Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
 - Informs: MG-304, MG-310, MG-313, MG-441, MG-444
@@ -1684,7 +1684,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Method: Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.
 - Limitations / opposing findings: General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.
 - Provenance / licence: NN/g article cited and paraphrased; heuristic names only; no text copied.
-- Decision (design hypothesis): Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/round3/research/usability-heuristics.md).
+- Decision (design hypothesis): Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/lab/engineering/rounds/round3/research/usability-heuristics.md).
 - Alternatives: Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.
 - Test: python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).
 - Informs: MG-305
@@ -1996,7 +1996,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 
 ### Round 3 research review gate sources (MG-316) (14)
 
-Added by the MG-316 research review: section-3 plan sources that were missing from the register, two further primary music co-creation studies and sources for decisions in plan sections 4-6. Each was read with a read-only page fetch on 2026-11-30; the decision map is in `docs/round3/research/research-review.md` and is validated by `python -I scripts/research_review_check.py`.
+Added by the MG-316 research review: section-3 plan sources that were missing from the register, two further primary music co-creation studies and sources for decisions in plan sections 4-6. Each was read with a read-only page fetch on 2026-11-30; the decision map is in `docs/lab/engineering/rounds/round3/research/research-review.md` and is validated by `python -I scripts/research_review_check.py`.
 
 **S450** The Qt Company (2026 (Qt 6.12.1 documentation)). *QPainter Class (Qt 6 documentation): Performance and paint devices*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qpainter.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-316); read the Detailed Description subsections Drawing, Rendering Quality and Performance (first 100k characters of the page).).
 
@@ -2170,7 +2170,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 
 ### Round 3 workspace service and concurrency sources (MG-322..MG-326) (9)
 
-Added 2026-11-30 for the workspace service API, SQLite adapter, single writer queue, per-project locking and read models; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for the workspace service API, SQLite adapter, single writer queue, per-project locking and read models; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S470** The Qt Company (living document (Qt 6)). *QSqlDatabase Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qsqldatabase.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
 
@@ -2390,7 +2390,7 @@ Round 3 entries carry the extra fields method, alternatives and test and inform 
 
 ### Round 3 piano roll sources (MG-407..MG-410)
 
-Added 2026-11-30 for the layered piano roll scene, viewport, track layers and track palette; feature notes: docs/round3/research/.
+Added 2026-11-30 for the layered piano roll scene, viewport, track layers and track palette; feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S420** The Qt Company (2026 (Qt 6 documentation, current)). *QPainter Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qpainter.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
 
@@ -2606,7 +2606,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Informs: MG-314
 ### Round 3 provider privacy and isolation sources (MG-486..MG-489)
 
-Added 2026-11-30 for the consent gate, payload inspector, context minimization and provider response isolation; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for the consent gate, payload inspector, context minimization and provider response isolation; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S435** Information Commissioner's Office (UK) (living document). *How should we obtain, record and manage consent?*. ico.org.uk UK GDPR guidance and resources. No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/consent/how-should-we-obtain-record-and-manage-consent/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-486 research)).
 
@@ -2730,7 +2730,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 
 ### Round 3 keyboard, focus and naming sources (MG-527..MG-529)
 
-Added 2026-11-30 for the keyboard action map, focus traversal and accessible naming. Feature notes: docs/round3/research/.
+Added 2026-11-30 for the keyboard action map, focus traversal and accessible naming. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S490** Microsoft (2024 (page dated 2024-06-11)). *Access keys design guidelines (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/access-keys>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
 
@@ -2826,7 +2826,7 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 - Informs: MG-529
 ### Round 3 layered editing sources (MG-411..MG-415)
 
-Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, explicit multi-track editing and overlap selection; feature notes: docs/round3/research/.
+Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, explicit multi-track editing and overlap selection; feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S501** Apple Inc. (2018 (Logic Pro X 10.4 help, still published)). *Logic Pro User Guide: View multiple MIDI regions in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpa8ff98b7.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-411); the current support.apple.com page lists the same topic but its body did not render to automated retrieval.).
 
@@ -3080,7 +3080,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 
 ### Round 3 piano roll navigation sources (MG-416..MG-420)
 
-Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
+Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S560** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor Layout and 10.4.2 Previewing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-416); sections 10.1 and 10.4.2 read.)
 
@@ -3282,7 +3282,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Informs: MG-336
 ### Round 3 durability and crash recovery sources (MG-337..MG-341) (8)
 
-Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S550** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Result and Error Codes*. sqlite.org. No DOI; <https://www.sqlite.org/rescode.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-337 research)).
 
@@ -3302,7 +3302,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
 - Design hypothesis: Separating process-level evidence from hardware behaviour keeps the saved indicator truthful without overclaiming.
 - Alternatives: Claiming zero data loss (rejected: not provable by software tests); adding write-through file flags (rejected: the engine already syncs on commit in FULL mode, S361).
-- Test: docs/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions
+- Test: docs/lab/engineering/rounds/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions
 - Decision: MG-337: durability evidence is limited to process kill and simulated I/O faults; the save status says saved after a verified commit, and no power-cut or hardware guarantee is claimed (consistent with S368).
 - Informs: MG-337, MG-338
 
@@ -3751,7 +3751,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Provenance / licence: Microsoft documentation paraphrased; nothing copied.
 - Design hypothesis: WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.
 - Alternatives: Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).
-- Test: docs/round3/research/mg-521-midi-input.md (API decision)
+- Test: docs/lab/engineering/rounds/round3/research/mg-521-midi-input.md (API decision)
 - Decision: MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.
 - Informs: MG-521, MG-523
 
@@ -3833,7 +3833,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-525
 ### Round 3 saving and recovery sources (MG-342..MG-346)
 
-Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance, graceful shutdown and startup recovery; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance, graceful shutdown and startup recovery; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/lab/engineering/rounds/round3/research/.
 
 **S640** The Qt Company (living document (Qt 6)). *QTimer Class (Qt 6)*. Qt 6 documentation (doc.qt.io). No DOI; <https://doc.qt.io/qt-6/qtimer.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-342 research)).
 
@@ -4994,7 +4994,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: NIST publication page paraphrased; nothing copied.
 - Design hypothesis: A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.
 - Alternatives: DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).
-- Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
+- Test: none (deferred design recorded in docs/lab/engineering/rounds/round3/research/mg-355-portable-transcripts.md)
 - Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
 - Informs: MG-355
 **S768** The Qt Company (2026). *QSettings Class (Qt 6)*. Qt 6 documentation, Qt Core module. No DOI; <https://doc.qt.io/qt-6/qsettings.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.).
@@ -6188,7 +6188,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Design hypothesis: Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.
 - Alternatives: Maintain the module list by hand (drifts, as the MG-299 list did after MG-429); inspect a staged package (needs a rebuild).
 - Test: scripts/release_docs_check.py --self-test (module missing, extra, wrong group, build gains a module); CTest governance.release_docs
-- Decision: MG-579: docs/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.
+- Decision: MG-579: docs/lab/engineering/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.
 - Informs: MG-579
 
 **S971** Microsoft (2026). *Redistribute Visual C++ Files*. Microsoft Learn (C++ documentation). No DOI; <https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
@@ -6199,7 +6199,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.
 - Alternatives: Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).
-- Test: scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/release/packaging.md section 4
+- Test: scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/lab/engineering/release/packaging.md section 4
 - Decision: MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.
 - Informs: MG-579
 
@@ -6211,7 +6211,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: A pristine sandbox without developer tools is a cheap, manual clean-machine check of the ZIP that the owner can run when the Hyper-V script is not wanted.
 - Alternatives: Hyper-V VM through scripts/owner/hyperv-clean-vm.ps1 (stronger: no network adapter, power-cut step); dev-host clean PATH (not a clean machine).
-- Test: docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
+- Test: docs/lab/engineering/reports/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
 - Decision: MG-579: the packaging document lists Windows Sandbox (networking disabled) as a manual alternative clean-machine check, owner-pending, separate from automated evidence.
 - Informs: MG-579
 ### Round 3 candidate decision sources (MG-507..MG-511)
@@ -7472,7 +7472,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: A lo-fi hip-hop preset should default to a slow tempo band of about 60-84 BPM, sparse drums and a short diatonic chord loop.
 - Alternatives: A general hip-hop tempo band (85-100 BPM).
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 lofi_hiphop tempo band 60-84 BPM (default 74), sparse loop form.
 - Informs: MG-635
 
@@ -7484,7 +7484,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Treat lofi hip hop as a distinct, documented genre rather than a variant of downtempo or general hip hop.
 - Alternatives: Fold it into the existing downtempo profile.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 separate lofi_hiphop profile.
 - Informs: MG-635
 
@@ -7496,7 +7496,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Sample-based hip-hop beats use light sixteenth swing; a ratio near 1.2:1 maps to the swing_16th groove at amount 0.25 (ratio 1.18:1).
 - Alternatives: Triplet (2:1) swing; no swing.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 lofi_hiphop groove swing_16th at 0.25.
 - Informs: MG-635
 
@@ -7508,7 +7508,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Hip-hop and R&B presets use laid-back or swung placement with generous humanization; the trap preset stays on the grid with little humanization.
 - Alternatives: Identical straight timing for every urban-pop preset.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 rnb laid_back groove; lofi_hiphop humanization; trap straight groove with low humanization.
 - Informs: MG-635
 
@@ -7520,7 +7520,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: A trap preset programs about 140 BPM with a half-time snare, straight (unswung) timing and a triplet percussion layer over the hi-hat grid.
 - Alternatives: Programming at the felt tempo of about 70 BPM.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 trap tempo 130-160 (default 140), drums_half_time, straight groove, rg_hemiola percussion.
 - Informs: MG-635
 
@@ -7532,7 +7532,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: A trap preset keeps the beat sparse and slow-feeling and gives triplet figures a place in the texture.
 - Alternatives: Dense sixteenth-note textures.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 trap sparse roles and triplet (hemiola) layer.
 - Informs: MG-635
 
@@ -7544,7 +7544,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: An R&B preset uses short fixed loops of extended (seventh and ninth) chords from the jazz grammar with an independent bass line.
 - Alternatives: Triadic pop harmony.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 rnb jazz grammar, one chord per bar, anticipating bass.
 - Informs: MG-635
 
@@ -7556,7 +7556,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Pop and rock presets use verse, prechorus, chorus and bridge sections, with chorus energy and texture above the verse.
 - Alternatives: Strophic or AABA forms.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 pop form intro, verse, prechorus, chorus x2, bridge, chorus, outro; rock verse-chorus with solo.
 - Informs: MG-635
 
@@ -7568,7 +7568,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Pop and rock presets favour the diatonic major grammar with frequent IV, one chord per bar.
 - Alternatives: Modal (dorian/mixolydian) harmony as default.
-- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/round5/research/genre-presets.md
+- Test: tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md
 - Decision: MG-635 pop and rock use the pop grammar in major keys.
 - Informs: MG-635
 

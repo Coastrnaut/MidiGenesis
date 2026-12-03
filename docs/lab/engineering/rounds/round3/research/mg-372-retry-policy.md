@@ -1,7 +1,7 @@
 # MG-372 Retry policy: research notes
 
 Round 3 research note. Sources S740-S742, read live on 2026-12-01 as read-only page fetches (register:
-`docs/research/sources.json`, `docs/research/source-register.md`). Reused: S556 (idempotency keys; MG-340/341) and the
+`docs/lab/engineering/research/sources.json`, `docs/lab/engineering/research/source-register.md`). Reused: S556 (idempotency keys; MG-340/341) and the
 MG-493 note `mg-493-provider-failover-policy.md` (pause rule).
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |

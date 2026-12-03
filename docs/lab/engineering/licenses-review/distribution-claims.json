@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.distribution-claims",
   "version": 1,
-  "review": "docs/licenses/packaging-review.md",
+  "review": "docs/lab/engineering/licenses-review/packaging-review.md",
   "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails scripts/distribution_check.py. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
   "claims": [
     {
@@ -11,7 +11,7 @@
       "status": "verified",
       "dependencies": [],
       "notice_terms": ["MIT"],
-      "evidence": ["LICENSE", "docs/licenses/review-register.md", ".autonomy/evidence/MG-299/staged-package/sbom.log"]
+      "evidence": ["LICENSE", "docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/sbom.log"]
     },
     {
       "id": "DC-02",
@@ -20,7 +20,7 @@
       "status": "verified",
       "dependencies": ["Qt"],
       "notice_terms": ["Qt", "LGPL-3.0-only"],
-      "evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json", ".autonomy/evidence/MG-299/staged-package/check_package.log", "docs/licenses/review-register.md"]
+      "evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json", ".autonomy/evidence/MG-299/staged-package/check_package.log", "docs/lab/engineering/licenses-review/review-register.md"]
     },
     {
       "id": "DC-03",
@@ -29,7 +29,7 @@
       "status": "verified",
       "dependencies": ["Qt"],
       "notice_terms": ["FFmpeg", "LGPL-2.1-or-later"],
-      "evidence": ["docs/licenses/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
     },
     {
       "id": "DC-04",
@@ -38,7 +38,7 @@
       "status": "verified",
       "dependencies": ["Qt"],
       "notice_terms": ["SQLite"],
-      "evidence": ["docs/licenses/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
     },
     {
       "id": "DC-05",
@@ -62,7 +62,7 @@
       "decision": "Owner decision 2026-11-30: verify, then ship. Verified against the official list (S200); re-verify that living page at each release.",
       "dependencies": ["Microsoft Visual C++ Redistributable"],
       "notice_terms": ["Visual C++"],
-      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "docs/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },
     {
       "id": "DC-07",
@@ -186,7 +186,7 @@
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: name as a tested example.",
       "dependencies": ["LM Studio with a local Qwen model"],
-      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     }
   ]
 }

@@ -1,7 +1,7 @@
 # MG-564 Corruption recovery: research notes
 
 Round 3 research note. One new source (S921) informs MG-564 and two earlier sources are reused (S368, S360); all are
-recorded in docs/research/sources.json and docs/research/source-register.md.
+recorded in docs/lab/engineering/research/sources.json and docs/lab/engineering/research/source-register.md.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|

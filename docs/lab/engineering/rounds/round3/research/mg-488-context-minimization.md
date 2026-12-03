@@ -1,6 +1,6 @@
 # MG-488 Context minimization: research notes
 
-Round 3 research note. Sources are registered in docs/research/sources.json and source-register.md (S438, S437). Each
+Round 3 research note. Sources are registered in docs/lab/engineering/research/sources.json and source-register.md (S438, S437). Each
 was read live on 2026-11-30 as a read-only page fetch, and its claims are paraphrased. S441 (Anthropic, mitigating
 prompt injection) also informs the JSON encoding of user-authored strings and is registered with MG-489.
 
