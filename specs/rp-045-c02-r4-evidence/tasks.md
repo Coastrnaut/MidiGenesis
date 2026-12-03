@@ -93,3 +93,13 @@ Status: implemented, awaiting re-review.
 - [X] T023 Extend the DJustify bearing with the ceiling point (98% renderable without the checker; gains shrink when base error is rare) in lit/C02.json per review-round3-C02 contrary_reviews[DJustify] (partial)
 - [X] T024 Replace the no_direct_search line with the reviewer's text (one counted direct music link, StruSpec without a self-check arm; Dai 2026 partial; DJustify contrary; no music study compares an external validator with self-critique) in lit/C02.json per review-round3-C02 no_direct_search_review[C02-R4] (contradicts)
 - [X] T025 Log the round-3 fixes (notes "RP-045 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results (missing)
+
+## Phase 9: Convergence
+
+- [X] T026 Answer the R4 verdict "concede": reword reasons[C02-R4].revised_text so it is true (validator catches errors more reliably than self-critique; self-critique fixes some; gain largely acceptance plus retries; validator detects only encoded omissions) and log it in wording_log, per redteam-C02.json (RP-139) reasons[R4].proposed_wording (contradicts)
+- [X] T027 Concede in the R4 argument_note that self-critique raised valid plans from 40% to 55% in Valmeekam-Marquez 2023, per reasons[R4].audit.cherry_picking (contradicts)
+- [X] T028 Verify and merge Stechly et al. 2025 (arXiv 2402.08115; resampling with a sound verifier matches feedback in Graph Coloring, not Blocksworld) into C02-R4 contrary as revision 3, merged_from "redteam-RP-139" (missing)
+- [X] T029 Verify and merge Banayeeanzade et al. 2026 (arXiv 2612.02313; best-of-N beats iterative feedback at equal budget on hard problems) into C02-R4 contrary as revision 3 (missing)
+- [X] T030 Verify and merge Lu et al. 2026 SIMMER (arXiv 2606.14574; up to 56% latent failures) into C02-R4 contrary as revision 3 (missing)
+- [X] T031 Record reasons[C02-R4].redteam_response answering every R4 finding (one-group cluster, Gundawar, StruSpec, Self-Refine, music lint unevidenced) with a/b/c/d and the must_answer (budget-matched resampling; unencoded omissions); update no_direct_search if needed (missing)
+- [X] T032 Log the reconciliation (notes "RP-045 red-team RP-139") in lit/search-log-C02.jsonl and update quickstart Results (missing)

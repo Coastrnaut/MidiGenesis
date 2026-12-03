@@ -101,3 +101,11 @@ Status: implemented, awaiting the lead's re-review and adversarial check.
 - [X] T022 Mark X2 as post hoc in the Experiments field of argument-nodes/C02.md per node_review experiments_use (partial)
 - [X] T023 Use "relates to" for both the C01 and the C03 edges in argument-nodes/C02.md per node_review edge_C01_C02 and the C03 asymmetry (contradicts)
 - [X] T024 Refresh the Open items in argument-nodes/C02.md to the round-3 outcome (C&E counted direct; CAST, similarity preprint and Sears 2017 partial; van Kranenburg, Sears 2014, the three Kambhampati-group studies and StruSpec counted; Collins and DJustify accepted as contrary; directness relabelled under the music-claim rule) per node_review (partial)
+
+## Phase 8: Convergence
+
+- [X] T025 Answer the claim verdict "narrow": adapt redteam-C02.json proposed_claim_wording into lit/C02.json revised_claim and log it in wording_log, per redteam-C02.json (RP-139) claim_verdict (contradicts)
+- [X] T026 Record a claim-level redteam_response in lit/C02.json answering claim_verdict and strongest_counterargument with a/b/c/d (missing)
+- [X] T027 Answer the strongest counterargument head-on in argument-nodes/C02.md (no LLM-written form plans tested; structure metrics unvalidated; X6 true by construction) per strongest_counterargument (contradicts)
+- [X] T028 Update the node's Claim, Warrant and Qualifiers to the reconciled wording and answer the four must_answer items, keeping the six fields at 275 words or fewer, per reasons[].must_answer (missing)
+- [X] T029 Record the red-team responses in the node (outside the six fields) and refresh Open items and Check, per lead rule "RP-119 cannot close until every finding is answered" (missing)

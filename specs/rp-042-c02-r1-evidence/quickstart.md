@@ -23,3 +23,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Per review-round3-C02 and the lead's music-claim rule: Wang 2024 and MELONS relabelled direct (lead_fix); Compose & Embellish counted direct with caveats (one flat baseline, shared 8-bar prompt, SI rewards repetition, listener ratings carry the result); CAST direct by domain but partial, so not counted; its protocol problems are recorded as limitations.
 - C02-R1: 3 counted links, all direct under the rule; CAST partial. The note follows only from the three counted links; CAST appears as a concession only.
 - no_direct_search rewritten with the reviewer's text. T019 resolved by the review.
+
+## Results (red team RP-139, 2026-12-03)
+
+- Verdict narrow: C02-R1 revised_text adapted from the red-team proposed wording (trained generators; lead sheet or copied structure; one or two flat baselines per study; one 15-listener study; Schön & Tompits; unvalidated indicators; no LLM-written form plan); wording_log entry added.
+- Merged as R1 contrary (revision 3, merged_from "redteam-RP-139"), verified from cached PDFs with matching sha256 and identity via DataCite/Crossref (OpenAlex not used): Kader & Karmaker 2025; Bhandari & Colton 2024 (earlier secondary-survey exclusion revised on lead instruction).
+- Wang 2024: fidelity to a copied form. MELONS: PopMNet 2.31 vs 2.41 (Table 3 verified).
+- reasons[C02-R1].redteam_response: 11 findings answered (b or c) plus the must_answer (c: no transfer claimed). Search-log entry tagged RP-042..RP-045 red-team RP-139.

@@ -24,3 +24,9 @@ Applied review-round3-C02 to C02-R3 in lit/C02.json (T018-T023):
 - argument_note: reviewer wording replaces "three merged studies ... beyond pop"; clause (b) rests on Dai 2022 alone, clause (c) on Naruse alone.
 - Counts after round 3: 5 counted (Dai 2020, Naruse 2022, Dai 2022, van Kranenburg 2020 direct; Sears 2014 indirect); Sears 2017 partial.
 - Search-log entry "RP-044 round-3 fix". The reviewer checklist (checklists/evidence.md) stays open for the independent reviewer.
+
+## Results (red team RP-139, 2026-12-03)
+
+- Verdict stands with one overstatement: clause (b) now "one VAE generator without position information did not reproduce this marking" (Dai 2022 Sec 4.1.1 verified: 4- and 8-bar phrases); clause (a) limits cadential harmony to pop and says long notes are corroborated in folk melodies.
+- Dai 2022 link limitation rewritten; argument_note concedes (b) and (c) are unreplicated POP909 studies.
+- reasons[C02-R3].redteam_response: 5 findings plus the must_answer (c: no replication found). Cenkerová 2018 not merged (no lead instruction; van Kranenburg already corroborates clause a).
