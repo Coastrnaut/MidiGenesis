@@ -81,7 +81,7 @@ is the claim the paper's own X7 already weakens.
 
 ### User Story 2 - The paper's own weak-conflict result is stated honestly (Priority: P1)
 
-The lead needs the argument note to concede that X7 measured weak conflict among the five MidiGenesis objectives, so
+The lead needs the argument note to concede that X7 found near-zero correlations among the five MidiGenesis objectives (median |rho| <= 0.22, read as neither conflict nor agreement), so
 the reason claims only that musical objectives *can* conflict, not that MidiGenesis's do.
 
 **Why this priority**: The round-2 review rejected the earlier "untested" wording; the lead requires C14 to state X7

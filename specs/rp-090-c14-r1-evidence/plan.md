@@ -28,7 +28,7 @@ data only; no product code.
 |---|---|
 | II Offline core / VII privacy | PASS: no product change; outbound only to scholarly registries allowed by the worker brief; key never printed |
 | V Evidence-backed delivery | PASS (adapted): candidates merged only after identity, hash and locator checks; unreviewed until re-review |
-| VI Honest claims | PASS: X7 weak conflict stated; MetaCompose's asserted (not measured) conflict and Wu's combined-reward result recorded |
+| VI Honest claims | PASS: X7 near-zero correlations stated (neither conflict nor agreement); MetaCompose's asserted (not measured) conflict and Wu's combined-reward result recorded |
 | VII License/provenance | PASS: PDFs outside git with sha256 and source URL; short quotes only |
 | Native build gates | N/A: no C++/CMake change |
 
