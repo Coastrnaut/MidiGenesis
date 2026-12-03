@@ -1,0 +1,46 @@
+# Tasks: Argument node C11 (RP-128)
+
+**Input**: specs/rp-128-c11-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c11-node.md, quickstart.md)
+**Prerequisites**: Phase B, after RP-078..RP-081 are implemented and the lead says "proceed".
+Paths are relative to `docs/lab/paper/` unless they start with `specs/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+
+## Phase 1: Setup
+- [ ] T001 Create directory argument-nodes/ if missing (only C11.md is written there by this feature)
+
+## Phase 2: Foundational
+- [ ] T002 [P] Collect the counted C11 links (`counted=True`) from claim-evidence-matrix.csv (rows starting `C11,`) into a trace table C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/trace-C11.md
+- [ ] T003 [P] Read the final C11 revised_claim, reason texts and argument notes from lit/C11.json (after RP-078..081) and the C11 section of counterarguments.md; add to the trace table; list merged-but-unreviewed items separately as "pending"
+- [ ] T004 [P] Read experiments.md: Sec 1 (no X experiment includes a language model; RQ11 matched Claude vs Qwen blocked), X1 (72/72 and 60/60; fixed build, input, seed, one machine) and Sec 4 P1a figures; add to the trace table
+- [ ] T005 [P] Read revised claims of C04, C10, C12, C13, C20 in lit/C##.json and the provisional P5 edges in argument-map.md (read only)
+
+## Phase 3: User Story 1 - Reader sees why C11 holds and how far (P1)
+Goal: six-field node in argument-nodes/C11.md. Independent test: quickstart.md steps 1-3.
+- [ ] T006 [US1] Write the heading `### C11 (RP-128) - Provider-neutral comparison layer` and **Claim (final)** in argument-nodes/C11.md per research.md D1 (design rationale; common task contract, per-provider and pinned-version capability checks, per-call cost records, separated failure categories make local-versus-remote comparisons more interpretable), saying no more than lit/C11.json revised_claim
+- [ ] T007 [US1] Write **Warrant** in "C11, because R1 ...; R2 ...; R3 ...; R4 ..." form, each reason removing one named confound (research.md D2)
+- [ ] T008 [US1] Write **Qualifiers**: no study evaluates such a layer; one fixed format is itself a treatment; budget-control differences documented, not measured; token counts not comparable across tokenizers; conclusions scoped to pinned versions; the layer controls only the client side
+- [ ] T009 [US1] Write **Experiments**: no X experiment includes a provider, so none tests C11; X1 only as a precondition (compile stage adds no run-to-run variance for a fixed plan and seed); RQ11 blocked; P1a at most once, as exploratory and unmatched
+
+## Phase 4: User Story 2 - Counterargument answered or conceded (P1)
+Independent test: quickstart.md step 3 (counterargument traced to counterarguments.md C11).
+- [ ] T010 [US2] Write **Strongest counterargument** = the C11 entry of counterarguments.md (layer prompt/format choices, unequal feature support, provider accounting, nondeterminism, drift) and **Response**: rebut by scoping (several prompt wordings and model-appropriate formats, pinned versions with dates, per-task normalisation, repeated runs, reported failure categories); concede the single-template treatment effect and unverifiable remote serving (Gao et al., counted)
+
+## Phase 5: User Story 3 - Edges explicit and non-circular (P2)
+Independent test: quickstart.md step 3 and SC-004.
+- [ ] T011 [US3] Write **Edges** with relation (supports | depends on | qualifies) and one-line justification each, per research.md D5: C11 depends on C10; C11 supports C04 (matched budgets need cost records); C11 supports C12 and C20 only if their revised claims rely on usage records or pinned versions; C13 qualifies C11; revise the map's group edge "C10-C12 bound the cost of P3" to the specific edge(s); mark each confirmed | revised | dropped | new; no edge used as support in both directions
+- [ ] T012 [US3] Add `Open items` (outside the six fields): merged links pending re-review (named, not used as support) and the C11-R3 latency gap; and `Check: pending (lead adversarial check)`
+
+## Phase 6: Polish
+- [ ] T013 Count words of the six field bodies (quickstart step 2): <= 250, hard limit 275; trim if over
+- [ ] T014 Trace every factual statement to the trace table (matrix row, counterargument entry or experiments.md); remove or fix any untraced statement; grep for "outperform", "better model", "layer was evaluated" (quickstart step 4)
+- [ ] T015 Confirm `git diff --stat argument-map.md` is empty and only argument-nodes/C11.md was created; report to the lead
+
+## Dependencies
+RP-078..RP-081 done → T001 → T002-T005 [P] → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014 → T015.
+
+## Parallel opportunities
+T002-T005 read different sources and can run together.
+
+## Implementation strategy
+MVP = US1 (claim, warrant, qualifiers, experiments), then US2 counterargument, US3 edges, then the word and trace
+checks. One file written; no git writes; `.specify/feature.json` untouched.
