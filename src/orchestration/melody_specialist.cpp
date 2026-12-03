@@ -201,18 +201,20 @@ void rank(std::vector<MelodyCandidate>& v, std::size_t keep, const std::string& 
 // Optional provider hooks: scale-degree cells, validated and scored like offline candidates.
 void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx, MelodyResult& res, std::vector<MelodyCandidate>& pool) {
     if (!ctx.provider) return;
-    Json brief = Json::object();
-    brief["key"] = theory::spellPitchClass(r.key.tonic, c.flats) + " " + r.key.scale;
-    brief["meter"] = std::to_string(r.meterNumerator) + "/" + std::to_string(r.meterDenominator);
-    brief["bars"] = r.bars;
-    brief["count"] = static_cast<int>(std::min<std::size_t>(r.candidates, 4));
-    brief["degree_range"] = "-7..14 (0 = tonic)";
+    // MG-625: the kit melody prompt (catalogue melody.hooks v2) with the chord on every beat (lab K5).
+    const std::string slots = r.chords.empty() ? std::string("not given (put stable scale degrees on strong beats)\n")
+                                               : formatChordSlots(r.chords, r.meterNumerator, c.flats);
+    auto user = renderPrompt(*findPrompt("melody.hooks.user", 2),
+                             {{"KEY", theory::spellPitchClass(r.key.tonic, c.flats) + " " + r.key.scale},
+                              {"METER", std::to_string(r.meterNumerator) + "/" + std::to_string(r.meterDenominator)},
+                              {"BARS", std::to_string(r.bars)},
+                              {"COUNT", std::to_string(std::min<std::size_t>(r.candidates, 4))},
+                              {"RANGE", "-7..14 (0 = tonic)"},
+                              {"CHORD_SLOTS", slots}});
     ai::StructuredRequest req;
     req.model = ctx.model;
-    req.system = "You are the melody specialist role of an offline-first MIDI composition tool. Propose original short hooks as scale degrees "
-                 "(0 = tonic, negative below) with note values as fractions of a whole note that fill the given bars exactly. Answer with one JSON "
-                 "object only: {\"hooks\": [{\"degrees\": [integers], \"rhythm\": [\"1/8\", ...]}]}. Never quote existing melodies or songs.";
-    req.turns = {{"user", brief.dump()}};
+    req.system = findPrompt("melody.hooks.system", 2)->text;
+    req.turns = {{"user", user.ok() ? user.value() : std::string()}};
     req.maxTokens = std::min(ctx.budget.maxOutputTokens, 600);
     const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, res.provenance, ctx.tools.get());
     auto fallback = [&](std::string why) {
@@ -246,6 +248,36 @@ void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx,
         auto notes = toNotes(c, degrees, rhythm);
         for (const auto& n : notes)
             if (*n.pitch < r.low || *n.pitch > r.high) return fallback("hook leaves the requested range");
+        // MG-625: with chords given, strong-beat onsets must be chord tones (lab K5 guard).
+        if (!r.chords.empty()) {
+            const Rational beat(1, r.meterDenominator);
+            const Rational bar = barLength(r);
+            Rational pos(0);
+            int strong = 0, fit = 0;
+            for (const auto& n : notes) {
+                Rational inBar = pos;
+                int barIndex = 0;
+                while (!(inBar < bar)) {
+                    inBar = inBar - bar;
+                    ++barIndex;
+                }
+                const Rational beats = inBar / beat;
+                if (beats.den == 1) {
+                    const int beatNo = static_cast<int>(beats.num) + 1;
+                    if (isStrongBeat(beatNo, r.meterNumerator)) {
+                        for (const auto& s : r.chords) {
+                            if (s.bar != barIndex + 1 || s.beat != beatNo) continue;
+                            ++strong;
+                            fit += std::find(s.pitchClasses.begin(), s.pitchClasses.end(), *n.pitch % 12) != s.pitchClasses.end() ? 1 : 0;
+                        }
+                    }
+                }
+                pos = pos + n.length;
+            }
+            if (strong > 0 && static_cast<double>(fit) / strong < kMinHookStrongBeatChordTones)
+                return fallback("hook misses chord tones on strong beats (strong-beat chord tones " + std::to_string(fit) + " of " +
+                                std::to_string(strong) + ", needs >= 0.9)");
+        }
         auto m = finish(c, CandidateKind::Hook, std::move(notes), "hook proposed by " + res.provenance.label());
         m.source = provenanceSourceName(res.provenance.source);
         got.push_back(std::move(m));

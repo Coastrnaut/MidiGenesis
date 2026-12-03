@@ -234,6 +234,9 @@ QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const 
                                                               {"parameters", toQJson(t.inputSchema)}}}});
         body["tools"] = tools;
     }
+    // MG-625: local reasoning control (only when set; a server that ignores the fields behaves as before).
+    if (req.reasoning == "off") body["chat_template_kwargs"] = QJsonObject{{"enable_thinking", false}};
+    else if (!req.reasoning.empty()) body["reasoning_effort"] = QString::fromStdString(req.reasoning);
     if (req.outputSchema)
         body["response_format"] = QJsonObject{{"type", "json_schema"},
                                               {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
@@ -256,6 +259,10 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     if (!decision.allowed)
         return failedResponse(*this, makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused,
                                                  decision.code.toStdString(), decision.reason.toStdString()));
+    // MG-625: only the documented reasoning settings are sent.
+    if (!validReasoningSetting(req.reasoning))
+        return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "compatible.reasoning_invalid",
+                                                 "the reasoning setting must be empty, off, low, medium or high; nothing was sent"));
     // MG-178: bounded timeout (large local models need minutes for a first token, never unbounded waits).
     if (cfg_.timeoutMs > kMaxCompatibleTimeoutMs)
         return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "compatible.timeout_range",
