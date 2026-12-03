@@ -1,6 +1,7 @@
 // MG-438 track manager panel (offscreen): every control has a spoken name; rename, move, group and instrument by
 // keyboard are one undo step each and keep track identities; removal asks for confirmation (cancel = no change,
 // confirm = one undo step, undo exact); locked tracks refuse with a reason; colours go to the layer model only.
+#include "mg_test_main.h"
 #include <algorithm>
 
 #include <QComboBox>
@@ -165,5 +166,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTrackManagerPanel)
+MG_QTEST_MAIN(test_track_manager_panel, TestTrackManagerPanel)
 #include "test_track_manager_panel.moc"

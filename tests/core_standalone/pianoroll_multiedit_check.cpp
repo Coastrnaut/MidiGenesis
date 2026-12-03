@@ -3,6 +3,7 @@
 // edit descriptions, the bulk-edit confirmation rule, multi-track gestures and keyboard edits, and >= 1,000 randomized
 // bulk edits with injected stale targets (locks, deletions, moves to another track, changed choice) that must apply
 // fully or not at all, never touch tracks outside the scope, and undo (core UndoHistory) to a byte-identical song.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -272,7 +273,7 @@ int checkRandomBulkEdits() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_multiedit_check) {
     if (checkScopeAndTexts() || checkConfirmation() || checkGesturesAndKeyboard() || checkRandomBulkEdits()) return 1;
     std::puts("pianoroll_multiedit_check: OK");
     return 0;

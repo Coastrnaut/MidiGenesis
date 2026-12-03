@@ -2,6 +2,7 @@
 // on a real SQLite song workspace with a stored session the grid has one row per track and one column per section, a
 // running task's cell says running with exact counts and no percent, arrow keys move between cells, selecting a cell
 // lists the stored task ids, every control is named and reading writes nothing.
+#include "mg_test_main.h"
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -105,5 +106,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestProgressMapPanel)
+MG_QTEST_MAIN(test_progress_map_panel, TestProgressMapPanel)
 #include "test_progress_map_panel.moc"

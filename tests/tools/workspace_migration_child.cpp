@@ -5,6 +5,7 @@
 // statement runs) it prints one line "READY migration <index>" (flushed) and blocks reading standard input. The parent
 // kills it with QProcess::kill (TerminateProcess on Windows): no further code of this process runs - no rollback, no
 // destructors, no close. Offline; test-time only.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -15,7 +16,7 @@
 
 using namespace mg::ws;
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_migration_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 3) {
         std::fprintf(stderr, "usage: workspace_migration_child <db> <statement index>\n");

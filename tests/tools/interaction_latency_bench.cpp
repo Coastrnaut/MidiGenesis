@@ -20,6 +20,7 @@
 // notes1m uses --drags-1m drags per run (default 3): each 1M-note commit and undo stores a full version (seconds).
 // Usage: interaction_latency_bench --out FILE [--runs R] [--clicks N] [--drags D] [--drags-1m D] [--moves M] [--cases a,b]
 //        exit 0 ok, 1 an effect check or run failed, 2 usage, 3 FILE exists
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QFile>
@@ -135,7 +136,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(interaction_latency_bench, int argc, char** argv) {
     QApplication app(argc, argv);
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QString out;

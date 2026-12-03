@@ -1,6 +1,7 @@
 // MG-279 diversity search (written before the implementation). Hand-computed oracles for the novelty archive,
 // the quality-diversity grid and deterministic crowding; a toy search problem with an exactly known
 // quality-diversity optimum; and the Composition wrapper (validity, locks, determinism, report).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -222,5 +223,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestDiversitySearch)
+MG_QTEST_GUILESS_MAIN(test_diversity_search, TestDiversitySearch)
 #include "test_diversity_search.moc"

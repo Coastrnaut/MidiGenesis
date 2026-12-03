@@ -2,6 +2,7 @@
 // (tests/scripts/test_workspace_sqlite_oracle.py). Usage: workspace_sqlite_fixture <directory>
 // Creates <directory>/workspace.sqlite (replacing an old one), commits on main, a draft branch with an agent patch, a
 // merge, a lock change and a checkpoint, closes the store and prints one JSON line with the expected counts.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -49,7 +50,7 @@ int fail(const mg::Error& e) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_sqlite_fixture, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 2) {
         std::fprintf(stderr, "usage: workspace_sqlite_fixture <directory>\n");

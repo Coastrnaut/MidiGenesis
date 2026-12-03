@@ -3,6 +3,7 @@
 // sessions refuse collaborative/autonomous with the reason; suggested stage milestones are applied after plan approval;
 // the status names tasks that keep their earlier policy (future tasks only); read-only projects disable changes; every
 // control has an accessible name and description and a place in the tab order. Automated offscreen checks only.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QListWidget>
@@ -147,5 +148,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRunPolicyPanel)
+MG_QTEST_MAIN(test_run_policy_panel, TestRunPolicyPanel)
 #include "test_run_policy_panel.moc"

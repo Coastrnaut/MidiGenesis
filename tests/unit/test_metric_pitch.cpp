@@ -1,5 +1,6 @@
 // MG-258 pitch statistics: analytic fixtures (arithmetic shown), transposition invariance and unknown handling.
 // Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -158,5 +159,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricPitch)
+MG_QTEST_GUILESS_MAIN(test_metric_pitch, TestMetricPitch)
 #include "test_metric_pitch.moc"

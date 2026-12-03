@@ -4,6 +4,7 @@
 // inspection reports every visible candidate with context == (not active) and never an editable context candidate.
 // Display: ghost outlines drawn in a pass after all ghost fills and before the active layer; optional dimming with a
 // visibility floor; context cues identical with dimming on and off; dimmed overlaps blend to a distinct colour.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -203,7 +204,7 @@ int checkDimming() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_ghosts_check) {
     if (checkHitGuarantee() || checkOutlinePass() || checkDimming()) return 1;
     std::puts("pianoroll_ghosts_check: OK");
     return 0;

@@ -1,4 +1,5 @@
 // MG-274 multiobjective ranking (written before implementation). Synthetic objective vectors only; no human data.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -299,5 +300,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestRanking)
+MG_QTEST_GUILESS_MAIN(test_ranking, TestRanking)
 #include "test_ranking.moc"

@@ -10,6 +10,7 @@
 //   dispatch-marked        (MG-340) the dispatch mark committed; the stand-in request was not sent yet
 //   after-send             (MG-340) the stand-in sender appended one line to <db>.requests.log (flushed and closed)
 // Offline; test-time only.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -58,7 +59,7 @@ int fail(const mg::Error& e) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_crash_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc != 3) {
         std::fprintf(stderr, "usage: workspace_crash_child <db> <scenario>\n");

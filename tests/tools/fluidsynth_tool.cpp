@@ -4,6 +4,7 @@
 // It never claims audibility or quality: listening and the local speaker check are human-only.
 //   fluidsynth_tool selftest --library <substitute dll>
 //   fluidsynth_tool render --library <dll> --soundfont <sf2> --manifest <json> --out <dir> [--pieces 1..3]
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -210,7 +211,7 @@ int render(const std::map<std::string, std::string>& a) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fluidsynth_tool, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 2) { std::fprintf(stderr, "usage: fluidsynth_tool selftest|render ...\n"); return 2; }
     auto args = parseArgs(argc, argv);

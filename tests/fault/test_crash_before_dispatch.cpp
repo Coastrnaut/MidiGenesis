@@ -11,6 +11,7 @@
 // one request. A sensitivity slot shows the oracle reports an automatic resend, a resolved-away request, a duplicated
 // version, a changed lock and a refunded budget. Process-kill simulation only: no power cut is performed or claimed
 // (MG-351 owner step). Every provider is a scripted, labelled mock behind the factory's adapter seam.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -70,7 +71,7 @@ class TestCrashBeforeDispatch : public QObject {
     Json killAt(const QTemporaryDir& dir, const QString& point, std::string& folder) {
         folder = u8(dir.filePath(QStringLiteral("song")));
         QDir().mkpath(QString::fromStdString(folder));
-        const ChildRun run = runToReady(QStringLiteral(MG_FAULT_DISPATCH_CHILD), {QString::fromStdString(folder), point});
+        const ChildRun run = runToReady(QStringLiteral(MG_FAULT_DISPATCH_CHILD), {QStringLiteral(MG_FAULT_DISPATCH_CHILD_PROGRAM), QString::fromStdString(folder), point});
         allChildOutput() += run.output + run.errors;
         if (!run.ok || run.point != point) {
             qWarning() << run.why;
@@ -348,5 +349,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCrashBeforeDispatch)
+MG_QTEST_MAIN(test_crash_before_dispatch, TestCrashBeforeDispatch)
 #include "test_crash_before_dispatch.moc"

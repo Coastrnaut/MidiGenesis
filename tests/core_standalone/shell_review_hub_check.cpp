@@ -4,6 +4,7 @@
 // - catalogue: every item homed on Review in docs/round4/ux/ia-catalogue.json (argv[1]) has exactly one route of at most
 //   2 steps whose section, view and action exist, and no route names an item that is not homed on Review;
 // - preference: stored section parsed with the Approvals default; History is the Ctrl+5 section.
+#include "mg_test_main.h"
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -111,7 +112,7 @@ int preference() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(shell_review_hub_check, int argc, char** argv) {
     if (argc < 2) {
         std::printf("usage: shell_review_hub_check <ia-catalogue.json>\n");
         return 2;

@@ -3,6 +3,7 @@
 // notes without a counterpart; every edit attempt on either side (draw, delete, move by keyboard) is refused through the
 // read-only sink and changes neither song, the stored candidate or the workspace; promotion needs an explicit
 // confirmation and only then emits the request; declining changes nothing.
+#include "mg_test_main.h"
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QtTest>
@@ -130,5 +131,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestSideBySidePanel)
+MG_QTEST_MAIN(test_side_by_side_panel, TestSideBySidePanel)
 #include "test_side_by_side_panel.moc"

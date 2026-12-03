@@ -1,5 +1,6 @@
 // Qt-free transport state check (MG-512): links only mg_core and runs in every preset, including the core-only one.
 // One owner at a time, preemption notices, seek/pause/stop rules, stale refusal.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/core/transport.h"
@@ -57,7 +58,7 @@ int checkStale() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(transport_core_check) {
     if (checkOwnership()) return 1;
     if (checkSeekPauseStop()) return 1;
     if (checkStale()) return 1;

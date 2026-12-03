@@ -1,6 +1,7 @@
 // MG-324: single writer queue over the SQLite store (mg_workspace_qt). The writer thread opens the write connection;
 // each reader thread opens its own connection; concurrent clients commit with stale retry; the persisted history is a
 // gap-free ordered chain after reopening; and the writer's store refuses use from any other thread.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -162,5 +163,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceWriter)
+MG_QTEST_GUILESS_MAIN(test_workspace_writer, TestWorkspaceWriter)
 #include "test_workspace_writer.moc"

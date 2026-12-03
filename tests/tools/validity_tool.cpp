@@ -6,6 +6,7 @@
 //                                         owner-run: metric-versus-human correlations and reliability
 //   validity_tool stats corr X1,X2,... Y1,Y2,...      Spearman rho and Kendall tau-b (oracle hook)
 //   validity_tool stats alpha interval|ordinal "1,2,na;1,3,4"   Krippendorff alpha (rows = raters, na = missing)
+#include "mg_test_main.h"
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -61,7 +62,7 @@ std::string generate(const fs::path& repo) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(validity_tool, int argc, char** argv) {
     if (argc < 2) return usage();
     const std::string cmd = argv[1];
     if (cmd == "stats" && argc >= 5 && std::string(argv[2]) == "corr") {

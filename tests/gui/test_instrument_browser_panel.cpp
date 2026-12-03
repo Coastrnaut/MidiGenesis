@@ -1,6 +1,7 @@
 // MG-515 studio instrument browser (offscreen, logical playback, no device): search, accessible controls, pitch
 // audition through the shared transport with no stuck notes, and the track instrument change as one undo step that
 // respects locks and the percussion channel.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QDockWidget>
@@ -164,5 +165,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestInstrumentBrowserPanel)
+MG_QTEST_MAIN(test_instrument_browser_panel, TestInstrumentBrowserPanel)
 #include "test_instrument_browser_panel.moc"

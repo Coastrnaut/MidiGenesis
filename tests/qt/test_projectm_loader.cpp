@@ -1,6 +1,7 @@
 // MG-296 runtime loader tests over test-only stub libraries (written before the implementation). They exercise the
 // real loading path (absolute path, symbol resolution, hashing, version) without projectM; they are not a projectM
 // integration result.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -132,5 +133,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProjectMLoader)
+MG_QTEST_GUILESS_MAIN(test_projectm_loader, TestProjectMLoader)
 #include "test_projectm_loader.moc"

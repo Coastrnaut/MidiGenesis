@@ -1,6 +1,7 @@
 // Qt-free export assistant check (MG-524). It covers the plan, reuse of the MG-295 production export (byte identity),
 // overwrite confirmation, untouched files outside the plan, staging clean-up and the audio previews.
 // Links only mg_core and runs in every preset.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -60,7 +61,7 @@ bool noStaging(const fs::path& parent) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(export_assistant_core_check) {
     const fs::path base = fs::temp_directory_path() /
                           ("mg_export_assistant_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(base / "a");

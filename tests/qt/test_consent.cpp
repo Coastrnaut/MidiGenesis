@@ -1,5 +1,6 @@
 // MG-171 network consent: no outbound request before an affirmative opt-in; revoking cancels the request in
 // flight and every queued request. All traffic goes to 127.0.0.1 mock servers with a fake key.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -250,5 +251,5 @@ void TestConsent::descriptionShowsEverything() {
     QVERIFY(defaultDataCategories().join(" ").contains("no audio"));
 }
 
-QTEST_GUILESS_MAIN(TestConsent)
+MG_QTEST_GUILESS_MAIN(test_consent, TestConsent)
 #include "test_consent.moc"

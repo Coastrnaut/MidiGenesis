@@ -6,6 +6,7 @@
 // 2. Stored candidates on the shared mode fixture: the base -> candidate diff agrees with the candidate record's own
 //    counts; two candidates of the same base compare exactly; candidates of different bases are refused; nothing is
 //    written. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <string>
@@ -61,7 +62,7 @@ struct Expected {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(note_diff_check) {
     // ---------------- 1. independent exact-note fixture ----------------
     const Composition before = fixtureBase();
     Composition after = before;

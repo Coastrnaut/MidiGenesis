@@ -3,6 +3,7 @@
 // interval/time relationship oracle per form computed from the voices alone. Each oracle must fail for the other
 // forms and for the existing canon strategies (whose voices are recovered by an independent first-fit separation).
 // Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -349,5 +350,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestCanonicForms)
+MG_QTEST_GUILESS_MAIN(test_canonic_forms, TestCanonicForms)
 #include "test_canonic_forms.moc"

@@ -1,5 +1,6 @@
 // MG-268 expressive descriptors: known dynamics, articulation, tempo and phrase-end fixtures and missing-data
 // handling (worked values in comments). Written before the implementation. 4/4, PPQ 480.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -209,5 +210,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricExpressive)
+MG_QTEST_GUILESS_MAIN(test_metric_expressive, TestMetricExpressive)
 #include "test_metric_expressive.moc"

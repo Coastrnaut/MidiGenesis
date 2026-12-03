@@ -3,6 +3,7 @@
 // every earlier version stays loadable after reopening the workspace, undo returns to the content before the restore,
 // equal content is refused, and the window's Restore version command is reachable from the Edit menu with an accessible
 // name. No provider exists in these tests.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -102,5 +103,5 @@ void TestStudioRestore::windowCommand() {
     QVERIFY(merge);
 }
 
-QTEST_MAIN(TestStudioRestore)
+MG_QTEST_MAIN(test_studio_restore, TestStudioRestore)
 #include "test_studio_restore.moc"

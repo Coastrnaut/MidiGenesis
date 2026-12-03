@@ -14,6 +14,7 @@
 // answers an MG-457 variant request and the stored candidate gets its MG-455 rationale and its audit row linked; the
 // approval inbox takes that result in through MG-458 RunPolicyService::stage (the task's kept policy version decides:
 // guided, held, waits in the inbox). The mock audit row is labelled mock; no real request is made.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QDir>
 #include <QDockWidget>
@@ -598,5 +599,5 @@ void TestComposerJourney::journey() {
     qInfo("composer journey: 8/8 steps; fingerprint identical across close/reopen; 0 requests; real API and listening owner-pending");
 }
 
-QTEST_MAIN(TestComposerJourney)
+MG_QTEST_MAIN(test_composer_journey, TestComposerJourney)
 #include "test_composer_journey.moc"

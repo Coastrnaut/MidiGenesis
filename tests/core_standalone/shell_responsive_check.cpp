@@ -6,6 +6,7 @@
 //   the centre fits; unfold only automatic folds in reverse order when they fit; musician folds never touched);
 // - critical table: header controls in every workspace plus the page's own controls, no duplicates;
 // - fold commands: four, unique ids and keys, none of them a reserved or existing window key.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <random>
 #include <set>
@@ -75,7 +76,7 @@ std::vector<std::string> docksOf(PanelArea a) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_responsive_check) {
     // ---- fold text ----
     FoldState ex;
     ex.at(PanelArea::Left) = {FoldMode::User, {"dockTracks"}, {"dockTracks"}};

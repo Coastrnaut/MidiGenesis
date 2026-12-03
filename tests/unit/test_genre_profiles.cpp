@@ -1,5 +1,6 @@
 // MG-250 genre profile catalog: counts, documentation, distinctness, bounded deterministic generation, rights text,
 // preserved historical presets. The descriptor oracle below recomputes the 12 fields from raw preset fields.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -279,5 +280,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestGenreProfiles)
+MG_QTEST_GUILESS_MAIN(test_genre_profiles, TestGenreProfiles)
 #include "test_genre_profiles.moc"

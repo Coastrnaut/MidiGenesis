@@ -1,6 +1,7 @@
 // MG-225 acceptance: an explainable expectancy score with hand-computed references and invariants, five
 // expectancy-driven variants with signature properties, a signature matrix against each other and existing
 // melody strategies, error paths and baseline preservation. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -235,5 +236,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestMelodicExpectation)
+MG_QTEST_GUILESS_MAIN(test_melodic_expectation, TestMelodicExpectation)
 #include "test_melodic_expectation.moc"

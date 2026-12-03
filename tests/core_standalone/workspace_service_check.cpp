@@ -3,6 +3,7 @@
 // no-op refusal, branches, history, restore, merge parents, checkpoints with drafts, read-only storage, atomic
 // rollback on a failed commit, corrupt stored content, concurrent conflicting commits, and the shared JSON command
 // contract executed through the cli, gui and mcp host bindings.
+#include "mg_test_main.h"
 #include <atomic>
 #include <exception>
 #include <cstdio>
@@ -373,7 +374,7 @@ int runAll() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(workspace_service_core_check) {
     try {
         if (runAll()) return 1;
     } catch (const std::exception& e) {

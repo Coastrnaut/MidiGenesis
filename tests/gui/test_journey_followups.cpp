@@ -9,6 +9,7 @@
 // - The autonomous session's own Promote draft control (MG-369) in the Run controls tab: the person's explicit
 //   promotion adds exactly one main version equal to the draft, recorded as the session's promotion decision.
 // Scripted MOCK candidates (no provider); nothing is sent.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QLineEdit>
@@ -313,5 +314,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestJourneyFollowups)
+MG_QTEST_MAIN(test_journey_followups, TestJourneyFollowups)
 #include "test_journey_followups.moc"

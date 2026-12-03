@@ -2,6 +2,7 @@
 // Second opener read-only with the holder described; edits refused; takeover refused while held and granted after a
 // clean release; a killed holder never keeps the workspace locked and is diagnosed as a crashed session; same-process
 // double open; unreadable description; missing directory; and the description carries no host, user or path.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -46,7 +47,7 @@ class TestWorkspaceLock : public QObject {
     // Starts the holder and waits for "holding <pid>".
     bool startHolder(QProcess& p, const QString& dir) {
         p.setProgram(QStringLiteral(MG_LOCK_HOLDER));
-        p.setArguments({dir});
+        p.setArguments({QStringLiteral(MG_LOCK_HOLDER_PROGRAM), dir});
         p.setProcessChannelMode(QProcess::SeparateChannels);
         p.start();
         if (!p.waitForStarted(10000)) return false;
@@ -199,5 +200,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceLock)
+MG_QTEST_GUILESS_MAIN(test_workspace_lock, TestWorkspaceLock)
 #include "test_workspace_lock.moc"

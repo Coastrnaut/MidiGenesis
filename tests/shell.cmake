@@ -2,99 +2,99 @@
 # run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and are marked serial here.
 
 # MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).
-add_executable(shell_presentation_check core_standalone/shell_presentation_check.cpp)
+mg_test_program(mg_core_tests shell_presentation_check core_standalone/shell_presentation_check.cpp)
 target_link_libraries(shell_presentation_check PRIVATE mg_core)
 mg_apply_flags(shell_presentation_check)
-add_test(NAME core.shell_presentation COMMAND shell_presentation_check)
+add_test(NAME core.shell_presentation COMMAND mg_core_tests shell_presentation_check)
 set_tests_properties(core.shell_presentation PROPERTIES PASS_REGULAR_EXPRESSION "shell_presentation_check: OK" TIMEOUT 300)
 
 # MG-393: workspace switcher state (restore table, digits, 125 one-dispatch switches with the song view unchanged).
-add_executable(shell_switcher_check core_standalone/shell_switcher_check.cpp)
+mg_test_program(mg_core_tests shell_switcher_check core_standalone/shell_switcher_check.cpp)
 target_link_libraries(shell_switcher_check PRIVATE mg_core)
 mg_apply_flags(shell_switcher_check)
-add_test(NAME core.shell_switcher COMMAND shell_switcher_check)
+add_test(NAME core.shell_switcher COMMAND mg_core_tests shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
 
 # MG-394: Simple mode brief compiler and first-song flow (refusals, overrides, offline compose, state table, journey).
-add_executable(shell_simple_check core_standalone/shell_simple_check.cpp)
+mg_test_program(mg_core_tests shell_simple_check core_standalone/shell_simple_check.cpp)
 target_link_libraries(shell_simple_check PRIVATE mg_core)
 mg_apply_flags(shell_simple_check)
-add_test(NAME core.shell_simple COMMAND shell_simple_check)
+add_test(NAME core.shell_simple COMMAND mg_core_tests shell_simple_check)
 set_tests_properties(core.shell_simple PROPERTIES PASS_REGULAR_EXPRESSION "shell_simple_check: OK" TIMEOUT 300)
 
 # MG-539: first-run accessibility (alternative next action, playback unavailable, keyboard guide, first run).
-add_executable(shell_first_run_check core_standalone/shell_first_run_check.cpp)
+mg_test_program(mg_core_tests shell_first_run_check core_standalone/shell_first_run_check.cpp)
 target_link_libraries(shell_first_run_check PRIVATE mg_core)
 mg_apply_flags(shell_first_run_check)
-add_test(NAME core.shell_first_run COMMAND shell_first_run_check)
+add_test(NAME core.shell_first_run COMMAND mg_core_tests shell_first_run_check)
 set_tests_properties(core.shell_first_run PROPERTIES PASS_REGULAR_EXPRESSION "shell_first_run_check: OK" TIMEOUT 300)
 
 # MG-395: workspace layouts (panel catalog, Simple subset of Professional, Professional union = catalog, keys).
-add_executable(shell_layout_check core_standalone/shell_layout_check.cpp)
+mg_test_program(mg_core_tests shell_layout_check core_standalone/shell_layout_check.cpp)
 target_link_libraries(shell_layout_check PRIVATE mg_core)
 mg_apply_flags(shell_layout_check)
-add_test(NAME core.shell_layout COMMAND shell_layout_check)
+add_test(NAME core.shell_layout COMMAND mg_core_tests shell_layout_check)
 set_tests_properties(core.shell_layout PROPERTIES PASS_REGULAR_EXPRESSION "shell_layout_check: OK" TIMEOUT 300)
 
 # MG-396: global transport readout (2,000 random positions vs a tick-stepping reference; key/meter/tempo; loop range).
-add_executable(shell_transport_check core_standalone/shell_transport_check.cpp)
+mg_test_program(mg_core_tests shell_transport_check core_standalone/shell_transport_check.cpp)
 target_link_libraries(shell_transport_check PRIVATE mg_core)
 mg_apply_flags(shell_transport_check)
-add_test(NAME core.shell_transport COMMAND shell_transport_check)
+add_test(NAME core.shell_transport COMMAND mg_core_tests shell_transport_check)
 set_tests_properties(core.shell_transport PROPERTIES PASS_REGULAR_EXPRESSION "shell_transport_check: OK" TIMEOUT 300)
 
 # MG-397: global project header (contract table, 200 random save-tracker sequences, drafts, providers, elision).
-add_executable(shell_header_check core_standalone/shell_header_check.cpp)
+mg_test_program(mg_core_tests shell_header_check core_standalone/shell_header_check.cpp)
 target_link_libraries(shell_header_check PRIVATE mg_core)
 mg_apply_flags(shell_header_check)
-add_test(NAME core.shell_header COMMAND shell_header_check)
+add_test(NAME core.shell_header COMMAND mg_core_tests shell_header_check)
 set_tests_properties(core.shell_header PROPERTIES PASS_REGULAR_EXPRESSION "shell_header_check: OK" TIMEOUT 300)
 
 # MG-398: context inspector (contract table, 300 random selections vs an oracle, edits and lock refusals).
-add_executable(shell_inspector_check core_standalone/shell_inspector_check.cpp)
+mg_test_program(mg_core_tests shell_inspector_check core_standalone/shell_inspector_check.cpp)
 target_link_libraries(shell_inspector_check PRIVATE mg_core)
 mg_apply_flags(shell_inspector_check)
-add_test(NAME core.shell_inspector COMMAND shell_inspector_check)
+add_test(NAME core.shell_inspector COMMAND mg_core_tests shell_inspector_check)
 set_tests_properties(core.shell_inspector PROPERTIES PASS_REGULAR_EXPRESSION "shell_inspector_check: OK" TIMEOUT 300)
 
 # MG-399: dock consolidation table (old docks -> merged tabs, catalog, duplicate decisions).
-add_executable(shell_consolidation_check core_standalone/shell_consolidation_check.cpp)
+mg_test_program(mg_core_tests shell_consolidation_check core_standalone/shell_consolidation_check.cpp)
 target_link_libraries(shell_consolidation_check PRIVATE mg_core)
 mg_apply_flags(shell_consolidation_check)
-add_test(NAME core.shell_consolidation COMMAND shell_consolidation_check)
+add_test(NAME core.shell_consolidation COMMAND mg_core_tests shell_consolidation_check)
 set_tests_properties(core.shell_consolidation PROPERTIES PASS_REGULAR_EXPRESSION "shell_consolidation_check: OK" TIMEOUT 300)
 
 # MG-400: notification center (coalescing, sticky errors, banner, bound, job counts).
-add_executable(shell_notifications_check core_standalone/shell_notifications_check.cpp)
+mg_test_program(mg_core_tests shell_notifications_check core_standalone/shell_notifications_check.cpp)
 target_link_libraries(shell_notifications_check PRIVATE mg_core)
 mg_apply_flags(shell_notifications_check)
-add_test(NAME core.shell_notifications COMMAND shell_notifications_check)
+add_test(NAME core.shell_notifications COMMAND mg_core_tests shell_notifications_check)
 set_tests_properties(core.shell_notifications PROPERTIES PASS_REGULAR_EXPRESSION "shell_notifications_check: OK" TIMEOUT 300)
 
 # MG-401: command palette search (ranking, availability order, aliases, music-term queries).
-add_executable(shell_palette_check core_standalone/shell_palette_check.cpp)
+mg_test_program(mg_core_tests shell_palette_check core_standalone/shell_palette_check.cpp)
 target_link_libraries(shell_palette_check PRIVATE mg_core)
 mg_apply_flags(shell_palette_check)
-add_test(NAME core.shell_palette COMMAND shell_palette_check)
+add_test(NAME core.shell_palette COMMAND mg_core_tests shell_palette_check)
 set_tests_properties(core.shell_palette PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_check: OK" TIMEOUT 300)
 
 # MG-402: responsive layout policy (fold text round trip, auto fold/unfold planner vs brute force, critical table, keys).
-add_executable(shell_responsive_check core_standalone/shell_responsive_check.cpp)
+mg_test_program(mg_core_tests shell_responsive_check core_standalone/shell_responsive_check.cpp)
 target_link_libraries(shell_responsive_check PRIVATE mg_core)
 mg_apply_flags(shell_responsive_check)
-add_test(NAME core.shell_responsive COMMAND shell_responsive_check)
+add_test(NAME core.shell_responsive COMMAND mg_core_tests shell_responsive_check)
 set_tests_properties(core.shell_responsive PROPERTIES PASS_REGULAR_EXPRESSION "shell_responsive_check: OK" TIMEOUT 300)
 
 # MG-403: semantic icons (16 embedded MG-312 drawings, subset parser, distinct shapes, status words) and theme choice.
-add_executable(shell_icons_check core_standalone/shell_icons_check.cpp)
+mg_test_program(mg_core_tests shell_icons_check core_standalone/shell_icons_check.cpp)
 target_link_libraries(shell_icons_check PRIVATE mg_core)
 mg_apply_flags(shell_icons_check)
-add_test(NAME core.shell_icons COMMAND shell_icons_check)
+add_test(NAME core.shell_icons COMMAND mg_core_tests shell_icons_check)
 set_tests_properties(core.shell_icons PROPERTIES PASS_REGULAR_EXPRESSION "shell_icons_check: OK" TIMEOUT 300)
-add_executable(shell_theme_check core_standalone/shell_theme_check.cpp)
+mg_test_program(mg_core_tests shell_theme_check core_standalone/shell_theme_check.cpp)
 target_link_libraries(shell_theme_check PRIVATE mg_core)
 mg_apply_flags(shell_theme_check)
-add_test(NAME core.shell_theme COMMAND shell_theme_check)
+add_test(NAME core.shell_theme COMMAND mg_core_tests shell_theme_check)
 set_tests_properties(core.shell_theme PROPERTIES PASS_REGULAR_EXPRESSION "shell_theme_check: OK" TIMEOUT 300)
 if(Python3_FOUND)
     add_test(NAME docs.artwork COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/artwork_check.py")
@@ -102,24 +102,24 @@ if(Python3_FOUND)
 endif()
 
 # MG-404: session view restore (view text codec, damaged texts, reconcile, per-branch view preferences without a revision).
-add_executable(shell_view_session_check core_standalone/shell_view_session_check.cpp)
+mg_test_program(mg_core_tests shell_view_session_check core_standalone/shell_view_session_check.cpp)
 target_link_libraries(shell_view_session_check PRIVATE mg_core)
 mg_apply_flags(shell_view_session_check)
-add_test(NAME core.shell_view_session COMMAND shell_view_session_check)
+add_test(NAME core.shell_view_session COMMAND mg_core_tests shell_view_session_check)
 set_tests_properties(core.shell_view_session PROPERTIES PASS_REGULAR_EXPRESSION "shell_view_session_check: OK" TIMEOUT 300)
 
 # MG-405: auxiliary windows (registry slots and limits, placement on the current monitors).
-add_executable(shell_aux_windows_check core_standalone/shell_aux_windows_check.cpp)
+mg_test_program(mg_core_tests shell_aux_windows_check core_standalone/shell_aux_windows_check.cpp)
 target_link_libraries(shell_aux_windows_check PRIVATE mg_core)
 mg_apply_flags(shell_aux_windows_check)
-add_test(NAME core.shell_aux_windows COMMAND shell_aux_windows_check)
+add_test(NAME core.shell_aux_windows COMMAND mg_core_tests shell_aux_windows_check)
 set_tests_properties(core.shell_aux_windows PROPERTIES PASS_REGULAR_EXPRESSION "shell_aux_windows_check: OK" TIMEOUT 300)
 
 # MG-406 shell integration (startup choice, preference table, parity report)
-add_executable(shell_integration_check core_standalone/shell_integration_check.cpp)
+mg_test_program(mg_core_tests shell_integration_check core_standalone/shell_integration_check.cpp)
 target_link_libraries(shell_integration_check PRIVATE mg_core)
 mg_apply_flags(shell_integration_check)
-add_test(NAME core.shell_integration COMMAND shell_integration_check)
+add_test(NAME core.shell_integration COMMAND mg_core_tests shell_integration_check)
 set_tests_properties(core.shell_integration PROPERTIES PASS_REGULAR_EXPRESSION "shell_integration_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT)
@@ -139,7 +139,7 @@ if(MIDIGENESIS_BUILD_QT)
         foreach(_scale "150;1.5" "200;2")
             list(GET _scale 0 _pct)
             list(GET _scale 1 _factor)
-            add_test(NAME test_responsive_layout_${_pct} COMMAND test_responsive_layout)
+            add_test(NAME test_responsive_layout_${_pct} COMMAND mg_studio_tests test_responsive_layout)
             set_tests_properties(test_responsive_layout_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
                 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
                 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
@@ -148,7 +148,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-403: themes and icons again at 200% toolkit scale (icons drawn at the device pixel ratio).
     if(TEST test_theme_tokens)
         set_tests_properties(test_theme_tokens PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
-        add_test(NAME test_theme_tokens_200 COMMAND test_theme_tokens)
+        add_test(NAME test_theme_tokens_200 COMMAND mg_studio_tests test_theme_tokens)
         set_tests_properties(test_theme_tokens_200 PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:2")
@@ -156,10 +156,10 @@ if(MIDIGENESIS_BUILD_QT)
 endif()
 
 # MG-598: catalogue-driven command palette (Qt-free builder over the embedded MG-584 catalogue; studio half below).
-add_executable(shell_palette_catalogue_check core_standalone/shell_palette_catalogue_check.cpp)
+mg_test_program(mg_core_tests shell_palette_catalogue_check core_standalone/shell_palette_catalogue_check.cpp)
 target_link_libraries(shell_palette_catalogue_check PRIVATE mg_core)
 mg_apply_flags(shell_palette_catalogue_check)
-add_test(NAME core.shell_palette_catalogue COMMAND shell_palette_catalogue_check)
+add_test(NAME core.shell_palette_catalogue COMMAND mg_core_tests shell_palette_catalogue_check)
 set_tests_properties(core.shell_palette_catalogue PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_catalogue_check: OK" TIMEOUT 300)
 if(MIDIGENESIS_BUILD_QT AND TARGET test_palette_catalogue)
     # The oracle is the catalogue file in the source tree (not the embedded copy).

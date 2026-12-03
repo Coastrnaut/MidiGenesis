@@ -3,6 +3,7 @@
 // the selected row, by keyboard; the status line states the outcome; every control has an accessible name and is in
 // the tab order; the choice survives closing and reopening the workspace file and no ledger attempt is created
 // (nothing sent). Automated offscreen checks only: not a screen-reader walkthrough and not user research.
+#include "mg_test_main.h"
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
@@ -190,5 +191,5 @@ void TestOfflineFallbackPanel::noWorkspace() {
     QVERIFY(!panel.continueButton()->isEnabled());
 }
 
-QTEST_MAIN(TestOfflineFallbackPanel)
+MG_QTEST_MAIN(test_offline_fallback_panel, TestOfflineFallbackPanel)
 #include "test_offline_fallback_panel.moc"

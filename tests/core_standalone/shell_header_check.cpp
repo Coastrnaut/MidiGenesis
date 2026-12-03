@@ -5,6 +5,7 @@
 //   with a revision number; uncommitted states never numbered, the committed head named as safe;
 // - draft checkpoint texts never claim a saved revision; provider badges (offline, Claude, local, other, unknown)
 //   and running requests; elision with complete tooltips; no origin or path in any header text.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -314,7 +315,7 @@ int labels() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_header_check) {
     if (labels() || contractTable() || randomSequences() || drafts() || providers() || elision()) return 1;
     std::printf("shell_header_check: OK\n");
     return 0;

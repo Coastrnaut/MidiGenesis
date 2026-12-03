@@ -13,6 +13,7 @@
 //   3. Local: the MOCK loopback LM Studio reports a loaded model with context 66048 -> "Use local model" -> MG-588
 //      derived parameters -> the plan request goes to that loopback server only.
 //   4. Nothing is contacted before acceptance (no probe, no model list, no chain).
+#include "mg_test_main.h"
 #include <QDockWidget>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -582,5 +583,5 @@ void TestAiConnectionE2e::localJourney() {
     qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
 }
 
-QTEST_MAIN(TestAiConnectionE2e)
+MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)
 #include "test_ai_connection_e2e.moc"

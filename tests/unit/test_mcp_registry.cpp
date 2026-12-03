@@ -3,6 +3,7 @@
 // duplicate (also letter-case) names, bad names, unknown or shell/file/network capabilities, inconsistent side effects and
 // unbounded or unsupported schemas are refused with the registry unchanged (oracle tests/fixtures/mcp/registry_cases.json);
 // arguments are validated before a handler runs and outputs after it.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -292,5 +293,5 @@ void TestMcpRegistry::mglToolsEndToEnd() {
     QVERIFY(badForm && badForm->isError);
 }
 
-QTEST_APPLESS_MAIN(TestMcpRegistry)
+MG_QTEST_APPLESS_MAIN(test_mcp_registry, TestMcpRegistry)
 #include "test_mcp_registry.moc"

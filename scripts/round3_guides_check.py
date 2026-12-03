@@ -413,7 +413,7 @@ def registered_tests(root: Path, ctest, build_dir, config, tests_file=None):
             list((root / "src").rglob("CMakeLists.txt")):
         txt = cm.read_text(encoding="utf-8", errors="replace")
         names |= set(re.findall(r"add_test\(\s*NAME\s+([A-Za-z0-9_.\-]+)", txt))
-        names |= set(re.findall(r"mg_add_qtest\(\s*([A-Za-z0-9_]+)", txt))
+        names |= set(re.findall(r"mg_add_qtest\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_]+)", txt))
     for d in ("tests/unit", "tests/qt"):
         names |= {p.stem for p in (root / d).glob("test_*.cpp")}
     return names, "static"

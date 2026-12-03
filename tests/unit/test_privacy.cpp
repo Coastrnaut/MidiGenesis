@@ -1,5 +1,6 @@
 // MG-179 privacy (core, Qt-free library code; QtTest only as the harness): redaction, minimal score context,
 // request sanitising, the redaction wrapper and retention disclosures. All private strings are synthetic fixtures.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/ai.h"
@@ -204,5 +205,5 @@ void TestPrivacy::retentionDisclosures() {
     QVERIFY(!retentionDisclosure(ProviderKind::Offline, false).leavesComputer);
 }
 
-QTEST_GUILESS_MAIN(TestPrivacy)
+MG_QTEST_GUILESS_MAIN(test_privacy, TestPrivacy)
 #include "test_privacy.moc"

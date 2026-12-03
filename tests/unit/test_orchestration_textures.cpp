@@ -3,6 +3,7 @@
 // property is checked exactly over 5 seeds x 5 contexts and must fail for the other five strategies and for six
 // named existing strategies. Typed errors, read-only locked chords and the frozen baseline are checked.
 // Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -330,5 +331,5 @@ void TestOrchestrationTextures::contextChordsAreOnlyRead() {
 
 void TestOrchestrationTextures::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestOrchestrationTextures)
+MG_QTEST_GUILESS_MAIN(test_orchestration_textures, TestOrchestrationTextures)
 #include "test_orchestration_textures.moc"

@@ -7,6 +7,7 @@
 // raw connection with the manifest rewritten to match (refused by the integrity or content check), a newer schema
 // (ws.restore.schema) and an existing target (ws.restore.exists); no target or staging folder remains. Corruptions are
 // test-injected; no media fault is claimed.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -268,5 +269,5 @@ void TestWorkspaceRestore::damagedBackupsRefused() {
     QVERIFY(historyOf(svc.value(), *store.value()) == before);
 }
 
-QTEST_GUILESS_MAIN(TestWorkspaceRestore)
+MG_QTEST_GUILESS_MAIN(test_workspace_restore, TestWorkspaceRestore)
 #include "test_workspace_restore.moc"

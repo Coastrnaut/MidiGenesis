@@ -11,6 +11,7 @@
 // - AI page: the MG-591 page is created only when the AI section is shown; the status-bar AI settings path opens the
 //   same page in Settings (one page per window). Providers move in with a "Moved to Settings" placeholder in the dock.
 // - Accessibility: sections, entries, controls and the search field have accessible names and descriptions.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
@@ -242,5 +243,5 @@ void TestSettingsWindow::aiPageOnePath() {
     sw->close();
 }
 
-QTEST_MAIN(TestSettingsWindow)
+MG_QTEST_MAIN(test_settings_window, TestSettingsWindow)
 #include "test_settings_window.moc"

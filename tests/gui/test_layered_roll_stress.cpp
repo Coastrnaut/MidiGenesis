@@ -2,6 +2,7 @@
 // StudioDocument + LayeredRollEditor without creating any per-note widget (recursive child widget count equal to the
 // empty-song count), paints it (timed real raster grabs, printed, not asserted), hits a note by mouse exactly like the
 // core hit test, and reuses the bounded grid cache for repeated frames at the same view.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -93,5 +94,5 @@ void TestLayeredRollStress::noPerNoteWidgetsAndMeasuredPaint() {
     QCOMPARE(view.gesture().selectedIds().front(), h.top.noteId);
 }
 
-QTEST_MAIN(TestLayeredRollStress)
+MG_QTEST_MAIN(test_layered_roll_stress, TestLayeredRollStress)
 #include "test_layered_roll_stress.moc"

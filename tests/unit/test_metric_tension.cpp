@@ -1,6 +1,7 @@
 // MG-262 tonal tension descriptors: known examples on the circle of fifths (worked values in comments),
 // planned-vs-measured curve, resolution lag, proxy wording and unknown handling. Written before the
 // implementation. Values are a tonal-tension proxy, never perceived tension.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -211,5 +212,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricTension)
+MG_QTEST_GUILESS_MAIN(test_metric_tension, TestMetricTension)
 #include "test_metric_tension.moc"

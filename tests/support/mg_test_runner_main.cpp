@@ -1,0 +1,40 @@
+// main() of a consolidated test runner (tests/cmake/MidiGenesisTestRunners.cmake).
+//
+//   <runner> <program> [args...]   run one test or check program (argv[0] stays the runner path)
+//   <runner> --list                print the program names of this runner
+#include <cstdio>
+#include <cstring>
+
+#include "mg_test_main.h"
+
+namespace mg::test {
+
+std::vector<Program>& programs() {
+    static std::vector<Program> all;
+    return all;
+}
+
+Registration::Registration(const char* name, int (*fn)()) { programs().push_back({name, fn, nullptr}); }
+Registration::Registration(const char* name, int (*fn)(int, char**)) { programs().push_back({name, nullptr, fn}); }
+
+}  // namespace mg::test
+
+int main(int argc, char** argv) {
+    const auto& all = mg::test::programs();
+    if (argc >= 2 && std::strcmp(argv[1], "--list") == 0) {
+        for (const auto& p : all) std::printf("%s\n", p.name);
+        return 0;
+    }
+    if (argc >= 2) {
+        for (const auto& p : all) {
+            if (std::strcmp(p.name, argv[1]) != 0) continue;
+            argv[1] = argv[0];  // the program sees the runner path as argv[0] and its own arguments after it
+            return p.main0 ? p.main0() : p.main2(argc - 1, argv + 1);
+        }
+        std::fprintf(stderr, "%s: no test program named '%s' (see --list)\n", argv[0], argv[1]);
+        return 2;
+    }
+    std::fprintf(stderr, "usage: %s <program> [args...] | --list  (%zu programs)\n", argc > 0 ? argv[0] : "runner",
+                 all.size());
+    return 2;
+}

@@ -1,6 +1,7 @@
 // Retry policy (MG-372) on a real SQLite workspace file: the scenario of tests/core_standalone/retry_policy_scenario.h
 // with a real close-and-reopen as the restart, so attempt chains, attempt numbers, states, pending decisions and the
 // journal budget totals are compared against durable state. Mock providers only.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -32,5 +33,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestRetryPolicySqlite)
+MG_QTEST_GUILESS_MAIN(test_retry_policy_sqlite, TestRetryPolicySqlite)
 #include "test_retry_policy_sqlite.moc"

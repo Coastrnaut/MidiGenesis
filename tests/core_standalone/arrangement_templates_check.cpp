@@ -4,6 +4,7 @@
 // key continuity, unique ids, tick-0 program changes; every catalog template x fixtures validates with exact sections;
 // refusals (unknown, metre, locks, stale) store nothing; the workspace alternative is a new branch by the person while
 // main is unchanged; the legacy file never overwrites; a 100,000-note adaptation is timed (measurement only).
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -115,7 +116,7 @@ const int kSourceOf[] = {0, 1, 2, 1, 2, 3};
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(arrangement_templates_check) {
     // ---------------- catalog browse (FR-001..003) ----------------
     const auto& cat = gen::arrangementTemplates();
     auto all = templateSummaries();

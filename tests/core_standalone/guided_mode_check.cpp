@@ -2,6 +2,7 @@
 // person approves the plan, a stored candidate is approved only by the person and becomes the only new version of
 // the target branch, and the guided controls never create a dispatch intent or a request-journal attempt (they take no
 // provider at all).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -14,7 +15,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int main() {
+MG_TEST_MAIN(guided_mode_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "guided", ids).take();

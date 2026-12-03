@@ -1,6 +1,7 @@
 // Qt-free MG-365 conflict resolution check (mg_core only; every preset including core-only): a candidate is rebasable
 // over a disjoint change (no reasons) and conflicts with a change in the same cell (write) and with a change to a note
 // it modifies (id).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -8,7 +9,7 @@
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(conflict_resolution_check) {
     using namespace mg;
     using namespace mg::orch;
     Composition c;

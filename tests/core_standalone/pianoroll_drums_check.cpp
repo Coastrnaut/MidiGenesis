@@ -7,6 +7,7 @@
 //   channel; mode and notice texts; pitch view only on percussion tracks; scene carries channel and role;
 // - drum-lane layout rows equal the piano keyboard rows (pitch, y, h) at row heights 1..40 x 200 random scrolls; no
 //   drum-lane label is a pitch name; labels only from kDrumLabelMinRow; every row has a description.
+#include "mg_test_main.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -177,7 +178,7 @@ int layout() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(pianoroll_drums_check, int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "--dump") == 0) return dump();
     if (argc < 2) {
         std::fprintf(stderr, "usage: pianoroll_drums_check <gm_percussion_oracle.txt> | --dump\n");

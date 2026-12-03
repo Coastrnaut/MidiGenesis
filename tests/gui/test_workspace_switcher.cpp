@@ -5,6 +5,7 @@
 // default and has no workspace tabs.
 // MG-596 (conscious update): the tab bar shows the four Round 4 pages (Create, Edit, Arrange, Review); the five
 // workspaces stay the persisted view state with their commands and keys; Analyze and History are Review sections.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QLabel>
 #include <QSettings>
@@ -244,5 +245,5 @@ void TestWorkspaceSwitcher::editorsHostedInWorkspaces() {
     QCOMPARE(canon(w.document()->comp()), before);
 }
 
-QTEST_MAIN(TestWorkspaceSwitcher)
+MG_QTEST_MAIN(test_workspace_switcher, TestWorkspaceSwitcher)
 #include "test_workspace_switcher.moc"

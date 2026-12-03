@@ -2,6 +2,7 @@
 // compare saves the candidate (hash and branch shown as text), approval installs exactly the previewed candidate (head
 // hash == preview hash, one version), a hand edit after the comparison makes approval stale, and candidate audition
 // plays the stored candidate. Legacy behaviour is covered by the unchanged test_composer_workbench.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -122,5 +123,5 @@ void TestWorkbenchWorkspace::rejectKeepsTheStoredCandidate() {
     QVERIFY(w.statusText().contains(QStringLiteral("Rejected")));
 }
 
-QTEST_MAIN(TestWorkbenchWorkspace)
+MG_QTEST_MAIN(test_workbench_workspace, TestWorkbenchWorkspace)
 #include "test_workbench_workspace.moc"

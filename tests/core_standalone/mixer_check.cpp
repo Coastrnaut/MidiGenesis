@@ -1,11 +1,12 @@
 // Qt-free track mixer check (MG-516): links only mg_core and runs in every preset.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/export/mixer.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(mixer_core_check) {
     using namespace mg;
     using namespace mg::exporter;
     Composition c;

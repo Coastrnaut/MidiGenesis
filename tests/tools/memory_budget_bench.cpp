@@ -9,6 +9,7 @@
 //   render_audio (song160)   rendered samples of the song (bytes per minute) and a 16 MB render cache refusing it
 // Usage: memory_budget_bench --out FILE [--cases a,b] [--versions N] [--versions-1m N] [--edits N] [--edits-1m N]
 //        exit 0 ok, 1 a check failed, 2 usage, 3 FILE exists
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QFile>
@@ -121,7 +122,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(memory_budget_bench, int argc, char** argv) {
     QApplication app(argc, argv);
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QString out;

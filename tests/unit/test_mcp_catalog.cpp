@@ -2,6 +2,7 @@
 // inflation. The catalog must equal the registry, report zero aliases (and report a synthetic one), list the role-scoped
 // generator conveniences as variants of generator.run (hand-written oracle), count generator strategies exactly as a client sees
 // them (engines.search paged to the end, distinct ids), meet the target on that kind only, and match the committed document.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <fstream>
@@ -123,5 +124,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMcpCatalog)
+MG_QTEST_GUILESS_MAIN(test_mcp_catalog, TestMcpCatalog)
 #include "test_mcp_catalog.moc"

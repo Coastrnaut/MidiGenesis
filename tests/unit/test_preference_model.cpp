@@ -2,6 +2,7 @@
 // two-item closed-form oracle, known-strength recovery, regularization shrinkage, sufficiency reporting with no or
 // little data, genre filtering and ratings, local store reset/export/import (upload never) and the bridge from
 // MG-093 local A/B sessions. No human preference data exist; the tests check that none is claimed.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -172,5 +173,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPreferenceModel)
+MG_QTEST_GUILESS_MAIN(test_preference_model, TestPreferenceModel)
 #include "test_preference_model.moc"

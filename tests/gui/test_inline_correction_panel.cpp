@@ -1,6 +1,7 @@
 // MG-456 inline correction panel (offscreen): spoken names; Request correction (keyboard) creates a child candidate of
 // the same task while the original stays loadable and byte-identical; the lineage list shows original -> corrected;
 // an invalid request is reported and stores no child.
+#include "mg_test_main.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QtTest>
@@ -62,5 +63,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestInlineCorrectionPanel)
+MG_QTEST_MAIN(test_inline_correction_panel, TestInlineCorrectionPanel)
 #include "test_inline_correction_panel.moc"

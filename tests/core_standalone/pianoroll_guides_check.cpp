@@ -5,6 +5,7 @@
 //   grid of each guide kind equals an independent per-column reference (key and chord in force at the column's tick);
 // - every guide batch is patterned (dots / diagonal) or outlined; every visible region has its text label;
 // - settings off -> the draw list is identical (digest) to the plain one; on -> note rectangles unchanged.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -216,7 +217,7 @@ int randomized() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_guides_check) {
     if (fixed() != 0) return 1;
     if (randomized() != 0) return 1;
     std::printf("pianoroll_guides_check: OK\n");

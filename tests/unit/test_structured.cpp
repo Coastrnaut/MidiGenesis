@@ -1,6 +1,7 @@
 // MG-173 structured outputs (core, Qt-free code under a QtTest harness). Every provider here is a scripted mock:
 // these tests prove protocol handling (schema validation, semantic validation, bounded repair, stop reasons),
 // never model quality. Real-provider behaviour is MG-181.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -499,5 +500,5 @@ void TestStructured::engineRepairHintIsBounded() {
     QVERIFY(h.find(std::string(65, 'z')) == std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestStructured)
+MG_QTEST_GUILESS_MAIN(test_structured, TestStructured)
 #include "test_structured.moc"

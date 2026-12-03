@@ -1,5 +1,6 @@
 // MG-517 meter service over the shared transport. Logical playback only: no audio device is opened, so every reading
 // here is labelled logical (device output is never measured or claimed).
+#include "mg_test_main.h"
 #include <QtTest>
 #include <cmath>
 
@@ -143,5 +144,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMeterService)
+MG_QTEST_GUILESS_MAIN(test_meter_service, TestMeterService)
 #include "test_meter_service.moc"

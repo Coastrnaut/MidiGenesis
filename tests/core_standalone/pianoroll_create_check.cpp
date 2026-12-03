@@ -8,6 +8,7 @@
 // - randomized >= 2,000 draw gestures with random track locks, hidden / non-editable layers, focus and multi-track
 //   scopes and a lock applied between press and apply: every completed gesture yields exactly one Create of one note,
 //   cancelled gestures none, and no note is ever added to a locked, hidden or context track.
+#include "mg_test_main.h"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -305,7 +306,7 @@ int lockedAndRandom() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_create_check) {
     if (editPath() != 0) return 1;
     if (drawBasics() != 0) return 1;
     if (cursorlessAndRefusals() != 0) return 1;

@@ -2,6 +2,7 @@
 // selected e-mail only, never a key), the account-aware credential source, redaction of loaded keys and the failover
 // policy end to end over the Claude adapter. All traffic goes to 127.0.0.1 mock servers; every key is a fake
 // fixture containing FAKE. Protocol evidence only, never a real model run.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -322,5 +323,5 @@ void TestKeyFile::rateLimitRetriesStayOnTheSameAccount() {
     QVERIFY(!rig.pool->isUnusable(0));
 }
 
-QTEST_MAIN(TestKeyFile)
+MG_QTEST_MAIN(test_key_file, TestKeyFile)
 #include "test_key_file.moc"

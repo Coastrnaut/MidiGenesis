@@ -3,6 +3,7 @@
 // candidate with the same content hash), then staged and accepted into main (one new version whose second parent is the
 // candidate); after closing and reopening the workspace the alternative, the name and the candidate's hash are intact;
 // the window's Promote candidate command exists with an access key and runs the same path. No provider exists here.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -127,5 +128,5 @@ void TestStudioPromotion::windowCommand() {
     QVERIFY(QString::fromStdString(doc->bridge()->head().token.str()) != mainHead);
 }
 
-QTEST_MAIN(TestStudioPromotion)
+MG_QTEST_MAIN(test_studio_promotion, TestStudioPromotion)
 #include "test_studio_promotion.moc"

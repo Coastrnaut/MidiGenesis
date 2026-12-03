@@ -3,6 +3,7 @@
 // evaluation); candidates list, load (hash-verified) and are approvable after reopen with transcript retention at zero;
 // storing never moves main, is idempotent and refuses quarantined results; corruption is detected. Scripted fixtures
 // only (mock labels), nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -255,5 +256,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(CandidateStoreTest)
+MG_QTEST_GUILESS_MAIN(test_candidate_store, CandidateStoreTest)
 #include "test_candidate_store.moc"

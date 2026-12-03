@@ -2,6 +2,7 @@
 // Hand-computed differences between two versions (sections swapped, notes changed/added/removed, a track added and one
 // removed, chord, key, tempo and metre changes), identical versions, different lengths, and the workspace path: versions
 // read by branch name and by version id give the same comparison and reading writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -58,7 +59,7 @@ const CompareCell* cellOf(const TimelineComparison& r, const std::string& track,
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_compare_check) {
     const Composition before = base();
     Composition after = before;
     after.sections[1].startBar = 8;  // b moves after c

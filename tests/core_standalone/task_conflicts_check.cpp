@@ -7,6 +7,7 @@
 // edit of bar 3 expression@s03's candidate rebases (successor listed, original superseded); after a manual edit of bar
 // 5 rhythm@s02's candidate records a conflict (listed, nothing else changes); read-only refusals; damaged candidate
 // event as a note; changeOverlap rules; 64-task x 64-candidate timing smoke. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <stdexcept>
@@ -25,7 +26,7 @@ std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(1000
 std::size_t decisions(ws::WorkspaceStore& s) { return s.read().value()->decisions(100000).value().size(); }
 }  // namespace
 
-int run() {
+static int run() {
     // changeOverlap rules.
     CHECK((changeOverlap({"Bass@5", "Bass@6"}, {"Bass@6", "Lead@6"}) == std::vector<std::string>{"Bass@6"}));
     CHECK((changeOverlap({"*"}, {"Lead@2"}) == std::vector<std::string>{"*"}));
@@ -187,7 +188,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(task_conflicts_check) {
     try {
         return run();
     } catch (const std::exception& e) {

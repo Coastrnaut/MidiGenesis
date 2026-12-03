@@ -1,6 +1,7 @@
 // MG-522 MIDI recording (MOCK input through MG-521's MockMidiInputPort; no device, no driver; real-device recording is
 // owner-pending). Explicit record arm, takes captured from input timestamps, quantize preview, one document step per
 // kept take (one workspace version when attached), exact undo, and no change to locked material.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QPushButton>
@@ -380,5 +381,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestMidiRecording)
+MG_QTEST_MAIN(test_midi_recording, TestMidiRecording)
 #include "test_midi_recording.moc"

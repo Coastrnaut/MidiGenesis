@@ -1,4 +1,5 @@
 // MG-077..MG-086 evaluation tests with synthetic contrast fixtures (written before implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -228,5 +229,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestAnalysis)
+MG_QTEST_GUILESS_MAIN(test_analysis, TestAnalysis)
 #include "test_analysis.moc"

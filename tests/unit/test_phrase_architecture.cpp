@@ -1,6 +1,7 @@
 // MG-224 acceptance: eight phrase structures with plan-table, phrase-length and cadence tests, material
 // relations, a predicate matrix against each other and the existing phrase-pair strategies, error paths and
 // baseline preservation. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <functional>
@@ -277,5 +278,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestPhraseArchitecture)
+MG_QTEST_GUILESS_MAIN(test_phrase_architecture, TestPhraseArchitecture)
 #include "test_phrase_architecture.moc"

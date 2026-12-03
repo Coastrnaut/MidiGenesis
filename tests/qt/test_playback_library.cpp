@@ -1,4 +1,5 @@
 // MG-099 transport (logical; the real-device smoke is reported separately) and MG-105 batch export + SQLite library.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QTemporaryDir>
@@ -139,5 +140,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPlaybackLibrary)
+MG_QTEST_GUILESS_MAIN(test_playback_library, TestPlaybackLibrary)
 #include "test_playback_library.moc"

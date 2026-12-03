@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MG-426 oracle: recompute the drum-lane labels independently of the C++ code.
 
-Usage: python -I tests/scripts/pianoroll_drums_oracle.py <pianoroll_drums_check executable>
+Usage: python -I tests/scripts/pianoroll_drums_oracle.py <pianoroll_drums_check executable> [--program NAME]
 Runs '<exe> --dump' (lines 'note<TAB>gmName<TAB>laneLabel<TAB>percussionChannel(0|1 for channel = note % 20 - 2)')
 and compares with a reference built here from the General MIDI Level 1 percussion key map (S660, S661): 47 sounds on
 notes 35..81, every other note has no name and the lane label "Note N"; channel 10 (zero-based 9) is percussion.
@@ -28,14 +28,25 @@ def reference(note):
     return name, label, "1" if channel == 9 else "0"
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main(argv):
+    program = take_program(argv)
     if len(argv) != 2:
-        print("usage: pianoroll_drums_oracle.py <pianoroll_drums_check>")
+        print("usage: pianoroll_drums_oracle.py <pianoroll_drums_check> [--program NAME]")
         return 2
     if len(GM1) != 47:
         print("ERROR reference table size")
         return 1
-    out = subprocess.run([argv[1], "--dump"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([argv[1], *program, "--dump"], capture_output=True, text=True, check=True).stdout
     seen = set()
     compared = mismatches = 0
     for line in out.splitlines():

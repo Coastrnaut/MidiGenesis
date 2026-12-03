@@ -4,6 +4,7 @@
 // user-protected material untouched, proposals through the MG-202 state. Fixtures are original inline MGL plans
 // (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this file re-localizes the finding's metric and recounts unchanged
 // notes and objective values independently.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -344,5 +345,5 @@ void TestOrchRevision::proposalThroughState() {
     QCOMPARE(mgl::revisionOf(copy), c.snapshot->contentRevision);
 }
 
-QTEST_GUILESS_MAIN(TestOrchRevision)
+MG_QTEST_GUILESS_MAIN(test_orch_revision, TestOrchRevision)
 #include "test_orch_revision.moc"

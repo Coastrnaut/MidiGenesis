@@ -3,6 +3,7 @@
 // context and a corrupted blob all fail to decrypt; the plaintext marker never reaches the workspace files; reopen
 // decrypts; after delete and close the ciphertext bytes are gone from the files (secure_delete + overwrite); audit
 // rows survive deletion. A second Windows account is not available to automated tests: that check is owner-only.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -153,5 +154,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestTranscriptDpapi)
+MG_QTEST_GUILESS_MAIN(test_transcript_dpapi, TestTranscriptDpapi)
 #include "test_transcript_dpapi.moc"

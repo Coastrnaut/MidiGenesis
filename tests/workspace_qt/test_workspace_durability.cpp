@@ -5,6 +5,7 @@
 // "saving" when the final COMMIT statement is reached (a second connection cannot see the change yet), and a fault
 // injected at COMMIT leaves the tracker failed (sticky) and the previous head intact.
 // Process-level evidence only: no power-cut or hardware durability is claimed.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QFile>
 #include <QTemporaryDir>
@@ -276,5 +277,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceDurability)
+MG_QTEST_GUILESS_MAIN(test_workspace_durability, TestWorkspaceDurability)
 #include "test_workspace_durability.moc"

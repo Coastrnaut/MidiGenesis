@@ -1,5 +1,6 @@
 // MG-516 track mixer core: the mute/solo truth table, solo render identity, tick-0 CC7/CC10 song values that reach the
 // exported MIDI, and preview-only values that never reach the song, the project JSON or an export.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/core/json.h"
@@ -137,5 +138,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestMixer)
+MG_QTEST_APPLESS_MAIN(test_mixer, TestMixer)
 #include "test_mixer.moc"

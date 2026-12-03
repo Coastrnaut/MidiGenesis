@@ -2,6 +2,7 @@
 // floor(amount x pulse / 3) ticks, and each approach has a signature property read from the notes alone (offsets
 // from the pulse grid, register halves, velocity bands) that fails for the other approaches and for the existing
 // swung riff and breakbeat drums. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -342,5 +343,5 @@ void TestGrooveAlgorithms::offGridInputIsLeftInPlaceBySwing() {
     QVERIFY(out.value()[2].start >= notes[2].start && out.value()[2].start - notes[2].start <= bound(in, 1.0));  // odd pulse in bar 1
 }
 
-QTEST_GUILESS_MAIN(TestGrooveAlgorithms)
+MG_QTEST_GUILESS_MAIN(test_groove_algorithms, TestGrooveAlgorithms)
 #include "test_groove_algorithms.moc"

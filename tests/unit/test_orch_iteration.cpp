@@ -2,6 +2,7 @@
 // acceptance by measured finding load with a margin, stagnation and budget stops, traceable rounds, rollback proposals
 // through the MG-202 state, honest reporting. Fixtures are original inline MGL plans (PPQ 96, 4/4). The oracle in this
 // file replays every recorded round independently (MGL applyTransaction) and re-measures the load with the critic.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <atomic>
@@ -357,5 +358,5 @@ void TestOrchIteration::badOptions() {
     QVERIFY(bad(o));
 }
 
-QTEST_GUILESS_MAIN(TestOrchIteration)
+MG_QTEST_GUILESS_MAIN(test_orch_iteration, TestOrchIteration)
 #include "test_orch_iteration.moc"

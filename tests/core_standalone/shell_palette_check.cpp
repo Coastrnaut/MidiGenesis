@@ -4,6 +4,7 @@
 // - available entries always before unavailable ones, then score, then menu order; empty query lists everything;
 // - alias table: >= 30 terms, every key a known window command id (fixed list of the MG-527 map plus shell commands);
 // - 20 music-term queries find their intended command in the first 3 results over the full command list.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -160,7 +161,7 @@ int musicQueries() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_palette_check) {
     if (ranking() || availabilityOrder() || aliases() || musicQueries()) return 1;
     std::printf("shell_palette_check: OK\n");
     return 0;

@@ -3,6 +3,7 @@
 // after reopening the store; resolving returns exactly the recorded content even after further edits; an active name is
 // never moved (case and space variants included); remove-then-name keeps both decisions in history; invalid,
 // unauthorized, read-only and failed attempts store nothing; damaged named content is reported, never substituted.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -196,7 +197,7 @@ int checkRecordedHashMismatch() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_named_versions_core_check) {
     if (checkNamesPersistAndResolve()) return 1;
     if (checkRefusals()) return 1;
     if (checkRecordedHashMismatch()) return 1;

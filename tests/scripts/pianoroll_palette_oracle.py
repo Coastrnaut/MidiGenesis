@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MG-410 oracle: compare the C++ palette (pianoroll_palette_check --dump) with the MG-312 reference checker.
 
-Usage: python -I tests/scripts/pianoroll_palette_oracle.py <pianoroll_palette_check executable>
+Usage: python -I tests/scripts/pianoroll_palette_oracle.py <pianoroll_palette_check executable> [--program NAME]
 The reference is scripts/design_tokens.py (independent Python implementation of WCAG contrast, Machado CVD
 simulation, CIELAB and the track_style rule) applied to docs/round3/design/tokens.json. Every value must match
 within 1e-9 (colours and styles exactly). Prints 'palette oracle: N values compared, 0 mismatches' on success.
@@ -25,13 +25,24 @@ def load_reference():
     return mod
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main(argv):
+    program = take_program(argv)
     if len(argv) != 2:
-        print("usage: pianoroll_palette_oracle.py <pianoroll_palette_check>")
+        print("usage: pianoroll_palette_oracle.py <pianoroll_palette_check> [--program NAME]")
         return 2
     ref = load_reference()
     tok = json.loads((ROOT / "docs" / "round3" / "design" / "tokens.json").read_text(encoding="utf-8"))
-    out = subprocess.run([argv[1], "--dump"], capture_output=True, text=True, timeout=120)
+    out = subprocess.run([argv[1], *program, "--dump"], capture_output=True, text=True, timeout=120)
     if out.returncode != 0:
         print(f"ERROR dump exit {out.returncode}: {out.stderr.strip()}")
         return 1

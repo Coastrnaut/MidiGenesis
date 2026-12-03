@@ -3,6 +3,7 @@
 // is reopened (nothing is sent on reopen) and the person resumes the run: every loop continues at its next turn, no
 // recorded turn is sent twice, the propose tool's proposal is staged once, the Resume button follows the run's state.
 // Scripted mock provider only (isMock true): nothing is sent over any network.
+#include "mg_test_main.h"
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -273,5 +274,5 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
           firstSends, second->toolSends(), loops.size());
 }
 
-QTEST_MAIN(TestComposerResumeRun)
+MG_QTEST_MAIN(test_composer_resume_run, TestComposerResumeRun)
 #include "test_composer_resume_run.moc"

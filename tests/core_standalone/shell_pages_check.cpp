@@ -7,6 +7,7 @@
 // - parseIaCatalogue refuses broken input (not JSON, no items) and validateIaCatalogue duplicate ids, unknown groups and
 //   missing help;
 // - design-target steps: a page panel is 0 or 1 step away, a Panels-tab-only panel 2 steps.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -38,7 +39,7 @@ const char* kMinimal = R"({"schema_version":1,"studio_pages":[{"id":"create","na
 "home":{"type":"contextual","target":"edit/left"},"panels_group":"edit","current":"c","moved_by":"MG-596","primary":true,"reachable_today":true}]})";
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_pages_check) {
     // ---- pages ----
     const char* ids[] = {"create", "edit", "arrange", "review"};
     const char* labels[] = {"Create", "Edit", "Arrange", "Review"};

@@ -6,6 +6,7 @@
 //   owner's help text verbatim, uncatalogued live commands are listed without a description, missing commands reported;
 // - search: description words and categories match (description below menu words);
 // - the embedded catalogue parses, every inventory command has an owner, and every help text is at most 200 characters.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -72,7 +73,7 @@ bool reaches(const CataloguePalette& p, const std::string& cmd) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_palette_catalogue_check) {
     // Parse errors.
     CHECK(!parseIaCatalogue("{").ok());
     CHECK(parseIaCatalogue("{").error().code == "shell.catalogue.parse");

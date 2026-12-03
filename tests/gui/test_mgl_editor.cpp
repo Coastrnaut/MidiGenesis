@@ -2,6 +2,7 @@
 // undo -> redo with exact composition comparison, and refusals (invalid plan, stale preview, locked track) that change nothing.
 // Oracles: direct core calls (checkPlan / compile with the same seed) and hand-written expectations. Plans are original.
 // Slots are defined out of line (moc and raw strings inside the class body do not mix).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -345,5 +346,5 @@ void TestMglEditor::accessibleNamesAndDock() {
     QVERIFY(!dock->accessibleName().isEmpty());
 }
 
-QTEST_MAIN(TestMglEditor)
+MG_QTEST_MAIN(test_mgl_editor, TestMglEditor)
 #include "test_mgl_editor.moc"

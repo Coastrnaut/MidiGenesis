@@ -12,6 +12,7 @@
 // - locks and lengths: >= 2,000 random drags with random track/note locks and lock races: no applied edit changes a
 //   locked note or track and no note ever ends shorter than one tick;
 // - keyboard edge resizing equals a one-grid-step handle drag; refusals; preview descriptions.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -548,7 +549,7 @@ int descriptions() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_move_check) {
     if (editPath() != 0) return 1;
     if (hitParts() != 0) return 1;
     if (constraint() != 0) return 1;

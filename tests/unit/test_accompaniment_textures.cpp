@@ -2,6 +2,7 @@
 // octave, a chord or a contrary pair, in which register zone, with how many notes) is read from the notes and the
 // context only, written here independently of the generator, must hold over seeds and metres, and must fail for the
 // other five textures and for the existing comp_* styles. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -304,5 +305,5 @@ void TestAccompanimentTextures::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestAccompanimentTextures)
+MG_QTEST_GUILESS_MAIN(test_accompaniment_textures, TestAccompanimentTextures)
 #include "test_accompaniment_textures.moc"

@@ -1,6 +1,7 @@
 // MG-357 task lifecycle (Qt-free contract in mg_core): the nine states, the exhaustive allowed/invalid transition
 // matrix, user-only moves, the restart rule, transition records and history replay, and the projection onto the MG-319
 // workspace tasks.status vocabulary.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -265,5 +266,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestTaskLifecycle)
+MG_QTEST_APPLESS_MAIN(test_task_lifecycle, TestTaskLifecycle)
 #include "test_task_lifecycle.moc"

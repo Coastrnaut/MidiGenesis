@@ -2,6 +2,7 @@
 // (a stream consumer stops at the next event; a 10 s wait ends at once); a cancelled stream is never a result and its
 // request becomes an MG-341 response-incomplete decision; completed work is kept; requests in flight are recorded and
 // stay pending decisions; nothing is admitted or retried afterwards. Scripted providers and chunks only.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <atomic>
@@ -256,5 +257,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCancellation)
+MG_QTEST_GUILESS_MAIN(test_cancellation, TestCancellation)
 #include "test_cancellation.moc"

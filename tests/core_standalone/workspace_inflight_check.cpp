@@ -4,6 +4,7 @@
 // their choices and a possible-charge explanation and never writes; resolve is person-only, refuses unoffered choices
 // and second resolutions, requires an acknowledgement to retry a billable request, creates a linked intent for a retry
 // in the same transaction, abandons without hiding possible spend; the song itself is never changed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <exception>
@@ -246,7 +247,7 @@ int checkResolutions() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_inflight_core_check) {
     try {
         if (checkClassification()) return 1;
         if (checkOutcomesAndListing()) return 1;

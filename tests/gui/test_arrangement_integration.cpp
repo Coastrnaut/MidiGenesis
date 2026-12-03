@@ -4,6 +4,7 @@
 // reopened by a new studio document on the same directory; tokens, constraints, region lock and branch provenance
 // survive; the production MIDI export of the reopened song has a conductor first track without notes, the exact end
 // tick and duration, and an existing destination is refused.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QFile>
 #include <QLineEdit>
@@ -163,5 +164,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestArrangementIntegration)
+MG_QTEST_MAIN(test_arrangement_integration, TestArrangementIntegration)
 #include "test_arrangement_integration.moc"

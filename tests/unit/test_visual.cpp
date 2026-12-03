@@ -1,6 +1,7 @@
 // MG-130 visual interchange and MG-131 audiovisual export tests (written before implementation).
 // Writes a reference audiovisual export into MG_ARTIFACT_DIR/AV_ref for the independent Python adapter
 // (oracle.visual_av) and the regenerated fixture candidate visual_events_v1.generated.json.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -254,5 +255,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestVisual)
+MG_QTEST_GUILESS_MAIN(test_visual, TestVisual)
 #include "test_visual.moc"

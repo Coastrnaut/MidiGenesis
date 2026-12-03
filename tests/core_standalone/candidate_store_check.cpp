@@ -1,6 +1,7 @@
 // Qt-free MG-363 candidate storage check (mg_core only; every preset including core-only): an accepted result is
 // stored (draft branch, record, patch), listed and loaded after reopening the service with transcripts disabled, main
 // is unchanged by storing, and the person's approval commits exactly the candidate hash.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -32,7 +33,7 @@ Composition song() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_store_check) {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "song").take();
     auto person = ws::DocumentBridge::attach(svc).take();

@@ -7,6 +7,7 @@
 // rejected A (kept as an alternative) offers restore but not cleanup, with reasons; the MG-389 list marks both rejected
 // with eligibility unchanged; the confirmed cleanup removes exactly B's previewed plan, B's records survive, and
 // restoring B afterwards is refused.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -186,7 +187,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_rejection_core_check) {
     const int rc = run();
     if (rc == 0) std::printf("candidate_rejection_check: OK\n");
     return rc;

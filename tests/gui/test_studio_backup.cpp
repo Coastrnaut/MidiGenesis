@@ -4,6 +4,7 @@
 // until a later backup succeeds; the commands are File menu actions found by object name; the first scheduled backup
 // is created when the song is opened. MG-349 adds restore and MG-353 the portable archive export. Real files, no network; the multi-day schedule itself is covered by the Qt-free
 // core check with a simulated clock.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDir>
 #include <QFile>
@@ -186,5 +187,5 @@ void TestStudioBackup::failureStaysVisible() {
     QVERIFY2(!label->text().contains("failed", Qt::CaseInsensitive), qPrintable(label->text()));
 }
 
-QTEST_MAIN(TestStudioBackup)
+MG_QTEST_MAIN(test_studio_backup, TestStudioBackup)
 #include "test_studio_backup.moc"

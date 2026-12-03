@@ -2,6 +2,7 @@
 // non-colour cue) and "not recorded" when no severity was stored; Enter and double-click on a row emit the navigation
 // target (track, tick range, present notes); the caveat area follows the current row (registry caveats with the
 // measurement basis for metric findings); viewing stores nothing; an unknown session is reported.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTableWidget>
@@ -103,5 +104,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAgentFindingsPanel)
+MG_QTEST_MAIN(test_agent_findings_panel, TestAgentFindingsPanel)
 #include "test_agent_findings_panel.moc"

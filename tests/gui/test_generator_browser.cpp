@@ -2,6 +2,7 @@
 // keyboard-only find -> preview -> keep A/B -> compare -> apply -> undo, lock refusal, MIDI export equal to the
 // headless preview, pinned seeds persisted in the settings file, accessible names on every interactive control and
 // the "Generators" dock. Oracles: mg_core calls (findStrategies, previewStrategy, applyPipeline) on the same inputs.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -322,5 +323,5 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
     QVERIFY(!dock->accessibleName().isEmpty());
 }
 
-QTEST_MAIN(TestGeneratorBrowser)
+MG_QTEST_MAIN(test_generator_browser, TestGeneratorBrowser)
 #include "test_generator_browser.moc"

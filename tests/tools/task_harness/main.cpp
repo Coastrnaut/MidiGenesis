@@ -6,6 +6,7 @@
 //
 // Exit codes: 0 ok, 1 a journey failed / counts differ between runs / network object, 2 usage or not offscreen,
 // 3 FILE exists, 4 another benchmark or harness process runs (timed runs only), 5 timeout.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QFile>
 #include <QJsonArray>
@@ -155,7 +156,7 @@ static LONG WINAPI mgVeh(EXCEPTION_POINTERS* e) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(task_success_harness, int argc, char** argv) {
     AddVectoredExceptionHandler(1, mgVeh);
     QApplication app(argc, argv);
     QString planPath, out, revision = QStringLiteral("unknown");

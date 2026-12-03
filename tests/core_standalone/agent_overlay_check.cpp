@@ -3,6 +3,7 @@
 // stored in the checkpoint draft bundle, a person-made alternative branch. Per-cell counts and items against
 // hand-computed values; listed ids equal the stored ids and resolve; task coverage by role and "scope not recorded";
 // missing candidate; stale marking; unreadable record; no percentages; and reading writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
 #include <set>
@@ -57,7 +58,7 @@ bool noPercent(const std::string& s) { return s.find('%') == std::string::npos; 
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agent_overlay_check) {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "song").take();
     auto person = ws::DocumentBridge::attach(svc).take();

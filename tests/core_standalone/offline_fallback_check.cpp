@@ -3,6 +3,7 @@
 // choose; a task with an unknown request is blocked until that request is decided; the choice reassigns through the
 // MG-360 history, resolves matching MG-493 pauses and leaves every stored candidate, proposal and decision unchanged.
 // Nothing here talks to a provider: no ledger attempt or journal attempt is created by listing or choosing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -84,7 +85,7 @@ bool noSecretText(const std::string& s) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(offline_fallback_check) {
     MemoryWorkspaceStore store;
     IdGenerator ids;
     auto song = WorkspaceService::create(store, "fallback", ids).take();

@@ -5,6 +5,7 @@
 // folder, reads its header bytes (18/19 = 1: rollback journal) and opens it there, and compares the version list, heads
 // and record counts with the live workspace; it searches the raw archive bytes for forbidden content. Refusals must leave
 // no file behind. Process-level evidence; nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -379,5 +380,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceArchive)
+MG_QTEST_GUILESS_MAIN(test_workspace_archive, TestWorkspaceArchive)
 #include "test_workspace_archive.moc"

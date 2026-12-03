@@ -3,6 +3,7 @@
 // at widths 200..16384, anchored factor-2 zoom for 40 steps each way inside the MG-408 bounds, scroll clamps, overview
 // window exactness and click-to-centre, one shared playhead mapped by two viewports, follow paging, and the full draw
 // list (overview strip, playhead, bounded density bars). Timings are printed as measurements only.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -277,7 +278,7 @@ int drawLarge(const Composition& c, const Timeline& tl0) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_navigation_check) {
     const Composition plain = song160(false);
     const auto tp = Timeline::build(plain).take();
     const Composition large = song160(true);

@@ -5,6 +5,7 @@
 // an unknown cost in the MG-485 ledger give a lower-bound estimate line that names the unknown, a contextual action
 // without an outcome is listed, every row carries its link, closed sessions are not "now", and building writes nothing.
 // Scripted records only: nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -208,7 +209,7 @@ std::string actionsNeedingAttention() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(ai_activity_check) {
     struct Case {
         const char* name;
         std::string (*run)();

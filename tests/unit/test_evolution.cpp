@@ -1,4 +1,5 @@
 // MG-087..MG-091 batch candidates and evolutionary refinement (written before implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -131,5 +132,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestEvolution)
+MG_QTEST_GUILESS_MAIN(test_evolution, TestEvolution)
 #include "test_evolution.moc"

@@ -6,6 +6,7 @@
 // fingerprint (exact candidate bytes, decisions, branches, origin, annotations, choices, revision requests, rejections,
 // view preference, zero provider attempts), the browser rows, raw candidate blobs and the export manifest identities are
 // identical; main changed exactly once, by the person; read-only writes are refused.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -226,5 +227,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestComparisonJourneySqlite)
+MG_QTEST_MAIN(test_comparison_journey_sqlite, TestComparisonJourneySqlite)
 #include "test_comparison_journey_sqlite.moc"

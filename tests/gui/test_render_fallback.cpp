@@ -5,6 +5,7 @@
 // within the 2 s check; exactly one renderFallback per accelerated -> software transition and none with the preference
 // Off; the accessible description names the path; the studio posts the fallback as a polite alert. Real GPU resets and
 // Remote Desktop sessions remain owner-pending.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -171,5 +172,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRenderFallback)
+MG_QTEST_MAIN(test_render_fallback, TestRenderFallback)
 #include "test_render_fallback.moc"

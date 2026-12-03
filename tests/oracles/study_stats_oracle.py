@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MG-285 independent oracle for the paired statistics (standard library only, run with `python -I`).
 
-  study_stats_oracle.py STUDY_TOOL
+  study_stats_oracle.py STUDY_TOOL [--program NAME]
 
 Recomputes the Wilcoxon signed-rank statistics, the exact two-sided p-value (by brute-force enumeration of all 2^n
 sign assignments of the mid-ranks, exact rational arithmetic), the rank-biserial correlation and Holm step-down
@@ -69,11 +69,22 @@ def holm(ps, alpha):
     return adjusted, rejected
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main():
+    program = take_program(sys.argv)
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    tool = sys.argv[1]
+    tool = [sys.argv[1], *program]
     rng = random.Random(20261130)
     cases = mismatches = 0
     datasets = [[1, 2, 3, 4, 5, 6], [1, -2, 3, 4, 5, 6], [1, 1, -1, 2], [0, 0, 0], [0, 1, -1, 0, 2, -2, 3]]
@@ -82,7 +93,7 @@ def main():
         datasets.append([rng.randint(-3, 4) for _ in range(n)])
     for d in datasets:
         cases += 1
-        out = subprocess.run([tool, "signed-rank", *[str(x) for x in d]], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run([*tool, "signed-rank", *[str(x) for x in d]], capture_output=True, text=True, check=True).stdout
         got = json.loads(out)
         exp = signed_rank(d)
         ok = got["n"] == exp["n"] and got["zeros"] == exp["zeros"] and got["w_plus"] == exp["w_plus"] \
@@ -94,7 +105,7 @@ def main():
         m = rng.randint(1, 12)
         ps = [None if rng.random() < 0.2 else round(rng.random() ** 3, 6) for _ in range(m)]
         cases += 1
-        out = subprocess.run([tool, "holm", "0.05", *["na" if p is None else repr(p) for p in ps]], capture_output=True, text=True,
+        out = subprocess.run([*tool, "holm", "0.05", *["na" if p is None else repr(p) for p in ps]], capture_output=True, text=True,
                              check=True).stdout
         got = json.loads(out)
         adj, rej = holm(ps, 0.05)

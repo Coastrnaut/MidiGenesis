@@ -13,6 +13,7 @@
 //        approval inbox when the task waits for approval, without generating anything again.
 // Sensitivity: a missing candidate, a duplicated candidate and a resend are reported. Process-kill simulation only; no
 // power cut (MG-351 owner step). Scripted, labelled mocks only.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -79,16 +80,16 @@ std::vector<orch::StoredCandidate> candidatesOf(ws::WorkspaceStore& store, const
 class TestCrashAfterCandidate : public QObject {
     Q_OBJECT
 
-    ChildRun runChild(const char* program, const QTemporaryDir& dir, const QStringList& args, std::string& folder) {
+    ChildRun runChild(const char* program, const char* name, const QTemporaryDir& dir, const QStringList& args, std::string& folder) {
         folder = u8(dir.filePath(QStringLiteral("song")));
         QDir().mkpath(QString::fromStdString(folder));
-        return runToReady(QString::fromLatin1(program), QStringList{QString::fromStdString(folder)} + args);
+        return runToReady(QString::fromLatin1(program), QStringList{QString::fromLatin1(name), QString::fromStdString(folder)} + args);
     }
 
     void receiptPoint(const QString& point) {
         QTemporaryDir dir;
         std::string folder;
-        const ChildRun r = runChild(MG_FAULT_DISPATCH_CHILD, dir, {point}, folder);
+        const ChildRun r = runChild(MG_FAULT_DISPATCH_CHILD, MG_FAULT_DISPATCH_CHILD_PROGRAM, dir, {point}, folder);
         QVERIFY2(r.ok, qPrintable(r.why));
         QVERIFY(!r.acks.empty());
         const Json& ack = r.acks.back();  // acknowledged just before the receipt: response validated, envelope known
@@ -126,7 +127,7 @@ private slots:
         const QString child = QStringLiteral(MG_FAULT_CANDIDATE_CHILD);
         countFolder = u8(countDir.filePath(QStringLiteral("count")));
         QDir().mkpath(QString::fromStdString(countFolder));
-        const ChildRun counted = runToExit(child, {QString::fromStdString(countFolder), QStringLiteral("count")});
+        const ChildRun counted = runToExit(child, {QStringLiteral(MG_FAULT_CANDIDATE_CHILD_PROGRAM), QString::fromStdString(countFolder), QStringLiteral("count")});
         QVERIFY2(counted.ok, qPrintable(counted.why));
         std::vector<int> transactions;
         for (const QByteArray& raw : counted.output.split('\n')) {
@@ -140,7 +141,7 @@ private slots:
             for (const char* phase : {"before", "after"}) {
                 QTemporaryDir dir;
                 std::string folder;
-                const ChildRun r = runChild(MG_FAULT_CANDIDATE_CHILD, dir, {QStringLiteral("kill"), QString::number(t), QString::fromLatin1(phase)}, folder);
+                const ChildRun r = runChild(MG_FAULT_CANDIDATE_CHILD, MG_FAULT_CANDIDATE_CHILD_PROGRAM, dir, {QStringLiteral("kill"), QString::number(t), QString::fromLatin1(phase)}, folder);
                 QVERIFY2(r.ok && !r.acks.empty(), qPrintable(r.why));
                 const Json& ack = r.acks.front();
                 {
@@ -197,7 +198,7 @@ private slots:
     void roleCandidateReturned() {
         QTemporaryDir dir;
         std::string folder;
-        const ChildRun r = runChild(MG_FAULT_CANDIDATE_CHILD, dir, {QStringLiteral("returned")}, folder);
+        const ChildRun r = runChild(MG_FAULT_CANDIDATE_CHILD, MG_FAULT_CANDIDATE_CHILD_PROGRAM, dir, {QStringLiteral("returned")}, folder);
         QVERIFY2(r.ok, qPrintable(r.why));
         const Json& ready = r.ready;
         {
@@ -246,7 +247,7 @@ private slots:
         // A provider result killed before its receipt committed (MG-559 point) does not satisfy the candidate oracle.
         QTemporaryDir dir;
         std::string folder;
-        const ChildRun r = runChild(MG_FAULT_DISPATCH_CHILD, dir, {QStringLiteral("receipt-in-transaction")}, folder);
+        const ChildRun r = runChild(MG_FAULT_DISPATCH_CHILD, MG_FAULT_DISPATCH_CHILD_PROGRAM, dir, {QStringLiteral("receipt-in-transaction")}, folder);
         QVERIFY2(r.ok, qPrintable(r.why));
         QVERIFY(!receiptViolations(folder, "0000", 1).empty());
         // A resend is reported.
@@ -262,7 +263,7 @@ private slots:
         // A duplicated role candidate (stored a second time) is reported by the exactly-once rule.
         QTemporaryDir dir2;
         std::string folder2;
-        const ChildRun r2 = runChild(MG_FAULT_CANDIDATE_CHILD, dir2, {QStringLiteral("returned")}, folder2);
+        const ChildRun r2 = runChild(MG_FAULT_CANDIDATE_CHILD, MG_FAULT_CANDIDATE_CHILD_PROGRAM, dir2, {QStringLiteral("returned")}, folder2);
         QVERIFY2(r2.ok, qPrintable(r2.why));
         auto store = openSong(folder2);
         ws::IdGenerator ids;
@@ -275,5 +276,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCrashAfterCandidate)
+MG_QTEST_MAIN(test_crash_after_candidate, TestCrashAfterCandidate)
 #include "test_crash_after_candidate.moc"

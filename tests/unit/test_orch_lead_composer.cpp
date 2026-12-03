@@ -2,6 +2,7 @@
 // optional provider (offline and scripted mock only; no network) and delivery through the MG-202 state.
 // Durations are checked against an independent oracle (seconds = bars x quarters-per-bar x 60 / tempo) and the
 // compiled score of record.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -578,5 +579,5 @@ void TestOrchLeadComposer::budgetExhausted() {
     QVERIFY(q.provenance.fallbackReason.find("time") != std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestOrchLeadComposer)
+MG_QTEST_GUILESS_MAIN(test_orch_lead_composer, TestOrchLeadComposer)
 #include "test_orch_lead_composer.moc"

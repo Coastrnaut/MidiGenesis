@@ -1,6 +1,7 @@
 // MG-516 studio track mixer (offscreen, logical playback): song values are one undo step each and reach the score;
 // preview-only values never touch the document; the state column explains solo/mute in words; the main transport
 // renders the preview mix and is invalidated by preview changes.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QLabel>
@@ -231,5 +232,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestTrackMixer)
+MG_QTEST_MAIN(test_track_mixer, TestTrackMixer)
 #include "test_track_mixer.moc"

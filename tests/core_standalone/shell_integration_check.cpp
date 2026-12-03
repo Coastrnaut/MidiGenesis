@@ -3,6 +3,7 @@
 //   missing value, unrelated arguments; the unknown message names the value and both accepted names;
 // - preference table: shared groups, per-shell keys, exact key before prefix, unknown key, no duplicate keys;
 // - dock arrangement key per shell; parity report counting and summary.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -17,7 +18,7 @@ using namespace mg::shell;
 static_assert(kDefaultShell == (kStudio2IsDefault ? kStudio2Shell : kClassicShell));
 static_assert(kClassicShell != kStudio2Shell);
 
-int main() {
+MG_TEST_MAIN(shell_integration_check) {
     // ---- startup choice ----
     struct Row {
         std::vector<std::string> args;

@@ -1,5 +1,6 @@
 // MG-517 per-track meters (core): every level is a measurement of rendered samples. The oracle below recomputes peak
 // and RMS directly from an independent render of each stem; inactive tracks have no windows; clipping latches.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -262,5 +263,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMeters)
+MG_QTEST_GUILESS_MAIN(test_meters, TestMeters)
 #include "test_meters.moc"

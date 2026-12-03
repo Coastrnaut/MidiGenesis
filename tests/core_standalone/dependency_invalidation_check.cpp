@@ -1,13 +1,14 @@
 // Qt-free MG-364 dependency invalidation check (mg_core only; every preset including core-only): a chord change in
 // bar 10 makes a chorus task (bars 9..16, reads harmony) stale with reason "harmony bars 10" and leaves a verse task
 // retained; read sets round-trip through JSON; a no-op change is empty.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/orchestration/dependency_invalidation.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
-int main() {
+MG_TEST_MAIN(dependency_invalidation_check) {
     using namespace mg;
     using namespace mg::orch;
     Composition c;

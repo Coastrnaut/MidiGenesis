@@ -1,6 +1,7 @@
 // MG-271 structure adherence: planted violations with exact regions and hard/soft categories, satisfied
 // pieces, plan / compose-request conversion, explicit exclusions and invalid requests. Written before the
 // implementation. 4/4, 120 BPM, PPQ 480 (one bar = 1920 ticks). Fixtures are synthetic; no prompt set is read.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -326,5 +327,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestStructureAdherence)
+MG_QTEST_GUILESS_MAIN(test_structure_adherence, TestStructureAdherence)
 #include "test_structure_adherence.moc"

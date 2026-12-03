@@ -1,5 +1,6 @@
 // MG-518 render cache (core): keys cover every input that changes the sound, scopes never mix, invalidation drops
 // edits/proposals/instrument changes, memory is bounded by bytes with LRU eviction, and the cache is thread-safe.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <random>
@@ -181,5 +182,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestRenderCache)
+MG_QTEST_GUILESS_MAIN(test_render_cache, TestRenderCache)
 #include "test_render_cache.moc"

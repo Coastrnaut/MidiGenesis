@@ -2,6 +2,7 @@
 // duplicates, limbs, hi-hat), hits per bar and fills, genre-sensitive candidates with density control and fills,
 // locks, proposals through the MG-202 state and provider commentary. Fixtures are original inline MGL plans (PPQ 96,
 // 4/4 = 384 ticks per bar). Oracles recount keys, channel, grid offsets, limbs and hits per bar from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -529,5 +530,5 @@ void TestOrchPercussion::providerCommentary() {
     QCOMPARE(orch::percussionReviewToJson(offline).dump(), orch::percussionReviewToJson(orch::analysePercussion(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchPercussion)
+MG_QTEST_GUILESS_MAIN(test_orch_percussion, TestOrchPercussion)
 #include "test_orch_percussion.moc"

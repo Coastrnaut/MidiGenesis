@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = os.environ.get("MG_BASELINE_TOOL", "")
+PROGRAM = os.environ.get("MG_BASELINE_TOOL_PROGRAM", "")  # runner program name: `<runner> NAME check ...`
 
 
 @unittest.skipUnless(TOOL, "MG_BASELINE_TOOL not set")
@@ -24,7 +25,7 @@ class BaselineToolTest(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def check(self):
-        return subprocess.run([TOOL, "check", str(self.tmp)], capture_output=True, text=True, timeout=300)
+        return subprocess.run([TOOL, *([PROGRAM] if PROGRAM else []), "check", str(self.tmp)], capture_output=True, text=True, timeout=300)
 
     def test_unchanged_copy_passes(self):
         r = self.check()

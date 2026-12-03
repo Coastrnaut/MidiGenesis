@@ -1,5 +1,6 @@
 // MG-368 on a real SQLite workspace file: milestones, milestone decisions and staging records are identical after
 // close and reopen, the reopened session still gates starts by milestone, and main is unchanged. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -95,5 +96,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCollaborativeSqlite)
+MG_QTEST_GUILESS_MAIN(test_collaborative_sqlite, TestCollaborativeSqlite)
 #include "test_collaborative_sqlite.moc"

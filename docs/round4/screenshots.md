@@ -55,7 +55,7 @@ cmake --build --preset windows-msvc-release --target screenshot_inventory -j 6
 # 1. Check the plan offscreen first (no window, no image):
 ctest --preset windows-msvc-release -R "screenshot" --output-on-failure
 # 2. Native capture (windows appear on the desktop; registry keys are snapshotted and restored when changed):
-python -I scripts/screenshot_inventory.py capture --tool build/windows-msvc/Release/screenshot_inventory.exe --raw build/screenshot-raw-609 --models-dir models/manifests
+python -I scripts/screenshot_inventory.py capture --tool build/windows-msvc/Release/mg_studio_tests.exe --program screenshot_inventory --raw build/screenshot-raw-609 --models-dir models/manifests
 # 3. Manifest with hashes, coverage and the PNGs that fit the 5 MB budget:
 python -I scripts/screenshot_inventory.py build --feature MG-609 --raw build/screenshot-raw-609 --evidence .autonomy/evidence/MG-609/native-<UTC timestamp>
 # 4. Check both manifests (MG-302 stays valid):

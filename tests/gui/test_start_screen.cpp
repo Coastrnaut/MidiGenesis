@@ -11,6 +11,7 @@
 //   an empty list says so; attaching a song workspace records it first.
 // - Accessibility: every named control has an accessible name and description; Tab order; colours from the token
 //   palette (no style sheet) in light, dark and high contrast. No network object is created.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
@@ -461,5 +462,5 @@ void TestStartScreen::themeTokens() {
     }
 }
 
-QTEST_MAIN(TestStartScreen)
+MG_QTEST_MAIN(test_start_screen, TestStartScreen)
 #include "test_start_screen.moc"

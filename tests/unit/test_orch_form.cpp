@@ -4,6 +4,7 @@
 // climax candidates; locks, proposals through the MG-202 state and provider commentary. Fixtures are original inline
 // MGL plans and hand-built notes (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this file recomputes the similarity
 // and the unchanged notes from note lists.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -732,5 +733,5 @@ void TestOrchForm::providerCommentary() {
     QCOMPARE(orch::formReviewToJson(offline).dump(), orch::formReviewToJson(orch::analyseForm(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchForm)
+MG_QTEST_GUILESS_MAIN(test_orch_form, TestOrchForm)
 #include "test_orch_form.moc"

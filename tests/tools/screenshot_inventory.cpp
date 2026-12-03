@@ -27,6 +27,7 @@
 // --dry-run forces the offscreen platform BEFORE the application starts (no window can appear on a desktop), walks the
 // same states, writes no image and writes DIR/plan.json (the planned captures) instead of capture.json; the script's
 // plan-check verifies it (CTest test_screenshot_inventory_plan). --round4-only runs only the Round 4 pass (tests).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
@@ -1183,7 +1184,7 @@ struct Round4 {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
     // MG-609: the dry-run must never show a window, so the offscreen platform is chosen before the application exists.
     for (int i = 1; i < argc; ++i)
         if (std::strcmp(argv[i], "--dry-run") == 0) g_dryRun = true;

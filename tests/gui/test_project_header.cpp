@@ -6,6 +6,7 @@
 // Edit > Retry save) until a commit succeeds; a second window on the same workspace is "Read-only"; legacy mode never
 // shows a revision number; the header equals the Qt-free core function for its input; the classic window has no
 // header and keeps its status-bar badge; no network object exists after refreshes.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QLabel>
 #include <QNetworkAccessManager>
@@ -252,5 +253,5 @@ void TestProjectHeader::legacyNeverNumbers() {
     QVERIFY(matchesCore(h));
 }
 
-QTEST_MAIN(TestProjectHeader)
+MG_QTEST_MAIN(test_project_header, TestProjectHeader)
 #include "test_project_header.moc"

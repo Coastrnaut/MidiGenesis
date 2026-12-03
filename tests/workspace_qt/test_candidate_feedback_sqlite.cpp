@@ -1,6 +1,7 @@
 // MG-503 candidate annotations and MG-504 preference choices on a real SQLite song file: annotations saved through the workspace service survive
 // closing and reopening the file (also read-only, where saving is refused) with identical versions, times and text,
 // and saving changed no branch head.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -118,5 +119,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCandidateFeedbackSqlite)
+MG_QTEST_MAIN(test_candidate_feedback_sqlite, TestCandidateFeedbackSqlite)
 #include "test_candidate_feedback_sqlite.moc"

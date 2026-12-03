@@ -1,6 +1,7 @@
 // MG-172 Models panel provider settings and studio consent wiring (offscreen). Keys are fake and live in an
 // in-memory credential store, except one Windows Credential Manager round trip on a unique test target that is
 // deleted afterwards. The only server contacted is a 127.0.0.1 mock. No real network call, no real key.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QFile>
@@ -367,5 +368,5 @@ void TestProviderPanel::providerProfilesPersistWithoutSecrets() {
     QVERIFY(!bytes.contains(kFakeKey));
 }
 
-QTEST_MAIN(TestProviderPanel)
+MG_QTEST_MAIN(test_provider_panel, TestProviderPanel)
 #include "test_provider_panel.moc"

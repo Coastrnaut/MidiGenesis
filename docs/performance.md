@@ -55,8 +55,8 @@ figures.
 ```powershell
 cmake --build --preset windows-msvc-release
 $env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"
-build\windows-msvc\Release\bench_tool.exe pipeline 30 $env:TEMP\mg-bench
-build\windows-msvc\Release\bench_tool.exe compose 50
+build\windows-msvc\Release\mg_qt_tests.exe bench_tool pipeline 30 $env:TEMP\mg-bench
+build\windows-msvc\Release\mg_qt_tests.exe bench_tool compose 50
 ```
 
 ## Core workload profile and budgets (MG-289)
@@ -113,6 +113,6 @@ links no network code).
 
 ```powershell
 cmake --build --preset windows-msvc-release --target profile_tool
-build\windows-msvc\tests\Release\profile_tool.exe check . --tier ceiling
-build\windows-msvc\tests\Release\profile_tool.exe baseline . --out docs\benchmarks\perf-baseline-v2.json --revision <sha> --load-note "<load>"
+build\windows-msvc\Release\mg_core_tests.exe profile_tool check . --tier ceiling
+build\windows-msvc\Release\mg_core_tests.exe profile_tool baseline . --out docs\benchmarks\perf-baseline-v2.json --revision <sha> --load-note "<load>"
 ```

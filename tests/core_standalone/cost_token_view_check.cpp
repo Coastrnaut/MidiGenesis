@@ -3,6 +3,7 @@
 // shown as zero; totals with unknowns are lower bounds; an attempt at another provider profile in the same period adds
 // up instead of resetting; a renewal opens a new period and leaves the old one unchanged; the view writes nothing.
 // Scripted ledger rows only: no provider is called.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <map>
@@ -85,7 +86,7 @@ const CapRow* cap(const CostTokenView& v, const std::string& scope, CapDimension
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(cost_token_view_check) {
     // ---- formatting table (FR-003) ----
     CT_CHECK(formatCostMicros(std::nullopt, "USD") == "unknown");
     CT_CHECK(formatCostMicros(0, "USD") == "0.00 USD");

@@ -3,6 +3,7 @@
 // chosen by the test, a fold that blocks on a latch): requests return at once, one request is queued at a time, busy or
 // partial folds are deferred, a busy engine error is deferred, other errors pass through, the save status observed
 // around maintenance is unchanged, stop refuses new requests, and a store without journal support reports nothing to do.
+#include "mg_test_main.h"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -181,7 +182,7 @@ int checkWorker() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_journal_maintenance_core_check) {
     if (checkPolicy()) return 1;
     if (checkWorker()) return 1;
     std::puts("workspace_journal_maintenance_check: OK");

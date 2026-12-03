@@ -8,6 +8,7 @@
 // overlapping entries, local header mismatch, truncation). After every refusal: no target folder, no staging folder and
 // no file named evil or x anywhere in the test folder or its parent. Real exports and imports are tested by
 // tests/workspace_qt/test_workspace_archive_import.cpp.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -306,7 +307,7 @@ int checkHostile() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_archive_import_core_check) {
     std::mt19937 rng(std::random_device{}());
     const fs::path outer = fs::temp_directory_path() / ("mg_import_check_" + std::to_string(rng()));
     g_root = outer / "inner";

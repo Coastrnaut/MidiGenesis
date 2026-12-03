@@ -4,6 +4,7 @@
 // meters and start bars. Accent keeps onsets, durations and pitches; template grooves keep each note in its bar; feels keep
 // pitch and duration. rhythm.apply creates workspace candidates only through MGL transactions and keeps meters, sections and
 // total bars.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -408,5 +409,5 @@ void TestMcpRhythm::applyRefusals() {
     QCOMPARE(g.ws()->session(og.session)->candidates.size(), std::size_t{0});
 }
 
-QTEST_MAIN(TestMcpRhythm)
+MG_QTEST_MAIN(test_mcp_rhythm, TestMcpRhythm)
 #include "test_mcp_rhythm.moc"

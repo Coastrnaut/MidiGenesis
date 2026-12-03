@@ -3,6 +3,7 @@
 // generator code, must hold for its strategy over seeds and metres, and must fail for the other five strategies and
 // for comparable existing bass strategies. The guide lead is re-derived here from the spec text.
 // Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -399,5 +400,5 @@ void TestBassInteraction::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestBassInteraction)
+MG_QTEST_GUILESS_MAIN(test_bass_interaction, TestBassInteraction)
 #include "test_bass_interaction.moc"

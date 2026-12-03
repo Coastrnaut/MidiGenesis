@@ -3,6 +3,7 @@
 // only by colour (0 audit defects) in all three themes; a planted duplicate is detected; the timeline draw list uses
 // the catalogue's clip and marker outlines (locked clip Dashed); the board has one tile per state, tiles of a surface
 // share one colour and do not overlap.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -17,7 +18,7 @@
 using namespace mg;
 using namespace mg::tl;
 
-int main() {
+MG_TEST_MAIN(noncolor_cues_check) {
     const auto& pal = roll::TrackPalette::builtin();
     for (roll::Theme th : {roll::Theme::Light, roll::Theme::Dark, roll::Theme::HighContrast}) {
         const auto cat = cueCatalog(pal, th);

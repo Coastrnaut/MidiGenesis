@@ -2,6 +2,7 @@
 // drops the content, keeps the reported usage (and the budget ledger entry), never echoes model text and is not
 // retryable; clean responses pass byte-identically; isolation limits can be tuned but never disabled. Scripted mock
 // adapters only (never a real model).
+#include "mg_test_main.h"
 #include <QtTest>
 #include <memory>
 
@@ -140,5 +141,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ResponseIsolationChainTest)
+MG_QTEST_GUILESS_MAIN(test_response_isolation_chain, ResponseIsolationChainTest)
 #include "test_response_isolation_chain.moc"

@@ -5,6 +5,7 @@
 // known criterion are last and say why; diversity penalizes the near-duplicate by exactly diversity x similarity and the
 // explanation names the earlier position; identical inputs give identical rankings (twice, reopen, read-only); the
 // inputs hash follows the inputs; refusals; nothing is written; 64-candidate timing printed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -224,7 +225,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(variant_ranking_check) {
     try {
         return run();
     } catch (const std::exception& e) {

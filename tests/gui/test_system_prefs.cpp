@@ -4,6 +4,7 @@
 // - Pinned and follow modes are checked with injected host values (pure resolution), with the live readings, and on a
 //   real studio window: pinned gives the Windows defaults whatever the host says; follow passes the host value through;
 //   explicit test injections win in both modes.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QTemporaryDir>
@@ -146,5 +147,5 @@ void TestSystemPrefs::injectionWinsWhenPinned() {
     QCOMPARE(w.textScale()->effectivePercent(), 150);
 }
 
-QTEST_MAIN(TestSystemPrefs)
+MG_QTEST_MAIN(test_system_prefs, TestSystemPrefs)
 #include "test_system_prefs.moc"

@@ -1,6 +1,7 @@
 // MG-361 Qt-free check: per-role MCP tool sets validate against the in-app registry (built-in + song-workspace tools),
 // stay within the strict-mode limits and offer no inadmissible tool; a role context builds from the base revision of a
 // session task. Links mg_mcp/mg_core only and runs in every preset, including the core-only one. No provider is called.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/mcp/role_tools.h"
@@ -19,7 +20,7 @@ void check(bool ok, const char* what) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(role_tools_check) {
     using namespace mg;
     using namespace mg::orch;
 

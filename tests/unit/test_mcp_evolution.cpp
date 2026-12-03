@@ -3,6 +3,7 @@
 // that the same request in a fresh workspace gives the same lineage and candidate revisions, and that each stored candidate is
 // recreated exactly by applying its recorded transaction with candidate.create. Ranking and previews (mutation, crossover,
 // refinement) are compared with library calls on copies; locked material and the project revision never change.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -333,5 +334,5 @@ void TestMcpEvolution::refinePreview() {
     QCOMPARE(mgl::revisionOf(f.ws()->session(o.session)->open.at(o.project).project), o.revision);
 }
 
-QTEST_MAIN(TestMcpEvolution)
+MG_QTEST_MAIN(test_mcp_evolution, TestMcpEvolution)
 #include "test_mcp_evolution.moc"

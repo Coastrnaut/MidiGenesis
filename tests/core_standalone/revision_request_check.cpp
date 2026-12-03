@@ -8,6 +8,7 @@
 // matches; the dispatch record exists before the reply is handled; a reply outside the region is refused; an unanswered
 // dispatch is uncertain after reopen and is not resent without the person's charge acknowledgement; a valid reply
 // stores a child with the provider profile and model label; reopen lists every request from records; read-only refuses.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -39,7 +40,7 @@ StableId noteAt(const Composition& c, Tick start, int pitch) {
 }
 }  // namespace
 
-int run() {
+static int run() {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "revise", ids).take();
@@ -242,7 +243,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(revision_request_check) {
     try {
         return run();
     } catch (const std::exception& e) {

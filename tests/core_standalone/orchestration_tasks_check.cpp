@@ -1,5 +1,6 @@
 // MG-357..MG-361 Qt-free check: the durable orchestration task model links and runs against mg_core alone (built and
 // run in every preset, including the core-only one). No provider is ever called.
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/orchestration/session_service.h"
@@ -19,7 +20,7 @@ void check(bool ok, const char* what) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(orchestration_tasks_check) {
     using namespace mg;
     using namespace mg::orch;
 

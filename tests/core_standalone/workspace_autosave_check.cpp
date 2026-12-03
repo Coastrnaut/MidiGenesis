@@ -9,6 +9,7 @@
 // oracle at every step ("saved" names the stored head), sticky storage failure (pending kept, critical persistence
 // unavailable, no timer retry, explicit retry stores), refusals (locked material, read-only store) that discard the
 // pending copy without a failure, no-change edits, and flush before undo.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -515,7 +516,7 @@ int checkAsyncStore() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_autosave_core_check) {
     if (checkAsyncStore()) return 1;
     if (checkOptions()) return 1;
     if (checkSingleEditDebounce()) return 1;

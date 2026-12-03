@@ -2,6 +2,7 @@
 // checked with a controllable clock against hand-computed oracles: refusal exactly after the burst, refill at the configured rate,
 // lifetime totals, the server-wide bucket across sessions, the argument size bound, and that refused or denied calls run nothing,
 // consume nothing and are audited.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <chrono>
@@ -199,5 +200,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMcpQuotas)
+MG_QTEST_GUILESS_MAIN(test_mcp_quotas, TestMcpQuotas)
 #include "test_mcp_quotas.moc"

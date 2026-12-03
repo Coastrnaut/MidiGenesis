@@ -1,4 +1,5 @@
 // Adversarial fixture for the sandbox (MG-096). Each mode attempts something the sandbox must deny or stop.
+#include "mg_test_main.h"
 #include <winsock2.h>
 #include <windows.h>
 
@@ -9,7 +10,7 @@
 
 #pragma comment(lib, "ws2_32.lib")
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(adversarial_worker, int argc, char** argv) {
     std::string mode = argc > 1 ? argv[1] : "ok";
     if (mode == "ok") { std::printf("HELLO\n"); return 0; }
     if (mode == "net") {

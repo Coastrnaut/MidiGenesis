@@ -2,6 +2,7 @@
 // failed (uncertain outcome) never shows "saved" before it is confirmed; the next retry confirms it - saved, naming the
 // stored head, no second version - while a head with different music (another writer) still follows the MG-342 stale
 // refusal rule unchanged.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -36,7 +37,7 @@ std::string canon(const mg::Composition& c) { return mg::toJson(c).dump(); }
 std::size_t versions(WorkspaceService& s) { return s.history("main", kMaxHistoryLimit).value().size(); }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(fault_autosave_uncertain_core_check) {
     // 1. Uncertain commit, then a confirming retry.
     {
         MemoryWorkspaceStore store;

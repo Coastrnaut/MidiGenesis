@@ -2,6 +2,7 @@
 // With snapping on, a drag puts the pressed note exactly on the grid; Alt bypasses snapping for the gesture; Right/Left
 // nudge by one grid position; division lines are drawn only when snapping is on; a quantize preview is read-only
 // (overlay + summary text) and applying it is one undo step; the default (snap off) keeps raw-delta editing.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -185,5 +186,5 @@ void TestLayeredRollSnap::quantizePreviewThenApply() {
     QVERIFY(r.view.quantizePreviewChanges().empty());
 }
 
-QTEST_MAIN(TestLayeredRollSnap)
+MG_QTEST_MAIN(test_layered_roll_snap, TestLayeredRollSnap)
 #include "test_layered_roll_snap.moc"

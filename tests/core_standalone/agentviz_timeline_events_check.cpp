@@ -3,6 +3,7 @@
 // rectangles checks that a click resolves to exactly the event drawn there (proposal markers on top), and every
 // event's region selection equals the bars and tracks of its stored assignment (MG-435 selectBars). Unknown tracks are
 // refused, never widened; reading writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -50,7 +51,7 @@ Composition song() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agentviz_timeline_events_check) {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "events").take();
     auto person = ws::DocumentBridge::attach(svc).take();

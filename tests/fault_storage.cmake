@@ -3,22 +3,21 @@
 
 # MG-563: disk full and access failure during autosave. Core: an uncertain commit (published, then reported failed) is
 # confirmed by the next retry without a second version; the stale rule is unchanged for different music.
-add_executable(fault_autosave_uncertain_core_check core_standalone/fault_autosave_uncertain_check.cpp)
+mg_test_program(mg_core_tests fault_autosave_uncertain_core_check core_standalone/fault_autosave_uncertain_check.cpp)
 target_link_libraries(fault_autosave_uncertain_core_check PRIVATE mg_core)
 mg_apply_flags(fault_autosave_uncertain_core_check)
-add_test(NAME core.fault_autosave_uncertain_standalone COMMAND fault_autosave_uncertain_core_check)
+add_test(NAME core.fault_autosave_uncertain_standalone COMMAND mg_core_tests fault_autosave_uncertain_core_check)
 set_tests_properties(core.fault_autosave_uncertain_standalone PROPERTIES PASS_REGULAR_EXPRESSION "fault_autosave_uncertain_check: OK")
 # Real SQLite: injection matrix (4 codes x every statement x before/after) with an independent oracle, quota by the
 # engine page limit, a lock held by a real child process, real read-only attribute and deny ACEs, checkpoint faults,
 # recovery copy and archive export offered for every kind.
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
-    add_executable(fault_lock_holder tools/fault_lock_holder.cpp)
+    mg_test_program(mg_qt_tests fault_lock_holder tools/fault_lock_holder.cpp)
     target_link_libraries(fault_lock_holder PRIVATE Qt6::Core Qt6::Sql)
     mg_apply_flags(fault_lock_holder)
-    mg_add_qtest(test_fault_disk_access workspace_qt/test_fault_disk_access.cpp)
+    mg_add_qtest(mg_qt_tests test_fault_disk_access workspace_qt/test_fault_disk_access.cpp)
     target_link_libraries(test_fault_disk_access PRIVATE mg_workspace_qt advapi32)
-    target_compile_definitions(test_fault_disk_access PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:fault_lock_holder>")
-    add_dependencies(test_fault_disk_access fault_lock_holder)
+    target_compile_definitions(test_fault_disk_access PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="fault_lock_holder")
     set_tests_properties(test_fault_disk_access PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
 endif()
 
@@ -26,7 +25,7 @@ endif()
 # positions, every stored blob, every n-th backup and archive byte, truncated and damaged write-ahead journals); verdict
 # detected / harmless (byte-identical tables) / silent (never); write refusal, read-only inspection and restore-as-new.
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
-    mg_add_qtest(test_fault_corruption workspace_qt/test_fault_corruption.cpp)
+    mg_add_qtest(mg_qt_tests test_fault_corruption workspace_qt/test_fault_corruption.cpp)
     target_link_libraries(test_fault_corruption PRIVATE mg_workspace_qt Qt6::Sql)
     set_tests_properties(test_fault_corruption PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
 endif()
@@ -35,7 +34,7 @@ endif()
 # edits/undo and the assistant's stage/approve (disjoint and colliding), then seeded randomized real-thread runs; an
 # independent history oracle (committed on parent, approval = parent + suggestion, no overwrite of later manual changes).
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
-    mg_add_qtest(test_fault_edit_race workspace_qt/test_fault_edit_race.cpp)
+    mg_add_qtest(mg_qt_tests test_fault_edit_race workspace_qt/test_fault_edit_race.cpp)
     target_link_libraries(test_fault_edit_race PRIVATE mg_workspace_qt)
     set_tests_properties(test_fault_edit_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
 endif()
@@ -52,12 +51,11 @@ endif()
 # fault_portable_import (workspace adapter only: no cipher, no credential store, no provider code) imports it with another
 # user profile, working directory and a target path with spaces and non-ASCII characters; canonical states must match.
 if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
-    add_executable(fault_portable_import tools/fault_portable_import.cpp)
+    mg_test_program(mg_qt_tests fault_portable_import tools/fault_portable_import.cpp)
     target_link_libraries(fault_portable_import PRIVATE mg_workspace_qt)
     target_include_directories(fault_portable_import PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     mg_apply_flags(fault_portable_import)
     target_link_libraries(test_fault_archive_portability PRIVATE mg_workspace_qt)
-    target_compile_definitions(test_fault_archive_portability PRIVATE MG_PORTABLE_IMPORT="$<TARGET_FILE:fault_portable_import>")
-    add_dependencies(test_fault_archive_portability fault_portable_import)
+    target_compile_definitions(test_fault_archive_portability PRIVATE MG_PORTABLE_IMPORT="$<TARGET_FILE:mg_qt_tests>" MG_PORTABLE_IMPORT_PROGRAM="fault_portable_import")
     set_tests_properties(test_fault_archive_portability PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()

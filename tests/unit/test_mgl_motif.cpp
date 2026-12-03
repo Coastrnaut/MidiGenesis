@@ -2,6 +2,7 @@
 // Acceptance: stable motif identity and exact transforms; circular references refused. Oracles and golden identities
 // come from tests/fixtures/mgl/motif/ (computed outside the implementation); the test also re-derives identities with
 // its own FNV-1a. Slots are defined out of line (moc and raw strings).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -435,5 +436,5 @@ void TestMglMotif::seededFuzz() {
     QVERIFY(accepted > 50);
 }
 
-QTEST_GUILESS_MAIN(TestMglMotif)
+MG_QTEST_GUILESS_MAIN(test_mgl_motif, TestMglMotif)
 #include "test_mgl_motif.moc"

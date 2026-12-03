@@ -1,6 +1,7 @@
 // MG-475 result summary panel (offscreen): spoken names; counts; one row per stored output with the outcome as a word
 // and the recorded reason ("no reason recorded" when none); the artifact column names the stored record; viewing
 // stores nothing; an unknown session is reported.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QTableWidget>
 #include <QtTest>
@@ -73,5 +74,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestResultSummaryPanel)
+MG_QTEST_MAIN(test_result_summary_panel, TestResultSummaryPanel)
 #include "test_result_summary_panel.moc"

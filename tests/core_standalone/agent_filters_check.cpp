@@ -4,6 +4,7 @@
 // records only; visible records and every facet count equal a brute-force oracle written independently here over a
 // fixed matrix and 300 generated filters; summaries; provider labels never substitute a profile; filtering writes no
 // event; a damaged session is a note and is not counted; 512 records with five facets are filtered within 50 ms.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -96,7 +97,7 @@ int compareWithOracle(const std::vector<AgentRecord>& recs, const AgentFilter& f
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agent_filters_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "filters", ids).take();

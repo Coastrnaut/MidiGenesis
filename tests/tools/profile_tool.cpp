@@ -14,6 +14,7 @@
 // peak working set <= 4 * base + 512 MiB. Tight tier (opt-in, optimized builds only): p50 <= 1.5 * base + 5 ms,
 // p95 <= 2.5 * base_p95 + 10 ms, peak working set <= 1.5 * base + 32 MiB. The idle workload has a memory budget only.
 // Every repetition must produce the same output hash. Numbers describe only the machine they were measured on.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -404,7 +405,7 @@ std::string selfPath() {
 }
 
 std::optional<Stats> spawn(const fs::path& repo, const std::string& name, int warmup, int reps, std::string& err) {
-    const std::string cmd = "\"\"" + selfPath() + "\" run \"" + repo.string() + "\" " + name + " " + std::to_string(warmup) + " " + std::to_string(reps) + "\"";
+    const std::string cmd = "\"\"" + selfPath() + "\" profile_tool run \"" + repo.string() + "\" " + name + " " + std::to_string(warmup) + " " + std::to_string(reps) + "\"";
 #ifdef _WIN32
     FILE* p = _popen(cmd.c_str(), "r");
 #else
@@ -759,7 +760,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(profile_tool, int argc, char** argv) {
     std::vector<std::string> a(argv + 1, argv + argc);
     if (a.size() == 1 && a[0] == "selftest") return runSelftest();
     if (a.size() < 2) return usage();

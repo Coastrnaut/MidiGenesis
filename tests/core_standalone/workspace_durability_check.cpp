@@ -3,6 +3,7 @@
 // tracker state machine (saved only from a commit result, sticky failure, concurrent updates) and the writer-queue
 // integration: a store decorator observes the tracker at the moment the transaction commits (must be "saving", never
 // "saved"), and an injected commit failure leaves the tracker failed and the head unchanged.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -317,7 +318,7 @@ int checkQueueIntegration() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_durability_core_check) {
     if (checkClassification()) return 1;
     if (checkNetworkPaths()) return 1;
     if (checkPayload()) return 1;

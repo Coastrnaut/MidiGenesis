@@ -10,6 +10,7 @@
 //    and pitched key audition through the shared transport on the track's channel, playhead from the song transport;
 //  - stable colours: every drawn note keeps its track ID's palette colour across reorder and hide/show;
 //  - nativeCapture (MIDIGENESIS_GATE_CAPTURE set): grabs keyboard + roll on the running platform into a PNG (evidence).
+#include "mg_test_main.h"
 #include <QHBoxLayout>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -380,5 +381,5 @@ void TestLayeredRollGate::nativeCapture() {
           img.width(), img.height(), std::thread::hardware_concurrency());
 }
 
-QTEST_MAIN(TestLayeredRollGate)
+MG_QTEST_MAIN(test_layered_roll_gate, TestLayeredRollGate)
 #include "test_layered_roll_gate.moc"

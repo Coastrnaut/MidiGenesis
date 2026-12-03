@@ -1,81 +1,84 @@
-# Test layout: core_standalone (no Qt, proves MG-009 boundary) + QtTest suites per module.
+# Test layout: core_standalone (no Qt, proves MG-009 boundary) + QtTest suites per module. Every test program is
+# declared with mg_test_program(<runner> <name> ...) and linked into one of three runners (mg_core_tests, mg_qt_tests,
+# mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 
-add_executable(core_standalone_check core_standalone/main.cpp)
+mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
 target_link_libraries(core_standalone_check PRIVATE mg_core)
 mg_apply_flags(core_standalone_check)
-add_test(NAME core.standalone COMMAND core_standalone_check)
+add_test(NAME core.standalone COMMAND mg_core_tests core_standalone_check)
 
 # MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
-add_executable(mgl_core_check core_standalone/mgl_check.cpp)
+mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)
 target_link_libraries(mgl_core_check PRIVATE mg_core)
 mg_apply_flags(mgl_core_check)
-add_test(NAME core.mgl_standalone COMMAND mgl_core_check)
+add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
-add_executable(provider_routing_check core_standalone/provider_routing_check.cpp)
+mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
-add_test(NAME core.provider_routing COMMAND provider_routing_check)
+add_test(NAME core.provider_routing COMMAND mg_core_tests provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
 # MG-587: Qt-free one-step Claude connect decisions (scripted mock models port; every preset incl. core-only).
-add_executable(claude_connect_check core_standalone/claude_connect_check.cpp)
+mg_test_program(mg_core_tests claude_connect_check core_standalone/claude_connect_check.cpp)
 target_link_libraries(claude_connect_check PRIVATE mg_core)
 mg_apply_flags(claude_connect_check)
-add_test(NAME core.claude_connect COMMAND claude_connect_check)
+add_test(NAME core.claude_connect COMMAND mg_core_tests claude_connect_check)
 set_tests_properties(core.claude_connect PROPERTIES PASS_REGULAR_EXPRESSION "claude_connect_check: OK")
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
-add_executable(model_parameters_check core_standalone/model_parameters_check.cpp)
+mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
 mg_apply_flags(model_parameters_check)
-add_test(NAME core.model_parameters COMMAND model_parameters_check)
+add_test(NAME core.model_parameters COMMAND mg_core_tests model_parameters_check)
 set_tests_properties(core.model_parameters PROPERTIES PASS_REGULAR_EXPRESSION "model_parameters_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
-add_executable(orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
+mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
 mg_apply_flags(orchestration_tasks_check)
-add_test(NAME core.orchestration_tasks COMMAND orchestration_tasks_check)
+add_test(NAME core.orchestration_tasks COMMAND mg_core_tests orchestration_tasks_check)
 set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
 # MG-361: per-role MCP tool sets and role context (links mg_mcp; every preset incl. core-only).
-add_executable(role_tools_check core_standalone/role_tools_check.cpp)
+mg_test_program(mg_core_tests role_tools_check core_standalone/role_tools_check.cpp)
 target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
-add_test(NAME core.role_tools COMMAND role_tools_check)
+add_test(NAME core.role_tools COMMAND mg_core_tests role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
 # MG-611: role tool sets v2, song tools, tool-use prompts and the tool path of role tasks (mock providers only).
-add_executable(role_tool_use_check core_standalone/role_tool_use_check.cpp)
+mg_test_program(mg_core_tests role_tool_use_check core_standalone/role_tool_use_check.cpp)
 target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
-add_test(NAME core.role_tool_use COMMAND role_tool_use_check)
+add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
 # MG-611 follow-up: resumable role tool loops (stable loop ids, replay, unknown-outcome decision, budget carry-over).
-add_executable(role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
+mg_test_program(mg_core_tests role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
 target_link_libraries(role_loop_resume_check PRIVATE mg_core)
 mg_apply_flags(role_loop_resume_check)
-add_test(NAME core.role_tool_loop_resume COMMAND role_loop_resume_check)
+add_test(NAME core.role_tool_loop_resume COMMAND mg_core_tests role_loop_resume_check)
 set_tests_properties(core.role_tool_loop_resume PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_resume_check: OK")
 # Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
-add_executable(orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
+mg_test_program(mg_core_tests orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
 target_link_libraries(orchestration_headers_check PRIVATE mg_core)
 mg_apply_flags(orchestration_headers_check)
-add_test(NAME core.orchestration_headers COMMAND orchestration_headers_check)
+add_test(NAME core.orchestration_headers COMMAND mg_core_tests orchestration_headers_check)
 set_tests_properties(core.orchestration_headers PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_headers_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
-add_executable(mcp_core_check core_standalone/mcp_check.cpp)
+mg_test_program(mg_core_tests mcp_core_check core_standalone/mcp_check.cpp)
 target_link_libraries(mcp_core_check PRIVATE mg_mcp)
 target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 mg_apply_flags(mcp_core_check)
-add_test(NAME core.mcp_standalone COMMAND mcp_core_check)
+add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
-add_executable(mcp_export_dump tools/mcp_export_dump.cpp)
+mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
 target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
 mg_apply_flags(mcp_export_dump)
 add_test(NAME mcp.export_musicxml_xsd
-    COMMAND ${CMAKE_COMMAND} "-DDUMP=$<TARGET_FILE:mcp_export_dump>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+    COMMAND ${CMAKE_COMMAND} "-DDUMP=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=mcp_export_dump" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
             "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mcp_musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_musicxml_xsd_test.cmake")
 set_tests_properties(mcp.export_musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "mcp_musicxml_xsd: OK")
@@ -114,7 +117,7 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 # MG-611: docs/round4/role-toolsets.md equals the document generated from the core role tool table.
 if(Python3_EXECUTABLE)
     add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
-             --exe $<TARGET_FILE:role_tool_use_check>)
+             --exe $<TARGET_FILE:mg_core_tests> --program role_tool_use_check)
     set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK")
 endif()
 if(Python3_EXECUTABLE)
@@ -163,268 +166,268 @@ add_test(NAME mcp.tool_catalog_current
 set_tests_properties(mcp.tool_catalog_current PROPERTIES PASS_REGULAR_EXPRESSION "mcp_catalog: OK")
 
 # MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
-add_executable(orchestration_core_check core_standalone/orchestration_check.cpp)
+mg_test_program(mg_core_tests orchestration_core_check core_standalone/orchestration_check.cpp)
 target_link_libraries(orchestration_core_check PRIVATE mg_core)
 mg_apply_flags(orchestration_core_check)
-add_test(NAME core.orchestration_standalone COMMAND orchestration_core_check)
+add_test(NAME core.orchestration_standalone COMMAND mg_core_tests orchestration_core_check)
 set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
 
 # MG-293: Qt-free composer workbench check (plan storage, offline proposals, preview, approval gate), every preset.
-add_executable(composer_workbench_core_check core_standalone/composer_workbench_check.cpp)
+mg_test_program(mg_core_tests composer_workbench_core_check core_standalone/composer_workbench_check.cpp)
 target_link_libraries(composer_workbench_core_check PRIVATE mg_core)
 mg_apply_flags(composer_workbench_core_check)
-add_test(NAME core.composer_workbench_standalone COMMAND composer_workbench_core_check)
+add_test(NAME core.composer_workbench_standalone COMMAND mg_core_tests composer_workbench_core_check)
 set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
 
 # MG-318: Qt-free workspace identity check (typed v7 IDs, monotonic concurrent minting, UTC time, export/import), every preset.
-add_executable(workspace_identity_core_check core_standalone/workspace_identity_check.cpp)
+mg_test_program(mg_core_tests workspace_identity_core_check core_standalone/workspace_identity_check.cpp)
 target_link_libraries(workspace_identity_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_identity_core_check)
-add_test(NAME core.workspace_identity_standalone COMMAND workspace_identity_core_check)
+add_test(NAME core.workspace_identity_standalone COMMAND mg_core_tests workspace_identity_core_check)
 set_tests_properties(core.workspace_identity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_identity_check: OK")
 
 # MG-319: Qt-free workspace schema check (embedded DDL validator, negative DDL, migration planning, pin), every preset.
-add_executable(workspace_schema_core_check core_standalone/workspace_schema_check.cpp)
+mg_test_program(mg_core_tests workspace_schema_core_check core_standalone/workspace_schema_check.cpp)
 target_link_libraries(workspace_schema_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_schema_core_check)
-add_test(NAME core.workspace_schema_standalone COMMAND workspace_schema_core_check)
+add_test(NAME core.workspace_schema_standalone COMMAND mg_core_tests workspace_schema_core_check)
 set_tests_properties(core.workspace_schema_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_check: OK")
 
 # MG-320: Qt-free canonical revision envelope check (canonical bytes, golden hash, invariants, no recompilation), every preset.
-add_executable(workspace_envelope_core_check core_standalone/workspace_envelope_check.cpp)
+mg_test_program(mg_core_tests workspace_envelope_core_check core_standalone/workspace_envelope_check.cpp)
 target_link_libraries(workspace_envelope_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_envelope_core_check)
-add_test(NAME core.workspace_envelope_standalone COMMAND workspace_envelope_core_check)
+add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
 # MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
-add_executable(workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
+mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
 target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_blob_core_check)
-add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
+add_test(NAME core.workspace_blob_standalone COMMAND mg_core_tests workspace_blob_core_check)
 set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
 
 # MG-322: Qt-free workspace service check (compare-and-commit, locks, permissions, branches, history, checkpoints,
 # shared command contract through cli/gui/mcp bindings), every preset.
-add_executable(workspace_service_core_check core_standalone/workspace_service_check.cpp)
+mg_test_program(mg_core_tests workspace_service_core_check core_standalone/workspace_service_check.cpp)
 target_link_libraries(workspace_service_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_service_core_check)
-add_test(NAME core.workspace_service_standalone COMMAND workspace_service_core_check)
+add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
-add_executable(workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
+mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
 target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_writer_core_check)
-add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
+add_test(NAME core.workspace_writer_standalone COMMAND mg_core_tests workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
 # MG-547: Qt-free bounded job scheduler and thread roles (bounds, refusal, priority, cancellation latency, shutdown).
-add_executable(jobs_core_check core_standalone/jobs_check.cpp)
+mg_test_program(mg_core_tests jobs_core_check core_standalone/jobs_check.cpp)
 target_link_libraries(jobs_core_check PRIVATE mg_core)
 mg_apply_flags(jobs_core_check)
-add_test(NAME core.jobs_standalone COMMAND jobs_core_check)
+add_test(NAME core.jobs_standalone COMMAND mg_core_tests jobs_core_check)
 set_tests_properties(core.jobs_standalone PROPERTIES PASS_REGULAR_EXPRESSION "jobs_check: OK" RUN_SERIAL TRUE TIMEOUT 120)
 
 # MG-548: Qt-free memory budget (caps, song-copy estimate, legacy undo history byte cap).
-add_executable(memory_budget_core_check core_standalone/memory_budget_check.cpp)
+mg_test_program(mg_core_tests memory_budget_core_check core_standalone/memory_budget_check.cpp)
 target_link_libraries(memory_budget_core_check PRIVATE mg_core)
 mg_apply_flags(memory_budget_core_check)
-add_test(NAME core.memory_budget_standalone COMMAND memory_budget_core_check)
+add_test(NAME core.memory_budget_standalone COMMAND mg_core_tests memory_budget_core_check)
 set_tests_properties(core.memory_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: OK")
 
 # MG-550: Qt-free open-phase model (order, texts, fractions, cancellable phases).
-add_executable(workspace_open_progress_check core_standalone/workspace_open_progress_check.cpp)
+mg_test_program(mg_core_tests workspace_open_progress_check core_standalone/workspace_open_progress_check.cpp)
 target_link_libraries(workspace_open_progress_check PRIVATE mg_core)
 mg_apply_flags(workspace_open_progress_check)
-add_test(NAME core.workspace_open_progress COMMAND workspace_open_progress_check)
+add_test(NAME core.workspace_open_progress COMMAND mg_core_tests workspace_open_progress_check)
 set_tests_properties(core.workspace_open_progress PROPERTIES PASS_REGULAR_EXPRESSION "workspace_open_progress_check: OK")
 
 # MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
-add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
+mg_test_program(mg_core_tests provider_budget_core_check core_standalone/provider_budget_check.cpp)
 target_link_libraries(provider_budget_core_check PRIVATE mg_core)
 mg_apply_flags(provider_budget_core_check)
-add_test(NAME core.provider_budget_standalone COMMAND provider_budget_core_check)
+add_test(NAME core.provider_budget_standalone COMMAND mg_core_tests provider_budget_core_check)
 set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
 
 # MG-490: Qt-free provider audit persistence check (append, validation, result links, decorator, no text).
-add_executable(provider_audit_core_check core_standalone/provider_audit_check.cpp)
+mg_test_program(mg_core_tests provider_audit_core_check core_standalone/provider_audit_check.cpp)
 target_link_libraries(provider_audit_core_check PRIVATE mg_core)
 mg_apply_flags(provider_audit_core_check)
-add_test(NAME core.provider_audit_standalone COMMAND provider_audit_core_check)
+add_test(NAME core.provider_audit_standalone COMMAND mg_core_tests provider_audit_core_check)
 set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
 
 # MG-491: Qt-free transcript vault check (default off, no plaintext path, expiry, deletion; test-only cipher).
-add_executable(transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
+mg_test_program(mg_core_tests transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
 target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
 mg_apply_flags(transcript_vault_core_check)
-add_test(NAME core.transcript_vault_standalone COMMAND transcript_vault_core_check)
+add_test(NAME core.transcript_vault_standalone COMMAND mg_core_tests transcript_vault_core_check)
 set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
 
 # MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
-add_executable(failover_policy_core_check core_standalone/failover_policy_check.cpp)
+mg_test_program(mg_core_tests failover_policy_core_check core_standalone/failover_policy_check.cpp)
 target_link_libraries(failover_policy_core_check PRIVATE mg_core)
 mg_apply_flags(failover_policy_core_check)
-add_test(NAME core.failover_policy_standalone COMMAND failover_policy_core_check)
+add_test(NAME core.failover_policy_standalone COMMAND mg_core_tests failover_policy_core_check)
 set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
 
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
-add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
+mg_test_program(mg_core_tests workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_read_model_core_check)
-add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
+add_test(NAME core.workspace_read_model_standalone COMMAND mg_core_tests workspace_read_model_core_check)
 set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
 
 # MG-337: Qt-free durability policy check (mode classification, UNC detection, event payload, save tracker, writer-queue
 # integration with an observed and a failing commit), every preset including core-only.
-add_executable(workspace_durability_core_check core_standalone/workspace_durability_check.cpp)
+mg_test_program(mg_core_tests workspace_durability_core_check core_standalone/workspace_durability_check.cpp)
 target_link_libraries(workspace_durability_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_durability_core_check)
-add_test(NAME core.workspace_durability_standalone COMMAND workspace_durability_core_check)
+add_test(NAME core.workspace_durability_standalone COMMAND mg_core_tests workspace_durability_core_check)
 set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
 
 # MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
-add_executable(workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
+mg_test_program(mg_core_tests workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
 target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_atomic_core_check)
-add_test(NAME core.workspace_atomic_standalone COMMAND workspace_atomic_core_check)
+add_test(NAME core.workspace_atomic_standalone COMMAND mg_core_tests workspace_atomic_core_check)
 set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
 
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
-add_executable(workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
+mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
 target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_receipt_core_check)
-add_test(NAME core.workspace_receipt_standalone COMMAND workspace_receipt_core_check)
+add_test(NAME core.workspace_receipt_standalone COMMAND mg_core_tests workspace_receipt_core_check)
 set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
 
 # MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
-add_executable(workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
+mg_test_program(mg_core_tests workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
 target_link_libraries(workspace_intent_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_intent_core_check)
-add_test(NAME core.workspace_intent_standalone COMMAND workspace_intent_core_check)
+add_test(NAME core.workspace_intent_standalone COMMAND mg_core_tests workspace_intent_core_check)
 set_tests_properties(core.workspace_intent_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_intent_check: OK")
 
 # MG-341: Qt-free in-flight uncertainty check (outcome classification, pending decisions, explicit person-only
 # resolution with acknowledged retry), every preset.
-add_executable(workspace_inflight_core_check core_standalone/workspace_inflight_check.cpp)
+mg_test_program(mg_core_tests workspace_inflight_core_check core_standalone/workspace_inflight_check.cpp)
 target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
-add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
+add_test(NAME core.workspace_inflight_standalone COMMAND mg_core_tests workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
 # MG-372: Qt-free retry policy check (failure classes, bounded linked attempt chains, explicit ambiguous retry, MG-493
 # pauses, persisted accounting on the memory store; mock providers only), every preset.
-add_executable(retry_policy_core_check core_standalone/retry_policy_check.cpp)
+mg_test_program(mg_core_tests retry_policy_core_check core_standalone/retry_policy_check.cpp)
 target_link_libraries(retry_policy_core_check PRIVATE mg_core)
 mg_apply_flags(retry_policy_core_check)
-add_test(NAME core.retry_policy_standalone COMMAND retry_policy_core_check)
+add_test(NAME core.retry_policy_standalone COMMAND mg_core_tests retry_policy_core_check)
 set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
 # MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
 # workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
-add_executable(parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
+mg_test_program(mg_core_tests parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
 target_link_libraries(parallel_roles_core_check PRIVATE mg_core)
 mg_apply_flags(parallel_roles_core_check)
-add_test(NAME core.parallel_roles_standalone COMMAND parallel_roles_core_check)
+add_test(NAME core.parallel_roles_standalone COMMAND mg_core_tests parallel_roles_core_check)
 set_tests_properties(core.parallel_roles_standalone PROPERTIES PASS_REGULAR_EXPRESSION "parallel_roles_check: OK")
 # MG-374: Qt-free durable critique-revision loop check (persisted rounds and stop, resume equals uninterrupted, no
 # duplicate candidates, verified citations, evaluation tools under the shared budget; offline roles and mocks), every preset.
-add_executable(durable_critique_core_check core_standalone/durable_critique_check.cpp)
+mg_test_program(mg_core_tests durable_critique_core_check core_standalone/durable_critique_check.cpp)
 target_link_libraries(durable_critique_core_check PRIVATE mg_core)
 mg_apply_flags(durable_critique_core_check)
-add_test(NAME core.durable_critique_standalone COMMAND durable_critique_core_check)
+add_test(NAME core.durable_critique_standalone COMMAND mg_core_tests durable_critique_core_check)
 set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
 # MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
 # with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
-add_executable(full_song_core_check core_standalone/full_song_check.cpp)
+mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_check.cpp)
 target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
-add_test(NAME core.full_song_standalone COMMAND full_song_core_check)
+add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
 # MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
 # and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
-add_executable(session_gate_core_check core_standalone/session_gate_check.cpp)
+mg_test_program(mg_core_tests session_gate_core_check core_standalone/session_gate_check.cpp)
 target_link_libraries(session_gate_core_check PRIVATE mg_core)
 mg_apply_flags(session_gate_core_check)
-add_test(NAME core.session_gate_standalone COMMAND session_gate_core_check)
+add_test(NAME core.session_gate_standalone COMMAND mg_core_tests session_gate_core_check)
 set_tests_properties(core.session_gate_standalone PROPERTIES PASS_REGULAR_EXPRESSION "session_gate_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
-add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
+mg_test_program(mg_core_tests workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
 target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_budget_link_core_check)
-add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
+add_test(NAME core.workspace_budget_link_standalone COMMAND mg_core_tests workspace_budget_link_core_check)
 set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
 # MG-494: Qt-free resume/retry routing check (durable tool-loop crash matrix, one charge across journal and ledger with
 # an adopted reservation, budget renewal, resume overview and provider switch). Every preset.
-add_executable(resume_routing_core_check core_standalone/resume_routing_check.cpp)
+mg_test_program(mg_core_tests resume_routing_core_check core_standalone/resume_routing_check.cpp)
 target_link_libraries(resume_routing_core_check PRIVATE mg_core)
 mg_apply_flags(resume_routing_core_check)
-add_test(NAME core.resume_routing_standalone COMMAND resume_routing_core_check)
+add_test(NAME core.resume_routing_standalone COMMAND mg_core_tests resume_routing_core_check)
 set_tests_properties(core.resume_routing_standalone PROPERTIES PASS_REGULAR_EXPRESSION "resume_routing_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
-add_executable(transport_core_check core_standalone/transport_check.cpp)
+mg_test_program(mg_core_tests transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
 mg_apply_flags(transport_core_check)
-add_test(NAME core.transport_standalone COMMAND transport_core_check)
+add_test(NAME core.transport_standalone COMMAND mg_core_tests transport_core_check)
 set_tests_properties(core.transport_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transport_check: OK")
 
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
-add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
+mg_test_program(mg_core_tests provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
-add_test(NAME core.provider_ops COMMAND provider_ops_check)
+add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
 
 # MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
 # real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.
-add_executable(cloud_regression_check core_standalone/cloud_regression_check.cpp)
+mg_test_program(mg_core_tests cloud_regression_check core_standalone/cloud_regression_check.cpp)
 target_link_libraries(cloud_regression_check PRIVATE mg_mcp mg_core)
 target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT_SOURCE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 mg_apply_flags(cloud_regression_check)
-add_test(NAME core.cloud_regression COMMAND cloud_regression_check)
+add_test(NAME core.cloud_regression COMMAND mg_core_tests cloud_regression_check)
 set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
 
 # MG-285+: Qt-free evaluation check (paired statistics, human-study analysis on synthetic data), every preset.
-add_executable(evaluation_core_check core_standalone/evaluation_check.cpp)
+mg_test_program(mg_core_tests evaluation_core_check core_standalone/evaluation_check.cpp)
 target_link_libraries(evaluation_core_check PRIVATE mg_core)
 mg_apply_flags(evaluation_core_check)
-add_test(NAME core.evaluation_standalone COMMAND evaluation_core_check)
+add_test(NAME core.evaluation_standalone COMMAND mg_core_tests evaluation_core_check)
 set_tests_properties(core.evaluation_standalone PROPERTIES PASS_REGULAR_EXPRESSION "evaluation_check: OK")
 
 # MG-285: human study analysis tool (owner/developer tool; Qt-free, every preset).
-add_executable(study_tool tools/study_tool.cpp)
+mg_test_program(mg_core_tests study_tool tools/study_tool.cpp)
 target_link_libraries(study_tool PRIVATE mg_core)
 mg_apply_flags(study_tool)
 
 # MG-286: comparative benchmark tool (Qt-free, every preset). The committed tuning-set report is recomputed from
 # its own cells and sample cells are regenerated exactly; a reduced run checks the pipeline end to end.
-add_executable(compare_tool tools/compare_tool.cpp)
+mg_test_program(mg_core_tests compare_tool tools/compare_tool.cpp)
 target_link_libraries(compare_tool PRIVATE mg_core)
 mg_apply_flags(compare_tool)
-add_test(NAME benchmark.comparative_report COMMAND compare_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME benchmark.comparative_report COMMAND mg_core_tests compare_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(benchmark.comparative_report PROPERTIES PASS_REGULAR_EXPRESSION "cells regenerated, 0 mismatches" TIMEOUT 900)
-add_test(NAME benchmark.comparative_reduced COMMAND compare_tool run --repo "${PROJECT_SOURCE_DIR}" --prompts 3 --seeds 7 --budget 4 --resamples 200)
+add_test(NAME benchmark.comparative_reduced COMMAND mg_core_tests compare_tool run --repo "${PROJECT_SOURCE_DIR}" --prompts 3 --seeds 7 --budget 4 --resamples 200)
 set_tests_properties(benchmark.comparative_reduced PROPERTIES PASS_REGULAR_EXPRESSION "cells: 12" TIMEOUT 900)
 
 # MG-287: metric validity tool (Qt-free, every preset); the committed no-human validity report must reproduce exactly.
-add_executable(validity_tool tools/validity_tool.cpp)
+mg_test_program(mg_core_tests validity_tool tools/validity_tool.cpp)
 target_link_libraries(validity_tool PRIVATE mg_core)
 mg_apply_flags(validity_tool)
-add_test(NAME metrics.validity_report COMMAND validity_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME metrics.validity_report COMMAND mg_core_tests validity_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(metrics.validity_report PROPERTIES PASS_REGULAR_EXPRESSION "validity report reproduced exactly" TIMEOUT 1200)
 
 # MG-169/MG-172 key-file amendment: Qt-free key-file parser, precedence and failover policy, every preset.
-add_executable(key_accounts_check core_standalone/key_accounts_check.cpp)
+mg_test_program(mg_core_tests key_accounts_check core_standalone/key_accounts_check.cpp)
 target_link_libraries(key_accounts_check PRIVATE mg_core)
 mg_apply_flags(key_accounts_check)
-add_test(NAME core.key_accounts COMMAND key_accounts_check)
+add_test(NAME core.key_accounts COMMAND mg_core_tests key_accounts_check)
 set_tests_properties(core.key_accounts PROPERTIES PASS_REGULAR_EXPRESSION "key_accounts_check: OK")
 
 # MG-254: Qt-free generator pipeline check (composition properties, provenance, locks, typed errors), every preset.
-add_executable(pipeline_core_check core_standalone/pipeline_check.cpp)
+mg_test_program(mg_core_tests pipeline_core_check core_standalone/pipeline_check.cpp)
 target_link_libraries(pipeline_core_check PRIVATE mg_core)
 target_compile_definitions(pipeline_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
 mg_apply_flags(pipeline_core_check)
-add_test(NAME core.generator_pipeline COMMAND pipeline_core_check)
+add_test(NAME core.generator_pipeline COMMAND mg_core_tests pipeline_core_check)
 set_tests_properties(core.generator_pipeline PROPERTIES PASS_REGULAR_EXPRESSION "pipeline_check: OK")
 add_test(NAME cli.pipeline_run COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/melody_bass.json" --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_melody_bass.mid")
 set_tests_properties(cli.pipeline_run PROPERTIES PASS_REGULAR_EXPRESSION "stage both_leads op=merge.*pipeline sha256=[0-9a-f]+.*wrote")
@@ -441,11 +444,11 @@ add_test(NAME cli.pipeline_reject_code COMMAND midigenesis pipeline "${MG_FIXTUR
 set_tests_properties(cli.pipeline_reject_code PROPERTIES PASS_REGULAR_EXPRESSION "\\[pipeline\\.unknown_layer\\]")
 
 # MG-256: Qt-free generator browser check (query, preview, export, pins) and CLI strategies/preview, every preset.
-add_executable(strategy_browser_check core_standalone/strategy_browser_check.cpp)
+mg_test_program(mg_core_tests strategy_browser_check core_standalone/strategy_browser_check.cpp)
 target_link_libraries(strategy_browser_check PRIVATE mg_core)
 target_compile_definitions(strategy_browser_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
 mg_apply_flags(strategy_browser_check)
-add_test(NAME core.strategy_browser COMMAND strategy_browser_check)
+add_test(NAME core.strategy_browser COMMAND mg_core_tests strategy_browser_check)
 set_tests_properties(core.strategy_browser PROPERTIES PASS_REGULAR_EXPRESSION "strategy_browser_check: OK")
 add_test(NAME cli.strategies_search COMMAND midigenesis strategies --search euclid --role drums)
 set_tests_properties(cli.strategies_search PROPERTIES PASS_REGULAR_EXPRESSION "euclid_drum_layers\tdrums.*[0-9]+ strategies")
@@ -466,10 +469,10 @@ set_tests_properties(cli.preview_pins_bad PROPERTIES PASS_REGULAR_EXPRESSION "\\
 
 # MG-296: visual feed and projectM driver (Qt-free, every preset). The driver runs against an in-process stub of
 # the libprojectM entry points: a stub result, never a real-integration result.
-add_executable(visual_feed_check core_standalone/visual_feed_check.cpp)
+mg_test_program(mg_core_tests visual_feed_check core_standalone/visual_feed_check.cpp)
 target_link_libraries(visual_feed_check PRIVATE mg_core)
 mg_apply_flags(visual_feed_check)
-add_test(NAME core.visual_feed COMMAND visual_feed_check)
+add_test(NAME core.visual_feed COMMAND mg_core_tests visual_feed_check)
 set_tests_properties(core.visual_feed PROPERTIES PASS_REGULAR_EXPRESSION "visual_feed_check: OK")
 # MG-296 timestamp alignment test: the CLI writes the package + feed of a generated piece; an independent
 # standard-library oracle re-derives every frame range and cue (zero tolerance). Separate from the opt-in
@@ -489,10 +492,10 @@ endif()
 # human-only (docs/production/daw-import-checklist.md) and never a CTest result.
 set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
 set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
-add_executable(production_midi_check core_standalone/production_midi_check.cpp)
+mg_test_program(mg_core_tests production_midi_check core_standalone/production_midi_check.cpp)
 target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
-add_test(NAME core.production_midi COMMAND production_midi_check)
+add_test(NAME core.production_midi COMMAND mg_core_tests production_midi_check)
 set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
@@ -535,80 +538,80 @@ if(Python3_EXECUTABLE)
 endif()
 
 # MG-513: Qt-free exact time and musical position check, every preset.
-add_executable(tempo_position_core_check core_standalone/tempo_position_check.cpp)
+mg_test_program(mg_core_tests tempo_position_core_check core_standalone/tempo_position_check.cpp)
 target_link_libraries(tempo_position_core_check PRIVATE mg_core)
 mg_apply_flags(tempo_position_core_check)
-add_test(NAME core.tempo_position_standalone COMMAND tempo_position_core_check)
+add_test(NAME core.tempo_position_standalone COMMAND mg_core_tests tempo_position_core_check)
 set_tests_properties(core.tempo_position_standalone PROPERTIES PASS_REGULAR_EXPRESSION "tempo_position_check: OK")
 
 # MG-514: Qt-free instrument source decision check, every preset.
-add_executable(instrument_source_core_check core_standalone/instrument_source_check.cpp)
+mg_test_program(mg_core_tests instrument_source_core_check core_standalone/instrument_source_check.cpp)
 target_link_libraries(instrument_source_core_check PRIVATE mg_core)
 mg_apply_flags(instrument_source_core_check)
-add_test(NAME core.instrument_source_standalone COMMAND instrument_source_core_check)
+add_test(NAME core.instrument_source_standalone COMMAND mg_core_tests instrument_source_core_check)
 set_tests_properties(core.instrument_source_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_source_check: OK")
 
 # MG-515: Qt-free instrument browser check (GM catalogue, search, one-note audition, set rules), every preset.
-add_executable(instrument_browser_core_check core_standalone/instrument_browser_check.cpp)
+mg_test_program(mg_core_tests instrument_browser_core_check core_standalone/instrument_browser_check.cpp)
 target_link_libraries(instrument_browser_core_check PRIVATE mg_core)
 mg_apply_flags(instrument_browser_core_check)
-add_test(NAME core.instrument_browser_standalone COMMAND instrument_browser_core_check)
+add_test(NAME core.instrument_browser_standalone COMMAND mg_core_tests instrument_browser_core_check)
 set_tests_properties(core.instrument_browser_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_browser_check: OK")
 
 # MG-516: Qt-free track mixer check (solo/mute rule, CC7/CC10 song values, preview-only mix), every preset.
-add_executable(mixer_core_check core_standalone/mixer_check.cpp)
+mg_test_program(mg_core_tests mixer_core_check core_standalone/mixer_check.cpp)
 target_link_libraries(mixer_core_check PRIVATE mg_core)
 mg_apply_flags(mixer_core_check)
-add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
+add_test(NAME core.mixer_standalone COMMAND mg_core_tests mixer_core_check)
 set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
 # MG-517: Qt-free per-track meter check (observed stem levels, inactive tracks, logical label), every preset.
-add_executable(meters_core_check core_standalone/meters_check.cpp)
+mg_test_program(mg_core_tests meters_core_check core_standalone/meters_check.cpp)
 target_link_libraries(meters_core_check PRIVATE mg_core)
 mg_apply_flags(meters_core_check)
-add_test(NAME core.meters_standalone COMMAND meters_core_check)
+add_test(NAME core.meters_standalone COMMAND mg_core_tests meters_core_check)
 set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
 # MG-518: Qt-free render cache check (content keys, hit/miss, invalidation), every preset.
-add_executable(render_cache_core_check core_standalone/render_cache_check.cpp)
+mg_test_program(mg_core_tests render_cache_core_check core_standalone/render_cache_check.cpp)
 target_link_libraries(render_cache_core_check PRIVATE mg_core)
 mg_apply_flags(render_cache_core_check)
-add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
+add_test(NAME core.render_cache_standalone COMMAND mg_core_tests render_cache_core_check)
 set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
 # MG-521: Qt-free MIDI short-message codec check (decode/pack round trip, system messages dropped), every preset.
-add_executable(midi_live_core_check core_standalone/midi_live_check.cpp)
+mg_test_program(mg_core_tests midi_live_core_check core_standalone/midi_live_check.cpp)
 target_link_libraries(midi_live_core_check PRIVATE mg_core)
 mg_apply_flags(midi_live_core_check)
-add_test(NAME core.midi_live_standalone COMMAND midi_live_core_check)
+add_test(NAME core.midi_live_standalone COMMAND mg_core_tests midi_live_core_check)
 set_tests_properties(core.midi_live_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_live_check: OK")
 # MG-522: Qt-free MIDI recording check (capture, tempo-map placement, quantize preview oracle, additive lock-checked take).
-add_executable(midi_recording_core_check core_standalone/midi_recording_check.cpp)
+mg_test_program(mg_core_tests midi_recording_core_check core_standalone/midi_recording_check.cpp)
 target_link_libraries(midi_recording_core_check PRIVATE mg_core)
 mg_apply_flags(midi_recording_core_check)
-add_test(NAME core.midi_recording_standalone COMMAND midi_recording_core_check)
+add_test(NAME core.midi_recording_standalone COMMAND mg_core_tests midi_recording_core_check)
 set_tests_properties(core.midi_recording_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_recording_check: OK")
 # MG-523: Qt-free external MIDI output schedule and safe reset check, every preset.
-add_executable(midi_output_core_check core_standalone/midi_output_check.cpp)
+mg_test_program(mg_core_tests midi_output_core_check core_standalone/midi_output_check.cpp)
 target_link_libraries(midi_output_core_check PRIVATE mg_core)
 mg_apply_flags(midi_output_core_check)
-add_test(NAME core.midi_output_standalone COMMAND midi_output_core_check)
+add_test(NAME core.midi_output_standalone COMMAND mg_core_tests midi_output_core_check)
 set_tests_properties(core.midi_output_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_output_check: OK")
 # MG-524: Qt-free export assistant check (plan, byte identity with MG-295, explicit overwrite, staging clean-up), every preset.
-add_executable(export_assistant_core_check core_standalone/export_assistant_check.cpp)
+mg_test_program(mg_core_tests export_assistant_core_check core_standalone/export_assistant_check.cpp)
 target_link_libraries(export_assistant_core_check PRIVATE mg_core)
 mg_apply_flags(export_assistant_core_check)
-add_test(NAME core.export_assistant_standalone COMMAND export_assistant_core_check)
+add_test(NAME core.export_assistant_standalone COMMAND mg_core_tests export_assistant_core_check)
 set_tests_properties(core.export_assistant_standalone PROPERTIES PASS_REGULAR_EXPRESSION "export_assistant_check: OK")
 # MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
-add_executable(streaming_core_check core_standalone/streaming_check.cpp)
+mg_test_program(mg_core_tests streaming_core_check core_standalone/streaming_check.cpp)
 target_link_libraries(streaming_core_check PRIVATE mg_core)
 mg_apply_flags(streaming_core_check)
-add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
+add_test(NAME core.streaming_standalone COMMAND mg_core_tests streaming_core_check)
 set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
 # MG-526: audio integration gate, Qt-free part (tempo-map oracle, actual render fingerprints, transport rules,
 # streaming, guided export, MIDI schedule and safe reset), every preset including core-only. Writes a temp folder.
-add_executable(audio_integration_check core_standalone/audio_integration_check.cpp)
+mg_test_program(mg_core_tests audio_integration_check core_standalone/audio_integration_check.cpp)
 target_link_libraries(audio_integration_check PRIVATE mg_core)
 mg_apply_flags(audio_integration_check)
-add_test(NAME core.audio_integration COMMAND audio_integration_check)
+add_test(NAME core.audio_integration COMMAND mg_core_tests audio_integration_check)
 set_tests_properties(core.audio_integration PROPERTIES PASS_REGULAR_EXPRESSION "audio_integration_check: OK" TIMEOUT 300)
 
 add_test(NAME cli.version COMMAND midigenesis --version)
@@ -617,97 +620,97 @@ add_test(NAME cli.usage_exit_code COMMAND midigenesis)
 set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
 
 # MG-362: Qt-free structured result ingestion check (every preset incl. core-only).
-add_executable(result_ingestion_check core_standalone/result_ingestion_check.cpp)
+mg_test_program(mg_core_tests result_ingestion_check core_standalone/result_ingestion_check.cpp)
 target_link_libraries(result_ingestion_check PRIVATE mg_core)
 mg_apply_flags(result_ingestion_check)
-add_test(NAME core.result_ingestion COMMAND result_ingestion_check)
+add_test(NAME core.result_ingestion COMMAND mg_core_tests result_ingestion_check)
 set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
 
 # MG-363: Qt-free candidate storage check (every preset incl. core-only).
-add_executable(candidate_store_check core_standalone/candidate_store_check.cpp)
+mg_test_program(mg_core_tests candidate_store_check core_standalone/candidate_store_check.cpp)
 target_link_libraries(candidate_store_check PRIVATE mg_core)
 mg_apply_flags(candidate_store_check)
-add_test(NAME core.candidate_store COMMAND candidate_store_check)
+add_test(NAME core.candidate_store COMMAND mg_core_tests candidate_store_check)
 set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
 
 # MG-364: Qt-free dependency invalidation check (every preset incl. core-only).
-add_executable(dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
+mg_test_program(mg_core_tests dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
 target_link_libraries(dependency_invalidation_check PRIVATE mg_core)
 mg_apply_flags(dependency_invalidation_check)
-add_test(NAME core.dependency_invalidation COMMAND dependency_invalidation_check)
+add_test(NAME core.dependency_invalidation COMMAND mg_core_tests dependency_invalidation_check)
 set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
 
 # MG-365: Qt-free conflict resolution check (every preset incl. core-only).
-add_executable(conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
+mg_test_program(mg_core_tests conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
 target_link_libraries(conflict_resolution_check PRIVATE mg_core)
 mg_apply_flags(conflict_resolution_check)
-add_test(NAME core.conflict_resolution COMMAND conflict_resolution_check)
+add_test(NAME core.conflict_resolution COMMAND mg_core_tests conflict_resolution_check)
 set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
 
 # MG-366: Qt-free manual edit synchronization check (every preset incl. core-only).
-add_executable(edit_sync_check core_standalone/edit_sync_check.cpp)
+mg_test_program(mg_core_tests edit_sync_check core_standalone/edit_sync_check.cpp)
 target_link_libraries(edit_sync_check PRIVATE mg_core)
 mg_apply_flags(edit_sync_check)
-add_test(NAME core.edit_sync COMMAND edit_sync_check)
+add_test(NAME core.edit_sync COMMAND mg_core_tests edit_sync_check)
 set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
 
 # MG-368: Qt-free collaborative mode check (every preset incl. core-only).
-add_executable(collaborative_mode_check core_standalone/collaborative_mode_check.cpp)
+mg_test_program(mg_core_tests collaborative_mode_check core_standalone/collaborative_mode_check.cpp)
 target_link_libraries(collaborative_mode_check PRIVATE mg_core)
 mg_apply_flags(collaborative_mode_check)
-add_test(NAME core.collaborative_mode COMMAND collaborative_mode_check)
+add_test(NAME core.collaborative_mode COMMAND mg_core_tests collaborative_mode_check)
 set_tests_properties(core.collaborative_mode PROPERTIES PASS_REGULAR_EXPRESSION "collaborative_mode_check: OK")
 
 # MG-369: Qt-free autonomous mode check (every preset incl. core-only).
-add_executable(autonomous_mode_check core_standalone/autonomous_mode_check.cpp)
+mg_test_program(mg_core_tests autonomous_mode_check core_standalone/autonomous_mode_check.cpp)
 target_link_libraries(autonomous_mode_check PRIVATE mg_core)
 mg_apply_flags(autonomous_mode_check)
-add_test(NAME core.autonomous_mode COMMAND autonomous_mode_check)
+add_test(NAME core.autonomous_mode COMMAND mg_core_tests autonomous_mode_check)
 set_tests_properties(core.autonomous_mode PROPERTIES PASS_REGULAR_EXPRESSION "autonomous_mode_check: OK")
 
 # MG-370: Qt-free pause and resume check (every preset incl. core-only).
-add_executable(pause_resume_check core_standalone/pause_resume_check.cpp)
+mg_test_program(mg_core_tests pause_resume_check core_standalone/pause_resume_check.cpp)
 target_link_libraries(pause_resume_check PRIVATE mg_core)
 mg_apply_flags(pause_resume_check)
-add_test(NAME core.pause_resume COMMAND pause_resume_check)
+add_test(NAME core.pause_resume COMMAND mg_core_tests pause_resume_check)
 set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
 
 # MG-371: Qt-free cancellation check (every preset incl. core-only).
-add_executable(cancellation_check core_standalone/cancellation_check.cpp)
+mg_test_program(mg_core_tests cancellation_check core_standalone/cancellation_check.cpp)
 target_link_libraries(cancellation_check PRIVATE mg_core)
 mg_apply_flags(cancellation_check)
-add_test(NAME core.cancellation COMMAND cancellation_check)
+add_test(NAME core.cancellation COMMAND mg_core_tests cancellation_check)
 set_tests_properties(core.cancellation PROPERTIES PASS_REGULAR_EXPRESSION "cancellation_check: OK")
 
 # MG-367: Qt-free guided mode check (every preset incl. core-only).
-add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
+mg_test_program(mg_core_tests guided_mode_check core_standalone/guided_mode_check.cpp)
 target_link_libraries(guided_mode_check PRIVATE mg_core)
 mg_apply_flags(guided_mode_check)
-add_test(NAME core.guided_mode COMMAND guided_mode_check)
+add_test(NAME core.guided_mode COMMAND mg_core_tests guided_mode_check)
 set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
 
 # MG-590: Qt-free AI connection status state machine (every preset incl. core-only).
-add_executable(connection_status_check core_standalone/connection_status_check.cpp)
+mg_test_program(mg_core_tests connection_status_check core_standalone/connection_status_check.cpp)
 target_link_libraries(connection_status_check PRIVATE mg_core)
 mg_apply_flags(connection_status_check)
-add_test(NAME core.connection_status COMMAND connection_status_check)
+add_test(NAME core.connection_status COMMAND mg_core_tests connection_status_check)
 set_tests_properties(core.connection_status PROPERTIES PASS_REGULAR_EXPRESSION "connection_status_check: OK")
 
 # MG-591: Qt-free "what is sent and to whom" generator checked against the request builder (every preset incl. core-only).
-add_executable(privacy_summary_check core_standalone/privacy_summary_check.cpp)
+mg_test_program(mg_core_tests privacy_summary_check core_standalone/privacy_summary_check.cpp)
 target_link_libraries(privacy_summary_check PRIVATE mg_core)
 mg_apply_flags(privacy_summary_check)
-add_test(NAME core.privacy_summary COMMAND privacy_summary_check)
+add_test(NAME core.privacy_summary COMMAND mg_core_tests privacy_summary_check)
 set_tests_properties(core.privacy_summary PROPERTIES PASS_REGULAR_EXPRESSION "privacy_summary_check: OK")
 
 if(MIDIGENESIS_BUILD_QT)
-    function(mg_add_qtest name)
-        add_executable(${name} ${ARGN})
+    function(mg_add_qtest runner name)
+        mg_test_program(${runner} ${name} ${ARGN})
         target_link_libraries(${name} PRIVATE mg_core Qt6::Test Qt6::Core)
         target_compile_definitions(${name} PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
         set_target_properties(${name} PROPERTIES AUTOMOC ON)
         mg_apply_flags(${name})
-        add_test(NAME ${name} COMMAND ${name})
+        add_test(NAME ${name} COMMAND ${runner} ${name})
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
@@ -715,120 +718,117 @@ if(MIDIGENESIS_BUILD_QT)
     file(GLOB _unit_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/unit/test_*.cpp")
     foreach(src IN LISTS _unit_tests)
         get_filename_component(n ${src} NAME_WE)
-        mg_add_qtest(${n} ${src})
+        mg_add_qtest(mg_qt_tests ${n} ${src})
         if(n MATCHES "^test_mcp_")
             target_link_libraries(${n} PRIVATE mg_mcp)
             target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
         endif()
     endforeach()
 
-    add_executable(mock_worker tools/mock_worker.cpp)
+    mg_test_program(mg_core_tests mock_worker tools/mock_worker.cpp)
     mg_apply_flags(mock_worker)
-    add_executable(adversarial_worker tools/adversarial_worker.cpp)
+    mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
     mg_apply_flags(adversarial_worker)
 
     file(GLOB _qt_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qt/test_*.cpp")
     foreach(src IN LISTS _qt_tests)
         get_filename_component(n ${src} NAME_WE)
-        mg_add_qtest(${n} ${src})
+        mg_add_qtest(mg_qt_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_qtsupport Qt6::Network Qt6::Sql Qt6::Multimedia)
-        target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mock_worker>" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:adversarial_worker>" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
-        add_dependencies(${n} mock_worker adversarial_worker sample_extension)
+        target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mg_core_tests>" MG_MOCK_WORKER_PROGRAM="mock_worker" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:mg_core_tests>" MG_ADVERSARIAL_WORKER_PROGRAM="adversarial_worker" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
     endforeach()
 
     # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
-    mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
-    mg_add_qtest(test_session_sqlite workspace_qt/test_session_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_session_sqlite workspace_qt/test_session_sqlite.cpp)
     target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
-    mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
     # MG-377..MG-381: persistent versions on real files (head-advance guard, metadata, undo after reopen, names, branches).
-    mg_add_qtest(test_workspace_versions workspace_qt/test_workspace_versions.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_versions workspace_qt/test_workspace_versions.cpp)
     target_link_libraries(test_workspace_versions PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
-    mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_durability workspace_qt/test_workspace_durability.cpp)
     target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
-    mg_add_qtest(test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
     # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
-    add_executable(workspace_crash_child tools/workspace_crash_child.cpp)
+    mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
     target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_crash_child)
-    mg_add_qtest(test_workspace_crash workspace_qt/test_workspace_crash.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_crash workspace_qt/test_workspace_crash.cpp)
     target_link_libraries(test_workspace_crash PRIVATE mg_workspace_qt)
-    target_compile_definitions(test_workspace_crash PRIVATE MG_CRASH_CHILD="$<TARGET_FILE:workspace_crash_child>")
-    add_dependencies(test_workspace_crash workspace_crash_child)
-    add_executable(workspace_fault_fixture tools/workspace_fault_fixture.cpp)
+    target_compile_definitions(test_workspace_crash PRIVATE MG_CRASH_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_CRASH_CHILD_PROGRAM="workspace_crash_child")
+    mg_test_program(mg_qt_tests workspace_fault_fixture tools/workspace_fault_fixture.cpp)
     target_link_libraries(workspace_fault_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_fault_fixture)
     if(Python3_EXECUTABLE)
         add_test(NAME governance.workspace_fault_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
-                 $<TARGET_FILE:workspace_fault_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
+                 $<TARGET_FILE:mg_qt_tests> --program workspace_fault_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
         set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
-    mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
     target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
-    mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
     target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-494: interrupted durable tool loops and linked reservations on real files (close/reopen at every point).
-    mg_add_qtest(test_resume_routing_sqlite workspace_qt/test_resume_routing_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_resume_routing_sqlite workspace_qt/test_resume_routing_sqlite.cpp)
     target_link_libraries(test_resume_routing_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
-    mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
     target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
     # MG-376: session integration gate on real files (three modes, real close and reopen, read-only second instance).
-    mg_add_qtest(test_session_gate_sqlite workspace_qt/test_session_gate_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_session_gate_sqlite workspace_qt/test_session_gate_sqlite.cpp)
     target_link_libraries(test_session_gate_sqlite PRIVATE mg_workspace_qt)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
-    mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
-    mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
     target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
     # MG-368: collaborative mode on real files across close and reopen.
-    mg_add_qtest(test_collaborative_sqlite workspace_qt/test_collaborative_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_collaborative_sqlite workspace_qt/test_collaborative_sqlite.cpp)
     target_link_libraries(test_collaborative_sqlite PRIVATE mg_workspace_qt)
     # MG-369: autonomous mode on real files across close and reopen.
-    mg_add_qtest(test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
     target_link_libraries(test_autonomous_sqlite PRIVATE mg_workspace_qt)
     # MG-370: pause and resume on real files across close and reopen.
-    mg_add_qtest(test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
     target_link_libraries(test_pause_resume_sqlite PRIVATE mg_workspace_qt)
     # MG-371: cancellation on real files across close and reopen.
-    mg_add_qtest(test_cancellation_sqlite workspace_qt/test_cancellation_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_cancellation_sqlite workspace_qt/test_cancellation_sqlite.cpp)
     target_link_libraries(test_cancellation_sqlite PRIVATE mg_workspace_qt)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
-    mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
+    mg_add_qtest(mg_qt_tests test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
     # MG-496: provider integration gate over a real project file with the curated MCP role tools (tests/qt glob adds it).
     target_link_libraries(test_provider_integration_gate PRIVATE mg_workspace_qt mg_mcp)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
-    add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
+    mg_test_program(mg_qt_tests workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_lock_holder)
-    mg_add_qtest(test_workspace_lock workspace_qt/test_workspace_lock.cpp)
+    mg_add_qtest(mg_qt_tests test_workspace_lock workspace_qt/test_workspace_lock.cpp)
     target_link_libraries(test_workspace_lock PRIVATE mg_workspace_qt)
-    target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:workspace_lock_holder>")
-    add_dependencies(test_workspace_lock workspace_lock_holder)
+    target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="workspace_lock_holder")
     set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
     # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
     include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
-    add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
+    mg_test_program(mg_qt_tests workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
     target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_sqlite_fixture)
     if(Python3_EXECUTABLE)
         add_test(NAME governance.workspace_sqlite_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle.py"
-                 $<TARGET_FILE:workspace_sqlite_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
+                 $<TARGET_FILE:mg_qt_tests> --program workspace_sqlite_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
         set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
@@ -838,7 +838,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_hybrid_run STATIC tools/hybrid_run_lib.cpp tools/hybrid_run_lib.h)
     target_link_libraries(mg_hybrid_run PUBLIC mg_qtsupport mg_core Qt6::Core Qt6::Network)
     mg_apply_flags(mg_hybrid_run)
-    add_executable(hybrid_run tools/hybrid_run.cpp)
+    mg_test_program(mg_qt_tests hybrid_run tools/hybrid_run.cpp)
     target_link_libraries(hybrid_run PRIVATE mg_hybrid_run)
     mg_apply_flags(hybrid_run)
     target_link_libraries(test_hybrid_run PRIVATE mg_hybrid_run)
@@ -848,7 +848,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_provider_smoke STATIC tools/provider_smoke_lib.cpp tools/provider_smoke_lib.h)
     target_link_libraries(mg_provider_smoke PUBLIC mg_hybrid_run mg_qtsupport mg_core Qt6::Core Qt6::Network)
     mg_apply_flags(mg_provider_smoke)
-    add_executable(provider_smoke tools/provider_smoke.cpp)
+    mg_test_program(mg_qt_tests provider_smoke tools/provider_smoke.cpp)
     target_link_libraries(provider_smoke PRIVATE mg_provider_smoke)
     mg_apply_flags(provider_smoke)
     target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
@@ -859,7 +859,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
     target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
-    add_executable(real_validation tools/real_validation_main.cpp)
+    mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)
     target_link_libraries(real_validation PRIVATE mg_real_validation)
     mg_apply_flags(real_validation)
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
@@ -869,10 +869,9 @@ if(MIDIGENESIS_BUILD_QT)
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)
-        mg_add_qtest(${n} ${src})
+        mg_add_qtest(mg_studio_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
-        add_dependencies(${n} sample_extension)
     endforeach()
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
@@ -893,12 +892,12 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (scripts/owner). CTest
     # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
-    add_executable(midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
+    mg_test_program(mg_qt_tests midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
     target_link_libraries(midi_roundtrip_probe PRIVATE mg_qtsupport mg_core Qt6::Core)
     mg_apply_flags(midi_roundtrip_probe)
-    add_test(NAME midi.roundtrip_probe_self_check COMMAND midi_roundtrip_probe --self-check)
-    add_test(NAME midi.roundtrip_probe_self_check_drop COMMAND midi_roundtrip_probe --self-check-drop)
-    add_test(NAME midi.roundtrip_probe_list COMMAND midi_roundtrip_probe --list)
+    add_test(NAME midi.roundtrip_probe_self_check COMMAND mg_qt_tests midi_roundtrip_probe --self-check)
+    add_test(NAME midi.roundtrip_probe_self_check_drop COMMAND mg_qt_tests midi_roundtrip_probe --self-check-drop)
+    add_test(NAME midi.roundtrip_probe_list COMMAND mg_qt_tests midi_roundtrip_probe --list)
     set_tests_properties(midi.roundtrip_probe_self_check midi.roundtrip_probe_self_check_drop midi.roundtrip_probe_list PROPERTIES
         PASS_REGULAR_EXPRESSION "midi_roundtrip_probe: done"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
@@ -915,7 +914,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_scale "125;1.25" "150;1.5" "200;2")
         list(GET _scale 0 _pct)
         list(GET _scale 1 _factor)
-        add_test(NAME test_dpi_scaling_${_pct} COMMAND test_dpi_scaling)
+        add_test(NAME test_dpi_scaling_${_pct} COMMAND mg_studio_tests test_dpi_scaling)
         set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
@@ -964,7 +963,7 @@ if(MIDIGENESIS_BUILD_QT)
         string(REPLACE "=" ";" _mg_pair "${_mg_scale}")
         list(GET _mg_pair 0 _mg_tag)
         list(GET _mg_pair 1 _mg_factor)
-        add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND test_layered_roll_navigation)
+        add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND mg_studio_tests test_layered_roll_navigation)
         set_tests_properties(test_layered_roll_navigation_scale${_mg_tag} PROPERTIES ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
     endforeach()
@@ -1013,14 +1012,14 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
     # network, temporary settings); scripts/ux_inventory.py regenerates docs/round3/ux/inventory.* and fails on drift.
-    add_executable(ux_inventory tools/ux_inventory.cpp)
+    mg_test_program(mg_studio_tests ux_inventory tools/ux_inventory.cpp)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_inventory)
     # MG-302/MG-431: native on-screen screenshot inventory (shows real windows; run by a person on purpose through
     # scripts/screenshot_inventory.py capture, never as a CTest). governance.screenshot_inventory checks the committed
     # manifest (completeness against inventory.json, hashes of the committed PNGs) without a display.
-    add_executable(screenshot_inventory tools/screenshot_inventory.cpp)
+    mg_test_program(mg_studio_tests screenshot_inventory tools/screenshot_inventory.cpp)
     target_link_libraries(screenshot_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(screenshot_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(screenshot_inventory)
@@ -1035,7 +1034,7 @@ if(MIDIGENESIS_BUILD_QT)
         # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
         # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
         add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
-                 --tool $<TARGET_FILE:screenshot_inventory> --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan"
+                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan"
                  --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
         set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
@@ -1043,7 +1042,7 @@ if(MIDIGENESIS_BUILD_QT)
     if(Python3_EXECUTABLE)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
         add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
-                 --tool $<TARGET_FILE:ux_inventory> --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
         set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
@@ -1051,20 +1050,20 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
     # docs/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
-    add_executable(ux_baseline tools/ux_baseline.cpp)
+    mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_baseline)
     if(Python3_EXECUTABLE)
         add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
-                 --tool $<TARGET_FILE:ux_baseline> --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
         set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
             PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
-    add_test(NAME ux.studio2_first_song COMMAND ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
+    add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
              --runs 3 --shell studio2)
     set_tests_properties(ux.studio2_first_song PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
         PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
@@ -1197,7 +1196,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
     # MG-320: independent hash oracle (Python hashlib) over the envelope components dumped by the core check.
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
-             $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
+             $<TARGET_FILE:mg_core_tests> --program workspace_envelope_core_check "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322: no direct database access outside the storage adapter; every contract command implemented.
     add_test(NAME governance.workspace_access COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py")
@@ -1297,7 +1296,7 @@ if(Python3_FOUND)
         set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
     endif()
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>
+        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:mg_core_tests> --program metric_tool
         ${_mg_docs_ws_args})
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
@@ -1336,19 +1335,19 @@ if(Python3_FOUND)
     # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
     set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
     # MG-258+: independent stdlib recomputation of the round-2 metric families from dumped fixture notes.
-    add_test(NAME oracle.metric_families COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family_oracle.py" "$<TARGET_FILE:metric_tool>")
+    add_test(NAME oracle.metric_families COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
     set_tests_properties(oracle.metric_families PROPERTIES PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
     # MG-273: independent recomputation of calibration quantiles, bands and held-out coverage.
-    add_test(NAME oracle.metric_calibration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/calibration_oracle.py" "$<TARGET_FILE:metric_tool>")
+    add_test(NAME oracle.metric_calibration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/calibration_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
     set_tests_properties(oracle.metric_calibration PROPERTIES PASS_REGULAR_EXPRESSION "targets, 0 mismatches" TIMEOUT 600)
     # MG-274: brute-force Pareto dominance and front oracle on synthetic objective vectors.
-    add_test(NAME oracle.multiobjective_ranking COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/ranking_oracle.py" "$<TARGET_FILE:metric_tool>")
+    add_test(NAME oracle.multiobjective_ranking COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/ranking_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
     set_tests_properties(oracle.multiobjective_ranking PROPERTIES PASS_REGULAR_EXPRESSION "policies, 0 mismatches")
     # MG-285: brute-force signed-rank enumeration and Holm oracle on constructed differences (no ratings).
-    add_test(NAME oracle.study_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/study_stats_oracle.py" "$<TARGET_FILE:study_tool>")
+    add_test(NAME oracle.study_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/study_stats_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program study_tool)
     set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
     # MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
-    add_test(NAME oracle.validity_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/validity_stats_oracle.py" "$<TARGET_FILE:validity_tool>")
+    add_test(NAME oracle.validity_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/validity_stats_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program validity_tool)
     set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
     # Round 3 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
@@ -1362,41 +1361,41 @@ endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
 # MG-141: frozen round-1 musical benchmark baseline (Qt-free; built in every preset)
-add_executable(baseline_tool tools/baseline_tool.cpp)
+mg_test_program(mg_core_tests baseline_tool tools/baseline_tool.cpp)
 target_link_libraries(baseline_tool PRIVATE mg_core)
 mg_apply_flags(baseline_tool)
-add_test(NAME benchmark.round1_baseline COMMAND baseline_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME benchmark.round1_baseline COMMAND mg_core_tests baseline_tool check "${PROJECT_SOURCE_DIR}")
 if(Python3_FOUND)
     add_test(NAME benchmark.round1_tool_mutation COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_tool.py")
-    set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:baseline_tool>")
+    set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:mg_core_tests>;MG_BASELINE_TOOL_PROGRAM=baseline_tool")
     add_test(NAME benchmark.round1_audit_unit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_benchmark_audit.py")
     add_test(NAME benchmark.round1_audit COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/benchmark_audit.py" --check-stale)
 endif()
-add_executable(catalog_tool tools/catalog_tool.cpp)
+mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)
 target_link_libraries(catalog_tool PRIVATE mg_core)
 mg_apply_flags(catalog_tool)
 # MG-252: catalog integration (metadata, vocabulary, >= 250 target, fixture runs, MGL reachability, genre-profile
 # references, docs/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
-add_test(NAME catalog.integration COMMAND catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
+add_test(NAME catalog.integration COMMAND mg_core_tests catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
-add_test(NAME catalog.integration_negative COMMAND catalog_tool integration-selftest)
+add_test(NAME catalog.integration_negative COMMAND mg_core_tests catalog_tool integration-selftest)
 set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
 # MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
 # instability; docs/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
-add_test(NAME catalog.semantic_diversity COMMAND catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
+add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
-add_test(NAME catalog.semantic_diversity_negative COMMAND catalog_tool diversity-selftest)
+add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)
 set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
 # MG-255: generator discovery lab. Every committed research cycle in docs/lab/cycles is rerun from its brief and must
 # reproduce report.json/report.md exactly, promotions must match docs/lab/promoted.json and reproduce, >= 5 cycles
 # successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
-add_executable(lab_tool tools/lab_tool.cpp)
+mg_test_program(mg_core_tests lab_tool tools/lab_tool.cpp)
 target_link_libraries(lab_tool PRIVATE mg_core)
 mg_apply_flags(lab_tool)
-add_test(NAME catalog.discovery_lab COMMAND lab_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME catalog.discovery_lab COMMAND mg_core_tests lab_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
     PASS_REGULAR_EXPRESSION "lab check: [0-9]+ cycles reproduced, ([5-9]|[1-9][0-9]+) successful, [0-9]+ promoted presets reproduced, 0 problems")
-add_test(NAME catalog.discovery_lab_negative COMMAND lab_tool selftest)
+add_test(NAME catalog.discovery_lab_negative COMMAND mg_core_tests lab_tool selftest)
 set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -1404,20 +1403,20 @@ add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
 
 # MG-257 metric registry tool + Qt-free frozen-baseline regression (runs in every preset, incl. core-only).
-add_executable(metric_tool tools/metric_tool.cpp)
+mg_test_program(mg_core_tests metric_tool tools/metric_tool.cpp)
 target_link_libraries(metric_tool PRIVATE mg_core)
 mg_apply_flags(metric_tool)
-add_test(NAME core.metric_baseline COMMAND metric_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.metric_baseline COMMAND mg_core_tests metric_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.metric_baseline PROPERTIES TIMEOUT 300)
 # The frozen baseline may never be silently regenerated: freeze must refuse to overwrite it.
-add_test(NAME core.metric_freeze_refuses COMMAND metric_tool freeze "${PROJECT_SOURCE_DIR}/tests/fixtures/metrics/baseline_v1.txt")
+add_test(NAME core.metric_freeze_refuses COMMAND mg_core_tests metric_tool freeze "${PROJECT_SOURCE_DIR}/tests/fixtures/metrics/baseline_v1.txt")
 set_tests_properties(core.metric_freeze_refuses PROPERTIES WILL_FAIL TRUE)
 # MG-275: round-2 catalog target (>= 100 distinct metrics after dedup, complete fields, every id named in tests/).
-add_test(NAME core.metric_catalog_target COMMAND metric_tool catalog-check "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.metric_catalog_target COMMAND mg_core_tests metric_tool catalog-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.metric_catalog_target PROPERTIES PASS_REGULAR_EXPRESSION "distinct after dedup \\(target 100\\), 0 field gaps, 0 ids not named")
 
 if(MIDIGENESIS_BUILD_QT)
-    add_executable(bench_tool tools/bench_tool.cpp)
+    mg_test_program(mg_qt_tests bench_tool tools/bench_tool.cpp)
     target_link_libraries(bench_tool PRIVATE mg_qtsupport Qt6::Core)
     mg_apply_flags(bench_tool)
 endif()
@@ -1629,16 +1628,16 @@ endif()
 # ---- MG-288 musical regression library (Qt-free; runs in every preset incl. core-only) ----
 # Pins: tests/fixtures/regression/library_vN.txt (highest N). Contrasts and intentional exceptions live in
 # tests/support/regression_library.h and cannot be re-pinned. Re-pin writes into the build tree in tests only.
-add_executable(regression_tool tools/regression_tool.cpp)
+mg_test_program(mg_core_tests regression_tool tools/regression_tool.cpp)
 target_link_libraries(regression_tool PRIVATE mg_core)
 mg_apply_flags(regression_tool)
-add_test(NAME core.regression_library COMMAND regression_tool check "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.regression_library COMMAND mg_core_tests regression_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.regression_library PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "regression: OK ")
-add_test(NAME core.regression_selftest COMMAND regression_tool selftest "${PROJECT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/regression-selftest")
+add_test(NAME core.regression_selftest COMMAND mg_core_tests regression_tool selftest "${PROJECT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/regression-selftest")
 set_tests_properties(core.regression_selftest PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "selftest: OK ")
 set(MG_REG_OUT "${CMAKE_BINARY_DIR}/regression-repin")
 function(mg_regression_expect name expect args)
-    add_test(NAME core.regression_${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:regression_tool>" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
+    add_test(NAME core.regression_${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=regression_tool" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
              -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
     set_tests_properties(core.regression_${name} PROPERTIES TIMEOUT 600)
 endfunction()
@@ -1659,18 +1658,18 @@ set_tests_properties(core.regression_repin_exists PROPERTIES FIXTURES_REQUIRED r
 # opt-in (-DMIDIGENESIS_PERF_BUDGETS=ON, Release configuration only, label "perf"). Baseline:
 # docs/benchmarks/perf-baseline-v1.json (machine recorded inside).
 option(MIDIGENESIS_PERF_BUDGETS "Register the opt-in tight performance budget test (Release only)" OFF)
-add_executable(profile_tool tools/profile_tool.cpp)
+mg_test_program(mg_core_tests profile_tool tools/profile_tool.cpp)
 target_link_libraries(profile_tool PRIVATE mg_core)
 if(WIN32)
     target_link_libraries(profile_tool PRIVATE psapi)
 endif()
 mg_apply_flags(profile_tool)
-add_test(NAME perf.selftest COMMAND profile_tool selftest)
+add_test(NAME perf.selftest COMMAND mg_core_tests profile_tool selftest)
 set_tests_properties(perf.selftest PROPERTIES PASS_REGULAR_EXPRESSION "selftest: OK")
-add_test(NAME perf.ceiling COMMAND profile_tool check "${PROJECT_SOURCE_DIR}" --tier ceiling)
+add_test(NAME perf.ceiling COMMAND mg_core_tests profile_tool check "${PROJECT_SOURCE_DIR}" --tier ceiling)
 set_tests_properties(perf.ceiling PROPERTIES TIMEOUT 3600 PASS_REGULAR_EXPRESSION "perf: OK tier=ceiling" RUN_SERIAL TRUE)
 function(mg_perf_expect name expect args)
-    add_test(NAME perf.${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:profile_tool>" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
+    add_test(NAME perf.${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=profile_tool" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
              -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
 endfunction()
 mg_perf_expect(run_unknown_workload 2 "run|${PROJECT_SOURCE_DIR}|no_such_workload|0|1" "-DREGEX=unknown workload")
@@ -1679,25 +1678,25 @@ mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--ou
 mg_perf_expect(baseline_requires_note 2 "baseline|${PROJECT_SOURCE_DIR}|--out|${CMAKE_BINARY_DIR}/perf-never-written.json" "-DABSENT=${CMAKE_BINARY_DIR}/perf-never-written.json")
 mg_perf_expect(run_deterministic_short 0 "run|${PROJECT_SOURCE_DIR}|compose_short|1|2" "-DREGEX=RESULT workload=compose_short .*hash=[0-9a-f]+")
 # Only meaningful in the unoptimized configuration: the tight tier must refuse (exit 2) instead of reporting a pass.
-add_test(NAME perf.tight_refused_unoptimized CONFIGURATIONS Debug COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:profile_tool>"
+add_test(NAME perf.tight_refused_unoptimized CONFIGURATIONS Debug COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=profile_tool"
          "-DARGS=check|${PROJECT_SOURCE_DIR}|--tier|tight" "-DEXPECT=2" "-DREGEX=Not a pass" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
 if(MIDIGENESIS_PERF_BUDGETS)
-    add_test(NAME perf.budget_tight CONFIGURATIONS Release COMMAND profile_tool check "${PROJECT_SOURCE_DIR}" --tier tight)
+    add_test(NAME perf.budget_tight CONFIGURATIONS Release COMMAND mg_core_tests profile_tool check "${PROJECT_SOURCE_DIR}" --tier tight)
     set_tests_properties(perf.budget_tight PROPERTIES LABELS perf TIMEOUT 3600 RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "perf: OK tier=tight")
 endif()
 
 # ---- MG-290 research iteration: planner resolves every preset form (named or inline), Qt-free, every preset ----
-add_executable(planner_forms_check tools/planner_forms_check.cpp)
+mg_test_program(mg_core_tests planner_forms_check tools/planner_forms_check.cpp)
 target_link_libraries(planner_forms_check PRIVATE mg_core)
 mg_apply_flags(planner_forms_check)
-add_test(NAME core.planner_inline_forms COMMAND planner_forms_check)
+add_test(NAME core.planner_inline_forms COMMAND mg_core_tests planner_forms_check)
 set_tests_properties(core.planner_inline_forms PROPERTIES PASS_REGULAR_EXPRESSION "planner_forms_check: OK")
 
 # ---- MG-291 quality release gate: Qt-free probe (every preset) + committed-report check and negative suite ----
-add_executable(quality_probe tools/quality_probe.cpp)
+mg_test_program(mg_core_tests quality_probe tools/quality_probe.cpp)
 target_link_libraries(quality_probe PRIVATE mg_core)
 mg_apply_flags(quality_probe)
-add_test(NAME core.quality_probe COMMAND quality_probe)
+add_test(NAME core.quality_probe COMMAND mg_core_tests quality_probe)
 set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "quality_probe: OK")
 if(Python3_FOUND)
     # Default runs check the committed report's internal consistency only; the release check
@@ -1706,7 +1705,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
     add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
     set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
-        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
+        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:mg_core_tests>;MG_PROBE_PROGRAM=quality_probe")
 endif()
 
 # ---- MG-297 offline release regression: fast parts only (the full run is scripts/release_regression.ps1, opt-in) ----
@@ -1731,10 +1730,10 @@ if(Python3_FOUND)
 endif()
 
 # MG-294 instrument preview / runtime-loaded FluidSynth backend. The core check runs in every preset (mock table).
-add_executable(fluidsynth_core_check core_standalone/fluidsynth_check.cpp)
+mg_test_program(mg_core_tests fluidsynth_core_check core_standalone/fluidsynth_check.cpp)
 target_link_libraries(fluidsynth_core_check PRIVATE mg_core)
 mg_apply_flags(fluidsynth_core_check)
-add_test(NAME core.fluidsynth_standalone COMMAND fluidsynth_core_check)
+add_test(NAME core.fluidsynth_standalone COMMAND mg_core_tests fluidsynth_core_check)
 set_tests_properties(core.fluidsynth_standalone PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_check: OK")
 if(MIDIGENESIS_BUILD_QT)
     # Original substitute libraries exporting the FluidSynth entry points (not FluidSynth; never real evidence).
@@ -1757,12 +1756,12 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.
-    add_executable(fluidsynth_tool tools/fluidsynth_tool.cpp)
+    mg_test_program(mg_qt_tests fluidsynth_tool tools/fluidsynth_tool.cpp)
     target_link_libraries(fluidsynth_tool PRIVATE mg_qtsupport)
     mg_apply_flags(fluidsynth_tool)
     add_dependencies(fluidsynth_tool fake_fluidsynth)
     set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    add_test(NAME fluidsynth.tool_selftest COMMAND fluidsynth_tool selftest --library $<TARGET_FILE:fake_fluidsynth>)
+    add_test(NAME fluidsynth.tool_selftest COMMAND mg_qt_tests fluidsynth_tool selftest --library $<TARGET_FILE:fake_fluidsynth>)
     set_tests_properties(fluidsynth.tool_selftest PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_tool: selftest OK" ENVIRONMENT "${_mg_qt_env}")
 
     # Opt-in real validation (label real-fluidsynth): registered only when a user-installed FluidSynth library and an
@@ -1771,7 +1770,7 @@ if(MIDIGENESIS_BUILD_QT)
     set(MIDIGENESIS_SOUNDFONT "" CACHE FILEPATH "MG-294 opt-in: absolute path of an approved SoundFont")
     set(MIDIGENESIS_SOUNDFONT_MANIFEST "" CACHE FILEPATH "MG-294 opt-in: approval manifest that lists the SoundFont")
     if(MIDIGENESIS_FLUIDSYNTH_LIBRARY AND MIDIGENESIS_SOUNDFONT AND MIDIGENESIS_SOUNDFONT_MANIFEST)
-        add_test(NAME real_fluidsynth.render COMMAND fluidsynth_tool render --library "${MIDIGENESIS_FLUIDSYNTH_LIBRARY}"
+        add_test(NAME real_fluidsynth.render COMMAND mg_qt_tests fluidsynth_tool render --library "${MIDIGENESIS_FLUIDSYNTH_LIBRARY}"
                  --soundfont "${MIDIGENESIS_SOUNDFONT}" --manifest "${MIDIGENESIS_SOUNDFONT_MANIFEST}"
                  --out "${CMAKE_BINARY_DIR}/real-fluidsynth/$<CONFIG>" --pieces 2)
         set_tests_properties(real_fluidsynth.render PROPERTIES LABELS real-fluidsynth TIMEOUT 900
@@ -1868,29 +1867,8 @@ if(Python3_EXECUTABLE)
         PROPERTIES PROCESSORS 4)
 endif()
 
-# Debug link mode of the test and tool executables of this directory (disk: each statically links the Debug mg_core;
-# with the MSVC default every one wrote a ~190 MB incremental-link .ilk plus a ~70 MB .pdb, about 240 GB in all).
-# Debug test executables still build and run (the core Debug ctest); only their symbols change. Product executables
-# under src/ keep full Debug symbols. FULL = previous behaviour (PDB + incremental link, for debugging a test),
-# FASTLINK = partial PDB that references the object PDBs (incremental link kept), NONE = no PDB and no .ilk.
-set(MIDIGENESIS_DEBUG_TEST_LINK "NONE" CACHE STRING "Debug link mode of test executables: FULL, FASTLINK or NONE")
-set_property(CACHE MIDIGENESIS_DEBUG_TEST_LINK PROPERTY STRINGS FULL FASTLINK NONE)
-if(MSVC AND NOT MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "FULL")
-    get_property(_mg_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-    foreach(_mg_t IN LISTS _mg_test_targets)
-        get_target_property(_mg_type ${_mg_t} TYPE)
-        if(NOT _mg_type STREQUAL "EXECUTABLE")
-            continue()
-        endif()
-        if(MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "NONE")
-            target_link_options(${_mg_t} PRIVATE $<$<CONFIG:Debug>:/DEBUG:NONE> $<$<CONFIG:Debug>:/INCREMENTAL:NO>)
-        elseif(MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "FASTLINK")
-            target_link_options(${_mg_t} PRIVATE $<$<CONFIG:Debug>:/DEBUG:FASTLINK>)
-        else()
-            message(FATAL_ERROR "MIDIGENESIS_DEBUG_TEST_LINK must be FULL, FASTLINK or NONE (got ${MIDIGENESIS_DEBUG_TEST_LINK})")
-        endif()
-    endforeach()
-endif()
+# Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
+mg_finalize_test_runners()
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults

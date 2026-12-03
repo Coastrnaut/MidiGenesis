@@ -5,6 +5,7 @@
 // at least 0.5% of the tile's pixels (about 10 pixels) differ by a colour difference of 10 or more. A planted pair of identical tiles
 // fails the same measure (negative control). The arrangement timeline draws a locked track's clips dashed.
 // Simulation only; not an observation of people with colour-vision deficiencies.
+#include "mg_test_main.h"
 #include <QImage>
 #include <QPainter>
 #include <QApplication>
@@ -141,7 +142,7 @@ private slots:
 
 // Text cues and text sizes need real glyphs: the offscreen platform ships no fonts, so the Windows font folder is
 // used when present (otherwise text draws nothing and every text badge would look identical).
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(test_noncolor_cues, int argc, char** argv) {
     if (qEnvironmentVariableIsEmpty("QT_QPA_FONTDIR")) {
         const QString fonts = qEnvironmentVariable("SystemRoot") + QStringLiteral("/Fonts");
         if (QDir(fonts).exists()) qputenv("QT_QPA_FONTDIR", fonts.toUtf8());

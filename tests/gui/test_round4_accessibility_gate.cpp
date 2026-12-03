@@ -13,6 +13,7 @@
 //                  light, dark or high-contrast token palette (MG-533 tokens; disabled widgets exempt).
 // Providers are MOCKS (scripted model list; loopback server on a random port, never 1234); nothing real is contacted.
 // Automated evidence about the software only: no Narrator, high-contrast or human result is produced here.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -521,5 +522,5 @@ void TestRound4AccessibilityGate::gate() {
     QVERIFY2(g.findings.isEmpty(), qPrintable(QStringLiteral("%1 findings").arg(g.findings.size())));
 }
 
-QTEST_MAIN(TestRound4AccessibilityGate)
+MG_QTEST_MAIN(test_round4_accessibility_gate, TestRound4AccessibilityGate)
 #include "test_round4_accessibility_gate.moc"

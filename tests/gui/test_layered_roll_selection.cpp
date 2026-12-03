@@ -2,6 +2,7 @@
 // Lasso (plain / Shift / Ctrl), Alt time range, Shift-click, keyboard cursor commands, Escape; after every change the
 // count is drawn (label text) and in the accessible description; the selection is published to and adopted from the
 // shared selection model (including a timeline range); the song never changes.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 #include <set>
@@ -185,5 +186,5 @@ void TestLayeredRollSelection::sharedSelectionRoundTrip() {
     QVERIFY(r.sel().empty());  // detached
 }
 
-QTEST_MAIN(TestLayeredRollSelection)
+MG_QTEST_MAIN(test_layered_roll_selection, TestLayeredRollSelection)
 #include "test_layered_roll_selection.moc"

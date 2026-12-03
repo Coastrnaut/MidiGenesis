@@ -1,6 +1,7 @@
 // MG-519 chunked rendering and streaming (core): region renders are exact slices of the whole render, the stream
 // starts without rendering everything, never blocks the reader, reports startup waits and underruns, cancels
 // promptly and stays within its memory bound. Latency values are measurements on this host, not targets.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <atomic>
@@ -202,5 +203,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestChunkedRender)
+MG_QTEST_GUILESS_MAIN(test_chunked_render, TestChunkedRender)
 #include "test_chunked_render.moc"

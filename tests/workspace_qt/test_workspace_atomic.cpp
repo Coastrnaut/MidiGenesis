@@ -3,6 +3,7 @@
 // survives reopen; spot checks of the fault point (the full matrix is governance.workspace_fault_oracle): a fault
 // before COMMIT and a fault right after the decision insert leave no decision, no revision, the proposal pending and
 // the head unchanged; the hook sees each statement once per phase with the same index.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -181,5 +182,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceAtomic)
+MG_QTEST_GUILESS_MAIN(test_workspace_atomic, TestWorkspaceAtomic)
 #include "test_workspace_atomic.moc"

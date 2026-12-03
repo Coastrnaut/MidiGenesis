@@ -4,6 +4,7 @@
 // SHA-256 and the source database's SHA-256 (after its journal is folded) are measured before and after. Refusals:
 // existing target, an archive whose snapshot schema is newer than this build (rebuilt with a consistent manifest), and a
 // tampered archive; after each nothing is created. Process-level evidence; nothing is sent anywhere.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -228,5 +229,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceArchiveImport)
+MG_QTEST_GUILESS_MAIN(test_workspace_archive_import, TestWorkspaceArchiveImport)
 #include "test_workspace_archive_import.moc"

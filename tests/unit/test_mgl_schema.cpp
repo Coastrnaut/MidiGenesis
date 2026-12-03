@@ -3,6 +3,7 @@
 // agreement of value patterns with the notation checks, a hand-written maximal plan (every optional field), and the model
 // examples proven by the compiler. Oracles are independent of the schema code: fixtures, the loader and hand-written cases.
 // Slots are defined out of line (moc and raw strings inside the class body do not mix).
+#include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QtTest>
@@ -319,5 +320,5 @@ void TestMglSchema::referenceIsPinned() {
     QVERIFY(r.find('\r') == std::string::npos);
 }
 
-QTEST_APPLESS_MAIN(TestMglSchema)
+MG_QTEST_APPLESS_MAIN(test_mgl_schema, TestMglSchema)
 #include "test_mgl_schema.moc"

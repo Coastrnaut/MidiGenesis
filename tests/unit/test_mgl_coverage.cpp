@@ -3,6 +3,7 @@
 // minimal plan written by hand with a hand-chosen alternative: compiled constructs must change the score against the
 // alternative, recorded constructs must leave it unchanged and be reported as mgl.compile.unrealized at their path, validated
 // constructs must leave it unchanged and produce their documented diagnostic when misused. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -424,5 +425,5 @@ void TestMglCoverage::matrixIsDeterministic() {
     for (const auto& e : mgl::constructCatalog()) QVERIFY2(m.find("| " + e.id + " |") != std::string::npos, e.id.c_str());
 }
 
-QTEST_APPLESS_MAIN(TestMglCoverage)
+MG_QTEST_APPLESS_MAIN(test_mgl_coverage, TestMglCoverage)
 #include "test_mgl_coverage.moc"

@@ -2,6 +2,7 @@
 // references kept, budget refusal instead of truncation, determinism, minimization (no title, no path-like text), base
 // revision binding, task constraints, tool names from the per-role table, and the task.context record (metadata only).
 // Also the core rules of the per-role tool-set table. No provider is involved.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -233,5 +234,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestRoleContext)
+MG_QTEST_APPLESS_MAIN(test_role_context, TestRoleContext)
 #include "test_role_context.moc"

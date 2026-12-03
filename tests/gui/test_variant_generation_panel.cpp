@@ -4,6 +4,7 @@
 // runs only variants without a result; read-only projects show jobs with generation disabled and the reason; every
 // control is keyboard reachable with an accessible name and description; states are stated in text. Generators are the
 // offline native engine and a scripted counter: nothing is sent to any provider. Automated offscreen checks only.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
 #include <QListWidget>
@@ -219,5 +220,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestVariantGenerationPanel)
+MG_QTEST_MAIN(test_variant_generation_panel, TestVariantGenerationPanel)
 #include "test_variant_generation_panel.moc"

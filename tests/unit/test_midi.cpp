@@ -1,4 +1,5 @@
 // MG-014 reader, MG-015 writer, MG-016 controllers, MG-017 import, MG-018 validation/fuzz.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/core/random.h"
@@ -260,5 +261,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMidi)
+MG_QTEST_GUILESS_MAIN(test_midi, TestMidi)
 #include "test_midi.moc"

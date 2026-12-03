@@ -2,6 +2,7 @@
 // onset/accent fixtures in 4/4, 3/4 and 6/8; seeded variants must satisfy a grammar property read only from the
 // rendered notes (layer = register half, accent = velocity band); each property must fail for the other strategies
 // and for comparable existing ones. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -472,5 +473,5 @@ void TestRhythmGrammar::contextChordsAreOnlyRead() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestRhythmGrammar)
+MG_QTEST_GUILESS_MAIN(test_rhythm_grammar, TestRhythmGrammar)
 #include "test_rhythm_grammar.moc"

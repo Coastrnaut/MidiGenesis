@@ -5,6 +5,7 @@
 // reservation), cancel, interrupted variants (native rerun; provider rerun only with the acknowledgement), reload from
 // records with zero generator calls, and the accepted song (main head) and the task state never change. Scripted and
 // mock generators only: nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -509,7 +510,7 @@ std::string providerTrace() {
     return {};
 }
 
-int main() {
+MG_TEST_MAIN(variant_jobs_check) {
     struct Case {
         const char* name;
         std::string (*run)();

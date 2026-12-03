@@ -7,6 +7,7 @@
 //   a lock applied before apply is refused by the edit path;
 // - randomized >= 2,000 paste/duplicate operations applied through the core UndoHistory: every pairwise start
 //   difference and attribute preserved, every new ID new and distinct, notes only in mapped tracks, undo byte-exact.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -278,7 +279,7 @@ int randomized() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_clipboard_check) {
     if (basics() != 0) return 1;
     if (meters() != 0) return 1;
     if (mappings() != 0) return 1;

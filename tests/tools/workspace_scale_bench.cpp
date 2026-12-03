@@ -12,6 +12,7 @@
 //                           largest, memory ratio; writes mg.workspace.scale.v1. Exit 0 ok, 1 a check failed, 2 usage,
 //                           3 FILE exists.
 // Nothing is deleted: no VACUUM, no DELETE; the journal folds are the engine checkpoints the studio already uses.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -463,7 +464,7 @@ QString sqliteVersion(const QString& path) {
 
 QJsonObject runChild(const QStringList& args, bool* ok) {
     QProcess p;
-    p.start(QCoreApplication::applicationFilePath(), args);
+    p.start(QCoreApplication::applicationFilePath(), QStringList{QStringLiteral("workspace_scale_bench")} + args);
     *ok = p.waitForStarted(30000) && p.waitForFinished(-1);
     QJsonObject r;
     for (const QByteArray& line : p.readAllStandardOutput().split('\n'))
@@ -480,7 +481,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_scale_bench, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const QStringList args = QCoreApplication::arguments().mid(1);

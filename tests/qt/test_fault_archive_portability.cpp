@@ -8,6 +8,7 @@
 // archive bytes contain no key text, no transcript plaintext or ciphertext and no absolute paths of the source machine;
 // the imported song has no transcript rows and opens and reads every version without any key. A real second machine
 // or Windows account is not used (owner-only real validation).
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -202,7 +203,7 @@ void TestFaultArchivePortability::moveToCleanPathAndProfile() {
     env.insert(QStringLiteral("TMP"), QDir::toNativeSeparators(profileB + "/AppData/Local/Temp"));
     child.setProcessEnvironment(env);
     child.setWorkingDirectory(machineB.filePath(QStringLiteral("work")));
-    child.start(QStringLiteral(MG_PORTABLE_IMPORT), {moved, target});
+    child.start(QStringLiteral(MG_PORTABLE_IMPORT), {QStringLiteral(MG_PORTABLE_IMPORT_PROGRAM), moved, target});
     QVERIFY(child.waitForFinished(120000));
     const QByteArray out = child.readAllStandardOutput();
     QVERIFY2(child.exitCode() == 0, out.constData());
@@ -247,5 +248,5 @@ void TestFaultArchivePortability::moveToCleanPathAndProfile() {
           static_cast<long long>(bytes.size()), sourceCanonical.size());
 }
 
-QTEST_GUILESS_MAIN(TestFaultArchivePortability)
+MG_QTEST_GUILESS_MAIN(test_fault_archive_portability, TestFaultArchivePortability)
 #include "test_fault_archive_portability.moc"

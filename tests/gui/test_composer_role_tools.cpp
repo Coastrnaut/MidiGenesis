@@ -4,6 +4,7 @@
 // no tools are sent; per-role switches from the Roles panel reach the policy; the Roles panel turns tools on by default
 // for a tool-capable profile, off for offline, and shows the cost note. Scripted mock providers only: nothing is sent
 // over any network.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QPlainTextEdit>
 #include <QSpinBox>
@@ -139,5 +140,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestComposerRoleTools)
+MG_QTEST_MAIN(test_composer_role_tools, TestComposerRoleTools)
 #include "test_composer_role_tools.moc"

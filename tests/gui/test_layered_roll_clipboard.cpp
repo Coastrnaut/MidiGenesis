@@ -3,6 +3,7 @@
 // undo exact); Ctrl+C copies (status and accessible text describe the clipboard); pasting at a bar keeps the in-bar
 // offset and relative timing; same-track pastes into a track outside the scope are refused and Ctrl+Shift+V pastes
 // into the active track; an empty clipboard is refused.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
@@ -149,5 +150,5 @@ void TestLayeredRollClipboard::emptyClipboardRefused() {
     QCOMPARE(refused.back().front().toString(), QStringLiteral("pianoroll.empty_selection"));
 }
 
-QTEST_MAIN(TestLayeredRollClipboard)
+MG_QTEST_MAIN(test_layered_roll_clipboard, TestLayeredRollClipboard)
 #include "test_layered_roll_clipboard.moc"

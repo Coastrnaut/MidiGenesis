@@ -2,6 +2,7 @@
 // ranges, recorded fingerprints, determinism, refusals before allocation, unchanged MG-430 generator content, SMF export
 // and re-import per-channel counts (notes100k always, notes1m in optimized builds) and the creation-time bound of
 // notes1m in optimized builds (the Qt-free core preset is a Debug build: there the time is printed only).
+#include "mg_test_main.h"
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -117,7 +118,7 @@ void caseChecks(const StressCase& sc) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(stress_fixtures_check) {
     // Catalogue.
     const auto cat = stressCatalog();
     check(cat.size() == 3, "three cases");

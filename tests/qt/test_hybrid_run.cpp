@@ -1,6 +1,7 @@
 // MG-128 hybrid harness: evidence writer and parser, run bookkeeping and the loopback-only rule, exercised
 // against the 127.0.0.1 mock server. Protocol tests only: a mock reply is never a real model result (the real run
 // is done by the owner with tests/tools/hybrid_run against their local server).
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -249,5 +250,5 @@ void TestHybridRun::parserRejectsForeignDocuments() {
     QVERIFY(!mghybrid::evidenceFromJson(badRun).ok());
 }
 
-QTEST_MAIN(TestHybridRun)
+MG_QTEST_MAIN(test_hybrid_run, TestHybridRun)
 #include "test_hybrid_run.moc"

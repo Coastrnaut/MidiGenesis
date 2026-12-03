@@ -4,6 +4,7 @@
 // provider, person and system; mocks and replays - even with model labels and "claude" kinds - are never badged as a
 // model and their text names no model; the detail's structured audit rows equal the rows linked to the result; zero
 // writes while reading.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -54,7 +55,7 @@ struct Row {
 };
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agentviz_provenance_badges_check) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "badges").take();

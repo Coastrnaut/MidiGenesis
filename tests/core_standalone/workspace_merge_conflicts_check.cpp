@@ -4,6 +4,7 @@
 // nothing changed; locked rows only allow keep current; resolving everything to keep current and
 // committing gives exactly the staged content; without a common ancestor (pure call without a base, and a workspace
 // whose second branch has a separate root) no rows exist and the merge is refused; nothing is written before the commit.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <random>
 #include <string>
@@ -251,7 +252,7 @@ int checkNoAncestorAndCommit() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_merge_conflicts_core_check) {
     if (checkRows()) return 1;
     if (checkResolution()) return 1;
     if (checkNoAncestorAndCommit()) return 1;

@@ -1,6 +1,7 @@
 // MG-182 MCP protocol pin: the supported revision list (2026-07-28 modern, 2025-11-25 legacy) is defined once and equals the
 // research record in docs/mcp/protocol.md; version selection and JSON-RPC envelope rules follow the official examples in
 // tests/fixtures/mcp/version_cases.json (compatibility-matrix oracle); only the six permitted error codes are ever produced.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <string>
@@ -86,5 +87,5 @@ void TestMcpProtocol::responseBuilders() {
     QVERIFY(e.dump().find('\n') == std::string::npos);
 }
 
-QTEST_APPLESS_MAIN(TestMcpProtocol)
+MG_QTEST_APPLESS_MAIN(test_mcp_protocol, TestMcpProtocol)
 #include "test_mcp_protocol.moc"

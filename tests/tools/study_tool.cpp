@@ -6,6 +6,7 @@
 //                                                Monte Carlo power under stated planning assumptions (not data)
 //   study_tool signed-rank D1 D2 ...             Wilcoxon signed-rank and rank-biserial of the given differences
 //   study_tool holm ALPHA P1 P2 ...              Holm step-down (use "na" for a cell that was not run)
+#include "mg_test_main.h"
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -33,7 +34,7 @@ int usage() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(study_tool, int argc, char** argv) {
     if (argc < 2) return usage();
     const std::string cmd = argv[1];
     if (cmd == "signed-rank") {

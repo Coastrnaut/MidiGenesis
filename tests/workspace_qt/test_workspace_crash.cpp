@@ -10,6 +10,7 @@
 // Abandon with a possible-charge explanation, or Send / Abandon for a never-sent one); nothing is resent until the
 // person retries explicitly, and an acknowledged retry sends exactly one new request.
 // Process-kill evidence only: no power cut or drive-cache behaviour is simulated or claimed.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QProcess>
 #include <QTemporaryDir>
@@ -32,7 +33,7 @@ class TestWorkspaceCrash : public QObject {
     mg::Json runAndKill(const QString& db, const QString& scenario) {
         QProcess child;
         child.setProgram(QStringLiteral(MG_CRASH_CHILD));
-        child.setArguments({db, scenario});
+        child.setArguments({QStringLiteral(MG_CRASH_CHILD_PROGRAM), db, scenario});
         child.start();
         if (!child.waitForStarted(30000)) {
             qWarning() << "child did not start";
@@ -221,5 +222,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceCrash)
+MG_QTEST_GUILESS_MAIN(test_workspace_crash, TestWorkspaceCrash)
 #include "test_workspace_crash.moc"

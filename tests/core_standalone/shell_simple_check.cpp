@@ -6,6 +6,7 @@
 //   exactly one named next action per state, no percentage or time estimate in any status text;
 // - journey: from an empty song, Create song -> Listen are the only primary actions needed to hear a created song
 //   (2 <= 3), and Open in Edit is the third; a failed or cancelled job leaves exactly one action (Try again).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -152,7 +153,7 @@ int journey() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
     if (journey()) return 1;

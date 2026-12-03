@@ -7,6 +7,7 @@
 // day, clock going backwards adds nothing, keep = 3), a named backup surviving every rotation, a manual backup, a named
 // backup without a name refused, an injected write failure sticky across ticks until a later success, over-quota
 // reported with nothing deleted, and status sentences without paths.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -338,7 +339,7 @@ int checkFailureVisibleAndQuota() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_backup_schedule_core_check) {
     if (checkPolicyAndPlan()) return 1;
     if (checkSchedulerOverDays()) return 1;
     if (checkUniqueHistoryKept()) return 1;

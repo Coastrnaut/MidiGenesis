@@ -4,6 +4,7 @@
 // overlapping entries and too many entries refused; a flipped data byte detected while extracting with no file left),
 // the mg.archive/1 manifest (canonical round trip and refusals) and exportArchive on a store without a snapshot format
 // (refused, nothing left). Real SQLite exports are tested by tests/workspace_qt/test_workspace_archive.cpp.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -227,7 +228,7 @@ int checkExportUnsupportedStore() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_archive_core_check) {
     std::mt19937 rng(std::random_device{}());
     g_dir = fs::temp_directory_path() / ("mg_archive_check_" + std::to_string(rng()));
     fs::create_directories(g_dir);

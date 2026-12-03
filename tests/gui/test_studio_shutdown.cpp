@@ -4,6 +4,7 @@
 // wrote the shared recovery journal leaves another window's journal byte-identical, while a window that wrote it clears
 // it on a clean close; with an injected storage failure the close decider's "cancel" keeps the window open and "close
 // anyway" leaves no close record (recovery offered on reopen). Oracle: the workspace reopened read-only, file bytes.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -190,5 +191,5 @@ void TestStudioShutdown::failureCancelAndCloseAnyway() {
     sql->setStatementHookForTest({});
 }
 
-QTEST_MAIN(TestStudioShutdown)
+MG_QTEST_MAIN(test_studio_shutdown, TestStudioShutdown)
 #include "test_studio_shutdown.moc"

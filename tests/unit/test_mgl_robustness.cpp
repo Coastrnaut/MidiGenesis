@@ -3,6 +3,7 @@
 // bounded way: typed refusals, no escaped exception, bounded time, bounded and sanitized diagnostics, formatter round trip
 // for every plan that loads. Earlier MIDI behaviour: corpus exercises still decompile and recompile to the same events.
 // Seeds and iteration counts are fixed, so any finding is reproducible. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QtTest>
@@ -212,5 +213,5 @@ void TestMglRobustness::corpusMidiRoundTripUnchanged() {
     QVERIFY(checked >= 12);
 }
 
-QTEST_APPLESS_MAIN(TestMglRobustness)
+MG_QTEST_APPLESS_MAIN(test_mgl_robustness, TestMglRobustness)
 #include "test_mgl_robustness.moc"

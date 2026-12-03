@@ -5,6 +5,7 @@
 // work), reopen after closing and after a crash (restart rule only: running tasks interrupted or uncertain, nothing
 // dispatched, request journal unchanged), explicit resume required before any task may start, person-only controls and
 // read-only refusals. Scripted fixtures only: no provider exists in this test.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -253,7 +254,7 @@ std::string collaborativeAndAutonomousStart() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(session_controls_check) {
     struct Case {
         const char* name;
         std::string (*run)();

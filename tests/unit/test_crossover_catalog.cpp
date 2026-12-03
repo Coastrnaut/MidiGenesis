@@ -2,6 +2,7 @@
 // pairs (same form; different form and key; different track order with an unpaired track; swapped roles) and
 // many seeds: every child validates, keeps A's form / time map / key, every note and chord has exactly one
 // origin, unrepaired origins satisfy the exact transposition / shift formulas, A's locked material is kept.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <map>
@@ -354,5 +355,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCrossoverCatalog)
+MG_QTEST_GUILESS_MAIN(test_crossover_catalog, TestCrossoverCatalog)
 #include "test_crossover_catalog.moc"

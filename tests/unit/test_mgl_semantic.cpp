@@ -1,5 +1,6 @@
 // MG-150 MGL semantic validation: unknown references (with suggestions), registered engines and parameter
 // contracts, ranges, contradictions, cycles and dependency order. Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -258,5 +259,5 @@ void TestMglSemantic::longChainsAreBounded() {
     QVERIFY(b.symbols.trackOrder.empty());
 }
 
-QTEST_GUILESS_MAIN(TestMglSemantic)
+MG_QTEST_GUILESS_MAIN(test_mgl_semantic, TestMglSemantic)
 #include "test_mgl_semantic.moc"

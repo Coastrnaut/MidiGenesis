@@ -1,6 +1,7 @@
 // MG-265 texture descriptors: empty, monophonic and polyphonic fixtures (worked values in comments),
 // neutral-descriptor and style checks, non-redundancy with the baseline. Written before the implementation.
 // 4/4, PPQ 480 (beat = 480 ticks, bar = 1920 ticks).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -293,5 +294,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricTexture)
+MG_QTEST_GUILESS_MAIN(test_metric_texture, TestMetricTexture)
 #include "test_metric_texture.moc"

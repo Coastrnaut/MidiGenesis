@@ -4,6 +4,7 @@
 //   lab_tool check ROOT                       CTest catalog.discovery_lab: reproduce every committed cycle exactly
 //   lab_tool selftest                         CTest catalog.discovery_lab_negative: negative table + independent oracle
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -368,7 +369,7 @@ int cmdSelftest() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
     if (argc < 2) { std::fprintf(stderr, "usage: lab_tool run BRIEF [--out-dir D] | promote ROOT | check ROOT | selftest\n"); return 2; }
     const std::string cmd = argv[1];
     try {
