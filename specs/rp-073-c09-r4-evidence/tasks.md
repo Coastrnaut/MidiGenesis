@@ -80,4 +80,18 @@ named only as partial, not support; Guercio, Polfreman, Boutard and CDE limits c
 (OpenAlex 4 plus a cites-chain from RO-Crate, Crossref 3; tag RP-073); `no_direct_search` not written because
 Hentschel survives as provisional direct; if the re-review downgrades it, add the field from that trail.
 
-- [ ] T017 Independent re-review (lead) of the three merged C09-R4 items, Hentschel's provisional "direct" label and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-011 and SC-002 (partial)
+- [X] T017 Independent re-review (lead) of the three merged C09-R4 items, Hentschel's provisional "direct" label and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-011 and SC-002 (partial)
+
+## Phase 8: Convergence
+
+Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json`: Hentschel et al. downgraded to
+partial, indirect, not counted (C09-R4 2 counted / 0 direct); Polfreman and Boutard accepted as contrary with
+rewording. The re-review completes T017.
+
+- [X] T018 Update the Hentschel et al. link in `docs/lab/paper/lit/C09.json`: `directness` "indirect", `verdict` "partial", not counted, `venue` "Scientific Data 12:685"; correct `limitations` (each package is a ZIP of five TSV tables plus a JSON descriptor; tests only schema conformance; reuse not evaluated) per FR-010 and the review (contradicts)
+- [X] T019 Add the reviewer's `no_direct_search` one-line string to C09-R4 in `docs/lab/paper/lit/C09.json` per FR-007/FR-013 (missing)
+- [X] T020 Append one line to `docs/lab/paper/lit/search-log-C09.jsonl` (tag RP-073 correction) superseding the earlier "merged as provisional direct" notes, without editing them, and one correcting row in `docs/lab/paper/lit/screening-C09.csv` per FR-005 (missing)
+- [X] T021 Correct Polfreman et al. in `docs/lab/paper/lit/C09.json`: Integra transfer problems are at the end of Sec 4, p. 239, and second-hand (Bullock and Coccioli 2005); locator and verification updated; bearing says "report" not "found" per FR-002 (contradicts)
+- [X] T022 Correct Boutard and Guastavino in `docs/lab/paper/lit/C09.json`: bearing says the authors argue from one grounded-theory case (not test) that a-posteriori documentation misses process knowledge; "libraries and versions" locator pp. 65-66 added; weak qualifier per FR-002 (contradicts)
+- [X] T023 Rewrite the C09-R4 `argument_note` in `docs/lab/paper/lit/C09.json` with the reviewer's Hentschel sentence, "report" for Polfreman, "argue from one grounded-theory case" for Boutard, no "pending re-review", final sentence kept; at most 4 sentences per FR-006 (contradicts)
+- [X] T024 Set `review_status` of the three merged R4 items to their round-3 verdicts in `docs/lab/paper/lit/C09.json` per FR-011 (partial)
