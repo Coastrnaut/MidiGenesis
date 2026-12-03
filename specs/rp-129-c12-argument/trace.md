@@ -1,0 +1,38 @@
+# Trace: RP-129 (C12 argument node)
+
+Date 2026-12-03, after RP-082..RP-085 converged. Node: `docs/lab/paper/argument-nodes/C12.md` (273 words, 6 content
+fields plus the Check line). `argument-map.md` read only, not edited.
+
+Inputs read (T001-T002): `lit/C12.json` reasons C12-R1..R4 (`revised_text` unchanged since planning; argument notes now
+revision 4 after RP-082..085), C12 rows of `claim-evidence-matrix.csv` (counted links), `counterarguments.md` §C12,
+`experiments.md` §2 (no network or spend), §3 X4 and §4, `argument-map.md` (P5 row: "C10-C12 bound the cost of P3").
+Wording change since planning: none in the reasons. One label discrepancy noted, not used: counted Li 2026 is
+`indirect` in the matrix but `direct` in C12.json (RP-084 T017).
+
+| # | Field / sentence | Source type | Key or section | Counted / merged |
+|---|---|---|---|---|
+| 1 | Claim: design rationale; no predictability gain measured | research D1; experiments.md §2 | C12 reasons R1-R4; "no network and no provider" | n/a (scope statement) |
+| 2 | Warrant R1 | lit link | arxiv:2305.05176 (Chen), arxiv:2407.01502 (Kapoor), arxiv:2503.04697 (Aggarwal and Welleck) | counted |
+| 3 | Warrant R2 | lit link | openalex:w2111087562 (Waldspurger and Weihl), arxiv:2401.00588 (Sheng) | counted |
+| 4 | Warrant R3 | lit link | doi:10.1145/2080.357392 (Birrell and Nelson), doi:10.1145/568522.568525 (Elnozahy) | counted |
+| 5 | Warrant R4 | lit link | doi:10.1609/aimag.v17i3.1232 (Zilberstein), doi:10.52202/085713-0793 (Qi), arxiv:2308.03688 (Liu) | counted |
+| 6 | Warrant "Together" | inference from 2-5 | research D2 | counted |
+| 7 | Qualifiers | lit + register | C12 reasons (preprints: arxiv:2511.17006, arxiv:2411.15997, arxiv:2611.23307); counterarguments.md §C12 (availability trade) | counted |
+| 8 | Counterargument | register | counterarguments.md §C12; contrary arxiv:2305.05176 (FrugalGPT), doi:10.1145/2429069.2429100 (Ramalingam and Vaswani) | counted |
+| 9 | Response, concession | register + merged contrary | counterarguments.md §C12 (throughput); C12-R3 contrary arxiv:2609.29095 (keys 28% to 4%) | merged, marked "(pending re-review)" |
+| 10 | Response, rebuttal | lit + register | C12-R3 argument note; arxiv:2611.23307 contrary bearing (manual resend); counterarguments.md §C12 | counted |
+| 11 | Experiments: none tests C12 | experiments.md | §2 "Network and spend" line | n/a |
+| 12 | Experiments: X4 | experiments.md | §3 X4 table (80/80 per class; 8/8 workspaces in text) | n/a |
+| 13 | Experiments: §4 | experiments.md | §4 (1.21 USD; reasoning 94% of output), labelled exploratory | n/a |
+| 14 | Edges | argument-map.md + research D5 | P5 row and "C10-C12 bound the cost of P3"; C09, C10, C11 nodes | n/a (proposed) |
+
+Untraced sentences: 0. The only merged item used is in sentence 9; it is marked "(pending re-review)" and sits next to
+the counted concession from the register. Prohibited phrases: none (quickstart step 5 returns nothing; the claim says
+"no predictability gain is measured").
+
+Quickstart: 1 file exists; 2 fields = 6; 3 words = 273 (<= 275; above the ~250 target); 4 this table; 5 no match;
+6 `argument-map.md` diff empty.
+
+Checklist `checklists/argument.md` (0/17) stays open for the reviewer.
+
+**Status: implemented, awaiting adversarial check.**

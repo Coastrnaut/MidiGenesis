@@ -14,46 +14,46 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Back up `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv` to `sk-c12/backup-rp082/` and record their sha256
-- [ ] T002 Re-read the current C12-R1 object in `docs/lab/paper/lit/C12.json` (changed by f274dff4 and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
-- [ ] T003 Create `specs/rp-082-c12-r1-evidence/verification.md` with the audit-trace table header (work key, identity source and result, cache file, sha256 match, locator read, decision, destination, note)
+- [X] T001 Back up `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv` to `sk-c12/backup-rp082/` and record their sha256
+- [X] T002 Re-read the current C12-R1 object in `docs/lab/paper/lit/C12.json` (changed by f274dff4 and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
+- [X] T003 Create `specs/rp-082-c12-r1-evidence/verification.md` with the audit-trace table header (work key, identity source and result, cache file, sha256 match, locator read, decision, destination, note)
 
 ## Phase 2: Foundational
 
-- [ ] T004 Load the 6 candidates from `docs/lab/paper/lit/candidates/scout-sys/C12-R1.json` and the scout-contra item with `target_reason` C12-R1 (arxiv:2412.21187) from `lit/candidates/scout-contra/C12.json`; skip any whose `work_key` (or preprint/published twin) is in `sk-c12/rp082-existing.txt` and log the skip in `lit/screening-C12.csv`
+- [X] T004 Load the 6 candidates from `docs/lab/paper/lit/candidates/scout-sys/C12-R1.json` and the scout-contra item with `target_reason` C12-R1 (arxiv:2412.21187) from `lit/candidates/scout-contra/C12.json`; skip any whose `work_key` (or preprint/published twin) is in `sk-c12/rp082-existing.txt` and log the skip in `lit/screening-C12.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
 **Goal**: each of the 7 candidates merged with `revision: 3`, `merged_from`, `music_domain`, or dropped with a logged reason.
 **Independent test**: quickstart steps 2, 3, 6.
 
-- [ ] T005 [P] [US1] Verify identity of arxiv:2609.28585, arxiv:2502.02542, arxiv:2609.38699 and arxiv:2412.21187 via OpenAlex (bearer header from `openalex_key`, never printed); record title, authors, year, venue in `specs/rp-082-c12-r1-evidence/verification.md`; log each query in `lit/search-log-C12.jsonl` with notes `RP-082 verify`
-- [ ] T006 [P] [US1] Verify identity of doi:10.18653/2026.findings-emnlp.363 (CoIn), doi:10.1109/hpca68181.2026.11408569 and doi:10.18653/v1/2023.emnlp-main.614 via Crossref and OpenAlex, and link each to its arXiv twin (2505.13778, 2506.04301, 2305.13707); record in `verification.md`; log each query in `lit/search-log-C12.jsonl` with notes `RP-082 verify`
-- [ ] T007 [US1] Recompute sha256 of each candidate's file in `docs/pdf/` and compare with `cache_sha256` (planning pre-check: 7/7 match); if a file is missing or differs, fetch `https://arxiv.org/pdf/<id>` once (>= 3 s spacing, 60 s on 429) into `docs/pdf/` and re-hash; record in `verification.md`
-- [ ] T008 [US1] Extract text and read each locator yourself; confirm or correct each finding (<= 2 sentences, quotes < 15 words); for Budget Boundary Effects also read the strict-versus-advisory comparison for the contrary entry; record corrections in `verification.md`
-- [ ] T009 [US1] Decide per candidate (link, contrary, both, redundant drop, failure drop) per research D2-D6 and record the decision in `verification.md`
-- [ ] T010 [US1] Merge verified support candidates into C12-R1 `links` in `docs/lab/paper/lit/C12.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness` (`scout_directness` if changed; EMNLP 2023 expected `indirect`), `verification`, `"review_status": "awaiting re-review"`; for arXiv-read published works state in `limitations` that the arXiv text was read
-- [ ] T011 [US1] Merge Do NOT Think That Much (`merged_from` "scout-contra") and the Budget Boundary Effects strict-cap finding into C12-R1 `contrary` in `docs/lab/paper/lit/C12.json` with `work_key`, `title`, `locator`, `finding`, `bearing`, `revision` 3, `music_domain`, `verification`, `review_status`
-- [ ] T012 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C12.csv` (`work_key,title,year,full_text,include|exclude,reason,C12-R1`)
+- [X] T005 [P] [US1] Verify identity of arxiv:2609.28585, arxiv:2502.02542, arxiv:2609.38699 and arxiv:2412.21187 via OpenAlex (bearer header from `openalex_key`, never printed); record title, authors, year, venue in `specs/rp-082-c12-r1-evidence/verification.md`; log each query in `lit/search-log-C12.jsonl` with notes `RP-082 verify`
+- [X] T006 [P] [US1] Verify identity of doi:10.18653/2026.findings-emnlp.363 (CoIn), doi:10.1109/hpca68181.2026.11408569 and doi:10.18653/v1/2023.emnlp-main.614 via Crossref and OpenAlex, and link each to its arXiv twin (2505.13778, 2506.04301, 2305.13707); record in `verification.md`; log each query in `lit/search-log-C12.jsonl` with notes `RP-082 verify`
+- [X] T007 [US1] Recompute sha256 of each candidate's file in `docs/pdf/` and compare with `cache_sha256` (planning pre-check: 7/7 match); if a file is missing or differs, fetch `https://arxiv.org/pdf/<id>` once (>= 3 s spacing, 60 s on 429) into `docs/pdf/` and re-hash; record in `verification.md`
+- [X] T008 [US1] Extract text and read each locator yourself; confirm or correct each finding (<= 2 sentences, quotes < 15 words); for Budget Boundary Effects also read the strict-versus-advisory comparison for the contrary entry; record corrections in `verification.md`
+- [X] T009 [US1] Decide per candidate (link, contrary, both, redundant drop, failure drop) per research D2-D6 and record the decision in `verification.md`
+- [X] T010 [US1] Merge verified support candidates into C12-R1 `links` in `docs/lab/paper/lit/C12.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness` (`scout_directness` if changed; EMNLP 2023 expected `indirect`), `verification`, `"review_status": "awaiting re-review"`; for arXiv-read published works state in `limitations` that the arXiv text was read
+- [X] T011 [US1] Merge Do NOT Think That Much (`merged_from` "scout-contra") and the Budget Boundary Effects strict-cap finding into C12-R1 `contrary` in `docs/lab/paper/lit/C12.json` with `work_key`, `title`, `locator`, `finding`, `bearing`, `revision` 3, `music_domain`, `verification`, `review_status`
+- [X] T012 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C12.csv` (`work_key,title,year,full_text,include|exclude,reason,C12-R1`)
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted or merged links and concedes the strongest counterevidence.
 **Independent test**: quickstart step 4.
 
-- [ ] T013 [US2] Rewrite C12-R1 `argument_note` in `docs/lab/paper/lit/C12.json` in at most 4 sentences per research D7 (merged items marked "pending re-review"; concession: provider max_tokens, caps rarely bind, unpredictable reasoning length, strict caps waste billed prefixes); increment `argument_note_revision`
+- [X] T013 [US2] Rewrite C12-R1 `argument_note` in `docs/lab/paper/lit/C12.json` in at most 4 sentences per research D7 (merged items marked "pending re-review"; concession: provider max_tokens, caps rarely bind, unpredictable reasoning length, strict caps waste billed prefixes); increment `argument_note_revision`
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Goal**: every merged item has `directness` and `music_domain`; counted direct link (L1) unchanged.
 **Independent test**: quickstart steps 2 and 5.
 
-- [ ] T014 [US3] Confirm that no counted link label was changed and that each merged item's `directness` follows research D2; note in `verification.md` that `no_direct_search` is not needed (L1 counted direct)
+- [X] T014 [US3] Confirm that no counted link label was changed and that each merged item's `directness` follows research D2; note in `verification.md` that `no_direct_search` is not needed (L1 counted direct)
 
 ## Phase 6: Polish
 
-- [ ] T015 Validate `docs/lab/paper/lit/C12.json` parses and run all quickstart checks in `specs/rp-082-c12-r1-evidence/quickstart.md`; hand the file to RP-083
-- [ ] T016 Record status "implemented, awaiting re-review" and counted 4 (1 direct) + merged N in `specs/rp-082-c12-r1-evidence/verification.md`; leave `checklists/evidence.md` open for the reviewer
+- [X] T015 Validate `docs/lab/paper/lit/C12.json` parses and run all quickstart checks in `specs/rp-082-c12-r1-evidence/quickstart.md`; hand the file to RP-083
+- [X] T016 Record status "implemented, awaiting re-review" and counted 4 (1 direct) + merged N in `specs/rp-082-c12-r1-evidence/verification.md`; leave `checklists/evidence.md` open for the reviewer
 
 ## Dependencies
 
@@ -69,3 +69,9 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 
 MVP = US1 (verified merges). Then US2 note, then US3 check, then polish. Stop and report on any identity or locator
 failure instead of guessing.
+
+## Phase 7: Convergence
+
+- [ ] T017 Lead's independent re-review of the 5 merged C12-R1 links (arxiv:2609.28585, arxiv:2502.02542, doi:10.18653/2026.findings-emnlp.363, doi:10.1109/hpca68181.2026.11408569, doi:10.18653/v1/2023.emnlp-main.614) and 2 merged contrary entries; only then may they count in `claim-evidence-matrix.csv`; status stays "implemented, awaiting re-review" per FR-010, SC-002 (partial)
+- [ ] T018 Reviewer to confirm the deviation from research D4: Budget Boundary Effects (arxiv:2609.38699) merged into C12-R1 `contrary` only, not `links`, because as support it fails the why test (see `verification.md`) per plan: research D4 (contradicts)
+- [ ] T019 Reviewer to confirm two label decisions recorded in `verification.md`: CoIn set to `indirect` (scout: direct) and Do NOT Think That Much `version` set to published ICML 2025 (scout: preprint) per FR-007 (partial)
