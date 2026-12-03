@@ -40,10 +40,10 @@ Independent test: the view lists every reservation; totals equal ledger usage; t
 ## Phase 6: Polish & verification
 
 - [X] T014 Print the acceptance demonstration (calls and ledger totals before/after each resume, reservation list) from the check and keep a timing guard for SC-005 in tests/core_standalone/batch_campaign_check.cpp
-- [ ] T015 Build Release and run `ctest --preset windows-msvc-release -R "^core\.batch_campaign$"`; log to .autonomy/evidence/MG-633/
-- [ ] T016 Build the Qt-free core (windows-msvc-core-release) and run core.batch_campaign; log to .autonomy/evidence/MG-633/
-- [ ] T017 Run regressions (provider budget, audit, journal, orchestration, workspace, cli, pairwise judge, llm song plan, governance, docs) and log to .autonomy/evidence/MG-633/
-- [ ] T018 Record the evidence summary (source revision, interruption table, test counts, limitations) in .autonomy/evidence/MG-633/summary.md; the user-facing contract stays in specs/633-mg-633-provider-batch-campaigns/contracts/batch-campaign.md and the header comment
+- [X] T015 Build Release and run `ctest --preset windows-msvc-release -R "^core\.batch_campaign$"`; log to .autonomy/evidence/MG-633/
+- [X] T016 Build the Qt-free core (windows-msvc-core-release) and run core.batch_campaign; log to .autonomy/evidence/MG-633/
+- [X] T017 Run regressions (provider budget, audit, journal, orchestration, workspace, cli, pairwise judge, llm song plan, governance, docs) and log to .autonomy/evidence/MG-633/
+- [X] T018 Record the evidence summary (source revision, interruption table, test counts, limitations) in .autonomy/evidence/MG-633/summary.md; the user-facing contract stays in specs/633-mg-633-provider-batch-campaigns/contracts/batch-campaign.md and the header comment
 
 ## Optional real validation (not part of this feature)
 
