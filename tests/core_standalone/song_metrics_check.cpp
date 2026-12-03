@@ -31,6 +31,7 @@ bool near(double a, double b, double eps = 1e-9) { return std::fabs(a - b) <= ep
 Composition base() {
     Composition c;
     c.key = {0, "major"};
+    c.tracks.reserve(16);  // track() hands out references into the vector
     return c;
 }
 void chord(Composition& c, Tick start, Tick dur, int root, std::vector<int> pcs, const std::string& sym = "") {
