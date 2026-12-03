@@ -92,7 +92,7 @@ tests/
 
 | id | story | surfaces | stages |
 |----|-------|----------|--------|
-| `song_claude_mock` | US1 | planner, flow helper, MCP, critic, workspace service | brief_to_plan, lint, compile, metrics, critique, revision, export |
+| `song_claude_mock` | US1 | planner, flow helper, MCP, critic, workspace service | brief_to_plan, lint, compile, metrics, critique, revision, export (before/after metric via evaluate.metrics; see contract note) |
 | `song_local_refused_repair` | US4 | planner (local mock), MCP | brief_to_plan, lint, compile |
 | `provider_failure_offline` | US4 | planner (failing mock, offline fallback), MCP | brief_to_plan, compile, metrics |
 | `mcp_agent_song` | US3 | MCP (scripted mock client), workspace service | lint, compile, metrics, critique, revision, export |

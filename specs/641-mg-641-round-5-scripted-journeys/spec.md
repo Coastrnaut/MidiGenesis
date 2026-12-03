@@ -223,7 +223,8 @@ temporary folder and is discarded. Product data formats are owned by their featu
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 100% of journeys pass against their committed oracles in the Release and core-only presets.
+- **SC-001**: 100% of journeys pass against their committed oracles: the five in-process journeys in the Release and
+  core-only presets, the process journey in the full (Release) preset.
 - **SC-002**: The eight named stages are each covered by at least one journey (8 of 8).
 - **SC-003**: 0 journey records count a mock as real; every provider-backed step carries a mock label.
 - **SC-004**: The oracle checker's self-test detects 100% of its seeded defect classes.
