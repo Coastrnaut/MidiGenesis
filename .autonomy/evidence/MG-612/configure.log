@@ -3,4 +3,6 @@
 -- MidiGenesis: test runner mg_core_tests holds 250 test programs
 -- MidiGenesis: test runner mg_qt_tests holds 288 test programs
 -- MidiGenesis: test runner mg_studio_tests holds 194 test programs
--- Configuring done (17.2s)
+-- Configuring done (9.2s)
+-- Generating done (116.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
