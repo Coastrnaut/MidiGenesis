@@ -69,3 +69,15 @@ pending-marker and edge fixes). Red team RP-146 attacks C09 later.
 - [X] T015 In the Response of `docs/lab/paper/argument-nodes/C09.md`, drop "pending re-review" on Rebello et al. (none of five stores survived failed fsyncs) and state that the MidiGenesis save path has not been fault-injected per FR-003/FR-006 (partial)
 - [X] T016 Reword the edges in `docs/lab/paper/argument-nodes/C09.md`: "shares premises with C07" (R1 rests on the Gray, Haerder-Reuter, Pillai sources C07-R2 counts; count once); C20 narrowed to auditability, not repeatability; C19 scoped to in-workspace changes, nothing about outside works (or dropped) per FR-011 (contradicts)
 - [X] T017 Recount `docs/lab/paper/argument-nodes/C09.md` and keep it at or under 275 words per SC-003 (partial)
+
+## Phase 8: Convergence
+
+Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` claim level (claim_verdict narrow, strongest_counterargument,
+proposed_claim_wording) and the per-reason answers now recorded in `docs/lab/paper/lit/C09.json` (RP-070..RP-073 Phase
+9/8/9/9). The node may not close while a red-team finding is unanswered (ledger acceptance).
+
+- [X] T018 Replace `revised_claim` in `docs/lab/paper/lit/C09.json` with a design-rationale claim scoped to stored score data (recovery to the last committed state, exact restoration, isolation and promotion, data-only transfer), naming the measured failure rates and the tested/untested MidiGenesis scope, with a `wording_log` entry citing RP-146, per RP-146 claim_verdict and proposed_claim_wording (contradicts)
+- [X] T019 Replace `counterargument` in `docs/lab/paper/lit/C09.json` with the red team's strongest counterargument (mechanisms the measured literature finds unreliable; no MidiGenesis measurement) and the honest answer, per RP-146 strongest_counterargument and FR-004 (contradicts)
+- [X] T020 Update `gaps` in `docs/lab/paper/lit/C09.json` with the RP-146 merges awaiting re-review, the per-reason counts and the engineering tests vs missing measurements, per RP-146 and FR-009 (partial)
+- [X] T021 Rewrite `docs/lab/paper/argument-nodes/C09.md`: final claim as design rationale; warrant with narrowed R1-R4; qualifiers with counts and pending items marked "(pending re-review)"; counterargument field states the red team's strongest counterargument and the honest answer; experiments (no X tests recovery, restoration, branching or transfer; engineering tests are not experiments); edges; at most 275 words (target 250) per FR-001..FR-011, SC-003, SC-004 and RP-146 (contradicts)
+- [X] T022 Self-audit the node: every factual statement traces to a counted link, a merged item marked pending, or an engineering test record; word count recorded per SC-002 and SC-003 (partial)

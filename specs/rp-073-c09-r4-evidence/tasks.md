@@ -95,3 +95,20 @@ rewording. The re-review completes T017.
 - [X] T022 Correct Boutard and Guastavino in `docs/lab/paper/lit/C09.json`: bearing says the authors argue from one grounded-theory case (not test) that a-posteriori documentation misses process knowledge; "libraries and versions" locator pp. 65-66 added; weak qualifier per FR-002 (contradicts)
 - [X] T023 Rewrite the C09-R4 `argument_note` in `docs/lab/paper/lit/C09.json` with the reviewer's Hentschel sentence, "report" for Polfreman, "argue from one grounded-theory case" for Boutard, no "pending re-review", final sentence kept; at most 4 sentences per FR-006 (contradicts)
 - [X] T024 Set `review_status` of the three merged R4 items to their round-3 verdicts in `docs/lab/paper/lit/C09.json` per FR-011 (partial)
+
+## Phase 9: Convergence
+
+Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R4 (verdict narrow). Answers are recorded in a
+`redteam_response` list on C09-R4 in `docs/lab/paper/lit/C09.json`. Red-team merges carry `merged_from: "redteam-RP-146"`
+(FR-003 names scout merges only).
+
+- [X] T025 Verify (Crossref, sha256 of the docs/pdf copy, locator read) and merge Trisovic et al. Scientific Data 2022 (74% / 56% of archived R files failed) into C09-R4 `contrary`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] and FR-002 (missing)
+- [X] T026 Verify and merge Shabani et al. ICSE 2025 (54.96% of Docker builds failed; 9.81% of buildable ones flaky) into C09-R4 `contrary`, qualifying Boettiger, per RP-146 audit.missed_contrary[1] (missing)
+- [X] T027 Verify and merge Berweck 2012 thesis (47% of surveyed composers lost valued files through obsolescence; secondary report) into C09-R4 `contrary` per RP-146 audit.missed_contrary[2] (missing)
+- [X] T028 Add Samuel and Mietchen 2024 to C09-R4 `contrary` as the same study already merged under C09-R2 (count once) per RP-146 audit.missed_contrary[3] (missing)
+- [X] T029 Verify and add Ryan 2014 (Delphi experts expected 50 common formats readable for 20 years or more) as a supporting link for data-only archives, `merged_from: "redteam-RP-146"`, awaiting re-review, per RP-146 evidence (supporting) and FR-001 (partial)
+- [X] T030 Mark CDE as an author-run evaluation of the authors' own packages and Boettiger as a perspective covering archived image tarballs only (partial, not counted), per RP-146 audit.cherry_picking[0-1] (contradicts)
+- [X] T031 Narrow C09-R4 `revised_text` to data-only snapshots in open, documented formats, status `narrowed`, `wording_log` entry citing RP-146, and rewrite `argument_note` (at most 4 sentences) per RP-146 verdict, proposed_wording and FR-006 (contradicts)
+- [X] T032 Answer must_answer: archive contents and readability without the app, the export-import tests that exist (MG-353, MG-390, MG-567) and what is untested (second machine, older or newer app version) per RP-146 must_answer (partial)
+- [X] T033 Record answers to overstated_links (ReproZip), directness_disputes (Hentschel), base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
+- [X] T034 Append screening rows and one search-log line (tag RP-073 redteam) per FR-005 (missing)

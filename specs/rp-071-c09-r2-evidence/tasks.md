@@ -67,3 +67,20 @@ IteraSong); Simmhan et al. stays in `links` as partial, not counted. Lead flag: 
 (2 verified / 0 direct) is stale; reported, not edited (lead-owned).
 
 No remaining work for this feature; no convergence tasks appended.
+
+## Phase 8: Convergence
+
+Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R2 (verdict narrow). Answers are recorded in a
+`redteam_response` list on C09-R2 in `docs/lab/paper/lit/C09.json`. Red-team merges are identity checks of works the red
+team already found, not new searches (FR-008); no link is removed (FR-008).
+
+- [X] T010 Verify (Crossref, sha256 of the docs/pdf copy, locator read) and merge Maes-Bermejo et al. EMSE 2022 (past snapshots buildable: 38%; under 10% of commits for half of 80 projects) into C09-R2 `contrary` with `merged_from: "redteam-RP-146"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] (missing)
+- [X] T011 Verify and merge Maes-Bermejo et al. EMSE 2024 (all tests pass in 52.53% of buildable snapshots; mixed) into C09-R2 `contrary` per RP-146 audit.missed_contrary[1] (missing)
+- [X] T012 Verify and merge Samuel and Mietchen GigaScience 2024 (879 of 15,817 notebooks identical) into C09-R2 `contrary` per RP-146 audit.missed_contrary[2] (missing)
+- [X] T013 Verify and merge Wu et al. 2026 (Git records AI involvement poorly; trailer on 1 of 39 commits) into C09-R2 `contrary` per RP-146 audit.missed_contrary[3] (missing)
+- [X] T014 Mark Simmhan et al. as listing intended uses of provenance only, not counted, in its `limitations`/`verdict` per RP-146 audit.cherry_picking[1] (partial)
+- [X] T015 Scope SHARP and IteraSong as direct only for in-session undo/backtracking, not persisted reconstruction (`directness_scope`), and MOODS as the only persisted-reconstruction music link, shared with R3, per RP-146 audit.overstated_links and directness_disputes (contradicts)
+- [X] T016 Narrow C09-R2 `revised_text` to exact restoration of stored score data, excluding regeneration of the computation (C20) and causal provenance, status `narrowed`, `wording_log` entry citing RP-146, and rewrite `argument_note` (at most 4 sentences) per RP-146 verdict, proposed_wording and FR-003 (contradicts)
+- [X] T017 Answer must_answer: restoring stored data vs regenerating (C20), the MidiGenesis revision round-trip tests that exist (MG-377, MG-390) and what the history records and omits (model id, request/response fingerprints, brief; transcripts opt-in; app version per workspace) per RP-146 must_answer (partial)
+- [X] T018 Record answers to cherry_picking[0], base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
+- [X] T019 Append screening rows and one search-log line (tag RP-071 redteam) for the identity checks per FR-004 (missing)
