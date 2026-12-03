@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/theory/theory.h"
 
@@ -399,6 +400,8 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                        const HarmonyRealization& harm) {
     std::map<std::string, std::size_t> harmonyIndex;
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) harmonyIndex.emplace(doc.harmonies[i].name, i);
+    std::optional<std::vector<ChordEvent>> chords;  // MG-620: score chords for FOLLOW HARMONY realization (built once)
+    const KeySignature key = arrangementSkeleton(a, doc, tl).key;
     for (const auto& cell : a.cells) {
         if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size()) continue;
         const auto& t = doc.tracks[cell.track];
@@ -412,15 +415,18 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         const Rational lenBars = totalLength(*notes) / bar;
         const std::string hname = sec.harmony.value_or("main");
         const bool wholeBars = lenBars.den == 1 && lenBars.num > 0;
-        if (auto h = harmonyIndex.find(hname); h != harmonyIndex.end() && wholeBars) {
+        // MG-620: one fit predicate with the validator (mgl.compile.theme_loop), also for themes that are not whole bars.
+        if (auto h = harmonyIndex.find(hname); h != harmonyIndex.end() && lenBars.num > 0) {
             const auto loop = static_cast<std::int64_t>(expandHarmonyBars(doc.harmonies[h->second]).size());
-            const std::int64_t L = lenBars.num;
-            if (loop > 0 && std::max(L, loop) % std::min(L, loop) != 0)
+            if (loop > 0 && !themeFitsLoop(lenBars, Rational(loop, 1))) {
+                const std::string len = wholeBars ? std::to_string(lenBars.num) : ratText(lenBars);
                 c.add(kLoop, Severity::Warning, loc, path,
-                      "THEME " + *t.theme + " is " + std::to_string(L) + " bars but harmony " + hname + " loops every " + std::to_string(loop) +
+                      "THEME " + *t.theme + " is " + len + " bars but harmony " + hname + " loops every " + std::to_string(loop) +
                           " bars, so the melody drifts against the chords (track '" + t.name + "')",
-                      "make the theme " + std::to_string(loop) + " bars (or a multiple or divisor of it), or change the harmony loop", t.name, sec.name, *t.theme,
-                      *t.theme + "|" + hname);
+                      "make the theme " + std::to_string(loop) + " bars (or a multiple or divisor of it), or change the harmony loop" +
+                          std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to the track"),
+                      t.name, sec.name, *t.theme, *t.theme + "|" + hname);
+            }
         }
         if (wholeBars && sec.bars % lenBars.num != 0)
             c.add(kSectionLength, Severity::Warning, cell.section < doc.sections.size() ? doc.sections[cell.section].loc : loc,
@@ -429,17 +435,44 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                       *t.theme + " cycles, so the theme is cut mid-phrase (track '" + t.name + "')",
                   "make the section a multiple of " + std::to_string(lenBars.num) + " bars or use a theme that fits it", t.name, sec.name, *t.theme,
                   sec.name + "|" + *t.theme);
-        // strong beats: tile the theme from the section start as the compiler does
-        Tick pos = sec.startTick;
-        const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
-        bool progressed = true;
-        while (pos < sec.endTick && progressed) {
-            progressed = false;
-            for (std::size_t k = 0; k < notes->size() && pos < sec.endTick; ++k) {
-                const auto& n = (*notes)[k];
-                const Rational ticks = n.length * Rational(wholeTicks, 1);
-                if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
-                if (n.pitch) {
+        // strong beats: tile the theme from the section start as the compiler does; a FOLLOW HARMONY theme track is
+        // checked on its realized pitches (MG-620, the compiler's realization).
+        struct Tiled { Tick pos; std::size_t k; };
+        std::vector<Tiled> tiled;
+        std::vector<Note> realized;
+        {
+            Tick pos = sec.startTick;
+            const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
+            bool progressed = true;
+            while (pos < sec.endTick && progressed) {
+                progressed = false;
+                for (std::size_t k = 0; k < notes->size() && pos < sec.endTick; ++k) {
+                    const auto& n = (*notes)[k];
+                    const Rational ticks = n.length * Rational(wholeTicks, 1);
+                    if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
+                    if (n.pitch) {
+                        tiled.push_back({pos, k});
+                        Note rn;
+                        rn.start = pos;
+                        rn.duration = ticks.num;
+                        rn.pitch = *n.pitch;
+                        realized.push_back(rn);
+                    }
+                    pos += ticks.num;
+                    progressed = true;
+                }
+            }
+        }
+        if (followsHarmony(t)) {
+            if (!chords) chords = toChordEvents(harm);
+            followHarmony(realized, *chords, tl, key, t.follow->mode.value_or(FollowMode::Snap));
+        }
+        for (std::size_t i = 0; i < tiled.size(); ++i) {
+            const Tick pos = tiled[i].pos;
+            const std::size_t k = tiled[i].k;
+            const int pitch = realized[i].pitch;
+            {
+                {
                     auto bp = tl.tickToPosition(pos);
                     if (bp.ok()) {
                         const auto& b = bp.value();
@@ -449,11 +482,11 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                             for (const auto& sp : harm.spans)
                                 if (sp.start <= pos && pos < sp.end) { span = &sp; break; }
                             if (span && !span->pitchClasses.empty() &&
-                                std::find(span->pitchClasses.begin(), span->pitchClasses.end(), *n.pitch % 12) == span->pitchClasses.end()) {
+                                std::find(span->pitchClasses.begin(), span->pitchClasses.end(), pitch % 12) == span->pitchClasses.end()) {
                                 std::vector<std::string> tones;
                                 for (int pc : span->pitchClasses) tones.push_back(pcName(pc));
                                 c.add(kStrongBeat, Severity::Warning, loc, path,
-                                      "THEME " + *t.theme + " note " + std::to_string(k + 1) + " (" + pitchName(*n.pitch) + ") falls on a strong beat over " +
+                                      "THEME " + *t.theme + " note " + std::to_string(k + 1) + " (" + pitchName(pitch) + ") falls on a strong beat over " +
                                           span->symbol + " in section " + sec.name + " (bar " + std::to_string(b.bar) + ", beat " + beatToString(b.beat) +
                                           ") and is not a chord tone",
                                       "use a chord tone (" + join(tones) + ") there, move the note off the strong beat, or change the chord", t.name,
@@ -462,8 +495,6 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                         }
                     }
                 }
-                pos += ticks.num;
-                progressed = true;
             }
         }
     }

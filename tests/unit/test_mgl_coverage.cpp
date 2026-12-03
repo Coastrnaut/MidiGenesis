@@ -210,6 +210,11 @@ std::map<std::string, Case> cases() {
                                                P(S1 + patchTrack("NOTE C5 AT BAR 1 LENGTH 1/4 ARTICULATION " + other))};
     }
     m["follow.harmony"] = m["track.follow_target"];
+    // MG-620: FOLLOW HARMONY realization modes on a THEME track (D5 over C snaps to C5; C5 moves to F5 over IV)
+    m["follow_mode.snap"] = {P("KEY C_MAJOR\n" + S1 + "HARMONY { C }\nTHEME M { MOTIF D5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main SNAP }\n"),
+                             P("KEY C_MAJOR\n" + S1 + "HARMONY { C }\nTHEME M { MOTIF D5 }\nTRACK T { ROLE LEAD; THEME M }\n")};
+    m["follow_mode.transpose"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | F }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main TRANSPOSE }\n"),
+                                  P("KEY C_MAJOR\n" + S2 + "HARMONY { C | F }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main SNAP }\n")};
     m["follow.track"] = {P(S1 + "TRACK A { ENGINE bass_octave; ROLE BASS }\nTRACK B { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK A }\n"),
                          P(S1 + "TRACK A { ENGINE bass_octave; ROLE BASS }\nTRACK B { ENGINE contour_arch; ROLE LEAD }\n"),
                          "MGL 1\n" + S1 + "TRACK A { ENGINE bass_octave; ROLE BASS; FOLLOW TRACK B }\nTRACK B { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK A }\n",

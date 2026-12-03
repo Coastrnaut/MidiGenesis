@@ -21,6 +21,12 @@ target_link_libraries(mgl_lint_check PRIVATE mg_core)
 mg_apply_flags(mgl_lint_check)
 add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
+# MG-620: Qt-free harmony-aware themes (theme/loop warning, FOLLOW HARMONY snap/transpose, lint alignment; every preset).
+mg_test_program(mg_core_tests mgl_theme_follow_check core_standalone/mgl_theme_follow_check.cpp)
+target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
+mg_apply_flags(mgl_theme_follow_check)
+add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
