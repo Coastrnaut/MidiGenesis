@@ -2123,6 +2123,13 @@ Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::ve
     // Only the export-excluded tables may be scrubbed; each maps to a constant statement.
     std::vector<QString> deletes;
     for (const auto& t : scrubTables) {
+        if (t == kLocalOnlyDraftsExclusion) {  // MG-624: never a checkpoint's draft
+            deletes.push_back(QStringLiteral(
+                "DELETE FROM blobs WHERE kind = 'draft' AND hash IN (SELECT json_extract(payload, '$.localOnlyDraft') FROM events "
+                "WHERE json_valid(payload) AND json_type(payload, '$.localOnlyDraft') = 'text') AND hash NOT IN "
+                "(SELECT draft_hash FROM checkpoints WHERE draft_hash IS NOT NULL)"));
+            continue;
+        }
         const auto& allowed = workspaceExportExclusions();
         if (std::find(allowed.begin(), allowed.end(), t) == allowed.end())
             return Status::fail("ws.store.invalid", "only export-excluded tables can be removed from a backup copy");

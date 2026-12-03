@@ -14,12 +14,16 @@
 //   proposal is persisted (MG-330) before the session view lists it.
 // - Approve: the person approves or rejects each change in the composer Session tab (or the Approvals tab).
 // The current step is derived from the durable records on (re)open (composer::flowSnapshot); nothing is sent on reopen.
+// MG-624: a refused plan's kept text is shown with its reasons in RefusedPlanDialog ("Show refused plan" in the panel);
+// the person's edit is checked locally and saved before its result is shown (saveRepair); a valid edit becomes the
+// proposal (marked repaired by the person) and the flow moves to plan review. Nothing is sent.
 #include <QFutureWatcher>
 #include <QObject>
 #include <QWidget>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
@@ -31,6 +35,7 @@ class QPushButton;
 
 namespace mg::gui {
 
+class RefusedPlanDialog;
 class StudioDocument;
 class ComposerSessionService;
 
@@ -68,6 +73,13 @@ public:
     void noteFallbackShown() { fallbackShown_ = fallbackAnnounced(); }
     const std::optional<orch::LlmPlanOutcome>& proposal() const { return proposal_; }
     QString attempt() const { return attempt_; }
+    // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
+    std::optional<orch::PlanAttemptView> refusedAttempt() const;
+    bool hasRefusedPlan() const { return refused_; }
+    // Local check of an edited plan (nothing stored, nothing sent).
+    std::vector<orch::PlanReason> checkRepair(const QString& text) const;
+    // The person's repair of the refused attempt: saved, then shown; a valid plan moves the flow to Review.
+    Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
 
 public slots:
     // Re-reads the durable records and shows the step they reached (no provider contact).
@@ -97,6 +109,7 @@ private:
     void composerUpdated();
     ws::WorkspaceService* song() const;
     std::string branch() const;
+    orch::PlanDraft repairBase() const;
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -116,6 +129,7 @@ private:
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     bool generating_ = false;
+    bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
 };
 
@@ -129,6 +143,9 @@ public:
     QPushButton* offlineButton() const { return offline_; }
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
+    QPushButton* refusedButton() const { return refused_; }
+    // MG-624: opens (or raises) the refused plan view; nullptr when there is no refused plan.
+    RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
     bool triggerPrimary();
 
@@ -142,6 +159,8 @@ private:
     QLabel* status_;
     QPushButton* primary_;
     QPushButton* offline_;
+    QPushButton* refused_;
+    RefusedPlanDialog* dialog_ = nullptr;
 };
 
 }  // namespace mg::gui

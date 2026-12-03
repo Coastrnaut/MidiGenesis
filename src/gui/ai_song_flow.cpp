@@ -11,6 +11,7 @@
 #include "document.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "refused_plan_dialog.h"
 
 namespace mg::gui {
 
@@ -24,6 +25,7 @@ QString sourceText(const orch::PlanProvenance& p) {
     QString who = qs(p.provider);
     if (!p.model.empty()) who += QStringLiteral(" / ") + qs(p.model);
     if (p.mock) who += AiSongFlow::tr(" (mock provider, protocol test, not a real model)");
+    if (p.personRepaired) who += AiSongFlow::tr(" (refused plan repaired by you)");  // MG-624
     return who;
 }
 }  // namespace
@@ -103,6 +105,7 @@ bool AiSongFlow::begin() {
     const auto& s = snap.value();
     proposal_.reset();
     attempt_.clear();
+    refused_ = s.latest && s.latest->status == orch::LlmPlanStatus::Refused;
     if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
         orch::LlmPlanOutcome o;
@@ -161,6 +164,7 @@ bool AiSongFlow::askForPlan() {
     }
     base_ = composer::planDraftFromBrief(b);
     briefHash_ = ticket.value().hash;
+    refused_ = false;
     fallbackReason_.clear();
     fallbackShown_ = false;
     const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
@@ -208,6 +212,7 @@ void AiSongFlow::onReply() {
 }
 
 void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
+    refused_ = out.status == orch::LlmPlanStatus::Refused;
     switch (out.status) {
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback: {
@@ -229,6 +234,10 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             QStringList rs;
             for (const auto& r : out.reasons) rs << qs(r.code) + (r.where.empty() ? QString() : QStringLiteral(" (") + qs(r.where) + QStringLiteral(")"));
             announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
+            // MG-624: the refused text was saved beside its reasons before this is shown.
+            setStatus(status_ + QLatin1Char(' ') +
+                      (out.refusedMgl.empty() ? tr("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.")
+                                              : tr("Its text is kept in this song: choose Show refused plan to read and repair it locally.")));
             break;
         }
         case orch::LlmPlanStatus::ProviderFailed:
@@ -236,6 +245,52 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             break;
         default: break;
     }
+}
+
+std::optional<orch::PlanAttemptView> AiSongFlow::refusedAttempt() const {
+    ws::WorkspaceService* svc = song();
+    if (!svc) return std::nullopt;
+    orch::SongSessionPlanner planner(*svc);
+    auto h = planner.history();
+    if (!h.ok() || h.value().empty() || h.value().back().status != orch::LlmPlanStatus::Refused) return std::nullopt;
+    return h.value().back();
+}
+
+orch::PlanDraft AiSongFlow::repairBase() const {
+    if (base_) return *base_;
+    // After reopening: the brief saved before the plan was asked for.
+    if (ws::WorkspaceService* svc = song()) {
+        auto b = composer::loadBriefDraft(*svc, branch());
+        if (b.ok() && b.value()) return composer::planDraftFromBrief(*b.value());
+    }
+    return orch::defaultPlanDraft();
+}
+
+std::vector<orch::PlanReason> AiSongFlow::checkRepair(const QString& text) const {
+    return orch::checkLlmPlanReply(text.toStdString(), repairBase()).reasons;
+}
+
+Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
+    if (isBusy()) return Error{"gui.flow.busy", tr("The flow is busy; wait for the current step.").toStdString()};
+    ws::WorkspaceService* svc = song();
+    if (!svc) return Error{"gui.flow.no_song", tr("Open a song first.").toStdString()};
+    const auto view = refusedAttempt();
+    if (!view) return Error{"orch.llmplan.not_refused", tr("There is no refused plan to repair.").toStdString()};
+    if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    auto out = planner_->repairRefused(view->attempt, text.toStdString(), repairBase(), orch::TaskActor::user());
+    if (!out.ok()) {
+        setStatus(tr("The repaired plan was not saved: %1").arg(qs(out.error().message)));
+        return out;
+    }
+    if (out.value().status == orch::LlmPlanStatus::Proposed) {
+        showOutcome(out.value());  // saved above, shown now; nothing was sent
+    } else {
+        QStringList rs;
+        for (const auto& r : out.value().reasons) rs << qs(r.code) + (r.where.empty() ? QString() : QStringLiteral(" (") + qs(r.where) + QStringLiteral(")"));
+        setStatus(tr("Your edited plan is saved but not valid yet: %1. Fix it in Show refused plan, ask again or continue offline.")
+                      .arg(rs.join(QStringLiteral(", "))));
+    }
+    return out;
 }
 
 bool AiSongFlow::continueOffline() {
@@ -377,17 +432,22 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     offline_ = new QPushButton(tr("Continue offline"), this);
     offline_->setObjectName(QStringLiteral("aiSongOffline"));
     offline_->setAccessibleName(tr("Continue offline with the built-in planner"));
+    refused_ = new QPushButton(tr("Show refused plan"), this);
+    refused_->setObjectName(QStringLiteral("aiSongRefused"));
+    refused_->setAccessibleName(tr("Show the refused plan and its reasons to repair it locally"));
     auto* cancel = new QPushButton(tr("Cancel step"), this);
     cancel->setObjectName(QStringLiteral("aiSongCancel"));
     cancel->setAccessibleName(tr("Cancel the running step"));
     row->addWidget(primary_);
     row->addWidget(offline_);
+    row->addWidget(refused_);
     row->addWidget(cancel);
     row->addStretch(1);
     lay->addLayout(row);
     lay->addStretch(1);
     connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
     connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(refused_, &QPushButton::clicked, this, [this] { (void)openRefusedPlan(); });
     connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refresh(); });
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refresh(); });
@@ -398,6 +458,16 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     refresh();  // a fallback announced while the tab was hidden counts as shown only now
+}
+
+RefusedPlanDialog* AiSongFlowPanel::openRefusedPlan() {
+    if (!flow_->hasRefusedPlan()) return nullptr;
+    if (!dialog_) dialog_ = new RefusedPlanDialog(flow_, this);
+    dialog_->reload();
+    dialog_->show();
+    dialog_->raise();
+    dialog_->activateWindow();
+    return dialog_;
 }
 
 bool AiSongFlowPanel::triggerPrimary() {
@@ -432,6 +502,7 @@ void AiSongFlowPanel::refresh() {
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
+    refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
     // The status line above is the announcement; it counts as shown once this panel is on screen.
     if (flow_->fallbackAnnounced() && isVisible()) flow_->noteFallbackShown();
 }
