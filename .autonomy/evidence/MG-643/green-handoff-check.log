@@ -1,0 +1,9 @@
+239ca5012be5e2757c760c740f9471f08645b713
+(working tree: implemented scripts/round5_handoff_check.py and docs/round5/handoff.md)
+Thu Dec  3 14:03:38 UTC 2026
+$ python -I scripts/round5_handoff_check.py 
+round5 handoff: OK (IDs: 32; merged, record pending: 23; owner hold: 1; pending merge: 7; in progress: 1)
+exit=0
+$ python -I scripts/round5_handoff_check.py --self-test
+round5 handoff selftest: all 18 defects detected
+exit=0
