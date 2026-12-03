@@ -1,0 +1,387 @@
+{
+ "reviewer": "independent-review-round4-C04",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C04 (RP-050..RP-053, RP-121) after commit 52a2cdc0 (reconciliation of red team RP-141): every entry with merged_from 'redteam-RP-141' (CooperBench in R1/R2 contrary and R4 links, OneFlow, single-agent code review, Spark to Fire, Valmeekam, Robotouille, PARTNR, AECP, Zhang, Choi, ReaLMistake, Panickssery, Xu, MAST cross-listing, Owhadi-Kareshk); removal of AgentVerse and Du et al.; Wu 2026 left unverified; the conceded revised_claim and its 'on average'; all 49 redteam_response entries against lit/redteam-C04.json; the four revised_text 'why?'/'because' tests; argument_notes; argument-nodes/C04.md. Also re-confirms MapCoder (C04-R2), whose round-3 word fix was applied but never re-reviewed, so integrate.py still did not count it. File name sorts after review-round3-*, so its verdicts override earlier ones per reason and work_key.",
+ "method": "Identity: DataCite for all 14 arXiv DOIs (10.48550) and the Wu 2026 Zenodo DOI; Crossref for 10.18653/v1/2024.acl-long.826 (ACL 2024 pp.15474-15492) and 10.1109/ESEM.2019.8870173 (ESEM 2019). OpenAlex NOT called: the daily budget is exhausted, so the OpenAlex IDs in the records are unverified by this review (W7133237860 for a 2023 paper, Valmeekam, looks like a late-registered location and should be checked). arXiv API used once (2611.23283 date check). sha256 of all 17 docs/pdf copies recomputed: every one matches its record (also CoComposer, Kim et al., MapCoder, Self-Planning). Text extracted with pdftotext -layout; every locator below read by the reviewer. C04 directness = mechanism tested in LLM agents or applications.",
+ "links": [
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2601.13295: title, first author, author count and year match the record; OpenAlex W7125231248 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2601.13295.pdf sha256 70e02f3c... matches; Abstract, Sec 4, Sec 5 (p8-9) and Fig. 5 read",
+   "notes": "Numbers right: plan message in the first turn 29.4% vs 51.5% conflict rate, 7 of 8 difficulty buckets; more line and file references in conflict-free trajectories; communication did not raise success (difference not significant). Countable for the spatial half only, as counted_for says. The first-turn-plan contrast is observational, but the paper also has a controlled manipulation the record omits: with vs without the communication tool, communication significantly reduced merge conflicts for four models (Fig. 5b) while success did not change (Fig. 5a). Cite Fig. 5b as the experimental part. Limits stand: coding, preprint, two agents, a merge-free run can still fail semantically (Appendix I)."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "doi:10.18653/v1/2024.acl-long.269",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (prior round: Crossref ACL 2024 long pp.4912-4944)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2024.acl-long.269.pdf sha256 71535d9f... matches; Sec 6.1 text and Table 8 re-read",
+   "notes": "Re-review of the applied round-3 word fix: the finding now says Table 8 averages over ChatGPT and GPT-4 across five benchmarks (16.7 calls, 21.25k tokens vs 1 call, 0.64k), and that 16.7% is the average drop over ablations excluding the planner. Both now match the paper, so the link becomes countable (round 3 left finding_accurate 'partly', which integrate.py does not count). The node already cites MapCoder in the R2 warrant; without this entry that citation was to an uncounted link. Note for R2: MapCoder's plan is consumed by a test-driven debugging agent, so it supports 'plan plus external check', not 'plan alone'."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2610.06481",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2610.06481: title, first author, author count and year match the record; OpenAlex W7220709587 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2610.06481.pdf sha256 5c9c3a5d... matches; Abstract, Sec 1, Sec 4.3 baselines, Sec 5.1 and Table 1 read",
+   "notes": "CONDITIONAL: applies only if the lead moves AECP from C04-R2.contrary to C04-R2.links (it is not in links now, so this entry counts nothing until then). AECP is the only direct, controlled test of the narrowed R2 clause 'only when adherence is checked': same leader-worker scaffold and same module plan, free-form messages (Team-Freedom) vs harness-checked interface commitments (AECP), +28.2%; Single also ran the same planning step. Keep the limits: 46% more tokens than Single, preprint (AWS), code, Team-Integrator (central test-gated merges) also slightly above Single on average (implied 0.480 vs 0.471)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2601.13295: title, first author, author count and year match the record; OpenAlex W7125231248 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 1 p2; Sec 4 and Fig. 4 read; sha256 matches)",
+   "accurate": "yes, one fix",
+   "notes": "Abstract: on average 30% lower success together than doing both tasks alone; GPT-5 and Claude Sonnet 4.5 about 50% lower (Sec 1). Fix 'for every model': Fig. 4 caption says the Coop drop is significant except for Qwen3-30B-A3B-Instruct-2507, which is poor in both settings. Workload-matched, not token-matched; agents get features, not role prompts (both stated). Fair as the strongest counterargument.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2601.12307",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2601.12307: title, first author, author count and year match the record; OpenAlex W7125201773 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 4.1-4.2; Tables 1-2 read; sha256 matches)",
+   "accurate": "partly",
+   "notes": "Seven benchmarks confirmed (the red team's 'six' was wrong; the record is right). Two omissions: (1) for closed models the cost is a simulated 'ideal KV-cache cost' from final message lists (Sec 4.1), not a billed cost; only Qwen-3 8B was measured; (2) 'matches' holds for OneFlow (single-agent execution equal or higher on all six Table 1 columns), but AFlow run by one agent was 0.7 to 3.7 points lower on four of six (HotpotQA F1 68.4 vs 72.1). Add both to limitations; bearing stands: the same workflow run by one agent was about as accurate at lower estimated cost.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2611.23283",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2611.23283: title, first author, author count and year match the record; OpenAlex W7236709447 not re-checked, daily budget exhausted); DataCite and arXiv API show v1 submitted 2026-10-24, available 2026-11, which explains a 2611 ID with an October stamp",
+   "locator_checked": "yes (Abstract; Sec 4.1-4.3 read; sha256 matches)",
+   "accurate": "yes",
+   "notes": "Token counts exact (C-ChatGPT 1,610 vs Hydra 47,222 on RCG; SA-ReAct 3,667 vs MA-ReAct 35,031). Quality scores come from 18 LLM-as-judge prompts whose correlation with two human annotators is 0.395-0.684 (Sec 3.3), so 'automatic metrics' should say 'LLM judges, moderately correlated with human annotation'. Single-agent arms used far fewer tokens, so the comparison is not budget-matched but biased against the single agent; fair as contrary.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2603.04474",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2603.04474: title, first author, author count and year match the record; OpenAlex W7134087660 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec IV-B; Table II read; v2 PDF, sha256 matches)",
+   "accurate": "yes",
+   "notes": "Table II: hub infection 100% in CrewAI and LangGraph vs 15.9% and 9.7% from a leaf (impact factors 6.29 and 10.31). Table II covers two of the six frameworks; say so. The seed is an adversarial atomic falsehood, not a naturally wrong plan (stated). The hub is a Manager/Supervisor role, which fits 'planning role'.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2305.15771",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2305.15771: title, first author, author count and year match the record; OpenAlex W7133237860 (suspicious: a 2026-range ID for a 2023 paper; check when OpenAlex is available) not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 1 read; sha256 matches; PDF footer names NeurIPS 2023)",
+   "accurate": "yes",
+   "notes": "About 12% of GPT-4 plans executable and goal-reaching in autonomous mode (Abstract; Sec 1). The same paper reports that an external verifier in the loop improves results, which supports the checked-plan clause; worth one clause. Directness 'indirect' is defensible (single-agent planning, no handoff); by the C04 definition it is direct for the narrower 'LLM-written plans are often invalid'.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2502.05227",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2502.05227: title, first author, author count and year match the record; OpenAlex W4407368669 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 5 read; sha256 matches)",
+   "accurate": "yes",
+   "notes": "47% synchronous vs 11% asynchronous for GPT-4o ReAct. Single-agent planning with time-delayed subtasks; the bearing on parallel tracks is by analogy, correctly labelled indirect. ICLR 2025 venue not confirmable from the arXiv v1 PDF or DataCite.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2411.00081",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2411.00081: title, first author, author count and year match the record; OpenAlex W4404344627 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Sec 5 text and Table 2 read; sha256 matches)",
+   "accurate": "yes, one omission",
+   "notes": "Text states 3,295 decentralized two-agent steps vs 2,519 single agent and 2,298 centralized (Table 2 extracts misaligned; the Sec 5 sentence is unambiguous). Omission: the second agent is an LLM-controlled simulated human partner, and 'centralized' means privileged access to the partner's intent, so this is human-robot collaboration in simulation, not two designer-controlled specialists. Add to limitations. Venue (ICLR 2025) not confirmable from the arXiv v1 PDF.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2610.06481",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2610.06481: title, first author, author count and year match the record; OpenAlex W7220709587 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 1; Sec 4.3; Sec 5.1; Table 1 read; sha256 matches)",
+   "accurate": "yes",
+   "notes": "0.471 Single to 0.521 AECP (+10.6%), +28.2% over Team-Freedom, 46% more tokens than Single on average, Single stops on its own in 97% of runs: all exact. Team-Freedom below Single follows (about 0.41 vs 0.47). But AECP is a workload-matched comparison (same tasks, same module plan, Single runs the same planning step) in which a team beat one agent on average; it contradicts the revised_claim's 'at matched budgets or workloads ... in every comparison found' (see claim_wording). Its bearing is mainly support for narrowed R2; see the conditional links entry.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2601.13295: title, first author, author count and year match the record; OpenAlex W7125231248 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract item 2; Sec 6 taxonomy read)",
+   "accurate": "yes",
+   "notes": "Broken commitments and wrong expectations confirmed (Abstract; Sec 6, taxonomy table). The locator 'Sec 5-6, Fig. 5': commitments are Sec 6; Fig. 5 is the communication analysis. Minor.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2503.13657",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite; v3 PDF footer names NeurIPS 2025 Datasets and Benchmarks)",
+   "locator_checked": "yes (Fig. 1 and the Sec 5 figure read)",
+   "accurate": "inconsistent across reasons",
+   "notes": "C04-R2.contrary uses 36.9% inter-agent misalignment, which is the Sec 5 figure (41.8 / 36.9 / 21.3) of v3; C04-R3.contrary uses 23.5% verification, which is Fig. 1 of v3 (44.2 / 32.3 / 23.5). The same paper is cited with numbers from two different figures. Use one set consistently (Fig. 1: misalignment 32.3%, verification 23.5%) and fix the R2 argument_note ('36.9%')."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2502.08788",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2502.08788: title, first author, author count and year match the record; OpenAlex W4407571050 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Sec 1 and Sec 3, Fig. 1 read; v3 PDF; sha256 matches)",
+   "accurate": "yes, one omission",
+   "notes": "No MAD method above a 20% win rate vs CoT across 36 scenarios (4 models x 9 benchmarks): confirmed. Omission that matters for R3: the paper's second finding is that model heterogeneity consistently improves debate (Sec 4), which partly supports R3's 'capability the generator lacks'. The record states only the half that opposes. Add it; the bearing becomes mixed.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2508.17536",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2508.17536: title, first author, author count and year match the record; OpenAlex W7196961442 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 1; Sec 4 read; PDF footer names NeurIPS 2025)",
+   "accurate": "yes",
+   "notes": "Seven NLP benchmarks; majority voting alone accounts for most debate gains; debate is a martingale over belief. Accurate.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2404.03602",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2404.03602: title, first author, author count and year match the record; OpenAlex W4394007697 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Sec 4.1 read; PDF header names COLM 2024)",
+   "accurate": "yes",
+   "notes": "GPT-4 and Claude 3 Opus detect LLM errors at very low recall; all detectors much worse than humans. Accurate. This is the work that most directly opposes the 'stronger critic' arm R3 kept (see reasons).",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2404.13076",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2404.13076: title, first author, author count and year match the record; OpenAlex W4415797148 not re-checked, daily budget exhausted)",
+   "locator_checked": "yes (Abstract; Fig. 1; Sec 2-3 read)",
+   "accurate": "yes",
+   "notes": "Self-recognition above chance (GPT-4 73.5% pairwise, GPT-3.5 and Llama 2 above 90% after fine-tuning) and a linear relation between self-recognition and self-preference after fine-tuning. Summarization only. Venue NeurIPS 2024 not confirmable from the arXiv PDF. Directness 'indirect' is conservative; LLM-as-judge is an LLM application.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "doi:10.18653/v1/2024.acl-long.826",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (Crossref: ACL 2024 Vol 1 pp.15474-15492, Xu, Zhu, Zhao, Pan, Li, Wang)",
+   "locator_checked": "yes (Abstract and Sec 1 read; sha256 matches)",
+   "accurate": "yes",
+   "notes": "Self-bias in all six LLMs; self-refine improves fluency but amplifies bias; larger models and accurate external feedback reduce it. It concerns self-evaluation (same model), which bears on MidiGenesis because its critic role often runs on the same Claude or Qwen model as the generator.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2503.13657",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (DataCite)",
+   "locator_checked": "yes (Fig. 1 v3 read)",
+   "accurate": "yes, wording",
+   "notes": "23.5% task verification is the Fig. 1 category total; 9.1% and 8.2% are two of its sub-modes (premature termination is the third), so write 'including'. The paper also reports that adding a high-level verification step to ChatDev raised ProgramDev success by 15.6% (Sec 4), which supports the narrowed R3 (checks help when added); worth one clause.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/esem.2019.8870173",
+   "reviewer": "independent-review-round4-C04",
+   "identity": "ok (Crossref: ESEM 2019 pp.1-11, Owhadi-Kareshk, Nadi, Rubin; read copy arXiv 1907.06274, DataCite ok)",
+   "locator_checked": "yes (Abstract; Sec 1 summary read; sha256 matches)",
+   "accurate": "yes, bearing overstated",
+   "notes": "Precision 0.48-0.63, recall 0.68-0.83 for conflicting merges across seven languages (744 repositories): exact. But the mechanism is a Random Forest over Git history features, not declared scopes or a schedule; the same predictors identify safe merges at precision 0.97-0.98, and the authors conclude prediction is feasible. Bearing on R4 is weak and indirect: say 'history-based conflict predictors are imprecise for conflicting merges', not 'early warnings are imprecise'.",
+   "directness": "indirect"
+  }
+ ],
+ "removals_review": [
+  {
+   "work_key": "arxiv:2308.10848",
+   "reason": "C04-R1",
+   "verdict": "removal justified",
+   "comment": "AgentVerse was already partial in round 3 (not countable), so no count changes. Group-vs-Solo differences of 1-2.5 points in both directions with no variance are not support. Kept in removed_links with its history: transparent."
+  },
+  {
+   "work_key": "arxiv:2305.14325",
+   "reason": "C04-R3",
+   "verdict": "removal justified, with one caveat",
+   "comment": "Du et al. was counted (independent-review-1), so R3 drops from 5 to 4 countable; the removal follows from dropping the 'other agents' answers' arm, and later larger studies (Huang; Smit; Zhang; Choi) attribute debate gains to more samples or voting. Caveat: Zhang et al. also find mixing different models helps debate consistently, so 'other agents' answers' is not refuted for heterogeneous models; dropping the arm is conservative, not forced. Say that in the R3 note."
+  }
+ ],
+ "wu2026_review": {
+  "work_key": "doi:10.5281/zenodo.23113537",
+  "verdict": "correctly left unverified",
+  "comment": "DataCite: resourceTypeGeneral Dataset, title 'Replication package for \"Informed but Still Colliding: ...\"', creator Wu, Yuzhang, 2026, versions 23113538, 23116914, 23467694; the description says it holds harness, analysis code and 591 episode records of two randomized experiments on CooperBench tasks testing workspace awareness and a coordination rule, and that version 3 serves a 'retitled manuscript'. No manuscript is open, so no finding can be read; screening-only exclusion and the note's open-question concession are right. Do not infer a null result from the title. Re-check before closure: a manuscript may appear, and it is the only randomized test of R4's mechanism on the same benchmark."
+ },
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "countable_links": 7,
+   "direct_links": 1,
+   "comment": "Unchanged by this review: ComposerX, ChatDev, Self-collaboration, SPP (direct), AI Chains, AI Song Contest, Cococo. ComposerX is labelled direct in C04.json but 'indirect' by its counting reviewer (independent-rereview-a), and integrate.py takes the reviewer label; under the C04 definition (LLM agents) ComposerX is direct; the lead should settle it (would make 7 countable, 2 direct). Passes the why test for the narrowed text."
+  },
+  {
+   "id": "C04-R2",
+   "countable_links": 7,
+   "direct_links": 2,
+   "comment": "MetaGPT, Self-collaboration, Whole-Song (indirect), Self-Planning, CodePlan, HMAS (direct) plus MapCoder (direct; countable by this review). Was 6/1 by integrate.py before this review. Would be 8/3 if AECP is moved to links. The revised_text's 'only when the plan is valid and its adherence is checked' FAILS against its own counted link Self-Planning: model-generated, unchecked plans raised HumanEval Pass@1 from 48.1% to 60.3% (Table 1); ground-truth plans to 74.4%. The R2 argument_note misdescribes Self-Planning as 'ground-truth plans derived from reference code'; that is only its upper-bound arm."
+  },
+  {
+   "id": "C04-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Olausson (direct), Stechly, CriticGPT, Self-critiquing. EvalGen partial; RoCo unreviewed. Passes the why test for 'sound external signal'. The kept arm 'or a stronger or specially trained critic' rests on Olausson, where the stronger model's feedback was written after seeing failing unit-test output (an external signal), and on CriticGPT/Self-critiquing, which assist humans; ReaLMistake opposes the 'stronger model' part. Qualify or drop that arm."
+  },
+  {
+   "id": "C04-R4",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "NP-Bench (direct), Brun et al. (indirect, contrast half), CooperBench (direct, spatial half; countable by this review). Matches the record's counting.counted_now (3). Passes the why test for the spatial scope only, as worded."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is stale (last regenerated bf370120, 09:12, before 52a2cdc0): it still lists Du et al. as counted under C04-R3 and lacks the round-3 links. Simulating integrate.py on the current C04.json and reviews gives R1 7/1, R2 6/1, R3 4/1, R4 2/1 (countable/direct) before this file and R1 7/1, R2 7/2, R3 4/1, R4 3/2 with it. Regenerate after the lead's edits.",
+ "argument_notes": [
+  {
+   "reason": "C04-R1",
+   "verdict": "follows; honest; one imbalance",
+   "comment": "Support side cites counted links and states SPP is GPT-4 only. The concession list is accurate and now verified. Imbalance: the in-domain contrast is given one way. ComposerX's own listening test preferred the multi-agent output over four single-agent prompting baselines in 57-77% of pairs, while CoComposer's single GPT-4o scored above ComposerX by 0.10-0.20 points on a 10-point audio-aesthetics predictor, with no variance or test, and below CoComposer on PC. Neither is budget-matched. State both, as RT1-08 asked."
+  },
+  {
+   "reason": "C04-R2",
+   "verdict": "partly follows; one misdescription, one inconsistency",
+   "comment": "(1) Self-Planning is described as 'ground-truth plans derived from reference code'; its main arm is model-generated plans (+25.4% relative on HumanEval), with no adherence check, so the note's conclusion 'the mechanism is therefore the validity and adherence check' overreaches: plans helped unchecked in a single pipeline; checking mattered when the plan was shared across separate agents (AECP). (2) MAST 36.9% comes from a different figure than the 23.5% used under R3; use one. Otherwise the concessions (Valmeekam, Robotouille, Spark to Fire, CooperBench, AECP, PARTNR, HMAS) are accurate."
+  },
+  {
+   "reason": "C04-R3",
+   "verdict": "follows; honest",
+   "comment": "Concessions are accurate and complete for the red team's findings. Add that Zhang et al. found model heterogeneity helps debate, and that MAST's added verification step raised ChatDev success, so the dropped arm and the kept arm are each stated with their best counter-result. 'LLM critic roles are not claimed to add anything beyond [deterministic analyzers], which is untested' is the right answer to RT3-02."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "follows; one weak concession",
+   "comment": "Spatial scope, success limit, semantic conflicts and Wu 2026 are handled honestly. 'early warnings are imprecise (precision 0.48-0.63)' should name the mechanism (history-based ML predictors, not declared scopes). Add CooperBench's controlled with/without-communication result (Fig. 5b) so the CooperBench support is not only observational."
+  }
+ ],
+ "redteam_response_review": {
+  "count": "49 = R1 15 (RT1-01..12, CL-01..03) + R2 13 + R3 12 + R4 9; matches every audit item, opposing_argument, must_answer, claim verdict, strongest counterargument and proposed wording in lit/redteam-C04.json (Panickssery and Xu split into RT3-06/07).",
+  "answered": "41 answered adequately (all 'merged' items verified above; SPP, AI Song Contest, Cococo, AgentVerse, Whole-Song, HMAS, Du, CriticGPT, STALE and NP-Bench changes found in the record).",
+  "partly_answered": [
+   {
+    "id": "RT1-08",
+    "why": "Answer says revised_claim and node put ComposerX and CoComposer 'side by side'; both only name CoComposer's single-agent result. ComposerX's listener preference over single-agent prompts is not stated, and CoComposer's differences are tiny and untested."
+   },
+   {
+    "id": "RT1-12",
+    "why": "'every comparison found' now omits AECP, a workload-matched comparison in the record where a team beat one agent on average (+10.6%)."
+   },
+   {
+    "id": "CL-03",
+    "why": "'on average' is the adaptation for Kim et al. and AECP, but it does not handle AECP (its +10.6% is itself an average) and it hides Kim et al.'s task dependence (95% CI -58.7% to +77.2%). See claim_wording."
+   },
+   {
+    "id": "RT2-01",
+    "why": "'only when valid and adherence is checked' is contradicted by Self-Planning (counted link); reword."
+   },
+   {
+    "id": "RT2-02",
+    "why": "'the check is the mechanism' holds for plans shared across agents (AECP), not for plans in general (Self-Planning); answer is right in spirit, overstated in scope."
+   },
+   {
+    "id": "RT3-01",
+    "why": "R3 kept 'a stronger or specially trained critic', which the red team's proposed wording dropped and ReaLMistake opposes; the support for it is test-grounded (Olausson) or human-assisting (CriticGPT)."
+   },
+   {
+    "id": "RT3-12",
+    "why": "Base rate conceded, but Zhang et al.'s heterogeneity result (which cuts the other way) is left out of the merged finding."
+   },
+   {
+    "id": "RT4-05",
+    "why": "Merged and numbers right, but the bearing generalises from a history-based ML predictor to 'early warnings'."
+   }
+  ]
+ },
+ "because_tests": {
+  "verdict": "Each narrowed reason passes 'why?' with counted links (R2 only after rewording); the claim fails 'because' as now structured.",
+  "comment": "The revised_claim's main assertion is the concession ('specialized agents ... are an untested hypothesis with contrary priors'). 'Specialized agents are untested with contrary priors, because role prompts can partition a task' is not an argument: R1-R4 support only the claim's opening clause, and the main assertion rests on contrary entries. Make the surviving thesis the claim and the concession its qualifier, as the red team's claim verdict suggested: the four mechanisms (role partition, plans, sound checks, declared scopes) help structure a task within one agent or several, and separate agents add nothing demonstrated. Then each reason passes 'because'."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "C04-R2",
+   "verdict": "adequate",
+   "comment": "String unchanged by 52a2cdc0; 4 RP-051 queries (search-log lines 33-36) plus 2 earlier match '6 queries'; spot-checked."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "adequate",
+   "comment": "String unchanged; 6 RP-053 queries (lines 40-45) match. The commit's 5 new log lines are local hash/locator checks and one Zenodo metadata call, correctly labelled as non-search."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C04.md",
+  "word_count": 274,
+  "follows_from_counted_links": "mostly: the R2 warrant cites MapCoder, uncounted until this review; R4 cites CooperBench, uncounted until this review",
+  "experiments_match": "yes: X4 80/80 stale and 80/80 locked refusals and the whole-older-score limit match experiments.md (lines 152-168); RQ04 blocked matches line 20",
+  "issues": [
+   "Claim: 'one agent matched or beat separate agents on average in every comparison found' is false against AECP (workload-matched, team +10.6% over Single with harness-checked contracts, at 46% more tokens), which is in C04.json. Either restrict to 'at matched budgets' (then CooperBench, workload-matched only, needs the same treatment) or name AECP as the exception.",
+   "Claim: 'a single GPT-4o agent outscored ComposerX (CoComposer)' is one-sided; ComposerX's listeners preferred it over single-agent prompting, and CoComposer's margins are 0.10-0.20 on an audio-aesthetics predictor with no variance. Say 'in music the only comparisons are mixed and unmatched'.",
+   "Warrant R2: 'plans help only when valid and adherence-checked' contradicts Self-Planning (counted); use 'plans help, more when correct; shared across agents, only when checked (AECP)'.",
+   "Warrant R3: fine (Stechly, Olausson counted).",
+   "Counterargument and response: honest; the response ('the test is a budget-matched single agent following the same role partition') is the right one.",
+   "Edges: C05, C07, C12, C13 are justified by the text; C07 edge should say 'spatial conflicts only' to match R4."
+  ],
+  "proposed_claim_line": "Role prompts, plans, sound external checks and declared scopes can structure a composition task within one agent or several; separate specialized agents add nothing demonstrated: at matched budgets or workloads one agent matched or beat them on average (CooperBench, Tran and Kiela, Kim et al., OneFlow), except with harness-checked contracts (AECP, +10.6% at 46% more tokens), and music comparisons are mixed and unmatched (ComposerX vs CoComposer).",
+  "word_budget_note": "The proposed claim line is about 20 words longer than the current one; trim the Qualifiers sentence 'Red team RP-141: concede; 49 answers in C04.json redteam_response.' to stay under 275."
+ },
+ "claim_wording": {
+  "claim": "C04",
+  "on_average_fairness": "Partly fair. For Tran and Kiela, OneFlow, code review and CooperBench, 'on average' is accurate. For Kim et al. the mean (-0.3%, 95% CI -58.7% to +77.2%) is exact but the paper's finding is that direction depends on task structure (Finance +80.8%, PlanCraft -39% to -70%); 'on average matched' hides that. And 'on average' does not cover AECP, whose +10.6% is itself an average over 15 settings at matched workload.",
+  "proposed_revised_claim_sentence_2": "But at matched budgets or workloads, splitting work across separate LLM agents matched or underperformed one agent on average in every comparison found but one (Tran and Kiela; Kim et al., where gains were confined to decomposable tasks, Finance +80.8%, and sequential planning lost 39-70%; OneFlow; single-agent code review; CooperBench, about 30% lower success), the exception being a team whose harness checked shared interface commitments (AECP, +10.6% over one agent at 46% more tokens); text, code and tool-use agents, mostly preprints. In symbolic music the only comparisons are mixed and not budget-matched: ComposerX listeners preferred it over single-agent prompting (57-77% of pairs), while on an audio-aesthetics predictor a single GPT-4o scored 0.10-0.20 points above ComposerX (CoComposer, Table 2, no variance reported).",
+  "r2_revised_text": "Because an explicit upstream plan or specification passed to downstream roles improves sequential realization, more when the plan is correct (Self-Planning: model plans 48.1% to 60.3%, ground-truth plans 74.4%), at extra inference cost (MetaGPT, Self-collaboration, MapCoder, CodePlan; none budget-matched); shared across separate agents, free-form plans left teams below one agent and only harness-checked commitments helped (AECP). LLM-written plans are often invalid, an error in the planning role propagates to every consumer, and agents deviate from shared commitments. No study tests a plan coordinating parallel music tracks; in one robotics study one central planner did better than plan-primed agents.",
+  "r3_revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics trained for critique help human reviewers (CriticGPT); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs.",
+  "r4_note": "Replace 'early warnings are imprecise' with 'history-based conflict predictors are imprecise (precision 0.48-0.63)'; add CooperBench Fig. 5b (with vs without communication: fewer conflicts, same success)."
+ },
+ "claims": [
+  {
+   "id": "C04",
+   "comment": "Round 4 (post red team RP-141): 16 merged entries verified (identity via DataCite/Crossref, all hashes match, locators read). Countable after this review R1-R4 7, 7, 4, 3 (direct 1, 2, 1, 2). Fix before closure: revised_claim 'every comparison' vs AECP; one-sided ComposerX/CoComposer contrast; R2 'only when checked' vs Self-Planning (and the note's misdescription of Self-Planning); MAST numbers from two figures; Zhang heterogeneity omission; claim structure fails the 'because' test (concession as head). OpenAlex IDs of merged entries unverified in this review (budget exhausted)."
+  }
+ ],
+ "access_note": "OpenAlex daily budget exhausted: no OpenAlex call made. Identity checked with DataCite (api.datacite.org, 15 DOIs), Crossref (2 DOIs) and one arXiv API call, all with User-Agent MidiGenesis-research/0.1 and no personal data.",
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 3,
+  "conditional": 1,
+  "contrary_entries_reviewed": 17,
+  "contrary_accurate": 10,
+  "contrary_partly_or_fix": 7,
+  "redteam_responses_checked": 49,
+  "redteam_responses_partly_answered": 8,
+  "removals_reviewed": 2,
+  "directness_changed": [],
+  "count_changes": [
+   "C04-R2 MapCoder now countable (6->7)",
+   "C04-R4 CooperBench countable (2->3)"
+  ]
+ }
+}
