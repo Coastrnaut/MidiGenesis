@@ -1,0 +1,44 @@
+# Research: Chord-aware melody engines (MG-621)
+
+Sources: docs/lab/params/REPORT.md (2,592-run lead sweep, proposals P1-P5), docs/lab/engineering-plan.md EP-22,
+docs/lab/p1/RESULTS.md (pilot P1a: contour leads stepwise 0.23-0.44), docs/lab/songs/fit.py (strong-beat chord-tone
+reference), the engine sources. No new external source was needed (S1190-S1199 left unused).
+
+## D1 - How to make chord-blind engines chord-aware
+- **Decision**: post-generation strong-beat snap to the nearest chord tone inside the register, opt-in per engine via
+  `chord_snap`.
+- **Rationale**: the same rule the `contour_*` engines already apply (their catalogue text says so); keeps motif rhythm
+  and most intervals; draws no random numbers, so default output and the random stream are untouched.
+- **Alternatives**: transposing each motif statement to the best-fitting degree (keeps recurrence better but changes
+  every note and can still miss); a search over degrees per note (heavier, changes the engines' character).
+
+## D2 - Strong beats
+- **Decision**: beat 1 of each bar, beat 3 in 4/4, beat 4 in 6/x - the existing `strongBeat` rule of the search
+  engines; identical to fit.py for 4/4 and 3/4.
+- **Alternatives**: every beat (stronger fit, more interval damage, lower recurrence).
+
+## D3 - 3/4 `phrase_bars = 3` failure
+- **Finding**: 16-bar sections give phrases 3+3+3+3+3+1. The last 1-bar phrase in 3/4 has only its cadence slot
+  (beat 1 is the only strong beat), which must be approached by step from the previous phrase's half cadence on the
+  dominant: a fourth or fifth away, so the beam search has no solution. In 4/4 the cadence sits on beat 3 and the
+  bar still has free slots, which is why 4/4 never failed.
+- **Decision**: fold such a trailing one-slot phrase into the previous phrase. Only infeasible cases change.
+- **Alternatives**: drop the stepIn rule for that cadence (changes the cadence type silently); choose a different
+  half-cadence pitch (research P2 part 1, larger behaviour change, deferred).
+
+## D4 - DENSITY mode selection
+- **Decision**: reserved track parameter `density_mode` (0 gaps, 1 sustain).
+- **Rationale**: no grammar change (MG-615/MG-619 own MGL grammar edits this round); validated like other parameters.
+- **Alternatives**: a `DENSITY 0.5 SUSTAIN` keyword (cleaner text but grammar, formatter, JSON AST and schema changes).
+
+## D5 - Fractional integer parameters
+- **Decision**: explicit `integer` flag on parameter declarations; refuse fractional values at plan validation and in
+  the MCP run path with nearest-whole-value hints.
+- **Rationale**: a heuristic (integral bounds) would misclassify real-valued 0..1 parameters; refusing inside
+  `registry.run` would break the discovery lab, which samples continuous values and records them in committed reports.
+
+## D6 - Contour stepwise motion
+- **Finding**: the contour maps a two-bar phrase over every scale pitch in the register; with the LEAD default range
+  (about five octaves) consecutive eighth notes move several degrees.
+- **Decision**: opt-in `span` (scale degrees covered by the contour, centred in the register).
+- **Alternatives**: a max-step clamp (lags the contour and fights the chord snap).

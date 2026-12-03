@@ -395,10 +395,10 @@ void registerMelodicExpectationStrategies(GeneratorRegistry& r) {
         {"expect_controlled_surprise", "Expectation: controlled surprise",
          "High-expectancy line with exactly the requested number of surprising notes (score below 0.35) per phrase, each resolved by a note scoring at least 0.6.",
          "Expectation and surprise (Huron 2006, Sweet Anticipation) with an original expectancy score; original implementation",
-         {"surprises", 0, 2, 1, "surprising notes per two-bar phrase"}, controlledSurprise},
+         {"surprises", 0, 2, 1, "surprising notes per two-bar phrase", true}, controlledSurprise},
         {"expect_repetition_avoidance", "Expectation: repetition avoidance",
          "Expectancy-weighted line that never repeats an interval trigram within the window and never reuses a pitch among the previous three notes.",
-         "Original repetition-avoidance rules over an original expectancy score; original implementation", {"window", 8, 32, 32, "notes within which an interval trigram may not recur"}, repetitionAvoidance},
+         "Original repetition-avoidance rules over an original expectancy score; original implementation", {"window", 8, 32, 32, "notes within which an interval trigram may not recur", true}, repetitionAvoidance},
     };
     for (const auto& d : defs) {
         auto make = d.make;

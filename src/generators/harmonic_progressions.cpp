@@ -316,7 +316,7 @@ void registerHarmonicProgressionStrategies(GeneratorRegistry& r) {
          "Modal mixture (Aldwell & Schachter; Kostka & Payne); original implementation", {{"rate", 0.2, 1.0, 0.4, "probability of borrowing each eligible chord"}}},
         {"hp_secondary_dominant_chain", "Progression: secondary-dominant chain",
          "Tonic, then a chain of dominant-seventh chords each resolving down a perfect fifth into the tonic in the last bar.",
-         "Applied (secondary) dominants (common-practice pedagogy); original implementation", {{"length", 2, 5, 3, "dominant sevenths in the chain"}}},
+         "Applied (secondary) dominants (common-practice pedagogy); original implementation", {{"length", 2, 5, 3, "dominant sevenths in the chain", true}}},
         {"hp_deceptive_cadence", "Progression: deceptive cadence",
          "Four-bar phrases (tonic, ii or IV, V or V7, cadence): every phrase but the last ends deceptively on vi, the last authentically on I.",
          "Deceptive and authentic cadences (common-practice pedagogy); original implementation", {}},

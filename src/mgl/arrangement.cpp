@@ -175,7 +175,7 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                 } else {
                     // Track-level parameters must also suit the section's engine.
                     for (const auto& [name, value] : t.params) {
-                        if (o.params.count(name)) continue;
+                        if (o.params.count(name) || name == kDensityModeParam) continue;  // MG-621: density_mode suits every engine
                         if (!hasParam(*info, name))
                             sink.error("mgl.sem.unknown_param", "track parameter '" + name + "' is not a parameter of engine '" + *o.engine + "'", op + "/engine", t.loc,
                                        "override the parameter in the IN block or choose an engine that has it");
@@ -189,13 +189,17 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                            "add ENGINE <id> to the track or the IN block");
             } else if (info && engineOk) {
                 for (const auto& [name, value] : o.params) {
-                    const gen::ParamSpec* spec = hasParam(*info, name);
+                    const gen::ParamSpec densityMode{kDensityModeParam, 0.0, 1.0, 0.0, "DENSITY mode", true};
+                    const gen::ParamSpec* spec = name == kDensityModeParam ? &densityMode : hasParam(*info, name);
                     if (!spec) {
                         sink.error("mgl.sem.unknown_param", "engine '" + info->id + "' has no parameter '" + name + "'", op + "/params/" + name, t.loc,
                                    "check the engine's parameter list");
                     } else if (!std::isfinite(value) || value < spec->min || value > spec->max) {
                         sink.error("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec->min) + ".." + fmt(spec->max),
                                    op + "/params/" + name, t.loc, "default is " + fmt(spec->def));
+                    } else if (spec->integer && value != std::floor(value)) {  // MG-621
+                        sink.error("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", op + "/params/" + name, t.loc,
+                                   "use " + fmt(std::max(spec->min, std::floor(value))) + " or " + fmt(std::min(spec->max, std::ceil(value))));
                     }
                 }
             }

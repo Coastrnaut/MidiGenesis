@@ -285,8 +285,8 @@ void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         Structure s = d.s;
-        addStrategy(r, makeInfo("phrase_" + structureId(s), d.name, "phrase", {TrackRole::Lead}, d.desc, d.prov, {{"unit_bars", 1, 4, 2, "bars per basic idea (plan unit)"}}),
-                    [s](const StrategyInput& in, RandomStream& rng) -> R {
+        addStrategy(r, makeInfo("phrase_" + structureId(s), d.name, "phrase", {TrackRole::Lead}, d.desc, d.prov, {{"unit_bars", 1, 4, 2, "bars per basic idea (plan unit)", true}, chordSnapParam()}),
+                    withChordSnap([s](const StrategyInput& in, RandomStream& rng) -> R {
                         auto plan = makePlan(s, static_cast<int>(in.param("unit_bars")));
                         if (!plan) return plan.error();
                         V out;
@@ -296,7 +296,7 @@ void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
                             out.insert(out.end(), part.value().begin(), part.value().end());
                         }
                         return out;
-                    });
+                    }));
     }
 }
 

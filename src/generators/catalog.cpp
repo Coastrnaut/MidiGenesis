@@ -178,7 +178,9 @@ void add(GeneratorRegistry& r, StrategyInfo info, StrategyFn fn) {
 }
 
 const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid position"};
-const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat"};
+const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat", true};
+// MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
+const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true};
 
 // MG-253 seed policies. Verified by `catalog_tool diversity-check` over seeds 1..8 on the catalog fixture:
 // independent = all outputs identical; limited = the seed changes the output only among a few fixed options or in
@@ -235,13 +237,14 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     for (auto [shape, nm] : contours) {
         add(r, S(std::string("contour_") + nm, std::string("Contour phrase (") + nm + ")", "melody", kLead,
                  std::string("Grid melody whose pitch follows a ") + nm + " contour over each two-bar phrase, snapping strong beats to chord tones.",
-                 "Melodic contour theory (e.g. Huron's contour typology); original implementation", {kRest, kDensity}),
+                 "Melodic contour theory (e.g. Huron's contour typology); original implementation", {kRest, kDensity, kSpan}),
             [shape](const StrategyInput& in, RandomStream& rng) -> R {
                 V out;
                 for (int b = in.startBar; b < in.startBar + in.bars; b += 2) {
                     PhraseSpec s;
                     s.contour = shape; s.startBar = b; s.bars = std::min(2, in.startBar + in.bars - b);
                     s.low = in.low; s.high = in.high; s.restProbability = in.param("rest"); s.notesPerBeat = static_cast<int>(in.param("density"));
+                    s.spanDegrees = static_cast<int>(in.param("span"));
                     auto p = generatePhrase(s, in.ctx, rng);
                     if (!p) return p;
                     out.insert(out.end(), p.value().begin(), p.value().end());
@@ -251,8 +254,8 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     }
     // ---------------- motif family (MG-032..MG-035) ----------------
     auto motifStrategy = [&](const char* id, const char* name, const char* desc, std::function<Motif(const Motif&, int)> transformForRep) {
-        add(r, S(id, name, "motif", kLead, desc, "Classical motivic development technique; original implementation", {{"length", 3, 8, 5, "motif length in notes"}}),
-            [transformForRep](const StrategyInput& in, RandomStream& rng) -> R {
+        add(r, S(id, name, "motif", kLead, desc, "Classical motivic development technique; original implementation", {{"length", 3, 8, 5, "motif length in notes", true}, chordSnapParam()}),
+            withChordSnap([transformForRep](const StrategyInput& in, RandomStream& rng) -> R {
                 Motif m = makeMotif(rng, static_cast<int>(in.param("length")), beatOf(in));
                 V out;
                 Tick t = t0(in);
@@ -264,7 +267,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                     t += std::max<Tick>(len, beatOf(in));
                 }
                 return out;
-            });
+            }));
     };
     motifStrategy("motif_repetition", "Motif repetition", "Repeats one generated motif, transposing every fourth statement by a scale step for light variety.",
                   [](const Motif& m, int rep) { return rep % 4 == 3 ? transpose(m, 1) : m; });
@@ -282,8 +285,8 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                                                         {PhrasePair::QuestionAnswer, "question_answer"}};
     for (auto [type, nm] : pairs) {
         add(r, S(nm, std::string("Phrase pair: ") + nm, "phrase", kLead, std::string("Builds paired two-bar phrases (") + nm + ") from a seed motif with an open first ending and tonic resolution.",
-                 "Classical phrase structure (period forms); original implementation"),
-            [type](const StrategyInput& in, RandomStream& rng) -> R {
+                 "Classical phrase structure (period forms); original implementation", {chordSnapParam()}),
+            withChordSnap([type](const StrategyInput& in, RandomStream& rng) -> R {
                 V out;
                 Motif m = makeMotif(rng, 4, beatOf(in));
                 for (int b = in.startBar; b + 4 <= in.startBar + in.bars; b += 4) {
@@ -293,7 +296,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                     out.insert(out.end(), p.value().second.begin(), p.value().second.end());
                 }
                 return out;
-            });
+            }));
     }
     add(r, S("ornamented_phrase", "Ornamented phrase", "melody", kLead, "Arch-contour phrases elaborated with grace notes, passing and neighbor tones, syncopation and octave displacement.",
              "Ornamentation practice; original implementation", {{"amount", 0.0, 1.0, 0.4, "variation probability scale"}}),
@@ -306,7 +309,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return vary(p.value(), in.ctx, o, rng);
         });
     add(r, S("beam_search_melody", "Beam-search melody", "search", kLead, "Bounded beam search over scale pitches satisfying leap limits, strong-beat chord tones and a tonic ending.",
-             "Constraint-based composition (beam search); original implementation", {{"max_leap", 2, 12, 5, "largest allowed leap in semitones"}}),
+             "Constraint-based composition (beam search); original implementation", {{"max_leap", 2, 12, 5, "largest allowed leap in semitones", true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             SearchConstraints c; c.startBar = in.startBar; c.bars = in.bars; c.low = in.low; c.high = std::min(in.high, in.low + 19);
             c.maxLeap = static_cast<int>(in.param("max_leap")); c.notesPerBeat = 1;
@@ -364,14 +367,14 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); return generateDrums(s, in.ctx, rng); });
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
-             "Toussaint (2005), Euclidean rhythms; original implementation", {{"pulses", 3, 13, 7, "pulses k in E(k,16)"}}),
+             "Toussaint (2005), Euclidean rhythms; original implementation", {{"pulses", 3, 13, 7, "pulses k in E(k,16)", true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             auto pat = euclidean(static_cast<int>(in.param("pulses")), 16);
             int deg = 0;
             return fromPattern(in, pat, beatOf(in) / 4, [&](int, Tick) { deg += rng.range(-1, 1); deg = std::clamp(deg, -4, 6); return degPitch(in, deg); }, [](int k) { return k % 4 == 0 ? 100 : 80; });
         });
     add(r, S("euclid_drum_layers", "Euclidean drum layers", "drums", kDrums, "Kick, snare and hi-hat layers from independent Euclidean patterns with rotation.",
-             "Toussaint (2005); original implementation", {{"kick", 2, 7, 4, "kick pulses"}, {"hat", 5, 13, 9, "hat pulses"}}),
+             "Toussaint (2005); original implementation", {{"kick", 2, 7, 4, "kick pulses", true}, {"hat", 5, 13, 9, "hat pulses", true}}),
         [](const StrategyInput& in, RandomStream&) -> R {
             Tick step = beatOf(in) / 4;
             auto k = euclidean(static_cast<int>(in.param("kick")), 16), sn = euclidean(2, 16, 4), h = euclidean(static_cast<int>(in.param("hat")), 16, 1);
@@ -383,7 +386,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return out;
         });
     add(r, S("polyrhythm_layers", "Polyrhythmic layers", "rhythm", kLead, "Two pitched pulse layers in an a:b polyrhythm aligned at exact cycle boundaries.",
-             "Polyrhythm practice (West African and minimalist traditions); original implementation", {{"a", 2, 7, 3, "upper layer pulses"}, {"b", 2, 7, 2, "lower layer pulses"}}),
+             "Polyrhythm practice (West African and minimalist traditions); original implementation", {{"a", 2, 7, 3, "upper layer pulses", true}, {"b", 2, 7, 2, "lower layer pulses", true}}),
         [](const StrategyInput& in, RandomStream&) -> R {
             int a = static_cast<int>(in.param("a")), b = static_cast<int>(in.param("b"));
             Tick bar = in.ctx.timeMap.ticksPerBar(in.startBar), cycle = bar;
@@ -642,7 +645,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
          {"A", {{'A', "B-A-B"}, {'B', "A+B+A"}}}, 4, 240, {{'A', 'F'}, {'B', 'F'}});
     // ---------------- fractal (MG-052) ----------------
     add(r, S("fractal_subdivision_rhythm", "Fractal subdivision rhythm", "fractal", kLead, "Recursive binary subdivision of each bar (stochastically pruned); deeper levels sound higher chord tones.", "Self-similar rhythmic subdivision; original implementation",
-             {{"depth", 1, 4, 3, "recursion depth"}}),
+             {{"depth", 1, 4, 3, "recursion depth", true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             V out;
             FractalSpec fs; fs.depth = static_cast<int>(in.param("depth")); fs.keepProbability = 0.7;
@@ -662,7 +665,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         });
     // ---------------- probability family (MG-057) ----------------
     add(r, S("random_walk_melody", "Constrained random walk", "stochastic", kLead, "Bounded random walk on scale degrees with step limit and repetition control.", "Random walk composition (Xenakis, Hiller); original implementation",
-             {{"max_step", 1, 4, 2, "largest degree step"}}),
+             {{"max_step", 1, 4, 2, "largest degree step", true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R { auto w = constrainedWalk(0, 64, -6, 8, static_cast<int>(in.param("max_step")), 2, rng); return fromDegrees(in, w, {240}); });
     add(r, S("gaussian_brownian_melody", "Gaussian Brownian melody", "stochastic", kLead, "Brownian motion: each degree step is a rounded Gaussian sample, reflected at the register edges.", "Brownian motion (Voss & Clarke 1978); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { int x = d.back() + static_cast<int>(std::lround(rng.gaussian(0, 1.3))); if (x > 8 || x < -6) x = d.back() - (x - d.back()); d.push_back(std::clamp(x, -6, 8)); } return fromDegrees(in, d, {240, 240, 480}); });

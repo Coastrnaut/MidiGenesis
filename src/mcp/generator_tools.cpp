@@ -70,7 +70,7 @@ Json runOutputSchema() {
 bool serves(const gen::StrategyInfo& s, TrackRole r) { return std::find(s.roles.begin(), s.roles.end(), r) != s.roles.end(); }
 
 ToolOutcome registryFailure(const Error& e) {
-    const bool param = e.code == "registry.unknown_param" || e.code == "registry.param_range";
+    const bool param = e.code == "registry.unknown_param" || e.code == "registry.param_range" || e.code == "registry.param_integer";
     const bool strategy = e.code == "registry.unknown" || e.code == "registry.disabled";
     return errorOutcome(e.code + ": " + e.message, param ? "/params" : strategy ? "/strategy" : "");
 }
@@ -90,6 +90,11 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     for (const auto& p : a["params"].isArray() ? a["params"].asArray() : JsonArray{}) {
         if (!given.emplace(p["name"].asString(), p["value"].asDouble()).second)
             return fail("mcp.generator.duplicate_param", "parameter '" + p["name"].asString() + "' is given twice", "/params");
+    }
+    for (const auto& [name, value] : given) {  // MG-621: whole-number parameters refuse fractions (no silent truncation)
+        auto spec = std::find_if(s.params.begin(), s.params.end(), [&](const gen::ParamSpec& p) { return p.name == name; });
+        if (spec == s.params.end()) continue;  // unknown names are reported by the registry
+        if (auto st = gen::checkParamValue(*spec, value); !st && st.error().code == "registry.param_integer") return registryFailure(st.error());
     }
     bc.input.params = given;
     const std::uint64_t seed = static_cast<std::uint64_t>(a["seed"].asInt());

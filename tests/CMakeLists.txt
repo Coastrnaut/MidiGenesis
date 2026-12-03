@@ -16,6 +16,14 @@ mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
 
+# MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
+# warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
+mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
+target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
+mg_apply_flags(chord_aware_engines_check)
+add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
+set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)

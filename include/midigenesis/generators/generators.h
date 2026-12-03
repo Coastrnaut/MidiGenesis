@@ -34,6 +34,7 @@ struct PhraseSpec {
     double climaxPosition = 0.6; // 0..1 for arch shapes
     double restProbability = 0.1;
     int notesPerBeat = 2;        // grid density (1 = quarters, 2 = eighths)
+    int spanDegrees = 0;         // MG-621: scale pitches the contour covers minus one, centred in the range (0 = all)
 };
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& spec, const Context& ctx, RandomStream& rng);
 double contourCorrelation(const std::vector<Note>& notes);  // Pearson correlation pitch vs time
