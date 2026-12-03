@@ -1,0 +1,8 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- MidiGenesis: test runner mg_core_tests holds 275 test programs
+-- MidiGenesis: test runner mg_qt_tests holds 292 test programs
+-- MidiGenesis: test runner mg_studio_tests holds 196 test programs
+-- Configuring done (5.9s)
+-- Generating done (107.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
