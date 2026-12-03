@@ -53,3 +53,12 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 - [X] T016 Mark van Balen et al. 2013 (doi:10.5281/zenodo.1415623) partial, not counted: features measured independently of repetition (Sec 5); reword finding so "below repetition-based detectors" is the authors' unquantified assertion; correct entailment to section-function context per FR-011 (contradicts)
 - [X] T017 Fix Richards' R3 finding to "among the grammatical themes (74% of 482)", correct the motto-theme counterevidence, add the by-ear/boundary-case caveat and record review_status (supports, indirect, counted) per FR-009 (partial)
 - [X] T018 Rewrite C15-R3.argument_note: counted Dai 2020, Jazz Transformer, MeloForm (direct) and Richards (indirect); van Balen context only; concede MeloForm's POP909_lm result (100% phrase-label control with poorer listening scores) so hitting a repetition target is not merit; drop "pending"; validate JSON per FR-006/FR-013 (partial)
+
+## Phase 8: Convergence
+- [X] T019 Verify and merge as C15-R3 contrary (merged_from "redteam-RP-152", revision 3, awaiting re-review): Yin et al. 2023 (doi:10.1007/s10994-023-06309-w, Sec 6 hypothesis #2, 30 s parity), Music Transformer (arxiv:1809.04281, Sec 4 Fig. 4) and Li et al. 2023 (doi:10.52202/075280-3187, Sec 1/3, text, indirect) per RP-152 missed_contrary and must_answer (missing)
+- [X] T020 Replace C15-R3.revised_text with the red team's concede wording adapted (shortfall is generator-specific; some learned generators match imposed structure on short-span ratings; repetition measures must separate formal repetition from loops; MeloForm kept) with status "conceded/narrowed" and a wording_log entry per RP-152 verdict concede (contradicts)
+- [X] T021 Verify and add as C15-R3 links awaiting re-review: Chen et al. 2019 (doi:10.1109/mmrp.2019.00022, abstract, partial: likelihood measures) and Popescu et al. 2021 (doi:10.1038/s41598-021-82629-y, indirect perception of boundary hierarchy) per RP-152 evidence (missing)
+- [X] T022 Add redteam_response for every R3 audit item (selective parity citation, directness agreed, base rate, overstated none), rewrite argument_note, add screening rows per RP-152 audit (partial)
+
+## Phase 9: Convergence
+- [X] T023 Record a directness_note on Chen et al. 2019 explaining "direct" under the round-3 C15 rule (measured on symbolic music generation; lead decision superseding FR-011's scout-merge default), verdict still proposed partial per FR-011 (contradicts)

@@ -59,3 +59,28 @@ node for length). Whole node file: 272 words (wc), <= 275; Experiments field res
 - Bogaard et al. 2025 (C15-R4), van Balen et al. 2013 (C15-R3) and Richards on C15-R2 are partial and not cited.
 - C02 edge to C15 ("to confirm" in the C02 node) and the C13 reciprocal edge are left for the lead's map merge.
 - Check: lead adversarial check pending.
+
+## Red-team update (RP-152, 2026-12-03)
+
+The node was rewritten to answer red team RP-152 (lit/redteam-C15.json). Whole node file: 270 words (wc), <= 275.
+Rows below supersede earlier rows where they conflict. Support in Warrant cites counted links only; red-team merges
+appear only in the Counterargument and are marked pending re-review.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 29 | Final wording | guards, not quality scores; human-referenced bands; ranges one cue among several | matrix + red team | lit/C15.json revised_claim (wording_log RP-132, RP-152 proposed_claim_wording) |
+| 30 | Warrant | R1 controllable half rests on Yeh and Choi; Dai, MPB, NCT measurability only | matrix | C15-R1 argument_note; RP-152 directness_disputes |
+| 31 | Warrant | R2 recurrence verifiable against the plan | matrix | C15-R2 revised_text; Theme Transformer, MeloForm counted |
+| 32 | Warrant | R3 generators differ in realising repetition | matrix + red team | C15-R3 revised_text (conceded); Jazz Transformer counted; Yin et al. contrary (pending) |
+| 33 | Warrant | R4 ranges enforceable and partly predict segregation | matrix | C15-R4 revised_text; DeepBach, Fischer, McAdams counted |
+| 34 | Qualifiers | label-dependent; recurrence not development; detection error; 30 s parity; timbre and attention | contrary | DeepChoir Sec 3.1; Theme Transformer Sec VIII-C; Wang et al. 2025 Table 4; Yin et al. Sec 6; Disbergen Exp. 2, Jhang abstract (pending) |
+| 35 | Counterargument | DeepChoir r = 0.9, ratings fall past moderate setting | contrary | C15-R1 contrary doi:10.1109/icassp49357.2023.10096398 Sec 3.3, Fig. 6 (pending) |
+| 36 | Counterargument | MeloForm 100% repetition control scored worse | counterargument | C15-R3 contrary arxiv:2208.14345 |
+| 37 | Counterargument | objective metrics track judgement weakly (Ji) | contrary | C15-R1 contrary doi:10.1145/3597493 Sec 6 (pending) |
+| 38 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w Sec 6 (pending) |
+| 39 | Counterargument | MidiGenesis bands self-calibrated | repository | src/generators/genre_profiles.cpp attachPopularSongBands (MG-635 comment); search-log-C15.jsonl |
+
+## Open items (red-team round)
+- 12 entries merged from redteam-RP-152 and the DeepBach directness change (indirect -> direct) await the lead's re-review.
+- Human-referenced per-style target bands and plan-referenced motif verification are proposals for engineering; research does not implement.
+- Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989.
