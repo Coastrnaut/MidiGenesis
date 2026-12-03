@@ -1309,7 +1309,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "C09 Phase B committed; RP-071/072 baselines stale (lead)"
+    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
    },
    "spec": "specs/rp-070-c09-r1-evidence"
   },
@@ -1337,7 +1337,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "C09 Phase B committed; RP-071/072 baselines stale (lead)"
+    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
    },
    "spec": "specs/rp-071-c09-r2-evidence"
   },
@@ -1365,7 +1365,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "C09 Phase B committed; RP-071/072 baselines stale (lead)"
+    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
    },
    "spec": "specs/rp-072-c09-r3-evidence"
   },
@@ -1393,7 +1393,7 @@
      "claim-evidence-matrix.csv",
      "lit/C09.json"
     ],
-    "speckit": "C09 Phase B committed; RP-071/072 baselines stale (lead)"
+    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
    },
    "spec": "specs/rp-073-c09-r4-evidence"
   },
@@ -2762,7 +2762,7 @@
    ],
    "spec": "specs/rp-126-c09-argument",
    "progress": {
-    "speckit": "C09 Phase B committed; RP-071/072 baselines stale (lead)"
+    "speckit": "round-3 review fixes applied; awaiting red team RP-146 and lead node check"
    }
   },
   {
@@ -3053,10 +3053,13 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C09 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C09.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C09's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C09.json, lit/search-log-redteam-C09.jsonl, lit/screening-redteam-C09.csv. Every finding must be answered in RP-126 (rebut with evidence, narrow, concede or drop) before RP-126 closes.",
-   "status": "pending",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-146-c09-redteam"
+   "spec": "specs/rp-146-c09-redteam",
+   "progress": {
+    "speckit": "red team launched (blind phase first)"
+   }
   },
   {
    "id": "RP-147",
@@ -3290,6 +3293,14 @@
   {
    "date": "2026-12-03",
    "event": "RP-145: in_progress - red team launched (blind phase first)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-070,RP-071,RP-072,RP-073,RP-126: implemented_awaiting_rereview - round-3 review fixes applied; awaiting red team RP-146 and lead node check"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-146: in_progress - red team launched (blind phase first)"
   }
  ]
 }
