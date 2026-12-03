@@ -52,3 +52,11 @@ RP-080 (T-tasks touching C11-R3's note) runs after T013.
 ## Implementation strategy
 MVP = US1 (merge decisions). Then US2 note, US3 logs, polish. Writes limited to lit/C11.json,
 lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T021 Remove ReasonIF from C11-R2.links (fails the why test: reasoning-trace compliance of open models, not provider features); record the drop with its counterevidence "RIF raised GPT-OSS-20B from 0.11 to 0.27" in a screening row, per lit/review-round3-C11.json ReasonIF (weak) (contradicts)
+- [X] T022 Correct Verma's failure-rate range to 3.5%-66.1% and add the author's caveat that per-model figures are unmatched in sampling (patterns, not a ranking) to its finding/limitations and to the C11-R2 argument_note; drop "pending re-review", per review-round3 Verma and argument_notes C11-R2 (partial)
+- [X] T023 Reword ToolBeHonest's bearing in C11-R2.contrary as a qualifier (tool-use reliability differs several-fold and does not track size, so a passed feature check does not show the model can do the task), per review-round3 contrary ToolBeHonest (partial)
+- [X] T024 Reword CoIn's finding in C11-R3.contrary as argued, not shown (94.7% detection on simulated inflation of DeepSeek-R1 traces with a trusted auditor), per review-round3 contrary CoIn (partial)
+- [X] T025 Apply review directness labels in C11-R2 (Chen et al. and Gao et al. direct; old value in directness_worker) with lead_fix "directness per C11 rule (round-3 review)", per review-round3 totals.directness_changed (contradicts)
+- [X] T026 Log the round-3 fixes for C11-R2 in lit/search-log-C11.jsonl and screening-C11.csv tagged RP-079, per lead message 2026-12-03 (missing)
