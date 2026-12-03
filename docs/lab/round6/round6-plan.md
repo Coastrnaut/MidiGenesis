@@ -13,8 +13,8 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 
 ## Summary
 
-- Features: 210 (placeholder ids R6-001..R6-219; ids need not be contiguous), 56 experiment features and 145 build features, in 30 themes and 38 batches.
-- Experiments: 56 preregistered entries, all offline (0 USD).
+- Features: 207 (placeholder ids R6-001..R6-219; ids need not be contiguous), 55 experiment features and 142 build features, in 30 themes and 39 batches.
+- Experiments: 55 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code; root predecessor MG-643.
 - Round 5 status: 29/32 pass at 85739b61 (MG-638, MG-639, MG-643 pending). Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
 - Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), `prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.
@@ -384,15 +384,15 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 
 ### T30 - Claude Code sessions as experiment operators
 
-- **Claims and reasons served**: C20-R1, C20-R2, C20-R3, C20-R4, C10-R1, C10-R3, C12-R1, C12-R3, C05-R1, C19-R1
-- **Hypothesis**: A research-lead Claude Code session (desktop app Code tab first, terminal CLI equivalent) can write its own experiment scripts and MGL test songs and execute them against the studio through one capability-limited client and wrapper without its judgement entering the evidence: the recorded studio-client calls of each agent-authored script, replayed with no agent and no script, reproduce every non-volatile result hash and the hazards that would break that are caught by the freeze lint or the replay (E53); the per-worktree guard refuses every mechanically generated out-of-policy case with no false refusal of allowed authoring actions (E54); and the CLI and MCP routes give identical canonical results for every allowlisted studio command (E55).
-- **Falsifier**: Any replay mismatch on a non-volatile field for a script that passed the freeze lint, any planted hazard script that passes both lint and replay, any generated out-of-policy case that starts a process or writes outside the experiment area, any allowed control refused, any change to .claude/settings.json or a non-identical settings.local.json after uninstall, or any CLI-vs-MCP difference in a canonical result, revision content hash or error class.
-- **Baselines and ablations**: Script-driven run vs agent-free replay of its recorded client calls vs agent-free re-execution of the frozen script; same-build replay repeat; planted hazard scripts as positive controls; a naive prefix-match allowlist and each guard layer alone (hook only, wrapper only) as ablations; CLI repeat as the parity baseline; raw vs canonicalised MCP envelopes as an ablation of the canonicaliser.
+- **Claims and reasons served**: C20-R1, C20-R2, C20-R3, C20-R4, C10-R1, C12-R3, C05-R1, C19-R1
+- **Hypothesis**: A research-lead Claude Code session (desktop app Code tab first, terminal CLI equivalent) can write its own experiment scripts and MGL test songs and execute them against the studio through a recording client without its judgement entering the evidence: the recorded studio-client calls of each agent-authored script, replayed with no agent and no script, reproduce every non-volatile result hash, and the hazards that would break that are caught by the freeze lint or the replay (E53); and the CLI and MCP routes give identical canonical results for every catalogued studio command (E55). The session is not restricted by a guard (owner decision 2026-12-03); evidence trust comes from recording, freezing and agent-free replay.
+- **Falsifier**: Any replay mismatch on a non-volatile field for a script that passed the freeze lint, any planted hazard script that passes both lint and replay, any studio call made through the client that is missing from the transcript, or any CLI-vs-MCP difference in a canonical result, revision content hash or error class.
+- **Baselines and ablations**: Script-driven run vs agent-free replay of its recorded client calls vs agent-free re-execution of the frozen script; same-build replay repeat; planted hazard scripts as positive controls; CLI repeat as the parity baseline; raw vs canonicalised MCP envelopes as an ablation of the canonicaliser.
 - **Cost class**: offline (0 USD)
-- **Why worth building**: The owner runs the Round 6 experiments from a Claude desktop app session whose research agent writes scripts and experiments for the studio through the new studio CLI. Without this layer the agent could edit a frozen entry or product code, change provider state, spend, call binaries directly or improvise a step, and the evidence would rest on its judgement. Least privilege and complete mediation (Saltzer and Schroeder 1975, doi:10.1109/PROC.1975.9939), capabilities (Dennis and Van Horn 1966, doi:10.1145/365230.365252) and a narrow agent-computer interface (Yang et al. 2024, arXiv:2405.15793) let the session author freely in its experiment area while every product action is mediated; preregistration by hash (Nosek et al. 2018, doi:10.1073/pnas.1708274114) and record and replay (Chen et al. 2015, doi:10.1145/2790077) make the agent removable from the evidence chain.
-- **Results back to the paper**: Support: the method section may say research-session experiments were frozen before running, that their recorded studio calls replayed without the agent to identical hashes, and that the session could reach the product only through the listed commands. Null: not applicable (censuses). Contrary: mismatching scripts or escaping cases are named, results from those sessions are rerun by the agent-free pipeline (R6-076) before use, and the paper says agent operation was not shown to be safe for them.
-- **Features**: R6-181 Operator session contract and machine-readable policy, R6-182 Operator wrapper: single capability-checked entry point, R6-183 Dry-run experiment planner and plan-hash binding, R6-184 Operator transcript as hash-chained evidence, R6-185 Deterministic agent-free operator replay, R6-186 Per-worktree Claude Code guard hook (authoring mode) with install and uninstall, R6-187 Project Claude Code skills: experiment-family runbooks, R6-188 Headless MCP route for studio commands in midigenesis_ws_mcp, R6-189 Route-neutral operator: MCP stdio client and canonical result hashing, R6-190 Operator evidence acceptance check and pipeline hand-off, R6-191 Out-of-policy case corpus generated from the policy grammar, frozen before the guard, R6-192 Pinned execution environment and scratch isolation for operator sessions, R6-193 E53 replay identity census of research-authored experiment scripts, R6-194 E54 guard refusal census on the generated out-of-policy corpus, R6-195 E55 CLI-vs-MCP route parity census, R6-196 Python studio client and experiment scaffold for research sessions, R6-197 Desktop-app operator setup and walkthrough
-- **Experiments**: E53, E54, E55
+- **Why worth building**: The owner runs the Round 6 experiments from a Claude desktop app session whose research agent writes scripts and experiments for the studio through the new studio CLI. The session is not restricted, so the evidence must not rest on what it did between steps: preregistration by hash (Nosek et al. 2018, doi:10.1073/pnas.1708274114) fixes each experiment before data, a hash-chained transcript (Schneier and Kelsey 1999, doi:10.1145/317087.317089) records every studio call, record and replay (Chen et al. 2015, doi:10.1145/2790077) make the agent removable from the evidence chain, and a narrow, documented client interface (Yang et al. 2024, arXiv:2405.15793) keeps those calls few and checkable.
+- **Results back to the paper**: Support: the method section may say research-session experiments were frozen before running and that their recorded studio calls replayed without the agent to identical hashes. Null: not applicable (censuses). Contrary: mismatching scripts are named, results from those sessions are rerun by the agent-free pipeline (R6-076) before use, and the paper says agent-authored experiments were not shown reproducible for them.
+- **Features**: R6-181 Operator guide for research sessions (written contract, no enforcement), R6-182 Operator wrapper: convenience entry point for recorded runs, R6-183 Dry-run experiment planner and plan-hash binding, R6-184 Operator transcript as hash-chained evidence, R6-185 Deterministic agent-free operator replay, R6-187 Project Claude Code skills: experiment-family runbooks, R6-188 Headless MCP route for studio commands in midigenesis_ws_mcp, R6-189 Route-neutral operator: MCP stdio client and canonical result hashing, R6-190 Operator evidence acceptance check and pipeline hand-off, R6-192 Pinned execution environment and scratch isolation for operator sessions, R6-193 E53 replay identity census of research-authored experiment scripts, R6-195 E55 CLI-vs-MCP route parity census, R6-196 Python studio client and experiment scaffold for research sessions, R6-197 Desktop-app operator walkthrough
+- **Experiments**: E53, E55
 
 ## Phases and critical path
 
@@ -424,7 +424,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 | Round 6 critique faithfulness | R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-210, R6-211 |
 | Round 6 MGL language robustness | R6-166, R6-167, R6-168, R6-169, R6-170, R6-171, R6-172, R6-173, R6-174, R6-175 |
 | Round 6 music-theory checker validation | R6-176, R6-177, R6-178, R6-179, R6-180, R6-216, R6-217, R6-218 |
-| Round 6 agent-session experiment harness | R6-181, R6-182, R6-183, R6-184, R6-185, R6-186, R6-187, R6-188, R6-189, R6-190, R6-191, R6-192, R6-193, R6-194, R6-195, R6-196, R6-197 |
+| Round 6 agent-session experiment harness | R6-181, R6-182, R6-183, R6-184, R6-185, R6-187, R6-188, R6-189, R6-190, R6-192, R6-193, R6-195, R6-196, R6-197 |
 
 Critical path (longest predecessor chain): R6-001 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-007 -> R6-017 -> R6-037 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-104 -> R6-057 -> R6-090 -> R6-060.
 
@@ -443,7 +443,7 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | 7 | R6-020 (experiment), R6-022 (experiment), R6-028 (experiment), R6-033 (experiment), R6-046 (experiment), R6-048 (experiment) |
 | 8 | R6-050 (experiment), R6-054 (experiment), R6-056 (build), R6-062 (build), R6-066 (build), R6-067 (build) |
 | 9 | R6-068 (build), R6-069 (build), R6-076 (build), R6-085 (build), R6-086 (build), R6-099 (build), R6-206 (research-only) |
-| 10 | R6-070 (build), R6-077 (build), R6-078 (build), R6-079 (build), R6-106 (build), R6-113 (build), R6-211 (research-only) |
+| 10 | R6-070 (build), R6-077 (build), R6-078 (build), R6-079 (build), R6-106 (build), R6-113 (build), R6-181 (research-only), R6-211 (research-only) |
 | 11 | R6-074 (experiment), R6-080 (build), R6-081 (build), R6-082 (build), R6-089 (experiment), R6-107 (build) |
 | 12 | R6-083 (build), R6-087 (experiment), R6-108 (build), R6-114 (build), R6-115 (build), R6-117 (build) |
 | 13 | R6-063 (build), R6-088 (experiment), R6-109 (build), R6-119 (experiment), R6-120 (experiment), R6-121 (build), R6-160 (research-only) |
@@ -453,25 +453,26 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | 17 | R6-127 (experiment), R6-132 (build), R6-137 (build), R6-138 (build), R6-142 (build), R6-145 (build) |
 | 18 | R6-139 (build), R6-140 (build), R6-144 (experiment), R6-146 (build), R6-151 (build), R6-158 (build) |
 | 19 | R6-143 (experiment), R6-147 (build), R6-148 (experiment), R6-149 (experiment), R6-152 (build), R6-153 (build) |
-| 20 | R6-150 (research-only), R6-155 (build), R6-157 (experiment), R6-166 (build), R6-176 (build), R6-181 (build), R6-188 (build) |
-| 21 | R6-156 (experiment), R6-167 (build), R6-171 (build), R6-178 (build), R6-182 (build), R6-191 (build) |
-| 22 | R6-168 (build), R6-169 (build), R6-177 (build), R6-183 (build), R6-184 (build), R6-186 (build) |
-| 23 | R6-007 (build), R6-014 (build), R6-030 (build), R6-172 (build), R6-185 (build), R6-192 (build) |
+| 20 | R6-150 (research-only), R6-155 (build), R6-157 (experiment), R6-166 (build), R6-176 (build), R6-182 (build), R6-188 (build) |
+| 21 | R6-156 (experiment), R6-167 (build), R6-171 (build), R6-178 (build), R6-183 (build), R6-184 (build) |
+| 22 | R6-168 (build), R6-169 (build), R6-177 (build), R6-185 (build), R6-192 (build), R6-199 (build) |
+| 23 | R6-007 (build), R6-014 (build), R6-030 (build), R6-172 (build), R6-187 (build), R6-189 (build) |
 | 24 | R6-017 (build), R6-024 (experiment), R6-031 (experiment), R6-038 (experiment), R6-045 (build), R6-051 (experiment) |
 | 25 | R6-037 (build), R6-052 (experiment), R6-053 (experiment), R6-059 (build), R6-100 (build), R6-130 (build) |
 | 26 | R6-041 (experiment), R6-091 (build), R6-101 (build), R6-128 (experiment), R6-131 (build), R6-133 (build) |
 | 27 | R6-092 (build), R6-093 (build), R6-095 (build), R6-135 (experiment), R6-154 (build), R6-170 (build) |
-| 28 | R6-173 (build), R6-187 (build), R6-189 (build), R6-190 (build), R6-194 (experiment), R6-196 (build) |
-| 29 | R6-174 (experiment), R6-175 (experiment), R6-193 (experiment), R6-195 (experiment), R6-197 (research-only), R6-198 (experiment), R6-199 (build) |
-| 30 | R6-200 (build), R6-201 (build), R6-209 (build), R6-210 (build), R6-216 (build), R6-219 (build) |
-| 31 | R6-055 (experiment), R6-071 (build), R6-102 (build), R6-159 (build), R6-161 (build), R6-162 (build) |
-| 32 | R6-072 (research-only), R6-075 (experiment), R6-094 (build), R6-163 (experiment), R6-164 (experiment), R6-207 (build), R6-217 (build) |
-| 33 | R6-096 (build), R6-208 (build), R6-218 (build) |
-| 34 | R6-073 (experiment), R6-103 (build), R6-179 (experiment), R6-180 (experiment) |
-| 35 | R6-097 (experiment), R6-098 (experiment), R6-104 (experiment), R6-105 (experiment) |
-| 36 | R6-057 (experiment), R6-134 (experiment) |
-| 37 | R6-090 (build) |
-| 38 | R6-060 (build) |
+| 28 | R6-173 (build), R6-190 (build), R6-195 (experiment), R6-196 (build), R6-198 (experiment), R6-200 (build) |
+| 29 | R6-174 (experiment), R6-175 (experiment), R6-193 (experiment), R6-197 (research-only), R6-201 (build), R6-209 (build), R6-210 (build) |
+| 30 | R6-055 (experiment), R6-071 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-216 (build) |
+| 31 | R6-072 (research-only), R6-075 (experiment), R6-163 (experiment), R6-164 (experiment), R6-207 (build), R6-217 (build), R6-219 (build) |
+| 32 | R6-102 (build), R6-208 (build), R6-218 (build) |
+| 33 | R6-073 (experiment), R6-094 (build), R6-179 (experiment), R6-180 (experiment) |
+| 34 | R6-096 (build) |
+| 35 | R6-097 (experiment), R6-098 (experiment), R6-103 (build) |
+| 36 | R6-104 (experiment), R6-105 (experiment), R6-134 (experiment) |
+| 37 | R6-057 (experiment) |
+| 38 | R6-090 (build) |
+| 39 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
 
@@ -523,7 +524,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C04-R2 | both | R6-007 | T2 |
 | C04-R3 | experiment-missing | R6-034, R6-039, R6-091, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-209, R6-210, R6-211 | T15, T18, T27, T4 |
 | C04-R4 | both | R6-030, R6-031 | T11 |
-| C05-R1 | both | R6-036, R6-040, R6-094, R6-113, R6-115, R6-116, R6-117, R6-118, R6-120, R6-131, R6-134, R6-158, R6-164, R6-173, R6-186, R6-188, R6-194, R6-195, R6-198, R6-210 | T18, T21, T22, T27, T28, T30, T4 |
+| C05-R1 | both | R6-036, R6-040, R6-094, R6-113, R6-115, R6-116, R6-117, R6-118, R6-120, R6-131, R6-134, R6-158, R6-164, R6-173, R6-188, R6-195, R6-198, R6-210 | T18, T21, T22, T27, T28, T30, T4 |
 | C05-R2 | experiment-missing | R6-021, R6-067 | T15, T5 |
 | C05-R3 | experiment-missing | R6-021, R6-066, R6-113, R6-114, R6-119, R6-166, R6-167, R6-169, R6-170, R6-174, R6-175 | T15, T21, T28, T5 |
 | C05-R4 | experiment-missing | R6-036, R6-040, R6-065, R6-108, R6-109, R6-112, R6-131 | T15, T20, T22, T4 |
@@ -545,17 +546,17 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C09-R4 | both | R6-023, R6-069, R6-171 | T15, T28, T6 |
 | C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-073, R6-078, R6-080, R6-087, R6-132, R6-134, R6-168, R6-185, R6-192, R6-193 | T15, T16, T22, T28, T30, T6 |
 | C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-073, R6-075, R6-096, R6-110, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-188, R6-189, R6-195, R6-196, R6-206, R6-207, R6-208, R6-218 | T15, T18, T2, T20, T24, T29, T30 |
-| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-084, R6-085, R6-088, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-129, R6-137, R6-143, R6-167, R6-174, R6-183, R6-185, R6-187, R6-190, R6-193, R6-196, R6-197 | T1, T15, T16, T17, T22, T23, T24, T28, T30, T6 |
+| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-084, R6-085, R6-088, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-129, R6-137, R6-143, R6-167, R6-174, R6-181, R6-183, R6-185, R6-187, R6-190, R6-193, R6-196, R6-197 | T1, T15, T16, T17, T22, T23, T24, T28, T30, T6 |
 | C20-R4 | both | R6-009, R6-024, R6-061, R6-064, R6-070, R6-074, R6-076, R6-077, R6-079, R6-080, R6-081, R6-087, R6-089, R6-090, R6-092, R6-093, R6-096, R6-106, R6-107, R6-108, R6-109, R6-112, R6-126, R6-133, R6-135, R6-157, R6-171, R6-181, R6-182, R6-183, R6-184, R6-185, R6-187, R6-189, R6-190, R6-193, R6-196 | T15, T16, T17, T18, T20, T22, T23, T26, T28, T30, T6 |
 | C10-R1 | both | R6-047, R6-048, R6-063, R6-075, R6-132, R6-134, R6-188, R6-192, R6-195, R6-197 | T10, T15, T22, T30 |
 | C10-R2 | both | R6-047, R6-132 | T10, T22 |
-| C10-R3 | experiment-missing | R6-047, R6-048, R6-116, R6-118, R6-181, R6-186, R6-191, R6-194 | T10, T21, T30 |
+| C10-R3 | experiment-missing | R6-047, R6-048, R6-116, R6-118 | T10, T21 |
 | C10-R4 | experiment-missing (content census only) | R6-048, R6-106 | T10, T20 |
 | C11-R1 | both | R6-042, R6-062, R6-063, R6-075, R6-111, R6-131, R6-134, R6-198, R6-206 | T15, T20, T22, T4 |
 | C11-R2 | software-missing | R6-044, R6-114, R6-119 | T21, T9 |
 | C11-R3 | software-missing | R6-043, R6-153, R6-155, R6-156 | T26, T9 |
 | C11-R4 | experiment-missing (plus a small report tool) | R6-033, R6-043, R6-046, R6-108, R6-172 | T20, T28, T9 |
-| C12-R1 | both | R6-045, R6-046, R6-063, R6-117, R6-120, R6-131, R6-134, R6-153, R6-154, R6-156, R6-181, R6-186, R6-191, R6-194 | T15, T21, T22, T26, T30, T9 |
+| C12-R1 | both | R6-045, R6-046, R6-063, R6-117, R6-120, R6-131, R6-134, R6-153, R6-154, R6-156 | T15, T21, T22, T26, T9 |
 | C12-R2 | both | R6-045, R6-117, R6-120, R6-154, R6-156 | T21, T26, T9 |
 | C12-R3 | both | R6-033, R6-045, R6-046, R6-063, R6-075, R6-107, R6-182 | T15, T20, T30, T9 |
 | C12-R4 | both | R6-017, R6-045, R6-092, R6-094, R6-098, R6-131 | T18, T22, T4, T9 |
