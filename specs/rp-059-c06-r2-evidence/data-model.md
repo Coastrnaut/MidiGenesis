@@ -8,7 +8,7 @@ Schema of `lit/C06.json` per `docs/lab/paper/lit/WORKER-BRIEF.md`; this feature 
 | `links[]` | + verified candidates that are direct or add a new method; Snell et al. once |
 | `contrary[]` | unchanged unless a candidate's finding is contrary on reading |
 | `argument_note` | rewritten, <= 4 sentences |
-| `no_direct_search` | new only if no music link is merged: `{"queries": [<search-log refs>], "sources": [...], "result": "no direct study found", "date"}` |
+| `no_direct_search` | new only if no music link is merged: one-line string summary (queries, sources, result, date); the full query trail stays in `lit/search-log-C06.jsonl`, each line tagged in `notes` with the RP id (lead decision 2026-12-03) |
 
 ## Merged link / contrary item
 All scout fields kept, plus:
@@ -17,6 +17,9 @@ All scout fields kept, plus:
 - `directness`: verified value; `scout_directness`: scout's label when different
 - `verification`: `{"identity": "openalex|crossref id", "sha256_match": true, "locator_read": true, "date"}`
 - `review_status`: `"awaiting re-review"`
+
+## Item found by the directness search (not a scout candidate)
+Same fields as a merged item, verified the same way, but `found_by` (the RP id and search step) replaces `merged_from`. If such a direct link is merged, the reason gets no `no_direct_search` field; the trail stays in the search log.
 
 ## Screening row
 `work_key,title,year,stage,decision,reason,claim_reason` (stage `full_text`, `claim_reason` `C06-R2`).
