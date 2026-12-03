@@ -75,3 +75,9 @@ MVP = US2 (the only new evidence). US1 is a consistency check; US3 closes the re
 - [X] T026 Answer the base-rate comment: log the red-team corpus verification queries (Crossref/DataCite identity checks) in docs/lab/paper/lit/search-log-C07.jsonl and add screening rows for the merged works in docs/lab/paper/lit/screening-C07.csv, per redteam-C07 R1 base_rate_comment (missing)
 - [X] T027 Apply verdict narrow: replace C07-R1 `revised_text` with the red team's proposed wording adapted to the code facts, set status, log the old text in the claim's `wording_log`, rewrite `argument_note` from counted links only, per redteam-C07 R1 verdict/proposed_wording (contradicts)
 - [X] T028 Write C07-R1 `redteam_response` (list of {finding, response, action}) covering every R1 audit item, the verdict, must_answer and the claim-level strongest counterargument, then validate docs/lab/paper/lit/C07.json parses, per brief (missing)
+
+## Phase 10: Convergence
+
+- [X] T029 Set `review_status` to "reviewed (review-round4-C07)" on the C07-R1 entries the round-4 review verified (SeraEdit link; Pinckard, de Jesus, Gomez Ferro contrary) in docs/lab/paper/lit/C07.json, per review-round4-C07 claim_wording.record_fixes[4] (partial)
+- [X] T030 Add `answer_type` (a/b/c/d per the brief legend) to every C07-R1 `redteam_response` item, per reconcile-brief answer codes (missing)
+- [X] T031 Record in C07-R1 note that the round-4 review confirmed the approval path (document_bridge approve carries the proposal's base token, so a stale approval is refused) and that MOODS stays partial for R1, per review-round4-C07 argument_notes[0] and links[1] (missing)

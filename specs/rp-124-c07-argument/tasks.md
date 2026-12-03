@@ -63,3 +63,12 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 - [X] T021 Check the node word count and that every cited work is counted or a reviewed/merged contrary entry; record the count in specs/rp-124-c07-argument/tasks.md notes, per FR-003/FR-004 (missing)
 
 Note (T021, 2026-12-03): node is 260 words (251 excluding field labels and heading), six fields; cited works are counted links or merged red-team contrary entries marked "(pending re-review)".
+
+## Phase 9: Convergence
+
+- [X] T022 In docs/lab/paper/lit/C07.json `revised_claim`, list MOODS as context only ("and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS)") and keep the rest consistent with the round-4 R3 wording, per review-round4-C07 claim_wording.revised_claim_issue (contradicts)
+- [X] T023 Rewrite `gaps` in docs/lab/paper/lit/C07.json with the round-4 direct counts (R1 1, R2 1, R3 0 with MOODS and SeraEdit partial, R4 2), drop "(pending re-review)", and give claim-level `redteam_response` items CL-01.. ids and `answer_type` codes, per review-round4-C07 claim_wording.gaps_fix and reconcile-brief answer-code legend (partial)
+- [X] T024 Rewrite docs/lab/paper/argument-nodes/C07.md (<= 275 words): reviewer's final wording (locality credited to MGL region operations); R3 warrant by analogy (Gray et al. 1976; Ellis and Gibbs; no counted music link); delete both "(pending re-review)" markers; qualifiers stating SeraEdit (one author, one model alias, 20 synthetic scores) is the only direct link for R1 and R2 and one of two for R4, and R3 has no counted music link; edges: justify C06, drop C05, per review-round4-C07 node_review.issues (contradicts)
+- [X] T025 Check the node word count and that every cited work is a counted link (revision >= 3 with source_url and cache_sha256) or a reviewed contrary entry; record the count as a note, per FR-003/FR-004 (missing)
+
+Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no pending markers. Warrant cites only C07 links (Kung-Robinson, Berenson, Gray, Haerder-Reuter, Bernstein Ch.6, Gray et al. 1976, Ellis-Gibbs, SeraEdit, arXiv 2609.34994); Counterargument cites reviewed contrary entries (Pinckard, Gomez Ferro-Yabandeh, de Jesus, Pillai, Rebello). C05 edge dropped; C06 edge justified.
