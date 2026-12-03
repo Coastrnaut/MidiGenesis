@@ -1,0 +1,268 @@
+{
+  "schema": "midigenesis.paper.ledger.v1",
+  "scope": "computational-only; no participant research",
+  "baseline": "aa2f8a9caaf9553238a95a1bdd971b9fa939c327",
+  "current": "RP-001",
+  "next_action": "Read repository baseline in separate research worktree",
+  "features": [
+    {
+      "id": "RP-001",
+      "title": "Baseline",
+      "acceptance": "Pin SHA, inventory actual vs planned implementation, existing lab and source registers.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-002",
+      "title": "Capability probes",
+      "acceptance": "Test OpenAlex, Crossref, Semantic Scholar, web and full-text access; log failures.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-003",
+      "title": "Scope",
+      "acceptance": "Define computational-only contribution, exclusions, questions and venue shortlist.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-004",
+      "title": "Search design",
+      "acceptance": "Register inclusion/exclusion rules, query variants, cutoff, dedup and screening schema.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-005",
+      "title": "C01 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C01 (Plan-and-compile architecture); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-006",
+      "title": "C02 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C02 (Hierarchical representation); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-007",
+      "title": "C03 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C03 (Procedural engines); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-008",
+      "title": "C04 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C04 (Role specialization); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-009",
+      "title": "C05 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C05 (Tool grounding); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-010",
+      "title": "C06 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C06 (Bounded revision); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-011",
+      "title": "C07 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C07 (Transactional edits); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-012",
+      "title": "C08 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C08 (Representation interoperability); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-013",
+      "title": "C09 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C09 (Persistence); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-014",
+      "title": "C10 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C10 (Local-first architecture); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-015",
+      "title": "C11 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C11 (Provider comparison); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-016",
+      "title": "C12 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C12 (Resource governance); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-017",
+      "title": "C13 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C13 (Metric validity); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-018",
+      "title": "C14 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C14 (Multiobjective optimization); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-019",
+      "title": "C15 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C15 (Harmony and motif); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-020",
+      "title": "C16 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C16 (Rhythm and expression); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-021",
+      "title": "C17 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C17 (Full-song structure); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-022",
+      "title": "C18 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C18 (Album structure); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-023",
+      "title": "C19 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C19 (Originality risk); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-024",
+      "title": "C20 literature",
+      "acceptance": "Search, screen, read, independently review, and link 2–3 distinct scholarly works for each reason in C20 (Reproducibility); seek contrary findings and revise claim.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-025",
+      "title": "Novelty audit",
+      "acceptance": "Compare closest work across architecture, controls, resource use and evidence; no first-ever assertions.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-026",
+      "title": "Adversarial review",
+      "acceptance": "Independent reviewer challenges all 20 claims and all reasons; log contrary work.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-027",
+      "title": "Evidence audit",
+      "acceptance": "Verify DOI, versions, locators, link counts, bibliography and directness; resolve or block gaps.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-028",
+      "title": "Experiment inventory",
+      "acceptance": "Separate exploratory existing results from tests, approved logs, planned and blocked work.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-029",
+      "title": "Preregistration",
+      "acceptance": "Freeze paper-specific endpoints, arms, independent units, sample plan and statistical analysis.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-030",
+      "title": "Offline experiments",
+      "acceptance": "Run allowed existing binaries with isolated paths, log all attempts; no engineering edits.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-031",
+      "title": "Provider experiments",
+      "acceptance": "Only with separate owner cap and availability; otherwise analyze existing logs and mark blocked.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-032",
+      "title": "Analysis",
+      "acceptance": "Report paired effects, uncertainty, multiple-testing handling and missingness; no human outcomes.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-033",
+      "title": "Replication",
+      "acceptance": "Manifest hashes, commands, inputs, outputs, environment and failure logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-034",
+      "title": "Draft",
+      "acceptance": "Write introduction, related work, methods, results, discussion, limitations and conclusion from evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-035",
+      "title": "Citation review",
+      "acceptance": "Check every sentence-level empirical attribution; remove unsupported claims.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-036",
+      "title": "Final audit",
+      "acceptance": "Validate all counts, claim traceability, negative results, reproducibility and no human-study scope.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "RP-037",
+      "title": "Handoff",
+      "acceptance": "Commit scoped work, report unresolved gaps and recommended engineering proposals separately.",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}
