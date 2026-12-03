@@ -70,3 +70,6 @@ MVP = US1 (verified merges); then the note (US2); logging and polish close the f
 
 ## Phase 11: Convergence
 - [X] T027 Correct the Wang et al. 2025 contrary bearing to 'about 3-9x annotated for compact algorithms' (CSA 27.3 vs 8.2 on BPS-Motif, 43.2 vs 4.6 on JKU-PDD) and add 'about 43 against 4.6 on JKU-PDD' to C18-R2.argument_note; wording_log, per FR-004/FR-006 and review-round5-C18 contrary_reviews Wang and argument_notes C18-R2 (partial)
+
+## Phase 12: Round 6 review (review-round6-C18, 2026-12-03)
+- [X] T028 Optional review-round6-C18 fix 8 (argument_notes C18-R2): name MidiGenesis's album motif-recurrence metric (exact semitone intervals in four forms at any transposition, any rhythm; src/composer/album_metrics.cpp:2, 375-376 on origin/main a3408665) in C18-R2.argument_note as a known-source checker whose false-positive rate on independent tracks is unmeasured; wording_log, per FR-006 (partial)

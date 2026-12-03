@@ -124,3 +124,15 @@ Word count: 275 (wc -w, heading included). Counted links (integrate.py on a scra
 | Qualifiers | album layer merged, not gated; measures motif recurrence, checks one fixed arc only | lit/C18.json revised_claim and gaps (src/composer/album.cpp:254, :266-284; src/composer/album_metrics.cpp; src/cli_ws/ws_cli.cpp:994-1001) |
 | Response | C18 untested, not a supported capability | lit/C18.json counterargument |
 | Experiments | RQ18 runnable offline, not run | lit/C18.json revised_claim and gaps; manuscript.md Table 7 |
+
+## Round 6 revision (review-round6-C18, 2026-12-03)
+
+Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code facts re-read at origin/main a3408665.
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers | album-layer sentence '(merged, not gated) ... one fixed arc only' removed; 'found' and 'traditional songs' dropped for length | review-round6-C18 issues 1-3 |
+| Response | C18 untested; the unevaluated album layer checks motif recurrence, one arc, tempo and keys, not palette or near-duplicates | lit/C18.json revised_claim and gaps; album.cpp:167, 597-697 (six order rules), 666-675 tempo_in_band, 677-690 key_in_set, 266-284 palette/signature form-only; diversity.h:70-88 (MG-270 not wired to albums); .autonomy/ledger.json MG-629/630 pass |
+| Experiments | RQ18 offline arms runnable, not run; '(within pieces)' dropped | handoff.md:57-58; experiments.md:110 (X6 24/24) |
+
+Word count: 275 (wc -w, heading included). Counted links (integrate.py load_reviews/countable in memory, this round's review included): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry access full_text and sha256. quality_gate scan: 0 wording hits.
