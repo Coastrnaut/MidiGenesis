@@ -19,3 +19,6 @@ doi:10.1162/comj.2010.34.1.41,Changing Musical Emotion: A Computational Rule Sys
 doi:10.1609/aaai.v27i1.8661,Enforcing Meter in Finite-Length Markov Sequences,2013,abstract,exclude,"corpus-trained Markov model, not training-free",C03-R2
 arxiv:2002.06305,"Fine-Tuning Pretrained Language Models: Weight Initializations, Data Orders, and Early Stopping",2020,full_text,include,revision 2: seeds alone change outcomes,C03-R4
 doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,revision 2: dropped from C03-R3 per review (fails why test); claim-level context only,C03-R3
+doi:10.3389/frai.2020.00014,Computational Creativity and Music Generation Systems: An Introduction to the State of the Art,2020,full_text,include,"family-specific trade-offs, rule vs GA comparison cited",C03-R3
+arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,seed variance in generative-model evaluation; sampling-seed share small (counterevidence),C03-R4
+arxiv:2109.08203,Torch.manual_seed(3407) is all you need,2021,title,exclude,not read; training-seed variance already covered,C03-R4

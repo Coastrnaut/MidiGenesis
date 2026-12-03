@@ -112,9 +112,19 @@
      "finding": "Models sharing inter-track latents gave inter-track tonal distance below the training data, so tighter harmonic coupling overshot the human reference.",
      "bearing": "Chord-relation measures need human-referenced target ranges, not maximisation.",
      "revision": 2
+    },
+    {
+     "work_key": "arxiv:1907.05208",
+     "title": "Explicitly Conditioned Melody Generation: A Case Study with Interdependent RNNs",
+     "locator": "Sec 5.2, discussion of Table 4",
+     "finding": "The authors note that the MGEval results in Table 4 do not follow the training-loss trend: adding conditioning inputs improved training but not necessarily the musical properties of generated melodies relative to the data.",
+     "bearing": "Chord inputs do not uniformly bring pitch statistics closer to the data; chord-relative measures must be checked on the output, not assumed from the conditioning.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading."
+   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading.",
+   "argument_note": "Yeh et al. and Choi et al. define chord-relative pitch measures (chord-tone ratio, consonance) and compute them on generated melodies, and Dai et al. show melody pitch relative to chord labels is structured in a real corpus, so the measures are well defined and computable whenever chord context is explicit. The strongest counterevidence (Yeh: the highest chord fit sounded conservative; MuseGAN overshoot; Genchel: conditioning did not reliably move pitch statistics toward the data) is conceded: the reason supports checkability, and targets must be human-referenced ranges, not maxima."
   },
   {
    "id": "C15-R2",
@@ -204,7 +214,8 @@
      "revision": 2
     }
    ],
-   "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property."
+   "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property.",
+   "argument_note": "Theme Transformer and MeloForm show that explicit theme or motif conditioning measurably raises theme recurrence and form-control accuracy, and SIARCT-CFP shows transformed recurrences can be detected computationally. The counterevidence that recurrence is not development (Theme Transformer Sec VIII-C) and that inexact-pattern detection has false positives is conceded: the reason claims measurable recurrence only, and detection error must be reported."
   },
   {
    "id": "C15-R3",
@@ -287,7 +298,8 @@
      "revision": 2
     }
    ],
-   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured."
+   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured.",
+   "argument_note": "Dai et al. and MeloForm measure phrase and section repetition structure directly, and the Jazz Transformer study shows an unconstrained generator falls short of human repetition structure. Its own finding that structure tokens did not raise long-range repetition is the strongest counterevidence and is built into the reason: realised structure must be measured on output, not assumed from the plan."
   },
   {
    "id": "C15-R4",
@@ -362,7 +374,8 @@
     }
    ],
    "contrary": [],
-   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled)."
+   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled).",
+   "argument_note": "DeepBach shows per-voice range constraints can be enforced during sampling, and Fischer et al. and McAdams et al. show that score-computed pitch separation and part crossing bear on perceived segregation. The counterevidence is an absence: no study shows range bounds reduce collisions in generated music, and the perceptual support is orchestral and from one lab; both are conceded in the reason's wording."
   }
  ],
  "counterargument": "Melody-structure measures may rise simply because the plan hard-codes them (circularity): chord-tone ratio and theme recurrence are partly optimisation targets, and corpora show that stylistically good melodies depart from chords (high non-chord tones) and from literal repetition. Improvements in these measures therefore show control, not musical merit.",

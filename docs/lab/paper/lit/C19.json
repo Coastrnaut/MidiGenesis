@@ -1,7 +1,7 @@
 {
  "claim": "C19",
  "claim_text": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality.",
- "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance and licensing evidence comes from scientific-workflow and text-dataset studies, not music. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance evidence comes mainly from scientific-workflow studies (one music-score diff method) and licensing evidence from text-dataset and audio/music-dataset audits. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C19-R1",
@@ -50,10 +50,46 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6"
+    },
+    {
+     "work_key": "doi:10.1145/3358664.3358671",
+     "title": "A diff procedure for music score files",
+     "authors": "Francesco Foscarin; Florent Jacquemard; Raphaël Fournier-S'niehotta",
+     "year": 2019,
+     "venue": "6th International Conference on Digital Libraries for Musicology (DLfM 2019), The Hague, pp. 58-64",
+     "doi": "10.1145/3358664.3358671",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://inria.hal.science/hal-02267454",
+     "version": "published (HAL author copy v2 read)",
+     "access": "full_text",
+     "locator": "Sec 1 (diff as edit script, version control); Sec 3.4-4 (difference triples, multi-part handling, experiments) (HAL PDF pp. 2, 7)",
+     "finding": "The authors compute, between two versions of an MEI/XML score, a list of difference triples (operation, source subtree, target subtree) at notation level, handling inserted or deleted voices and parts, and showed fine differences on edited scores and on 21 Rameau overtures before and after manual OMR correction.",
+     "entailment": "Edits between versions of a symbolic music document can be recovered as an explicit, element-referenced list of transformation operations, which is what provenance of musical changes needs.",
+     "context": "Symbolic scores (MEI/MusicXML), collaborative editing and OMR-evaluation scenarios.",
+     "limitations": "Method paper with qualitative evaluation only; notation level, not MIDI events; reconstructs differences after the fact rather than recording provenance during editing.",
+     "directness": "direct",
+     "counterevidence": "Many OMR scores could not be compared because of malformed XML; the method needs well-formed encodings.",
+     "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
+     "cache_file": "foscarin2019-hal-02267454.pdf",
+     "cache_source_url": "https://inria.hal.science/hal-02267454/document",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
-   "contrary": [],
-   "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found."
+   "contrary": [
+    {
+     "work_key": "doi:10.1145/3358664.3358671",
+     "title": "A diff procedure for music score files",
+     "locator": "Sec 4 (HAL PDF p. 7)",
+     "finding": "Comparison was not possible for many OMR scores because of encoding errors such as unclosed beams or ties between non-consecutive notes.",
+     "bearing": "Reconstructing transformations after the fact fails on malformed records; provenance should be recorded at edit time.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
+    }
+   ],
+   "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found. Revision 3: Foscarin et al. 2019 (music score diff) added as the first music-domain link.",
+   "argument_note": "Miles et al. set out provenance requirements for tracing how results were derived, Missier et al. show provenance traces can be differenced to locate where two workflow runs diverged, and Foscarin et al. show the analogous operation for music: edits between score versions recovered as an explicit list of operations. The counterevidence that after-the-fact reconstruction fails on malformed records is answered by recording provenance at edit time; two of three links are scientific-workflow studies."
   },
   {
    "id": "C19-R2",
@@ -134,7 +170,8 @@
      "bearing": "Similarity scores are not proof of copying or originality."
     }
    ],
-   "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted."
+   "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted.",
+   "argument_note": "Yin et al. and Malandrino et al. show similarity measures flag overlap with known material (copied training excerpts; real plagiarism cases), and Velardo et al. review melodic similarity as the basis of plagiarism detection. The strongest counterevidence (no ground truth for melodic similarity; court labels track legal risk only loosely) is conceded: a flag indicates possible overlap, not proof of copying or originality."
   },
   {
    "id": "C19-R3",
@@ -183,6 +220,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0"
+    },
+    {
+     "work_key": "doi:10.1609/aies.v8i1.36528",
+     "title": "Sound Check: Auditing Recent Audio Dataset Practices",
+     "authors": "William Agnew; Julia Barnett; Annie Chu; Rachel Hong; Michael Feffer; Robin Netzorg; Harry H. Jiang; Ezra Awumey; Sauvik Das",
+     "year": 2025,
+     "venue": "Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society 8(1), pp. 26-40",
+     "doi": "10.1609/aies.v8i1.36528",
+     "arxiv": "2410.13114",
+     "openalex": "",
+     "url": "https://ojs.aaai.org/index.php/AIES/article/view/36528",
+     "version": "published (publisher OA PDF read)",
+     "access": "full_text",
+     "locator": "Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
+     "finding": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo carry per-item Creative Commons terms.",
+     "entailment": "In the music domain, documented licence and source metadata let an auditor trace a dataset's material back to its upstream origins and use terms, including for a MIDI dataset.",
+     "context": "Audit of music, speech and sound datasets used in recent audio-AI papers; documentation review plus downloads.",
+     "limitations": "Audit of datasets, not of individual generated works; infringement judgements are the authors' conservative estimates, not legal findings; mostly audio datasets.",
+     "directness": "direct",
+     "counterevidence": "About a third of music datasets were judged likely infringing, i.e. their documentation did not establish lawful origins.",
+     "cache_sha256": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
+     "cache_file": "agnew2025-soundcheck-aies.pdf",
+     "cache_source_url": "https://ojs.aaai.org/index.php/AIES/article/download/36528/38666",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
    "contrary": [
@@ -192,9 +254,19 @@
      "locator": "Sec 3.1",
      "finding": "Aggregator licenses were wrong or too permissive in a large fraction of cases.",
      "bearing": "Licensing metadata documents origins only if verified; it is not self-validating."
+    },
+    {
+     "work_key": "doi:10.1609/aies.v8i1.36528",
+     "title": "Sound Check: Auditing Recent Audio Dataset Practices",
+     "locator": "Table 1 (p. 28); Sec 4.3",
+     "finding": "A conservative 33% of 61 music datasets were judged likely copyright-infringing, and licence terms were often inherited from upstream sources or mixed per item.",
+     "bearing": "Licensing metadata documents origins only when present and verified; many music datasets lack documentation adequate to establish lawful origin.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins)."
+   "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins). Revision 3: Agnew et al. 2025 (audio/music dataset audit including Lakh MIDI) added.",
+   "argument_note": "Gebru et al. propose documentation of collection process and licence, Longpre et al. audit text datasets and show licence metadata can be traced and is often wrong, and Agnew et al. show the same tracing for music datasets, including Lakh MIDI's inherited non-commercial licence. The strongest counterevidence (aggregator licences wrong or too permissive; a third of music datasets likely infringing) is conceded: metadata documents origins only when verified."
   },
   {
    "id": "C19-R4",
@@ -243,10 +315,36 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb"
+    },
+    {
+     "work_key": "doi:10.3389/fnins.2017.00147",
+     "title": "Repeated Listening Increases the Liking for Music Regardless of Its Complexity: Implications for the Appreciation and Aesthetics of Music",
+     "authors": "Guy Madison; Gunilla Schiölde",
+     "year": 2017,
+     "venue": "Frontiers in Neuroscience 11:147",
+     "doi": "10.3389/fnins.2017.00147",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.3389/fnins.2017.00147",
+     "version": "published (publisher OA PDF read)",
+     "access": "full_text",
+     "locator": "Results (p. 6: repeated-measures ANOVA on Liking); regression on Liking (p. 8); General Discussion (p. 8)",
+     "finding": "Fifteen listeners rated 40 initially unknown excerpts across 28 presentations over about four weeks; liking rose with presentations (F(3,42) = 12.35, p < .00001) at every complexity level, with no inverted U, and prior familiarity with the style was the strongest predictor of liking.",
+     "entailment": "Less novel (more familiar) music was liked more, so novelty and judged aesthetic value come apart; a novelty score cannot stand in for merit.",
+     "context": "Naturalistic listening study with popular-style music excerpts; ratings of liking, familiarity, oddness and dullness.",
+     "limitations": "Small convenience sample with high music involvement; liking is not expert merit; novelty here is listener familiarity, not novelty relative to a corpus; human ratings of other music, not MidiGenesis output.",
+     "directness": "direct",
+     "counterevidence": "Four of 15 participants showed a weak, non-significant decline in liking at the last presentations for the simplest excerpts.",
+     "cache_sha256": "287406325a9c51b7cd1c15ba35f7e7c0a46a1a72e0f8d7f4b32bc9f78ad88c44",
+     "cache_file": "madison2017-fnins-2017-00147.pdf",
+     "cache_source_url": "https://www.frontiersin.org/articles/10.3389/fnins.2017.00147/pdf",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
    "contrary": [],
-   "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted. Revision 2: Colton 2008 removed (concerns perception of creativity of a process, not novelty vs merit of an artefact)."
+   "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted. Revision 2: Colton 2008 removed (concerns perception of creativity of a process, not novelty vs merit of an artefact). Revision 3: Madison and Schiölde 2017 added (music listening; liking rose as novelty fell).",
+   "argument_note": "Ritchie separates novelty from value as distinct criteria for creative output, Peeperkorn et al. show higher sampling temperature only weakly raises novelty while making output less coherent, and Madison and Schiölde show listeners liked less novel, more familiar music more. No counterevidence that novelty predicts merit was found; the inverted-U literature (intermediate novelty preferred) is consistent with the reason."
   }
  ],
  "counterargument": "Similarity screening can give false assurance: originality is relative to the reference corpus searched, similarity lacks a ground truth, and legal infringement also depends on distinctiveness and access, so a clean screen cannot prove originality and a flag cannot prove copying.",
@@ -260,5 +358,8 @@
    "how_it_compares": "Polyphonic symbolic replication measure with controlled positives; a candidate screen for MidiGenesis."
   }
  ],
- "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence comes from scientific workflows; licensing evidence from text datasets."
+ "gaps": "Müllensiefen & Pendzich 2009, Typke, Park et al. and music-specific memorisation studies were not read in full; provenance evidence is mainly from scientific workflows (one music-score diff method, qualitative evaluation); licensing evidence from text datasets plus one audio/music dataset audit. Gold et al. 2019 and Cheung et al. 2019 (novelty and musical pleasure) not read: no lawful PDF retrievable.",
+ "wording_log": [
+  "2026-12-03 evidence round 2 (revision 3): revised_claim updated because Foscarin et al. (music score diff) and Agnew et al. (music dataset licensing audit) now support R1 and R3; needs re-review."
+ ]
 }

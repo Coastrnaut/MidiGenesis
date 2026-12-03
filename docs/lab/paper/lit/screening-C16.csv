@@ -22,3 +22,9 @@ arxiv:2603.01101,SyncTrack: Rhythmic Stability and Synchronization in Multi-Trac
 arxiv:2002.03082,RL-Duet,2020,full_text,exclude,metrics are single-part statistics; no cross-part measure,C16-R2
 arxiv:2305.10841,GETMusic,2023,abstract,exclude,not needed; chord-accuracy evidence already from PopMAG,C16-R2
 arxiv:2209.00291,Generating Coherent Drum Accompaniment With Fills And Improvisations,2022,full_text,exclude,no comparison with/without accompaniment conditioning,C16-R2
+arxiv:2201.10936,FIGARO: Controllable Music Generation using Expert and Learned Features,2023,full_text,include,revision 3: ablation of explicit time-signature/density tokens,C16-R1
+arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,exclude,"revision 3: supports C16-R1 (time-signature control 99.1%, tempo 92.7%, Table 13) but preprint and same lab as PopMAG; FIGARO preferred",C16-R1
+doi:10.1109/waspaa.2019.8937261,High-Level Control of Drum Track Generation Using Learned Patterns of Rhythmic Interaction,2019,full_text,include,revision 3: kick conditioned on bass/snare onsets via relation codes; audio,C16-R2
+arxiv:1706.09558,Talking Drums: Generating drum grooves with neural networks,2017,full_text,exclude,revision 3: kick-to-kit translation evaluated only by listener survey; no alignment measure,C16-R2
+doi:10.5281/zenodo.8381049,Rhythmic Accompaniment Generation with Transformer Neural Networks,2023,abstract,exclude,"revision 3: symbolic bass-from-melody rhythm study but a master's thesis, not peer reviewed",C16-R2
+doi:10.1007/978-3-031-03789-4_12,Conditional Drums Generation Using Compound Word Representations,2022,full_text,exclude,revision 3 recheck: only single-part metrics vs ground truth; no cross-part measure,C16-R2

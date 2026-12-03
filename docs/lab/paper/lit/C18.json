@@ -50,10 +50,71 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "c2d24ac0efa0a9dc42543d84d46e2a82607db5c493ead1015db2adbbeff03795"
+    },
+    {
+     "work_key": "ismir:2005-mandel",
+     "title": "Song-Level Features and Support Vector Machines for Music Classification",
+     "authors": "Michael I. Mandel; Daniel P. W. Ellis",
+     "year": 2005,
+     "venue": "Proceedings of the 6th International Conference on Music Information Retrieval (ISMIR 2005), London, pp. 594-599",
+     "doi": "10.7916/d8qv3wwq",
+     "arxiv": "",
+     "openalex": "",
+     "url": "http://ismir2005.ismir.net/proceedings/1106.pdf",
+     "version": "published (ISMIR proceedings PDF read; DataCite DOI is the Columbia Academic Commons record)",
+     "access": "full_text",
+     "locator": "Sec 3.1 (dataset, album split), Sec 3.3, Tables 2-3 (proceedings p. 598)",
+     "finding": "For 18-way artist identification on 1,210 uspop2002 songs with MFCC song models, accuracy was higher when test songs came from the same albums as training songs than from separate albums for almost every classifier (e.g. SVM with KL divergence 0.839 vs 0.648; kNN 0.722 vs 0.524), which the authors name the album effect.",
+     "entailment": "Songs on the same album share timbral (MFCC spectral) characteristics more than songs by the same artist on other albums, so a shared album palette is a measurable within-album consistency.",
+     "context": "Commercial pop audio (uspop2002 subset, 90 albums by 18 artists); MFCC Gaussian song models.",
+     "limitations": "Audio spectral features that mix instrumentation with recording and mastering; the same-album condition is a song-level cross-validation, not a controlled palette manipulation; for MIDI the analogue (programs, registers) is untested.",
+     "directness": "direct",
+     "counterevidence": "One configuration (SVM with 20-Gaussian KL) scored lower on same-album songs (0.365 vs 0.431).",
+     "cache_sha256": "5309977309635affcba2247d14d0217ffef7c5745754c7807360f8205aca6a74",
+     "cache_file": "mandel2005-ismir2005-1106.pdf",
+     "cache_source_url": "http://ismir2005.ismir.net/proceedings/1106.pdf",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
+    },
+    {
+     "work_key": "doi:10.1109/ijcnn.2019.8851988",
+     "title": "Music Artist Classification with Convolutional Recurrent Neural Networks",
+     "authors": "Zain Nasrullah; Yue Zhao",
+     "year": 2019,
+     "venue": "2019 International Joint Conference on Neural Networks (IJCNN), pp. 1-8",
+     "doi": "10.1109/ijcnn.2019.8851988",
+     "arxiv": "1901.04555",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1901.04555",
+     "version": "published (arXiv v2 read)",
+     "access": "full_text",
+     "locator": "Sec III-A (song vs album split), Sec IV-A/B, Tables IV-V (arXiv p. 6)",
+     "finding": "On artist20 (20 artists, six albums each) a CRNN reached song-level test F1 of about 0.85-0.94 when songs were split at random but about 0.57-0.69 when whole albums were held out; the authors read the gap as confirming the producer (album) effect.",
+     "entailment": "An independent replication with learned spectrogram features shows that tracks within an album share audio characteristics beyond the artist's style, i.e. within-album consistency is measurable.",
+     "context": "Artist20 audio (pop/rock), mel-spectrogram CRNN, 1-30 s clips, three runs.",
+     "limitations": "Audio; attribution of the gap to production rather than musical content is the authors' interpretation; no symbolic analysis; artist20 overlaps with uspop2002 used by Mandel and Ellis.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "54996fb05523be402b9a561e50cfa3cb9b45b144fb9d7156b489991829d837be",
+     "cache_file": "nasrullah2019-1901.04555v2.pdf",
+     "cache_source_url": "https://arxiv.org/pdf/1901.04555v2",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
-   "contrary": [],
-   "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly."
+   "contrary": [
+    {
+     "work_key": "zenodo:1415721",
+     "title": "Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)",
+     "locator": "Sec 1-2 and Figs. 1-2 (2-page paper; cached as kim2006-album-effect-zenodo1415722.pdf, sha256 bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44)",
+     "finding": "The authors attribute the album effect mainly to producer choices in recording, equalisation, dynamics and mastering, and show a remastered recording differing in average spectrum and dynamic range from the original.",
+     "bearing": "Much measured within-album timbral consistency is production imprint, which a MIDI plan's instrument palette does not control; palette constraints in MIDI cover only part of what the audio studies measure.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
+    }
+   ],
+   "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly. Revision 3: two direct album-level studies added (Mandel and Ellis 2005; Nasrullah and Zhao 2019); Kim et al. 2006 recorded as contrary (album effect attributed to production).",
+   "argument_note": "Mandel and Ellis and, independently, Nasrullah and Zhao show that songs from the same album are measurably more alike in timbral features than songs by the same artist from other albums; Flexer and Kell and Tzanetakis add artist-level and mix-level timbral consistency. The strongest counterevidence (Kim et al.: much of this is production and mastering imprint) is conceded: the evidence is audio, and for MIDI the palette analogue (programs, registers) must be measured directly."
   },
   {
    "id": "C18-R2",
@@ -144,7 +205,8 @@
      "revision": 2
     }
    ],
-   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added."
+   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added.",
+   "argument_note": "Janssen et al. and Meredith show that transformed recurrences of melodic material across separate folk pieces can be found computationally with measurable accuracy, and Krause et al. show the same for leitmotifs across an opera. The counterevidence (leitmotif detectors exploited confounds and broke under pitch shift; richer transformation classes did not help where transformations were rare) is conceded: motif-link checks must be symbolic, transformation-aware, and report error."
   },
   {
    "id": "C18-R3",
@@ -241,7 +303,8 @@
      "revision": 2
     }
    ],
-   "note": "Narrowed from 'define contrast' to measurable order/position regularities."
+   "note": "Narrowed from 'define contrast' to measurable order/position regularities.",
+   "argument_note": "Neto et al. (2024) and Bittner et al. find measurable position and transition regularities in real albums and playlists, and Neto et al. (2025) find feature arcs across tracks. Their disagreement on arc shape and the lack of consecutive-track contrast effects are conceded: order constraints are stated as user-chosen settings, not as a validated template."
   },
   {
    "id": "C18-R4",
@@ -290,6 +353,31 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac"
+    },
+    {
+     "work_key": "arxiv:2407.14364",
+     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
+     "authors": "Roser Batlle-Roca; Wei-Hsiang Liao; Xavier Serra; Yuki Mitsufuji; Emilia Gómez",
+     "year": 2024,
+     "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco",
+     "doi": "",
+     "arxiv": "2407.14364",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2407.14364",
+     "version": "published (arXiv v1 read; first-page footer names ISMIR 2024)",
+     "access": "full_text",
+     "locator": "Sec 3.2 (forced-replication experiment), Sec 4.1-4.2 and Figs. 2-6 (arXiv p. 4)",
+     "finding": "In 120,000 synthetic 30 s clips with 5-50% exact copies from a reference song, CoverID, CLAP and Discogs-EffNet similarity rose with the copied proportion, and pairwise tests separated copies from the baseline from 5% (CoverID, three genres) or 10% copying; KL divergence detected copying but not its degree, and CLAP-based FAD failed.",
+     "entailment": "Similarity screening between a generated item and reference items detects duplicated material, with a measurable lower bound on the copied share it can catch.",
+     "context": "Audio clips from six Spotify genres; exact replication inserted synthetically; four similarity metrics plus FAD.",
+     "limitations": "Audio, not symbolic; only exact copies, not transformed duplication; corpus-to-output copying rather than within-album duplication; synthetic insertion.",
+     "directness": "direct",
+     "counterevidence": "FAD with CLAP embeddings did not detect replication, and KL divergence did not grade it, so detection depends on the metric chosen.",
+     "cache_sha256": "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
+     "cache_file": "batlleroca2024-2407.14364v1.pdf",
+     "cache_source_url": "https://arxiv.org/pdf/2407.14364v1",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
    "contrary": [
@@ -300,9 +388,19 @@
      "finding": "A baseline detector (BMM-Det) beat SSIMuse on one real-case set (24/29 vs 23/29) and MERT tied on the other (9/18).",
      "bearing": "Screening sensitivity is method-dependent; report the detector and its measured error.",
      "revision": 2
+    },
+    {
+     "work_key": "arxiv:2407.14364",
+     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
+     "locator": "Sec 4.1",
+     "finding": "FAD with CLAP music embeddings always rated the baseline as more similar than replicated pairs and failed to detect exact replication; KL divergence detected it without grading its extent.",
+     "bearing": "A duplication screen is only as good as its metric; the detector and its measured detection floor must be reported.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "Revision 2: Yang & Lerch removed (measures collection diversity, not duplication). Remaining links concern corpus-to-output copying, not within-album duplication."
+   "note": "Revision 2: Yang & Lerch removed (measures collection diversity, not duplication). Remaining links concern corpus-to-output copying, not within-album duplication. Revision 3: Batlle-Roca et al. (ISMIR 2024) added; audio, exact copies only.",
+   "argument_note": "Yin et al., SSIMuse and Batlle-Roca et al. show that similarity screening against reference material detects copied content, with measured detection floors (e.g. about 5-10% exact copying in audio). Counterevidence (baselines beat SSIMuse on one set; FAD failed to detect replication) is answered by requiring the detector and its measured error to be reported; all three concern corpus-to-output copying, so within-album duplication thresholds are a transfer."
   }
  ],
  "counterargument": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",

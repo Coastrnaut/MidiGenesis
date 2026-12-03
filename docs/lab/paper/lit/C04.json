@@ -1,7 +1,7 @@
 {
  "claim": "C04",
  "claim_text": "Specialized agents may improve multitrack coordination under matched inference budgets.",
- "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The 'explicit scheduling reveals conflicts' reason is blocked (no supporting literature).",
+ "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The scheduling reason is replaced in revision 3 by a narrower one supported from software engineering and one preprint on parallel LLM coding agents (explicit schedules expose declared conflicts before integration); no music study tests it.",
  "reasons": [
   {
    "id": "C04-R1",
@@ -76,6 +76,30 @@
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
      "change": "volume/issue added (reviewer)"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.naacl-long.15",
+     "title": "Unleashing the Emergent Cognitive Synergy in Large Language Models: A Task-Solving Agent through Multi-Persona Self-Collaboration",
+     "authors": "Zhenhailong Wang; Shaoguang Mao; Wenshan Wu; Tao Ge; Furu Wei; Heng Ji",
+     "year": 2024,
+     "venue": "Proceedings of NAACL 2024 (Volume 1: Long Papers), pp. 257-279",
+     "doi": "10.18653/v1/2024.naacl-long.15",
+     "arxiv": "2307.05300",
+     "openalex": "W4401042992",
+     "url": "https://aclanthology.org/2024.naacl-long.15",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1 and Table 2 (p. 260); Sec 3.4 and Fig. 6; Sec 4 \"Dynamic personas v.s. fixed personas\", Fig. 7b",
+     "finding": "In one GPT-4 call, prompting the model to identify task-specific personas and let them collaborate (SPP) raised Trivia Creative Writing scores from 74.6 to 79.9 (N=5) and from 77.0 to 84.7 (N=10) over standard prompting, beat one Self-Refine iteration that used three times more inferences, and beat a variant with two fixed generic personas on all tasks.",
+     "entailment": "Isolates the role-partition mechanism: fine-grained, task-specific personas covered more of the required sub-answers than an undifferentiated prompt or generic personas, without extra agents or calls.",
+     "context": "Knowledge-intensive creative writing (100 instances per N, string-matched trivia answers), Codenames and logic puzzles; GPT-4, GPT-3.5, Llama2-13b.",
+     "limitations": "Not symbolic music; text tasks with automatic string-match scoring. The gain appeared only for GPT-4; Sec 3.4 and Fig. 6 report no benefit for GPT-3.5 and Llama2-13b. Personas are simulated inside one model, so this supports role prompts rather than separate agents. arXiv ID taken from the ACL Anthology record, not separately checked.",
+     "directness": "direct",
+     "counterevidence": "Same paper Sec 3.4: no SPP benefit for GPT-3.5 or Llama2-13b (Llama2 often stopped early).",
+     "cache_sha256": "d9f93d785a41f45652c63c57d7fde519b20afaa40ed73c67c71d2d5613251b30",
+     "source_url": "https://aclanthology.org/2024.naacl-long.15.pdf",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -94,7 +118,8 @@
      "bearing": "Directly contradicts an expected budget-matched benefit of decomposition into agents."
     }
    ],
-   "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed."
+   "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
+   "argument_note": "ComposerX (music), the ChatDev role ablation and Self-collaboration show that assigning roles changes and usually improves coverage of a decomposed task; SPP adds the cleanest mechanism test, since task-specific personas in a single GPT-4 call beat both a plain prompt and generic personas with no extra agents. Together they support role prompts as a way to partition a task, not separate agents as such. The strongest counterevidence (CoComposer: a single GPT-4o agent scored above ComposerX; Tran and Kiela 2026: single agents match multi-agent systems at equal thinking budgets) is conceded for multi-agent architectures: the reason is kept only for role partitioning, which SPP shows can live inside one agent at no extra budget, and only for strong models."
   },
   {
    "id": "C04-R2",
@@ -145,6 +170,30 @@
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
      "change": "volume/issue added (reviewer)"
+    },
+    {
+     "work_key": "arxiv:2405.09901",
+     "title": "Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models",
+     "authors": "Ziyu Wang; Lejun Min; Gus Xia",
+     "year": 2024,
+     "venue": "ICLR 2024 (conference paper, per arXiv v1 header and OpenAlex)",
+     "doi": "",
+     "arxiv": "2405.09901",
+     "openalex": "W4397028279",
+     "url": "https://arxiv.org/abs/2405.09901",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3 and Table 1 (four-level hierarchy: Form, reduced lead sheet, lead sheet, accompaniment); Sec 5.2 baselines; Sec 5.3 and Table 2 (p. 8)",
+     "finding": "Generating whole songs top-down (form plan, then reduced lead sheet, lead sheet and accompaniment, each conditioned on the levels above) gave inter-phrase structure scores of 1.32 for chords and 1.19 for accompaniment, against 0.52-0.68 and 0.61-0.74 for flat baselines given the same phrase labels; the authors describe the diffusion baseline as an ablation of the cascade.",
+     "entailment": "In symbolic music, an explicit upstream plan (form and reduced lead sheet) consumed by the downstream accompaniment stage produced chords and accompaniment that follow the song structure much better than generators without that plan.",
+     "context": "POP909 pop piano songs, cascaded diffusion models, latent-similarity structure metric (ILS) plus a 57-person listening survey.",
+     "limitations": "Neural diffusion stages, not LLM roles or agents; plan levels are learned symbolic reductions rather than text plans; the Polyffusion baseline differs in more than the plan, and Transformer-XL beat the cascade on melody rhythm ILS (1.71 vs 1.49). The listening survey is not usable as MidiGenesis evidence. Sequential cascade, not parallel tracks.",
+     "directness": "direct",
+     "counterevidence": "Table 2: on lead-melody rhythm ILS the flat Transformer-XL baseline (1.71) scored above the cascade (1.49).",
+     "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+     "source_url": "https://arxiv.org/pdf/2405.09901",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -172,7 +221,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: no ablation isolates the attribute plan; the largest gain comes from adding the trained TunesFormer-Plus generator (Table 5), so the because test fails. Kept as closest_work."
     }
-   ]
+   ],
+   "argument_note": "MetaGPT and Self-collaboration show, in code, that a plan or specification written by one role and consumed by the next improves the downstream result; Whole-Song Generation adds a music result in which a form and reduced lead-sheet plan conditions the accompaniment stage and yields far better phrase-level structure than flat generators. Jointly they support the sequential plan-to-realization handoff that MidiGenesis uses; none tests a plan coordinating parallel agents. The strongest counterevidence (MAST: inter-agent misalignment is 36.9% of failures; Tran and Kiela: handoffs lose information under fixed budgets) is conceded as a limit: plans help only when consumed faithfully, so the paper must check plan adherence rather than assume it."
   },
   {
    "id": "C04-R3",
@@ -278,14 +328,112 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: the reviewer-role remark is a single qualitative statement without counts, and a role-prompted reviewer of the same model is not an independent critic under the narrowed reason."
     }
-   ]
+   ],
+   "argument_note": "Olausson et al. (stronger-model feedback beats self-repair at all budgets), Stechly et al. (a sound external verifier helps while self-critique collapses) and Du et al. (cross-examination by other agents beats single-agent reflection) jointly support critics that bring information the generator lacks. The strongest counterevidence (Huang et al.: debate is worse than self-consistency at equal responses; Smit et al. and Wang et al.: discussion is matched by better single-agent prompting) is answered by the narrowing: same-model critics are not claimed to help, only critics with independent information or tools, which in MidiGenesis are deterministic analyzers. No new links in revision 3; no music critic study was found."
   },
   {
    "id": "C04-R4",
    "text": "Because explicit scheduling reveals conflicts.",
-   "revised_text": "Because explicit staged workflows (ordered phases with named roles) make failures observable and attributable to a stage or role, although automated attribution remains unreliable.",
-   "status": "blocked",
-   "links": [],
+   "revised_text": "Because explicitly scheduling concurrent work (declared scopes, dependencies and merge order) exposes potential conflicts before or as they arise, whereas conflicts left to integration persist unseen and surface late; evidence is from software development and parallel LLM coding agents, not music.",
+   "status": "replaced",
+   "links": [
+    {
+     "work_key": "arxiv:2610.07261",
+     "title": "Verifying Coordination in Parallel Coding Agents: NP-Bench and a Scheduling Planner",
+     "authors": "Sumanyu Muku",
+     "year": 2026,
+     "venue": "arXiv preprint (v1, 5 Oct 2026)",
+     "doi": "",
+     "arxiv": "2610.07261",
+     "openalex": "W7220969396",
+     "url": "https://arxiv.org/abs/2610.07261",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5 (three arms), Sec 6.1-6.2, Table 2, Table 3 and Fig. 2 (pp. 5-7); Sec 9 threats",
+     "finding": "Up-front scheduling of parallel coding agents (disjoint scopes plus producer-before-consumer merge order) raised clean integration from 1/9 (no coordination) and 4/9 (reactive conflict warnings) to 9/9 scripted scenarios and cut merge conflicts from 13 and 12 to 0; with live agents on a breaking contract change, clean integration was 0 under both baselines and 1.0 (Opus, K=15), 1.0 (Codex, K=5) and 0.6 (Haiku, K=5) with the plan.",
+     "entailment": "Directly compares explicit scheduling with no coordination and with reactive detection for concurrent LLM agents: the schedule surfaced scope and contract conflicts before edits were written, while reactive warnings came too late under concurrency.",
+     "context": "Hand-built scenarios on real git repositories, scripted (Tier A) and live (Tier B) coding agents from two vendors; ground truth from a real merge plus acceptance check.",
+     "limitations": "Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.",
+     "directness": "direct",
+     "counterevidence": "Sec 9: the reactive warning was deliberately vague and a detailed-but-late ablation was not run; Sec 7 reports a negative result for fact routing.",
+     "cache_sha256": "7b36a70e989d96879e41c89f4cdf84f44aaa59ad56c7e0f16b2b38c47dc421bc",
+     "source_url": "https://arxiv.org/pdf/2610.07261",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
+    },
+    {
+     "work_key": "doi:10.1109/icse.2013.6606619",
+     "title": "Cassandra: Proactive conflict minimization through optimized task scheduling",
+     "authors": "Bakhtiar Khan Kasi; Anita Sarma",
+     "year": 2013,
+     "venue": "2013 35th International Conference on Software Engineering (ICSE), pp. 732-741",
+     "doi": "10.1109/icse.2013.6606619",
+     "arxiv": "",
+     "openalex": "W2297048691",
+     "url": "https://doi.org/10.1109/icse.2013.6606619",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec I and Table I (conflict frequencies in four projects); Sec VII and Tables III-IV (evaluation); Sec VIII threats",
+     "finding": "Encoding the team's tasks, their files and dependencies as scheduling constraints identified which tasks would conflict if run in parallel and produced task orders that, in a retrospective analysis of four open-source projects with frequent merge, build and test conflicts, would have avoided the majority of those conflicts.",
+     "entailment": "Making the task schedule explicit and checkable exposes conflicting task pairs before work starts, which reactive tools only find after the conflict exists.",
+     "context": "Open-source projects (Perl, Storm, Jenkins, Voldemort), retrospective version histories, Z3 constraint solver; plus mutated high-conflict scenarios.",
+     "limitations": "Retrospective and simulated: Sec VIII notes that tasks were assumed independent and reorderable, which was not true, so the reordered histories could not be integrated; avoided-conflict counts are predictions. Author copy from the second author's page. Software, not music or LLM agents.",
+     "directness": "indirect",
+     "counterevidence": "Sec VIII: functional dependencies between changes prevented replaying the schedules, so avoided conflicts were not verified by integration.",
+     "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2",
+     "source_url": "https://web.engr.oregonstate.edu/~sarmaa/wp-content/uploads/2020/08/2486788.2486884.pdf",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
+    },
+    {
+     "work_key": "doi:10.1109/tse.2013.28",
+     "title": "Early Detection of Collaboration Conflicts and Risks",
+     "authors": "Yuriy Brun; Reid Holmes; Michael D. Ernst; David Notkin",
+     "year": 2013,
+     "venue": "IEEE Transactions on Software Engineering 39(10), pp. 1358-1375",
+     "doi": "10.1109/tse.2013.28",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1109/tse.2013.28",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.1-4.3, Figs. 4-6 (pp. 1361-1362)",
+     "finding": "In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.",
+     "entailment": "Conflicts between concurrent lines of work stay hidden until integration unless they are checked explicitly and early, and many are invisible to the merge step alone and appear only under build or test checks.",
+     "context": "Version histories of Git, Perl5, Voldemort and six other projects (3.4M lines of code); retrospective analysis motivating the Crystal tool.",
+     "limitations": "Retrospective: what a tool would have reported is inferred from history, not observed with developers. Speculative merging is early detection, not scheduling. Software, not music or LLM agents. The FSE 2011 conference version (doi:10.1145/2025113.2025139) is the same study and is not counted separately.",
+     "directness": "indirect",
+     "counterevidence": "The study does not show that earlier notification changed developer behaviour or outcomes.",
+     "cache_sha256": "53fbe6e80274d2fb388bce46b6928e5cbffcaf91b4d469d9be90f05ffe955e7a",
+     "source_url": "https://homes.cs.washington.edu/~mernst/pubs/vc-conflicts-tse2013.pdf",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
+    },
+    {
+     "work_key": "doi:10.1371/journal.pone.0193562",
+     "title": "TeamWATCH: Visualizing development activities using a 3-D city metaphor to improve conflict detection and team awareness",
+     "authors": "En Ye; Xin Ye; Chang Liu",
+     "year": 2018,
+     "venue": "PLOS ONE 13(3): e0193562",
+     "doi": "10.1371/journal.pone.0193562",
+     "arxiv": "",
+     "openalex": "W2729275717",
+     "url": "https://doi.org/10.1371/journal.pone.0193562",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1.4 (subjects), Sec 5.2.2 and Fig. 12 (pp. 16-21)",
+     "finding": "In a controlled experiment, student pairs who saw teammates' ongoing edits visualised detected and resolved potential conflicts before check-in significantly more often than pairs without the tool (Mann-Whitney U = 4.5, p <= 0.05), and several reordered their tasks to avoid them; control pairs mostly found conflicts only at check-in.",
+     "entailment": "Making concurrent work explicit to the collaborators exposed conflicts earlier and let them reorder work.",
+     "context": "24 CS students (10 treatment, 14 control) working in pairs on five tasks with four seeded conflicts per pair, version-controlled text files.",
+     "limitations": "Very small sample with unequal groups; awareness visualisation rather than an explicit schedule; human developers, not LLM agents or music; some raw data destroyed per IRB.",
+     "directness": "indirect",
+     "counterevidence": "Two treatment teams ignored the cues on the first task and still hit merge conflicts (Sec 5.2.2).",
+     "cache_sha256": "3f0f94e2171592c0062f02be292ced5de62b1ed4848927fd987c9a8d11cd3900",
+     "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0193562&type=printable",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
+    }
+   ],
    "contrary": [
     {
      "work_key": "arxiv:2505.00212",
@@ -293,9 +441,17 @@
      "locator": "Table 1",
      "finding": "Step-level attribution accuracy was 14.2% at best, with some methods below random.",
      "bearing": "Explicit schedules do not by themselves reveal where conflicts arise."
+    },
+    {
+     "work_key": "doi:10.1109/icse.2013.6606619",
+     "title": "Cassandra: Proactive conflict minimization through optimized task scheduling",
+     "locator": "Abstract; Sec I",
+     "finding": "Workspace awareness tools detect conflicts early, but conflicts still occur and need resolution effort; detection alone is reactive.",
+     "bearing": "Revealing a conflict does not by itself prevent it; the benefit depends on acting on the schedule.",
+     "revision": 3
     }
    ],
-   "note": "Blocked in revision 2. Original reason: 'Because explicit scheduling reveals conflicts.' The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links after independent review. Revision-2 searches (OpenAlex: staged workflow failure attribution; scheduling conflict detection among concurrent LLM agents; plus forward look at Who&When and MAST) found no study comparing explicit schedules with unscheduled coordination or measuring conflict detection. The paper should not use this reason; any scheduling benefit in MidiGenesis is an engineering design choice to be tested.",
+   "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
    "removed_links": [
     {
      "work_key": "arxiv:2503.13657",
@@ -318,7 +474,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict reject: its headline finding (14.2% step-level attribution) undermines the reason; it stays in contrary only."
     }
-   ]
+   ],
+   "argument_note": "Brun et al. show that conflicts between concurrent lines of work are common and stay hidden for days unless checked explicitly; Cassandra shows that encoding the task schedule as constraints exposes conflicting task pairs before work starts; TeamWATCH shows in a small controlled study that making concurrent work visible lets people find conflicts earlier; NP-Bench directly shows that an up-front schedule for parallel LLM agents removed merge and contract conflicts that reactive warnings missed. Together they support the replaced reason for software and code agents; transfer to tracks and MGL proposals is an analogy. The strongest counterevidence is that NP-Bench is a single-author preprint whose plan arm bundles several factors with hand-seeded scopes, Cassandra's avoided conflicts are retrospective predictions, and automated failure attribution stays poor (Who&When, 14.2% step accuracy); the paper should claim that schedules expose declared conflicts, not undeclared ones."
   }
  ],
  "counterargument": "Reported multi-agent gains are largely explained by extra inference (more calls, samples and votes) and better prompting rather than by role specialization; in the studies that matched budgets, single strong agents matched or beat multi-agent systems (Tran and Kiela 2026, a preprint; Wang et al. ACL 2024; Huang et al. ICLR 2024 Sec 4; Li et al. TMLR 2024 show accuracy scales with sampled agents alone), although these budget-matched results concern debate and reasoning rather than role specialization. In symbolic music a single GPT-4o agent scored above ComposerX and near CoComposer on all four AudioBox-Aesthetics axes except PC (CoComposer Table 2); this is the strongest in-domain contrary result and belongs in the paper text. Stechly et al. (2024) add that much of the benefit of critique loops comes from a sound verifier plus resampling, not from the critic's content.",
@@ -338,8 +495,9 @@
    "how_it_compares": "Staged LLM expert plus trained symbolic generator and tool-based checks for melody; resembles plan-then-generate, but melody only and generator is a neural model rather than deterministic engines."
   }
  ],
- "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; C04-R4 blocked (no evidence that explicit scheduling or staging reveals conflicts); ComposerX ISMIR 2024 version identified via Zenodo, full text read from arXiv v2. One candidate (arXiv:2609.04217) excluded for an identity anomaly.",
+ "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; C04-R4 replaced in revision 3: evidence that explicit scheduling exposes conflicts comes from software engineering and one preprint on parallel LLM coding agents (NP-Bench), none from music; ComposerX ISMIR 2024 version identified via Zenodo, full text read from arXiv v2. One candidate (arXiv:2609.04217) excluded for an identity anomaly.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
+  "2026-12-03 evidence round 2 worker: C04-R4 replaced (was blocked) with 4 links; C04-R1 and C04-R2 gain one link each; revised_claim and gaps updated; new links marked revision 3."
  ]
 }

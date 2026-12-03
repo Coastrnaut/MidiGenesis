@@ -50,6 +50,30 @@
      "directness": "direct",
      "counterevidence": "Sec 4.2.2: some objective differences seemed consistent with a subjective \"interesting\" rating, while intra-set diversity contradicted the listening test.",
      "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c"
+    },
+    {
+     "work_key": "arxiv:1511.01844",
+     "title": "A note on the evaluation of generative models",
+     "authors": "Lucas Theis; Aäron van den Oord; Matthias Bethge",
+     "year": 2016,
+     "venue": "ICLR 2016 (conference paper, per arXiv v3 header)",
+     "doi": "",
+     "arxiv": "1511.01844",
+     "openalex": "W2099057450",
+     "url": "https://arxiv.org/abs/1511.01844",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 3.2 \"Samples and log-likelihood\" (pp. 5-6); Sec 3.3; Sec 4 Conclusion",
+     "finding": "Average log-likelihood, Parzen-window estimates and visual sample quality were shown to be largely independent for high-dimensional data, so good performance on one criterion need not carry to the others; the authors conclude that models must be evaluated for their intended application.",
+     "entailment": "Each metric captures a selected property; inferring overall quality from one metric is unwarranted, which is the reason's claim.",
+     "context": "Constructed examples and experiments on natural images (CIFAR-10 and similar), probabilistic generative models.",
+     "limitations": "Images, not symbolic music; arguments are partly constructive (purpose-built counterexamples) rather than measurements of deployed systems.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "b1c8f601291a8a739f47c837dce26421ca17c3c67aa835d94f21a59187028cbb",
+     "source_url": "https://arxiv.org/pdf/1511.01844",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -69,7 +93,8 @@
      "revision": 2
     }
    ],
-   "note": "Two direct works; Sturm's validity papers not read (no lawful full text found in time)."
+   "note": "Two direct works; Sturm's validity papers not read (no lawful full text found in time).",
+   "argument_note": "Lerch et al.'s survey and Yang and Lerch argue from music-evaluation practice that objective features are formative descriptions of selected facets, and Theis et al. show for generative models in general that standard metrics are largely independent of each other, so no single one stands for overall quality. Together they support treating each MidiGenesis metric as a measure of its own construct. The strongest counterevidence (Jazz Transformer and Sequence Tutor: some metric bundles agree directionally with listening tests) is accepted as a refinement, as the revised claim says: diagnostics can track quality in narrow settings without being universal quality measures."
   },
   {
    "id": "C13-R2",
@@ -118,6 +143,30 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
+    },
+    {
+     "work_key": "ismir:2004-000240",
+     "title": "Automatic Genre Classification Using Large High-Level Musical Feature Sets",
+     "authors": "Cory McKay; Ichiro Fujinaga",
+     "year": 2004,
+     "venue": "Proceedings of the 5th International Conference on Music Information Retrieval (ISMIR 2004), Barcelona (ISMIR archive paper 000240; dblp conf/ismir/McKayF04)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://archives.ismir.net/ismir2004/paper/000240.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3 (109 features: instrumentation, texture, rhythm, dynamics, pitch statistics, melody, chords); Sec 6 and Fig. 2",
+     "finding": "109 high-level features computed from 950 MIDI files separated the recordings by genre with about 98% accuracy for 3 root genres and 90% for 9 leaf genres under five-fold cross-validation.",
+     "entailment": "Symbolic feature values of the kind MidiGenesis computes (pitch statistics, rhythm, texture, chord measures) differ systematically enough across genres to identify them, so a value cannot be read without a genre-matched reference.",
+     "context": "MIDI files in a small hierarchical genre taxonomy; KNN and neural-network ensemble with genetic-algorithm feature selection.",
+     "limitations": "Classification accuracy shows that distributions differ but does not report per-feature distributions; 2004 dataset, small taxonomy, possible source confounds; no DOI (identified via the ISMIR archive and dblp).",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "caf5d58ba9fe6b82966689ccee37cee4f8866d3a79a4b2b279940f3d1a73960d",
+     "source_url": "https://archives.ismir.net/ismir2004/paper/000240.pdf",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [],
@@ -130,7 +179,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: differences come from models trained on different encodings (a generation-quality effect), not encoding-dependence of the metric; the why test fails."
     }
-   ]
+   ],
+   "argument_note": "Yang and Lerch show large folk-versus-jazz differences in absolute feature values, MusPy shows that length, tempo and key distributions vary greatly across eleven symbolic datasets, and McKay and Fujinaga show that 109 symbolic features separate MIDI genres with 90-98% accuracy. Jointly they establish that metric distributions are genre- and corpus-specific, so values need a matched reference. No counterevidence was found; the remaining gap, conceded in the reason's wording, is whether encoding alone shifts values."
   },
   {
    "id": "C13-R3",
@@ -179,6 +229,30 @@
      "directness": "direct",
      "counterevidence": "The KL-regularised variants improved rule metrics while retaining likelihood (Fig. 2a), showing exploitation can be controlled.",
      "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0"
+    },
+    {
+     "work_key": "arxiv:2201.03544",
+     "title": "The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models",
+     "authors": "Alexander Pan; Kush Bhatia; Jacob Steinhardt",
+     "year": 2022,
+     "venue": "ICLR 2022 (per OpenAlex locations)",
+     "doi": "",
+     "arxiv": "2201.03544",
+     "openalex": "W4226251505",
+     "url": "https://arxiv.org/abs/2201.03544",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.2 and Table 1 (p. 4); Sec 4 and Fig. 2",
+     "finding": "Across nine hand-built proxy rewards in four RL environments, five proxies led more capable agents to higher proxy reward but lower true reward, four of them with sharp capability thresholds; the other four proxies did not cause misalignment.",
+     "entailment": "More optimisation power against a misspecified proxy raised the proxy while lowering the true objective, and the onset could be sudden, matching the reason's strong-pressure qualifier.",
+     "context": "Traffic control, COVID response, glucose monitoring and Atari; PPO, SAC and IMPALA agents of varying size, training time and action/observation resolution.",
+     "limitations": "RL control tasks, not music metrics or candidate selection; proxies were designed by the authors to be misspecified.",
+     "directness": "indirect",
+     "counterevidence": "Table 1: four of nine proxies did not produce misalignment, so exploitation is not inevitable.",
+     "cache_sha256": "2158d01ced6faf348f4ec292bfd9449300ba86c6bf422473aaaf3eb7b91da6ff",
+     "source_url": "https://arxiv.org/pdf/2201.03544",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -207,7 +281,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: Theorem 1 concerns policy sets containing an open set; on finite policy sets (closer to selecting from a candidate pool) non-trivial unhackable pairs always exist (Sec 5.2). Moved to contrary."
     }
-   ]
+   ],
+   "argument_note": "Gao et al. show that best-of-n and RL against a learned proxy raise and then lower the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies with sudden drops in the true objective, and Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood. Together they support the reason under strong optimisation pressure, including in music. The strongest counterevidence (Skalse et al.: selection from a finite set is less exposed; Pan et al.: four proxies were harmless) is accepted in the wording: MidiGenesis selects among few candidates, so the risk is real but bounded, and metrics should be guards rather than targets."
   },
   {
    "id": "C13-R4",
@@ -256,10 +331,35 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03"
+    },
+    {
+     "work_key": "ismir:2011-000023",
+     "title": "Audio Music Similarity and Retrieval: Evaluation Power and Stability",
+     "authors": "Julián Urbano; Diego Martín; Mónica Marrero; Jorge Morato",
+     "year": 2011,
+     "venue": "Proceedings of the 12th International Society for Music Information Retrieval Conference (ISMIR 2011), pp. 597-602",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://archives.ismir.net/ismir2011/paper/000023.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4 and Fig. 1 (power, p. 599); Sec 5 and Fig. 2 (stability, pp. 599-600)",
+     "finding": "Resampling MIREX 2009 audio music similarity results showed that only about 54-57% of system pairs differed significantly with 100 queries, and that with smaller query sets the same pair could be significant on one sample but not another (a few percent of comparisons at 40 or more queries, more below); significant differences never reversed sign.",
+     "entailment": "In a music evaluation, whether one system is judged better depends on sample size and statistical uncertainty; point comparisons without intervals or tests can claim differences the data do not support.",
+     "context": "MIREX 2009 Audio Music Similarity task, 100 genre-balanced queries, 500 random query subsets per size, several effectiveness measures and statistical tests.",
+     "limitations": "Audio retrieval with human relevance judgments, not symbolic generation metrics; addresses uncertainty, not missingness; no DOI (identified via the ISMIR archive).",
+     "directness": "direct",
+     "counterevidence": "Same paper Sec 5: when a difference was significant it never reversed sign, so properly tested results were reliable.",
+     "cache_sha256": "2518cbacbbb7c884795af89bca3294dd3afa413edfe703e9c0853893635fc5a7",
+     "source_url": "https://archives.ismir.net/ismir2011/paper/000023.pdf",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [],
-   "note": "Two works; Little and Rubin's book not accessible."
+   "note": "Two works; Little and Rubin's book not accessible.",
+   "argument_note": "Agarwal et al. show that point estimates from few runs can lead to conclusions that interval estimates do not support, Urbano et al. show in a music evaluation that about half of system pairs are not significantly different and that small samples give conflicting verdicts, and Sterne et al. show that complete-case analyses can be biased when data are missing at random. Jointly they support reporting uncertainty and missingness with every metric comparison. The strongest counterevidence (Urbano et al.: significant differences never reversed) is consistent with the reason: unqualified point comparisons mislead, properly tested ones less so. Missingness evidence remains outside music."
   }
  ],
  "counterargument": "Some symbolic metric bundles agree directionally with listening tests in narrow styles (Wu and Yang ISMIR 2020 Jazz Transformer; Sequence Tutor; Yang and Lerch partial agreement), so 'diagnostic only' may undersell metrics; conversely the same literature implies even diagnostics need validation, which MidiGenesis has not done perceptually. Selecting from a finite candidate pool is less exposed to proxy hacking than open-ended optimization (Skalse et al. Sec 5.2).",
@@ -273,5 +373,8 @@
    "how_it_compares": "Survey that frames objective metrics as partial and Goodhart-prone; MidiGenesis applies that framing operationally."
   }
  ],
- "gaps": "No perceptual validation of MidiGenesis metrics (out of scope by protocol); C13-R1 and C13-R4 have two works each; Sturm (horse/validity) and Theis et al. not read; metric-human disagreement studies in symbolic music are scarce. Encoding-dependence of metric values is unsupported (dropped from R2). Kilgour et al. (Interspeech 2019, Frechet Audio Distance vs human ratings) is an audio lead, not read."
+ "gaps": "No perceptual validation of MidiGenesis metrics (out of scope by protocol); C13-R1 and C13-R4 have two works each; Sturm (horse/validity) and Theis et al. not read; metric-human disagreement studies in symbolic music are scarce. Encoding-dependence of metric values is unsupported (dropped from R2). Kilgour et al. (Interspeech 2019, Frechet Audio Distance vs human ratings) is an audio lead, not read.",
+ "wording_log": [
+  "2026-12-03 evidence round 2 worker: one new link per reason (revision 3); argument notes added."
+ ]
 }

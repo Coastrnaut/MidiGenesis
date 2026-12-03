@@ -20,3 +20,6 @@ doi:10.18653/2026.findings-emnlp.485,SWE-Edit: Rethinking Code Editing for Effic
 arxiv:2610.21073,Skip the Compressor: Coding Agents Fix More Issues When They Pick Whole Files,2026,abstract,exclude,"context selection, not edit format",C05-R2
 arxiv:2402.01030,Executable Code Actions Elicit Better LLM Agents,2024,full_text,exclude,revision 2: reviewer weak for narrowed reason; kept as contrary,C05-R2
 arxiv:2501.10868,JSONSchemaBench,2025,full_text,exclude,"revision 2: schema validity only, topical",C05-R2
+doi:10.18653/v1/2026.findings-acl.1483,To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-based Code Editing,2026,full_text,include,revision 3: contrary - line-number diffs far below full code,C05-R2
+arxiv:2604.26102,SWE-Edit: Rethinking Code Editing for Efficient SWE-Agent,2026,full_text,exclude,revision 3: adaptive vs fixed find-replace; no bounded-vs-whole-file contrast,C05-R2
+arxiv:2407.01489,Agentless: Demystifying LLM-based Software Engineering Agents,2024,full_text,exclude,revision 3: uses search/replace edits but no format ablation,C05-R2

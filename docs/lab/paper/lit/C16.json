@@ -50,6 +50,31 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed"
+    },
+    {
+     "work_key": "arxiv:2201.10936",
+     "title": "FIGARO: Controllable Music Generation using Expert and Learned Features",
+     "authors": "Dimitri von Rütte; Luca Biggio; Yannic Kilcher; Thomas Hofmann",
+     "year": 2023,
+     "venue": "International Conference on Learning Representations (ICLR 2023)",
+     "doi": "",
+     "arxiv": "2201.10936",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2201.10936",
+     "version": "published (arXiv v4 read; PDF header 'Published as a conference paper at ICLR 2023'; arXiv metadata carries an earlier title)",
+     "access": "full_text",
+     "locator": "Sec 5.2 (description fidelity metrics), Sec 6.4 (ablation) and Table 3a/3c (p. 8); App. B (REMI+ time-signature tokens)",
+     "finding": "Samples generated from bar-level descriptions that include time signature and note density reproduced the source bar time signature with accuracy 0.997 and bar-wise note density with NRMSE 0.238 on Lakh MIDI; removing the meta-information tokens (time signature, note density, mean velocity/duration) dropped time-signature accuracy from 0.996 to 0.795 and raised note-density NRMSE from 0.360 to 0.878.",
+     "entailment": "Explicit per-bar metre and density conditions measurably constrain the timing grid and density of the generated output, and the ablation shows the constraint comes from those explicit tokens.",
+     "context": "Symbolic multi-track generation (Lakh MIDI, REMI+ tokens), Transformer seq2seq conditioned on expert and learned descriptions.",
+     "limitations": "Learned model, not a rule-based renderer; fidelity is measured against the source piece the description was extracted from; the ablation removes several meta tokens together, so time signature and density are not isolated from velocity/duration; Lakh MIDI is mostly 4/4.",
+     "directness": "direct",
+     "counterevidence": "Grooving similarity changed little in the ablation (0.639 to 0.584), so metre tokens fix the grid more than the rhythm pattern.",
+     "cache_sha256": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
+     "cache_file": "figaro-2201.10936v4.pdf",
+     "cache_source_url": "https://arxiv.org/pdf/2201.10936v4",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
    "contrary": [
@@ -76,7 +101,8 @@
      "revision": 2
     }
    ],
-   "note": "Revision 2: Gomez-Marin et al. (Bridges 2005) removed as support: it defines syncopation relative to meter (measurement), not evidence that meter-aware patterns constrain timing."
+   "note": "Revision 2: Gomez-Marin et al. (Bridges 2005) removed as support: it defines syncopation relative to meter (measurement), not evidence that meter-aware patterns constrain timing.",
+   "argument_note": "Huang et al. (bar/position tokens) and Makris et al. (metre conditioning) show that meter-aware representations change measurable timing regularity, and FIGARO's ablation shows that removing explicit per-bar time-signature and density tokens sharply lowers time-signature accuracy and density fidelity. The strongest counterevidence (grid tokens over-regularise timing relative to human data; syncopation measures are only approximations of perception) is conceded: the reason claims constraint and measurability, not human-like timing."
   },
   {
    "id": "C16-R2",
@@ -149,6 +175,31 @@
      "counterevidence": "Generated tracks remain less synchronised than real tracks.",
      "cache_sha256": "052a327081aeacbb51205874444a0daccdc42e0fbb55277e361a0362907b309f",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.1109/waspaa.2019.8937261",
+     "title": "High-Level Control of Drum Track Generation Using Learned Patterns of Rhythmic Interaction",
+     "authors": "Stefan Lattner; Maarten Grachten",
+     "year": 2019,
+     "venue": "2019 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA), pp. 35-39",
+     "doi": "10.1109/waspaa.2019.8937261",
+     "arxiv": "1908.00948",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1908.00948",
+     "version": "published (arXiv v1 read)",
+     "access": "full_text",
+     "locator": "Sec 3 (gated autoencoder mapping codes between kick and bass/snare onset functions), Sec 3.2, Sec 4 and Table 1 (arXiv p. 4)",
+     "finding": "A kick-drum onset function generated from the bass and snare onset functions plus a learned relation code matched the real kick onsets with F-score 0.867 on validation songs (50 ms tolerance); using one constant code taken from the song's largest cluster still gave F 0.72.",
+     "entailment": "Conditioning a rhythm part on the other parts through an explicit relation code yields a measurable onset-level alignment between the generated part and the rhythm of the other parts.",
+     "context": "665/193 pop, rock and electro songs with separate bass, kick and snare audio stems; onset functions extracted from audio.",
+     "limitations": "Audio onset functions, not symbolic notes; learned model, not rule-based role rhythms; the ground-truth code is inferred from the target track itself, so the 0.867 figure is partly reconstruction; no comparison without the other parts as input; qualitative examples from four songs by the first author.",
+     "directness": "indirect",
+     "counterevidence": "Recall (0.82) was lower than precision (0.94), which the authors attribute to the conservative behaviour of the model.",
+     "cache_sha256": "db29c7025616093b12613a181e7a2ab413455da3c6d9c88a72d7741981643adf",
+     "cache_file": "lattner2019-1908.00948.pdf",
+     "cache_source_url": "https://arxiv.org/pdf/1908.00948v1",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review."
     }
    ],
    "contrary": [
@@ -167,9 +218,19 @@
      "finding": "Instrumentation-only conditioning was about as poor as none for the 17/16 piece; metre-only conditioning matched or beat the full model for the 7/8 piece.",
      "bearing": "Accompaniment conditioning added little beyond metre in the only case studies offered.",
      "revision": 2
+    },
+    {
+     "work_key": "arxiv:2210.06007",
+     "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
+     "locator": "Sec 7 (paragraph on Fig. 5)",
+     "finding": "The authors say there is no single correct drum accompaniment for a song, which may explain the low beat F1 against the reference drums.",
+     "bearing": "Alignment measured against one reference part understates valid alternatives; cross-part alignment should be measured against the other parts themselves.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio."
+   "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16).",
+   "argument_note": "PopMAG shows that how parts see a shared harmonic context measurably changes chord agreement; JukeDrummer and Lattner and Grachten show that conditioning a drum part on the other parts' beat or onset information yields measurable onset alignment, both in audio. The strongest counterevidence (MuseGAN coupling overshoots human values; Makris: metre alone did as well; JukeDrummer: one reference drum part understates valid alternatives) is partly conceded, and no symbolic study of rhythmic alignment between parts was found, so that gap stays in the claim."
   },
   {
    "id": "C16-R3",
@@ -251,7 +312,8 @@
      "bearing": "Velocity/timing parameters encode variation but generic defaults may not transfer across styles."
     }
    ],
-   "note": ""
+   "note": "",
+   "argument_note": "Gillick et al. separate a score from its performance as per-note velocity and micro-timing and evaluate models on those quantities, Oore et al. ground their timing and velocity resolution in perceptual and empirical limits, and Cancino-Chacón et al. find most data-driven performance models encode dynamics and timing in exactly these parameters. The counterevidence that small performance datasets may not generalise across styles is conceded: defaults must be style-relative."
   },
   {
    "id": "C16-R4",
@@ -331,9 +393,19 @@
      "locator": "Abstract; results",
      "finding": "Moderate syncopation gave higher groove ratings than none or maximum, with no simple monotonic relation.",
      "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings."
+    },
+    {
+     "work_key": "ismir:2004-151",
+     "title": "Dance Music Classification: A Tempo-Based Approach",
+     "locator": "Sec 5",
+     "finding": "54 of 698 excerpts had tempi outside their class range, and a tempo-independent classifier (79%) beat the tempo-first method (67.6%).",
+     "bearing": "Style tempo ranges overlap and have outliers; use them as defaults with tolerance, not hard limits.",
+     "revision": 3,
+     "change": "Revision 3 (evidence round 2): contrary evidence added; needs re-review."
     }
    ],
-   "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch)."
+   "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch).",
+   "argument_note": "Gouyon and Dixon and Dixon et al. show tempo and metre distributions differ by dance style, and Yang and Lerch show generated-music features are best judged against a reference distribution, not a universal threshold. Counterevidence (54 of 698 excerpts outside their style's tempo range; moderate rather than maximal syncopation maximises groove) is answered by treating style ranges as soft defaults with tolerance; the ballroom pair counts as one line of evidence."
   }
  ],
  "counterargument": "Control over timing and velocity parameters may be trivially satisfied by a deterministic renderer; measured adherence then reflects the compiler, not musical rhythm quality, and grid-based constraints can over-regularize (lower rhythmic diversity than human data). Cross-part coupling can also overshoot: MuseGAN's shared-latent models fell below human inter-track tonal distance and lost drum-pattern regularity.",
@@ -347,7 +419,7 @@
    "how_it_compares": "Conditions drums on metre and accompaniment; MidiGenesis uses rule-based role rhythms."
   }
  ],
- "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings.",
+ "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, Lattner and Grachten, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json"
  ]

@@ -30,3 +30,10 @@ doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line,2020,full_text
 doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,revision 2: dropped per review (no hierarchy ablation),C02-R1
 doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,"revision 2: dropped per review (no frame ablation, chords copied)",C02-R3
 arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,exclude,revision 2: dropped per review (no boundary analysis),C02-R3
+doi:10.1109/icassp49357.2023.10095098,Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach,2023,full_text,include,"cascaded vs end-to-end, SI and listener structureness",C02-R1
+arxiv:2301.04488,WuYun: Exploring hierarchical skeleton-guided melody generation using knowledge-enhanced deep learning,2023,full_text,exclude,"note-level skeleton, not a whole-song form layer; short melodies",C02-R1
+arxiv:2205.08579,The Power of Fragmentation: A Hierarchical Transformer Model for Structural Segmentation in Symbolic Music Generation,2023,full_text,exclude,attention architecture without explicit form layer,C02-R1
+doi:10.1007/978-3-031-56992-0_3,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,full_text,exclude,"survey restating primary works already linked (MELONS, WuYun)",C02-R1
+doi:10.1007/978-3-031-90167-6_1,Yin-Yang: Developing Motifs with Long-Term Structure and Controllability,2025,full_text,include,explicit motif development vs motif-prompted transformers,C02-R2
+doi:10.1109/access.2023.3287271,Motif Transformer: Generating Music With Motifs,2023,title,exclude,not read; R2 reached 3 links,C02-R2
+arxiv:2607.11334,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,full_text,include,"LLM music output, external verifier vs Self-Refine",C02-R4
