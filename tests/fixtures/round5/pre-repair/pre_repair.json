@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "purpose": "MG-616: unchanged copy of the corpus pop song as it was before the corpus repair, kept for MG-620 (harmony-aware themes), which measures its FOLLOW HARMONY option on this hook (49% strong-beat chord fit before). Do not edit; the pin must keep matching.",
+  "source": "tests/fixtures/mgl/corpus/songs/pop_bright_window.mgl at commit 01480aaf56eb7be072ce4a2faf9397b8a639c13e",
+  "entries": [
+    {
+      "file": "pop_bright_window.mgl",
+      "seed": 1,
+      "text_sha256": "b7104a0db2965ae891997284d02a03e2e0b34352a51500c67362135e139a8c90",
+      "midi_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e"
+    }
+  ]
+}
