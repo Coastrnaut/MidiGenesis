@@ -59,6 +59,40 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Does the note have to name a concrete round bound? → A: No; it states that most gain came within 1-3 rounds in
   the linked studies and concedes the optimum is task-dependent, so the bound is a cost-quality setting to measure.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what this feature and later review rounds did; they do not change what was delivered.
+
+- Q (checklist review 2026-12-03): What does "most revision benefit" mean? → A: No common threshold is imposed; each
+  link's `finding` reports the study's own measure (round of the best result, share of total gain by round 3, or the
+  turn after which gains fall or reverse), and the note says "in the linked studies". After the RP-143 red team and
+  review round 4 the claim reads "often within a few rounds depending on constraint family", because exact-length
+  constraints kept improving to round 8 (Exact Feedback 2026, contrary).
+- Q (checklist review 2026-12-03): How is a mixed result such as MINT placed? → A: If any tested model or task keeps
+  gaining past round 3 under the study's own measure, the work goes to `contrary` with a `bearing` naming the models or
+  tasks that kept gaining; it goes to `links` only when its finding supports early saturation for the setting stated in
+  its entailment. MINT and Snell et al. are therefore contrary.
+- Q (checklist review 2026-12-03): Which directness rule governs after review round 3? → A: The C04-C06 convention of
+  `lit/review-round3-C06.json` `method`: direct = the mechanism tested in LLM agents or applications, `music_domain`
+  judged separately. Under it the merged Another Turn, multi-turn code and ProCo links are direct, not music; the first
+  Clarification's "indirect" is this feature's baseline. The music gap is carried by `no_direct_search`, which stays.
+- Q (checklist review 2026-12-03): How is SC-003 checked? → A: At least one `contrary` entry whose `finding` reports a
+  gain after round 3 (Snell et al. over 64 revision steps; MINT models rising to turn 5; after RP-143 Exact Feedback
+  2026 to round 8) is named in the note with an answer or concession.
+- Q (checklist review 2026-12-03): What if all three supporting candidates fail verification? → A: The reason keeps its
+  3 counted links (FR-001 is met by the baseline), each failure gets a screening row, and the note is rewritten from the
+  counted links only; the round bound is then stated as untested beyond those studies.
+- Q (checklist review 2026-12-03): How is a study whose saturation appears only under a fixed sample budget used? → A:
+  As cost evidence, not quality evidence: its entailment says the optimum turn count holds at that budget, and the note
+  cites it for the cost clause only (research.md D4).
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence
+  ends in '.', '?' or '!' followed by a space or the end of the field; abbreviations and decimal points do not end
+  sentences. The limit binds the note as this feature first wrote it; later re-reviews (`lit/review-round3-C06.json` ..
+  `lit/review-round6-C06.json`) and the RP-143 red-team reconciliation are governed by their review files.
+- Q (checklist review 2026-12-03): Which access rules apply? → A: Lawful open access only; PDFs in `docs/pdf/`; the
+  OpenAlex key only as a bearer header, never printed, logged, written or put in a URL; on OpenAlex HTTP 429 no keyless
+  call (Crossref, DataCite, arXiv API or Europe PMC instead, logged); no git writes; no `.specify/feature.json` edits.
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and placed correctly (Priority: P1)

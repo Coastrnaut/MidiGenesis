@@ -12,37 +12,37 @@ Depth: standard. Audience: the lead (reviewer) before Phase B.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the three verification steps required for all five candidates? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the placement of each of the five candidates (links or contrary) stated with its reason? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is a `no_direct_search` trail required, with its query count and sources? [Completeness, Spec §FR-007, Research D5]
+- [x] CHK001 Are the three verification steps required for all five candidates? [Completeness, Spec §FR-002] (Met: FR-002 applies to every candidate; SC-001 counts 5 of 5)
+- [x] CHK002 Is the placement of each of the five candidates (links or contrary) stated with its reason? [Completeness, Spec §Clarifications] (Met: Context table plus Clarifications 2-3: three supporting candidates to links if they add a method, Snell et al. and MINT to contrary, with reasons)
+- [x] CHK003 Is a `no_direct_search` trail required, with its query count and sources? [Completeness, Spec §FR-007, Research D5] (Met: FR-007 and SC-005: at least 6 queries across 2 sources (delivered: 4 OpenAlex and 2 Crossref, judged adequate in review round 3))
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "most revision benefit" defined (share of total gain, or rounds until gains fall below a threshold) or left to each study's own framing? [Ambiguity, Spec §Context]
-- [ ] CHK005 Is the rule "placement follows the finding as read" specific enough to decide mixed results such as MINT? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is the transfer limit for studies that used uninformative feedback stated as a required field content? [Clarity, Spec §Clarifications]
+- [x] CHK004 Is "most revision benefit" defined (share of total gain, or rounds until gains fall below a threshold) or left to each study's own framing? [Ambiguity, Spec §Context] (Met: checklist-review Clarification: each study's own measure in finding; claim later reads 'often within a few rounds depending on constraint family')
+- [x] CHK005 Is the rule "placement follows the finding as read" specific enough to decide mixed results such as MINT? [Clarity, Spec §FR-004] (Met: FR-004 plus checklist-review Clarification: any model or task gaining past round 3 makes the work contrary (MINT))
+- [x] CHK006 Is the transfer limit for studies that used uninformative feedback stated as a required field content? [Clarity, Spec §Clarifications] (Met: Clarification 4 and research.md D4: transfer limit stated in limitations and entailment)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is Snell et al. as C06-R3 contrary consistent with its role as a C06-R2 link (different findings named)? [Consistency, Cross-feature RP-059]
-- [ ] CHK008 Are the round-1 "direct" labels on counted links and the umbrella definition reconciled by one stated rule? [Consistency, Spec §Clarifications]
-- [ ] CHK009 Does the ledger baseline (2 verified) versus the matrix count (3) get explained? [Conflict, Spec §Context]
+- [x] CHK007 Is Snell et al. as C06-R3 contrary consistent with its role as a C06-R2 link (different findings named)? [Consistency, Cross-feature RP-059] (Met: Clarification 2 and Edge Cases: placement per reason; RP-059 checklist-review Clarification names the two findings)
+- [x] CHK008 Are the round-1 "direct" labels on counted links and the umbrella definition reconciled by one stated rule? [Consistency, Spec §Clarifications] (Met: checklist-review Clarification: C04-C06 convention of review round 3, music gap kept in no_direct_search)
+- [x] CHK009 Does the ledger baseline (2 verified) versus the matrix count (3) get explained? [Conflict, Spec §Context] (Met: Context: ledger baseline 2 verified, Self-Debug added in round 2 gives the matrix count 3)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Is SC-003 (at least 1 continued-gain contrary item answered in the note) objectively checkable? [Measurability, Spec §SC-003]
-- [ ] CHK011 Is the note's conclusion ("a setting to measure, not a proven optimum") required in the spec or only in research? [Traceability, Spec §Clarifications]
+- [x] CHK010 Is SC-003 (at least 1 continued-gain contrary item answered in the note) objectively checkable? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: a contrary finding with a gain after round 3, named and answered in the note)
+- [x] CHK011 Is the note's conclusion ("a setting to measure, not a proven optimum") required in the spec or only in research? [Traceability, Spec §Clarifications] (Met: Clarification 5: the bound is a cost-quality setting to measure, not a proven optimum)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the outcome defined if all three supporting candidates fail verification (reason still at 3 counted links)? [Exception Flow, Gap]
-- [ ] CHK013 Is a candidate whose locator shows saturation only under a fixed sample budget (cost, not quality) covered? [Edge Case, Research D4]
+- [x] CHK012 Is the outcome defined if all three supporting candidates fail verification (reason still at 3 counted links)? [Exception Flow, Gap] (Met: checklist-review Clarification: baseline 3 counted links kept, failures logged, bound stated as untested beyond them)
+- [x] CHK013 Is a candidate whose locator shows saturation only under a fixed sample budget (cost, not quality) covered? [Edge Case, Research D4] (Met: checklist-review Clarification and research.md D4: fixed-budget saturation used for the cost clause only)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK014 Are the "proceed" gate and serial single-writer order stated? [Dependency, Plan §Structure Decision]
-- [ ] CHK015 Are write-scope limits stated as requirements? [Completeness, Spec §FR-008]
+- [x] CHK014 Are the "proceed" gate and serial single-writer order stated? [Dependency, Plan §Structure Decision] (Met: Assumptions (proceed gate) and plan.md Structure Decision (single writer, serial after RP-058 and RP-059))
+- [x] CHK015 Are write-scope limits stated as requirements? [Completeness, Spec §FR-008] (Met: FR-008 (requirement): three C06 lit files and this directory, no git writes, no feature.json edits)
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

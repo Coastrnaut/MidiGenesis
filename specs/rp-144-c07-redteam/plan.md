@@ -15,13 +15,13 @@ corpus and gives verdicts and proposed wording.
 ## Technical Context
 
 **Language/Version**: Python 3 stdlib only (run with `-I`), curl for downloads; no C++/CMake changes
-**Primary Dependencies**: OpenAlex works API (bearer key header only, per-page 10), Crossref REST API (User-Agent `MidiGenesis-research/0.1`), arxiv.org/pdf and publisher OA links for full text
+**Primary Dependencies**: OpenAlex works API (bearer key header only, per-page 10), Crossref REST API (User-Agent `MidiGenesis-research/0.1`), DataCite REST API (arXiv prefix 10.48550; used when OpenAlex returned HTTP 429, never a keyless OpenAlex call), arxiv.org/pdf and publisher OA links for full text
 **Storage**: JSON / JSONL / CSV under docs/lab/paper/lit; PDFs in gitignored docs/pdf
 **Testing**: JSON parse, JSONL line parse, CSV column check, quote-length (<15 words) check, sha256 recomputation
 **Target Platform**: Windows 11, Git Bash
 **Project Type**: research / literature review (documentation-only)
 **Performance Goals**: n/a (polite sequential API use)
-**Constraints**: blind phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or paid APIs; no Semantic Scholar; key never logged
+**Constraints**: blind phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or paid APIs; no Semantic Scholar; key sent only as a bearer header, never printed, logged or put in a URL
 **Scale/Scope**: 4 reasons, 44 search calls, ~800 screened rows, ~10-20 verified works
 
 ## Constitution Check

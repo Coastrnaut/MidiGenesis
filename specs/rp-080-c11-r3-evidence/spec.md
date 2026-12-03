@@ -51,6 +51,27 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   fallback.
 - Q: (Lead decision) Which directness labels apply? → A: Review labels win over worker fields; for C11-R3 they already
   agree (FrugalGPT and Kapoor et al. direct, Hybrid LLM indirect), which Phase B confirms and logs.
+- Q (checklist review 2026-12-03): What is the "review label" in FR-003 and SC-003? → A: The `directness` value of the
+  link's row in `claim-evidence-matrix.csv`, written from the latest reviewer named in its `reviewer` column (same rule
+  as RP-081).
+- Q (checklist review 2026-12-03): How is SC-001 decided from the note text alone? → A: A latency statement is any
+  clause of the note that mentions latency, speed, response time or time to first token. It is attributed to a counted
+  link when it names that link as the source of the latency finding. SC-001 holds for the note as first written by
+  RP-080 when no such clause names FrugalGPT, Kapoor et al. or Hybrid LLM.
+- Q (checklist review 2026-12-03): Where is the latency gap recorded for the lead? → A: In this spec (Clarification
+  above), in the RP-080 lines of `lit/search-log-C11.jsonl` and `lit/screening-C11.csv`, and in the `gaps` field of
+  `lit/C11.json`.
+- Q (checklist review 2026-12-03): Do later review rounds and red-team merges change this feature's targets? → A: No.
+  The FRs and SCs here judge what RP-080 delivered (the empty-candidate log, the label check, the CoIn placement and the
+  note as first written). Review round 3 later ran a latency search (search-log lines "latency search", screening rows
+  "RP-080 latency search"), merged Lumer et al. and Gu et al. (`merged_from: "rereview-RP-080"`), and revised the reason
+  text and note so that remote latency is attributed to Lumer et al. (counted) and Gu et al. (partial); the RP-148 red
+  team merged Rajesh et al. and Li et al. (`merged_from: "redteam-RP-148"`). Those changes are governed by their review
+  files (`lit/review-round3-C11.json`..`review-round7-C11.json`). The 4-sentence `argument_note` limit applies to the
+  note as first written; FR-001's counts are judged on the reviewed state in `claim-evidence-matrix.csv`.
+- Q (checklist review 2026-12-03): How is OpenAlex used? → A: Only with the key from `openalex_key` sent as a bearer
+  header, never printed, logged or stored. On HTTP 429 no keyless or anonymous OpenAlex call is made; Crossref,
+  DataCite, the arXiv API or Europe PMC are used instead and the 429 is logged in `lit/search-log-C11.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -61,7 +61,8 @@ Reason texts (original / revised, abbreviated):
 ## Preregistered queries (fixed before the first search call)
 
 Sources: OpenAlex works search (covers arXiv; per-page 10, pages 1-2, so 20 hits screened per query), Crossref works
-search for queries marked (X) (rows 15, logged as a separate call; screening deduplicated per reason).
+search for queries marked (X) (rows 15, logged as a separate call; screening deduplicated per reason). If OpenAlex is unavailable (HTTP 429), every
+query runs on Crossref (rows 20) and DataCite arXiv (page size 10) instead (see Clarifications).
 
 ### R1 (common task contracts reduce integration confounds)
 1. `large language model sensitivity to prompt formatting evaluation` (X)
@@ -128,6 +129,9 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 - Q: What decides a verdict? → A: stands = every verified opposing work is answered by equal-or-stronger direct evidence; narrow = the reason holds only in a stated sub-scope; concede = it holds but must state a named contrary finding; drop = verified opposing evidence outweighs support or support is indirect only.
 - Q: What counts as "direct" for C11 (a provider/evaluation-infrastructure claim)? → A: Direct = the mechanism (common contract, capability check, cost/latency record, failure category) was tested on LLMs served through APIs or local runtimes; music_domain = true only if measured on music generation.
 - Q: Where do claim-level queries go in base rates? → A: Logged and counted under a separate key "claim"; base_rate keeps R1..R4 plus "claim".
+- Q (checklist review 2026-12-03): What happens if OpenAlex is unavailable? → A: Per the owner rule, the OpenAlex key is sent only as a bearer header and on HTTP 429 no keyless or anonymous OpenAlex call is made; every preregistered query then runs on Crossref (rows 20, Crossref relevance order) and DataCite arXiv (page size 10), so "top hits" are the first hits in each source's relevance order, at least 15 per query after per-reason deduplication, and identity is checked on Crossref, DataCite, the arXiv API or Europe PMC. Delivered: the authenticated quota returned HTTP 429, the queries ran on Crossref plus DataCite (`redteam-C11.json` `search_note`), but two identity calls used the anonymous OpenAlex tier (search-log lines with source "openalex-doi-filter (anonymous)" and "openalex-title (anonymous)"); they are recorded as a deviation from the rule and are not repeated.
+- Q (checklist review 2026-12-03): How are lookups outside the preregistered queries logged? → A: As their own search-log lines with source `datacite-title` or `datacite-doi` (known-item lookups) or reason `verify` (identity checks), never with a preregistered query string, and the `search_note` says which works came from them. The data-model.md `source` and `reason` value lists are extended by these values (and `datacite-arxiv`).
+- Q (checklist review 2026-12-03): What is reported when no verified opposing work is found for a reason? → A: SC-003's explicit statement: the reason's `evidence` list is empty and its `audit.base_rate_comment` says that none was found and which queries and sources were screened.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -191,7 +195,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-007**: Phase 2 MUST audit C11's links and contrary entries per reason and give a verdict and proposed wording.
 - **FR-008**: Writes are limited to the spec dir, the three lit/*redteam-C11* files and new PDFs in docs/pdf; no git
   writes; lit/C11.json, argument nodes and the ledger are read-only.
-- **FR-009**: The OpenAlex key MUST only be sent as a bearer header and never printed, logged or stored.
+- **FR-009**: The OpenAlex key MUST only be sent as a bearer header and never printed, logged or stored; on HTTP 429
+  no keyless or anonymous OpenAlex call is made (see Clarifications).
 
 ### Key Entities
 

@@ -14,38 +14,38 @@ the missingness search and the uncertainty distinction.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks required for every scout candidate and for any missingness-search hit? [Completeness, Spec §FR-003, §FR-009]
-- [ ] CHK002 Are the minimum size (6 queries, 2 sources), logging tag and closure outcomes of the missingness search all specified? [Completeness, Spec §FR-009, §SC-006]
-- [ ] CHK003 Is the content and form of `missingness_gap` (one line, where stored) specified? [Completeness, Spec §Clarifications, data-model.md]
-- [ ] CHK004 Are the fields a merged item must keep and add fully enumerated, including `merged_from` for a search hit? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks required for every scout candidate and for any missingness-search hit? [Completeness, Spec §FR-003, §FR-009] (Met: FR-003 for scout candidates; FR-009: a search hit is merged like a scout candidate, after the same checks)
+- [x] CHK002 Are the minimum size (6 queries, 2 sources), logging tag and closure outcomes of the missingness search all specified? [Completeness, Spec §FR-009, §SC-006] (Met: FR-009 and SC-006: at least 6 queries over 2 or more sources, tagged RP-089 (FR-005); outcomes merge or missingness_gap)
+- [x] CHK003 Is the content and form of `missingness_gap` (one line, where stored) specified? [Completeness, Spec §Clarifications, data-model.md] (Met: Clarifications and data-model.md: one-line missingness_gap string on the reason)
+- [x] CHK004 Are the fields a merged item must keep and add fully enumerated, including `merged_from` for a search hit? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 and data-model.md: revision 3, merged_from "scout-eval" or "search-RP-089", music_domain)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the distinction between uncertainty of listener ratings (Yin et al.) and uncertainty of metric values stated so the note cannot conflate them? [Clarity, Spec §Clarifications, §US1 scenario 2]
-- [ ] CHK006 Is the scope of "missingness in music evaluation" defined well enough to decide relevance of a hit (undefined metric, missing annotations, missing outputs)? [Ambiguity, Spec §Clarifications, research.md D4]
-- [ ] CHK007 Is the directness basis for Urbano 2013 (round-2 precedent for Urbano 2011) stated explicitly? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the distinction between uncertainty of listener ratings (Yin et al.) and uncertainty of metric values stated so the note cannot conflate them? [Clarity, Spec §Clarifications, §US1 scenario 2] (Met: Clarifications and US1 scenario 2: Yin et al. concerns listener ratings; limitations say so and the note may not say metric values)
+- [x] CHK006 Is the scope of "missingness in music evaluation" defined well enough to decide relevance of a hit (undefined metric, missing annotations, missing outputs)? [Ambiguity, Spec §Clarifications, research.md D4] (Met: checklist-review Clarification defines relevant missingness (undefined metric values, missing outputs, missing reference annotations))
+- [x] CHK007 Is the directness basis for Urbano 2013 (round-2 precedent for Urbano 2011) stated explicitly? [Clarity, Spec §Clarifications] (Met: Clarifications: Urbano 2013 proposed direct by the round-2 label for Urbano et al. 2011; re-review label wins)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the rule for a work linked under both C13-R1 and C13-R4 consistent between RP-086 and RP-089 (separate locators and findings)? [Consistency, Spec §Clarifications, Edge Cases]
-- [ ] CHK009 Is the `missingness_gap` field consistent with the standing decision that `no_direct_search` is reserved for no-direct closures? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-007]
+- [x] CHK008 Is the rule for a work linked under both C13-R1 and C13-R4 consistent between RP-086 and RP-089 (separate locators and findings)? [Consistency, Spec §Clarifications, Edge Cases] (Met: Clarifications and Edge Cases: separate R4 entries with own locator and finding, consistent with RP-086 Edge Cases)
+- [x] CHK009 Is the `missingness_gap` field consistent with the standing decision that `no_direct_search` is reserved for no-direct closures? [Consistency, Spec §Clarifications] (Met: Clarifications: missingness_gap used because R4 has a counted direct link, so no_direct_search stays reserved)
+- [x] CHK010 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-007] (Met: Clarifications: closure counts counted links only; FR-001, SC-002 and FR-007 agree)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-006 (6 queries over 2 sources) be counted from the search log alone by its tag? [Measurability, Spec §SC-006, quickstart.md]
-- [ ] CHK012 Is "states the missingness gap" (SC-004) objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK011 Can SC-006 (6 queries over 2 sources) be counted from the search log alone by its tag? [Measurability, Spec §SC-006, quickstart.md] (Met: checklist-review Clarification: count search-log lines whose notes name "RP-089 missingness", grouped by source (12 delivered over OpenAlex and Crossref))
+- [x] CHK012 Is "states the missingness gap" (SC-004) objectively checkable? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: met when the note says the missingness half rests on non-music evidence or names the music work)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the outcome defined if the missingness search finds a relevant work with no lawful open-access full text? [Edge Case, Gap]
-- [ ] CHK014 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 Is it specified whether a contrary work met during the search is merged or only screened? [Coverage, Gap]
+- [x] CHK013 Is the outcome defined if the missingness search finds a relevant work with no lawful open-access full text? [Edge Case, Gap] (Met: checklist-review Clarification: excluded "no OA full text", may be named in missingness_gap as a lead only)
+- [x] CHK014 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases] (Met: Edge Cases (wait for proceed), Clarifications (re-read before any edit), research.md D6)
+- [x] CHK015 Is it specified whether a contrary work met during the search is merged or only screened? [Coverage, Gap] (Met: checklist-review Clarification: screened and logged; merged to contrary only after the three checks)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK016 Are access constraints (open access, key handling, OpenAlex query budget, arXiv pacing) stated as requirements? [Completeness, Spec §FR-008, plan.md]
-- [ ] CHK017 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK016 Are access constraints (open access, key handling, OpenAlex query budget, arXiv pacing) stated as requirements? [Completeness, Spec §FR-008, plan.md] (Met: FR-008, plan.md Technical Context (bearer key, select, per-page<=10, arXiv >= 3 s apart, 60 s on 429) and checklist-review Clarification on OpenAlex 429)
+- [x] CHK017 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-007] (Met: Assumptions (proceed gates implementation) and FR-007)
 
 ## Notes
 
@@ -54,3 +54,4 @@ the missingness search and the uncertainty distinction.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

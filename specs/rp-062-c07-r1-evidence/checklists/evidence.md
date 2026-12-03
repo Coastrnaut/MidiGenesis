@@ -10,39 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Does the spec state which link is the single direct R1 link and why MOODS is excluded, so the direct count is predictable? [Completeness, Spec §Clarifications, SC-002]
-- [ ] CHK003 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the fields added on merge (revision 3, merged_from) and the rule for filling the empty openalex field both specified? [Completeness, Spec §FR-005, Plan research]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004] (Met: FR-003 and FR-004 apply to each merged candidate, the contrary Bailis et al. included)
+- [x] CHK002 Does the spec state which link is the single direct R1 link and why MOODS is excluded, so the direct count is predictable? [Completeness, Spec §Clarifications, SC-002] (Met: Clarification 1: SeraEdit the single direct R1 link, MOODS partial; checklist-review Clarification: MOODS label direct, verdict partial (review round 4), count stays 1)
+- [x] CHK003 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006] (Met: FR-006 and Key Entities screening row (stage, decision, reason, claim_reason); lit/screening-C07.csv Bailis row)
+- [x] CHK004 Are the fields added on merge (revision 3, merged_from) and the rule for filling the empty openalex field both specified? [Completeness, Spec §FR-005, Plan research] (Met: FR-005 plus research.md: fill openalex from the resolved ID)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally rather than by topic, so a database or groupware study is never labelled direct? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is the bearing of Bailis et al. stated precisely enough to distinguish "over-refusal cost" from "detection does not work"? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "strongest counterevidence" given a selection rule among granularity, refusal cost, merging and coordination avoidance? [Ambiguity, Spec §FR-007]
-- [ ] CHK008 Is the limit of SeraEdit's R1 evidence (constructed fingerprint mismatches, not real intervening commits) required to appear in the note? [Clarity, Spec §US1]
+- [x] CHK005 Is "direct" defined operationally rather than by topic, so a database or groupware study is never labelled direct? [Clarity, Spec §FR-002] (Met: FR-002 and umbrella rp-001: mechanism tested on symbolic music or LLM music generation; database and groupware analogues indirect)
+- [x] CHK006 Is the bearing of Bailis et al. stated precisely enough to distinguish "over-refusal cost" from "detection does not work"? [Clarity, Spec §Clarifications] (Met: Clarification 2 and research.md: over-refusal cost by analogy, not failure of detection)
+- [x] CHK007 Is "strongest counterevidence" given a selection rule among granularity, refusal cost, merging and coordination avoidance? [Ambiguity, Spec §FR-007] (Met: checklist-review Clarification defines strongest counterevidence and records the RP-144 replacement in the note)
+- [x] CHK008 Is the limit of SeraEdit's R1 evidence (constructed fingerprint mismatches, not real intervening commits) required to appear in the note? [Clarity, Spec §US1] (Met: US1 and SC-004; delivered note sentence 2 (constructed fingerprint mismatches))
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with precedence stated? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Do the ledger baseline (3 verified, 0 direct) and the current state (4 counted, 1 direct) have their difference explained? [Consistency, Spec §Context, SC-001]
+- [x] CHK009 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with precedence stated? [Consistency, Spec §Clarifications] (Met: Clarification 5 (docs/pdf, out/paper-cache superseded))
+- [x] CHK010 Do the ledger baseline (3 verified, 0 direct) and the current state (4 counted, 1 direct) have their difference explained? [Consistency, Spec §Context, SC-001] (Met: checklist-review Clarification: ledger baseline predates evidence round 2 and its re-review)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the 4-sentence limit of the argument note be objectively counted? [Measurability, Spec §SC-004]
-- [ ] CHK012 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-010]
+- [x] CHK011 Can the 4-sentence limit of the argument note be objectively counted? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: sentence counting rule; later rounds governed by review files)
+- [x] CHK012 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-010] (Met: checklist-review Clarification: unreviewed = revision 3 plus merged_from with no later review entry)
 
 ## Edge Case Coverage
 
-- [ ] CHK013 Is behaviour defined when the cached PDF hash differs from the candidate's recorded hash? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the arXiv extended version vs PVLDB version duplication addressed so the work is recorded once? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is behaviour defined if the lead changes C07-R1 before Phase B? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is behaviour defined when the cached PDF hash differs from the candidate's recorded hash? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-download, else drop and log)
+- [x] CHK014 Is the arXiv extended version vs PVLDB version duplication addressed so the work is recorded once? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: recorded once with both IDs, published preferred)
+- [x] CHK015 Is behaviour defined if the lead changes C07-R1 before Phase B? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-read and re-derive the baseline)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009]
-- [ ] CHK017 Is the exclusion of repository experiments (X1-X7) from the argument note stated? [Completeness, Spec §FR-007]
+- [x] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on access and privacy)
+- [x] CHK017 Is the exclusion of repository experiments (X1-X7) from the argument note stated? [Completeness, Spec §FR-007] (Met: FR-007 and Clarification 5; checklist-review Clarification records the review-round-3 X4 caveat as governed by the review file)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
 - `/speckit-implement` reads checklist state but does not modify markers.

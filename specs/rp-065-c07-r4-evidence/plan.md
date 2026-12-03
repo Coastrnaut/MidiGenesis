@@ -16,7 +16,7 @@ Research data only.
 **Primary Dependencies**: none required (no candidate, no search)
 **Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R4), `lit/search-log-C07.jsonl`
 **Testing**: Python -I validators: JSON parses; C07-R4 >= 3 counted, >= 1 direct; no contrary entry duplicates both work_key and locator of another; argument_note <= 4 sentences and names the derivative status and the completion cost
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
 **Performance Goals**: n/a
 **Constraints**: writes only in the lit files; Phase B waits for "proceed"

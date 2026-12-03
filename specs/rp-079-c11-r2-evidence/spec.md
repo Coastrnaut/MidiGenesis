@@ -65,6 +65,26 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   fallback. Bare `cache_file` names resolve against `docs/pdf/` first.
 - Q: (Lead decision) Which labels apply? → A: Round-2 review labels win over worker fields; every merged link gets
   `music_domain` (false for all four); a scout directness that the implementer changes is kept in `directness_scout`.
+- Q (checklist review 2026-12-03): Do later review rounds and red-team merges change this feature's targets? → A: No.
+  The FRs and SCs here judge what RP-079 delivered (its four decisions, log lines and the `argument_note` as first
+  written). Review rounds 3-7 (`lit/review-round3-C11.json`..`review-round7-C11.json`) later dropped ReasonIF from
+  C11-R2 (screening row "RP-079 round 3": fails the why test), moved Cai et al. into C11-R2 `contrary`, and the RP-148
+  red team merged Reddy and Zhang et al. (`merged_from: "redteam-RP-148"`); those changes and the rewritten note are
+  governed by their review files. The 4-sentence `argument_note` limit applies to the note as first written; FR-001's
+  counts are judged on the reviewed state in `claim-evidence-matrix.csv`.
+- Q (checklist review 2026-12-03): What does "measures provider budget enforcement" mean? → A: The work's locator
+  reports requests sent to named provider APIs with a budget parameter set (maximum output tokens, thinking or
+  reasoning budget, effort level) and measures whether the served output, reported usage or billing stays within it. A
+  work that only quotes provider documentation, simulates billing, or tests instruction-level length compliance (ReasonIF,
+  CoIn) does not measure it.
+- Q (checklist review 2026-12-03): How is SC-003's budget part judged? → A: A budget statement is any clause of the note
+  about budget, token-limit or thinking-budget controls. It passes when every work it cites measures provider budget
+  enforcement (above) or when it says "documented, not measured" and cites the documenting work as documentation only
+  (Tran and Kiela, partial). Works named elsewhere in the note pass when they are C11-R2 links counted in the matrix,
+  items merged by this task, or existing C11-R2 contrary items named as concessions.
+- Q (checklist review 2026-12-03): How is OpenAlex used? → A: Only with the key from `openalex_key` sent as a bearer
+  header, never printed, logged or stored. On HTTP 429 no keyless or anonymous OpenAlex call is made; identity is then
+  checked on Crossref, DataCite, the arXiv API or Europe PMC and the 429 is logged in `lit/search-log-C11.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,6 +138,8 @@ budget controls; otherwise it keeps the "documented, not measured" wording.
   stated in `limitations`.
 - A cached PDF hash differs from the record, or the cache file is missing in `docs/pdf/`: drop and log, or re-fetch
   from the lawful OA source and record the new hash only if the locator text still matches.
+- The locator does not support the finding as paraphrased: the finding is corrected from the text read, or the
+  candidate is dropped (checklist review 2026-12-03; same rule as RP-078).
 - ReasonIF has no arXiv ID: identity via Crossref and the ACL Anthology page; full text from the Anthology PDF.
 - A candidate fits another C11 reason better: CoIn (cost-record verifiability) is verified here and merged into C11-R3
   `contrary`, with the reassignment logged under RP-079 and RP-080.
@@ -145,7 +167,8 @@ budget controls; otherwise it keeps the "documented, not measured" wording.
   writes; `.specify/feature.json` untouched.
 - **FR-010**: Merged items MUST stay unreviewed until the lead's re-review; the task ends "implemented, awaiting
   re-review".
-- **FR-011**: Quotes MUST be under 15 words; open-access full text only.
+- **FR-011**: Quotes MUST be under 15 words; open-access full text only; no paywall bypass; the OpenAlex key only as
+  a bearer header, with no keyless OpenAlex call on HTTP 429 (see Clarifications).
 
 ### Key Entities
 

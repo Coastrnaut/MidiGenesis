@@ -66,6 +66,60 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
 - Q: Which counting rule closes C04-R4? → A: FR-001 (counted links only). The feature ends "implemented, awaiting re-review" and records counted-now vs merged-pending. Cassandra and TeamWATCH move to `removed_links` with their full entries and review verdicts preserved.
 
+### Session 2026-12-03 (checklist review 2026-12-03)
+
+- Q (checklist review 2026-12-03): What are the five round-2 note fixes, each checkable on the note text (FR-006,
+  SC-003)? → A: (1) the note does not say Cassandra exposed conflicts; (2) it does not say TeamWATCH tests scheduling
+  (reactive awareness only); (3) it says NP-Bench's live result bundles up-front timing with exact contract
+  information; (4) it says the scheduling mechanism rests on one single-author preprint, or names the second study
+  that now supports it; (5) it concedes that reactive detection tied the planner on sequential dependencies (NP-Bench
+  Sec 6.1). Each is present or absent in the text.
+- Q (checklist review 2026-12-03): Must each merged link say which half of the reason it supports? → A: Yes. Its
+  `entailment` names the half: exposure of conflicts by declared scopes or a schedule, or the contrast half (conflicts
+  left to integration persist unseen); STALE is mainly the contrast half (see above).
+- Q (checklist review 2026-12-03): What does "supports the reason as worded" (FR-001) mean for STALE's oracle message?
+  → A: A link supports the reason as worded when its controlled contrast makes declared scopes, declared changes or a
+  schedule visible before integration and reports fewer or earlier-detected conflicts. STALE's informed arm is an oracle
+  message, so it supports declared-change visibility only, as its entailment and limitations state; it is not evidence
+  for scheduling itself.
+- Q (checklist review 2026-12-03): Which directness rule labels NP-Bench and STALE? → A: The lead decision above
+  (mechanism tested in LLM agents or applications): both are direct and `music_domain: false`; this replaces the
+  earlier report-the-mismatch default.
+- Q (checklist review 2026-12-03): Is "precondition for clean parallel integration, not evidence of a multi-agent
+  benefit" required wording? → A: Required meaning, not exact words: the note must present scheduling or declared scopes
+  as a precondition for clean integration of parallel work and must not present them as showing that separate agents
+  beat one agent.
+- Q (checklist review 2026-12-03): Is the NP-Bench exception to the one-list rule consistent with Cassandra and RP-050?
+  → A: Yes. The one-list rule (here and in RP-050) forbids the same finding in both lists; NP-Bench is in `links` for
+  its scheduled-vs-uncoordinated result and in `contrary` for a different finding and section (the Sec 6.1
+  sequential-dependency tie). Cassandra has one finding and so sits in `contrary` only.
+- Q (checklist review 2026-12-03): Is HMAS treated consistently with RP-051? → A: Yes: C04-R4 cites HMAS-2 (local
+  agents checking the central plan expose collisions before execution), C04-R2 cites HMAS-1 (a central plan priming
+  concurrent agents); both are indirect robotics analogues from the same Table I.
+- Q (checklist review 2026-12-03): When is the reason reworded or retired, by whom, and what is kept? → A: Only if
+  verification drops NP-Bench and no candidate tests explicit scheduling (Edge Cases and the Clarification above
+  agree). The worker writes the new `revised_text` ("declared scopes and visible changes") or sets status `retired`;
+  the original wording stays in `text`, dropped evidence moves to `removed_links`, and the lead's re-review accepts or
+  returns the change. Rewording by later review rounds is governed by their review files.
+- Q (checklist review 2026-12-03): Can SC-002 be judged without the lead's re-review? → A: No, and that limit is stated:
+  the worker records counted-now vs merged-pending in the reason's `counting` field; whether SC-002 is met is read from
+  the lead's re-review and the matrix `tools/integrate.py` writes.
+- Q (checklist review 2026-12-03): What if CodeCRDT's semantic-conflict estimate is too weak? → A: It is still merged
+  (to `contrary`) for its verified textual-vs-semantic finding, with the unreliable rate (manual inspection of 60 of
+  600 runs, inconsistent percentages) stated in its finding and limitations; it is dropped only if the finding itself
+  fails verification.
+- Q (checklist review 2026-12-03): Is the music no-direct trail required although coding studies are direct? → A: Yes.
+  FR-002 asks for direct status under the lead's definition and, separately, a `no_direct_search` trail when no music
+  study exists, so the note can state the music-domain gap.
+- Q (checklist review 2026-12-03): Access rules? → A: As FR-009 plus: the OpenAlex key is sent only as a bearer header,
+  never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made, Crossref, DataCite, the arXiv
+  API or Europe PMC are used instead and the 429 is logged in `lit/search-log-C04.jsonl`.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
+  (`lit/review-round3-C04.json`..`review-round6-C04.json`) and the RP-141 red-team merges (`merged_from:
+  "redteam-RP-141"`) later added CooperBench, moved RoCo to `removed_links` and rewrote the note; SC-001 is this
+  feature's snapshot. The 4-sentence `argument_note` limit (FR-006) applies to the note as first written by this
+  feature; later review rounds and red-team merges are governed by their review files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The replaced reason rests on more than one weak preprint, or is narrowed honestly (Priority: P1)
