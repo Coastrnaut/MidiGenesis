@@ -135,10 +135,12 @@ def round_bounds(ledger: dict) -> list[tuple[int, int, int]]:
     round 1 is everything before the first block."""
     blocks = sorted((int(k[5:]), b) for k, b in ledger.items() if re.fullmatch(r"round\d+", k) and isinstance(b, dict))
     out = []
-    for n, b in blocks:
+    for k, (n, b) in enumerate(blocks):
         if not out and n > 1:
             out.append((1, 1, b["baseline_count"]))
-        out.append((n, b["baseline_count"] + 1, b["baseline_count"] + b["new_count"]))
+        # MG-612: a round ends where the next round's baseline starts (Round 4 includes its owner amendment MG-611)
+        hi = blocks[k + 1][1]["baseline_count"] if k + 1 < len(blocks) else b["baseline_count"] + b["new_count"]
+        out.append((n, b["baseline_count"] + 1, hi))
     return out
 
 

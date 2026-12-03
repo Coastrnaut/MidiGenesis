@@ -1,0 +1,15 @@
+speckit-analyze MG-612 (2026-12-02), read-only pass over spec.md, plan.md, tasks.md, checklists, constitution.
+Findings:
+ C1 HIGH   plan.md D3: round4_records takes every plan entry after MG-581; once the Round 5 entries are in the cumulative
+           plan, the Round 4 extend (kept for history/tests) would see MG-612..MG-643 as unexpected Round 4 IDs. Plan D3
+           already bounds round entries to first..last; tasks T007/T013 cover it. No artifact edit needed.
+ C2 HIGH   plan.md D2: declared_total adds MG-611 to the largest block total, giving 644 with a round5 block (validator
+           would reject every extended ledger). Plan D2 and spec FR-005 fix it (amendments only while round4 is newest);
+           T002 asserts 643.
+ I1 MEDIUM tasks.md T018 regenerates docs/release/final-reconciliation.*, which no FR names; justified by research R6
+           (the Round 4 plan path in the rounds table changes) and covered by governance.final_reconcile_check. Accepted.
+ I2 MEDIUM Round 4 audit plan-document key renamed active -> round4 (plan D5); only its own test file depends on it. Accepted.
+ U1 LOW    SC-003 "every governance check green" excludes binary-dependent checks (docs.check, workspace oracles) in a slot
+           without built binaries; stated in spec Assumptions and checklist CHK012.
+Coverage: FR-001..FR-016 and FR-007a each mapped to >=1 task (100%); SC-001..SC-005 mapped to T002/T003/T019/T020.
+Tasks: 21. Constitution conflicts: 0. Critical: 0. Duplications: 0. Ambiguities: 0 open.
