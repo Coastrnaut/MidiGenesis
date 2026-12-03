@@ -267,6 +267,10 @@ ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models)
     return s;
 }
 
+ModelSelection selectPinnedModel(const std::vector<ListedClaudeModel>&, std::string_view) { return {}; }  // red-phase stub
+
+void ClaudeConnector::setPinnedModel(std::string id) { pinned_ = std::move(id); }
+
 std::string connectErrorName(ConnectErrorKind k) {
     switch (k) {
         case ConnectErrorKind::None: return "none";

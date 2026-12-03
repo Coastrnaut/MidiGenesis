@@ -42,7 +42,9 @@ struct AuditRecord {
     std::string provider;
     std::string providerKind;
     bool mock = false;
-    std::string model;
+    std::string model;           // the model id the provider served (its answer's model), else the requested id
+    std::string requestedModel;  // fix 2026-12-03: the requested (e.g. pinned) id when it differs from `model`; JSON
+                                 // "requested_model", written only then (older audits without it read as equal)
     std::string schemaHash;
     std::string requestHash;
     std::string responseHash;  // empty for failures

@@ -130,6 +130,21 @@ int auditStep() {
     auto other = request();
     other.turns[0].text = "different";
     CHECK(ReplayProvider(back.value()).send(other).failure.code == "replay.diverged");
+    // Fix 2026-12-03 (paper item 3): the record keeps the model id the provider actually served; when it differs from
+    // the requested (pinned) id, the requested id is kept beside it so the mismatch is visible.
+    CHECK(audit.records[0].model == "check-model" && audit.records[0].requestedModel.empty());
+    CHECK(!auditToJson(audit)["records"].asArray()[0].contains("requested_model"));
+    auto served = ok();
+    served.model = "check-model-20261201";
+    ScriptedModelProvider aliased("scripted", localCompatibleCapabilities(false), {served});
+    SessionAudit a2;
+    RecordingProvider rec2(aliased, a2, false, PrivacyPolicy{});
+    CHECK(rec2.send(request()).ok && a2.records.size() == 1);
+    CHECK(a2.records[0].model == "check-model-20261201" && a2.records[0].requestedModel == "check-model");
+    const auto j2 = auditToJson(a2);
+    CHECK(j2["records"].asArray()[0]["requested_model"].asString() == "check-model");
+    const auto back2 = auditFromJson(j2);
+    CHECK(back2.ok() && back2.value().records[0].requestedModel == "check-model");
     return 0;
 }
 }  // namespace
