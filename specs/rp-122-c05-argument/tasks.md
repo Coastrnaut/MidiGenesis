@@ -67,3 +67,12 @@ T002 matrix/register collection || T003 experiment collection
 ## Implementation Strategy
 
 MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file once at T010.
+
+## Phase 7: Convergence
+
+- [X] T013 Add the system's own failure modes from docs/lab/paper/manuscript.md to the counterargument of docs/lab/paper/argument-nodes/C05.md: MCP diagnosis tool misleading on 2 of 4 songs (exploratory); 0 tool calls for Claude at effort low (MG-375) and for Qwen (P1a, MG-607); tool use cost 2.3 times as much (MG-375); state that "fewer, not zero" is untested for musical tools per FR-004 (partial)
+- [X] T014 Reword tau-bench ("actions passing the available checks can still be wrong", gpt-4o 61% retail, 35% airline) and ToolBeHonest (diagnostic score on built-to-fail tasks) in docs/lab/paper/argument-nodes/C05.md per FR-003 (contradicts)
+- [X] T015 Reconcile the R2 warrant in docs/lab/paper/argument-nodes/C05.md with X4 deviation 7 (the tested commit path replaces the whole score); add Diff-XYZ (applicability only) and AI Chains (attribution by inspection) to the warrant per FR-003 (contradicts)
+- [X] T016 Add the X4 caveats (one command-line principal, no AI actor, false refusals under locks untested, cluster Wilson 0.68-1.00, harness committed after the run) and say "exit codes 5 and 7" in docs/lab/paper/argument-nodes/C05.md per FR-005 (partial)
+- [X] T017 Update the final wording with the reviewer's revised-claim tail, remove the stale "(pending re-review)" markers and open items, keep the body <= 275 words in docs/lab/paper/argument-nodes/C05.md per FR-010/FR-011/SC-002 (partial)
+- [X] T018 Re-run quickstart checks 1-7 and the trace table; record in SCRATCH/verify-node.md per SC-003 (partial)

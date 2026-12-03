@@ -72,4 +72,18 @@ MVP = US1 (music link). Then US2, US3.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Lead: reconcile FR-005/SC-002 and the RP-057 clarify defaults (Cococo direct, AI Chains indirect) with the 2026-12-03 decision as applied in reasons[3] of docs/lab/paper/lit/C05.json (Cococo indirect + music_domain true; AI Chains direct under the C04-C06 label); confirm or swap the labels at re-review (contradicts)
+- [X] T015 Lead: reconcile FR-005/SC-002 and the RP-057 clarify defaults (Cococo direct, AI Chains indirect) with the 2026-12-03 decision as applied in reasons[3] of docs/lab/paper/lit/C05.json (Cococo indirect + music_domain true; AI Chains direct under the C04-C06 label); confirm or swap the labels at re-review (contradicts) — closed by T021 (review-round3-C05 confirms the labels)
+
+## Phase 8: Convergence
+
+- [X] T016 Move AGDebugger from reasons[3].contrary to reasons[3].links of docs/lab/paper/lit/C05.json with `stance: "mixed"` and bearing "log inspection localizes errors (Part 1: six participants identified the main errors; about 10 of 15 minutes spent reading) but is slow, and steering to the exact answer is harder still (2 of 8)"; update its screening row in docs/lab/paper/lit/screening-C05.csv per FR-002 (contradicts)
+- [X] T017 Mark Cococo in reasons[3].links of docs/lab/paper/lit/C05.json as a labelled music analogy, not countable (generation granularity, non-LLM Coconet, two quotes) per FR-002 (partial)
+- [X] T018 Restrict the AI Chains entailment in reasons[3].links of docs/lab/paper/lit/C05.json to qualitative attribution by inspection (steps as unit tests); drop the transparency and preference numbers from the entailment per FR-002 (partial)
+- [X] T019 Rewrite reasons[3].argument_note in docs/lab/paper/lit/C05.json: counted ReAct, MAST, Who&When, AI Chains; Cococo only as labelled analogy; AGDebugger as mixed (inspection works but is slow); concede Who&When step accuracy per FR-007 (contradicts)
+- [X] T020 Log at least one music trace-diagnosis query (OpenAlex) in docs/lab/paper/lit/search-log-C05.jsonl tagged RP-057 per FR-008 (missing)
+- [X] T021 Close T015: review-round3-C05 confirms Cococo indirect (music_domain true) and AI Chains direct per FR-005 (partial)
+- [X] T022 Re-run verify.py C05-R4 and record in SCRATCH/verify-r4.md per SC-004 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T023 Lead: accept or cap the C05-R4 link count in docs/lab/paper/lit/C05.json (6 entries: 4 countable ReAct, MAST, Who&When, AI Chains; 2 context Cococo analogy and AGDebugger mixed, moved from contrary per review-round3-C05) against FR-006's limit of 5 (contradicts)

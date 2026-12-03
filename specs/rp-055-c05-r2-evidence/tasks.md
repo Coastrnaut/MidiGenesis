@@ -73,4 +73,11 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-055); if a field is still wanted, add a one-line `no_direct_search` to reasons[1] of docs/lab/paper/lit/C05.json per FR-007 (contradicts)
+- [X] T015 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-055); if a field is still wanted, add a one-line `no_direct_search` to reasons[1] of docs/lab/paper/lit/C05.json per FR-007 (contradicts) — closed by T018 (review-round3-C05: no field needed, trail adequate)
+
+## Phase 8: Convergence
+
+- [X] T016 Rewrite reasons[1].argument_note in docs/lab/paper/lit/C05.json without "MidiGenesis edits are bounded by bar ranges": state that the commit path tested in X4 replaces the whole score (experiments.md deviation 7), so the analogy to range-bounded edits must name a bounded path or not be claimed; Diff-XYZ cited only for "can be applied mechanically" per FR-006 (contradicts)
+- [X] T017 Update the Diff-XYZ entry in reasons[1].links of docs/lab/paper/lit/C05.json: venue "NeurIPS 2025 Workshop: Deep Learning for Code in the Agentic Era"; finding cites Diff Generation EM for search-replace (Claude 4 Sonnet 0.94, GPT-4.1 0.95, GPT-4o 0.73, Qwen2.5-Coder-7B 0.28, raw Table 5 read by the worker); entailment limited to "can be applied mechanically" and to search-replace vs udiff (not a general line-number rule) per FR-011 (partial)
+- [X] T018 Close T015: review-round3-C05 rules that C05-R2 needs no `no_direct_search` field (SWE-agent direct) and that the RP-055 music-gap trail is adequate per FR-007 (partial)
+- [X] T019 Re-run verify.py C05-R2 and record in SCRATCH/verify-r2.md per SC-004 (partial)
