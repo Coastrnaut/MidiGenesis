@@ -91,3 +91,41 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
   interval vocabulary, so those chance repeats disappear; keeping the basic idea and repetition identical (done) is not
   enough. Reaching 0.7 would need the sentence to reuse material across sentences or to repeat its continuation
   pattern, which changes the engine's musical design (proposal, not done here).
+
+## D9 - Owner-directed sentence redesign (amendment 2026-12-03)
+- **Decision**: adopt research variant C-sec with hybrid shifts (docs/lab/mg621-sentence/README.md): per engine call
+  the first sentence's fitted basic idea is reused by every basic-idea and repetition statement; the continuation is
+  three fragments of it (F3 replaces the approach line); each statement takes the exact or scale-step shift with the
+  most strong-beat chord tones (exact on ties, then the smaller shift); a fragment never repeats the previous fragment's
+  pitches.
+- **Rationale**: the research emulation on real engine output gave 0.938 chord tones (worst song 0.865) and 0.869
+  recurrence (worst run 0.805), the only variant family that clears both targets within one section; exact-only
+  shifts miss the per-song chord-tone floor (few in-scale transpositions), scale-step-only shifts lose designed
+  recurrence; hybrid keeps both.
+- **Alternatives** (all measured by research): fragments only (B, Bplus: recurrence 0.57-0.63), presentation reuse
+  only (A, A-sec: 0.57-0.66), cross-section reuse (C: 0.970, deferred - needs a song-level theme stream and its own
+  opt-in parameter), snap after reuse (breaks the designed restatements), joint per-note fit across statements (J:
+  misses 0.85).
+- **Guards**: the research guard recommendation is adopted as SC-006: absolute recurrence floor kept and raised to a
+  0.75 mean, relative guard (snap-on >= snap-off - 0.02), design restatement check, anti-loop cap of one consecutive bar
+  copy; no cap on repeated span length (song form repeats whole sections).
+- **Measured in the engine** (lab songs x seeds 1-3, .autonomy/evidence/MG-621/measure_snap_redesign.txt and
+  measure_sentence_guards.txt; symbolic guards only, nobody listened):
+  - phrase_sentence defaults, snap 1: strong-beat chord tones 0.941 (lowest song 0.871), motif recurrence 0.868
+    (lowest run 0.805), snap off 0.702 (relative guard 0.868 >= 0.682), max consecutive bar copies 0, bar copies 0.654,
+    longest exact repeat 9.0 bars. Research emulation: 0.938 / 0.865 / 0.869 / 0.805; was 0.884 / 0.481 with D8.
+  - unit_bars 4, snap 1: 0.978 / 0.752 (was 0.985 / 0.651). On the 8-bar lab sections a 16-bar sentence keeps only its
+    basic idea and repetition, so the redesign changes little there; it stays 0.034 below its own snap-off recurrence
+    (0.786; the relative guard is part of SC-006 for the defaults only).
+  - Not in the acceptance, reported: unit_bars 1 0.985 / 0.915 (2 consecutive bar copies, as with snap off);
+    unit_bars 3 0.897 / 0.612 (snap off 0.645; lowest run 0.431); phrase_compound_period 0.928 (lowest song 0.802) /
+    0.824 (snap off 0.808).
+  - The other four chord-blind engines are unchanged (antecedent_consequent 1.000/0.956, motif_interpolation
+    1.000/0.923, motif_interval_contraction 1.000/0.904, motif_sequence_up 0.881/0.707, length 3 0.958/0.713).
+  - Snap off: 72 of 72 compiled projects (six engines x four songs x three seeds) have identical notes on every track
+    against the pre-change binary (sha256 in redesign-baseline.txt); docs/catalog/fixtures.json unchanged.
+  - Fixtures: no committed fixture or fingerprint uses `chord_snap = 1` on a phrase_* engine (searched tests/,
+    docs/catalog/, tests/fixtures/), so no hash was re-baselined; the core check's synthetic floors moved from
+    0.78 / 0.42 to 0.90 / 0.62 (measured 0.944 / 0.666).
+- **Follow-ups**: cross-section reuse (variant C) behind its own opt-in parameter; unit_bars 3 recurrence (fragments of
+  1.5 bars cut across bar lines); the free-note snap could also keep the note before the cadence a fragment note.

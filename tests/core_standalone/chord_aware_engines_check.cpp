@@ -10,6 +10,8 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/random.h"
@@ -34,6 +36,8 @@ const char* const kChordBlind[] = {"antecedent_consequent", "motif_interpolation
 std::map<std::string, double> acceptanceParams(const std::string&) { return {}; }
 // Engines whose snap works per statement (motif copies / sentence materials move as a whole) rather than per note.
 bool statementSnap(const std::string& id) { return id == "motif_sequence_up" || id == "phrase_sentence"; }
+// Engines redesigned under chord_snap by the owner amendment of 2026-12-03 (basic idea reused, fragment continuation).
+bool sentenceDesign(const std::string& id) { return id == "phrase_sentence" || id == "phrase_compound_period"; }
 std::map<std::string, double> with(std::map<std::string, double> p, const char* k, double v) {
     p[k] = v;
     return p;
@@ -181,12 +185,18 @@ int checkSnap() {
                 CHECK(okNone && ok0 && ok1);
                 // Off is the default output; on keeps timing, velocity and off-beat notes, and stays in the register.
                 CHECK(gen::catalogFingerprint(off) == gen::catalogFingerprint(none));
+                if (sentenceDesign(id)) {
+                    // Owner amendment 2026-12-03: later sentences restate the first sentence's basic idea (its rhythm
+                    // too) and the third fragment replaces the approach line, so only the register is kept.
+                    for (const auto& n : on) CHECK(n.pitch >= c.low && n.pitch <= c.high);
+                } else {
                 CHECK(on.size() == off.size());
                 for (std::size_t i = 0; i < on.size(); ++i) {
                     CHECK(on[i].start == off[i].start && on[i].duration == off[i].duration && on[i].velocity == off[i].velocity);
                     // A moved note stays in the register and within an octave of where it was (a statement shift of up to
                     // three scale steps, plus the note snap for the free notes of the phrase engines).
                     CHECK(on[i].pitch == off[i].pitch || (on[i].pitch >= c.low && on[i].pitch <= c.high && std::abs(on[i].pitch - off[i].pitch) <= 12));
+                }
                 }
                 ctSum += strongChordTones(*c.ctx, on);
                 recSum += motifRecurrence(on);
@@ -203,11 +213,13 @@ int checkSnap() {
         // Acceptance (CT >= 0.85, recurrence >= 0.7) is measured on the lab songs by measure_snap.py. These two synthetic
         // contexts are a regression guard with floors just below the measured values (defaults, seeds 1-3): the
         // note-snap engines CT >= 0.85 and recurrence >= 0.7; motif_sequence_up CT 0.907 / recurrence 0.595 (floors
-        // 0.85 / 0.55); phrase_sentence CT 0.809 / recurrence 0.457 (floors 0.78 / 0.42). The statement-snap engines must
-        // also recur more than a plain note snap of the same output (MG-621 research D7).
+        // 0.85 / 0.55); phrase_sentence, redesigned by the owner amendment of 2026-12-03 (basic idea reused, fragment
+        // continuation; was 0.809 / 0.457 with the D8 statement snap), CT 0.944 / recurrence 0.666 (floors 0.90 / 0.62;
+        // the 8-bar fixture holds a single sentence, so less recurs than on the lab songs). The statement-snap engines
+        // must also recur more than a plain note snap of the same output (MG-621 research D7).
         const std::string sid = id;
-        const double ctFloor = sid == "phrase_sentence" ? 0.78 : 0.85;
-        const double recFloor = sid == "phrase_sentence" ? 0.42 : sid == "motif_sequence_up" ? 0.55 : 0.7;
+        const double ctFloor = sid == "phrase_sentence" ? 0.90 : 0.85;
+        const double recFloor = sid == "phrase_sentence" ? 0.62 : sid == "motif_sequence_up" ? 0.55 : 0.7;
         if (ct < ctFloor || rec < recFloor) ++weak;
         if (statementSnap(id) && !(rec > recNoteSum / runs)) {
             std::fprintf(stderr, "%s: statement snap recurrence %.3f is not above the note snap's %.3f\n", id, rec, recNoteSum / runs);
@@ -347,13 +359,128 @@ int checkSpan() {
     }
     return 0;
 }
+
+// ---- MG-621 owner amendment 2026-12-03: sentence redesign under chord_snap (FR-014..FR-017) ----
+// Scale index and chromatic offset of a pitch (the largest scale pitch at or below it).
+std::pair<int, int> scaleStep(const gen::Context& ctx, int pitch) {
+    auto s = ctx.scale();
+    for (int p = pitch; p > pitch - 12; --p)
+        if (theory::inScale(p, ctx.key.tonic, s)) {
+            int count = 0;  // scale pitches from 0 up to p
+            for (int q = 0; q < p; ++q) count += theory::inScale(q, ctx.key.tonic, s) ? 1 : 0;
+            return {count, pitch - p};
+        }
+    return {0, 0};
+}
+
+std::vector<Note> window(const std::vector<Note>& notes, Tick a, Tick b) {
+    std::vector<Note> v;
+    for (const auto& n : notes) if (n.start >= a && n.start < b) v.push_back(n);
+    return v;
+}
+
+// True when `st` restates the first st.size() notes of `cell`: same onsets (relative to their starts) and either the
+// same semitone pattern (exact shift) or the same scale-step pattern with the same chromatic offsets (scale-step shift).
+bool restates(const gen::Context& ctx, const std::vector<Note>& cell, Tick cellStart, const std::vector<Note>& st, Tick stStart) {
+    if (st.empty() || st.size() > cell.size()) return false;
+    bool semis = true, steps = true;
+    for (std::size_t i = 0; i < st.size(); ++i) {
+        if (st[i].start - stStart != cell[i].start - cellStart) return false;
+        if (i == 0) continue;
+        if (st[i].pitch - st[i - 1].pitch != cell[i].pitch - cell[i - 1].pitch) semis = false;
+        auto a = scaleStep(ctx, st[i].pitch), b = scaleStep(ctx, st[i - 1].pitch), c = scaleStep(ctx, cell[i].pitch), d = scaleStep(ctx, cell[i - 1].pitch);
+        if (a.first - b.first != c.first - d.first || a.second != c.second || b.second != d.second) steps = false;
+    }
+    return semis || steps;
+}
+
+// Longest run of bars that each copy the bar before (pitches, onsets within the bar, durations), the research guard.
+int consecutiveBarCopies(const gen::Context& ctx, const std::vector<Note>& notes, int bars) {
+    std::vector<std::vector<std::tuple<Tick, Tick, int>>> sig(static_cast<std::size_t>(bars));
+    for (const auto& n : notes) {
+        int b = ctx.timeMap.tickToBar(n.start).bar;
+        if (b >= 0 && b < bars) sig[static_cast<std::size_t>(b)].push_back({n.start - ctx.barTick(b), n.duration, n.pitch});
+    }
+    int run = 0, best = 0;
+    for (int b = 1; b < bars; ++b) {
+        const auto& cur = sig[static_cast<std::size_t>(b)];
+        if (!cur.empty() && cur == sig[static_cast<std::size_t>(b - 1)]) best = std::max(best, ++run);
+        else run = 0;
+    }
+    return best;
+}
+
+int checkSentenceDesign() {
+    const gen::Context fixture = gen::catalogFixtureContext();
+    const gen::Context waltz = makeContext(7, "major", 3, {"I", "IV", "V", "I", "vi", "IV", "V", "I"}, 16);
+    struct Case { const gen::Context* ctx; int low, high; };
+    const Case cases[] = {{&fixture, 60, 91}, {&waltz, 62, 86}};
+    int failures = 0, statements = 0;
+    for (const char* id : {"phrase_sentence", "phrase_compound_period"})
+        for (const auto& c : cases)
+            for (std::uint64_t seed : {1u, 2u, 3u, 4u, 5u}) {
+                bool ok = false;
+                auto notes = runOk(id, input(*c.ctx, 16, c.low, c.high, {{"chord_snap", 1}}), seed, ok);
+                CHECK(ok && !notes.empty());
+                const int u = 2;  // unit_bars default
+                auto bar = [&](int b) { return c.ctx->barTick(b); };
+                const auto cell = window(notes, bar(0), bar(u));
+                CHECK(!cell.empty());
+                for (int s0 : {0, 4 * u}) {
+                    // basic idea and repetition: the whole cell; later sentences restate the first sentence's idea
+                    for (int unit : {0, 1}) {
+                        if (s0 == 0 && unit == 0) continue;
+                        const auto st = window(notes, bar(s0 + unit * u), bar(s0 + unit * u + u));
+                        ++statements;
+                        if (st.size() != cell.size() || !restates(*c.ctx, cell, bar(0), st, bar(s0 + unit * u))) {
+                            std::fprintf(stderr, "%s seed %llu: statement at bar %d does not restate the basic idea\n", id,
+                                         static_cast<unsigned long long>(seed), s0 + unit * u);
+                            ++failures;
+                        }
+                    }
+                    // continuation F1, F2 and F3 (instead of the approach line): the cell's first half; the note before
+                    // the cadence is re-voiced by the cadence rule, so F3 is compared without it
+                    std::vector<Note> prev;
+                    for (int f = 0; f < 3; ++f) {
+                        const Tick a = bar(s0 + 2 * u) + f * (bar(u) - bar(0)) / 2, b = a + (bar(u) - bar(0)) / 2;
+                        auto st = window(notes, a, b);
+                        if (f == 2 && st.size() > 1) st.pop_back();
+                        ++statements;
+                        if (!restates(*c.ctx, cell, bar(0), st, a)) {
+                            std::fprintf(stderr, "%s seed %llu: fragment %d of the sentence at bar %d is not the basic idea's opening\n", id,
+                                         static_cast<unsigned long long>(seed), f + 1, s0);
+                            ++failures;
+                        }
+                        // anti-loop: a fragment never takes the previous fragment's pitches
+                        if (!prev.empty() && prev.size() >= st.size()) {
+                            bool same = true;
+                            for (std::size_t i = 0; i < st.size(); ++i) same = same && st[i].pitch == prev[i].pitch;
+                            if (same) {
+                                std::fprintf(stderr, "%s seed %llu: fragment %d repeats the previous fragment\n", id, static_cast<unsigned long long>(seed), f + 1);
+                                ++failures;
+                            }
+                        }
+                        prev = st;
+                    }
+                }
+                const int copies = consecutiveBarCopies(*c.ctx, notes, 16);
+                if (copies > 1) {
+                    std::fprintf(stderr, "%s seed %llu: %d consecutive bar copies\n", id, static_cast<unsigned long long>(seed), copies);
+                    ++failures;
+                }
+            }
+    std::printf("sentence design: %d statements checked, %d failures\n", statements, failures);
+    CHECK(failures == 0);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(chord_aware_engines_check) {
     int failures = 0;
     struct Step { const char* name; int (*fn)(); };
     const Step steps[] = {{"snap", checkSnap}, {"cadence_fold", checkCadenceFold}, {"density_mode", checkDensityMode},
-                          {"fractional", checkFractional}, {"span", checkSpan}};
+                          {"fractional", checkFractional}, {"span", checkSpan},
+                          {"sentence_design", checkSentenceDesign}};
     for (const auto& s : steps) {
         int r = s.fn();
         std::printf("step %s: %s\n", s.name, r == 0 ? "ok" : "FAILED");
