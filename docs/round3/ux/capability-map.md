@@ -1257,6 +1257,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
 | `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |
 | `aiKeyRemove` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: deletes the credential and confirms it is gone |
+| `aiClaudePinnedModel` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-587 fix 2026-12-03: pinned Claude model id for Connect; empty = newest Opus; invalid ids refused |
 | `aiLocalDetect` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591/MG-589: looks for LM Studio on 127.0.0.1 only |
 | `aiLocalUseDetected` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, after a detection | 1 | MG-591/MG-589: "Use local model <name>"; nothing is sent |
 | `aiLocalSave` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: saves address, model and context length |
