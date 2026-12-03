@@ -15,6 +15,12 @@ target_link_libraries(mgl_core_check PRIVATE mg_core)
 mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
+# MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
+mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
+target_link_libraries(mgl_lint_check PRIVATE mg_core)
+mg_apply_flags(mgl_lint_check)
+add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
 
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
@@ -42,6 +48,12 @@ target_link_libraries(model_parameters_check PRIVATE mg_core)
 mg_apply_flags(model_parameters_check)
 add_test(NAME core.model_parameters COMMAND mg_core_tests model_parameters_check)
 set_tests_properties(core.model_parameters PROPERTIES PASS_REGULAR_EXPRESSION "model_parameters_check: OK")
+# MG-618: Qt-free hard gate reasons (every reason, PROGRAM-resolved and named ranges, REGISTER, per-track cap).
+mg_test_program(mg_core_tests gate_reasons_check core_standalone/gate_reasons_check.cpp)
+target_link_libraries(gate_reasons_check PRIVATE mg_core)
+mg_apply_flags(gate_reasons_check)
+add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
+set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
@@ -60,6 +72,12 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-614: generation specialists in the AI song session (per-track windows, guard facts, fair budget; mock only).
+mg_test_program(mg_core_tests specialist_roles_check core_standalone/specialist_roles_check.cpp)
+target_link_libraries(specialist_roles_check PRIVATE mg_mcp)
+mg_apply_flags(specialist_roles_check)
+add_test(NAME core.specialist_roles COMMAND mg_core_tests specialist_roles_check)
+set_tests_properties(core.specialist_roles PROPERTIES PASS_REGULAR_EXPRESSION "specialist_roles_check: OK")
 # MG-611 follow-up: resumable role tool loops (stable loop ids, replay, unknown-outcome decision, budget carry-over).
 mg_test_program(mg_core_tests role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
 target_link_libraries(role_loop_resume_check PRIVATE mg_core)
@@ -80,6 +98,18 @@ target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_D
 mg_apply_flags(mcp_core_check)
 add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
+
+# MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
+mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
+target_link_libraries(melody_guards_check PRIVATE mg_mcp)
+target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(melody_guards_check)
+add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
+set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
+mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
+target_link_libraries(melody_guard_sweep PRIVATE mg_core)
+mg_apply_flags(melody_guard_sweep)
 
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
@@ -1549,6 +1579,13 @@ function(mg_mgl_cli name expect args)
 endfunction()
 mg_mgl_cli(validate_ok 0 "mgl|validate|${MG_MGL_FX}/compile/reference.mgl" "-DREGEX=ok .*warnings=")
 mg_mgl_cli(validate_json_ok 0 "mgl|validate|${MG_MGL_FX}/valid/reference_plan.json")
+# MG-619: `mgl validate --lint` (exit 5 on lint errors, 0 with warnings only; plain validate unchanged).
+mg_mgl_cli(lint_p0_round0 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl|--lint" "-DREGEX=lint.range.role_gate.*fix: ")
+mg_mgl_cli(lint_p0_final 0 "mgl|validate|${MG_MGL_FX}/lint/p0/final_01_ignition.mgl|--lint" "-DREGEX=lint .* errors=0 warnings=0")
+mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_leads.mgl|--lint" "-DREGEX=lint.register.missing")
+mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
+mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
+mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
 mg_mgl_cli(validate_parse_error 4 "mgl|validate|${MG_MGL_FX}/cli/parse_error.mgl" "-DREGEX=mgl.parse.")
 mg_mgl_cli(validate_semantic_error 5 "mgl|validate|${MG_MGL_FX}/cli/semantic_error.mgl" "-DREGEX=mgl.sem.unknown_engine")
 mg_mgl_cli(validate_missing_file 3 "mgl|validate|${MG_MGL_OUT}/does-not-exist.mgl")
@@ -1587,6 +1624,17 @@ mg_mgl_cli(compile_unwritable 3 "mgl|compile|${MG_MGL_FX}/compile/reference.mgl|
 mg_mgl_cli(inspect 0 "mgl|inspect|${MG_MGL_FX}/transaction/project.mgl" "-DREGEX=engineCells.: 3")
 mg_mgl_cli(inspect_semantic_error 5 "mgl|inspect|${MG_MGL_FX}/cli/semantic_error.mgl")
 mg_mgl_cli(compile_with_base 0 "mgl|compile|${MG_MGL_FX}/compile/reference.mgl|--seed|8|--base|${MG_MGL_OUT}/a.mgproj|--out|${MG_MGL_OUT}/c.mid")
+# MG-618: a failed hard gate lists its reasons and names the instrument range it used (D1 bass, PROGRAM 38: 28..67).
+mg_mgl_cli(gate_d1_compile 0 "mgl|compile|${MG_MGL_FX}/gate/bass_d1.mgl|--out|${MG_MGL_OUT}/gate_d1.mid|--project|${MG_MGL_OUT}/gate_d1.mgproj"
+           "-DREGEX=gate: fail .[0-9]+ reasons?.*gate.range.*BASS: note D1 .26.*synth_bass range E1..G4 .28..67, from PROGRAM 38.. REGISTER D1..D3")
+mg_mgl_cli(gate_d1_analyze 0 "analyze|${MG_MGL_OUT}/gate_d1.mgproj" "-DREGEX=hardGatePassed.: false.*hardGateReasons.*28..67")
+mg_mgl_cli(gate_e1_compile 0 "mgl|compile|${MG_MGL_FX}/gate/bass_e1.mgl|--out|${MG_MGL_OUT}/gate_e1.mid|--project|${MG_MGL_OUT}/gate_e1.mgproj"
+           "-DREGEX=wrote " "-DNOTREGEX=gate: fail")
+mg_mgl_cli(gate_e1_analyze 0 "analyze|${MG_MGL_OUT}/gate_e1.mgproj" "-DREGEX=hardGatePassed.: true" "-DNOTREGEX=hardGateReasons")
+set_tests_properties(cli.mgl_gate_d1_compile PROPERTIES FIXTURES_SETUP mgl_gate_d1)
+set_tests_properties(cli.mgl_gate_d1_analyze PROPERTIES FIXTURES_REQUIRED mgl_gate_d1)
+set_tests_properties(cli.mgl_gate_e1_compile PROPERTIES FIXTURES_SETUP mgl_gate_e1)
+set_tests_properties(cli.mgl_gate_e1_analyze PROPERTIES FIXTURES_REQUIRED mgl_gate_e1)
 mg_mgl_cli(inspect_with_base 0 "mgl|inspect|${MG_MGL_FX}/compile/reference.mgl|--base|${MG_MGL_OUT}/a.mgproj" "-DREGEX=regenerate")
 set_tests_properties(cli.mgl_compile_with_base cli.mgl_inspect_with_base PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 mg_mgl_cli(revision_missing_project 3 "mgl|revision|${MG_MGL_FX}/compile/reference.mgl|${MG_MGL_OUT}/no-such.mgproj")
