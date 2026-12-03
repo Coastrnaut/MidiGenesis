@@ -27,20 +27,20 @@ implementation is complete. Depth: standard; audience: PR reviewer (lead).
 ## Requirement Consistency
 
 - [x] CHK011 - Is the override precedence rule consistent with the existing track-level "ENGINE beats THEME" rule? [Consistency, Research R4]
-- [ ] CHK012 - Is "range usage clamped to 1" consistent with the 0.02 match requirement for octave-doubled songs? [Consistency, Edge Cases, FR-006]
+- [x] CHK012 - Is "range usage clamped to 1" consistent with the 0.02 match requirement for octave-doubled songs? [Consistency, Edge Cases, FR-006]
 - [x] CHK013 - Is keeping the existing metric ids consistent with "single-lead songs unchanged" (FR-010, US1 scenario 3)? [Consistency]
 
 ## Acceptance Criteria Quality
 
 - [x] CHK014 - Is "editing a chorus theme changes them" measurable (which metrics, compared to what)? [Measurability, Spec §SC-002]
 - [x] CHK015 - Are round-trip criteria defined for text format, JSON form and repeat formatting? [Measurability, Spec §SC-004]
-- [ ] CHK016 - Is the fixture-preservation criterion explicit about which pinned hashes must stay unchanged and how changes are recorded? [Measurability, Spec §SC-005]
+- [x] CHK016 - Is the fixture-preservation criterion explicit about which pinned hashes must stay unchanged and how changes are recorded? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
 - [x] CHK017 - Are error requirements defined for unknown override themes and duplicate THEME items? [Coverage, Error States]
-- [ ] CHK018 - Are override THEME cases in inactive or muted sections addressed? [Edge Case, Spec Edge Cases]
-- [ ] CHK019 - Is the Bass-role exclusion for theme tracks justified and stated? [Edge Case, Spec §FR-002]
+- [x] CHK018 - Are override THEME cases in inactive or muted sections addressed? [Edge Case, Spec Edge Cases]
+- [x] CHK019 - Is the Bass-role exclusion for theme tracks justified and stated? [Edge Case, Spec §FR-002]
 - [x] CHK020 - Are phrases (not only themes) covered as override values? [Coverage, Edge Cases]
 
 ## Non-Functional, Invariants and Evidence
