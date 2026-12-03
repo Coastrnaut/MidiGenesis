@@ -1,7 +1,7 @@
 {
  "claim": "C15",
  "claim_text": "Explicit harmonic context and motifs can improve defined melody-structure measures.",
- "revised_claim": "Explicit harmonic context, motif/theme plans and register bounds make defined melody-structure measures (chord-tone and consonance ratios, theme recurrence, repetition structure, pitch span) controllable and checkable; the literature does not show that higher values of these measures mean better music.",
+ "revised_claim": "Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, theme recurrence, repetition structure) controllable and checkable, and explicit per-part pitch ranges make registral separation and part crossing checkable design constraints; the literature does not show that higher values of these measures mean better music, nor that range bounds reduce collisions in generated music. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C15-R1",
@@ -31,27 +31,6 @@
      "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312"
     },
     {
-     "work_key": "doi:10.1609/aaai.v32i1.11312",
-     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment",
-     "authors": "Hao-Wen Dong; Wen-Yi Hsiao; Li-Chia Yang; Yi-Hsuan Yang",
-     "year": 2018,
-     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 32",
-     "doi": "10.1609/aaai.v32i1.11312",
-     "arxiv": "1709.06298",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/1709.06298",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Section 'Objective metrics' (TD definition) and 'Analysis of Training Data'; Table 2",
-     "finding": "Tonal distance between pairs of tracks measured inter-track harmonicity; in the training data it rose slightly when bars of two tracks were randomly re-paired, and composer/hybrid models sharing inter-track latents had lower TD than independent 'jamming' generators.",
-     "entailment": "Shows a harmonic relation between parts is measurable and degrades when shared harmonic context is removed (shuffling or independent generation).",
-     "context": "Multi-track pop/rock piano-rolls (Lakh Pianoroll Dataset), GAN generation, 5 instrument families.",
-     "limitations": "Track-level harmonic distance from piano-rolls, not chord-labelled melody; GAN latent sharing is not an explicit chord symbol.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "78d6c79b68f2a3bd280fdb1a1d10f6cf47d4ec0867592c6ee0aa73ab5b3d2125"
-    },
-    {
      "work_key": "arxiv:2010.07518",
      "title": "Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",
      "authors": "Shuqi Dai; Huan Zhang; Roger B. Dannenberg",
@@ -63,14 +42,59 @@
      "url": "https://arxiv.org/abs/2010.07518",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 5, Fig. 6 and Fig. 7 (pp. 6-7)",
-     "finding": "In a corpus of popular songs, chord frequencies and melody pitch distributions conditioned on the I chord differed significantly by phrase and section position (e.g. scale degree 1 at section ends, 3 at phrase starts; V-I transition probability 0.89-0.94 at phrase/section ends vs 0.47 elsewhere).",
+     "locator": "Sec 5, Fig. 6 (chord distributions, t-tests) and Fig. 7 (melody pitches given the I chord), arXiv pp. 6-7",
+     "finding": "In a pop corpus, chord frequencies differed by phrase/section position (one-tailed t-tests against a position-free background, all P < .0001), and V-I transition probabilities were 0.84-0.94 at phrase and section ends vs 0.47 elsewhere. Melody pitch distributions given the I chord also shifted with position (degree 1 at section ends, degree 3 at phrase starts), reported descriptively without a test.",
      "entailment": "Melody pitch statistics conditioned on the underlying chord and position are measurable and structured, supporting chord context as a basis for pitch-relation measures.",
      "context": "POP909-style Chinese pop MIDI with chord annotations; automatic repetition-based phrase/section analysis (93% agreement with human labels reported).",
-     "limitations": "Single (Chinese pop) corpus; workshop/conference paper read as arXiv; descriptive statistics, no generation test.",
+     "limitations": "Single Chinese-pop corpus (POP909); workshop paper read as arXiv; descriptive statistics, no generation test; the melody-given-chord result is not significance-tested.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
+     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+     "revision": 2
+    },
+    {
+     "work_key": "doi:10.1109/access.2021.3065831",
+     "title": "Chord Conditioned Melody Generation With Transformer Based Decoders",
+     "authors": "Kyoyun Choi; Jonggwon Park; Wan Heo; Sungwook Jeon; Jonghun Park",
+     "year": 2021,
+     "venue": "IEEE Access 9:42071-42080",
+     "doi": "10.1109/access.2021.3065831",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1109/access.2021.3065831",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec V-A-2 (chord tone ratio) and Table 2, p. 42076",
+     "finding": "Chord tone ratio, the share of melody notes that belong to the chord sounding at their onset, was computed for 2,950 melodies per model generated on the test chord progressions: 71.42% in the human test data, 72.53% for CMT, and 50.43%, 68.82% and 63.19% for two baselines and EC2-VAE.",
+     "entailment": "Given explicit chord labels, a melody-chord pitch relation becomes a computable ratio that separates generators and can be compared with a human reference value.",
+     "context": "K-pop/lead-sheet melodies (EWLD), 8-bar melodies conditioned on chord progressions.",
+     "limitations": "Learned models, not rule-based generation; the ratio is a match-to-data measure, not quality; the paper's listening test is human perception of its own outputs.",
+     "directness": "direct",
+     "counterevidence": "Matching the human ratio (about 71%) rather than maximising it was the target; higher is not better.",
+     "cache_sha256": "00c8629ed405df77d70f865912381e406c8ab40eb4805252b50590e839346b85",
+     "revision": 2
+    },
+    {
+     "work_key": "arxiv:1907.05208",
+     "title": "Explicitly Conditioned Melody Generation: A Case Study with Interdependent RNNs",
+     "authors": "Benjamin Genchel; Ashis Pati; Alexander Lerch",
+     "year": 2019,
+     "venue": "Proc. 7th International Workshop on Musical Metacreation (MUME 2019), Charlotte (per arXiv comment)",
+     "doi": "",
+     "arxiv": "1907.05208",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1907.05208",
+     "version": "published (arXiv v1 read)",
+     "access": "full_text",
+     "locator": "Sec 5.2 (MGEval), Table 4, Fig. 4 and the t-test paragraph",
+     "finding": "Adding chord conditioning to melody RNNs changed generated pitch statistics measurably: aggregated MGEval scores favoured chord (and next-chord) conditioning for pitch-based features, with t-tests significant for chord and next-chord conditioning in both a folk and a bebop dataset.",
+     "entailment": "Explicit chord context has a measurable, testable effect on melodic pitch statistics, so chord context supplies the reference against which pitch relations are measured and controlled.",
+     "context": "Chord-annotated folk and bebop lead sheets; LSTM pitch/duration networks with ablated conditioning inputs.",
+     "limitations": "Workshop paper; MGEval features compare distributions to training data and are not chord-relative measures themselves; the authors' informal listening comments are not evidence of quality.",
+     "directness": "indirect",
+     "counterevidence": "Authors note MGEval improvements did not track the NLL trend and that better training fit did not necessarily improve musical properties.",
+     "cache_sha256": "bf02ec37388c9f5b95e7a9f97f867c96ed1d44dc30a62e80794ded8085c8f373",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -80,9 +104,17 @@
      "locator": "Sec 5.2, Table 1",
      "finding": "Methods with the highest chord-tone fit and consonance (template matching, HMM) were judged too conservative; deep models were closer to human values with more non-chord tones.",
      "bearing": "Chord-fit measures need style-relative targets; maximizing them is not an improvement."
+    },
+    {
+     "work_key": "doi:10.1609/aaai.v32i1.11312",
+     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment",
+     "locator": "Tables 1-2",
+     "finding": "Models sharing inter-track latents gave inter-track tonal distance below the training data, so tighter harmonic coupling overshot the human reference.",
+     "bearing": "Chord-relation measures need human-referenced target ranges, not maximisation.",
+     "revision": 2
     }
    ],
-   "note": ""
+   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading."
   },
   {
    "id": "C15-R2",
@@ -102,14 +134,15 @@
      "url": "https://arxiv.org/abs/2111.04093",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec VII-A/B, Table II; Sec VII-C ablation Table III",
-     "finding": "With a theme given as explicit conditioning, the Theme Transformer gave much better melody consistency and theme controllability than a prompt-based Transformer baseline, whose melody drifted from its opening (Fig. 1).",
-     "entailment": "Explicit thematic material, rather than an unconstrained continuation, yields measurable continuity of the theme across a piece.",
+     "locator": "Sec VII-B, Table II (objective metrics); Sec VIII-C (listening-test discussion)",
+     "finding": "Melody inconsistency was 0.13 for the theme-conditioned model vs 0.33 for the prompt-based baseline (0.09 in original pieces); theme inconsistency and uncontrollability, computed only against the seq2seq baseline, were 0.27 and 0.24 vs 1.01 and 1.10 (originals 0.05 and 0.04).",
+     "entailment": "Explicit theme conditioning produces recurrence of the theme that author-defined embedding metrics can measure, with a clear gap to unconditioned or weakly conditioned baselines.",
      "context": "Polyphonic pop piano (POP909), 29 test songs, embedding-distance metrics defined by the authors.",
-     "limitations": "Learned conditioning, not rule-based transformations; theme inconsistency remained far from original pieces (0.27 vs 0.05) and variations were judged somewhat random.",
+     "limitations": "Learned conditioning, not rule-based transformations; theme metrics not defined for the prompt baseline; theme controllability vs the prompt baseline comes only from the listening test (Table IV, human ratings of the authors' outputs), which is not evidence for MidiGenesis.",
      "directness": "direct",
-     "counterevidence": "Large remaining gap to human pieces; generated rhythm had overly high grooving consistency.",
-     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a"
+     "counterevidence": "Authors report the model reproduces the theme but makes random variations and fails to develop it across the piece (Sec VIII-C); large gap to original pieces remains.",
+     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+     "revision": 2
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -161,6 +194,14 @@
      "locator": "Sec 4",
      "finding": "Trying to match all variation techniques with one algorithm likely produces false positives.",
      "bearing": "Measures of transformed-motif continuity are imperfect; detection error must be reported."
+    },
+    {
+     "work_key": "doi:10.1109/tmm.2022.3161851",
+     "title": "Theme Transformer",
+     "locator": "Sec VIII-C",
+     "finding": "The model repeats the theme but varies it randomly and does not develop it through the piece.",
+     "bearing": "Recurrence metrics can be met without thematic development; they measure recurrence only.",
+     "revision": 2
     }
    ],
    "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property."
@@ -168,7 +209,7 @@
   {
    "id": "C15-R3",
    "text": "Because phrase variation expresses repetition patterns.",
-   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property that unconstrained generators tend to lack and that explicit structure plans can supply.",
+   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property that unconstrained generators tend to lack; whether explicit structure supplies it must be measured on the realised output, since structure tokens alone did not guarantee it.",
    "status": "narrowed",
    "links": [
     {
@@ -205,13 +246,14 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 5.4 (structureness indicator), Sec 6, Table 2, Fig. 4",
-     "finding": "A fitness-scape-plot structureness indicator showed generated jazz lacked medium- and long-term repetition (SI15 about 0.10-0.14 vs 0.35 for real pieces); adding structure-related events helped only modestly.",
-     "entailment": "Repetition structure is measurable and is not obtained for free by an unconstrained sequence model, motivating explicit structure.",
+     "finding": "A fitness-scape-plot structureness indicator showed generated jazz lacked medium- and long-term repetition (SI15 0.10-0.14 vs 0.35 for real pieces). Adding structure-related events (Model B) did not raise long-term repetition (SI15 0.10-0.12 vs 0.11-0.14 without); gains were at short timescales.",
+     "entailment": "Supports only the first half of the reason: realised repetition structure is measurable and an unconstrained sequence model does not supply it.",
      "context": "Jazz lead sheets (Weimar Jazz Database), Transformer-XL, 50 32-bar samples per checkpoint.",
-     "limitations": "Audio-derived self-similarity for structureness; jazz only.",
+     "limitations": "Audio-derived self-similarity for structureness; jazz only; one model family.",
      "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
+     "counterevidence": "Explicit structure tokens did not increase long-range repetition (Table 2), so supplying structure as input does not by itself realise it.",
+     "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+     "revision": 2
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -238,18 +280,19 @@
    "contrary": [
     {
      "work_key": "arxiv:2008.01307",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
-     "locator": "Sec 6",
-     "finding": "Structure-related input events improved structureness only modestly and long-range repetition remained absent.",
-     "bearing": "Supplying structure tokens does not guarantee realized repetition; measured outputs must be checked."
+     "title": "The Jazz Transformer on the Front Line",
+     "locator": "Table 2",
+     "finding": "With structure-related events, long-term SI15 was 0.10-0.12 vs 0.11-0.14 without; explicit structure tokens did not raise long-range repetition.",
+     "bearing": "Supplying structure as input does not guarantee realised structure; MidiGenesis must measure it.",
+     "revision": 2
     }
    ],
-   "note": "Narrowed from an expressive claim to measurable repetition structure."
+   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured."
   },
   {
    "id": "C15-R4",
    "text": "Because register constraints mitigate collisions.",
-   "revised_text": "Because explicit per-part pitch ranges are an established, enforceable constraint and crossing/overlap between parts is rare in practice and operationally definable.",
+   "revised_text": "Because explicit per-part pitch ranges are an enforceable constraint, and pitch separation and part crossing between parts are score-computable quantities that perceived segregation of parts depends on; no cited work shows that enforcing ranges reduces collisions in generated music.",
    "status": "narrowed",
    "links": [
     {
@@ -274,50 +317,52 @@
      "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7"
     },
     {
-     "work_key": "arxiv:2011.03028",
-     "title": "From Note-Level to Chord-Level Neural Network Models for Voice Separation in Symbolic Music",
-     "authors": "Patrick Gray; Razvan Bunescu",
-     "year": 2020,
-     "venue": "arXiv preprint",
-     "doi": "",
-     "arxiv": "2011.03028",
+     "work_key": "doi:10.1525/mp.2021.38.5.473",
+     "title": "Instrument Timbre Enhances Perceptual Segregation in Orchestral Music",
+     "authors": "Manda Fischer; Kit Soden; Etienne Thoret; Marcel Montrey; Stephen McAdams",
+     "year": 2021,
+     "venue": "Music Perception 38(5):473-498",
+     "doi": "10.1525/mp.2021.38.5.473",
+     "arxiv": "",
      "openalex": "",
-     "url": "https://arxiv.org/abs/2011.03028",
-     "version": "preprint",
+     "url": "https://mcgill.scholaris.ca/bitstreams/46be745e-fd1d-4085-8381-851b51c13bb9/download",
+     "version": "published (author accepted manuscript read)",
      "access": "full_text",
-     "locator": "Sec 1 (Fig. 1 discussion), Sec 2.4, Sec 4.1",
-     "finding": "Formalises voice crossing for symbolic music and reports crossing is rare in its piano datasets; notes that non-crossing, non-overlapping streams aid perceptual tracking (citing Huron 2001).",
-     "entailment": "Gives an operational definition of crossing and corpus evidence that well-separated parts are the norm, so a checker can flag deviations.",
-     "context": "Voice separation on 20 popular piano pieces and Bach chorales.",
-     "limitations": "Preprint; perceptual claims are second-hand (Huron 2001 not read); corpus frequency only qualitatively stated.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "4c5948e20969b1afee559a08a5cc70f5107c375a56ee45257696a135799dd88f"
+     "locator": "Exp. 1 and Exp. 3 results (score-based factors); Exp. 3 discussion; appendix definitions of Average Interval and Crossing Proportion",
+     "finding": "Average pitch interval and crossing proportion between two streams were computed from the scores; in mixed-effects models, larger pitch separation predicted higher rated segregation and more part crossing predicted lower segregation (Exp. 1 F(1,1392)=5.00, p=.026; Exp. 3 F(1,2714)=28.54).",
+     "entailment": "Registral separation and crossing are operationally definable from notation and relate to whether parts are heard as distinct, which is the rationale for per-part range bounds.",
+     "context": "Orchestral excerpts from the classical/romantic repertoire; musician and nonmusician listeners rated segregation.",
+     "limitations": "Perception of segregation in recorded orchestral music, not generated MIDI; timbre and onset synchrony were stronger factors; ratings are human perception and say nothing about MidiGenesis quality.",
+     "directness": "direct",
+     "counterevidence": "Timbral difference between streams can offset crossing; crossing was dropped from one model (Exp. 2).",
+     "cache_sha256": "b196d74291e4b8c815f0d242f7a4dc9e0cf6c50dc987bfc5d6a1ad8e084f3f86",
+     "revision": 2
     },
     {
-     "work_key": "arxiv:2208.14345",
-     "title": "MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks",
-     "authors": "Peiling Lu; Xu Tan; Botao Yu; Tao Qin; Sheng Zhao; Tie-Yan Liu",
+     "work_key": "doi:10.30535/mto.28.3.6",
+     "title": "A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception",
+     "authors": "Stephen McAdams; Meghan Goodchild; Kit Soden",
      "year": 2022,
-     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read",
-     "doi": "",
-     "arxiv": "2208.14345",
-     "openalex": "W4293998390",
-     "url": "https://arxiv.org/abs/2208.14345",
-     "version": "preprint",
+     "venue": "Music Theory Online 28(3)",
+     "doi": "10.30535/mto.28.3.6",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://mtosmt.org/issues/mto.22.28.3/mto.22.28.3.mcadams.pdf",
+     "version": "published",
      "access": "full_text",
-     "locator": "Sec 4.3 (controllability study)",
-     "finding": "Average-pitch and pitch-span condition tokens were followed with 92.5% and 99.71% accuracy.",
-     "entailment": "Register targets given explicitly are realized measurably, supporting register as a controllable parameter.",
-     "context": "As above.",
-     "limitations": "Single melody, no multi-part collision metric.",
+     "locator": "Paras [5.2] and [5.4]; note 19",
+     "finding": "The taxonomy states that listeners group successive notes by pitch proximity, so crossing parts tends to merge them unless timbres differ, and that a melody interleaved with a same-timbre accompaniment is heard clearly only with a registral gap.",
+     "entailment": "Gives the perceptual rationale for keeping parts in separate registers when they share or resemble timbres, i.e. for range bounds as a design constraint.",
+     "context": "Music-theory taxonomy grounded in auditory scene analysis and orchestration treatises; analysed orchestral scores and recordings.",
+     "limitations": "Conceptual synthesis citing experiments, no new measurement of collisions; same lab as Fischer et al. 2021, so not fully independent; orchestral not pop/MIDI.",
      "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9"
+     "counterevidence": "Crossing is acceptable when timbres differ, so range bounds are a default, not a rule.",
+     "cache_sha256": "b21ea4ce8ef83405dba9a83e8c07a13c998481c79d9eb581509f732a8cf0e34e",
+     "revision": 2
     }
    ],
    "contrary": [],
-   "note": "No full-text study measuring that register constraints reduce inter-track collisions was found; Huron (2001, Music Perception) is paywalled and was not read. Reason narrowed to enforceability and measurability."
+   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled)."
   }
  ],
  "counterargument": "Melody-structure measures may rise simply because the plan hard-codes them (circularity): chord-tone ratio and theme recurrence are partly optimisation targets, and corpora show that stylistically good melodies depart from chords (high non-chord tones) and from literal repetition. Improvements in these measures therefore show control, not musical merit.",
@@ -331,5 +376,5 @@
    "how_it_compares": "Learned theme conditioning versus MidiGenesis's explicit THEME transformations; both measure theme recurrence."
   }
  ],
- "gaps": "No accessible full-text evidence that register constraints reduce collisions (Huron 2001 paywalled). Temperley (2007) melodic-harmonic divorce in rock not read (paywalled). Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora."
+ "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab."
 }

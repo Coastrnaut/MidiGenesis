@@ -1,7 +1,7 @@
 {
  "claim": "C18",
  "claim_text": "A shared album plan can coordinate measurable cross-track constraints while retaining diversity.",
- "revised_claim": "A shared album plan can encode and check explicit cross-track constraints (sound palette, transformed motif reuse, order/position profiles, duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence.",
+ "revised_claim": "A shared album plan can encode and check explicit cross-track constraints (sound palette, transformed motif reuse, order/position profiles chosen by the user, duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C18-R1",
@@ -66,21 +66,22 @@
      "title": "Understanding and Compressing Music with Maximal Transformable Patterns",
      "authors": "David Meredith",
      "year": 2023,
-     "venue": "Artificial Intelligence in HCI (HCII 2023), LNCS; arXiv:2201.11085v2 read",
+     "venue": "Culture and Computing (HCII 2023), Lecture Notes in Computer Science, pp. 309-325; arXiv:2201.11085v2 read",
      "doi": "10.1007/978-3-031-34732-0_24",
      "arxiv": "2201.11085",
      "openalex": "W4383900931",
      "url": "https://arxiv.org/abs/2201.11085",
-     "version": "preprint",
+     "version": "published (arXiv v2 read)",
      "access": "full_text",
      "locator": "Sec 5, Table 1 (arXiv v2 pp. 15-16)",
-     "finding": "Encoding melodies as patterns plus transformations (transposition, inversion, retrograde, augmentation, diminution) raised tune-family classification success from 0.61 to 0.69 on 360 Dutch folk melodies.",
+     "finding": "Encoding melodies as patterns plus transformations (transposition, inversion, retrograde, augmentation, diminution) raised tune-family classification success from 0.61 to 0.69 on 360 Dutch folk melodies (single run, no significance test).",
      "entailment": "Transformed patterns shared across different pieces measurably link related pieces.",
      "context": "Annotated Corpus of Dutch folk song melodies; compression distance + 1-NN.",
-     "limitations": "Folk melodies, not albums; compression factor did not improve; arXiv version read.",
-     "directness": "direct",
+     "limitations": "Folk melodies (variants of one tune), not distinct album tracks; one run, no test; compression factor did not improve; arXiv version read.",
+     "directness": "indirect",
      "counterevidence": "Broader transformation classes did not improve compression.",
-     "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3"
+     "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
+     "revision": 2
     },
     {
      "work_key": "doi:10.5334/tismir.116",
@@ -102,6 +103,28 @@
      "directness": "indirect",
      "counterevidence": "Detectors captured confounds rather than motif melody/rhythm.",
      "cache_sha256": "bbc4d5534d160a8953c81aa6d8bdc133d4f5c2c2f6653ceb82d2998c425ecca4"
+    },
+    {
+     "work_key": "ismir:2015-janssen",
+     "title": "A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments",
+     "authors": "Berit Janssen; Peter van Kranenburg; Anja Volk",
+     "year": 2015,
+     "venue": "Proc. 16th ISMIR Conference, Malaga 2015, pp. 659-665",
+     "doi": "10.5281/zenodo.1418357",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/records/1418357",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 (annotations, Table 2), Sec 5 Table 3 and Fig. 3, Sec 6",
+     "finding": "Experts annotated occurrences of phrases across different melodies of 26 tune families (agreement kappa 0.51; between-annotator F1 0.75-0.78). The best measures (local alignment, SIAM) found these occurrences with F1 0.73 and AUC about 0.79, against an always-yes baseline F1 of 0.68.",
+     "entailment": "Recurrence of (varied) melodic segments across separate pieces is an annotated musical link and can be detected computationally, but with substantial error and human disagreement.",
+     "context": "Dutch folk songs (MTC-ANN 2.0, 360 melodies), symbolic; phrase-level queries within tune families.",
+     "limitations": "Folk variants, not designed links between distinct tracks; transposition handled by normalisation; conference version of Janssen et al. 2017 (JNMR, not read).",
+     "directness": "direct",
+     "counterevidence": "Detection was only modestly above a trivial baseline in F1; experts agreed only moderately.",
+     "cache_sha256": "7e733aca5e38629e92607c57b5181948ed289fe761d371d8b9a87725d204d621",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -111,14 +134,22 @@
      "locator": "Sec 4.2, Sec 4.4",
      "finding": "Models detected leitmotifs using pitch-distribution confounds and broke under pitch shifts.",
      "bearing": "Motif-link checks must be symbolic and transformation-aware, and their error reported."
+    },
+    {
+     "work_key": "doi:10.1007/978-3-031-34732-0_24",
+     "title": "Understanding and Compressing Music with Maximal Transformable Patterns",
+     "locator": "Sec 5",
+     "finding": "Richer transformation classes did not improve compression; complex transformations were rare in the corpus.",
+     "bearing": "Transformation-aware links may add little where transformations are rare.",
+     "revision": 2
     }
    ],
-   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera."
+   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added."
   },
   {
    "id": "C18-R3",
    "text": "Because sequence constraints define contrast.",
-   "revised_text": "Because track order shows measurable position and transition regularities, so order constraints can be stated and checked (arcs and transition sizes), while pairwise contrast norms are weak.",
+   "revised_text": "Because track order shows measurable position and transition regularities, so order constraints can be stated and checked as user-chosen settings; the reported arc shapes disagree between studies and pairwise contrast norms are weak.",
    "status": "narrowed",
    "links": [
     {
@@ -175,14 +206,15 @@
      "url": "https://doi.org/10.1371/journal.pone.0316963",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.1-3.2, Fig. 3-6",
-     "finding": "When 130 music professionals sequenced 5-track sets, positions were non-random, tempo followed an inverted U and valence/arousal/loudness a U shape, but consecutive-track tempo, key and overall dissimilarity did not differ from random.",
+     "locator": "Sec 3.1-3.2, Fig. 3-6; Sec 4.3 (comparison with the 2024 study)",
+     "finding": "When 130 music professionals sequenced 5-track sets, positions were non-random, tempo followed an inverted U and valence/arousal/loudness a U shape (ANOVA position effect size .018; quadratic vs linear R^2 .018 vs .009). Consecutive-track tempo and overall dissimilarity did not differ from random; key dissimilarity differed only for the P4/P5 pair (p<.05).",
      "entailment": "Position profiles (arcs) are measurable sequencing constraints; pairwise contrast is not a reliable norm.",
      "context": "Jazz/classical 60-second clips, MIRtoolbox features.",
-     "limitations": "Small effects (eta2 about .01-.02); short sets; human sequencing behaviour, not listener outcome.",
+     "limitations": "Small effects; short 5-track sets; human sequencing behaviour, not listener outcome; MIRtoolbox audio features.",
      "directness": "indirect",
-     "counterevidence": "Pairwise contrast indistinguishable from random.",
-     "cache_sha256": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c"
+     "counterevidence": "Its tempo arc (inverted U) contradicts the negative linear trend in the same authors' Spotify album study (Sec 4.3).",
+     "cache_sha256": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -199,6 +231,14 @@
      "locator": "Sec 5.1-5.2, Table 4",
      "finding": "Key showed no significant ordering effect, and ranking by decreasing similarity was not optimal.",
      "bearing": "Key-flow and similarity-ranking constraints should not be assumed."
+    },
+    {
+     "work_key": "doi:10.1371/journal.pone.0316963",
+     "title": "An album is a story",
+     "locator": "Sec 4.3",
+     "finding": "The inverted-U tempo arc found here conflicts with the negative linear trend found by the same authors across 51k Spotify albums.",
+     "bearing": "Arc shapes depend on data and feature extractor; MidiGenesis should treat arcs as user-set settings.",
+     "revision": 2
     }
    ],
    "note": "Narrowed from 'define contrast' to measurable order/position regularities."
@@ -209,27 +249,6 @@
    "revised_text": "same",
    "status": "supported",
    "links": [
-    {
-     "work_key": "doi:10.1007/s00521-018-3849-7",
-     "title": "On the evaluation of generative models in music",
-     "authors": "Li-Chia Yang; Alexander Lerch",
-     "year": 2020,
-     "venue": "Neural Computing and Applications 32 (online 2018); accepted manuscript read",
-     "doi": "10.1007/s00521-018-3849-7",
-     "arxiv": "",
-     "openalex": "",
-     "url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 3.4 (intra-/inter-set distances, KDE, KLD/overlap), Sec 4.1",
-     "finding": "Proposes intra-set distance distributions as a diversity measure for a collection and inter-set distances/overlap to compare collections, demonstrated on folk vs jazz and two generators.",
-     "entailment": "Within-collection diversity, and therefore near-duplication, is quantifiable with symbolic features.",
-     "context": "Symbolic folk/jazz datasets and MidiNet/Lookback RNN outputs.",
-     "limitations": "Feature-level distances can miss duplication not captured by the features.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c"
-    },
     {
      "work_key": "doi:10.1007/s42979-022-01220-y",
      "title": "Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing",
@@ -273,8 +292,17 @@
      "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac"
     }
    ],
-   "contrary": [],
-   "note": ""
+   "contrary": [
+    {
+     "work_key": "arxiv:2509.13658",
+     "title": "SSIMuse",
+     "locator": "Table 1",
+     "finding": "A baseline detector (BMM-Det) beat SSIMuse on one real-case set (24/29 vs 23/29) and MERT tied on the other (9/18).",
+     "bearing": "Screening sensitivity is method-dependent; report the detector and its measured error.",
+     "revision": 2
+    }
+   ],
+   "note": "Revision 2: Yang & Lerch removed (measures collection diversity, not duplication). Remaining links concern corpus-to-output copying, not within-album duplication."
   }
  ],
  "counterargument": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",
@@ -288,5 +316,5 @@
    "how_it_compares": "Constraint/objective-based playlist sequencing over features; MidiGenesis applies sequence constraints to generated tracks."
   }
  ],
- "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features and small effects. Herrmann et al. 2024 (album sequencing, ISMIR LBD) and Kamehkhosh et al. not used (LBD without numbers; latter not read)."
+ "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features, small effects and disagree on arc shape. Herrmann et al. 2024 and Kamehkhosh et al. not used. Volk & van Kranenburg 2012 (Musicae Scientiae) and Janssen et al. 2017 / Boot et al. 2016 (JNMR) not read: repository and publisher PDFs blocked to scripts."
 }

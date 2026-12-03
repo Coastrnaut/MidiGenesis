@@ -13,3 +13,12 @@ doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,20
 doi:10.3389/fpsyg.2014.01036,Syncopation creates the sensation of groove in synthesized music examples,2014,full_text,include,contrary/context: non-monotonic syncopation-groove relation,C16-R4 (contrary)
 arxiv:2202.04464,Conditional Drums Generation using Compound Word Representations,2022,full_text,exclude,authors state objective metrics do not allow strong conclusions,C16-R2
 witek2014,"Syncopation, body-movement and pleasure in groove music",2014,title,exclude,listener-rating study; DOI not resolved; not needed,C16-R2
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,exclude,revision 2: measurement not constraint,C16-R1
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,exclude,"revision 2: harmonic-only, contrary drum data; moved to contrary",C16-R2
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,exclude,revision 2 (for R2 only): metre-only conditioning as good or better; moved to contrary,C16-R2
+doi:10.1145/3394171.3413721,PopMAG: Pop Music Accompaniment Generation,2020,full_text,include,"chord accuracy as cross-part agreement, varies with multi-track context",C16-R2
+arxiv:2210.06007,JukeDrummer,2022,full_text,include,beat conditioning on input raises drum beat alignment F1,C16-R2
+arxiv:2603.01101,SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music Generation,2026,full_text,include,cross-track beat synchronisation metric; shared-context model closer to real,C16-R2
+arxiv:2002.03082,RL-Duet,2020,full_text,exclude,metrics are single-part statistics; no cross-part measure,C16-R2
+arxiv:2305.10841,GETMusic,2023,abstract,exclude,not needed; chord-accuracy evidence already from PopMAG,C16-R2
+arxiv:2209.00291,Generating Coherent Drum Accompaniment With Fills And Improvisations,2022,full_text,exclude,no comparison with/without accompaniment conditioning,C16-R2

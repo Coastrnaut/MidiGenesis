@@ -17,3 +17,5 @@ arxiv:2405.00492,Is Temperature the Creativity Parameter of Large Language Model
 aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,include,merit judgement depends on process (indirect),C19-R4
 doi:10.1007/s12559-012-9156-1,A Standardised Procedure for Evaluating Creative Systems (SPECS),2012,title,exclude,full text not retrievable lawfully by script,C19-R4
 doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,listening comparison; no originality-vs-merit result,C19-R4
+doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,exclude,"revision 2: fails why test (ethics discussion rates, not licensing metadata)",C19-R3
+aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,exclude,"revision 2: concerns perceived process creativity, not novelty vs merit",C19-R4

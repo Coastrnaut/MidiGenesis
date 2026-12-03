@@ -1,7 +1,7 @@
 {
  "claim": "C19",
  "claim_text": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality.",
- "revised_claim": "same",
+ "revised_claim": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality; provenance and licensing evidence comes from scientific-workflow and text-dataset studies, not music. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C19-R1",
@@ -183,27 +183,6 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0"
-    },
-    {
-     "work_key": "doi:10.1145/3600211.3604686",
-     "title": "The Ethical Implications of Generative Audio Models: A Systematic Literature Review",
-     "authors": "Julia Barnett",
-     "year": 2023,
-     "venue": "Proceedings of the 2023 AAAI/ACM Conference on AI, Ethics, and Society, pp. 146-161; arXiv:2307.05527 read",
-     "doi": "10.1145/3600211.3604686",
-     "arxiv": "2307.05527",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2307.05527",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Abstract; Sec 3 (PRISMA, 884 papers)",
-     "finding": "Of 884 generative audio papers, 65% noted positive impacts but under 10% discussed negative impacts such as copyright infringement.",
-     "entailment": "Documents a gap in origin/rights documentation in generative audio research, motivating explicit licensing metadata.",
-     "context": "Systematic review of ACM and arXiv generative audio papers.",
-     "limitations": "Measures discussion, not metadata; preprint read.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "1381ee80958f8914b590c2178544ae99d2b5eacd92047183465a93dd2174f1c1"
     }
    ],
    "contrary": [
@@ -215,7 +194,7 @@
      "bearing": "Licensing metadata documents origins only if verified; it is not self-validating."
     }
    ],
-   "note": "No music-specific study of licensing metadata found in full text."
+   "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins)."
   },
   {
    "id": "C19-R4",
@@ -264,31 +243,10 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb"
-    },
-    {
-     "work_key": "aaai:SS-08-03-003",
-     "title": "Creativity versus the Perception of Creativity in Computational Systems",
-     "authors": "Simon Colton",
-     "year": 2008,
-     "venue": "AAAI Spring Symposium: Creative Intelligent Systems, Technical Report SS-08-03 (pp. 14-20 per citing source)",
-     "doi": "",
-     "arxiv": "",
-     "openalex": "",
-     "url": "https://www.aaai.org/Papers/Symposia/Spring/2008/SS-08-03/SS08-03-003.pdf",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sections on assessing creativity and the 'creative tripod'",
-     "finding": "Argues that judgements of creative value depend on perceived skill, appreciation and imagination in the process, not only on artefact properties.",
-     "entailment": "Merit judgements involve more than novelty of the product.",
-     "context": "Position/framework paper using HR and The Painting Fool.",
-     "limitations": "Argument rather than measurement.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "95cb67bedb93d6ee2ce26185bd2d79dffb295cd85354d7fa26089257e739613a"
     }
    ],
    "contrary": [],
-   "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted."
+   "note": "Boden and Jordanous 2012 not read (no lawful full text obtained); not counted. Revision 2: Colton 2008 removed (concerns perception of creativity of a process, not novelty vs merit of an artefact)."
   }
  ],
  "counterargument": "Similarity screening can give false assurance: originality is relative to the reference corpus searched, similarity lacks a ground truth, and legal infringement also depends on distinctiveness and access, so a clean screen cannot prove originality and a flag cannot prove copying.",

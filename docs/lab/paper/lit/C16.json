@@ -1,7 +1,7 @@
 {
  "claim": "C16",
  "claim_text": "Explicit rhythmic and expressive parameters can improve control of measurable performance attributes.",
- "revised_claim": "Explicit meter-aware rhythm representations, cross-track conditioning and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable; targets for these attributes must be style-relative.",
+ "revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable, and conditioning parts on shared rhythmic or harmonic context gives measurable cross-part relations (chord agreement, beat alignment); targets for these attributes must be style-relative, human-referenced ranges, not maxima. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C16-R1",
@@ -50,27 +50,6 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed"
-    },
-    {
-     "work_key": "bridges:2005-73",
-     "title": "Mathematical Measures of Syncopation",
-     "authors": "F. Gómez; A. Melvin; D. Rappaport; G. T. Toussaint",
-     "year": 2005,
-     "venue": "Renaissance Banff: Bridges 2005 Conference Proceedings, pp. 73-84",
-     "doi": "",
-     "arxiv": "",
-     "openalex": "",
-     "url": "https://archive.bridgesmathart.org/2005/bridges2005-73.html",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 2 (definition of syncopation), Sec 3.4 (WNBD measure), Sec 4 (comparisons)",
-     "finding": "Defines syncopation as contradiction against a fixed metrical context and gives formal measures (e.g. weighted note-to-beat distance) computed from onset positions relative to beats.",
-     "entailment": "Timing features become measurable only relative to an explicit meter, so meter-aware patterns permit checking timing targets.",
-     "context": "Clave and other rhythm timelines from several traditions.",
-     "limitations": "Mathematical measures, compared qualitatively; not validated on generated MIDI.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "cd47e742e4241449e3d8d4ea69e7416af80fbedc18cb935c044563799d6dff10"
     }
    ],
    "contrary": [
@@ -87,61 +66,110 @@
      "locator": "Sec VII-B, Table II",
      "finding": "All generators had higher grooving consistency than original pieces, i.e. too little rhythmic diversity.",
      "bearing": "Tight metrical constraint can over-regularize rhythm."
+    },
+    {
+     "work_key": "doi:10.1145/3394171.3413671",
+     "title": "Pop Music Transformer",
+     "locator": "Sec 5.3, Table 3",
+     "finding": "REMI variants without Tempo events had much lower beat/downbeat STD than the training data.",
+     "bearing": "Grid/meter constraints over-regularise timing unless expressive variation is added back.",
+     "revision": 2
     }
    ],
-   "note": ""
+   "note": "Revision 2: Gomez-Marin et al. (Bridges 2005) removed as support: it defines syncopation relative to meter (measurement), not evidence that meter-aware patterns constrain timing."
   },
   {
    "id": "C16-R2",
    "text": "Because role rhythms coordinate tracks.",
-   "revised_text": "Because conditioning one part on the others (shared inter-track context, accompaniment-aware drum generation) yields measurable cross-track relations.",
+   "revised_text": "Because conditioning one part on other parts or on shared rhythmic/harmonic context yields measurable cross-part relations (chord agreement with a shared progression, beat alignment with the accompaniment, cross-track beat synchronisation).",
    "status": "narrowed",
    "links": [
     {
-     "work_key": "doi:10.1609/aaai.v32i1.11312",
-     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment",
-     "authors": "Hao-Wen Dong; Wen-Yi Hsiao; Li-Chia Yang; Yi-Hsuan Yang",
-     "year": 2018,
-     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 32",
-     "doi": "10.1609/aaai.v32i1.11312",
-     "arxiv": "1709.06298",
+     "work_key": "doi:10.1145/3394171.3413721",
+     "title": "PopMAG: Pop Music Accompaniment Generation",
+     "authors": "Yi Ren; Jinzheng He; Xu Tan; Tao Qin; Zhou Zhao; Tie-Yan Liu",
+     "year": 2020,
+     "venue": "Proceedings of the 28th ACM International Conference on Multimedia, pp. 1198-1206",
+     "doi": "10.1145/3394171.3413721",
+     "arxiv": "2008.07703",
      "openalex": "",
-     "url": "https://arxiv.org/abs/1709.06298",
-     "version": "published",
+     "url": "https://arxiv.org/abs/2008.07703",
+     "version": "published (arXiv v1 read)",
      "access": "full_text",
-     "locator": "Model descriptions (jamming vs composer vs hybrid); objective evaluation, Tables 1-2",
-     "finding": "Generators sharing an inter-track latent (composer, hybrid) produced lower inter-track tonal distance than independent per-track generators; real drum tracks had over 88% of notes in 8- or 16-beat patterns, a pattern the models reproduced.",
-     "entailment": "Shared cross-track context measurably coordinates parts, and drum-role patterns are measurable.",
-     "context": "Lakh Pianoroll Dataset, 5 tracks, 4/4 rock-oriented.",
-     "limitations": "Harmonic not rhythmic coordination metric; GAN latents rather than explicit role rhythms.",
+     "locator": "Sec 4.4.2 (Chord Accuracy definition); Sec 5.3.1 and Table 5 rows 1-3; Table 3",
+     "finding": "Chord Accuracy measures whether chords of each generated accompaniment track match the conditioning chord sequence; with the same model, a single multi-track sequence (MuMIDI) reached CA 0.647 vs 0.552 (REMI with track tokens) and 0.181 (MIDI-like), and PopMAG beat MuseGAN in the piano-to-others task (0.45 vs 0.37).",
+     "entailment": "Agreement between generated parts and a shared harmonic context is a computable cross-part measure, and how parts see each other's context changes it measurably.",
+     "context": "Pop MIDI (LMD, FreeMidi, internal Chinese pop); five accompaniment tracks generated from melody and chords.",
+     "limitations": "Harmonic, not rhythmic, cross-part relation; learned Transformer, not rule-based role rhythms; preference tests are human ratings of the authors' outputs.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "78d6c79b68f2a3bd280fdb1a1d10f6cf47d4ec0867592c6ee0aa73ab5b3d2125"
+     "cache_sha256": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
+     "revision": 2
+    },
+    {
+     "work_key": "arxiv:2210.06007",
+     "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
+     "authors": "Yueh-Kao Wu; Ching-Yu Chiu; Yi-Hsuan Yang",
+     "year": 2022,
+     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv comment)",
+     "doi": "",
+     "arxiv": "2210.06007",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2210.06007",
+     "version": "published (arXiv v2 read)",
+     "access": "full_text",
+     "locator": "Sec 6 (objective evaluation) and Table 1",
+     "finding": "Drums generated for a drumless input track reached beat/downbeat F1 0.340 (seq2seq) and 0.339 (decoder) against the human drum track when conditioned on low-level beat embeddings of the input, vs 0.110 and 0.114 without beat conditioning.",
+     "entailment": "Conditioning a rhythm part on the other parts' beat information yields a measurable, much higher rhythmic alignment between the parts.",
+     "context": "Audio-domain drum generation; 457 multitrack recordings from source-separation datasets.",
+     "limitations": "Audio and learned models, not symbolic role rhythms; alignment is measured against the human drum track as a proxy for the input; F1 values are low overall; MOS results are human ratings.",
+     "directness": "indirect",
+     "counterevidence": "Mid- and high-level beat conditions were less effective (F1 0.212, 0.132).",
+     "cache_sha256": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
+     "revision": 2
+    },
+    {
+     "work_key": "arxiv:2603.01101",
+     "title": "SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music Generation",
+     "authors": "Hongrui Wang; Fan Zhang; Zhiyuan Yu; Ziya Zhou; Xi Chen; Can Yang; Yang Wang",
+     "year": 2026,
+     "venue": "ICLR 2026 (per arXiv comment and PDF header)",
+     "doi": "",
+     "arxiv": "2603.01101",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2603.01101",
+     "version": "published (arXiv v1 read)",
+     "access": "full_text",
+     "locator": "Sec 4 (IRS, CBS, CBD definitions); Sec 5.3 and Table 5",
+     "finding": "Defines cross-track beat synchronisation (CBS) and dispersion (CBD) from per-track beat tracking; a model with track-shared cross-track attention reached CBS 0.52 vs 0.39 and 0.47 for two multi-track diffusion baselines (0.57 for real Slakh2100 tracks) and lower CBD.",
+     "entailment": "Cross-part rhythmic coordination is measurable, and architectures that share rhythmic context across tracks score closer to real multi-track music on it.",
+     "context": "Audio multi-track generation on Slakh2100 (bass, drums, guitar, piano rendered from Lakh MIDI).",
+     "limitations": "Audio domain; comparison between different models, and the ablation (Table 6) reports only FAD, so the cross-track modules' own effect on CBS is not isolated; recent single study.",
+     "directness": "indirect",
+     "counterevidence": "Generated tracks remain less synchronised than real tracks.",
+     "cache_sha256": "052a327081aeacbb51205874444a0daccdc42e0fbb55277e361a0362907b309f",
+     "revision": 2
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1609/aaai.v32i1.11312",
+     "title": "MuseGAN",
+     "locator": "Tables 1-2",
+     "finding": "Shared-latent models gave inter-track tonal distance below the training data and worse drum-pattern ratios (75.3%, 71.3%) than independent generators (93.2%; real 88.6%).",
+     "bearing": "Stronger cross-track coupling can overshoot human values and degrade per-role rhythm.",
+     "revision": 2
     },
     {
      "work_key": "doi:10.1007/s00521-018-3708-6",
      "title": "Conditional neural sequence learners for generating drums' rhythms",
-     "authors": "Dimos Makris; Maximos Kaliakatsos-Papakostas; Ioannis Karydis; Katia Lida Kermanidis",
-     "year": 2019,
-     "venue": "Neural Computing and Applications 31:1793-1804 (online 2018)",
-     "doi": "10.1007/s00521-018-3708-6",
-     "arxiv": "",
-     "openalex": "",
-     "url": "https://cir.di.ionio.gr/karydis/my_papers/MKPKarydisK2018%20-%20Conditional%20Neural%20Sequence%20Learners%20for%20Generating%20Drums%20Rhythms.pdf",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 3 (bass/guitar onset features), Sec 4, Fig. 5",
-     "finding": "Conditioning drum generation on bass and guitar onsets (instrumentation features) helped recover the drum pattern of a 7/8 piece whose accompaniment shares the repeated pattern; without conditioning the pattern was completely different.",
-     "entailment": "Accompaniment-aware conditioning ties a rhythm role to other tracks.",
-     "context": "As above.",
-     "limitations": "Qualitative case studies; FF-M (metre only) sometimes matched or beat the full model.",
-     "directness": "direct",
-     "counterevidence": "Metre-only conditioning was sometimes as good as adding instrumentation.",
-     "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed"
+     "locator": "Sec 4, Fig. 4-5 discussion",
+     "finding": "Instrumentation-only conditioning was about as poor as none for the 17/16 piece; metre-only conditioning matched or beat the full model for the 7/8 piece.",
+     "bearing": "Accompaniment conditioning added little beyond metre in the only case studies offered.",
+     "revision": 2
     }
    ],
-   "contrary": [],
-   "note": "Only two full-text works found that measure cross-track coordination from explicit conditioning; groove perception studies (Witek et al. 2014) not used because they concern listener ratings."
+   "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio."
   },
   {
    "id": "C16-R3",
@@ -201,16 +229,17 @@
      "arxiv": "1808.03715",
      "openalex": "",
      "url": "https://arxiv.org/abs/1808.03715",
-     "version": "published",
+     "version": "published (arXiv 1808.03715v1, Aug 2018, read)",
      "access": "full_text",
-     "locator": "Sec 1.1.2, Sec 5.1.2 (quantization), Sec 6.2 Table 1",
-     "finding": "Performance generation used 125 Hz time steps and 32 velocity bins chosen to fall below perceptual JND estimates; a no-velocity variant had lower log-loss but is an easier task.",
-     "entailment": "Velocity and fine timing must be explicitly represented to capture performance; resolutions can be justified.",
+     "locator": "Sec 5.1.2 (Quantization: Timing, Dynamics), Sec 6.2 Table 1 (arXiv v1 pp. 15-16)",
+     "finding": "The 8 ms (125 Hz) time step was justified by timing JND estimates (about 10 ms for displacing a tone); 32 velocity bins were chosen because they were empirically sufficient for piano, not from a JND. A no-velocity variant had lower log-loss but is an easier task.",
+     "entailment": "Velocity and fine timing are represented explicitly, with stated resolutions, to capture performance.",
      "context": "Piano-e-Competition MIDI performances, RNN.",
      "limitations": "Evaluation largely qualitative; authors warn log-likelihood can mislead.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b"
+     "cache_sha256": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -242,14 +271,15 @@
      "url": "https://archives.ismir.net/ismir2004/paper/000151.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 1, Table 1 (tempo ranges), Fig. 1-2",
-     "finding": "Eight ballroom dance styles have distinct but partly overlapping tempo ranges; a tempo-first classifier reached about 70% accuracy (baseline 15.9%).",
+     "locator": "Abstract; Sec 1 and Table 1 (tempo ranges), Fig. 1; Sec 4 (Experiments) and Sec 5",
+     "finding": "Eight ballroom styles have distinct but partly overlapping tempo ranges; the tempo-first classifier reached 67.6% overall accuracy on 698 excerpts (abstract: about 70%, baseline 15.9%).",
      "entailment": "Rhythmic parameters such as tempo are style-specific, so one universal range would misfit most styles.",
      "context": "698 ballroom audio excerpts.",
-     "limitations": "Audio, dance styles only; tempo overlaps exist.",
+     "limitations": "Audio, dance styles only; tempo overlaps; same ballroom corpus and lab as ismir:2004-165, so the two count as one line of evidence; a prior 8-class classifier without tempo reached 79%.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494"
+     "cache_sha256": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
+     "revision": 2
     },
     {
      "work_key": "ismir:2004-165",
@@ -303,10 +333,10 @@
      "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings."
     }
    ],
-   "note": ""
+   "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch)."
   }
  ],
- "counterargument": "Control over timing and velocity parameters may be trivially satisfied by a deterministic renderer; measured adherence then reflects the compiler, not musical rhythm quality, and grid-based constraints can over-regularize (lower rhythmic diversity than human data).",
+ "counterargument": "Control over timing and velocity parameters may be trivially satisfied by a deterministic renderer; measured adherence then reflects the compiler, not musical rhythm quality, and grid-based constraints can over-regularize (lower rhythmic diversity than human data). Cross-part coupling can also overshoot: MuseGAN's shared-latent models fell below human inter-track tonal distance and lost drum-pattern regularity.",
  "closest_work": [
   {
    "work_key": "arxiv:1905.06118",
@@ -317,5 +347,5 @@
    "how_it_compares": "Conditions drums on metre and accompaniment; MidiGenesis uses rule-based role rhythms."
   }
  ],
- "gaps": "Few symbolic studies directly compare explicit role-rhythm coordination with independent generation; genre-dependence evidence is mostly audio (ballroom). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings."
+ "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings."
 }
