@@ -1938,6 +1938,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_prompt_kit.cmake")
 
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
+# Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
