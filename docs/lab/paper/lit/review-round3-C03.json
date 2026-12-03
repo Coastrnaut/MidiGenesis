@@ -1,0 +1,272 @@
+{
+ "reviewer": "independent-review-round3-C03",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C03 (RP-046..RP-049, RP-120): every scout-merged link and contrary entry, the new RP-047 gap-search links (Aspromallis and Gold 2016, Braga et al. 2025), the relabelled surveys (directness restated so integrate.py picks it up), the Bouthillier App. A extension, both no_direct_search trails, every argument_note and argument-nodes/C03.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (7 DOIs), DataCite (Zenodo 851176/851177) and OpenAlex with bearer header (6 IDs). Every cached PDF's sha256 recomputed in docs/pdf and matched the record (Agres: XML hash recorded, PDF differs as expected; ACM survey matched as arxiv-1812.04186.pdf). Text extracted with pdftotext -layout; every locator read by the reviewer. Directness for C03 = tested on symbolic music or music generation; surveys are indirect.",
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1613/jair.3908",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: JAIR 48:513-582, 2013, Fernandez and Vico)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arXiv 1402.0585 copy, sha256 832f2bdb... matches; Sec 4.2 'very effective ... very labor-intensive' and constraint-satisfaction trend re-read",
+   "notes": "Directness restated: indirect (narrative survey; tests no mechanism). Overrides the round-1 'direct' label so integrate.py picks up the relabel. Verdict unchanged."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1145/3108242",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: ACM Computing Surveys 50(5):1-30, 2017, Herremans, Chuan, Chew)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: author copy arXiv 1812.04186 (cached docs/pdf/arxiv-1812.04186.pdf), sha256 02cd3cd5... matches; cadence as hard constraint and 'any type of constraint' passages re-read",
+   "notes": "Directness restated: indirect (survey). Overrides round-1 'direct'. Note for the lead: the record has no arxiv/cache_file field naming 1812.04186; add it for provenance."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.851176",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (DataCite: concept DOI 10.5281/zenodo.851176, version 10.5281/zenodo.851177, Aspromallis and Gold 2016, IsPartOf ISSN 2518-3672 = SMC proceedings)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: zenodo-851177-aspromallis2016.pdf sha256 767b3b5e... matches; Sec 3.2-3.2.6, Table 2, Sec 4, Sec 5 and Tables 4-6 read",
+   "notes": "Hand-coded probabilistic grammar (Sec 3.2.1: probabilities 'hand-coded based on musical experience'); accepts form length, harmonic rhythm and cadence placements. Sec 5: all generated music cadenced, recovered and ended on demand in a form-complying manner. Weak: work in progress, one 12-bar blues form, three replayed trajectories, author inspection only, no statistics, and the form length setting itself is never varied. The check largely confirms the rules were implemented as designed, close to a design property. Countable only for 'form-ending controls checked in one small case study', which is how revised_text words it."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.24963/ijcai.2025/1116",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: IJCAI-25 pp.10045-10053, Braga, Bernardes, Dannenberg, Correia)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: alignment median 4 (IQR 1.5) is reported in the sentence about listeners who did not imagine a story; 73 participants split over three surveys (25/18/30)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: ijcai2025-1116.pdf sha256 6cd043b0... matches (two identical cached copies); Sec 4.2, Sec 5, Fig. 5, Sec 6 read",
+   "notes": "Not countable. The tension target is an NSGA-II objective, but no tension-fit value is reported; the only evidence is baseline-free listener ratings of narrative alignment, and Sec 5 says the authors chose the compositions from the final combinations (curated output). Sec 7 defers a no-narrative baseline to future work. Useful as closest work (general LLM writes leitmotifs, grammar plus evolutionary search realise them), not as adherence evidence. Directness by the C03 definition is direct (tested on music generation); the evidence is too weak, hence partial."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.849860",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: zenodo-849861-smc2011-004.pdf sha256 50efd38e... matches; Sec 3.3 / Table 2 (r = 0.475 valence, 0.679 arousal) re-read",
+   "notes": "Directness restated as direct under the C03 definition (tested on music generation: a rule-based generator composes from scratch and listeners rate intended vs perceived affect). The earlier 'indirect' label appears to reflect that affect is not a structural parameter; that limit belongs in the wording (affect only), not in directness. Lead may keep 'indirect' if the paper uses a stricter structural-parameter definition; state which."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3389/fpsyg.2023.1158172",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: PMC10281186 full text; publisher PDF in docs/pdf has a different sha256 (49be481a...) than the recorded XML hash, as expected; Sec 3.2.1 R2 0.90/0.96 re-read",
+   "notes": "Directness restated as direct under the C03 definition (same reasoning as Wallis et al.). Caveat: R2 is computed over level means (few points), so it overstates per-trial adherence."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1613/jair.3908",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: JAIR 48:513-582, 2013)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: sha256 matches; Sec 4.2 'no silver bullet' and hybridization passages re-read",
+   "notes": "Directness restated: indirect (narrative review). Overrides round-1 'direct'."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1017/s1355771804000275",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: Organised Sound 9(2):191-197, Aug 2004, A. R. Brown; OpenAlex W1573864769)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: brown2004-rule-vs-ga.pdf (QUT eprint) sha256 f242c808... matches; Sec 3, Sec 5-6.10, Sec 7, Sec 8 read",
+   "notes": "Sec 6.6: rule-based melodies acceptable but very conservative, rarely novel; Sec 6.8: evolutionary mutations added interest in a quirky, generally unpleasant way; Sec 6.9 and 7: rule-based start plus musical mutations most pleasing. Answers 'why' for differing biases between rule and GA families on one symbolic task. Weak: one author's aesthetic judgement (Sec 3: 'final judgement is an individual and artistic one'), crude table scoring, no listener statistics, and Sec 8 notes that rules, mutations and fitness were closely related. Countable as the one direct, qualitative primary comparison."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1017/s0890060414000687",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: AIEDAM 30(1):16-43, online 30 Apr 2015, Collins, Laney, Willis, Garthwaite; OpenAlex W1968754505)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: rating results accurate (Sec 4.3.2, Table 3); the contrast is confounded",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: collins2016-aiedam-style.pdf sha256 467623eb... matches; Sec 3 intro, Sec 4.2-4.3.2, Table 3, Sec 5.1 read",
+   "notes": "Not countable for R3. EMI's excerpts are Cope's published mazurkas while Systems A/B/B* used the first successfully generated passage (Sec 4.2), so the EMI-vs-Markov gap mixes family with output selection. The within-study test of the structural bias (pattern inheritance, B* vs A) was not significant (Sec 4.3.2). All systems are corpus-based, not training-free. It shows different systems differ in rated stylistic success, not that families have distinct inductive biases."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2309.08027",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (OpenAlex W4386840110; arXiv preprint only, Hsu and Greer 2023; first author a high-school student)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the abstract says the RNN outperforms the Markov model on both metrics; Markov won on groove for some seeds (RNN higher groove in 62.5% of 8 seed pairs)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2309.08027.pdf sha256 227a5441... matches; Summary, Results and Discussion read",
+   "notes": "Not countable. 20 training files, 8 seed pairs, two metrics, no statistical test, unreviewed preprint, and both families are learned. The 'tonal vs rhythmic' split in the argument note overstates a mixed groove result that the authors summarise as RNN better on both metrics."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: ICASSP 2024 pp.1331-1335, Gui, Gamper, Braun, Emmanouilidou; OpenAlex W4392902957)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2311.01616.pdf (v2) sha256 e1e1f6dc... matches; Sec 3.3 and Fig. 1 read",
+   "notes": "Sec 3.3: FAD falls with sample size N at rates that differ between models (incl. MusicGen and Mubert test sets); papers often do not disclose N. Supports only the clause 'compare over several sampled outputs', for distributional metrics; says nothing about seeds. Audio, not symbolic; indirect because the mechanism tested is metric estimation, not seeding."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2412.07948",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (OpenAlex W4405300913; arXiv preprint, Retkowski, Stepniak, Modrzejewski 2024, v2 Jan 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2412.07948.pdf sha256 b5629baa... matches; Experimental Evaluation (Figs. 2-3) and estimator section (Figs. 5-6) read",
+   "notes": "Figs. 2-3: FMD of GPT-2 and FolkRNN outputs converges only above a test-set size. Estimator experiments (Figs. 5-6) use dataset subsets, not generated samples; all estimators overestimate at small N. Symbolic music, sample-count clause only; not seeds; preprint. Do not call it 'model-dependent' (that is Gui et al.)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1080/09298215.2021.1873392",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (Crossref: JNMR 50(1):37-51, 2021, Yeh et al.; OpenAlex W3124507227)",
+   "locator_checked": "yes (ax-2001.02360.pdf sha256 ee378f04... matches; Sec 2.1-2.3, 5.1.2, 5.2, Table 1, Sec 5.3 read)",
+   "accurate": "no (mechanism misdescribed)",
+   "notes": "Sec 2.3 states the GA 'uses a probabilistic approach': its fitness is chord-given-melody, transition, position and entropy probabilities estimated from training data (Eqs. 3-7), not music-theory rules. The HMM is trained, and template matching is a chord-tone (PCP) matcher. So no non-deep method here is a rule-based, hand-built system except arguably template matching. Results themselves are reported correctly (deep methods generally win on Harmonicity and Overall; GA best automatic on Interestingness; GA below template and HMM on Overall). Corrected bearing: simple non-deep harmonizers, mostly corpus-statistical, lost to trained deep models in listener preference on one task; it bears on the claim-level quality counterargument, not on R1 ('rules encode constraints'). Fix the finding, bearing, R1 argument_note ('rule-fitness GA') and the node's counterargument ('hand-built systems')."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "reviewer": "independent-review-round3-C03",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (App. A, arXiv PDF sha256 1f458f7e... matches)",
+   "accurate": "yes",
+   "notes": "App. A: the image-segmentation pipeline could not be made perfectly reproducible; with every seed fixed across 200 trainings the residual was measured as numerical noise. Extension is accurate and fits 'necessary, not sufficient'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "JAIR and ACM surveys (indirect, restated) plus MorpheuS (direct). Yeh contrary misdescribed; see contrary_reviews."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "MorpheuS, Wallis, Agres, Aspromallis (direct by the C03 definition; Wallis and Agres restated from indirect, see notes). MeloForm and Braga partial. If the lead keeps Wallis and Agres indirect: 4 countable, 2 direct."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "JAIR, Briot, Carnovalini (all indirect reviews) and Brown 2004 (direct, qualitative). Collins and Hsu-Greer partial."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Henderson, Bouthillier, Dodge, FID Lottery (prior rounds) plus Gui and Retkowski (sample-count clause only). No seed study in music."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "support half follows; concession misdescribes Yeh et al.",
+   "comment": "One direct (MorpheuS) and two review-level links, stated correctly. Replace 'template, HMM and rule-fitness GA harmonizers' with 'template-matching, HMM and corpus-probability GA harmonizers' and drop 'unreviewed'. Yeh then fits the claim-level quality concession better than R1. DeepBach and the Fernandez-Vico professional-level judgement remain fair concessions."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "follows; honest, two small fixes",
+   "comment": "MorpheuS, Wallis, Agres and Aspromallis are countable; the note's concessions (three runs, no statistics, MeloForm partial, Braga baseline-free, no graded form or length study) are correct. Add that Braga's rated pieces were chosen by the authors, and that Aspromallis checks its own outputs against its own rules (close to a design property). Drop 'unreviewed' for Aspromallis and Braga."
+  },
+  {
+   "reason": "C03-R3",
+   "verdict": "partly follows; overstates Collins and Hsu-Greer",
+   "comment": "Brown (direct, qualitative) plus three reviews entail the reason. Collins and Hsu-Greer are partial: Collins's EMI gap is confounded by curated published excerpts vs first-generated output, and B* vs A (pattern inheritance) was not significant; Hsu-Greer report RNN better on both metrics, so 'tonal vs rhythmic' outcomes overstates a mixed groove result. Reword them as context, not as entailing links."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "follows; honest, one fix",
+   "comment": "Six countable links, none direct; the note concedes no seed study in music and the small sampling-seed share. Fix: 'biased in model-dependent ways' holds for Gui et al. (FAD rates differ by model); Retkowski et al. show small-sample overestimation and convergence only above a test-set size. Drop 'unreviewed'."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R2",
+   "verdict": "adequate",
+   "comment": "8 queries are logged in search-log-C03.jsonl (spot-checked 3) across OpenAlex and Crossref, including cites: chains from MorpheuS and Wallis; the 'found (weak)' conclusion matches what I read."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "adequate",
+   "comment": "7 queries logged (spot-checked 3), including a cites: chain from Bouthillier; 'none found' is consistent with the sample-count-only music links."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C03.md",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Counterargument cites Yeh et al. 2021 as 'trained models beat hand-built systems'. Wrong: Yeh's GA and HMM are corpus-statistical and template matching is a chord-tone matcher. Use instead: Fernandez and Vico 2013 Sec 4.2 (almost all algorithmic composition below professional level), DeepBach citing Ebcioglu's rule system as unidiomatic, and Yeh only as 'simple non-deep, mostly corpus-based harmonizers lost to deep models'. The strongest honest counterargument is that complementarity with general LLMs is unmeasured (no study pairs them; Braga et al. has no baseline). The final wording concedes this, but the Counterargument paragraph should name it.",
+   "Warrant R4 'Recorded seeds and several sampled outputs make realisation repeatable' overstates the counted links, which say recording seeds is necessary, not sufficient (Bouthillier App. A; Yuan et al.). Repeatability for this engine comes from X1, not from literature. Suggested: 'Recording seeds is necessary to repeat a run (X1: byte-identical repeats for this engine on one machine), and comparing over several outputs avoids small-sample bias (R4).'",
+   "Unreviewed markers are now stale: Aspromallis and Gold and Brown 2004 are countable; Braga et al. is reviewed but partial (keep it in Qualifiers as closest work, not as support). Collins et al. and Hsu and Greer should not be cited as R3 support.",
+   "Qualifiers should add that the R3 primary evidence is one direct, qualitative single-author comparison, and that Braga's rated pieces were author-chosen.",
+   "Final wording says generators 'can realise an LLM's plan'. No counted link tests realisation of an LLM plan; it is a system property argued from R1-R2 plus X1/X3. Mark it as argued, or say 'can serve as realisers for planned targets'."
+  ],
+  "experiments_use": "X1 correct (72/72 and 60/60 at fixed build, input and seed, one machine; also say each brief gave 3 distinct outputs for seeds 1-3). X3 correct for 'for and against' but add the truncation caveat: density is an integer 1-4, and the preregistered levels were truncated (post hoc integer levels give rho 0.97-0.98); energy is a weak, thresholded control and does not control velocity. Both are system evidence, not literature, as the node treats them.",
+  "verdict": "acceptable after the counterargument fix and the R4 warrant fix"
+ },
+ "claim_wording": {
+  "claim": "C03",
+  "revised_claim_current_issue": "Last sentence 'no form or length parameter has an adherence study' is now inaccurate, since Aspromallis and Gold 2016 check form-ending controls. 'Measured adherence ... one tension example' should also keep 'affect settings'.",
+  "proposed_revised_claim_last_sentence": "The parameters with measured adherence are affect (valence/arousal) settings and one tension example; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
+  "other": "revised_claim still cites MAIA Markov (Yin et al. 2023), a dropped R3 link kept as claim-level context; keep it only if the paper cites it as context, not as support. Align the node's Final wording with revised_claim (the node omits 'below professional composers' and the affect-only limit).",
+  "r3_revised_text": "same is fine; optionally 'Because algorithm families show different characteristic strengths and failure modes (reviews; one direct qualitative comparison)'.",
+  "r4_revised_text": "Acceptable. Optionally specify that the music evidence concerns evaluating enough generated samples for distributional metrics, not seeds."
+ },
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 3: revised_claim last sentence needs the 'graded' fix (form-ending checked in one case study). Counterargument must not cite Yeh et al. as trained-vs-hand-built. R3 now has one direct qualitative primary comparison; R4 has no direct link."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 12,
+  "supports": 9,
+  "partial": 3,
+  "contrary_entries_reviewed": 2,
+  "directness_changed": [
+   "C03-R1 JAIR direct -> indirect",
+   "C03-R1 ACM survey direct -> indirect",
+   "C03-R3 JAIR direct -> indirect",
+   "C03-R2 Wallis et al. indirect -> direct (C03 definition)",
+   "C03-R2 Agres et al. indirect -> direct (C03 definition)"
+  ]
+ }
+}
