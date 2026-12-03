@@ -13,7 +13,7 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 
 ## Mapping (old path -> new path)
 
-442 files moved.
+441 files moved.
 
 | Old path | New path | Why |
 |---|---|---|
@@ -35,7 +35,6 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/final-report.md` | `docs/lab/engineering/reports/final-report.md` | Round 1 final reconciliation report |
 | `docs/performance.md` | `docs/lab/engineering/reports/performance.md` | Measured performance record |
 | `docs/guides/feature-evidence.md` | `docs/lab/engineering/reports/feature-evidence.md` | Generated per-feature evidence index (`feature_evidence.py`) |
-| `docs/guides/owner-validation.md` | `docs/lab/engineering/reports/owner-validation.md` | Owner-only validation steps |
 | `docs/metrics/validity-study.json`, `.md` | `docs/lab/engineering/metrics-studies/` | Metric validity study data (reproduced by `validity_tool`) |
 | `docs/metrics/baseline-audit.md` | `docs/lab/engineering/metrics-studies/baseline-audit.md` | MG-257 metric audit record |
 | `docs/metrics/round2-families.md` | `docs/lab/engineering/metrics-studies/round2-families.md` | Round 2 metric family rationale |
@@ -47,6 +46,8 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 Kept in `docs/` because users or developers read them: `docs/licenses/THIRD_PARTY_NOTICES.md` (installed with the
 package) and `docs/licenses/dependencies.json` (named in package manifests and the SBOM), the guides, MGL, MCP,
 architecture, catalog, metrics catalog/registry/schema, orchestration, production, evolution, process and samples.
+`docs/guides/owner-validation.md` also stays: it is the owner's step-by-step guide, and the frozen ledger records of
+MG-299 cite it as real-validation evidence at that path (final reconciliation rule R5 checks it exists).
 
 ## Notes
 

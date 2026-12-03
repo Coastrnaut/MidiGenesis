@@ -98,7 +98,7 @@ The MIT license of the original code is unchanged.
 ## Owner-only checks
 
 Separate from automation; none of these has been performed unless the ledger records real evidence. Procedures:
-[owner validation guide](../reports/owner-validation.md).
+[owner validation guide](../../../guides/owner-validation.md).
 
 | Check | Script or procedure | Ledger sub-gate | State |
 |---|---|---|---|

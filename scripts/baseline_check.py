@@ -195,6 +195,7 @@ def cmd_report(a) -> int:
             return 1
         print("reconciliation report current")
         return 0
+    (base / REPORT_REL).parent.mkdir(parents=True, exist_ok=True)
     (base / REPORT_REL).write_text(md, encoding="utf-8", newline="\n")
     (base / RECON_REL).write_text(js, encoding="utf-8", newline="\n")
     print(f"wrote {REPORT_REL} and {RECON_REL}")

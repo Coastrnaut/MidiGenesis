@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OWNER = ROOT / "scripts" / "owner"
 SCRIPTS = ("owner-common.ps1", "gpu-console-check.ps1", "hyperv-clean-vm.ps1", "midi-device-check.ps1")
-DOC = ROOT / "docs" / "lab" / "engineering" / "reports" / "owner-validation.md"
+DOC = ROOT / "docs" / "guides" / "owner-validation.md"
 # Actions in hyperv-clean-vm.ps1 that change the host or the VM; each must sit inside a Step { ... } block.
 GUARDED = ("New-VHD", "Mount-VHD", "New-VM", "Remove-VM", "Start-VM", "Stop-VM", "Start-BitsTransfer",
            "Expand-WindowsImage", "Initialize-Disk", "Copy-Item -ToSession", "Set-VMFirmware", "Remove-VMNetworkAdapter")
@@ -172,7 +172,7 @@ def main():
             continue
         problems += policy_problems(s, p.read_text(encoding="utf-8-sig"))
     if not DOC.is_file():
-        problems.append("missing docs/lab/engineering/reports/owner-validation.md")
+        problems.append("missing docs/guides/owner-validation.md")
     else:
         doc = DOC.read_text(encoding="utf-8")
         problems += [f"owner-validation.md does not describe {s}" for s in SCRIPTS[1:] if s not in doc]
