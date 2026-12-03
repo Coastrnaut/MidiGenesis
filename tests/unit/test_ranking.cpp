@@ -205,6 +205,23 @@ private slots:
                 }
             }
     }
+    void orderInsideFrontScoreFirst() {
+        // Research mismatch item 6: inside a front the weighted preference score decides first; crowding distance only
+        // breaks score ties (then id). The diversity archive is a separate output and never reorders the ranking.
+        auto o = opts2();
+        auto r = rankCandidates({cand("y", {0.1, 0.9}), cand("z", {0.9, 0.1}), cand("m", {0.6, 0.55}), cand("d", {0.58, 0.45})}, o).value();
+        QCOMPARE(r.fronts.size(), std::size_t(2));
+        QVERIFY(std::isinf(byId(r, "y").crowding) && std::isinf(byId(r, "z").crowding));
+        QVERIFY(!std::isinf(byId(r, "m").crowding));
+        QVERIFY(*byId(r, "d").preferenceScore > *byId(r, "y").preferenceScore);  // d scores higher but is dominated by m
+        const std::vector<std::string> order = {"m", "y", "z", "d"};
+        for (std::size_t i = 0; i < order.size(); ++i) QCOMPARE(r.ranked[i].id, order[i]);
+        const std::vector<std::size_t> archive = {2, 0, 1, 3};  // rank order, all far enough apart
+        QCOMPARE(r.archive, archive);
+        // the order is stated in the header constant and in the JSON output
+        QCOMPARE(std::string(kRankingOrder), std::string("front asc, preference_score desc (none last), crowding desc, id asc"));
+        QVERIFY(rankingJson(r, o).find(std::string("\"order\": \"") + kRankingOrder + "\"") != std::string::npos);
+    }
     void orderingTieBreaks() {
         // same front, same score: crowding then id
         auto r = rankCandidates({cand("b", {0.5, 0.5}), cand("a", {0.5, 0.5}), cand("z", {0.9, 0.1}), cand("y", {0.1, 0.9})}, opts2()).value();

@@ -54,3 +54,9 @@ MVP = US1 fronts; then unknown handling; then preference score; then archive.
 ## Phase 8: Convergence
 
 - [X] T014 Align specs/274-mg-274-multiobjective-ranking/contracts/ranking-api.md with the header: `rankingJson(const RankingResult&, const RankingOptions&)` (objectives exported) and `syntheticRankingObjectives()` per plan: contracts (partial)
+
+## Follow-up: in-front order stated (research mismatch item 6, 2026-12-03)
+
+Defect fix after the gate; spec.md and plan.md are unchanged (the Clarifications order already matches the code).
+
+- [X] T015 State the order precisely: `kRankingOrder` header constant (score first inside a front, crowding only as the tie-break, archive separate and never reordering) emitted as "order" by `rankingJson`; test `test_ranking::orderInsideFrontScoreFirst`; docs/metrics/ranking.md order, archive and "Scale in the product" (evolve.rank <= 16 candidates, evolve.search population <= 16, evaluations <= 64)

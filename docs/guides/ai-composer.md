@@ -84,6 +84,9 @@ with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail
 - **Precedence:** a per-task choice wins over a per-role choice, which wins over the default.
 - **Offline-only roles:** the revision specialist, the reviewer and the coordinator never consult a model. Routing one
   of them to a provider is refused (`routing.role_offline_only`).
+  The revision specialist's patches are deterministic seeded regenerations of the flagged bars with the track's own
+  engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see
+  `docs/orchestration/revision-specialist.md`).
 - **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason
   (`routing.profile_missing`, `routing.profile_unavailable`). Nothing is sent and no other provider, remote or offline,
   is used instead.
