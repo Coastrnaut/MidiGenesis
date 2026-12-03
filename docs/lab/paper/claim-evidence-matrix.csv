@@ -95,19 +95,19 @@ C05,C05-R1,doi:10.1145/3805712.3809923,,Abstract; Sec 4 Table 1 (p3-4); Fig 4 ca
 C05,C05-R2,arxiv:2405.15793,Yang2024sweagent,"Sec 5.1, Table 3 (rows No edit vs edit w/o linting), Fig. 6",direct,independent-review-round5-C05,supports,True
 C05,C05-R2,arxiv:2310.06770,Jimenez2024swebench,"Sec 2 evaluation metrics (patch applied with unix patch, then tests); Sec 5 paragraph ""Generating patches is easier than generating whole files"" (p. 7); Table 5",direct,independent-review-round5-C05,supports,True
 C05,C05-R2,arxiv:2510.12487,Glukhov2025diffxyz,Sec 4 Tables 1-2; Sec 5 Table 5,indirect,independent-review-round3-C05,supports,True
-C05,C05-R2,arxiv:2609.38257,Tao2026how,"Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",indirect,independent-review-round5-C05,supports,True
-C05,C05-R2,arxiv:2611.29225,Lu2026iterasong,"p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",direct,independent-review-round7-C05,partial,False
+C05,C05-R2,arxiv:2609.38257,Tao2026how,"Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",indirect,independent-review-round8-C05,supports,True
+C05,C05-R2,arxiv:2611.29225,Lu2026iterasong,"p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",direct,independent-review-round8-C05,partial,False
 C05,C05-R3,arxiv:2405.15793,Yang2024sweagent,"Sec 5.1 (Guardrails), Table 3; Appendix (edit command linting)",direct,independent-review-round5-C05,supports,True
 C05,C05-R3,arxiv:2304.05128,Chen2024teaching,"Sec 5.2.2, Table 3; Sec 4",direct,independent-review-1,supports,True
 C05,C05-R3,doi:10.1162/tacl_a_00713,Kamoi2024when,"Sec 5.1, Table 5; Abstract findings (2)",indirect,independent-review-1,supports,True
 C05,C05-R3,doi:10.1145/3613904.3642495,,Sec 5.1 RQ1 (p4); Sec 5.2 RQ2 (p4-5),indirect,independent-review-round3-C05,partial,False
 C05,C05-R3,doi:10.31224/7995,Ding2026executable,Abstract; Sec 6.1 RQ1 (p10-11); Sec 6.2 RQ2 (p11); Sec 9 Threats to Validity (p15-16),direct,independent-review-round4-C05,supports,True
-C05,C05-R3,arxiv:2611.10063,Rodrigues2026done,"Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table",direct,independent-review-round5-C05,supports,True
+C05,C05-R3,arxiv:2611.10063,Rodrigues2026done,"Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table",direct,independent-review-round8-C05,supports,True
 C05,C05-R4,arxiv:2503.13657,Cemri2025why,"Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",direct,independent-review-round5-C05,supports,True
 C05,C05-R4,arxiv:2505.00212,Zhang2025which,"Abstract; Sec 4, Table 1",direct,independent-review-1,supports,True
 C05,C05-R4,doi:10.1145/3491102.3517582,Wu2022ai,Sec 5.2 (p10); Sec 5.3.4 debuggability (p12); Sec 5.3.6 (p13),direct,independent-review-round3-C05,supports,True
 C05,C05-R4,doi:10.1145/3706598.3713581,,Sec 4 formative interviews (p5); Sec 5.2 reset/edit (p6); Sec 6 results (p9-10); Sec 6.5 limitations (p11),indirect,,,False
-C05,C05-R4,arxiv:2608.25920,Luan2026repair,"Abstract (p1); Sec 1; Sec 4.3 Failure Annotation (three annotators, agreement); Suspicious-Node Intervention section and Table 4; Fig 1 (illustrative case)",direct,independent-review-round5-C05,supports,True
+C05,C05-R4,arxiv:2608.25920,Luan2026repair,"Abstract (p1); Sec 1; Sec 4.3 Failure Annotation (three annotators, agreement); Suspicious-Node Intervention section and Table 4; Fig 1 (illustrative case)",direct,independent-review-round8-C05,supports,True
 C06,C06-R1,arxiv:2303.17651,Madaan2023selfrefine,"Sec 3.3; Sec 4, Table 2 and Fig. 4",direct,independent-review-round5-C06,partial,False
 C06,C06-R1,arxiv:2305.11738,Gou2024critic,Sec 4.4 and Table 1 (oracle rows; p. 6); Sec 4.4 text (4.5 and 3.3 EM),direct,independent-review-round4-C06,supports,True
 C06,C06-R1,arxiv:2304.05128,Chen2024teaching,"Sec 3 (feedback formats), Sec 5.1-5.2, Table 2",direct,independent-review-round3-C06,supports,True

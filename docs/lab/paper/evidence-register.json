@@ -1608,7 +1608,7 @@
    "arxiv": "2608.25920",
    "openalex": "W7204456034",
    "url": "https://arxiv.org/abs/2608.25920",
-   "version": null,
+   "version": "preprint (arXiv v2, 29 Aug 2026; v1 is a different text)",
    "bibkey": "Luan2026repair",
    "cited_by_counted_link": true
   },
@@ -7669,8 +7669,8 @@
    "reason": "C05-R2",
    "work_key": "arxiv:2609.38257",
    "locator": "Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",
-   "finding": "Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%. Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors.",
-   "entailment": "Mixed, mostly supporting: the only head-to-head interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.",
+   "finding": "On CanItEdit (210 instances), the autonomous DiffuCoder-family search-and-replace editor scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span), whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%), with SyntaxError status in 5.7% of search-and-replace and 23.8% of rewrite evaluations (Table 1); the authors call these rows operating points rather than a causal interface ranking because the fine-tuning recipes are not fully matched (Sec 4, Table 1 caption). Search-and-replace parse and apply rates were 89% and 75%, failures the paper reports as distinct from Python syntax errors (Sec 5.1). An oracle diagnostic that supplies gold edit regions to a separately trained old-visible filler reached 25.4% multi-span (Table 1).",
+   "entailment": "Mixed, mostly supporting: the only head-to-head interface comparison in the record; search-and-replace scored higher than whole-file rewriting on all three pass@1 columns, including multi-span, and had fewer syntax-error statuses (though more exception statuses, 68.6% vs 63.3%); the paper itself does not rank interfaces causally (recipes differ), and its multi-span success stays low, limited by locating every region.",
    "context": "Masked diffusion code models on CanItEdit with four interfaces: whole-file rewrite, search-and-replace, locate-then-infill, token-level editing; oracle and corruption controls.",
    "limitations": "Diffusion LMs, not autoregressive chat LLMs; 210 instances; preprint; rows are operating points (different recipes). Supports bounded edits in its own setting; benefit conditional on correct localization.",
    "directness_worker": "indirect",
@@ -7681,13 +7681,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C05",
-    "identity": "ok (DataCite 10.48550/arXiv.2609.38257: title exact, 10 authors (record lists 8 plus et al.), 2026; PDF first page arXiv:2609.38257v1 [cs.SE] 29 Sep 2026; OpenAlex W7215035846 not re-checked: the bearer-key call returned HTTP 429, no keyless call)",
-    "locator_checked": "yes",
-    "finding_accurate": "yes",
+    "reviewer": "independent-review-round8-C05",
+    "identity": "ok (arXiv API: 2609.38257v1 only version, 2026-09-29, 10 authors, title exact; PDF stamp arXiv:2609.38257v1 [cs.SE] 29 Sep 2026; OpenAlex pending)",
+    "locator_checked": "yes (Sec 4 setup and recipe caveat; Sec 5.1; Table 1 re-read with pdftotext -raw)",
+    "finding_accurate": "yes (after the round-8 softening)",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "All Table 1 numbers exact: search-and-replace 23.3 overall / 48.5 single / 11.3 multi, SynErr 5.7; rewrite 11.4 / 27.9 / 3.5, SynErr 23.8; locate-then-infill 12.9 / 27.9 / 5.6; gold scaffold + old-visible infill 25.4 multi-span; 210 instances (105 x 2; 68 single-span, 142 multi-span). Indirect: masked diffusion code models, not autoregressive chat agents. One framing error: it is not a controlled comparison. Sec 4 says the autonomous recipes 'are not fully matched' and the Table 1 caption calls the rows operating points, not a causal interface ranking; the entailment says so itself, yet calls the work 'the only controlled interface comparison'. The revised_text, argument_note, RT2-03 and the wording_log repeat 'controlled' and must drop it. Unused support for the R2 mechanism: Sec 5.1 reports parse and apply rates of 89% and 75% for search-and-replace anchors, i.e. a quarter of bounded edits failed to apply (a visible failure, distinct from syntax errors); add to the finding. Pin source_url to the cached version (abs/2609.38257v1)."
+    "notes": "Table 1 (raw): str_replace 23.3/48.5/11.3, SynErr 5.7, Exc 68.6; locate-then-infill 12.9/27.9/5.6, 15.2, 70.0; rewrite 11.4/27.9/3.5, 23.8, 63.3; gold scaffold + old-visible infill 27.1/30.9/25.4. Softened: the finding now carries the authors' caveat that rows are operating points, not a causal interface ranking (recipes not fully matched, Sec 4 and Table 1 caption); the 25.4% multi-span row is named as an oracle diagnostic with a separately trained filler given gold regions, not a gain of the same editor; SynErr is a share of evaluations; 'beat whole-file rewriting in every column' limited to the three pass@1 columns (rewrite had fewer exception statuses, 63.3 vs 68.6). Parse/apply 89%/75% and 'distinct from Python syntax errors' are the paper's Sec 5.1 words. Counts as before."
    },
    "counted": true
   },
@@ -7708,13 +7708,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round7-C05",
-    "identity": "ok (arXiv API: 2611.29225v1, only version, 2026-11-22, cs.SD; DataCite 10.48550/arxiv.2611.29225: title exact, 8 authors, 2026; OpenAlex pending (429))",
-    "locator_checked": "yes",
-    "finding_accurate": "yes (for the proposed finding below; no C05 finding existed)",
+    "reviewer": "independent-review-round8-C05",
+    "identity": "ok (arXiv API: 2611.29225v1 only version, 2026-11-22, 8 authors, title exact, comment 'AAAI 2027 Demonstration Program (accepted). Extended version with appendix'; OpenAlex pending)",
+    "locator_checked": "yes (all 5 pages read, pdftotext -raw)",
+    "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Music LLM application of bounded, scoped MCP edit primitives with pre-mutation validation: 40/40 scripted invalid requests and 3 model mistargets (section_8 for section_9) rejected without mutation; 125/140 mutation turns completed (main text 145/160 including observations); 200/200 'state consistency' undefined. Not 'supports' for R2: no whole-artifact or free-form arm, so the 'instead of silently rewriting the whole artifact' contrast is untested; the visibility comes from a validator (R3 mechanism) rather than from a bounded edit failing to apply; 40 of 43 rejections are designed invalid user requests; scope confinement is part of the scoring rule, not a reported count. Directness direct (mechanism family tested in an LLM music application), scope partial. Note for the lead: the 40/40 pre-mutation rejections are better evidence for C05-R3 (validators enforcing explicit rules), but C05-R3 already has 5 counted links; not proposed here."
+    "notes": "Independent re-read confirms review-round7-C05: Safety Control rejects requests failing target/argument/support checks without modifying the project; State Control applies mutations transactionally; 125/140 mutations, 145/160 incl. observations, 40/40 invalid rejected, 200/200 'state consistency' (undefined); 15 incomplete = 3 target-binding errors (section_8 for section_9, rejected before mutation) + 12 dependency failures; App. C: results descriptive, shared generator, dependent turns. Generative edits use the rule-based generator, not model-written note content. No whole-project arm, so the R2 contrast is untested: partial, not counted. Entry as merged is accurate; no change."
    },
    "counted": false
   },
@@ -7870,13 +7870,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C05",
-    "identity": "ok (DataCite 10.48550/arXiv.2611.10063: title exact, 3 authors, 2026; PDF v1; OpenAlex W7225711960 not re-checked, 429). Record authors field wrong: 'Carson CONCEPTION Rodrigues' should be 'Carson Rodrigues' (PDF p1 and DataCite)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round8-C05",
+    "identity": "ok (arXiv API: 2611.10063v1 only version, 2026-11-06; Carson Rodrigues, Clive Rodrigues, Aravind Reddy G; OpenAlex pending)",
+    "locator_checked": "yes (results paragraphs and tolerance-scaling table)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Round-4 corrections confirmed against the text: 153/156 claimed, 22/156 silent (14.1%), measure-then-claim 5/156 (3.2%, McNemar p<1e-4), claim precision 64.1% to 96.0%, success 64.1% to 77.6%; legacy-contract tool loop 14 vs 5 (Fisher p=0.056; haiku 6/1, sonnet 4/0, deepseek 4/2, qwen 0/2), precision 67.6% vs 96.0% (p<1e-9); the authors call the silent-failure difference alone marginal, qwen reversed, sonnet and qwen legacy arms run three months later, sonnet through a different gateway. Entailment, counterevidence and limitations now carry these limits, so round 4's 'partly' is lifted and the link counts. Optional addition: the legacy-contract arm's success was 64.1% (equal to single-shot) against 77.6% (p=0.013), so feedback without the claim rule did not raise success either. Direct: tools plus a validation rule on completion claims, tested in LLM agents; CAD, not music. Pin source_url to abs/2611.10063v1."
+    "notes": "153/156 claimed, 22/156 silent, 5/156 with measure-then-claim, legacy-contract 14 vs 5 (Fisher p=0.056), success 64.1% vs 77.6% (p=0.013), precision 67.6% vs 96.0% all found in the v1 text. Pin unchanged."
    },
    "counted": true
   },
@@ -8005,13 +8005,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C05",
-    "identity": "ok (DataCite 10.48550/arXiv.2608.25920: title exact, 6 authors, 2026; cached PDF is v2; OpenAlex W7204456034 not re-checked, 429)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round8-C05",
+    "identity": "ok (arXiv API: latest 2608.25920v2, published 2026-08-26, updated 2026-08-29, 6 authors, title exact; PDF stamp arXiv:2608.25920v2 [cs.AI] 29 Aug 2026; OpenAlex pending)",
+    "locator_checked": "yes (Sec 4.3 agreement; Tables 3-4; App. B.3 Table 5 and 100 of 536)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Rewritten finding exact: 536 failures (AG2 171, CrewAI 184, Magentic-One 181); three calibrated annotators with software-engineering backgrounds; exact node agreement 73.88% (all three) and 95.90% (at least two); Fleiss kappa 0.62 primary category (0.622, CI 0.545-0.692) and 0.81 node type; a fourth annotator adjudicated; category set changed from the union in 113/536 (21.08%); Suspicious-Node 20.15% (one attempt) vs Unguided Full Rerun 6.90% (three attempts), Random-Node 3.73%, Last-Node 1.31%; reruns reproduced 67.97%. The move to links (T023) is right. Add one limitation: the adjudicated final tuple was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3), which bears on 'agreement is not accuracy'. Suspicious-Node localization is automatic (rules plus an LLM judge), so the repair gain supports trace-anchored repair, not human attribution. Pin source_url to abs/2608.25920v2."
+    "notes": "source_url stays pinned to v2, the text whose locators were checked (73.88%/95.90%, kappa 0.62/0.81, 113 of 536, 6.90, 20.15, 3.73, 1.31, 67.97, 100 of 536 = 18.66%). version field now states v2; verified.locator_read updated (was abstract only)."
    },
    "counted": true
   },

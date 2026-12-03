@@ -10662,7 +10662,7 @@
    "expected_sha256": "ec8ad5ec57269f7a46093c47cf447fd422c42cc72d9b3606898763aa62124ed3",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://arxiv.org/abs/2607.18261"
+    "https://arxiv.org/pdf/2607.18261v1"
    ],
    "used_in": [
     {
@@ -10873,12 +10873,12 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "preprint (arXiv v2, 29 Aug 2026; v1 is a different text)",
    "doi": "10.48550/arxiv.2608.25920",
    "arxiv": "2608.25920",
    "openalex": "W7204456034",
    "landing_url": "https://arxiv.org/abs/2608.25920",
-   "pdf_url": "https://arxiv.org/pdf/2608.25920",
+   "pdf_url": "https://arxiv.org/pdf/2608.25920v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -27940,7 +27940,7 @@
    "expected_sha256": "f68cfafe59e7acef0f03ec0bdcfe34fb64154db8c354e17b0ee11e0c2c4bb708",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://arxiv.org/abs/2305.04388"
+    "https://arxiv.org/pdf/2305.04388v2"
    ],
    "used_in": [
     {
@@ -28083,7 +28083,7 @@
    "expected_sha256": "31754304778701a022300f2cbc9864b2e6b4a1c2a17861bdfd803cd99a7cd063",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://arxiv.org/abs/2404.10198"
+    "https://arxiv.org/pdf/2404.10198v3"
    ],
    "used_in": [
     {

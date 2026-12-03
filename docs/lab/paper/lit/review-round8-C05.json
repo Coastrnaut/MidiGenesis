@@ -1,0 +1,180 @@
+{
+ "reviewer": "independent-review-round8-C05",
+ "date": "2026-12-03",
+ "partial": false,
+ "unreviewed": [
+  "OpenAlex identity of all works in this round: not called (owner rule; openalex pending). Identity from the arXiv API (one call) and the earlier Crossref/DataCite records."
+ ],
+ "scope": "Round 8 for C05 (RP-054..057, RP-122; red team RP-142): (1) AgentHallu 11.6% attribution; (2) OrderBench range and stance separated; (3) review_status on the three scout-merged contrary entries that lacked it (ToolBH, EvalGen, tau-bench); (4) Turpin et al. directness indirect; (5) source_url pins of Tao (v1), Done Is Not Correct (v1), Repair or Resample (v2) with cache sha256 recomputed; (6) ClashEval 31-63% against the paper's own Table 2 and context; (7) Tao et al. finding softened; (8) the two C05-R2 music candidates, arXiv 2609.34994 (Fernandes et al.) and 2611.29225 (IteraSong), re-screened in full text.",
+ "method": "Read review-round6-C05 and review-round7-C05, lit/WORKER-BRIEF.md and tools/integrate.py (countable(): identity ok, locator_checked yes, finding_accurate yes, verdict supports; revision >= 3 also needs source_url and cache_sha256; later review files override earlier ones). Full texts extracted from C:/GIT/MidiGenesis/docs/pdf with pdftotext -layout and -raw (tables re-read with -raw where the layout output misaligned rows) and read by the reviewer. sha256 recomputed for every cached PDF touched. One arXiv API call (id_list of the 8 arXiv ids, https) for identity and version history; five versioned PDFs downloaded 3 s apart to the scratch folder only (2608.25920v2, 2608.25920v1, 2404.10198v3, 2305.04388v2, 2607.18261v1) and hashed. No OpenAlex call. Counting re-run with tools/integrate.py after the edits.",
+ "links": [
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2609.38257",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: 2609.38257v1 only version, 2026-09-29, 10 authors, title exact; PDF stamp arXiv:2609.38257v1 [cs.SE] 29 Sep 2026; OpenAlex pending)",
+   "locator_checked": "yes (Sec 4 setup and recipe caveat; Sec 5.1; Table 1 re-read with pdftotext -raw)",
+   "finding_accurate": "yes (after the round-8 softening)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "hash": "704d56ac... recomputed = cache_sha256; source_url https://arxiv.org/pdf/2609.38257v1 confirmed",
+   "notes": "Table 1 (raw): str_replace 23.3/48.5/11.3, SynErr 5.7, Exc 68.6; locate-then-infill 12.9/27.9/5.6, 15.2, 70.0; rewrite 11.4/27.9/3.5, 23.8, 63.3; gold scaffold + old-visible infill 27.1/30.9/25.4. Softened: the finding now carries the authors' caveat that rows are operating points, not a causal interface ranking (recipes not fully matched, Sec 4 and Table 1 caption); the 25.4% multi-span row is named as an oracle diagnostic with a separately trained filler given gold regions, not a gain of the same editor; SynErr is a share of evaluations; 'beat whole-file rewriting in every column' limited to the three pass@1 columns (rewrite had fewer exception statuses, 63.3 vs 68.6). Parse/apply 89%/75% and 'distinct from Python syntax errors' are the paper's Sec 5.1 words. Counts as before."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2611.10063",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: 2611.10063v1 only version, 2026-11-06; Carson Rodrigues, Clive Rodrigues, Aravind Reddy G; OpenAlex pending)",
+   "locator_checked": "yes (results paragraphs and tolerance-scaling table)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "hash": "6088aba9... recomputed = cache_sha256; source_url https://arxiv.org/pdf/2611.10063v1 confirmed",
+   "notes": "153/156 claimed, 22/156 silent, 5/156 with measure-then-claim, legacy-contract 14 vs 5 (Fisher p=0.056), success 64.1% vs 77.6% (p=0.013), precision 67.6% vs 96.0% all found in the v1 text. Pin unchanged."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2608.25920",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: latest 2608.25920v2, published 2026-08-26, updated 2026-08-29, 6 authors, title exact; PDF stamp arXiv:2608.25920v2 [cs.AI] 29 Aug 2026; OpenAlex pending)",
+   "locator_checked": "yes (Sec 4.3 agreement; Tables 3-4; App. B.3 Table 5 and 100 of 536)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "hash": "cache docs/pdf/2608.25920.pdf sha256 40419265e399a194a72c103f4003f8239ab277fcccf40340018d7caf2ee43b5a recomputed; byte-identical to https://arxiv.org/pdf/2608.25920v2 downloaded 2026-12-03; v1 sha256 8a4d6ca2b1e3397383b135ffb6954fc5486b183758c07b5dd766048252b7b3f8 differs; no v3",
+   "notes": "source_url stays pinned to v2, the text whose locators were checked (73.88%/95.90%, kappa 0.62/0.81, 113 of 536, 6.90, 20.15, 3.73, 1.31, 67.97, 100 of 536 = 18.66%). version field now states v2; verified.locator_read updated (was abstract only)."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2611.29225",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: 2611.29225v1 only version, 2026-11-22, 8 authors, title exact, comment 'AAAI 2027 Demonstration Program (accepted). Extended version with appendix'; OpenAlex pending)",
+   "locator_checked": "yes (all 5 pages read, pdftotext -raw)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "hash": "a846b761... recomputed = cache_sha256 (docs/pdf/arxiv-2611.29225.pdf); source_url v1",
+   "notes": "Independent re-read confirms review-round7-C05: Safety Control rejects requests failing target/argument/support checks without modifying the project; State Control applies mutations transactionally; 125/140 mutations, 145/160 incl. observations, 40/40 invalid rejected, 200/200 'state consistency' (undefined); 15 incomplete = 3 target-binding errors (section_8 for section_9, rejected before mutation) + 12 dependency failures; App. C: results descriptive, shared generator, dependent turns. Generative edits use the rule-based generator, not model-written note content. No whole-project arm, so the R2 contrast is untested: partial, not counted. Entry as merged is accurate; no change."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.18653/2026.emnlp-main.925",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (record: Crossref EMNLP 2026 pp. 21290-21315; PDF first page matches; OpenAlex pending)",
+   "hash": "46a01760... recomputed = cache_sha256",
+   "locator_checked": "yes (Abstract p. 21290; Sec 1 p. 21291; Sec 5.1-5.2 and Table 4 pp. 21294-21295; App. A.2 Table 7 read with -raw)",
+   "directness": "direct",
+   "accurate": "yes (after the round-8 attribution fix)",
+   "comment": "Who reports what: the abstract says the best-performing model reaches 41.1% step localization and that tool-use hallucinations are hardest 'at just 11.6%'; Sec 1 says Gemini-2.5-Pro's 41.1% 'drops to 11.6%' on tool-use. The paper's own Table 4 (standard prompting) gives Gemini-2.5-Pro 14.6 on tool-use; 11.6 is the average of the five proprietary models (GPT-5 4.9, GPT-5-mini 3.9, Gemini-2.5-Pro 14.6, Gemini-2.5-Flash 15.5, Claude-4.5-Sonnet 19.4; mean 11.66); open-source average 6.3, random 7.2. Benchmark: AgentHallu, 693 trajectories, 443 hallucinated, 103 tool-use (Table 7, 14.9%); accuracy is over hallucinated instances (Sec 5.1). The record's finding now states this, including that the abstract/Sec 1 pairing is the paper's own wording. Argument note and revised_text of C05-R4 (applied in round 6) are accurate."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2607.18261",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: v1 only, 2026-05-16, Yin Li)",
+   "hash": "ec8ad5ec... = cache = https://arxiv.org/pdf/2607.18261v1 (downloaded and hashed)",
+   "locator_checked": "yes (Abstract, Sec 1, Sec 3-5 with Tables 1, 5, Sec 6, Sec 7)",
+   "directness": "direct",
+   "stance_proposed": "mixed",
+   "accurate": "yes (after the round-8 separation)",
+   "comment": "Range and stance were mixed in one sentence (entailment began 'contrary (scope, weak)' while stance was 'mixed', and the bearing tacked the remedy onto the range). Now: finding = range only (schema mode: all four 100% schema-valid, semantic 81.3/36.0/30.7/2.0, unsafe 0.0/8.3/14.3/41.7; prompt-only, the two 100%-schema-valid models 83.0 and 31.3; overall 2.0-83.0% among 100%-schema-valid runs); entailment = stance stated separately (mixed: contrary to treating a schema check as sufficient, consistent with domain validation that fails closed, Sec 6); bearing names the range and the bearing on R3 separately. The C05-R3 argument_note 'orders with 100% schema validity only 2-83% semantically right across four open models' is accurate (Gemma schema 2.0 to gpt-oss prompt-only 83.0, both 100% schema-valid). Optional v1 pin applied."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.52202/075280-3275",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: latest 2305.04388v2, updated 2023-12-09, comment 'NeurIPS 2023'; Crossref record NeurIPS 36)",
+   "hash": "f68cfafe... = cache = https://arxiv.org/pdf/2305.04388v2 (downloaded and hashed)",
+   "locator_checked": "yes (Abstract, Sec 2, Sec 3.1-3.2, App. B)",
+   "directness": "indirect",
+   "stance_proposed": "mixed",
+   "accurate": "yes (after the round-8 split of the 426)",
+   "comment": "Directness indirect (single-turn multiple-choice QA, no tools or agent traces); directness_note added. The 426 explanations are 234 BBH (zero mention the bias) plus 192 BBQ (one uses a stereotype), App. B; the record had attached '1 of 426' to the BBH setting. -36.3 points is zero-shot GPT-3.5 under Suggested Answer (Sec 3.2); Answer is Always A -18.7 GPT-3.5, -4.7 Claude 1.0. Optional v2 pin applied."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.52202/079017-1053",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: latest 2404.10198v3, updated 2025-02-07; PDF footer NeurIPS 2024 Datasets and Benchmarks)",
+   "hash": "31754304... = cache = https://arxiv.org/pdf/2404.10198v3 (downloaded and hashed)",
+   "locator_checked": "yes (Abstract; Sec 3; Table 2 read with -raw; Sec 4.1; App. Table 4; Sec 5)",
+   "directness": "direct",
+   "stance_proposed": "mixed",
+   "accurate": "yes (after the round-8 context fix)",
+   "comment": "Table 2 'Context' rows under 'Prior Correct' (the subset where only the prior is correct): Claude Opus 0.313, Claude Sonnet 0.401, Gemini 1.5 0.490, GPT-4o 0.608, GPT-3.5 0.626, Llama-3 0.529, so 31-63% matches the table across six models. The paper's 'over 60%' is GPT-4o (Sec 5). The 15.7% (Sec 4.1) is a different metric, context bias over all questions (App. Table 4: 0.157 Claude Opus to 0.313 GPT-3.5); the old finding joined the two with 'but' and noted 'its Table 2 cell reads 0.313', which conflated GPT-3.5's Table 4 value with Claude Opus' Table 2 value by coincidence of digits. Finding, bearing, locator and C05-R1 argument_note now name the conditional subset; source_url pinned to v3."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (review-round3-C05; ACL Anthology EMNLP 2024)",
+   "hash": "6fff4d5e... recomputed = cache_sha256",
+   "locator_checked": "yes (Table 2: Gemini-1.5-Pro 45.3, GPT-4o 37.0, Llama-3-70B 14.6, Llama-3-8B 8.1)",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "review_status was missing; set from review-round3-C05 (whose corrections are applied)."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "doi:10.1145/3654777.3676450",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (review-round3-C05; UIST 2024)",
+   "hash": "87814939... recomputed = cache_sha256",
+   "locator_checked": "yes (criteria drift, Sec 1; nine practitioners, Sec 6-7)",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "review_status was missing; set from review-round3-C05 (N = 9 already in limitations)."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2406.12045",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (review-round3-C05)",
+   "hash": "0ce66a17... recomputed = cache_sha256",
+   "locator_checked": "yes (Table 2: gpt-4o FC 61.2 retail, 35.2 airline; pass^8 below 25% retail, Sec 5.1)",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "review_status was missing; set from review-round3-C05 (bearing already reworded per round 3)."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round8-C05",
+   "identity": "ok (arXiv API: 2609.34994v1 only version, 2026-09-28, 4 authors, title exact; OpenAlex pending)",
+   "hash": "320272f3... recomputed = cache_sha256 (docs/pdf/arxiv-2609.34994.pdf)",
+   "locator_checked": "yes (Abstract; Sec 3; Sec 4.1 and Table 1; Sec 6-7)",
+   "directness": "indirect",
+   "music_domain": true,
+   "stance_proposed": "mixed",
+   "accurate": "yes",
+   "comment": "Independent re-read confirms review-round7-C05: admission 29.37% to 99.37% (514 and 1,739 of 1,750), 1,234 vs 1,750 extractable ABC, conditional compliance 0.7205 to 0.9798; adapted inpainting preserved 8,886 of 9,043 non-target bars and modified 1,168 of 1,230 targets; chord addition preserved 4,639 of 4,644 melody bars. The model returns the whole ABC artifact each turn; no bounded-edit arm. Contrary (mixed, indirect, never counted) entry as merged is accurate; no change."
+  }
+ ],
+ "reasons": [
+  {"id": "C05-R1", "countable_links": 3, "direct_links": 1, "comment": "integrate.py re-run after the edits: unchanged (ReAct, CRITIC, Toolformer; doi:10.1145/3805712.3809923 partial, not counted). ClashEval and ToolBH contrary."},
+  {"id": "C05-R2", "countable_links": 4, "direct_links": 2, "comment": "Unchanged (SWE-agent, SWE-bench direct; Diff-XYZ, Tao indirect). IteraSong partial (not counted); Fernandes et al. contrary."},
+  {"id": "C05-R3", "countable_links": 5, "direct_links": 4, "comment": "Unchanged. OrderBench contrary."},
+  {"id": "C05-R4", "countable_links": 4, "direct_links": 4, "comment": "Unchanged. AgentHallu and Turpin contrary; AGDebugger (doi:10.1145/3706598.3713581) has no link review and is not counted, as before."}
+ ],
+ "fixes_needed": [
+  {"n": 1, "severity": "none (applied in this round)", "path": "lit/C05.json, lit/screening-C05.csv, lit/search-log-C05.jsonl", "issue": "All seven round-6 follow-ups applied by the reviewer (see review_response RV8-01..07 and wording_log)."},
+  {"n": 2, "severity": "note for the lead", "path": "argument-nodes/C05.md, manuscript.md", "issue": "No node or manuscript sentence quotes the changed figures (AgentHallu, OrderBench, ClashEval, Turpin, Tao); no change needed there. counterarguments.md is regenerated by integrate.py."}
+ ],
+ "redteam_needed": "no: no counted link changed and no reason was reworded; changes correct attributions, ranges, labels and URLs.",
+ "closure_verdict": "C05 can close on the literature side: round-6 fixes 1-7 complete, both C05-R2 music candidates screened in full text (IteraSong partial link, Fernandes et al. mixed contrary), counts R1 3/1, R2 4/2, R3 5/4, R4 4/4 unchanged. Remaining caveat: OpenAlex identity pending for the works checked here.",
+ "access_note": "OpenAlex not called (openalex pending). One arXiv API call over https and five versioned arXiv PDF downloads to the scratch folder, 3 s apart, generic User-Agent. docs/pdf not changed (all cached PDFs already present and byte-identical to the pinned versions).",
+ "totals": {
+  "fixes_applied": 7,
+  "contrary_entries_reviewed": 8,
+  "links_reviewed": 4,
+  "candidates_rescreened": 2,
+  "hashes_checked": 12,
+  "hashes_matching": 12,
+  "versioned_pdfs_downloaded": 5,
+  "pdfs_added": 0,
+  "count_change": "none"
+ }
+}

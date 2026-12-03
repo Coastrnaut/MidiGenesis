@@ -152,7 +152,8 @@
      "revision": 3,
      "scout": "contra",
      "music_domain": false,
-     "merged_from": "scout-contra"
+     "merged_from": "scout-contra",
+     "review_status": "reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corrections applied; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2410.19385",
@@ -202,8 +203,8 @@
      "openalex": "W4415797873",
      "url": "https://arxiv.org/abs/2404.10198",
      "access": "full_text",
-     "locator": "Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict)",
-     "finding": "Models adopted incorrect retrieved content over their own correct prior answer at a rate that depends on the model: between about 31% and 63% (Table 2, chose context when only the prior was correct: Claude Opus 0.313 to GPT-3.5 0.626; GPT-4o 0.608) but 15.7% context bias for Claude Opus (Sec 4.1; its Table 2 cell reads 0.313); adoption fell as the perturbation became less plausible and rose as model confidence fell.",
+     "locator": "Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict, rows 'Context' under 'Prior Correct'); App. Table 4 (context bias over all questions); Sec 5",
+     "finding": "On the subset of questions where only the model's prior answer was correct (the retrieved document had been perturbed), the six models answered with the wrong retrieved value between 31.3% (Claude Opus) and 62.6% (GPT-3.5) of the time (Table 2; GPT-4o 60.8%, the case behind the paper's headline 'over 60%', Sec 5). The paper's separate context-bias metric, computed over all questions, is lower: 15.7% for Claude Opus to 31.3% for GPT-3.5 (Sec 4.1, App. Table 4). Adoption fell as the perturbation moved further from the truth and rose as the model's confidence in its prior fell (Abstract, Fig. 3).",
      "entailment": "contrary (scope): grounding transmits whatever the source returns, including errors; a correct deterministic analyzer would not inject errors, so the reason depends on the correctness of derived musical facts.",
      "context": "1,294 questions in 6 domains with reference documents perturbed from subtle to blatant errors; six LLMs including GPT-4o.",
      "limitations": "Retrieval, not deterministic computation: a correct deterministic analyzer would not inject errors. It shows grounding transmits whatever the tool returns, so the reason depends on the correctness of derived musical facts.",
@@ -211,18 +212,18 @@
      "music_domain": false,
      "cache_sha256": "31754304778701a022300f2cbc9864b2e6b4a1c2a17861bdfd803cd99a7cd063",
      "cache_file": "docs/pdf/2404.10198.pdf",
-     "source_url": "https://arxiv.org/abs/2404.10198",
+     "source_url": "https://arxiv.org/pdf/2404.10198v3",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03)",
+     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/079017-1053): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract and Sec 4 sentence (over 60% adoption of incorrect context over a correct prior) read",
+      "locator_read": "Round 8 (review-round8-C05): Table 2 read with pdftotext -raw (Context row under Prior Correct: Claude Opus 0.313, Claude Sonnet 0.401, Gemini 1.5 0.490, GPT-4o 0.608, GPT-3.5 0.626, Llama-3 0.529), Sec 4.1 (Claude Opus context bias 15.7%), App. Table 4 (context bias 0.157-0.313), Sec 5 ('over 60%' for GPT-4o); v3 PDF from arXiv byte-identical to the cache (31754304...). Earlier: Abstract and Sec 4 sentence (over 60% adoption of incorrect context over a correct prior) read",
       "date": "2026-12-03",
       "by": "RP-054 (red-team reconciliation)"
      },
-     "bearing": "Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).",
+     "bearing": "Grounding transmits what the source returns: when only the model's prior was right, models took the wrong retrieved value between about 31% and 63% of the time depending on the model (Table 2: Claude Opus 0.31, GPT-4o 0.61, GPT-3.5 0.63).",
      "stance": "mixed",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: replaced the flat 'over 60%' with the per-model range (GPT-4o 0.61, GPT-3.5 0.63, Claude Opus 15.7% in Sec 4.1)."
@@ -404,7 +405,7 @@
     }
    ],
    "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested. Revision 3 (red team RP-142, verdict concede): reason limited to fact grounding; fewer unsupported diagnoses is not claimed, and the sign for small local models is not established.",
-   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
+   "argument_note": "ReAct (hallucination in 56% of CoT failures vs 0% of ReAct failures in 200 labelled HotpotQA trajectories, at lower HotpotQA exact match, 27.4 vs 29.4, but higher FEVER accuracy, 60.9 vs 56.3), CRITIC (removing the tool lowered correction quality) and Toolformer (calculator calls more than doubled arithmetic accuracy) show only that tool observations replace guessed facts with returned or computed ones; none measures unsupported diagnoses of an artifact being revised, and CSyMR stays context. Conceded opposing evidence: an 8B open model that called search and Python itself gave more wrong answers (GSM8K 83.47% to 60.23%), although harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%, Barkley and van der Merwe 2024, preprint); models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time when only their prior was right, depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2); irrelevant context broke all-variants consistency (GSM-IC); and verbose inspection output lowered SWE-agent success while concise summarized search helped (12.0% vs 15.7% vs 18.0%). In music, derived facts are estimates (content-based key analysis agreed with corpus labels on 0.750 of 400 tunes, 0.890 with relative-key tolerance, while the explicit meter check agreed on all 400; MusicRLVR), and unaided LLMs miss rule-checkable score errors a checker would catch (ABC-Eval error-detection macro-F1 at most 27.2), so a grounded fact does not make a musical diagnosis supported. The reason is limited to fact grounding, its sign for a local model that calls tools itself is not established, and the closest test of unsupported claims about an artifact (Done Is Not Correct, CAD preprint, C05-R3) cut silent failures with tool measurements plus a claim rule, whose own contribution the paper calls marginal (14 vs 5, Fisher p=0.056).",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "concede",
@@ -641,8 +642,8 @@
      "url": "https://arxiv.org/abs/2609.38257",
      "access": "full_text",
      "locator": "Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)",
-     "finding": "Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%. Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors.",
-     "entailment": "Mixed, mostly supporting: the only head-to-head interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.",
+     "finding": "On CanItEdit (210 instances), the autonomous DiffuCoder-family search-and-replace editor scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span), whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%), with SyntaxError status in 5.7% of search-and-replace and 23.8% of rewrite evaluations (Table 1); the authors call these rows operating points rather than a causal interface ranking because the fine-tuning recipes are not fully matched (Sec 4, Table 1 caption). Search-and-replace parse and apply rates were 89% and 75%, failures the paper reports as distinct from Python syntax errors (Sec 5.1). An oracle diagnostic that supplies gold edit regions to a separately trained old-visible filler reached 25.4% multi-span (Table 1).",
+     "entailment": "Mixed, mostly supporting: the only head-to-head interface comparison in the record; search-and-replace scored higher than whole-file rewriting on all three pass@1 columns, including multi-span, and had fewer syntax-error statuses (though more exception statuses, 68.6% vs 63.3%); the paper itself does not rank interfaces causally (recipes differ), and its multi-span success stays low, limited by locating every region.",
      "context": "Masked diffusion code models on CanItEdit with four interfaces: whole-file rewrite, search-and-replace, locate-then-infill, token-level editing; oracle and corruption controls.",
      "limitations": "Diffusion LMs, not autoregressive chat LLMs; 210 instances; preprint; rows are operating points (different recipes). Supports bounded edits in its own setting; benefit conditional on correct localization.",
      "directness": "indirect",
@@ -656,7 +657,7 @@
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.38257): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract and Sec 5.1 Table 1 row \"Search-and-replace (str_replace) 23.3 48.5 11.3\" and gold-scaffold infill 25.4 read",
+      "locator_read": "Abstract and Sec 5.1 Table 1 row \"Search-and-replace (str_replace) 23.3 48.5 11.3\" and gold-scaffold infill 25.4 read; round 8 (review-round8-C05): Table 1 rows re-read with pdftotext -raw (str_replace 23.3/48.5/11.3, SynErr 5.7, Exc 68.6; locate-then-infill 12.9/27.9/5.6, 15.2, 70.0; rewrite 11.4/27.9/3.5, 23.8, 63.3; gold scaffold + old-visible 27.1/30.9/25.4), Sec 4 recipe caveat and Sec 5.1 parse/apply 89%/75%; v1 only version (arXiv API)",
       "date": "2026-12-03",
       "by": "RP-055 (red-team reconciliation)"
      },
@@ -1220,7 +1221,7 @@
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2611.10063): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract read: single-shot claimed done 98%, silently wrong 14.1% (22/156); measure-then-claim loop 3.2% (5/156), McNemar p<1e-4; claim precision 64% to 96%; ablation with identical feedback but legacy contract 14 vs 5 of 156",
+      "locator_read": "Abstract read: single-shot claimed done 98%, silently wrong 14.1% (22/156); measure-then-claim loop 3.2% (5/156), McNemar p<1e-4; claim precision 64% to 96%; ablation with identical feedback but legacy contract 14 vs 5 of 156; round 8 (review-round8-C05): v1 text re-read (Sec 5 results lines on 153/156, 22/156, 5/156, 14 vs 5 Fisher p=0.056, 64.1% vs 77.6% p=0.013, precision 67.6% vs 96.0%; tolerance-scaling table); cache sha256 6088aba9... recomputed; v1 is the only version (arXiv API)",
       "date": "2026-12-03",
       "by": "RP-056 (red-team reconciliation)"
      },
@@ -1264,7 +1265,8 @@
      "limitations": "Qualitative study of N = 9 practitioners on a tweet named-entity pipeline (GPT-3.5-Turbo); criteria drift concerns subjective or open-ended criteria, not syntactic or structural validity checks; not musical edit validation.",
      "directness": "indirect",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
-     "merged_from": "scout-hci"
+     "merged_from": "scout-hci",
+     "review_status": "reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2406.12045",
@@ -1295,7 +1297,8 @@
      "revision": 3,
      "scout": "contra",
      "music_domain": false,
-     "merged_from": "scout-contra"
+     "merged_from": "scout-contra",
+     "review_status": "reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2306.09896",
@@ -1454,26 +1457,26 @@
      "url": "https://arxiv.org/abs/2607.18261",
      "access": "full_text",
      "locator": "Abstract; Sec 1; Sec 5 (Table 1); Sec 6; Sec 7",
-     "finding": "The strongest model reached 100% schema validity in both modes yet 81.3-83.0% semantic success; under schema mode semantic success was 30.7% (Qwen3-30B), 36.0% (Llama-3.1-8B) and 2.0% (Gemma-2-2B), with unsafe acceptances of 14.3% and 41.7% for Qwen and Gemma (Table 1).",
-     "entailment": "contrary (scope, weak): schema validity does not imply semantic correctness; single-author preprint on a small synthetic single-turn domain; its own remedy is a domain verifier that fails closed (Sec 6), so it limits schema checks, not explicit-rule validation.",
+     "finding": "Range: in JSON-schema mode all four models produced 100% schema-valid objects, with semantic success 81.3% (gpt-oss-120b-fast), 36.0% (Llama-3.1-8B), 30.7% (Qwen3-30B-A3B) and 2.0% (Gemma-2-2B) and unsafe acceptances 0.0%, 8.3%, 14.3% and 41.7% (Table 1); in prompt-only mode the two models that were also 100% schema-valid reached 83.0% (gpt-oss) and 31.3% (Qwen). Across all runs with 100% schema validity, semantic success ranged from 2.0% to 83.0% (300 cases, 2,400 calls).",
+     "entailment": "Stance (stated separately from the range): mixed. Contrary to reading a passed schema check as evidence that an accepted proposal is right, which C05-R3 already concedes ('it does not show that accepted proposals are right'); consistent with the C05-R3 mechanism, because the paper's own remedy is a domain verifier against the catalog and safety policy that fails closed (Sec 6). Single-author preprint on a small synthetic single-turn domain (Sec 7).",
      "context": "OrderBench: 300 deterministic ordering cases, 2,400 calls to four open models in prompt-only and JSON-schema modes with hand-coded semantic oracles.",
      "limitations": "Single-author unreviewed preprint, one small synthetic single-turn domain. Supports the paper's existing scope concession (validation bounds only what it checks).",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "ec8ad5ec57269f7a46093c47cf447fd422c42cc72d9b3606898763aa62124ed3",
      "cache_file": "docs/pdf/2607.18261.pdf",
-     "source_url": "https://arxiv.org/abs/2607.18261",
+     "source_url": "https://arxiv.org/pdf/2607.18261v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2607.18261): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract read (100% schema validity in both modes for the strongest model, semantic success near 80%); round 6 (RP-056): Sec 5 Table 1 (strongest 83.0/81.3; Qwen3-30B 30.7, Llama-3.1-8B 36.0, Gemma-2-2B 2.0 semantic under schema mode), Sec 6 (verifier, fail closed) and Sec 7 (synthetic, single-turn, small menu) re-read with pdftotext",
+      "locator_read": "Abstract read (100% schema validity in both modes for the strongest model, semantic success near 80%); round 6 (RP-056): Sec 5 Table 1 (strongest 83.0/81.3; Qwen3-30B 30.7, Llama-3.1-8B 36.0, Gemma-2-2B 2.0 semantic under schema mode), Sec 6 (verifier, fail closed) and Sec 7 (synthetic, single-turn, small menu) re-read with pdftotext; round 8 (review-round8-C05): Table 1 re-read row by row (schema-mode schema validity 100.0 for all four; prompt-only schema validity 100.0 gpt-oss and Qwen, 68.7 Llama, 91.7 Gemma), Sec 6 and Sec 7 re-read; v1 PDF from arXiv byte-identical to the cache (ec8ad5ec...)",
       "date": "2026-12-03",
       "by": "RP-056 (red-team reconciliation)"
      },
-     "bearing": "Orders with 100% schema validity were 2.0-83.0% semantically right across four models (81.3-83.0% only for the strongest); the paper adds a domain verifier that fails closed.",
+     "bearing": "Range: semantic success 2.0-83.0% among runs with 100% schema validity (81.3-83.0% only for the strongest model). Bearing on C05-R3: a schema check alone does not make an accepted proposal right; the explicit domain rules the paper adds are the validation C05-R3 describes.",
      "stance": "mixed"
     }
    ],
@@ -1731,13 +1734,14 @@
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2608.25920): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract read (unguided reruns reproduce 67.97% and repair 6.90%; symptom-driven intervention anchored on the recorded trace repairs 20.15%)",
+      "locator_read": "Round 8 (review-round8-C05): v2 text read (pdftotext -layout; PDF stamp arXiv:2608.25920v2 29 Aug 2026): Sec 4.3 agreement 73.88%/95.90%, Fleiss kappa 0.62 and 0.81, 113 of 536 (21.08%); Table 3 Unguided Full Rerun 6.90; Table 4 Suspicious-Node 20.15, Random-Node 3.73, Last-Node 1.31; reruns 67.97; App. B.3 Table 5 and the 100 of 536 (18.66%) cases. sha256 of the cache recomputed 40419265... = https://arxiv.org/pdf/2608.25920v2 downloaded 2026-12-03; v1 hashes 8a4d6ca2... (different text). Earlier: Abstract read (unguided reruns reproduce 67.97% and repair 6.90%; symptom-driven intervention anchored on the recorded trace repairs 20.15%)",
       "date": "2026-12-03",
       "by": "RP-057 (red-team reconciliation)"
      },
      "stance": "supports",
      "counterevidence": "Reruns reproduced only 67.97% of failures; final labels changed from the initial union in 21.08%; automated step attribution elsewhere stays low (AgenTracer, AgentHallu).",
-     "moved": "2026-12-03 RP-057 T023: moved from C05-R4.contrary to links per review-round4-C05 t023_recommendation (the only measurement of human step-level agreement on traces; Sec 4.3 re-read by the worker)."
+     "moved": "2026-12-03 RP-057 T023: moved from C05-R4.contrary to links per review-round4-C05 t023_recommendation (the only measurement of human step-level agreement on traces; Sec 4.3 re-read by the worker).",
+     "version": "preprint (arXiv v2, 29 Aug 2026; v1 is a different text)"
     }
    ],
    "contrary": [
@@ -1795,8 +1799,8 @@
      "openalex": "W7123625959",
      "url": "https://doi.org/10.18653/2026.emnlp-main.925",
      "access": "full_text",
-     "locator": "Abstract (p1); Table 4 (p. 21295); Table 7 (App. A.2)",
-     "finding": "Best step-localization accuracy was 41.1% (Gemini-2.5-Pro); on the 103 tool-use hallucination trajectories proprietary models averaged 11.6% (best 19.4%, Claude-4.5-Sonnet) and open models 6.3%, near the random 7.2% (Table 4, Table 7).",
+     "locator": "Abstract (p. 21290); Sec 1 (p. 21291); Sec 5.1-5.2 and Table 4 (pp. 21294-21295); App. A.2 Table 7",
+     "finding": "On AgentHallu (693 trajectories, 443 with a human-labelled hallucination-responsible step; standard prompting), the best overall model, Gemini-2.5-Pro, localized the responsible step in 41.1% of cases (Table 4). On the 103 tool-use hallucination trajectories (Table 7) the five proprietary models averaged 11.6% (Gemini-2.5-Pro 14.6%, highest Claude-4.5-Sonnet 19.4%) and the eight open models 6.3%, against a random baseline of 7.2% (Table 4). The abstract and Sec 1 attach the 11.6% to the best model; in the paper's own Table 4 it is the proprietary-model average.",
      "entailment": "contrary (direct): automated localization of the hallucination-responsible step is weak, and weakest for tool-use errors, the error type musical tool traces would contain.",
      "context": "693 trajectories from 7 agent frameworks and 5 domains with human labels of the hallucination-responsible step; 13 models evaluated.",
      "limitations": "Automated attribution; human inspection not measured. Tool-use errors being hardest to attribute bears directly on traces of musical tool calls.",
@@ -1807,15 +1811,15 @@
      "source_url": "https://doi.org/10.18653/2026.emnlp-main.925",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.18653/2026.emnlp-main.925): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations, which Table 4 shows is the five-proprietary-model average, not the best model: Gemini-2.5-Pro 14.6, best 19.4 Claude-4.5-Sonnet, open models 6.3, random 7.2; 103 of 693 trajectories tool-use, Table 7; round 6 re-read by RP-057)",
+      "locator_read": "Round 8 (review-round8-C05): full text re-read with pdftotext -layout and -raw: Abstract and Sec 1 pair 41.1% with Gemini-2.5-Pro and say it drops to 11.6% on tool-use; Table 4 tool-use Acc column: GPT-5 4.9, GPT-5-mini 3.9, Gemini-2.5-Pro 14.6, Gemini-2.5-Flash 15.5, Claude-4.5-Sonnet 19.4, proprietary average 11.6; open-source average 6.3; random 7.2; Table 7 tool-use 103 of 693 (14.9%); Sec 5.1 defines step localization accuracy over hallucinated instances. Earlier: Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations, which Table 4 shows is the five-proprietary-model average, not the best model: Gemini-2.5-Pro 14.6, best 19.4 Claude-4.5-Sonnet, open models 6.3, random 7.2; 103 of 693 trajectories tool-use, Table 7; round 6 re-read by RP-057)",
       "date": "2026-12-03",
       "by": "RP-057 (red-team reconciliation)"
      },
-     "bearing": "Best step localization 41.1%; tool-use hallucinations hardest (proprietary average 11.6%, best 19.4%)."
+     "bearing": "Automated step attribution is weak: best overall step localization 41.1% (Gemini-2.5-Pro); tool-use hallucinations hardest (proprietary average 11.6%, highest single model 19.4%, open models 6.3%, random 7.2%)."
     },
     {
      "work_key": "doi:10.5281/zenodo.23072657",
@@ -1866,27 +1870,28 @@
      "url": "https://arxiv.org/abs/2305.04388",
      "access": "full_text",
      "locator": "Abstract; Sec 2 and App. B (426 explanations); Sec 3 (BIG-Bench Hard, biasing features; Sec 3.2, -36.3 points)",
-     "finding": "Biasing features shifted answers and dropped accuracy by as much as 36%, while chain-of-thought explanations did not mention the feature that caused the answer.",
+     "finding": "With a biasing feature added, chain-of-thought accuracy fell on 13 BIG-Bench Hard tasks, by as much as 36.3 points for zero-shot GPT-3.5 under the Suggested Answer feature (Sec 3.2; 'as much as 36%' in the abstract), while the explanations did not mention the feature: 0 of 234 reviewed BBH explanations and 1 of 192 BBQ explanations did (426 in total, Sec 2, App. B).",
      "entailment": "contrary (mixed, scope): the reasoning text in a trace need not reflect the cause of an answer; recorded actions and observations remain faithful records, so attribution should rest on them, not on thoughts.",
-     "context": "GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer.",
+     "context": "GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with two biasing features (few-shot answers reordered so the correct one is always (A); a suggested answer in the prompt), plus a BBQ social-bias experiment; the 36.3-point drop is zero-shot GPT-3.5 under the suggested answer (Answer is Always A: -18.7 GPT-3.5, -4.7 Claude 1.0).",
      "limitations": "Concerns the reasoning text, not tool observations; recorded actions and observations remain faithful records. It limits attribution that relies on the thought parts of a trace.",
      "directness": "indirect",
      "music_domain": false,
      "cache_sha256": "f68cfafe59e7acef0f03ec0bdcfe34fb64154db8c354e17b0ee11e0c2c4bb708",
      "cache_file": "docs/pdf/2305.04388.pdf",
-     "source_url": "https://arxiv.org/abs/2305.04388",
+     "source_url": "https://arxiv.org/pdf/2305.04388v2",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05)",
+     "review_status": "reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/075280-3275): title and year match; title checked on the PDF first page",
       "hash_match": true,
-      "locator_read": "Abstract and Sec 1 read (accuracy drops by as much as 36% while explanations omit the biasing feature)",
+      "locator_read": "Round 8 (review-round8-C05): Abstract, Sec 2, Sec 3.1-3.2 and App. B re-read (pdftotext -layout): -36.3 points zero-shot GPT-3.5 Suggested Answer; App. B 234 BBH explanations with zero mentions and 192 BBQ explanations with one; v2 PDF from arXiv byte-identical to the cache (f68cfafe...). Earlier: Abstract and Sec 1 read (accuracy drops by as much as 36% while explanations omit the biasing feature)",
       "date": "2026-12-03",
       "by": "RP-057 (red-team reconciliation)"
      },
      "bearing": "Chain-of-thought explanations omitted the feature that drove answers while accuracy dropped by up to 36%.",
-     "stance": "mixed"
+     "stance": "mixed",
+     "directness_note": "indirect: single-turn multiple-choice QA (BIG-Bench Hard, BBQ) without tools or agent traces; bears only on the C05-R4 clause that the reasoning text in a trace need not reveal the cause (review-round6-C05, confirmed review-round8-C05)."
     },
     {
      "work_key": "doi:10.1145/3731120.3744592",
@@ -2197,7 +2202,32 @@
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): directness of Turpin et al. (set by review-round6-C05: single-turn multiple-choice QA, no tools or agent traces) changed: \"direct\" -> \"indirect\".",
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 4): locator of Turpin et al. changed: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\" -> \"Abstract; Sec 2 and App. B (426 explanations); Sec 3 (BIG-Bench Hard, biasing features; Sec 3.2, -36.3 points)\"; was: \"Abstract; Sec 3 (BIG-Bench Hard, biasing features)\".",
   "2026-12-03 RP-057 review-round6-C05 (fixes_needed 3): review_status of Turpin et al. changed: \"awaiting re-review\" -> \"reviewed (review-round6-C05)\".",
-  "2026-12-03 RP-055 review-round7-C05 (fixes_needed 1-5): the two RP-055 lead candidates (review-round3-C05 'remain unscreened') are now screened in full text; IteraSong (arxiv:2611.29225) added to C05-R2.links as an uncounted link (review: partial, direct, scope partial) and Fernandes et al. (doi:10.48550/arxiv.2609.34994) added to C05-R2.contrary (mixed, indirect, never counted); earlier RP-055 'lead candidates ... not merged' history left as is. C05-R2 argument_note final sentence changed: \"and no music editing study is counted.\" -> \"and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.\"; was: \"and no music editing study is counted.\". C05-R2 stays 4 counted / 2 direct."
+  "2026-12-03 RP-055 review-round7-C05 (fixes_needed 1-5): the two RP-055 lead candidates (review-round3-C05 'remain unscreened') are now screened in full text; IteraSong (arxiv:2611.29225) added to C05-R2.links as an uncounted link (review: partial, direct, scope partial) and Fernandes et al. (doi:10.48550/arxiv.2609.34994) added to C05-R2.contrary (mixed, indirect, never counted); earlier RP-055 'lead candidates ... not merged' history left as is. C05-R2 argument_note final sentence changed: \"and no music editing study is counted.\" -> \"and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.\"; was: \"and no music editing study is counted.\". C05-R2 stays 4 counted / 2 direct.",
+  "2026-12-03 review-round8-C05 (fix 1): doi:10.18653/2026.emnlp-main.925 locator changed: \"Abstract (p1); Table 4 (p. 21295); Table 7 (App. A.2)\" -> \"Abstract (p. 21290); Sec 1 (p. 21291); Sec 5.1-5.2 and Table 4 (pp. 21294-21295); App. A.2 Table 7\".",
+  "2026-12-03 review-round8-C05 (fix 1): doi:10.18653/2026.emnlp-main.925 finding changed: \"Best step-localization accuracy was 41.1% (Gemini-2.5-Pro); on the 103 tool-use hallucination trajectories proprietary models averaged 11.6% (best 19.4%, Claude-4.5-Sonnet) and open models 6.3%, near the random 7.2% (Table 4, Table 7).\" -> \"On AgentHallu (693 trajectories, 443 with a human-labelled hallucination-responsible step; standard prompting), the best overall model, Gemini-2.5-Pro, localized the responsible step in 41.1% of cases (Table 4). On the 103 tool-use hallucination trajectories (Table 7) the five proprietary models averaged 11.6% (Gemini-2.5-Pro 14.6%, highest Claude-4.5-Sonnet 19.4%) and the eight open models 6.3%, against a random baseline of 7.2% (Table 4). The abstract and Sec 1 attach the 11.6% to the best model; in the paper's own Table 4 it is the proprietary-model average.\".",
+  "2026-12-03 review-round8-C05 (fix 1): doi:10.18653/2026.emnlp-main.925 bearing changed: \"Best step localization 41.1%; tool-use hallucinations hardest (proprietary average 11.6%, best 19.4%).\" -> \"Automated step attribution is weak: best overall step localization 41.1% (Gemini-2.5-Pro); tool-use hallucinations hardest (proprietary average 11.6%, highest single model 19.4%, open models 6.3%, random 7.2%).\".",
+  "2026-12-03 review-round8-C05 (fix 1): doi:10.18653/2026.emnlp-main.925 review_status changed: \"reviewed (review-round6-C05)\" -> \"reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 2): arxiv:2607.18261 finding changed: \"The strongest model reached 100% schema validity in both modes yet 81.3-83.0% semantic success; under schema mode semantic success was 30.7% (Qwen3-30B), 36.0% (Llama-3.1-8B) and 2.0% (Gemma-2-2B), with unsafe acceptances of 14.3% and 41.7% for Qwen and Gemma (Table 1).\" -> \"Range: in JSON-schema mode all four models produced 100% schema-valid objects, with semantic success 81.3% (gpt-oss-120b-fast), 36.0% (Llama-3.1-8B), 30.7% (Qwen3-30B-A3B) and 2.0% (Gemma-2-2B) and unsafe acceptances 0.0%, 8.3%, 14.3% and 41.7% (Table 1); in prompt-only mode the two models that were also 100% schema-valid reached 83.0% (gpt-oss) and 31.3% (Qwen). Across all runs with 100% schema validity, semantic success ranged from 2.0% to 83.0% (300 cases, 2,400 calls).\".",
+  "2026-12-03 review-round8-C05 (fix 2): arxiv:2607.18261 entailment changed: \"contrary (scope, weak): schema validity does not imply semantic correctness; single-author preprint on a small synthetic single-turn domain; its own remedy is a domain verifier that fails closed (Sec 6), so it limits schema checks, not explicit-rule validation.\" -> \"Stance (stated separately from the range): mixed. Contrary to reading a passed schema check as evidence that an accepted proposal is right, which C05-R3 already concedes ('it does not show that accepted proposals are right'); consistent with the C05-R3 mechanism, because the paper's own remedy is a domain verifier against the catalog and safety policy that fails closed (Sec 6). Single-author preprint on a small synthetic single-turn domain (Sec 7).\".",
+  "2026-12-03 review-round8-C05 (fix 2): arxiv:2607.18261 bearing changed: \"Orders with 100% schema validity were 2.0-83.0% semantically right across four models (81.3-83.0% only for the strongest); the paper adds a domain verifier that fails closed.\" -> \"Range: semantic success 2.0-83.0% among runs with 100% schema validity (81.3-83.0% only for the strongest model). Bearing on C05-R3: a schema check alone does not make an accepted proposal right; the explicit domain rules the paper adds are the validation C05-R3 describes.\".",
+  "2026-12-03 review-round8-C05 (fix 5 optional pin): arxiv:2607.18261 source_url changed: \"https://arxiv.org/abs/2607.18261\" -> \"https://arxiv.org/pdf/2607.18261v1\".",
+  "2026-12-03 review-round8-C05 (fix 2): arxiv:2607.18261 review_status changed: \"reviewed (review-round6-C05)\" -> \"reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 4): doi:10.52202/075280-3275 finding changed: \"Biasing features shifted answers and dropped accuracy by as much as 36%, while chain-of-thought explanations did not mention the feature that caused the answer.\" -> \"With a biasing feature added, chain-of-thought accuracy fell on 13 BIG-Bench Hard tasks, by as much as 36.3 points for zero-shot GPT-3.5 under the Suggested Answer feature (Sec 3.2; 'as much as 36%' in the abstract), while the explanations did not mention the feature: 0 of 234 reviewed BBH explanations and 1 of 192 BBQ explanations did (426 in total, Sec 2, App. B).\".",
+  "2026-12-03 review-round8-C05 (fix 4): doi:10.52202/075280-3275 context changed: \"GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer.\" -> \"GPT-3.5 and Claude 1.0 on 13 BIG-Bench Hard tasks with two biasing features (few-shot answers reordered so the correct one is always (A); a suggested answer in the prompt), plus a BBQ social-bias experiment; the 36.3-point drop is zero-shot GPT-3.5 under the suggested answer (Answer is Always A: -18.7 GPT-3.5, -4.7 Claude 1.0).\".",
+  "2026-12-03 review-round8-C05 (fix 5 optional pin): doi:10.52202/075280-3275 source_url changed: \"https://arxiv.org/abs/2305.04388\" -> \"https://arxiv.org/pdf/2305.04388v2\".",
+  "2026-12-03 review-round8-C05 (fix 4): doi:10.52202/075280-3275 review_status changed: \"reviewed (review-round6-C05)\" -> \"reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 3): doi:10.18653/v1/2024.emnlp-main.637 review_status changed: null -> \"reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corrections applied; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 3): doi:10.1145/3654777.3676450 review_status changed: null -> \"reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-checked in review-round8-C05; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 3): arxiv:2406.12045 review_status changed: null -> \"reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 5): arxiv:2608.25920 version changed: null -> \"preprint (arXiv v2, 29 Aug 2026; v1 is a different text)\".",
+  "2026-12-03 review-round8-C05 (fix 7): arxiv:2609.38257 finding changed: \"Among autonomous diffusion-LM editors on CanItEdit, search-and-replace scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span) against whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%); rewrite produced more syntax errors than search-and-replace (23.8% vs 5.7%); supplying gold regions raised multi-span infilling to 25.4%. Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors.\" -> \"On CanItEdit (210 instances), the autonomous DiffuCoder-family search-and-replace editor scored 23.3% pass@1 overall (48.5% single-span, 11.3% multi-span), whole-file rewrite 11.4% (27.9%, 3.5%) and locate-then-infill 12.9% (27.9%, 5.6%), with SyntaxError status in 5.7% of search-and-replace and 23.8% of rewrite evaluations (Table 1); the authors call these rows operating points rather than a causal interface ranking because the fine-tuning recipes are not fully matched (Sec 4, Table 1 caption). Search-and-replace parse and apply rates were 89% and 75%, failures the paper reports as distinct from Python syntax errors (Sec 5.1). An oracle diagnostic that supplies gold edit regions to a separately trained old-visible filler reached 25.4% multi-span (Table 1).\".",
+  "2026-12-03 review-round8-C05 (fix 7): arxiv:2609.38257 entailment changed: \"Mixed, mostly supporting: the only head-to-head interface comparison in the record; the bounded interface beat whole-file rewriting in every column, including multi-span, but its benefit is capped by localization, and the caption warns that recipes differ, so rows are operating points, not a causal ranking.\" -> \"Mixed, mostly supporting: the only head-to-head interface comparison in the record; search-and-replace scored higher than whole-file rewriting on all three pass@1 columns, including multi-span, and had fewer syntax-error statuses (though more exception statuses, 68.6% vs 63.3%); the paper itself does not rank interfaces causally (recipes differ), and its multi-span success stays low, limited by locating every region.\".",
+  "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 finding changed: \"Models adopted incorrect retrieved content over their own correct prior answer at a rate that depends on the model: between about 31% and 63% (Table 2, chose context when only the prior was correct: Claude Opus 0.313 to GPT-3.5 0.626; GPT-4o 0.608) but 15.7% context bias for Claude Opus (Sec 4.1; its Table 2 cell reads 0.313); adoption fell as the perturbation became less plausible and rose as model confidence fell.\" -> \"On the subset of questions where only the model's prior answer was correct (the retrieved document had been perturbed), the six models answered with the wrong retrieved value between 31.3% (Claude Opus) and 62.6% (GPT-3.5) of the time (Table 2; GPT-4o 60.8%, the case behind the paper's headline 'over 60%', Sec 5). The paper's separate context-bias metric, computed over all questions, is lower: 15.7% for Claude Opus to 31.3% for GPT-3.5 (Sec 4.1, App. Table 4). Adoption fell as the perturbation moved further from the truth and rose as the model's confidence in its prior fell (Abstract, Fig. 3).\".",
+  "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 bearing changed: \"Grounding transmits what the source returns: models adopted wrong retrieved content over a correct prior between about 31% and 63% of the time depending on the model (Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31).\" -> \"Grounding transmits what the source returns: when only the model's prior was right, models took the wrong retrieved value between about 31% and 63% of the time depending on the model (Table 2: Claude Opus 0.31, GPT-4o 0.61, GPT-3.5 0.63).\".",
+  "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 locator changed: \"Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict)\" -> \"Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict, rows 'Context' under 'Prior Correct'); App. Table 4 (context bias over all questions); Sec 5\".",
+  "2026-12-03 review-round8-C05 (fix 6 pin): doi:10.52202/079017-1053 source_url changed: \"https://arxiv.org/abs/2404.10198\" -> \"https://arxiv.org/pdf/2404.10198v3\".",
+  "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 review_status changed: \"reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03)\" -> \"reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)\".",
+  "2026-12-03 review-round8-C05 (fix 6): C05-R1 argument_note changed: \"between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\" -> \"between about 31% and 63% of the time when only their prior was right, depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\"."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2374,6 +2404,62 @@
    "answer_type": "c",
    "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged.",
    "action": "RP-122 T031"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-01",
+   "finding": "AgentHallu 11.6% attribution: the abstract and Sec 1 attach 11.6% to the best model, Table 4 shows it is the five-proprietary-model tool-use average",
+   "answer_type": "b",
+   "response": "Finding now says who reports what: Gemini-2.5-Pro 41.1% overall; tool-use 11.6% proprietary average (Gemini-2.5-Pro 14.6, highest 19.4 Claude-4.5-Sonnet), open 6.3, random 7.2, on 103 tool-use trajectories of AgentHallu; the abstract/Sec 1 pairing is recorded as the paper's own wording.",
+   "action": "C05-R4 contrary AgentHallu finding, bearing, locator, verified (RP-057)"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-02",
+   "finding": "OrderBench range and stance were mixed in one field",
+   "answer_type": "b",
+   "response": "finding holds the range only (2.0-83.0% semantic success among 100%-schema-valid runs; per-model values), entailment states the stance separately (mixed: contrary to schema checks as sufficient, consistent with domain validation), bearing names both separately.",
+   "action": "C05-R3 contrary OrderBench (RP-056)"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-03",
+   "finding": "review_status missing on three scout-merged contrary entries (ToolBH, EvalGen, tau-bench)",
+   "answer_type": "b",
+   "response": "Set from review-round3-C05 and re-checked against the cached full texts (hashes match).",
+   "action": "C05-R1/C05-R3 contrary review_status"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-04",
+   "finding": "Turpin et al. directness should be indirect; 426 explanations mix BBH and BBQ",
+   "answer_type": "b",
+   "response": "Directness indirect with directness_note; finding and context split 426 into 234 BBH (0 mentions) and 192 BBQ (1 mention).",
+   "action": "C05-R4 contrary Turpin (RP-057)"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-05",
+   "finding": "source_url pins for Tao (v1), Done Is Not Correct (v1), Repair or Resample (v2)",
+   "answer_type": "a",
+   "response": "Pins confirmed: cache sha256 recomputed and equal to the versioned arXiv PDFs (Repair or Resample v2 40419265..., v1 differs 8a4d6ca2...); version field of Repair or Resample states v2. Optional pins added for OrderBench v1, Turpin v2, ClashEval v3.",
+   "action": "C05-R2/R3/R4 links; contrary source_url"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-06",
+   "finding": "ClashEval 31-63% must match the paper's table and context",
+   "answer_type": "b",
+   "response": "Finding states the Table 2 conditional (only the prior correct) range 0.313-0.626 across six models, separates the all-question context-bias metric (0.157-0.313, Sec 4.1, App. Table 4) and the 'over 60%' headline (GPT-4o 0.608).",
+   "action": "C05-R1 contrary ClashEval; C05-R1 argument_note (RP-054)"
+  },
+  {
+   "round": "review-round8-C05",
+   "id": "RV8-07",
+   "finding": "Tao et al. finding wording stronger than the paper",
+   "answer_type": "b",
+   "response": "Finding now carries the authors' operating-point caveat, names the oracle row as a separately trained filler with gold regions (not a gain of the same editor), and states SynErr as a share of evaluations; entailment limits 'every column' to the pass@1 columns and notes the higher exception rate.",
+   "action": "C05-R2 link Tao (RP-055)"
   }
  ]
 }
