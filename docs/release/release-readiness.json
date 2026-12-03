@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-02T21:12:56+00:00",
+  "ledger_updated_utc": "2026-12-03T03:56:44+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -250,24 +250,14 @@
     {
       "key": "round4",
       "title": "Round 4 AI-first studio (MG-582..MG-611)",
-      "status": "pending",
+      "status": "go",
       "features": 30,
-      "passed": 27,
-      "pending": [
-        "MG-607",
-        "MG-609",
-        "MG-610"
-      ],
+      "passed": 30,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
       "owner_pending": [
-        {
-          "id": "MG-607",
-          "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
-          "state": "pending",
-          "note": ""
-        },
         {
           "id": "MG-608",
           "scope": "owner Narrator checks",
@@ -314,7 +304,7 @@
       }
     ]
   },
-  "owner_pending": 14,
+  "owner_pending": 13,
   "owner_pending_all": [
     {
       "id": "MG-092",
@@ -445,12 +435,6 @@
     {
       "id": "MG-579",
       "scope": "clean Windows VM and distribution rights",
-      "state": "pending",
-      "note": ""
-    },
-    {
-      "id": "MG-607",
-      "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
       "state": "pending",
       "note": ""
     },
