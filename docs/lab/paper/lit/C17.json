@@ -31,27 +31,6 @@
      "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
     },
     {
-     "work_key": "arxiv:1809.04281",
-     "title": "Music Transformer: Generating Music with Long-Term Structure",
-     "authors": "Cheng-Zhi Anna Huang; Ashish Vaswani; Jakob Uszkoreit; Noam Shazeer; Ian Simon; Curtis Hawthorne; Andrew M. Dai; Matthew D. Hoffman; Monica Dinculescu; Douglas Eck",
-     "year": 2019,
-     "venue": "ICLR 2019 (per OpenAlex W2919624000)",
-     "doi": "",
-     "arxiv": "1809.04281",
-     "openalex": "W2919624000",
-     "url": "https://arxiv.org/abs/1809.04281",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 4.2.1 (PDF p.8)",
-     "finding": "When continuing a motif, an LSTM used the motif initially but soon drifted to other material, and a baseline Transformer deteriorated beyond its training length; relative attention was needed to keep using the motif consistently over twice the training length.",
-     "entailment": "Long-range reuse of earlier material fails without a mechanism that links distant positions.",
-     "context": "Piano performance and Bach chorale modelling.",
-     "limitations": "Here the coordinating mechanism is learned attention rather than a plan, so this also supports an implicit alternative.",
-     "directness": "direct",
-     "counterevidence": "Relative attention largely solved the drift within the tested lengths, i.e., coordination need not be explicit.",
-     "cache_sha256": "8e72d2b3a2453d6060a1aa92af05aa9b9db27d70acf6f3c5058567a4b6528155"
-    },
-    {
      "work_key": "doi:10.1109/tmm.2022.3161851",
      "title": "Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer",
      "authors": "Yi-Jen Shih; Shih-Lun Wu; Frank Zalkow; Meinard Müller; Yi-Hsuan Yang",
@@ -71,23 +50,68 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a"
+    },
+    {
+     "work_key": "arxiv:2209.00182",
+     "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
+     "authors": "Shuqi Dai; Huiran Yu; Roger B. Dannenberg",
+     "year": 2022,
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment",
+     "doi": "",
+     "arxiv": "2209.00182",
+     "openalex": "W4294534055",
+     "url": "https://arxiv.org/abs/2209.00182",
+     "version": "published",
+     "access": "full_text",
+     "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+     "directness": "indirect",
+     "revision": 2,
+     "locator": "Sec 4.1.1 (PDF p.5); Sec 4.1.3 and Figs 7, 11 (PDF pp.5-6)",
+     "finding": "Sequence models (Transformer, LSTM) can generate longer pieces, but the authors found no salient repetition comparable to repeated phrases by listening or automated analysis; Music Transformer songs also became overly predictable late in the song (cross-entropy below one bit per note over the last 30%), unlike POP909, where surprise rises where new sections enter (about 20% of song length).",
+     "entailment": "Locally trained generators do not reproduce song-level repetition and the section-level placement of new material, so distant sections need explicit coordination.",
+     "context": "POP909-trained Music Transformer and a VAE, compared with POP909 and an American pop dataset.",
+     "limitations": "Partly qualitative ('by listening'); models trained by the authors; pop only.",
+     "counterevidence": "none found in this work",
+     "change": "new supporting link replacing the Music Transformer example"
     }
    ],
    "contrary": [
+    {
+     "work_key": "arxiv:1809.04281",
+     "title": "Music Transformer: Generating Music with Long-Term Structure (ICLR 2019)",
+     "locator": "Sec 4.2.1 (PDF p.8)",
+     "finding": "In one priming example, LSTM and a baseline Transformer drifted from a motif, while relative attention kept using it over twice the training length.",
+     "bearing": "A learned attention mechanism, not an explicit plan, remedied the drift; single qualitative example.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "moved from support to contrary per review (single example, learned remedy)"
+    },
     {
      "work_key": "doi:10.1007/s10994-023-06309-w",
      "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "locator": "Sec 6, hypothesis #2 (PDF p.24, journal p.1808)",
      "finding": "A learned Music Transformer matched explicitly imposed structure on listener-rated repetition.",
-     "bearing": "Global coordination may be learnable by large models without explicit plans."
+     "bearing": "Global coordination may be learnable by large models without explicit plans. Parity is limited to 30 s spans; whether it holds beyond 30 s 'remains to be seen' (Sec 6, PDF p.24).",
+     "revision": 2,
+     "change": "30 s span limit added per review"
+    },
+    {
+     "work_key": "arxiv:2210.10349",
+     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (NeurIPS 2022)",
+     "locator": "Sec 4.2, Tables 1-3 (arXiv v2 PDF pp.7-8)",
+     "finding": "A fine-/coarse-grained attention model generated full-song music with the best listener long-term structure scores and lowest similarity error among five long-sequence Transformers, without section plans.",
+     "bearing": "Global coordination of repetition may be achievable by architecture; the full-song scale is reached here, unlike Yin et al.'s 30 s spans.",
+     "access": "full_text",
+     "revision": 2,
+     "change": "added missed contrary named by review"
     }
    ],
-   "note": ""
+   "note": "Revision 2: Music Transformer moved to contrary; Dai, Yu and Dannenberg 2022 added; Museformer added as contrary."
   },
   {
    "id": "C17-R2",
    "text": "Because repeated hooks serve as structural anchors.",
-   "revised_text": "Because repeated material makes up most of a popular song and sections that are more repeated and representative are recognized faster, so recurring hooks are plausible structural anchors.",
+   "revised_text": "Because repeated material makes up most of a popular song and more repeated, representative sections are somewhat more recognizable, recurring hooks are plausible structural anchors (perceptual and correlational evidence only).",
    "status": "narrowed",
    "links": [
     {
@@ -127,40 +151,30 @@
      "finding": "In hook-discovery data (1715 segments from 321 songs, 973 participants), a timbral recurrence component predicted recognizability (more representative, repeated sections were more recognizable), and recognizable melodies had lower melodic entropy, i.e., were more repetitive.",
      "entailment": "Links within-song repetition to how strongly a section is remembered, the sense in which hooks anchor a song.",
      "context": "Audio and symbolic features of commercial pop songs; recognition-time data from the Hooked game.",
-     "limitations": "Recognition of familiar songs, not first-listen structure; audio features; correlational.",
+     "limitations": "Recognition of familiar songs, not first-listen structure; audio features; correlational. Small correlational effect (marginal R2 about .06-.10); uses Hooked! data.",
      "directness": "indirect",
      "counterevidence": "Vocal prominence had the strongest effect, not recurrence.",
-     "cache_sha256": "247fa01eb4758c3dc9dcd0e51453980c4926a32c1b5e8c3fd9c44eb08fbf1629"
-    },
-    {
-     "work_key": "ismir:2013-000101",
-     "title": "Hooked: A Game for Discovering What Makes Music Catchy",
-     "authors": "John Ashley Burgoyne; Dimitrios Bountouridis; Jan Van Balen; Henkjan Honing",
-     "year": 2013,
-     "venue": "Proceedings of the 14th International Society for Music Information Retrieval Conference (ISMIR 2013)",
-     "doi": "",
-     "arxiv": "",
-     "openalex": "W1500657326",
-     "url": "https://archives.ismir.net/ismir2013/paper/000101.pdf",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 3 (method and results) and Fig. 2 (PDF p.4)",
-     "finding": "Recognition times differed significantly between sections of the same song after accounting for song-level differences, i.e., some sections act as stronger memory cues than others.",
-     "entailment": "Sections are not equal as anchors; the more catchy (often repeated) ones serve as entry points to the song.",
-     "context": "Pilot of a recognition game with 32 songs and 160 sections.",
-     "limitations": "Pilot sample; does not isolate repetition as the cause.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "eb58985185251db9a2192640d446a8ff227f4c2677780fa8f5431baf21537eeb"
+     "cache_sha256": "247fa01eb4758c3dc9dcd0e51453980c4926a32c1b5e8c3fd9c44eb08fbf1629",
+     "revision": 2,
+     "change": "effect size and data provenance added per review"
     }
    ],
    "contrary": [],
-   "note": "No study shows hooks function as anchors for generation or brief adherence; narrowed to corpus and recognition evidence. Margulis (2014) not read."
+   "note": "No study shows hooks function as anchors for generation or brief adherence. Revision 2: Hooked 2013 dropped; 2 links remain.",
+   "dropped_links": [
+    {
+     "work_key": "ismir:2013-000101",
+     "title": "Hooked: A Game for Discovering What Makes Music Catchy",
+     "locator": "Sec 3 (method and results) and Fig. 2 (PDF p.4)",
+     "reason_dropped": "Fails the why test (review): a 26-tester pilot showing only that recognition times differ between sections; it does not involve repetition, and it comes from the same Hooked! programme as Van Balen 2015.",
+     "revision": 2
+    }
+   ]
   },
   {
    "id": "C17-R3",
    "text": "Because transitions permit compatibility checks.",
-   "revised_text": "Because section seams can be generated conditioned on both neighbouring sections and checked against boundary conventions, and such seams are measurably harder when neighbouring sections differ.",
+   "revised_text": "Because section seams can be generated conditioned on both neighbouring sections and tested for fit, and real songs mark boundaries with checkable harmonic conventions.",
    "status": "narrowed",
    "links": [
     {
@@ -185,27 +199,6 @@
      "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5"
     },
     {
-     "work_key": "arxiv:2008.01291",
-     "title": "Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm",
-     "authors": "Ke Chen; Cheng-i Wang; Taylor Berg-Kirkpatrick; Shlomo Dubnov",
-     "year": 2020,
-     "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020), per arXiv journal-ref",
-     "doi": "",
-     "arxiv": "2008.01291",
-     "openalex": "W3047453285",
-     "url": "https://arxiv.org/abs/2008.01291",
-     "version": "published",
-     "access": "full_text",
-     "locator": "Sec 3.3.1-3.3.2 and Table 1 (PDF p.5)",
-     "finding": "Inpainting missing measures from surrounding context, the model reached pitch accuracy 0.799 when past and future contexts were similar but only 0.461 when they were dissimilar.",
-     "entailment": "Bridging dissimilar neighbours is markedly harder, supporting explicit checks at section transitions.",
-     "context": "Irish/Scottish folk melodies, monophonic.",
-     "limitations": "Folk monophony; accuracy against held-out originals, not compatibility per se.",
-     "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "377c971d45ff330b9a1ba255dc3217ada34ce22a5b0bc9d6016ea21e2a4d8255"
-    },
-    {
      "work_key": "arxiv:2010.07518",
      "title": "Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",
      "authors": "Shuqi Dai; Huan Zhang; Roger B. Dannenberg",
@@ -218,17 +211,28 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Sec 5 (PDF p.6)",
-     "finding": "Chord transitions at phrase and section ends differ significantly from other positions (V-I probability 0.84-0.94 vs 0.47), and non-melodic phrases often act as transitions between sections.",
+     "finding": "Chord transitions at phrase and section ends differ significantly from other positions (V-I probability 0.84-0.94 at phrase/section ends vs 0.47 elsewhere).",
      "entailment": "Provides concrete, checkable boundary conventions for transitions.",
      "context": "Corpus analysis (POP909).",
      "limitations": "Preprint; one style.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
+     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+     "revision": 2,
+     "change": "dropped the unmeasured 'non-melodic phrases act as transitions' half (a labelling remark in Sec 3/4.2)"
     }
    ],
    "contrary": [],
-   "note": "No literature evaluates transition checks in planned songs; narrowed to infilling/compatibility tests and boundary statistics."
+   "note": "Revision 2: SketchNet dropped (copyability, not seam difficulty); 'seams are harder when neighbours differ' removed from the reason.",
+   "dropped_links": [
+    {
+     "work_key": "arxiv:2008.01291",
+     "title": "Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm",
+     "locator": "Sec 3.3.1-3.3.2 and Table 1 (PDF p.5)",
+     "reason_dropped": "Weak (review): accuracy is reconstruction of the held-out original; similar contexts make copying easy, so lower accuracy for dissimilar contexts does not show that seams are harder to make compatible.",
+     "revision": 2
+    }
+   ]
   },
   {
    "id": "C17-R4",
@@ -249,13 +253,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 5.2 (PDF p.6); Sec 7.2 and Fig. 10 (PDF pp.10-11)",
-     "finding": "Pitches were optimized to fit a target tension profile while the template's rhythm (and hence length) was kept constant; optimized tension profiles correlated 0.97-0.999 with targets.",
+     "finding": "Pitches were optimized to fit a target tension profile while the template's rhythm (and hence length) was kept constant; in the one reported example (Kabalevsky's 'Clowns', Fig. 10) the optimized tension measures correlated 0.97-0.999 with the targets.",
      "entailment": "Energy-like targets were met without touching duration, i.e., the two were controlled separately.",
      "context": "Polyphonic piano, VNS optimization, two templates.",
-     "limitations": "Tension is tonal tension, not loudness/density 'energy'; length fixed by template.",
+     "limitations": "Single reported example; tension is tonal tension, not loudness/density 'energy'; length fixed by template; separation by construction.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0"
+     "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+     "revision": 2,
+     "change": "single-example scope stated per review"
     },
     {
      "work_key": "arxiv:2010.06230",
@@ -298,7 +304,7 @@
    "note": "Original claim of separability is a design premise; evidence is limited to tension-vs-rhythm separation. Only 2 support links."
   }
  ],
- "counterargument": "Full-song structure may emerge from scale and better attention (Music Transformer, Text2midi's higher compression ratio than MuseCoco) without section plans; and measured 'brief adherence' improvements could reflect the metric matching the plan format (circularity). The literature shows weak long-range structure in local models but does not show that LLM-authored section plans fix it.",
+ "counterargument": "Full-song structure may emerge from scale and better attention (Music Transformer, Text2midi's higher compression ratio than MuseCoco) without section plans; and measured 'brief adherence' improvements could reflect the metric matching the plan format (circularity). The literature shows weak long-range structure in local models but does not show that LLM-authored section plans fix it. Museformer (NeurIPS 2022) improves long-term repetition structure without section plans; no study measures full-song brief adherence, and plan-shaped metrics risk circularity.",
  "closest_work": [
   {
    "work_key": "arxiv:2405.09901",
@@ -309,5 +315,5 @@
    "how_it_compares": "Imposes repeated-pattern structure and a tension curve as separate targets, analogous to section and energy fields in MGL."
   }
  ],
- "gaps": "No study measures full-song brief adherence for planned vs unplanned generation; hook-as-anchor evidence is perceptual and correlational; transition evidence comes from infilling; energy evidence is tonal tension, not loudness/density; Margulis (2014) and Neto et al. not read for this claim."
+ "gaps": "No study measures full-song brief adherence for planned vs unplanned generation; hook-as-anchor evidence is perceptual and correlational; transition evidence comes from infilling; energy evidence is tonal tension, not loudness/density; Margulis (2014) and Neto et al. not read for this claim. Revision 2: hook evidence now rests on Dai 2020 and Van Balen 2015 only; transitions on VLI and Dai 2020 boundary statistics."
 }

@@ -19,3 +19,5 @@ arxiv:2606.22708,Libretto: Giving LLM Agents a Sense of Musical Structure,2026,a
 arxiv:2407.21531,Can LLMs Reason in Music?,2024,title,exclude,about LLM understanding; better fit for other claims,C01
 doi:10.24963/ijcai.2026/614,Music Atelier: Exploring the Knowing-Doing Gap in LLM Creativity via Symbolic Music Composition,2026,title,exclude,not read (time); lead for lead integrator,C01
 arxiv:2304.11477,LLM+P: Empowering Large Language Models with Optimal Planning Proficiency,2023,title,exclude,not read,C01
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models,2024,full_text,include,revision 2: contrary (strict formats lower reasoning accuracy),C01-R2
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,revision 2: metadata corrected to ACL record; ACL PDF read,C01-R2

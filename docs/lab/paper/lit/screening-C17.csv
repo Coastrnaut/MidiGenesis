@@ -14,3 +14,8 @@ arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,in
 doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,contrary evidence verified,C17-R1
 arxiv:2306.08620,Anticipatory Music Transformer,2024,full_text,exclude,used for C01-R4 instead,C17-R3
 book:margulis-2014-on-repeat,On Repeat: How Music Plays the Mind (Margulis),2014,title,exclude,book not read; listed in earlier register only,C17-R2
+arxiv:2209.00182,What is missing in deep music generation? A study of repetition and structure in popular music,2022,full_text,include,revision 2: no salient long-term repetition in sequence-model output,C17-R1
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,full_text,include,revision 2: contrary (learned long-term structure),C17-R1
+arxiv:1809.04281,Music Transformer: Generating Music with Long-Term Structure,2019,full_text,include,"revision 2: moved to contrary (single example, learned remedy)",C17-R1
+ismir:2013-000101,Hooked: A Game for Discovering What Makes Music Catchy,2013,full_text,exclude,revision 2: dropped per review (no repetition),C17-R2
+arxiv:2008.01291,Music SketchNet,2020,full_text,exclude,"revision 2: dropped per review (copyability, not seam difficulty)",C17-R3
