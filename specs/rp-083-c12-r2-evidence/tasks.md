@@ -90,3 +90,12 @@ MVP = US1. Then the note, then the honest closure statement. Stop and report on 
 - [X] T029 Accept the base-rate comment (evidence type, not balance, is the problem); log RP-149 identity/full-text checks in `search-log-C12.jsonl` and a screening row for TAB per FR-005 / redteam-C12 R2 base_rate_comment (partial)
 - [X] T030 Add a `redteam_response` list to C12-R2 covering every audit item, verdict and must_answer; rewrite `argument_note` (<= 4 sentences, revision 6) per FR-006 / reconcile brief (missing)
 - [X] T031 Append a red-team RP-149 section to `specs/rp-083-c12-r2-evidence/verification.md` per plan: audit trace (missing)
+
+## Phase 10: Convergence
+
+- [X] T032 TAB (arxiv:2604.05164): finding and entailment say the up-to 35%/30% (20%/15%) savings are against static and off-the-shelf LLM-judge budget baselines together; add the best-static comparisons (BFCL 28.8% at 3.4k vs 27.4% at 4.3k tokens; Tau-Bench 29.2% at 11.3k vs 28.0%); TAB allocates within a global per-problem cap, so it argues against fixed per-step splits, not against caps; learned (GRPO) policy per review-round4-C12 contrary_reviews (contradicts)
+- [X] T033 Rewrite the C12-R2 `argument_note` (revision 7) TAB concession accordingly and drop the "awaiting re-review" marker per review-round4-C12 argument_notes / FR-006 (contradicts)
+- [X] T034 Correct the TAB `redteam_response` item and add `answer_type` to every C12-R2 item per reconcile brief answer codes / review-round4-C12 redteam_response_review (missing)
+- [X] T035 Set the TAB contrary `review_status` to the round-4 verdict after the fix per review-round4-C12 (partial)
+- [X] T036 Add a one-line `no_direct_search` field to C12-R2 (direct for mechanism only; none for spend between roles) per review-round4-C12 no_direct_search_review / FR-008 (missing)
+- [X] T037 Append a round-4 section to `specs/rp-083-c12-r2-evidence/verification.md` (counted 6, 4 direct mechanism-only) per plan: audit trace (missing)

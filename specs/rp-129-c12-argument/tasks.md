@@ -71,3 +71,12 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T022 Update the C12.json `counterargument` field to the red team's strongest counterargument with the answer, logged in `wording_log` per FR-004 (partial)
 - [X] T023 Keep the node <= 275 words (target 250) and set Check to "red team RP-149 answered; pending re-review" per FR-006 (partial)
 - [X] T024 Append a red-team RP-149 section to `specs/rp-129-c12-argument/trace.md` (claim change, counterargument, word count) per plan: trace (missing)
+
+## Phase 8: Convergence
+
+- [X] T025 Align the node Claim with `revised_claim`: add "unresolved dispatch" to the visible list and "throughput" to the cost per review-round4-C12 node_review / FR-001 (partial)
+- [X] T026 Replace the node's counterargument with the reviewer's `proposed_counterargument_line` (4B reasoner's AIME calls, unless an answer was forced; incidents every two days at the median) per review-round4-C12 node_review / FR-004 (contradicts)
+- [X] T027 Remove both "(pending re-review)" tags and set Check to "round-4 re-review applied"; keep the node <= 275 words per FR-006 / FR-009 (contradicts)
+- [X] T028 Align the C12.json `counterargument` with round 4 ("unless an answer was forced", "at the median", ECT as unseen faults) and log it in `wording_log` per FR-004 (partial)
+- [X] T029 Add a claim-level `redteam_response` (CL-01..) with `answer_type` for the red team's claim verdict, strongest counterargument and proposed claim wording per reconcile brief answer codes (missing)
+- [X] T030 Append a round-4 section to `specs/rp-129-c12-argument/trace.md` (changes, word count) per plan: trace (missing)

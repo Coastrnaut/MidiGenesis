@@ -100,3 +100,17 @@ failure instead of guessing.
 - [X] T036 Merge Reasoning on a Budget survey (arxiv:2507.02076, Sec 3.1 Fig. 2, DataCite identity) as a C12-R1 link and How Much is Left? (arxiv:2607.05316, abstract, probe error 0.57-0.88 of baseline, white-box only) as a C12-R1 contrary entry, both "awaiting re-review" per FR-002 / FR-003 / redteam-C12 R1 evidence (missing)
 - [X] T037 Add a `redteam_response` list ({finding, response, action}) to C12-R1 covering every audit item, the verdict and must_answer; bump `argument_note_revision` to 6 per FR-006 / reconcile brief (missing)
 - [X] T038 Append a red-team RP-149 section to `specs/rp-082-c12-r1-evidence/verification.md` (identity, sha256, own locator per merged work; counted/direct counts unchanged until re-review) per plan: audit trace (missing)
+
+## Phase 10: Convergence
+
+- [X] T039 Budget Internalization (arxiv:2611.26172): locator Sec 2.3 (Table 2) and App. D Table 8; add the same section's budget-forcing result (AIME +8.9 pp, GPQA +56.2 pp, LCB-v6 +14.5 pp at 4K, Fig. 4) to finding and bearing; mark "billed" as our inference (local models, no billing in the paper) per review-round4-C12 contrary_reviews / FR-007 (contradicts)
+- [X] T040 Adopt the reviewer's C12-R1 `revised_text` ("truncated though charged up to the cap unless an answer is forced") with a `wording_log` entry per review-round4-C12 claim_wording.r1_revised_text_proposal (contradicts)
+- [X] T041 Rewrite the C12-R1 `argument_note` (revision 7): forcing result, "charged up to the cap" (design fact) instead of "still billed", black-box prompt-only length predictors exist with per-prompt spread as the limit, drop "awaiting re-review" markers per review-round4-C12 argument_notes / FR-006 (contradicts)
+- [X] T042 Robust Length Prediction (arxiv:2604.07931): context line to 10 frozen prompts per setting, 100 generations each, T=0.8 (App. A.4); 16 samples per prompt is the noise-ratio summary; plotted prompts from Math, Coding, LongSequence per review-round4-C12 (partial)
+- [X] T043 How Much is Left? (arxiv:2607.05316): locator Sec 3, Fig. 2, App. B.1; bearing adds that black-box prompt-only predictors exist (the paper cites earlier nonlinear statistical predictors), limit is per-prompt spread per review-round4-C12 (partial)
+- [X] T044 Set `review_status` of arxiv:2507.02076 to "reviewed: supports, counted (independent-review-round4-C12, 2026-12-03)" and of the three R1 red-team contrary entries to the round-4 verdict, keeping `source_url`, `access`, `cache_sha256` per review-round4-C12 links / FR-010 (partial)
+- [X] T045 Add `answer_type` (a/b/c/d) to every C12-R1 `redteam_response` item and correct the Budget Internalization and How Much is Left answers per reconcile brief answer codes / review-round4-C12 redteam_response_review (missing)
+- [X] T046 Add a one-line `no_direct_search` field to C12-R1 per review-round4-C12 no_direct_search_review (missing)
+- [X] T047 Append a corrected search-log line for 2607.05316 (Sec 3, Fig. 2, App. B.1 read; the earlier "Sec 4" line misstated it) without rewriting history per FR-005 / review-round4-C12 (partial)
+- [X] T048 Run the never-break-counting check (every C12-R1 link has non-empty `source_url`, `access` == "full_text", `cache_sha256`) per reconcile brief (missing)
+- [X] T049 Append a round-4 section to `specs/rp-082-c12-r1-evidence/verification.md` (counted 10, 5 direct) per plan: audit trace (missing)

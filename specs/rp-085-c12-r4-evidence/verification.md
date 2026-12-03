@@ -69,3 +69,19 @@ accepted; must_answer: no check compares a normally ended reply with the request
 (`llm_song_plan.cpp` marks only max_tokens/pause/context stops incomplete; structural checks plus person approval), added to `gaps`.
 
 Counts: counted links unchanged until re-review. Note revision 6, 4 sentences.
+
+## Round 4 (review-round4-C12, 2026-12-03)
+
+- ECT (arxiv:2608.23623): finding states the designed fault grid; completion, self-check, heuristic and critic core each
+  252/288, full-trace critic 56/288, evidence-carrying 0/288; moved in the note from "the commonest incompleteness ends
+  normally" to "normal stop signals cannot see such faults"; status accepted as contrary after corrections.
+- Groot and Valdenegro-Toro: note now says overconfident on math word problems for all models but GPT-4, underconfident
+  on sentiment; reviewer agreed the red-team locator was inverted; status accepted as contrary.
+- Chhikara (arxiv:2502.11028): locator Sec 4.1 "Quantifying Baseline Calibration of LLMs", Table 2; TriviaQA GPT-4o 90%,
+  ECE about 0.07 added; corrected search-log line appended (earlier line said Sec 5).
+- gaps: whether people notice or act on a reported stop reason is untested (no human study); wording_log entry;
+  new redteam_response item answering the red-team remark.
+- answer_type on all 10 R4 redteam_response items (c,c,c,c,b,c,c,c,c,c); `no_direct_search` added; "awaiting
+  re-review" removed from the note (revision 7).
+
+Counts (reviewer simulation of integrate.py): C12-R4 counted 7, direct 5; no counted link changed this round.

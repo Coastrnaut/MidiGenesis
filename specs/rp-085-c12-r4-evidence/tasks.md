@@ -89,3 +89,14 @@ MVP = US1. Then the note, then the directness check. Stop and report on any iden
 - [X] T028 Accept the base-rate comment (19 supports, 20 opposes; only ECT tests termination signals) and log RP-149 identity/full-text checks in `search-log-C12.jsonl` with screening rows per FR-005 / redteam-C12 R4 base_rate_comment (partial)
 - [X] T029 Add a `redteam_response` list to C12-R4 covering every audit item, verdict and must_answer; rewrite `argument_note` (<= 4 sentences, revision 6) per FR-006 / reconcile brief (missing)
 - [X] T030 Append a red-team RP-149 section to `specs/rp-085-c12-r4-evidence/verification.md` per plan: audit trace (missing)
+
+## Phase 10: Convergence
+
+- [X] T031 ECT (arxiv:2608.23623): finding states 252/288 is over a designed grid of injected termination faults, where completion, self-check, heuristic and critic-core signals each allowed 252/288 and the full-trace LLM critic 56/288; it shows normal stop signals cannot see such faults, not how common they are per review-round4-C12 contrary_reviews (contradicts)
+- [X] T032 Rewrite the C12-R4 `argument_note` (revision 7): move ECT out of "the commonest incompleteness ends normally" into "normal stop signals cannot see such faults"; describe Groot as overconfident on math for all but GPT-4 and underconfident on sentiment; drop "awaiting re-review" per review-round4-C12 argument_notes / FR-006 (contradicts)
+- [X] T033 Chhikara (arxiv:2502.11028): locator Sec 4.1 "Quantifying Baseline Calibration of LLMs", Table 2; add TriviaQA GPT-4o 90% accuracy, ECE about 0.07 (overconfidence concentrated on hard questions) per review-round4-C12 (partial)
+- [X] T034 Add to `gaps`: whether people notice or act on a reported stop reason is untested (no human study) per review-round4-C12 redteam_response_review (missing)
+- [X] T035 Append a corrected search-log line for 2502.11028 (Sec 4.1, Table 2; earlier line said Sec 5) without rewriting history per FR-005 (partial)
+- [X] T036 Set round-4 `review_status` on the three R4 red-team contrary entries; add `answer_type` to every C12-R4 `redteam_response` item; add a reply for the red team's "users notice" remark per reconcile brief answer codes (missing)
+- [X] T037 Add a one-line `no_direct_search` field to C12-R4 per review-round4-C12 no_direct_search_review (missing)
+- [X] T038 Append a round-4 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, 5 direct) per plan: audit trace (missing)

@@ -66,3 +66,14 @@ LLM-serving links marked direct mechanism / indirect outcome; base rate accepted
 shared reservations) with the per-call (not per-plan) check and the missing adaptive comparison added to `gaps`.
 
 Counts: counted links unchanged (6, 4 direct) until re-review; contrary 6 (1 new awaiting re-review). Note revision 6, 4 sentences.
+
+## Round 4 (review-round4-C12, 2026-12-03)
+
+| Item | Fix (own reading) |
+|---|---|
+| arxiv:2604.05164 TAB | savings are against static and LLM-judge baselines together; best static BFCL 27.4% at 4.3k vs TAB 28.8% at 3.4k, Tau-Bench 28.0% at 13.8k vs 29.2% at 11.3k; global per-problem cap kept, so it questions fixed splits, not caps; GRPO-trained |
+| argument_note | revision 7; TAB concession reworded; no pending marker |
+| redteam_response | TAB answer corrected; `answer_type` on all 8 items (c,b,c,c,c,b,c,c) |
+| no_direct_search | added (direct for mechanism only) |
+
+Counts: **counted 6, 4 direct (mechanism only; 0 direct for spend between roles)**. Counting check: 0 failures.

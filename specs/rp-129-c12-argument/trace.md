@@ -84,3 +84,19 @@ Also updated in C12.json: `counterargument` (red team's plus earlier ones, conce
 Words 271 (<= 275). Checklist `checklists/argument.md` stays open for the reviewer.
 
 **Status: red team RP-149 answered, awaiting re-review.**
+
+## Round 4 (review-round4-C12, 2026-12-03)
+
+| Node field | Change | Source |
+|---|---|---|
+| Claim | adds "unresolved dispatch" to the visible list and "throughput" to the cost, matching `revised_claim` | review-round4-C12 node_review |
+| Counterargument | reviewer's proposed line verbatim: 4B reasoner's AIME calls, unless an answer was forced; incidents every two days at the median | review-round4-C12 proposed_counterargument_line; C12-R1/R3 contrary (round-4 corrected) |
+| Pending tags | both "(pending re-review)" removed | review-round4-C12 |
+| Edges, Warrant, Qualifiers | trimmed for length only (no content change) | - |
+| Check | round-4 re-review applied | - |
+
+C12.json: `counterargument` aligned ("unless an answer was forced", "at the median", ECT separated from False Success),
+`wording_log` entry, claim-level `redteam_response` CL-01 (b), CL-02 (c), CL-03 (b).
+Words 275 (<= 275). Checklist `checklists/argument.md` stays open for the reviewer.
+
+**Status: round-4 re-review applied.**
