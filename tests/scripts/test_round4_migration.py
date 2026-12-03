@@ -96,7 +96,7 @@ class AuditTest(unittest.TestCase):
         r = self.assertPasses()
         info = "\n".join(r.info)
         self.assertIn("state: pre-extend", info)
-        self.assertIn("round1 136, round2 165, round3 280, active 30", info)  # MG-611 owner amendment
+        self.assertIn("round1 136, round2 165, round3 280, round4 30", info)  # MG-611 owner amendment
         self.assertIn("archive: byte-identical", info)
 
     def test_archive_byte_drift(self):
@@ -113,37 +113,37 @@ class AuditTest(unittest.TestCase):
         self.assertPasses()
 
     def test_active_entry_drift_from_owner_plan(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("Ctrl+K palette", "Ctrl+P palette", 1))
+        a = self.plan("round4")
+        self.set_plan("round4", a.replace("Ctrl+K palette", "Ctrl+P palette", 1))
         self.assertFails("MG-598", "owner plan")
 
     def test_active_prompt_block_drift(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("/speckit-converge MG-603:", "/speckit-converge MG-6O3:", 1))
+        a = self.plan("round4")
+        self.set_plan("round4", a.replace("/speckit-converge MG-603:", "/speckit-converge MG-6O3:", 1))
         self.assertFails("MG-603")
 
     def test_round4_id_missing_from_active_plan(self):
-        a = self.plan("active")
+        a = self.plan("round4")
         start = a.index("#### MG-600 — ")
         end = a.index("#### MG-601 — ")
-        self.set_plan("active", a[:start] + a[end:])
+        self.set_plan("round4", a[:start] + a[end:])
         self.assertFails("MG-600", "missing")
 
     def test_round4_id_duplicated(self):
-        a = self.plan("active")
+        a = self.plan("round4")
         start = a.index("#### MG-600 — ")
         end = a.index("#### MG-601 — ")
-        self.set_plan("active", a[:end] + a[start:end] + a[end:])
+        self.set_plan("round4", a[:end] + a[start:end] + a[end:])
         self.assertFails("MG-600", "duplicate")
 
     def test_round3_entry_in_active_plan(self):
-        a = self.plan("active")
-        self.set_plan("active", a + "\n#### MG-581 — Handoff and next steps\n")
+        a = self.plan("round4")
+        self.set_plan("round4", a + "\n#### MG-581 — Handoff and next steps\n")
         self.assertFails("MG-581")
 
     def test_feature_index_row_missing(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("| MG-605 | Panel reference | pending |\n", "", 1))
+        a = self.plan("round4")
+        self.set_plan("round4", a.replace("| MG-605 | Panel reference | pending |\n", "", 1))
         self.assertFails("MG-605", "index")
 
     def test_manifest_drift(self):
@@ -268,6 +268,24 @@ class AuditTest(unittest.TestCase):
         owner = self.x["owner"]
         self.x["owner"] = owner[:owner.index("### Phase - Owner amendment 2026-12-02")]
         self.assertFails("MG-611")
+
+    # --- MG-612: Round 5 records after MG-611 are accepted only while the ledger declares round5 ---
+    def round5_extended(self):
+        self.amended()
+        man = json.loads((ROOT / "docs" / "round5" / "ledger-append.json").read_text(encoding="utf-8"))
+        out, errs = L.plan_extend(self.ledger, L.parse_spec(), man, head(), L.ROUNDS[5])
+        self.assertEqual(errs, [])
+        self.ledger = out
+
+    def test_round5_records_accepted_with_declaration(self):
+        self.round5_extended()
+        r = self.assertPasses()
+        self.assertIn("later rounds: 32 records after MG-611 (ledger declares round5)", "\n".join(r.info))
+
+    def test_round5_records_without_declaration_fail(self):
+        self.round5_extended()
+        del self.ledger["round5"]
+        self.assertFails("MG-612")
 
     def test_amend_refusals(self):
         self.extended()

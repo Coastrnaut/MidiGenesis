@@ -1,0 +1,13 @@
+# rev base 37ce0575 2026-12-03T00:12:05-05:00
+$ python -I scripts/round5_research_check.py
+round5 research MG-613: 32/32 features, 32 rows, 29 new sources cited, 44 sources cited, 15 lab documents, 0 defects
+exit=0
+$ python -I scripts/round5_research_check.py --self-test
+round5 research negative: 20/20 mutations rejected, 0 failures
+exit=0
+$ python -I scripts/research_check.py
+categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=9, security=25, theory=9
+verification: abstract=72, bibliographic record=64, full text=35, official page=466, publisher page=4
+excluded candidates: 24
+OK: 641 sources, 165/165 features covered (140 by source, 25 by rationale)
+exit=0
