@@ -81,3 +81,14 @@ MVP = US1 placements; then note; then trail. Mixed results go to contrary with b
 - [X] T025 Check Hidaka et al. (p. 7: iteration curve 25.25 at 1, 46.43 at 10, 51.75 at 20) as a music round-curve datum and update `no_direct_search` per redteam R3 directness_disputes (partial)
 - [X] T026 Narrow C06-R3 `revised_text` (wording_log), rewrite the argument_note (<= 4 sentences, bound is a setting to measure) and add `redteam_response` for every R3 audit item, verdict, must_answer and base rate per redteam R3 verdict/proposed_wording (missing)
 - [X] T027 Log merges in `screening-C06.csv` and `search-log-C06.jsonl` (DataCite/Crossref identity) per FR-005 (partial)
+
+## Phase 10: Convergence (round-4 review, `lit/review-round4-C06.json` C06-R3)
+
+- [X] T028 Add a verified `source_url` to Adnan and Kuhn (doi:10.1038/s41598-025-27846-5; https://www.nature.com/articles/s41598-025-27846-5.pdf, downloaded bytes sha256 a92cd6b5... match the cache) so the provenance rule passes; change "18 models" to "most of 18 models" and replace the "single dataset" limitation with the cross-dataset check (HumanEval-ET, MBPP, MBPP-ET for three models, Table 3), per review links C06-R3 Adnan-Kuhn (partial)
+- [X] T029 Add `source_url` https://arxiv.org/pdf/2411.17501 to Stroebl et al. (arxiv:2411.17501; downloaded v3 bytes match sha256 b0f844bc...), set directness indirect for R3 (resampling, not revision rounds), record year 2024 and venue "arXiv preprint (v3 2026; DataCite 2024; no venue verified)" instead of "ICLR 2026", and note that its HumanEval+/MBPP+ ground truth is EvalPlus, per review links C06-R3 Stroebl and consistency_notes (contradicts)
+- [X] T030 Rewrite C06-R3 `note` and `argument_note`: "most of 18 models"; Stroebl indirect (resampling); early saturation evidenced for code and reasoning, the lexical early plateau and exact-length late gains coming from contrary-filed Exact Feedback; no pending tags on reviewed items, per review argument_notes C06-R3 and why_because C06-R3 (partial)
+- [X] T031 Add round-4 entries to C06-R3 `redteam_response` (source_url fix, Stroebl directness and venue, "most of 18 models") and log the decision in `search-log-C06.jsonl`, per review redteam_response_review C06-R3 (partial)
+
+## Phase 11: Convergence
+
+- [X] T032 Align C06-R3 `revised_text` with its counted links: "many code and reasoning settings" (counted links), with the lexical early plateau attributed to contrary-filed Exact Feedback, plus a wording_log entry, per review why_because C06-R3 (partial)

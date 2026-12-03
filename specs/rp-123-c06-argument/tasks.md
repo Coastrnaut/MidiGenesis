@@ -52,7 +52,7 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 
 ## Phase 6: Convergence
 
-- [ ] T013 Trim `docs/lab/paper/argument-nodes/C06.md` from 268 words toward about 250 at the lead's re-review (now under the 275 hard limit), and update the Qualifiers line once the pending music links (Ding 2026, Dai et al. 2026, MusiChat) are counted or rejected, per FR-006, FR-009 (partial)
+- [X] T013 Trim `docs/lab/paper/argument-nodes/C06.md` from 268 words toward about 250 at the lead's re-review (now under the 275 hard limit), and update the Qualifiers line once the pending music links (Ding 2026, Dai et al. 2026, MusiChat) are counted or rejected, per FR-006, FR-009 (partial)
 
 ## Phase 7: Convergence (round-3 review, `lit/review-round3-C06.json`)
 
@@ -69,3 +69,12 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 - [X] T021 Rewrite C06 `counterargument` to the red team's strongest counterargument (Exact Feedback range 17-100%, local 39%; EvalPlus, Stroebl; Olausson, Hidaka; Pan) with the honest answer (conceded; narrowed claim) and add a claim-level `redteam_response` per redteam strongest_counterargument, FR-004 (missing)
 - [X] T022 Rewrite `docs/lab/paper/argument-nodes/C06.md` (six fields, <= 275 words, target 250): final wording, warrant from the narrowed R1-R4, qualifiers, the red team's counterargument and answer, experiments, edges; mark merged items "(pending re-review)" and the check line per FR-001, FR-002, FR-009, ledger acceptance (partial)
 - [X] T023 Run quickstart checks 1-6 and record the word count per FR-006, SC-001..SC-005 (partial)
+
+## Phase 9: Convergence (round-4 review, `lit/review-round4-C06.json` claim level)
+
+- [X] T024 Replace C06 `revised_claim` with the review's proposed_revised_claim ("often within a few rounds depending on constraint family and model"; controller-level mean final success 17.4-99.8% across 19 models, 39.3% local; one adjacent text study for the quality clause) and log it in `wording_log`, per review claim_wording (contradicts)
+- [X] T025 Apply the review's counterargument_fix to C06 `counterargument` (controller-level means 17.4-99.8%; binary feedback gave most of the gain in two of three domains (Stechly et al.), Valmeekam dropped as a separate source) and add the partial literature answer (Ding located vs generic; Stechly Blocksworld 87% vs 72% resampling), per review claim_wording counterargument_fix and node_review (contradicts)
+- [X] T026 Correct `aesthetic_clause_evidence`: Pan supports the clause (same-model judge; 23 essays); Huang 2402.14285 mixed (OA proxy fell as rule loss fell, but the 15-listener test favoured SCG on all four dimensions); Hidaka does not bear on the clause (no quality measure distinct from its target; kept as R1 contrary); update `gaps` to match, per review aesthetic_clause_review (contradicts)
+- [X] T027 Correct the claim-level `redteam_response` (aesthetic bearing copied onto Huang and Hidaka; revised_claim wording) and add round-4 entries, per review redteam_response_review claim (partial)
+- [X] T028 Rewrite `docs/lab/paper/argument-nodes/C06.md` from the review's proposed_node (<= 275 words): no pending tag on Ding; Adnan-Kuhn not in the warrant until re-review confirms its count; R2 re-check as a design property; R3 "code and reasoning"; quality qualifier cites Pan only; counterargument "model means 17-99.8%" with the partial literature answer; ImpossibleBench Sec 5.2 marked "(pending re-review)", per review node_review (contradicts)
+- [X] T029 Log the DataCite identity lookup for Huang et al. (10.48550/arxiv.2402.14285) and the RP-123 round-4 decision in `search-log-C06.jsonl`, per review no_direct_search_review (missing)
