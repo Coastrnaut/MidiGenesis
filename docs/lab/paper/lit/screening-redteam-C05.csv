@@ -1,0 +1,638 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+W4404311627,Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Language Models,2024,R1,opposes,include,
+W4391505377,A Survey on Hallucination in Large Vision-Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7155201584,Evaluating large language models for accuracy incentivizes hallucinations,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7148355944,Large language models hallucination: A comprehensive survey,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4402670429,Chain-of-Verification Reduces Hallucination in Large Language Models,2024,R1,supports,exclude,self-verification without tools; supports adjacent claim
+W4386942462,Chain-of-Verification Reduces Hallucination in Large Language Models,2023,R1,supports,exclude,duplicate CoVe
+W4404782508,ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models,2024,R1,opposes,include,
+W4413394768,A Systematic Literature Review of Hallucinations in Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4386755313,Cognitive Mirage: A Review of Hallucinations in Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7224333858,Agent-Trident: A Three-Level Progressive Diagnostic Benchmark for Tool-Use Hallucination in LLM Agents,2026,R1,opposes,exclude,redundant with ToolBeHonest; not read in full
+W4412158322,🧜Siren’s Song in the AI Ocean: A Survey on Hallucination in Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4405596328,Woodpecker: hallucination correction for multimodal large language models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4393160204,Detecting and Preventing Hallucinations in Large Vision Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4411119861,Alleviating Hallucinations of Large Language Models through Induced Hallucinations,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4417100876,A comprehensive taxonomy of hallucinations in Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.20944/preprints202606.0008.v1,Hallucination Mitigation in Large Language Model-Based Tool Recommendation: A Cross-Provider Architectural Ablation Study Across Two Model Generations,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.6647800,Tool-Augmented Large Language Model Agents for Analysis: A Focused Study,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.14293/pr2199.003853.v1,From Retrieval to Autonomy: Governance and Accountability Challenges in Tool-Calling Large Language Model Agents,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2023.emnlp-main.397,HaluEval: A Large-Scale Hallucination Evaluation Benchmark for Large Language Models,2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.33774/coe-2025-xkwl5,Controlling Large Language Model Hallucination Based on Agent AI with LangGraph,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.6369558,CompToolBench: A Compositional Benchmark for Fine-Grained Tool-Use Evaluation of Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.62441/actainnovations.v64i.3303,"EVALUATING THE RELIABILITY OF LARGE LANGUAGE MODELS FOR ACADEMIC ADVISING IN HIGHER EDUCATION: A SCENARIO-BASED BENCHMARK OF POLICY COMPLIANCE, DECISION SAFETY, AND POLICY HALLUCINATION",2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21203/rs.3.rs-4515250/v1,Combining LoRA to GPT-Neo to Reduce Large Language Model Hallucination,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.22541/au.176851561.14545544/v1,Guardrail Bloom and Hallucination Under Adversarial Play: A Case Study of a Quantized Local Large Language Model,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2024.findings-emnlp.529,DiaHalu: A Dialogue-level Hallucination Evaluation Benchmark for Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.63317/3xhrjewfcyrm,PerHalluEval: Persian Hallucination Evaluation Benchmark for Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.20944/preprints202609.1923.v1,Hallucination Mitigation in Large Language Models: A Review and Exploratory Small-Model Pilot,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21203/rs.3.rs-8785621/v1,Epistemic Field Theory: Predicting Hallucination in Large Language Models via Multi-Model Consensus,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7224080169,"Hallucination Risk in Retrieval-Augmented Generation: A Probabilistic Model of Retrieval Recall, Context Length and Answer Faithfulness",2026,R1,mixed,exclude,model paper; no OA verified
+W4387156782,Ragas: Automated Evaluation of Retrieval Augmented Generation,2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4412673546,Correctness is not Faithfulness in Retrieval Augmented Generation Attributions,2025,R1,mixed,include,
+W4416045988,Faithfulness-Aware Uncertainty Quantification for Fact-Checking the Output of Retrieval-Augmented Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7224221765,When Attention Escapes: Diagnosing and Mitigating Hallucination in Retrieval-Augmented Generation,2026,R1,opposes,exclude,RAG-specific; redundant
+W7212160229,Guaranteeing Faithful Evidence Extraction in Speculative Retrieval-Augmented Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7124562498,On Faithful Citations in Retrieval Augmented Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7140089039,Speculative Retrieval-Augmented Generation for Faithful Question Answering in Aircraft Maintenance,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7135076973,Reason and Verify: A Framework for Faithful Retrieval-Augmented Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7204893753,Faithfulness Is Not Free: Auditing Offline KV-Cache Quantization in Retrieval-Augmented Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4412888973,Listen to the Context: Towards Faithful Large Language Models for Retrieval Augmented Generation on Climate Questions,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4403574069,ReDeEP: Detecting Hallucination in Retrieval-Augmented Generation via Mechanistic Interpretability,2025,R1,mixed,exclude,detection method; not about tool grounding effect
+W4411630045,RAGAs: Automated Evaluation of Retrieval Augmented Generation,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4388717437,Learning to Filter Context for Retrieval-Augmented Generation,2023,R1,mixed,exclude,context filtering method
+W4410705984,Corrective Retrieval Augmented Generation,2026,R1,supports,exclude,CRAG; retrieval-correction method
+W4412944981,FaithfulRAG: Fact-Level Conflict Modeling for Context-Faithful Retrieval-Augmented Generation,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4417257967,FaithfulRAG: Fact-Level Conflict Modeling for Context-Faithful Retrieval-Augmented Generation,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4415272063,Can LLMs Reconcile Knowledge Conflicts in Counterfactual Reasoning,2025,R1,mixed,exclude,redundant with ClashEval
+W7166824435,Task Matters: Knowledge Requirements Shape LLM Responses to Context–Memory Conflict,2026,R1,mixed,exclude,redundant with ClashEval
+W4415797873,ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidence,2024,R1,mixed,include,
+W7166813944,Whose Facts Win? LLM Source Preferences under Knowledge Conflicts,2026,R1,mixed,exclude,redundant with ClashEval
+W7236626766,FutureBench: A Renewable Framework for Evaluating Knowledge-Context Conflict in LLMs,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7143535659,In-Context Molecular Property Prediction with LLMs: A Blinding Study on Memorization and Knowledge Conflicts,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4386494224,Taken out of context: On measuring situational awareness in LLMs,2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4402671287,"Don’t Hallucinate, Abstain: Identifying LLM Knowledge Gaps via Multi-LLM Collaboration",2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7166850274,When Facts Change: Temporal Knowledge Conflict Resolution in LLMs,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7165385118,Navigating Unreliable Parametric and Contextual Knowledge: Explicit Knowledge Conflict Resolution for LLM Inference,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4394709523,LLMs' Reading Comprehension Is Affected by Parametric Knowledge and Struggles with Hypothetical Statements,2024,R1,opposes,exclude,redundant with ClashEval (context-memory conflict)
+W4389524089,Merging Generated and Retrieved Knowledge for Open-Domain QA,2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7223658318,Context or Knowledge: How LLMs Attribute Their Own Answers,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4304195432,ReAct: Synergizing Reasoning and Acting in Language Models,2023,R1,mixed,include,
+W4389422760,Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models,2024,R1,supports,exclude,LATS; tool feedback improves agents
+W4415070954,Toward large reasoning models: A survey of reinforced reasoning with large language models,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4387322659,Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning,2024,R1,supports,exclude,KG grounding
+W4402726948,Hallusionbench: An Advanced Diagnostic Suite for Entangled Language Hallucination and Visual Illusion in Large Vision-Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4414677042,Survey and analysis of hallucinations in large language models: attribution to prompting strategies or model behavior,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4408145721,Hallucination Mitigation for Retrieval-Augmented Large Language Models: A Review,2025,R1,supports,exclude,RAG hallucination review
+W4379933260,Certified Deductive Reasoning with Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4415915064,"Multi-Step Reasoning with Large Language Models, a Survey",2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7117576731,LAURA: A Legal Agent Using Reasoning and Acting for Vietnamese Law,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4402672041,Boosting Language Models Reasoning with Chain-of-Knowledge Prompting,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4391833261,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2025,R1,supports,exclude,external sound verifier helps; R3-adjacent
+W4409670780,Paths-over-Graph: Knowledge Graph Empowered Large Language Model Reasoning,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4404792947,Null-Shot Prompting: Rethinking Prompting Large Language Models With Hallucination,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4415332383,ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following,2026,R1,mixed,include,
+W7163990266,Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding,2026,R1,mixed,exclude,redundant music comprehension evidence
+W4416036169,WildScore: Benchmarking MLLMs in-the-Wild Symbolic Music Reasoning,2025,R1,mixed,exclude,redundant with ABC-Eval/Zhou 2024 (music comprehension)
+W4415309746,Large Language Models' Internal Perception of Symbolic Music,2026,R1,mixed,exclude,redundant music comprehension evidence
+W7106837263,WildScore: Benchmarking MLLMs in-the-Wild Symbolic Music Reasoning,2025,R1,mixed,exclude,duplicate of WildScore
+W4402670458,"The Music Maestro or The Musically Challenged, A Massive Music Evaluation Benchmark for Large Language Models",2024,R1,mixed,exclude,redundant with Zhou 2024
+W7168347507,CSyMR: Benchmarking Compositional Music Information Retrieval in Symbolic Music Reasoning,2026,R1,mixed,exclude,ACM full text not fetched; compositional MIR over scores
+W7161564416,Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding,2026,R1,mixed,exclude,duplicate LilyBench
+W7140098183,Thesis Proposal: Multimodal Benchmark for Music Understanding in Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4410027467,Video Understanding With Large Language Models: A Survey,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4402671698,AlignBench: Benchmarking Chinese Alignment of Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4403584058,A Survey on Benchmarks of Multimodal Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7155369711,Thesis Proposal: Multimodal Benchmark for Music Understanding in Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4401978739,MuChoMusic: Evaluating Music Understanding in Multimodal Audio-Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4417287138,"MMAR: A Challenging Benchmark for Deep Reasoning in Speech, Audio, Music, and Their Mix",2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1016/j.websem.2026.100886,"OntoURL: A benchmark for evaluating large language models on symbolic ontological understanding, reasoning and learning",2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1021/acs.jcim.6c00286.s001,RxnBench: A Multimodal Benchmark for Evaluating Large Language Models on Chemical Reaction Understanding from the Scientific Literature,,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.26434/chemrxiv.10001919/v1,ChemPro: A Progressive Chemistry Benchmark for Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.36227/techrxiv.177092128.89129370/v1,ChemPro: A Progressive Chemistry Benchmark for Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.4769124,Construction of a Japanese Financial Benchmark for Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.52202/085713-3658,MLLM-ISU: The First-Ever Comprehensive Benchmark for Multimodal Large Language Models based Intrusion Scene Understanding,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2025.findings-emnlp.482,EventRelBench: A Comprehensive Benchmark for Evaluating Event Relation Understanding in Large Language Models,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.31979/etd.2wvx-ejdp,A BENCHMARK STUDY OF LARGE LANGUAGE MODELS ON DRUM PATTERN STYLE CLASSIFICATION,,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.7525512,Large language models for travel mode choice modelling: A benchmark against discrete choice models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/iscait69154.2026.11477497,Counting Characters: A Comprehensive Benchmark for Evaluating Character-Level Understanding in Large Language Models,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.7433702,Incentive-Driven Concealment in Large Language Models: A Harm-Graded Evaluation Benchmark,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.51202/9783181024560-125,"Potenziale und Anforderungen zur Nutzung von Large-Language Modellen für das Szenenverständnis und die Bewegungsplanung im Autonomen Fahren Framework, Benchmark und Modellansätze für räumliches und zeitliches Szenenverständnis Potentials and Requirements for Using Large Language Models in Scene Understanding and Motion Planning for Autonomous Driving Framework, Benchmark, and Model Approaches for Spatial and Temporal Scene Understanding",2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4401306660,"Can LLMs ""Reason"" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",2024,R1,mixed,include,
+W4392224323,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4402670276,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4409195095,Teaching LLMs Music Theory with In-Context Learning and Chain-of-Thought Prompting: Pedagogical Strategies for Machines,2025,R1,mixed,exclude,pedagogy; redundant
+W4396819664,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7163664759,Exploring LLMs for South Asian Music Understanding and Generation,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4416681942,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7167678751,Music I Care About: Automated Multimodal Benchmarking of LLM Music Perception Skills on (Almost) Any Music,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7213429028,Music Atelier: Exploring the Knowing–Doing Gap in LLM Creativity via Symbolic Music Composition,2026,R1,mixed,exclude,"composition gap, not inspection"
+W7167283204,HNote: Extending YNote with Hexadecimal Encoding for Fine-Tuning LLMs in Music Modeling,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4411119883,NOTA: Multimodal Music Notation Understanding for Visual Large Language Model,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7155372640,ONOTE: Hypergraph-Grounded Omnimodal Reasoning for Computational Music Science,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4321177655,Augmented Language Models: a Survey,2023,R1,supports,exclude,survey; supports tool augmentation generally
+W4389984066,Retrieval-Augmented Generation for Large Language Models: A Survey,2023,R1,supports,exclude,RAG survey
+W4417423726,A Survey of Context Engineering for Large Language Models,2025,R1,mixed,exclude,context engineering survey
+W4406297511,Tool learning with large language models: a survey,2025,R1,supports,exclude,tool-learning survey
+W4394947112,A Survey on Retrieval-Augmented Text Generation for Large Language Models,2026,R1,supports,exclude,RAG survey
+W4401857375,A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models,2024,R1,supports,exclude,RAG survey
+W7133230468,ToolkenGPT: Augmenting Frozen Language Models with Massive Tools via Tool Embeddings,2023,R1,supports,exclude,tool method
+W4406840433,A Survey of Graph Retrieval-Augmented Generation for Customized Large Language Models,2025,R1,supports,exclude,GraphRAG survey
+W4377009982,AI-Augmented Surveys: Leveraging Large Language Models and Surveys for Opinion Prediction,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4391766565,Large Language Models: A Survey,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W2944523811,"A Survey of Augmented Reality Technologies, Applications and Limitations",2010,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4396600777,RAG and RAU: A Survey on Retrieval-Augmented Language Model in Natural Language Processing,2024,R1,supports,exclude,RAG survey
+W4406542750,Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG,2025,R1,supports,exclude,agentic RAG survey
+W4404770040,ControlLLM: Augment Language Models with Tools by Searching on Graphs,2024,R1,supports,exclude,tool method
+W4383737134,"A Survey on Large Language Models: Applications, Challenges, Limitations, and Practical Usage",2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4319049323,Large Language Models Can Be Easily Distracted by Irrelevant Context,2023,R1,opposes,include,
+W7128605345,Are Language Models Sensitive to Morally Irrelevant Distractors?,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4404782248,Distract Large Language Models for Automatic Jailbreak Attack,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4413096096,Syntagmatic Distractor Generation for Multiple-Choice Language Tests: A Large Language Model-Based Approach,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4416036398,How Is LLM Reasoning Distracted by Irrelevant Context? An Analysis Using a Controlled Benchmark,2025,R1,opposes,exclude,redundant with Shi et al. 2023 (GSM-IC)
+W4387355694,Making Retrieval-Augmented Language Models Robust to Irrelevant Context,2024,R1,opposes,exclude,redundant with Shi et al. 2023
+W4385570090,Parallel Context Windows for Large Language Models,2023,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4394007330,How Easily do Irrelevant Inputs Skew the Responses of Large Language Models?,2024,R1,opposes,exclude,redundant with Shi et al. 2023
+W4404782341,Assessing “Implicit” Retrieval Robustness of Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4412945011,The Distracting Effect: Understanding Irrelevant Passages in RAG,2025,R1,opposes,exclude,redundant with Shi et al. 2023
+W4401043108,Exploring Automated Distractor Generation for Math Multiple-choice Questions via Large Language Models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4392935324,Dissociating language and thought in large language models,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7130679214,Robustness and Reasoning Fidelity of Large Language Models in Long-Context Code Question Answering,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4410964376,Survey on Factuality in Large Language Models,2025,R1,mixed,exclude,factuality survey
+W4412877164,Evaluation and Benchmarking of LLM Agents: A Survey,2025,R1,mixed,exclude,agent evaluation survey
+W7131435728,SoK: Agentic Skills -- Beyond Tool Use in LLM Agents,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4394745423,Using an LLM to Help With Code Understanding,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4400337685,MIRAI: Evaluating LLM Agents for Event Forecasting,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4391987669,An Empirical Evaluation of LLMs for Solving Offensive Security Challenges,2024,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7128797517,"Replication Package: ""Beyond the Hype: Enabling Informed LLM Adoption in Industry Through Systematic Evaluation""",2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4411272807,Take caution in using LLMs as human surrogates,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7120088840,A survey on LLM-as-a-judge,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7133528776,The Asymmetric Burden of Proof: LLMs Show a Null-Result Asymmetry in a Matched-Vignette Benchmark,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4408218174,Evaluating LLMs for Automated Scoring in Formative Assessments,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4400582623,A Quantitative and Qualitative Evaluation of LLM-Based Explainable Fault Localization,2024,R1,mixed,exclude,fault localization; R4 topic
+W4408320960,Leveraging LLM respondents for item evaluation: A psychometric analysis,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W4412995610,Diagnosing Bias and Instability in LLM Evaluation: A Scalable Pairwise Meta-Evaluator,2025,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7222927656,Before Retrieval Begins: Safety and Tool-Use Decisions in LLM Agents,2026,R1,mixed,exclude,tool-use safety decisions
+W7213232995,The Stochastic Deputy: Structural Tenant Isolation for Tool-Using LLM Agents,2026,R1,irrelevant,exclude,off-topic for the reason mechanism
+W7215035846,How Should Diffusion Language Models Edit Code?,2026,R2,mixed,include,
+W7166661558,Cascaded Code Editing: Large-Small Model Collaboration for Effective and Efficient Code Editing,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4387561453,SWE-bench: Can Language Models Resolve Real-World GitHub Issues?,2024,R2,supports,exclude,benchmark paper
+W4417228580,Command A: An Enterprise-Ready Large Language Model,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416453608,Code Graph Model (CGM): A Graph-Integrated Large Language Model for Repository-Level Software Engineering Tasks,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402827393,Larger and more instructable language models become less reliable,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4384345748,Large Language Models are Few-shot Testers: Exploring LLM-based General Bug Reproduction,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7168357855,Code-Anchored Review Feedback Improves Correctness and Lowers Hosted Editing Cost on Large R Files,2026,R2,mixed,exclude,R-file editing cost study; not verified
+W7202132422,DiDPO: Diff-in-Diff Policy Optimization for Coding Agent Training,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7128153818,Large Language Models for Test Code Comprehension,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415880809,Selecting and Combining Large Language Models in Scalable Code Clone Detection,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7225474492,"Benchmarking, Analyzing, and Fine-tuning Large Language Models for Coding Tasks",2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4392082186,DeepCode AI Fix: Fixing Security Vulnerabilities with Large Language Models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7221574610,Interfaces or Bodies? A 24-Instance Pilot Measurement of ε-Sufficient Context for Language-Model Code Editing in Go,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4392270885,Chain-of-Thought Prompting of Large Language Models for Discovering and Fixing Software Vulnerabilities,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.32614/cran.package.safetensors,safetensors: Safetensors File Format,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7554/elife.20148.042,Supplementary file 6. Code example for data normalization in. pdf format.,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7554/elife.20148.041,Supplementary file 5. Code example for data normalization in R markdown (.rmd) format.,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/tse.2024.3411928/mm1,LUNA: A Model-Based Universal Analysis Framework for Large Language Models_supp1-3411928.pdf,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21203/rs.3.rs-11301643/v1,Diagnosing Recoverability from Early Editing Trajectories in Large Language Model Knowledge Editing,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/ispras.2018.00011,Generation of Code for Reading Data from the Declarative File Format Specifications Written in Language FlexT,2018,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7554/elife.36842.042,Supplementary file 9. FBA model in sbml format.,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7554/elife.36842.043,Supplementary file 10. FBA model in json format.,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1107/s2052252519003804/lc5103sup2.txt,,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1007/978-1-4842-4224-7_3,Language Support and Code Editing Features,2018,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.32614/cran.package.dir2json,dir2json: Convert Directory to JSON,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1007/978-1-4842-9484-0_3,Language Support and Code Editing Features,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1007/978-1-4842-6901-5_3,Language Support and Code Editing Features,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1107/s2052252519003804/lc5103sup3.txt,,,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1107/s2052252519003804/lc5103sup4.txt,,,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416238823,Quality assurance of LLM-generated code: Addressing non-functional quality characteristics,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7133326051,A Systematic Study of LLM-Based Architectures for Automated Patching,2026,R2,mixed,exclude,patching architectures; not verified
+W7171729688,Does Runtime Topology Context Improve LLM-Generated Kubernetes Security Patches?,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415800446,Truth is Universal: Robust Detection of Lies in LLMs,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7162205577,Automated Repair of TEE Partitioning Issues via DSL-Guided and LLM-Assisted Patching,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7110894099,How Do LLMs Fail In Agentic Scenarios? A Qualitative Analysis of Success and Failure Scenarios of Various LLMs in Agentic Simulations,2025,R2,mixed,exclude,agent failure analysis; R4 topic
+W7125984020,"Characterizing Multi-Hunk Patches: Divergence, Proximity, and LLM Repair Challenges",2025,R2,mixed,include,
+W7161014293,Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues,2026,R2,opposes,include,
+W7220938774,Learning from Failures: A Failure-Driven Prompt Refinement for LLM-Based Vulnerability Analysis,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7220940189,Beyond Benchmarks: A Case Study of LLM-Generated Verus Specification Failures on Asterinas Vostd,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4417085246,APOLLO: Automated LLM and Lean Collaboration for Advanced Formal Reasoning,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7172438214,Beyond E2E Scripts: Using LLM-Proposed Scenarios Without Letting the LLM Be the Oracle,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7166842664,Seeing the Whole Elephant: A Benchmark for Failure Attribution in LLM-based Multi-Agent Systems,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7204494020,Security Analysis of LLM-Generated Web API Backends,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7203469189,Refine After Generation: Toward Correct and Concise Patches in LLM-based Program Repair,2026,R2,mixed,exclude,patch concision; not representation
+W7133976416,Large Language Model-Based Agents for Software Engineering: A Survey,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4405957747,Training Software Engineering Agents and Verifiers with SWE-Gym,2025,R2,mixed,exclude,training environment
+W4411449940,Demystifying LLM-Based Software Engineering Agents,2025,R2,mixed,exclude,Agentless; not read in this run
+W4400337884,Tree Search for Language Model Agents,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4414971614,Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4401024359,ScreenAgent: A Vision Language Model-driven Computer Control Agent,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4417525566,SWE-smith: Scaling Data for Software Engineering Agents,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W1500364174,The Multi-Agent Modelling Language and the Model Design Interface,1999,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4393065402,A survey on large language model based autonomous agents,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4409318329,"Agentic Large Language Models, a Survey",2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W1991321816,"Software agents: Languages, tools, platforms",2011,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415130727,Small Language Models are the Future of Agentic AI,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2160851181,KQML as an agent communication language,1994,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4414920547,Trae Agent: An LLM-based Agent for Software Engineering with Test-time Scaling,2025,R2,mixed,exclude,agent system report
+W4413033636,"Agents in software engineering: survey, landscape, and vision",2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402393484,Enhanced automated code vulnerability repair using large language models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7125135101,A Survey on Large Language Models for Code Generation,2026,R2,mixed,exclude,code-generation survey
+W4389158536,Baldur: Whole-Proof Generation and Repair with Large Language Models,2023,R2,mixed,exclude,whole-proof generation; not edit representation
+W4384304728,Impact of Code Language Models on Automated Program Repair,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4385849242,OctoPack: Instruction Tuning Code Large Language Models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4390136244,Can It Edit? Evaluating the Ability of Large Language Models to Follow Code Editing Instructions,2023,R2,mixed,exclude,"edit capability, not representation"
+W4402480400,Evolving code with a large language model,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4384345708,Automated Program Repair in the Era of Large Pre-trained Language Models,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415797484,Generating Code World Models with Large Language Models Guided by Monte Carlo Tree Search,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4389519352,CodeT5+: Open Code Large Language Models for Code Understanding and Generation,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7133184417,A Systematic Literature Review on Large Language Models for Automated Program Repair,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4389158517,Grace: Language Models Meet Code Edits,2023,R2,supports,exclude,edit-aware model
+W4415270339,A Survey of Vibe Coding with Large Language Models,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4387793519,GPT-3-Powered Type Error Debugging: Investigating the Use of Large Language Models for Code Repair,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4313547604,CoditT5: Pretraining for Source Code and Natural Language Editing,2022,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4400484723,The Patch Overfitting Problem in Automated Program Repair: Practical Magnitude and a Baseline for Realistic Benchmarking,2024,R2,opposes,exclude,"patch overfitting; R3 topic, ACM OA not fetched"
+W3084918652,A critical review on the evaluation of automated program repair systems,2020,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2795030435,Context-aware patch generation for better automated program repair,2018,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2975950293,Automated patch assessment for program repair at scale,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+W3176859472,Concolic program repair,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2981875947,Automated Classification of Overfitting Patches With Statically Extracted Code Features,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7131411048,Test-in-the-loop LLM Repair: Verifiable Automated Program Repair on QuixBugs with a “Failing Test → Patch → Regression Test” Loop,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W3121734253,Automated patch correctness assessment: how far are we?,2020,R2,opposes,exclude,"patch correctness assessment; R3 topic, pre-LLM"
+W4388482966,Gamma: Revisiting Template-Based Automated Program Repair Via Mask Prediction,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2801076109,A comprehensive study of automatic program repair on the QuixBugs benchmark,2020,R2,irrelevant,exclude,off-topic for the reason mechanism
+W3100600242,A Comprehensive Study of Automatic Program Repair on the QuixBugs Benchmark,2019,R2,irrelevant,exclude,off-topic for the reason mechanism
+W2924629359,TBar: revisiting template-based automated program repair,2019,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4388422146,A Survey of Learning-based Automated Program Repair,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4323896452,Invalidator: Automated Patch Correctness Assessment via Semantic and Syntactic Reasoning,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4384345745,Automated Repair of Programs from Large Language Models,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/apr52552.2021.00010,Exploring Plausible Patches Using Source Code Embeddings in JavaScript,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.4476243,A Method to Identify Overfitting Program Repair Patches Based on Expression Tree,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/apr52552.2021.00009,Please hold on: more time = more patches? Automated program repair as anytime algorithms,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/icst53961.2022.00061,Automated Program Repair and Test Overfitting: Measurements and Approaches using Formal Methods,2022,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1145/3786582.3786802,The Undecidability of Overfitting in Automated Program Repair,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/saner64311.2025.00095,Towards Developing Effective Oracles to Reduce Patch Overfitting in Automated Program Repair,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1016/j.scico.2024.103105,A method to identify overfitting program repair patches based on expression tree,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1145/3180155.3182536,Overfitting in semantics-based automated program repair,2018,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1007/s10664-017-9577-2,Overfitting in semantics-based automated program repair,2018,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/icst49551.2021.00033,Exploring True Test Overfitting in Dynamic Automated Program Repair using Formal Methods,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1007/s10664-021-10100-7,A comprehensive study of code-removal patches in automated program repair,2022,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2021.findings-acl.111,Grammar-Based Patches Generation for Automated Program Repair,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/esem.2019.8870172,How Different Is It Between Machine-Generated and Developer-Provided Patches? : An Empirical Study on the Correct Patches Generated by Automated Program Repair Techniques,2019,R2,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1145/3524459.3527353,Scaling genetic improvement and automated program repair,2022,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4404783537,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.,2024,R2,mixed,include,
+W4406302175,Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models,2024,R2,mixed,exclude,duplicate of Let Me Speak Freely
+W7221189647,Structure Tax: How Structured Output affects LLMs Performance,2026,R2,opposes,exclude,structured-output tax; redundant with Tam et al.
+W4416373053,Decoupling Task-Solving and Output Formatting in LLM Generation,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7160056682,Format Matters: A Critical Evaluation of Output Formats for Prompting LLMs in SLU and NER,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4404781633,Should We Respect LLMs? A Cross-Lingual Study on the Influence of Prompt Politeness on LLM Performance,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7164006297,Empirical Study for Structured Output Control in LLMs for Software Engineering,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402385990,"Non-Determinism of ""Deterministic"" LLM Settings",2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4400267192,LLM Critics Help Catch LLM Bugs,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7140120480,Quantifying the Impact of Structured Output Format on Large Language Models through Causal Inference,2026,R2,mixed,exclude,structured output causal study; redundant
+W4407590599,Do LLMs Recognize Your Preferences? Evaluating Personalized Preference Following in LLMs,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7202210074,Your Prompt Is Not the Only Prompt: How Much Do LLMs Weight Structured-Output Schema Descriptions?,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415238217,The Hidden Cost of Readability: How Code Formatting Silently Consumes Your LLM Budget,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7223907849,Constrained Decoding: Harmful or Beneficial? Revisiting Its Impact on LLM Performance,2026,R2,supports,include,
+W4402671807,Can LLMs Reason with Rules? Logic Scaffolding for Stress-Testing and Improving LLMs,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7238670041,The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,2025,R2,mixed,exclude,function-calling leaderboard; not edit representation
+W4416035745,CRITICTOOL: Evaluating Self-Critique Capabilities of Large Language Models in Tool-Calling Error Scenarios,2025,R2,mixed,exclude,tool-call self-critique; R3 topic
+W7208813406,Evaluating the reliability of function calling by large language models for ukrainian-language requests,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7166871571,Lost in Execution: On the Multilingual Robustness of Tool Calling in Large Language Models,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402671125,ToMBench: Benchmarking Theory of Mind in Large Language Models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4387163503,Large Language Model Routing with Benchmark Datasets,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4381586491,TrustGPT: A Benchmark for Trustworthy and Responsible Large Language Models,2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7106831711,CRITICTOOL: Evaluating Self-Critique Capabilities of Large Language Models in Tool-Calling Error Scenarios,2025,R2,mixed,exclude,duplicate CRITICTOOL
+W7168634022,Lost in Execution: On the Multilingual Robustness of Tool Calling in Large Language Models,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402683968,Large Language Models as Zero-shot Dialogue State Tracker through Function Calling,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402401986,VisEval: A Benchmark for Data Visualization in the Era of Large Language Models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4409190866,Benchmarking large language models for biomedical natural language processing applications and recommendations,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4403964119,Hammer: Robust Function-Calling for On-Device Language Models via Function Masking,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4400140877,BioCoder: a benchmark for bioinformatics code generation with large language models,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416033959,MASSIVE-Agents: A Benchmark for Multilingual Function-Calling in 52 Languages,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4409346657,Compose with Me: Collaborative Music Inpainter for Symbolic Music Infilling,2025,R2,supports,exclude,"symbolic music infilling model, not LLM tool edits"
+W4403370403,Steer-by-prior Editing of Symbolic Music Loops,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415334163,Versatile Symbolic Music-for-Music Modeling via Function Alignment,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4392271377,Natural Language Processing Methods for Symbolic Music Generation and Information Retrieval: A Survey,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7168285269,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,R2,supports,exclude,music-direct edit-based generation (BeatEdit); ACM full text not fetched - flagged for RP-122
+W4395093993,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4225570023,MusIAC: An Extensible Generative Framework for Music Infilling Applications with Multi-level Control,2022,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4377140494,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4403882352,Generating Symbolic Music from Natural Language Prompts using an LLM-Enhanced Dataset,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4392120655,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416249863,Mamba-Diffusion Model with Learnable Wavelet for Controllable Symbolic Music Generation,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4394640856,Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encoding,2021,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415538808,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7196933319,Unifying Symbolic Music Arrangement: Track-Aware Reconstruction and Structured Tokenization,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4399794686,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4415539870,"SVGenius: Benchmarking LLMs in SVG Understanding, Editing and Generation",2025,R2,mixed,exclude,SVG editing
+W4402671939,Learning to Edit: Aligning LLMs with Knowledge Editing,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4400024744,RES-Q: Evaluating Code-Editing Large Language Model Systems at the Repository Scale,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4402684151,InstructCoder: Instruction Tuning Large Language Models for Code Editing,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416026389,EDIT-Bench: Evaluating LLM Abilities to Perform Real-World Instructed Code Edits,2026,R2,mixed,exclude,editing hard overall; not about edit representation
+W4400023054,BigCodeBench: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4395098128,SVGEditBench: A Benchmark Dataset for Quantitative Assessment of LLM's SVG Editing Capabilities,2024,R2,mixed,exclude,SVG editing
+W4402667081,FOFO: A Benchmark to Evaluate LLMs’ Format-Following Capability,2024,R2,mixed,exclude,format following benchmark
+W7166866868,AdvancedIF: Rubric-Based Benchmarking and Reinforcement Learning for Advancing LLM Instruction Following,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W7137801986,Can Editing LLMs Inject Harm?,2026,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4414449236,LLM Code Customization with Visual Results: A Benchmark on TikZ,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4403363594,SWE-Bench+: Enhanced Coding Benchmark for LLMs,2024,R2,opposes,include,
+W4392538532,WikiTableEdit: A Benchmark for Table Editing by Natural Language Instruction,2024,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4416018623,Understanding Robustness of Model Editing in Code LLMs,2025,R2,irrelevant,exclude,off-topic for the reason mechanism
+W4381252103,Is Self-Repair a Silver Bullet for Code Generation?,2024,R3,opposes,include,
+W7166022503,The Verification Horizon: No Silver Bullet for Coding Agent Rewards,2026,R3,mixed,exclude,position + internal experiments; not independently verifiable
+W7138857416,Self-Guided Planning and Repair Framework for Code Generation (Student Abstract),2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4412944903,Revisit Self-Debugging with Self-Generated Tests for Code Generation,2025,R3,mixed,exclude,self-generated tests; not verified
+W4404341746,Are Decoder-Only Large Language Models the Silver Bullet for Code Search?,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7202195607,SAGE: A Self-Adaptive Agentic Framework for Execution-Guided Code Generation and Self-Repair,2026,R3,supports,exclude,method
+W7151769127,An Iterative Test-and-Repair Framework for Competitive Code Generation,2026,R3,supports,exclude,test-and-repair method
+W2760259192,A silver bullet in a golden age of functional genomics: the impact of Agrobacterium-mediated transformation of fungi,2017,R3,irrelevant,exclude,off-topic for the reason mechanism
+W3119334688,Arginine methylation: the promise of a ‘silver bullet’ for brain tumours?,2021,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4405956164,Enhancing Code LLMs with Reinforcement Learning in Code Generation: A Survey,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4403556092,"No Man is an Island: Towards Fully Automatic Programming by Code Search, Code Generation and Program Repair",2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W1972394066,No silver bullet for inquiry: Making sense of teacher change following an inquiry‐based research experience for teachers,2008,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4400675892,Clover: Closed-Loop Verifiable Code Generation,2024,R3,supports,exclude,closed-loop verification method
+W4404088940,Automated Proof Generation for Rust Code via Self-Evolution,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4386044474,CodeCoT: Tackling Code Syntax Errors in CoT Reasoning for Code Generation,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/icpc66645.2025.00058,Enhancing Code Generation for Low-Resource Languages: No Silver Bullet,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/ats64447.2024.10915518,Boosting self-repair workflow with brainstorming for code generation,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.32657/10356/173910,Neural code generation for robust automatic program repair,,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.5220789,Are They a Silver Bullet? On the Ability of Llms To Detect Malicious Code in Pypi Packages,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1093/oed/4519879283,"silver bullet, n.",2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1163/9789004322714_cclc_2019-0009-053,SILVER BULLET,,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/5254.671084,Will domain-specific code synthesis become a silver bullet?,1998,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1094/grow-cot-12-20-286,Not a Silver Bullet: Organic Cotton Does Not Enhance Soil Microbial Communities,2020,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.5771/0935-9915-2014-2-103,Is self-leadership the new silver bullet of leadership? An empirical test of the relationship between self-leadership and organizational commitment,2014,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.26226/morressier.5fd757103d762219be34f359,Preregistration: A Silver Bullet to increase Research Quality?,2021,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21236/ada415544,UCAVs: Silver Bullet or Flash in the Pan,2003,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.59350/7vj2g-fns37,Sequencing is Not (Yet) the Silver Bullet,2009,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.59350/jj69r-trq91,Sequencing is Not (Yet) the Silver Bullet,2009,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4404183048,Patch Correctness Assessment: A Survey,2025,R3,opposes,exclude,APR patch-correctness survey; pre-LLM focus
+W4400959021,Test-based patch clustering for automatically-generated patches assessment,2024,R3,mixed,exclude,pre-LLM APR
+W2804618777,On Reliability of Patch Correctness Assessment,2019,R3,opposes,exclude,pre-LLM APR
+W7223754580,APCA in the Loop: An Empirical Study of In-Loop Patch Correctness Assessment for APR,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7161173320,FURINA: A Multi-Agent Framework for Automated Patch Correctness Assessment,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7162865660,ComPass: Contrastive Learning for Automated Patch Correctness Assessment in Program Repair,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7168959788,Improving Automated Patch Correctness Assessment by Designing LLM-Based Oracles,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4285490426,Patch correctness assessment in automated program repair based on the impact of patches on production and test code,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4323896452,Invalidator: Automated Patch Correctness Assessment via Semantic and Syntactic Reasoning,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2981875947,Automated Classification of Overfitting Patches With Statically Extracted Code Features,2021,R3,opposes,exclude,pre-LLM APR overfitting
+W4294508838,Is this Change the Answer to that Problem? Correlating Descriptions of Bug and Code Changes for Evaluating Patch Correctness,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4323076373,PatchZero: Zero-Shot Automatic Patch Correctness Assessment,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4387055370,Poracle: Testing Patches under Preservation Conditions to Combat the Overfitting Problem of Program Repair,2023,R3,opposes,exclude,pre-LLM APR overfitting
+W2783936049,Filtering overfitted automatically-generated patches by using automated test generation,2018,R3,opposes,exclude,pre-LLM APR overfitting
+W4207036103,Identifying Incorrect Patches in Program Repair Based on Meaning of Source Code,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4417248053,FeedbackEval: A Benchmark for Evaluating Large Language Models in Feedback-Driven Code Repair Tasks,2025,R3,mixed,exclude,feedback-driven repair benchmark
+W4382239980,Repair Is Nearly Generation: Multilingual Program Repair with LLMs,2023,R3,supports,exclude,repair with compiler feedback
+W4407942537,LLM Compiler: Foundation Language Models for Compiler Optimization,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4415795471,Code Repair with LLMs gives an Exploration-Exploitation Tradeoff,2024,R3,supports,exclude,repair search method
+W4402670831,INTERVENOR: Prompting the Coding Ability of Large Language Models with the Interactive Chain of Repair,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4411522870,DecLLM: LLM-Augmented Recompilable Decompilation for Enabling Programmatic Use of Decompiled Code,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4403882351,RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning,2025,R3,supports,exclude,RL with execution feedback
+W4388555899,AutoChip: Automating HDL Generation Using LLM Feedback,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4400484609,A Case Study of LLM for Automated Vulnerability Repair: Assessing Impact of Reasoning and Patch Validation Feedback,2024,R3,mixed,exclude,vulnerability repair validation case study
+W7119019184,Improving LLM-Assisted Secure Code Generation through Retrieval-Augmented-Generation and Multi-Tool Feedback,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7127601591,Learning to Repair Lean Proofs from Compiler Feedback,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7166822202,SynthFix: Adaptive Neuro-Symbolic Code Vulnerability Repair,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7167642037,Is Three the Magic Number? An Empirical Evaluation of LLM-Based Repair Loops,2026,R3,mixed,exclude,ACM full text not fetched
+W4410263438,MORepair: Teaching LLMs to Repair Code via Multi-Objective Fine-Tuning,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4389520385,Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning,2023,R3,supports,exclude,grammar-constrained decoding method
+W4412886968,Grammar-Constrained Decoding Makes Large Language Models Better Logical Parsers,2025,R3,supports,exclude,grammar-constrained decoding method
+W7215096028,GrammarRL: Effective Grammar-Constrained Decoding via Reinforcement Learning,2026,R3,supports,exclude,method
+W4412888764,GRAMMAR-LLM: Grammar-Constrained Natural Language Generation,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4415155194,Efficient and Asymptotically Unbiased Constrained Decoding for Large Language Models,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7170066313,Decode-Time Grammars: Constrained LLM Generation over a Refinement Order of Grammar Fragments,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7124829406,The Hidden Cost of Structure: How Constrained Decoding Affects Language Model Performance,2025,R3,opposes,exclude,constrained decoding cost; redundant with R2 evidence
+W7127435783,Lookahead-Then-Verify: Reliable Constrained Decoding for Diffusion LLMs under Context-Free Grammars,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7220410340,Reliable Generation of Feature Models in the Universal Variability Language using Constrained LLMs,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7201879140,Learning Context-Free Grammars for Grammar-Constrained Decoding via Declarative Agentic Programming with Guarantees,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7164396689,Grammar-Constrained Decoding Can Jailbreak LLMs into Generating Malicious Code,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7240091026,Post-Training Quantization and Grammar-Constrained Decoding for Edge Small Language Models: A Comprehensive Technical Survey and Analytical Taxonomy,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7220973524,SwiftGram: Dynamic Lexical Forking for Precise and Efficient Grammar-Constrained Decoding,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4417097323,Constrained Sampling for Language Models Should Be Easy: An MCMC Perspective,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4415332404,Retrieval-Constrained Decoding Reveals Underestimated Parametric Knowledge in Language Models,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2023.wmt-1.80,Terminology-Aware Translation with Constrained Decoding and Large Language Model Prompting,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.25144/20919,A HYBRID GRAMMAR-BIGRAM LANGUAGE MODEL WITH DECODING OF MULTIPLE (N-BEST) HYPOTHESES FOR SPEECH RECOGNITION,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/edge72783.2026.00040,Democratizing Autonomous Deep Research: A Neuro-Symbolic Framework for Small Language Models via Grammar-Constrained Decoding,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2025.emnlp-main.197,DSCD: Large Language Model Detoxification with Self-Constrained Decoding,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.6116106,Integer Programming-Constrained Decoding for Reducing constraint-based Hallucinations in Large Language Models,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/naecon61878.2024.10670630,Automated Synthesis of Hardware Designs using Symbolic Feedback and Grammar-Constrained Decoding in Large Language Models,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2023.emnlp-main.905,Self-Ensemble of N-best Generation Hypotheses by Lexically Constrained Decoding-best Generation Hypotheses by Lexically Constrained Decoding,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.20944/preprints202606.1011.v1,Cascaded Neurosymbolic Code Generation for Niche DSLs: Preserving Chain-of-Thought in Grammar-Constrained Decoding,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1115/msec2026-181624,Precise Robot Command Understanding Using Grammar-Constrained Large Language Models,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.20944/preprints202607.0463.v1,"ProcRosetta: Aligning Event Logs, Process Trees, and Petri Nets in a Shared Latent Space with Grammar-Constrained Decoding",2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.5715/jnlp.29.1052,Combining Input Augmentation and Constrained Decoding for Lexically-Constrained Neural Machine Translation,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1075/scl.124,Decoding Movie Language through MDA and the Grammar of Graphics,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7165798896,"Structured Output Reliability in Enterprise LLM Workflow Systems: A Study of Schema Validation, Recovery Policies, and Human Review",2026,R3,mixed,exclude,not verified
+W7170064029,When JSON Is Not Enough: Semantic Reliability of Schema-Constrained LLM Ordering Agents,2026,R3,opposes,include,
+W7223464161,"Comparative Evaluation of TOON and JSON Serialization Formats for Token Efficiency, Answer Accuracy, and Structural Reliability in DeepSeek",2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7117985817,STED and Consistency Scoring: A Framework for Evaluating LLM Structured Output Reliability,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7128682351,TestGate: Why Evidence Beats Uncertainty for Local LLM Reliability,2026,R3,mixed,exclude,not verified
+W4417250861,AI-assisted JSON Schema Creation and Mapping,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7168705624,Reliability-Aware Structured Synthetic Data Generation via Schema Enforcement and Layered Repair,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7202210074,Your Prompt Is Not the Only Prompt: How Much Do LLMs Weight Structured-Output Schema Descriptions?,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7221189647,Structure Tax: How Structured Output affects LLMs Performance,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4414588192,StructEval: Benchmarking LLMs' Capabilities to Generate Structural Outputs,2026,R3,mixed,exclude,structured output benchmark
+W7107855729,Elimination of annotation dependencies in validation for Modern JSON Schema,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7166804916,StructHallu-Drift: Benchmarking Structured Hallucinations Under Schema Evolution in LLMs,2026,R3,mixed,exclude,schema drift
+W7238892292,Schema-Validated LLM Workflows: A Benchmark Protocol and Comparative Evaluation Across Six Python Implementations,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4416037168,PARSE: LLM Driven Schema Optimization for Reliable Entity Extraction,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7167256420,"Object Aligner: A Configurable JSON Schema Similarity Score for Graphs, Applied to LLM Prompt Optimization",2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4407848466,LLM-Vectorizer: LLM-Based Verified Loop Vectorizer,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7169496729,Structured Feedback Improves Repair in an LLM Agent Loop,2026,R3,supports,exclude,small single-study; feedback format
+W4385682136,AgentBench: Evaluating LLMs as Agents,2024,R3,mixed,exclude,agent benchmark
+W7084066371,Where LLM Agents Fail and How They can Learn From Failures,2025,R3,mixed,exclude,agent failure study; not verified
+W4405627542,Agent-SafetyBench: Evaluating the Safety of LLM Agents,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4391620956,Understanding the planning of LLM agents: A survey,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7225790577,SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4379919478,Multi-Agent Collaboration: Harnessing the Power of Intelligent LLM Agents,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4415289348,A Survey on Evaluation of LLM-based Agents,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7225711960,Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM Agents Take CAD Actions,2026,R3,supports,include,
+W4412877164,Evaluation and Benchmarking of LLM Agents: A Survey,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7167215392,When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7169866843,"Verify, Repair, Repeat, or Stop? Robust Stopping for Noisy Verify-Repair Loops in LLM Agents",2026,R3,mixed,exclude,noisy verify-repair stopping; not verified
+W7134826263,PostTrainBench: Can LLM Agents Automate LLM Post-Training?,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4393247776,AIOS: LLM Agent Operating System,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7220853014,Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2901638613,"Anticipation-RNN: enforcing unary constraints in sequence generation, with application to interactive music generation",2018,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4392120655,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4390873340,"Video Background Music Generation: Dataset, Method and Evaluation",2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4376131672,An automatic music generation and evaluation method based on transfer learning,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4302202403,CONSTRAINED MUSIC GENERATION USING MODEL-CHECKING,2016,R3,supports,exclude,music constraint model-checking (2016); not LLM
+W4416681998,A Survey on Evaluation Metrics for Music Generation,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4403589915,SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints,2024,R3,supports,exclude,"constraint-conditioned music model, not LLM validation"
+W4286250570,"A systematic review of artificial intelligence-based music generation: Scope, applications, and future trends",2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4414194026,M2S-GAN: A Cross-Track Attention-Based Transformer Model for Multi-Track Music Generation with Music Theory Constraints,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W3213549365,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4328052330,Deep learning’s shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7220401283,Rubric-Based Optimization for Text-to-Music Generation,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7214058364,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,R3,mixed,include,
+W4386228790,A Survey of AI Music Generation Tools and Models,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2464784130,Test oracle assessment and improvement,2016,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4411552119,TOGLL: Correct and Strong Test Oracle Generation with LLMS,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4400978763,Assessing Evaluation Metrics for Neural Test Oracle Generation,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7138089774,Incoherence as Oracle-less Measure of Error in LLM-Based Code Generation,2026,R3,mixed,exclude,oracle-less error measure
+W4411449794,Doc2OracLL: Investigating the Impact of Documentation on LLM-Based Test Oracle Generation,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2082700856,Oracle-Centric Test Case Prioritization,2012,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4250546427,On test oracles for Simulink-like models,2013,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2978331626,"Oracle assessment, improvement and placement",2019,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4403536596,Constraint-Based Test Oracles for Program Analyzers,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7168293583,From Business Requirements to Test Assertions: Evaluating LLM-Generated Oracles on Real Bugs,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4311552769,A Brief Survey on Oracle-based Test Adequacy Metrics,2022,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2967869969,An Empirical Validation of Oracle Improvement,2019,R3,irrelevant,exclude,off-topic for the reason mechanism
+W2152688060,"The random oracle methodology, revisited",2004,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7225716614,"Replay Fidelity in LLM Agent Evaluation: Randomness, Hidden State, and Test Oracles in AppWorld",2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7203942718,Auditing and Decomposing Feedback-Driven Evolution in LLM Test Generation under the Oracle Problem,2026,R3,mixed,exclude,test generation oracle problem
+W4404131920,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,R3,supports,exclude,survey: self-correction works with reliable external feedback
+W4387355948,Large Language Models Cannot Self-Correct Reasoning Yet,2024,R3,supports,exclude,intrinsic self-correction fails; implies external validation needed
+W4396665924,Automatically Correcting Large Language Models: Surveying the Landscape of Diverse Automated Correction Strategies,2024,R3,supports,exclude,survey of automated correction
+W4402856774,Internal Consistency and Self-Feedback in Large Language Models: A Survey,2024,R3,mixed,exclude,survey
+W4362515116,A Survey of Large Language Models,2026,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4395065873,A Survey on Self-Evolution of Large Language Models,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4400025607,Large Language Models have Intrinsic Self-Correction Ability,2024,R3,mixed,exclude,intrinsic self-correction
+W4412889499,ProgCo: Program Helps Self-Correction of Large Language Models,2025,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4414959296,Self-Correction Bench: Uncovering and Addressing the Self-Correction Blind Spot in Large Language Models,2025,R3,mixed,exclude,self-correction blind spot
+W4388685466,Large Language Models for Robotics: A Survey,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4392019756,Confidence Matters: Revisiting Intrinsic Self-Correction Capabilities of Large Language Models,2024,R3,mixed,exclude,intrinsic self-correction
+W4377372007,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,R3,supports,exclude,CRITIC; tool-interactive critiquing
+W4387156634,Large Language Model Alignment: A Survey,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4392019445,A Survey on Knowledge Distillation of Large Language Models,2024,R3,irrelevant,exclude,off-topic for the reason mechanism
+W4389984066,Retrieval-Augmented Generation for Large Language Models: A Survey,2023,R3,irrelevant,exclude,off-topic for the reason mechanism
+W7171564806,Coarse-to-Fine Failure Attribution for Long-Horizon LLM Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7164065013,Causal Agent Replay: Counterfactual Attribution for LLM-Agent Failures,2026,R4,mixed,exclude,counterfactual attribution method
+W7166842664,Seeing the Whole Elephant: A Benchmark for Failure Attribution in LLM-based Multi-Agent Systems,2026,R4,supports,exclude,full-observability attribution benchmark; argues richer traces help
+W7236157645,Failure attribution in LLM-based multi-agent systems: an audit of AEGIS-Bench and transfer to natural failures,2026,R4,mixed,exclude,dataset release
+W7211867988,DCFA: Dual-view Causal-inspired Attribution for Failure Reasoning in LLM-based Multi-agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7161262198,"Beyond Individual Intelligence: Surveying Collaboration, Failure Attribution, and Self-Evolution in LLM-based Multi-Agent Systems",2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7196955831,StepFinder: A Temporal Semantic Framework for Failure Attribution in Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W4416716969,AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems?,2026,R4,opposes,include,
+W7166683690,Spectrum-Based Failure Attribution for Multi-agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7161680277,VerifyMAS: Hypothesis Verification for Failure Attribution in LLM-based Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7163179117,FALAT: Tracing Failures in LLM Agent Trajectories via Dependency-Guided Search,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7163210921,POIROT: Agents as their own auditors for failure attribution in large language model multi-agent systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7133222082,From Flat Logs to Causal Graphs: Hierarchical Failure Attribution for LLM-based Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7137802010,Scope Delineation Before Localization: A Two-Stage Framework for Enhancing Failure Attribution in Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7167897761,Who Broke the System? Failure Localization in LLM-Based Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+doi:10.66977/xsci.2610.000h,TRIAGE: Severity-Ranked Multi-Agent Failure Attribution,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+doi:10.1145/3847307,When Too Many Cooks Spoil the Broth: Three Failure Modes of Multi-Agent LLM Reliability,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.7041478,Failure Modes in Production Multi-Agent LLM Systems: Lessons from Real Deployments,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.6420858,"Behavioral Drift in Multi-Agent LLM Systems: Emergent Failure Modes, Cascade Dynamics, and Measurement Challenges",2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21203/rs.3.rs-11536507/v1,When Does Hallucination Propagate? Reconciling Six Formalizations of Error Spread in Multi-Agent LLM Systems,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1145/3749421.3749436,ALAS: A Stateful Multi-LLM Agent Framework for Disruption-Aware Planning,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/2026.findings-emnlp.387,EDGE: Error Dependency Graph-Guided Multi-Error Attribution in Multi-Agent LLM Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+doi:10.5220/0014473600004052,Agent-as-a-Graph: Knowledge Graph-Based Tool and Agent Retrieval for LLM Multi-Agent Systems,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.21203/rs.3.rs-10371209/v1,Agora: A Drive-Based Framework for Agent Difffferentiation in Multi-Agent LLM Systems,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/2026.realm-1.46,When Failures Propagate: Causal Failure Attribution in Agentic Retrieval-Augmented Generation,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+doi:10.1145/3828523.3857043,TraJudger: Structure-Guided Failure Attribution for LLM-Powered Multi-Agent Systems,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+doi:10.7717/peerj-cs.2328/fig-7,Figure 7: Prompt for multi-agent LLM for best instruction choice.,,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7717/peerj-cs.2328/fig-8,Figure 8: Prompt for multi-agent LLM for best instruction improvement.,,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7133228402,Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting,2023,R4,mixed,include,
+W4392181812,Chain-of-Thought Unfaithfulness as Disguised Accuracy,2024,R4,opposes,exclude,redundant with Turpin
+W4385327568,Measuring Faithfulness in Chain-of-Thought Reasoning,2023,R4,mixed,exclude,CoT faithfulness; redundant with Turpin
+W4416035397,Analysing Chain of Thought Dynamics: Active Guidance or Unfaithful Post-hoc Rationalisation?,2025,R4,opposes,exclude,redundant with Turpin
+W4402671681,On Measuring Faithfulness or Self-consistency of Natural Language Explanations,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7239862720,Chain-of-Thought Is Not Explainability,2026,R4,opposes,exclude,position; redundant
+W4415971848,"When Chain of Thought is Necessary, Language Models Struggle to Evade Monitors",2025,R4,supports,exclude,CoT monitorability when necessary
+W4399830186,On the Hardness of Faithful Chain-of-Thought Reasoning in Large Language Models,2024,R4,opposes,exclude,redundant
+W4406735017,"Multi-round, Chain-of-thought Post-editing for Unfaithful Summaries",2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4414970567,FaithCoT-Bench: Benchmarking Instance-Level Faithfulness of Chain-of-Thought Reasoning,2026,R4,opposes,exclude,redundant
+W7162468890,Detecting Unfaithful Chain-of-Thought via Circuit-Guided Internal-External Discrepancy,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7125389743,Gaming the Judge: How Unfaithful Chain-of-Thought Can Undermine Agent Evaluation,2026,R4,opposes,exclude,unfaithful CoT games agent judges; not verified
+W7140200477,Testing Explainability of Chain of Thought for Large Language Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7171491351,Two Regimes of Chain-of-Thought Unfaithfulness: Metric-Based Detection Fails Where Models Are Wrong,2026,R4,opposes,exclude,redundant
+W4392637287,Faithful Chain-of-Thought Reasoning,2023,R4,supports,exclude,faithful-by-construction CoT
+W7127528697,AgentRx: Diagnosing AI Agent Failures from Execution Trajectories,2026,R4,supports,exclude,trajectory diagnosis method
+W7224409780,Semantic Loops in LLM Agent Trajectories: A Construct-Validity Audit of Three Public Resources,2026,R4,opposes,exclude,construct-validity audit of loop labels; not verified
+W7215030391,How Well Do Agent Failure Taxonomies Travel? A Cross-Dataset Empirical Analysis of Failure Labels in Public Agent Trajectory Datasets,2026,R4,opposes,include,
+W7172276332,Model or Harness? An Interaction-Centric Taxonomy for Localizing Agent Failures,2026,R4,mixed,exclude,harness vs model localization
+W7168134016,Failure as a Process: An Anatomy of CLI Coding Agent Trajectories,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7204192405,Constructing and Utilizing Comprehensive Failure Taxonomies for Systematic Classification of LLM Agent Errors,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7221314292,Evaluating Reliability of LLM-Based Agentic AI Systems: A Failure Taxonomy and the Agent Reliability Assurance Framework,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7148288281,Signals: Trajectory Sampling and Triage for Agentic Interactions,2026,R4,mixed,exclude,attribution method paper; baselines low but proposes improvement; redundant with AgenTracer
+W7202005791,TRAJDEBUG: Tracing Error Lifecycle to Identify Critical Failures in Long-Horizon Agent Trajectories,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7141388408,Trace2Skill: Distill Trajectory-Local Lessons into Transferable Agent Skills,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7225727638,"Failure Taxonomy of an Agent-Run Research Lab: 105 Documented Process Failures, Who Caught Them, and an Open Dataset",2026,R4,mixed,exclude,single-lab taxonomy
+W7202096374,"Handoff Hallucinations: Taxonomy, Benchmark, and Mitigation for Multi-agent Pipeline Failures",2026,R4,mixed,exclude,handoff hallucinations
+W7148937781,ATBench: A Diverse and Realistic Agent Trajectory Benchmark for Safety Evaluation and Diagnosis,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7084066371,Where LLM Agents Fail and How They can Learn From Failures,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7163181016,Where Do Deep-Research Agents Go Wrong? Span-Level Error Localization in Agent Trajectories,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4404389496,AgentOps: Enabling Observability of LLM Agents,2024,R4,supports,exclude,"observability framework, no evaluation"
+W7164885673,Knowledge-Based Zero-Replay Debugging of Multi-Agent LLM Traces,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7163565702,From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents,2026,R4,supports,exclude,provenance survey
+W7125908856,Watson: A Cognitive Observability Framework for the Reasoning of LLM-Powered Agents,2025,R4,supports,exclude,observability framework
+W7170058005,"AgentDebugX: An Open-Source Toolkit for Failure Observability, Attribution, and Recovery in LLM Agents",2026,R4,supports,exclude,toolkit
+W7128697492,AgentTrace: A Structured Logging Framework for Agent System Observability,2026,R4,supports,exclude,logging framework
+W7224797113,Exploring MCP tooling for Debugging and Observability in Kubernetes Clusters,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4415289348,A Survey on Evaluation of LLM-based Agents,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7220725175,LLM Observability with OpenTelemetry across Prompt Tracing and Evaluation Metrics,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7124863487,Traceability and Accountability in Role-Specialized Multi-Agent LLM Pipelines,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7161067994,Counterfactual Trace Auditing of LLM Agent Skills,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416711932,The Landscape of Agentic Reinforcement Learning for LLMs: A Survey,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7204456034,Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems,2026,R4,mixed,include,
+W7169214643,Observability and Fault Injection for LLM-Based Multi-Agent Systems in Software Engineering,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4404782219,R-Judge: Benchmarking Safety Risk Awareness for LLM Agents,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4391047179,R-Judge: Benchmarking Safety Risk Awareness for LLM Agents,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7133348938,Cloud-OpsBench: A Reproducible Benchmark for Agentic Root Cause Analysis in Cloud Systems,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4412889702,Benchmarking LLMs and LLM-based Agents in Practical Vulnerability Detection for Code Repositories,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4405627213,TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4412945638,MultiAgentBench : Evaluating the Collaboration and Competition of LLM agents,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7202167048,GALA: Graph-Augmented LLM Agents for Root Cause Analysis and Incident Response in Microservices,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7123625959,AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents,2026,R4,opposes,include,
+W4414757718,FutureX: An Advanced Live Benchmark for LLM Agents in Future Prediction,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7157670855,Who Guards the Benchmarks? Automated Auditing of LLM Agent Benchmarks,2026,R4,mixed,exclude,benchmark auditing; not verified in full
+W4417136581,HeuriGym: An Agentic Benchmark for LLM-Crafted Heuristics in Combinatorial Optimization,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4415318097,NewtonBench: Benchmarking Generalizable Scientific Law Discovery in LLM Agents,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4404310887,An LLM Agent for Automatic Geospatial Data Analysis,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4412889902,PRMBench: A Fine-grained and Challenging Benchmark for Process-Level Reward Models,2025,R4,opposes,exclude,PRM error detection in math; indirect
+W4416034198,Error Typing for Smarter Rewards: Improving Process Reward Models with Error-Aware Hierarchical Supervision,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4417099850,The Bidirectional Process Reward Model,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4412888562,The Lessons of Developing Process Reward Models in Mathematical Reasoning,2025,R4,opposes,exclude,PRM lessons; math
+W7168393826,The Bidirectional Process Reward Model,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416949895,Adversarial Training for Process Reward Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7160946596,Unsupervised Process Reward Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7196939033,Unlocking Multimodal Mathematical Reasoning via Process Reward Model,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416401424,A Survey of Process Reward Models: From Outcome Signals to Process Supervisions for Large Language Models,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7160286454,LSR-Ben: A Logical and Scientific Reasoning Benchmark for Evaluating Process Reward Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4407696412,Uncertainty-Aware Step-wise Verification with Generative Reward Models,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416611562,Discriminative Policy Optimization for Token-Level Reward Models,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7128732664,SecCodePRM: A Process Reward Model for Code Security,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7134830274,Reward Under Attack: Analyzing the Robustness and Hackability of Process Reward Models,2026,R4,opposes,exclude,PRM hackability
+W7164206204,AudioProcessBench: Benchmark for Identifying Process Errors in Audio-Grounded Reasoning,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/2026.emnlp-main.1667,PRO-Step: Step-level Process Reward Optimization for Retrieval-Augmented Generation,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.7554/elife.39882.007,Figure 4. Three models of how intrinsic reward or target error could affect learning.,,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.2139/ssrn.6983029,Reward Prediction Error Selectively Modulates Motoric Associative Learning at the Item Level,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/v1/2026.acl-long.1292,Process Reward Models Meet Planning: Generating Precise and Scalable Datasets for Step-Level Rewards,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1016/j.jprocont.2013.10.011,Identification of k-step-ahead prediction error model and MPC control,2014,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.18653/2026.findings-emnlp.726,TrustFV: Trustworthy Fact Verification on Knowledge Graph via Process Reward-Guided Step-Level Constrained Decoding,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.66280/ijair.v1i2.156,Optimizing Process Based Reward Models through Reinforcement Learning for Verifiable Multi Step Reasoning in Large Language Model Architectures,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.52202/085713-3545,Diffusion Model as a Noise-Aware Latent Reward Model for Step-Level Preference Optimization,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1097/00001756-200411150-00027,Error-related negativity reflects detection of negative reward prediction error,2004,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1109/acc.2001.946060,Two-step method for gross error detection in process data,2001,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1016/j.jprocont.2011.12.013,A method of MPC model error detection,2012,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.32920/ryerson.14654535,Optimized switch-level soft error detection based on advanced switch-level models,2021,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.32920/ryerson.14654535.v1,Optimized switch-level soft error detection based on advanced switch-level models,2021,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.1016/s1475-9144(07)00018-5,A multi-level process view of new-venture emergence: Impressive first step toward a model,2008,R4,irrelevant,exclude,off-topic for the reason mechanism
+doi:10.3724/2096-7004.di.2026.0332,Step-by-Step Matters: Process Reward Models for Geometry Problem Solving,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4404781621,Making Reasoning Matter: Measuring and Improving Faithfulness of Chain-of-Thought Reasoning,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416036789,Measuring Chain of Thought Faithfulness by Unlearning Reasoning Steps,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7162403334,Faithfulness as Information Flow: Evaluating and Training Faithful Chain-of-Thought Reasoning,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4293998609,Faithful Reasoning Using Large Language Models,2022,R4,supports,exclude,faithful reasoning method
+W4416030400,Chain-of-Thought Reasoning In The Wild Is Not Always Faithful,2026,R4,opposes,exclude,redundant with Turpin
+W7172435555,Does Accuracy Equal Evidence? Reasoning Faithfulness under KV Cache Compression,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4417298424,Measuring the Faithfulness of Thinking Drafts in Large Reasoning Models,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7163426460,Quantifying Faithful Confidence Expression in Large Reasoning Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7130569352,Balancing Faithfulness and Performance in Reasoning via Multi-Listener Soft Execution,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416035795,FLARE: Faithful Logic-Aided Reasoning and Exploration,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7214345454,How Faithful Is the Reasoning of LLM Recommenders? A Counterfactual Audit,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7140124042,"A Comprehensive Evaluation of Multilingual Chain-of-Thought Reasoning: Performance, Consistency, and Faithfulness Across Languages",2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4415923624,Measuring Chain-of-Thought Monitorability Through Faithfulness and Verbosity,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7130756034,RFEval: Benchmarking Reasoning Faithfulness under Counterfactual Reasoning Intervention in Large Reasoning Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4398184796,Faithful Reasoning over Scientific Claims,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416620398,Large Language Models for Fault Localization: An Empirical Study,2026,R4,mixed,exclude,LLM fault localization study
+W7212305014,Order Matters! An Empirical Study on Large Language Models' Input Order Bias in Software Fault Localization,2026,R4,opposes,exclude,LLM fault localization order bias
+W4391579639,Large Language Models for Test-Free Fault Localization,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4402897020,Empirical Evaluation of Large Language Models for Novice Program Fault Localization,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W2962715466,An Empirical Study of Fault Localization Families and Their Combinations,2019,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4386302809,Large Language Models in Fault Localisation,2023,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4408609715,FlexFL: Flexible and Effective Fault Localization With Open-Source Large Language Models,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4416116736,Assessing the Impact of Code Changes on the Fault Localizability of Large Language Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7123357751,Review of Large Language Model-Based Software Fault Localization Techniques,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4410538471,Impact of Large Language Models of Code on Fault Localization,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4415620301,Assessing the effectiveness of recent closed-source large language models in fault localization and automated program repair,2025,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4399643987,An empirical study of fault localization in Python programs,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W1880733898,On the Empirical Evaluation of Fault Localization Techniques for Spreadsheets,2013,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4405094339,Enhancing IR-based Fault Localization using Large Language Models,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7125804068,RGFL: Reasoning Guided Fault Localization for Automated Program Repair Using Large Language Models,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W3204221554,AI Choreographer: Music Conditioned 3D Dance Generation with AIST++,2021,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4282842114,Long Short-Term Memory-Based Music Analysis System for Music Therapy,2022,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7220453602,RAIM: Operationalizing Trustworthy AI in Music Generation,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4402952717,Foundation Models for Music: A Survey,2024,R4,irrelevant,exclude,off-topic for the reason mechanism
+W2401126832,Personal music systems and hearing,2016,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4320712896,Music Deep Learning: Deep Learning Methods for Music Signal Processing—A Review of the State-of-the-Art,2023,R4,irrelevant,exclude,off-topic for the reason mechanism
+W1549853756,CODA: convergence diagnosis and output analysis for MCMC,2006,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4283021681,"MUSIC: Cardiac Imaging, Modelling and Visualisation Software for Diagnosis and Therapy",2022,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7154995100,Technical Architecture and Empirical Research on Personalized Teaching of Higher Vocational Music Based on Multimodal Learning Analysis,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7161174221,Dance Motion-Guided Music Generation via Residual Vector Quantization,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7214395896,Computational affective modelling for dynamic music genre preference generation in streaming recommender systems,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W4206878244,A Modular Tool for Automatic Soundpainting Query Recognition and Music Generation in Max/MSP,2021,R4,irrelevant,exclude,off-topic for the reason mechanism
+W3012339552,Music to the brain: investigating auditory scene analysis with polyphonic music,2020,R4,irrelevant,exclude,off-topic for the reason mechanism
+W7213415553,StepAudio 3 Music Technical Report,2026,R4,irrelevant,exclude,off-topic for the reason mechanism
+W2572960881,Music interventions for acquired brain injury,2017,R4,irrelevant,exclude,off-topic for the reason mechanism
