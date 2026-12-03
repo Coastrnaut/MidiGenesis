@@ -144,11 +144,6 @@ private slots:
         const QByteArray invalidProfiles = R"({"profiles":[{"id":"","contextTokens":-1}]})";
         QVERIFY(!parseModelProfiles(invalidProfiles).ok());
         QVERIFY(!parseModelProfiles("nope").ok());
-        QFile f(QString(MG_FIXTURE_DIR) + "/../../models/profiles/qwen.json");
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        auto shipped = parseModelProfiles(f.readAll());
-        QVERIFY(shipped.ok());
-        for (const auto& p : shipped.value()) QVERIFY(p.notes.contains("no version"));  // profiles make no hardwired version claims
     }
     // MG-139: with default settings the provider refuses before connecting.
     void offlineDefaultNeverConnects() {

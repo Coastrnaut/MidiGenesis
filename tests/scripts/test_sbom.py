@@ -30,7 +30,6 @@ MAPPED = {
     "bin/midigenesis_studio.exe": "MIT",
     "bin/extensions/sample_extension/sample_extension.exe": "MIT",
     "bin/extensions/sample_extension/extension.json": "MIT",
-    "bin/models/manifests/candidates.json": "MIT",
     "share/midigenesis/LICENSE": "MIT",
     "share/midigenesis/THIRD_PARTY_NOTICES.md": "MIT",
 }
@@ -98,7 +97,9 @@ class SbomTest(unittest.TestCase):
         self.assertEqual(f["licenseConcluded"], "NOASSERTION")
 
     def test_model_weights_and_soundfonts_are_never_mapped(self):
-        for rel in ("bin/models/weights/model.safetensors", "bin/soundfonts/General.sf2", "bin/models/x.onnx"):
+        # The repository models/ folder was removed (owner 2026-12-03): nothing under bin/models is mapped any more.
+        for rel in ("bin/models/weights/model.safetensors", "bin/soundfonts/General.sf2", "bin/models/x.onnx",
+                    "bin/models/manifests/candidates.json"):
             tree = make_tree(["bin/midigenesis.exe", rel])
             r = run("--package", str(tree), "--out", str(self.out))
             self.assertNotEqual(r.returncode, 0, rel)

@@ -27,7 +27,6 @@ MainWindow::Options opts(QTemporaryDir& d, const QString& workspace) {
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
     o.extensionDir = d.filePath("extensions");
     o.autosaveMs = 0;
     o.audioDevice = false;
