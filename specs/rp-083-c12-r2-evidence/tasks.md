@@ -99,3 +99,10 @@ MVP = US1. Then the note, then the honest closure statement. Stop and report on 
 - [X] T035 Set the TAB contrary `review_status` to the round-4 verdict after the fix per review-round4-C12 (partial)
 - [X] T036 Add a one-line `no_direct_search` field to C12-R2 (direct for mechanism only; none for spend between roles) per review-round4-C12 no_direct_search_review / FR-008 (missing)
 - [X] T037 Append a round-4 section to `specs/rp-083-c12-r2-evidence/verification.md` (counted 6, 4 direct mechanism-only) per plan: audit trace (missing)
+
+## Phase 11: Convergence
+
+- [X] T038 Update the stale "awaiting re-review" action string on C12-R2 redteam_response item 0 per review-round5-C12 redteam_response_review (partial)
+- [X] T039 Name the red-team trail file search-log-redteam-C12.jsonl in C12-R2 `no_direct_search` per review-round5-C12 no_direct_search_review (partial)
+- [X] T040 TAB (arxiv:2604.05164): note that on Terminal-Bench TAB is 0.1 pp below the best static split, so "maintained accuracy" means about equal, per review-round5-C12 contrary_reviews (partial)
+- [X] T041 Append a round-5 section to `specs/rp-083-c12-r2-evidence/verification.md` (counted 6, direct 4 mechanism only) per plan: audit trace (missing)

@@ -84,3 +84,15 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T022 Restate lit/C19.json revised_claim with the review's proposed wording (library similarity screen against an approved reference set; a track's top line; reference and licence labels are user declarations checked only for form), update the counterargument (Morreale and Deng no longer cited as support) and the CL-02/CL-04 claim-level responses (no "reported with references, detector and threshold"; no shipped user path runs the screen), with a wording_log entry citing review-round3-C19, per review-round3-C19 claim_wording and node_review.counterargument (contradicts)
 - [X] T023 Rewrite argument-nodes/C19.md (six fields, at most 275 words): R3 warrant "licence and provenance labels are user declarations checked only for form (conceded; audits find published licence metadata mostly missing or wrong: Longpre et al.)"; qualifiers "an independent symbolic test", library screen with no shipped GUI/CLI/MCP path comparing each track's top line; response without "reported with references, detector and threshold"; drop "(pending re-review)" for reviewed works; X1 offline path, fixed build and seed, one machine if words allow, per review-round3-C19 node_review (contradicts)
 - [X] T024 Append a review-round3 section to specs/rp-136-c19-argument/trace.md tracing each changed node statement to counted links or the code (file:line), with counts R1 3/0, R2 2/2, R3 4/1, R4 6/4 (+Pichot once source recorded), per FR-010 and SC-002 (partial)
+
+## Phase 9: Convergence
+
+- [X] T025 Make the node word-neutral fixes: Warrant R1 cites Souza et al. instead of Miles et al.; Qualifiers "catching transposed but not re-rhythmed or inner-voice copies"; record X4 invalid class counting 56 exit-4 parameter refusals in lit/C19.json gaps (no words left in the node); append a review-round4 section to trace.md with counts R1 3/0, R2 2/2, R3 4/1, R4 7/4, per review-round4-C19 node_review (contradicts)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 8, 2026-12-03)
+
+**Goal**: paper text for C19 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T026 Verify the code facts of paper-code-mismatches item(s) 8 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: include/midigenesis/workspace/store.h:35-41 (app version per workspace), src/export/package.cpp:409 (engineVersion per export), src/analysis/analysis.cpp:615-619, :622-640, include/midigenesis/analysis/analysis.h:84-86
+- [X] T027 Correct `docs/lab/paper/lit/C19.json` to match the code, neutrally and without product promises: `revised_claim`, C19-R1 `revised_text` and `argument_note`, C19-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T028 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C19.json` parses

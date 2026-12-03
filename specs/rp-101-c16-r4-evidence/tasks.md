@@ -64,3 +64,19 @@ Run after RP-100's writes to lit/C16.json (shared file). MVP: US1.
 - [X] T030 Record Nelias et al. as direct and supporting the tempo half of R4 only (lead decision 2026-12-03) in its directness_note, and state in argument_note and note that R4 has 6 links in 5 independent lines (the two ballroom papers are one), 2 direct, per review-round4-C16 links and reasons C16-R4 (partial)
 - [X] T031 Add source_url to the three R4 merges and answer_type codes to every R4 redteam_response item, per review-round4-C16 provenance_review and reconcile-brief legend (partial)
 - [X] T032 Record the round-4 changes in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 10: Convergence
+- [X] T033 Rewrite the Nelias R4 directness_note to cite the umbrella directness definition in specs/rp-001-evidence-round2/spec.md (tests the mechanism on symbolic music or LLM-driven music generation), removing the 'music-claim rule' wording, per review-round5-C16 directness_notes (contradicts)
+- [X] T034 Reword 'theory, method or single-study sources' to 'theory, method, composer-writing or single-study sources' in the R4 argument_note and must_answer redteam_response, per review-round5-C16 argument_notes C16-R4 (partial)
+- [X] T035 Add source_url, cache_sha256 and access to the revision-3 Gouyon 54/698 contrary entry (ismir:2004-151), per review-round5-C16 provenance_review (partial)
+- [X] T036 Record the round-5 changes in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 11: Convergence
+- [X] T037 Reword C16-R4 revised_text so tempo ranges are not called soft throughout: song generation allows out-of-range tempos with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345-347), but the genre specialist scores tempo as met or missed at 0.01 BPM tolerance and proposes clamping into the range (genre_specialist.cpp:55-70, 495-545, main 9f61236b); log it in wording_log, per lead paper-vs-code audit (contradicts)
+- [X] T038 Make the R4 argument_note ('Ranges are therefore soft defaults') and redteam_response item 9 ('only soft, reference-relative targets') component-specific in the same way, per lead paper-vs-code audit (contradicts)
+- [X] T039 Record the audit correction with code locations at main 9f61236b in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 12: Convergence
+- [X] T040 Apply the reviewer's r4_argument_note: drop the duplicated tempo clause ('Ranges are therefore defaults reported as fidelity;'), cite genre_specialist.cpp:56-71 and 497-545, ai.cpp:345-347, and add that a hard user tempo or a stated exception is honoured instead (181-200, 327-343; the clamp is a staged plan-revision candidate), per review-round7-C16 fixes_needed 4 and code_check (contradicts)
+- [X] T041 Add 'unless a hard user tempo or a stated exception applies' and 'staged, not applied' to the tempo clause of C16-R4 revised_text and redteam_response item 9; log in wording_log, per review-round7-C16 fixes_needed 4 (partial)
+- [X] T042 Set review_status of the three R4 red-team contrary entries (Sturm, MMT, Loughran and O'Neill) to reviewed (review rounds 4-5) and record the round-7 changes in research.md, per review-round7-C16 fixes_needed 8 and FR trace (partial)

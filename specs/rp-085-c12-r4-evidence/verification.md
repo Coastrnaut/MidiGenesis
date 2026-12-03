@@ -85,3 +85,14 @@ Counts: counted links unchanged until re-review. Note revision 6, 4 sentences.
   re-review" removed from the note (revision 7).
 
 Counts (reviewer simulation of integrate.py): C12-R4 counted 7, direct 5; no counted link changed this round.
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+- `no_direct_search`: reviewer text (9 preregistered R4 queries, 168 screened per redteam-C12.json base_rate,
+  search-log-redteam-C12.jsonl; alert-fatigue and automation-bias works oppose indirectly, screened not read).
+- `gaps`: names that indirect opposition; wording_log entry.
+- MAST (Cemri et al.) answered item by item (c); argument_note revision 8 cites 12.4% not recognising completion and
+  6.2% premature termination for "frequent".
+- verdict_proposed set to partial on The Illusion of Success (doi:10.1007/978-3-032-37682-4_29).
+
+Counts (reviewer simulation): C12-R4 counted 7, direct 5; unchanged.

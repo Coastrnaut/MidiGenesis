@@ -59,3 +59,13 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T017 Correct the claim `counterargument`: TSM diff 2.1-4.4x on five of six pairs; "OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap" per review-round4 claim_wording (2) (contradicts)
 - [X] T018 Move `claim_redteam_response` into a claim-level `redteam_response` with ids CL-01..CL-03 and `answer_type`; note in CL-02 that the red team's ">2x by metric" was itself overstated and is not conceded on the facts; add a `wording_log` entry per reconcile brief answer-code legend / review-round4 redteam_coverage (partial)
 - [X] T019 Rewrite `docs/lab/paper/argument-nodes/C08.md` per review-round4 node_review: "use formats that named tools read"; R2 warrant "3-5% missing or extra notes but 13.63% duration errors"; R3 "same study, fewer duration and staff errors"; qualifiers "2-4x on five of six pairs between diff tools and up to 2.3x between metrics", one severity term ("only moderately"); remove "pending re-review"; at most 275 words (contradicts)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 10, 2026-12-03)
+
+**Goal**: paper text for C08 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T020 Verify the code facts of paper-code-mismatches item(s) 10 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/export/package.cpp:223, :229, :244, :249-250 (unlisted MusicXML drops), src/midi/smf.cpp:231-245 (overlap rewrite), src/mcp/export_tools.cpp:116 (structure check MCP-only)
+- [X] T021 Correct `docs/lab/paper/lit/C08.json` to match the code, neutrally and without product promises: `revised_claim` (known drops sentence), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T022 Correct `docs/lab/paper/argument-nodes/C08.md`: Qualifiers: silent MusicXML drops (<= 276 words whole file, the pre-existing count); shorten fields, never drop them
+- [X] T023 Correct the shared paper text that states the same thing: manuscript.md §3.8 MusicXML sentence
+- [X] T024 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C08.json` parses

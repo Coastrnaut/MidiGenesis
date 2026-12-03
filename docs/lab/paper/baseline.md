@@ -217,6 +217,10 @@ Summary (20 RQs): offline 12 (RQ02, 06, 07, 08, 09, 10, 12, 13, 14, 16, 20, and 
 is confirmed); partial 5 (RQ01, 03, 05, 15, 17: offline arms only); provider-only 2 (RQ04, RQ11); blocked 1 (RQ18,
 no album layer in the product).
 
+> Update 2026-12-03: this baseline describes the build of its date. An album layer (`midigenesis_ws album`,
+> MG-629/630) has since been merged on `main` (not yet gated, not evaluated), so RQ18's offline arm no longer needs a
+> product change; see deviations.md item 17.
+
 ## 6. Open items for later RP tasks
 
 1. Build the pinned SHA cleanly in an isolated directory; record executable hashes; re-check the MCP count (69 vs 70)

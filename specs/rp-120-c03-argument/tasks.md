@@ -41,7 +41,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 6: Convergence
 
-- [ ] T011 Lead adversarial check of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
+- [X] T011 Lead adversarial check (review-round8-C03.json: node follows from counted links) of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
 - [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
 - [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
 - [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
@@ -85,4 +85,31 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 12: Convergence
 
-- [ ] T037 Lead: independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)
+- [X] T037 Lead (covered by review-round6..8-C03.json): independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)
+
+## Phase 13: Convergence
+
+- [X] T038 Add M6(GPT)3 (doi:10.1109/icmew68306.2025.11152218, arXiv 2409.12638v3) to C03 closest_work and screening after own verification; reword "untested for training-free realisers" in revised_claim, gaps and node to "tested once, weakly" per review-round6-C03.json missed_closest_work and wording_proposals (contradicts)
+- [X] T039 Narrow revised_claim per redteam-C03-R3.json claim_verdict and proposed_claim_wording (constraints held by construction; surface constraints of any output checkable; key, harmony and sections not reliably checkable on arbitrary note output), combined with review-round6 revised_claim_clause; record adoption in wording_log (contradicts)
+- [X] T040 Answer redteam-C03-R3.json claim_level_comment, claim_verdict, strongest_counterargument and proposed_claim_wording in the claim-level redteam_response (CL-04.., answer_type a-d) and update the counterargument field (missing)
+- [X] T041 Rewrite argument-nodes/C03.md: remove "(Text2Score, pending re-review)", add M6(GPT)3 per proposed_final_wording, restore the poorly documented affect qualifier, R3 warrant narrowed to surface constraints, counterargument response per proposed_counterargument_response updated for the red team; <=275 words per review-round6-C03.json node_review (partial)
+- [X] T042 Fix Text2Score entries: directness scoped (direct for LLM plan + realiser vs LLM-only, indirect for the training-free scope), p = 0.003 vs text "<0.001" inconsistency, subjective study on three systems with ComposerX-valid prompts only, plan-quality ablation and cost in how_it_compares, clear review_status per review-round6-C03.json contrary_reviews[claim arxiv:2605.13431] (partial)
+- [X] T043 Add answer_type to the five claim-level and six displaced-R3 redteam_response items per review-round6-C03.json structural_check (partial)
+
+## Phase 14: Convergence
+
+- [X] T044 Lead (covered by review-round6..8-C03.json): independent re-review of the round-6 revision-3 merges (M6(GPT)3 closest_work; Vasileva R3 link; 8 R3 red-team contraries) and of the narrowed revised_claim and node, then clear review_status per FR-004 and redteam-C03-R3.json/review-round6-C03.json (partial; lead-owned, not implementable by the worker)
+
+## Phase 15: Convergence
+
+- [X] T045 Replace the node's M6(GPT)3/Text2Score Final-wording sentence with the FR-005-compliant "Complementarity is unmeasured: ..." sentence, drop "costing variety" and write "R3's music evidence is one preprint" (proposed node scratchpad/rr7-c03/C03-node-proposed.md, <=275 words) per FR-005, FR-003 and review-round7-C03.json fr005_decision/node_review (contradicts)
+- [X] T046 Correct the counterargument field's verifier-cost sentence (text RLVR quality cost avoidable with a calibrated reward; music variety gap pre-exists training) and re-answer CL-06 per FR-004 and review-round7-C03.json claim_wording/liu_tang_contrary_review (contradicts)
+- [X] T047 Clear review_status/'Unreviewed' markers on the M6(GPT)3 closest_work entry (reviewed round 7) and add a claim-level review-round7 redteam_response item set with answer_type per review-round7-C03.json closest_work_review/structural_check (partial)
+
+## Phase 16: Convergence
+
+- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
+
+## Phase 17: Convergence
+
+- [X] T049 Apply the CALIF trade-off to the claim-level counterargument field and add a round-8 wording_log entry; node untouched unless needed (<=275 words) per review-round8-C03.json fixes_needed (partial)

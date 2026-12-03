@@ -90,3 +90,17 @@ awaiting re-review (links 11, contrary 7). `argument_note_revision` 6, 4 sentenc
 
 Never-break-counting check (integrate.py rule: revision >= 3 needs source_url and cache_sha256; all need access full_text):
 0 failures across C12. Counts: **counted 10, 5 direct** (two direct links are adversarial maxima).
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+- `revised_text`: round-5 reviewer wording ("leaves calls cut off and charged up to the cap, without an answer unless one
+  is forced at the cap"); wording_log entry.
+- Budget Internalization entailment: forcing recovers only part (AIME 4K +8.9 pp from 1.11%, far below 78.33% at 64K;
+  GPQA 4K +56.2 pp); prompt-stated budgets largely ignored (App. B).
+- 2607.05316: "nonlinear methods" as the paper says; prompt-only predictors cited to Robust Length Prediction Sec 3.2;
+  argument_note revision 8 uses the reviewer's attribution.
+- redteam_response: TALE (Han et al.) answered item by item (c); stale "awaiting re-review" actions on items 0, 9, 10
+  updated; `no_direct_search` names search-log-redteam-C12.jsonl. One search-log line appended.
+
+Counts (reviewer simulation): C12-R1 counted 10, direct 5; unchanged.
+- Round-5 converge follow-up: redteam_response items 0 and 10 corrected to the same readings.

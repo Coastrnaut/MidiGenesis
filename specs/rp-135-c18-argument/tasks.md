@@ -63,3 +63,22 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T028 Edges: drop the unreciprocated 'related to C15' and 'qualified by C13' edges (C15.md and C13.md carry no C18 edge; other claims' nodes are not edited), keep C01 (proposed), C03, C17, C16 sibling, C19 (proposed), per review-round4-C18 node_review edges (partial)
 - [X] T029 Update the claim-level redteam_response in lit/C18.json: CL-01 records that R1 is now 'narrowed' (rewritten to its measurable property after the round-4 why-test), and add a CL item for review-round4-C18 (Ren range and Zamani bearing corrected, Sturm reading reversed); check revised_claim still follows (screens 'catch near-verbatim copies' while transformed copies evade), wording_log entry, per FR-008 and review-round4-C18 claims (partial)
 - [X] T030 Append a 'Round 4 revision' section to specs/rp-135-c18-argument/trace.md mapping each changed node sentence to its source, and run the counting-field check (every link: non-empty source_url, access == full_text, sha256), listing exceptions for the lead, per SC-002 and the brief's never-break-counting rule (partial)
+
+## Phase 9: Convergence
+- [X] T031 Revise argument-nodes/C18.md per review-round5-C18 node_review and wording_proposals (<= 275 words): drop Flexer 2007 from the R1 warrant; R1 qualifier 'R1 shows checkability against a baseline, not a palette effect: audio, largely production; no symbolic counterpart found (0 direct).'; Sturm qualifier 'Transformed copies were caught only inconsistently, even by experts (Sturm).'; name SSIMuse in the R4 warrant if words allow, per FR-002/FR-007 (contradicts)
+- [X] T032 Replace in lit/C18.json revised_claim 'while transformed copies largely evade even expert screening' with 'while transformed copies are caught only inconsistently, even by expert screening', and correct CL-06 to the inconsistent-detection reading (with the Sec 4.1 vs Table 2 conflict) and the R1 count 4/3; wording_log, per FR-008 and review-round5-C18 wording_proposals (contradicts)
+- [X] T033 Append a 'Round 5 revision' section to trace.md and rerun the counting-field check and the in-memory count (expected R1 4/3, R2 4/2, R3 4/0, R4 5/4), per SC-002 and the brief (partial)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 1, 17, 2026-12-03)
+
+**Goal**: paper text for C18 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T034 Verify the code facts of paper-code-mismatches item(s) 1, 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/composer/album.cpp:254, :266-284; src/composer/album_metrics.cpp; src/cli_ws/ws_cli.cpp:994-1001; tests/fixtures/album/; MG-629/630 pending in the engineering ledger
+- [X] T035 Correct `docs/lab/paper/lit/C18.json` to match the code, neutrally and without product promises: `revised_claim` (album layer exists, merged not gated; RQ18 runnable offline), `counterargument`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T036 Correct `docs/lab/paper/argument-nodes/C18.md`: Claim, Qualifiers, Response, Experiments (six fields <= 275); shorten fields, never drop them
+- [X] T037 Correct the shared paper text that states the same thing: manuscript.md §3.9, Table 2, Table 7 RQ18 row; experiments.md blocked arms; handoff.md RQ18; novelty-matrix.md album row
+- [X] T038 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C18.json` parses
+
+## Phase 11: Convergence
+
+- [X] T039 Add a row to `trace.md` for the code-alignment C18 node change: Qualifiers sentence (album layer merged, not gated; motif recurrence and one fixed arc only), the Response wording and the Experiments RQ18 status, sourced to lit/C18.json revised_claim, counterargument and gaps (src/composer/album.cpp:254, :266-284; src/cli_ws/ws_cli.cpp:994-1001), so every node sentence stays traced per quickstart trace audit (partial)
