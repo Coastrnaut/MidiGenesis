@@ -11,64 +11,64 @@ judged the requirement criterion satisfied, not that implementation is complete.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is it specified that every pairwise judgement runs in both orders with no single-order option? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the content of the judge request (brief, facts, arbitrary-label statement, no-listening statement) fully listed? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Are all fields and limits of the verdict contract specified (schema, verdict values, confidence values, evidence counts, string bounds)? [Completeness, Spec §FR-003, contracts/pairwise-judge.md]
-- [ ] CHK004 - Are all counts and rates of a flip-statistics row enumerated, including the mock flag and the usable flag? [Completeness, Spec §FR-006]
-- [ ] CHK005 - Is the fixed evaluation set's file format, size limit and validation error set documented? [Completeness, Spec §FR-007, data-model.md]
-- [ ] CHK006 - Are the recorded-verdict file fields documented, including how a missing order is treated? [Completeness, data-model.md]
+- [x] CHK001 - Is it specified that every pairwise judgement runs in both orders with no single-order option? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the content of the judge request (brief, facts, arbitrary-label statement, no-listening statement) fully listed? [Completeness, Spec §FR-002]
+- [x] CHK003 - Are all fields and limits of the verdict contract specified (schema, verdict values, confidence values, evidence counts, string bounds)? [Completeness, Spec §FR-003, contracts/pairwise-judge.md]
+- [x] CHK004 - Are all counts and rates of a flip-statistics row enumerated, including the mock flag and the usable flag? [Completeness, Spec §FR-006]
+- [x] CHK005 - Is the fixed evaluation set's file format, size limit and validation error set documented? [Completeness, Spec §FR-007, data-model.md]
+- [x] CHK006 - Are the recorded-verdict file fields documented, including how a missing order is treated? [Completeness, data-model.md]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "flip" defined precisely enough to separate it from invalid replies and both-tie answers? [Clarity, Spec §Clarifications, §FR-004]
-- [ ] CHK008 - Is the flip-rate denominator defined, and is the zero-denominator case stated as unknown rather than 0? [Clarity, Spec §FR-006, Edge Cases]
-- [ ] CHK009 - Is "first-position win rate" defined over a stated set of verdicts (decisive only)? [Clarity, Spec §FR-006]
-- [ ] CHK010 - Is the usability threshold quantified and its source named? [Clarity, Spec §US2, research.md R4]
-- [ ] CHK011 - Is the label scheme specified so that reviewers can check "fresh" labels (distinct within and across orders, never A/B)? [Clarity, Spec §FR-001]
+- [x] CHK007 - Is "flip" defined precisely enough to separate it from invalid replies and both-tie answers? [Clarity, Spec §Clarifications, §FR-004]
+- [x] CHK008 - Is the flip-rate denominator defined, and is the zero-denominator case stated as unknown rather than 0? [Clarity, Spec §FR-006, Edge Cases]
+- [x] CHK009 - Is "first-position win rate" defined over a stated set of verdicts (decisive only)? [Clarity, Spec §FR-006]
+- [x] CHK010 - Is the usability threshold quantified and its source named? [Clarity, Spec §US2, research.md R4]
+- [x] CHK011 - Is the label scheme specified so that reviewers can check "fresh" labels (distinct within and across orders, never A/B)? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Is the treatment of invalid replies consistent between the spec (tie, not a flip), K7 (tie counted as a flip) and the data model? [Consistency, Spec §Clarifications, research.md R2]
-- [ ] CHK013 - Are escalation semantics consistent between the user story (names a target, sends nothing) and the production strategy S7 (Claude tie-break only by decision)? [Consistency, Spec §FR-005, research.md R7]
-- [ ] CHK014 - Are the event names and schema identical across spec, data model and contract? [Consistency, data-model.md, contracts/pairwise-judge.md]
+- [x] CHK012 - Is the treatment of invalid replies consistent between the spec (tie, not a flip), K7 (tie counted as a flip) and the data model? [Consistency, Spec §Clarifications, research.md R2]
+- [x] CHK013 - Are escalation semantics consistent between the user story (names a target, sends nothing) and the production strategy S7 (Claude tie-break only by decision)? [Consistency, Spec §FR-005, research.md R7]
+- [x] CHK014 - Are the event names and schema identical across spec, data model and contract? [Consistency, data-model.md, contracts/pairwise-judge.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 - Can "mocked judges produce a tie on disagreement" be verified from exact expected numbers on the fixed set? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK016 - Is "flip rate reported per provider on a fixed set" measurable as one row per provider in the report? [Measurability, Spec §SC-003]
-- [ ] CHK017 - Is "no real spend without an owner cap" stated as a checkable outcome (zero real requests, mocks labelled)? [Measurability, Spec §SC-004, §FR-015]
+- [x] CHK015 - Can "mocked judges produce a tie on disagreement" be verified from exact expected numbers on the fixed set? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK016 - Is "flip rate reported per provider on a fixed set" measurable as one row per provider in the report? [Measurability, Spec §SC-003]
+- [x] CHK017 - Is "no real spend without an owner cap" stated as a checkable outcome (zero real requests, mocks labelled)? [Measurability, Spec §SC-004, §FR-015]
 
 ## Scenario Coverage
 
-- [ ] CHK018 - Are primary (agreeing judge), alternate (escalation policy) and exception (invalid reply, provider failure) flows all specified? [Coverage, Spec §US1, §US3]
-- [ ] CHK019 - Is the recovery flow after a crash between request and result specified (uncertain, no resend, person abandons)? [Coverage, Recovery, Spec §FR-010, data-model.md]
-- [ ] CHK020 - Is the read-only workspace case specified as refusing before any request? [Coverage, Spec §Edge Cases]
+- [x] CHK018 - Are primary (agreeing judge), alternate (escalation policy) and exception (invalid reply, provider failure) flows all specified? [Coverage, Spec §US1, §US3]
+- [x] CHK019 - Is the recovery flow after a crash between request and result specified (uncertain, no resend, person abandons)? [Coverage, Recovery, Spec §FR-010, data-model.md]
+- [x] CHK020 - Is the read-only workspace case specified as refusing before any request? [Coverage, Spec §Edge Cases]
 
 ## Edge Case Coverage
 
-- [ ] CHK021 - Are both-tie, candidate-vs-tie, duplicate pair ids, identical candidate ids and empty sets addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK021 - Are both-tie, candidate-vs-tie, duplicate pair ids, identical candidate ids and empty sets addressed? [Edge Case, Spec §Edge Cases]
 - [ ] CHK022 - Are oversize replies and oversize facts bounded by stated limits? [Edge Case, data-model.md]
 
 ## Non-Functional Requirements
 
-- [ ] CHK023 - Is it required that no network connection is opened by the core judge, the command or the tests? [Security, Spec §FR-008, §FR-011, §SC-004]
+- [x] CHK023 - Is it required that no network connection is opened by the core judge, the command or the tests? [Security, Spec §FR-008, §FR-011, §SC-004]
 - [ ] CHK024 - Is it required that real judges pass consent, budget reservation, privacy and audit, with no silent provider switch? [Security, Spec §FR-011]
-- [ ] CHK025 - Are privacy rules for stored data stated (no raw replies, hashes only, no credentials)? [Privacy, Spec §FR-009]
-- [ ] CHK026 - Are durability ordering rules (request before send, result before display) stated? [Durability, Spec §FR-009, §SC-005]
-- [ ] CHK027 - Is the absence of song mutation (no revision, no lock interaction) stated? [Lock/revision invariants, Spec §FR-013]
-- [ ] CHK028 - Is keyboard/accessibility scope stated (CLI-only output, no new UI surface)? [Accessibility, Spec §FR-014]
-- [ ] CHK029 - Is a performance expectation stated for large sets? [Performance, plan.md Technical Context]
+- [x] CHK025 - Are privacy rules for stored data stated (no raw replies, hashes only, no credentials)? [Privacy, Spec §FR-009]
+- [x] CHK026 - Are durability ordering rules (request before send, result before display) stated? [Durability, Spec §FR-009, §SC-005]
+- [x] CHK027 - Is the absence of song mutation (no revision, no lock interaction) stated? [Lock/revision invariants, Spec §FR-013]
+- [x] CHK028 - Is keyboard/accessibility scope stated (CLI-only output, no new UI surface)? [Accessibility, Spec §FR-014]
+- [x] CHK029 - Is a performance expectation stated for large sets? [Performance, plan.md Technical Context]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK030 - Is the predecessor MG-630 divergence (not required) documented? [Assumption, Spec §Assumptions]
-- [ ] CHK031 - Is the dependency on the existing provider factory and MG-593 event pattern documented? [Dependency, plan.md]
-- [ ] CHK032 - Are regression expectations for existing provider entry points and the factory test documented? [Coverage, Regression, plan.md Tests]
+- [x] CHK030 - Is the predecessor MG-630 divergence (not required) documented? [Assumption, Spec §Assumptions]
+- [x] CHK031 - Is the dependency on the existing provider factory and MG-593 event pattern documented? [Dependency, plan.md]
+- [x] CHK032 - Are regression expectations for existing provider entry points and the factory test documented? [Coverage, Regression, plan.md Tests]
 
 ## Ambiguities & Conflicts
 
-- [ ] CHK033 - Is it unambiguous who may abandon an uncertain judge attempt (the person, never automatic)? [Ambiguity, data-model.md]
-- [ ] CHK034 - Is the evidence policy unambiguous that mock and synthetic results are never presented as model or owner judgements? [Ambiguity, Spec §FR-012, §FR-015]
+- [x] CHK033 - Is it unambiguous who may abandon an uncertain judge attempt (the person, never automatic)? [Ambiguity, data-model.md]
+- [x] CHK034 - Is the evidence policy unambiguous that mock and synthetic results are never presented as model or owner judgements? [Ambiguity, Spec §FR-012, §FR-015]
 
 ## Notes
 
