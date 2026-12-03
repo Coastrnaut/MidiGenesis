@@ -1,0 +1,281 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  1>Automatic MOC and UIC for target mg_core
+  output_schedule.cpp
+  discovery_lab.cpp
+  genre_profiles.cpp
+  preset_alias.cpp
+  song.cpp
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  claude_connect.cpp
+  connection_status.cpp
+  consent_policy.cpp
+  context_scope.cpp
+  failover_policy.cpp
+  keyfile.cpp
+  model_parameters.cpp
+  online_offer.cpp
+  privacy.cpp
+  privacy_summary.cpp
+  provider.cpp
+  provider_profile.cpp
+  Generating Code...
+  Compiling...
+  resilience.cpp
+  response_isolation.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  Generating Code...
+  Compiling...
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_song.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  preference.cpp
+  preference_loop.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  diversity_search.cpp
+  evolution.cpp
+  lab.cpp
+  local_refinement.cpp
+  melody_guards.cpp
+  Generating Code...
+  Compiling...
+  staged_campaign.cpp
+  export_assistant.cpp
+  fluidsynth.cpp
+  instrument_source.cpp
+  meters.cpp
+  package.cpp
+  production_midi.cpp
+  authored_leads.cpp
+  compiler.cpp
+  editor.cpp
+  preview.cpp
+  register_plan.cpp
+  robustness.cpp
+  transaction.cpp
+  agent_filters.cpp
+  agent_findings.cpp
+  agent_handoff.cpp
+  ai_activity.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  Generating Code...
+  Compiling...
+  bass_specialist.cpp
+  batch_campaign.cpp
+  cancellation.cpp
+  candidate_annotations.cpp
+  candidate_branch.cpp
+  candidate_browser.cpp
+  candidate_export.cpp
+  candidate_note_diff.cpp
+  candidate_rejection.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  compare_metrics.cpp
+  comparison_journey.cpp
+  conflict_resolution.cpp
+  context_compression.cpp
+  contextual_actions.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  dependency_invalidation.cpp
+  Generating Code...
+  Compiling...
+  durable_critique.cpp
+  durable_role_loops.cpp
+  edit_sync.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  full_song_workflow.cpp
+  genre_specialist.cpp
+  guided_mode.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  inline_correction.cpp
+  lead_composer.cpp
+  listening_import.cpp
+  llm_song_plan.cpp
+  melody_specialist.cpp
+  next_action.cpp
+  offline_fallback.cpp
+  orchestrator.cpp
+  pairwise_judge.cpp
+  parallel_roles.cpp
+  Generating Code...
+  Compiling...
+  percussion_specialist.cpp
+  preference_feedback.cpp
+  prompt_kit.cpp
+  proposal_detail.cpp
+  provenance_badges.cpp
+  provider_handoff.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  result_summaries.cpp
+  resume_routing.cpp
+  reviewer_dashboard.cpp
+  revision_request.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  role_catalog_view.cpp
+  role_configuration.cpp
+  role_context.cpp
+  role_task_cards.cpp
+  role_tool_session.cpp
+  Generating Code...
+  Compiling...
+  role_tools.cpp
+  routing.cpp
+  run_policy.cpp
+  session_controls.cpp
+  session_gate.cpp
+  song_tools.cpp
+  specialist_stage.cpp
+  specialist_util.cpp
+  stage_history.cpp
+  state.cpp
+  task_assignment.cpp
+  task_conflicts.cpp
+  task_dag.cpp
+  task_lifecycle.cpp
+  task_timeline_events.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  variant_jobs.cpp
+  variant_ranking.cpp
+  workbench.cpp
+  Generating Code...
+  Compiling...
+  cost_token_view.cpp
+  document_bridge.cpp
+  durable_tool_loop.cpp
+  legacy_import.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  request_journal.cpp
+  retry_policy.cpp
+  transcripts.cpp
+  workbench_bridge.cpp
+  hierarchy.cpp
+  energy_curve.cpp
+  harmony_lane.cpp
+  motif_lane.cpp
+  project_header.cpp
+  simple.cpp
+  start_screen.cpp
+  ai_song_flow.cpp
+  Generating Code...
+  Compiling...
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  Generating Code...
+  edit.cpp
+  render_cache.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target test_orch_genre
+  test_orch_genre.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(152,5): error C2039: 'rangeDeviation': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(152,5): error C3861: 'rangeDeviation': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(153,5): error C2039: 'rangeDeviation': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(153,5): error C3861: 'rangeDeviation': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(154,5): error C2039: 'rangeDeviation': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(154,5): error C3861: 'rangeDeviation': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(155,5): error C2039: 'softRangePenalty': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(155,5): error C3861: 'softRangePenalty': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(156,5): error C2039: 'softRangePenalty': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(156,5): error C2039: 'kSoftRangeFullDeviation': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(156,5): error C2065: 'kSoftRangeFullDeviation': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(156,5): error C3861: 'softRangePenalty': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(157,5): error C2039: 'softRangePenalty': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(157,5): error C3861: 'softRangePenalty': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(158,5): error C2039: 'tempoRangeDeviation': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(158,5): error C3861: 'tempoRangeDeviation': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(167,5): error C2039: 'penalty': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(169,5): error C2039: 'deviation': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(170,5): error C2039: 'penalty': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(170,5): error C2039: 'softRangePenalty': is not a member of 'mg::gen' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\mgl\compiler.h(20,11):
+      see declaration of 'mg::gen'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(170,5): error C3861: 'softRangePenalty': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(171,5): error C2039: 'penalty': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(172,5): error C2039: 'penalty': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_orch_genre.cpp(192,5): error C2039: 'penalty': is not a member of 'mg::orch::GenreTarget' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\slot-5\include\midigenesis\orchestration\genre_specialist.h(43,8):
+      see declaration of 'mg::orch::GenreTarget'
+  

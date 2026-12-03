@@ -17,6 +17,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -35,6 +36,10 @@ std::string bpmText(double bpm) {
     if (s.size() > 2 && s.substr(s.size() - 2) == ".0") s.resize(s.size() - 2);
     return s;
 }
+
+// Values within `tol` of a range bound count as inside (tempo maps store microseconds per quarter, so a BPM read back
+// may differ from the written one by a rounding step); returns the deviation with that tolerance applied.
+double inRangeTolerance(double deviation, double tol = 1e-4) { return deviation <= tol ? 0.0 : deviation; }
 
 std::string meterText(int n, int d) { return std::to_string(n) + "/" + std::to_string(d); }
 
@@ -59,14 +64,16 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         t.source = src;
         t.expected = bpmText(p.preset.tempoMin) + "-" + bpmText(p.preset.tempoMax) + " BPM";
         std::string act;
-        bool ok = true;
+        double dev = 0.0;  // soft range: the largest relative distance of any tempo outside the range
         const auto& tempos = c.timeMap.tempos();
         for (const auto& tc : tempos) {
             act += (act.empty() ? "" : ", ") + bpmText(tc.bpm());
-            ok = ok && tc.bpm() >= p.preset.tempoMin - 0.01 && tc.bpm() <= p.preset.tempoMax + 0.01;
+            dev = std::max(dev, inRangeTolerance(gen::tempoRangeDeviation(p.preset, tc.bpm())));
         }
         t.actual = tempos.empty() ? "unknown" : act + " BPM";
-        t.status = tempos.empty() ? "unknown" : ok ? "met" : "missed";
+        t.status = tempos.empty() ? "unknown" : dev <= 0 ? "met" : "missed";
+        t.deviation = dev;
+        t.penalty = gen::softRangePenalty(dev);
         out.push_back(t);
     }
     {
@@ -82,6 +89,7 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         }
         t.actual = c.timeMap.meters().empty() ? "unknown" : act;
         t.status = c.timeMap.meters().empty() ? "unknown" : ok ? "met" : "missed";
+        t.penalty = t.status == "missed" ? 1.0 : 0.0;
         out.push_back(t);
     }
     {
@@ -91,6 +99,7 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         t.expected = p.preset.defaultKey.scale;
         t.actual = c.key.scale;
         t.status = c.key.scale.empty() ? "unknown" : c.key.scale == p.preset.defaultKey.scale ? "met" : "missed";
+        t.penalty = t.status == "missed" ? 1.0 : 0.0;
         out.push_back(t);
     }
     {
@@ -113,7 +122,9 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         } else {
             const double mean = sum / n;
             t.actual = fmt2(mean) + " bars per chord";
-            t.status = mean >= 0.5 * p.preset.barsPerChord - 1e-9 && mean <= 2.0 * p.preset.barsPerChord + 1e-9 ? "met" : "missed";
+            t.deviation = inRangeTolerance(gen::rangeDeviation(mean, 0.5 * p.preset.barsPerChord, 2.0 * p.preset.barsPerChord), 1e-9);
+            t.penalty = gen::softRangePenalty(t.deviation);
+            t.status = t.deviation <= 0 ? "met" : "missed";
         }
         out.push_back(t);
     }
@@ -131,6 +142,7 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         t.tracks = names;
         t.actual = names.empty() ? "none" : std::to_string(names.size()) + " track(s)";
         t.status = names.empty() ? "missed" : "met";
+        t.penalty = names.empty() ? 1.0 : 0.0;
         out.push_back(t);
     }
     return out;
@@ -161,13 +173,20 @@ GenreMatch scoreOf(const std::vector<GenreTarget>& targets, const gen::GenreProf
     GenreMatch m;
     m.profile = p.preset.id;
     m.family = p.family;
+    double credit = 0.0;  // soft ranges: a missed range target keeps 1 - penalty of its credit
     for (const auto& t : targets) {
         if (!isCore(t.id)) continue;
-        if (t.status == "met") ++m.met;
-        else if (t.status == "missed") ++m.missed;
-        else if (t.status == "unknown") ++m.unknown;
+        if (t.status == "met") {
+            ++m.met;
+            credit += 1.0;
+        } else if (t.status == "missed") {
+            ++m.missed;
+            credit += 1.0 - std::clamp(t.penalty, 0.0, 1.0);
+        } else if (t.status == "unknown") {
+            ++m.unknown;
+        }
     }
-    m.score = m.met + m.missed > 0 ? std::round(static_cast<double>(m.met) / (m.met + m.missed) * 10000.0) / 10000.0 : 0.0;
+    m.score = m.met + m.missed > 0 ? std::round(credit / (m.met + m.missed) * 10000.0) / 10000.0 : 0.0;
     return m;
 }
 
@@ -189,7 +208,7 @@ std::vector<GenreException> intentExceptions(const std::vector<IntentConstraint>
             char* end = nullptr;
             const double bpm = std::strtod(v.c_str(), &end);
             if (end == v.c_str() || bpm <= 0) continue;
-            if (bpm >= p.preset.tempoMin - 0.01 && bpm <= p.preset.tempoMax + 0.01) continue;
+            if (inRangeTolerance(gen::tempoRangeDeviation(p.preset, bpm)) <= 0) continue;
             target = "tempo";
             expected = bpmText(p.preset.tempoMin) + "-" + bpmText(p.preset.tempoMax) + " BPM";
         } else if (ic.kind == ConstraintKind::Meter) {
@@ -342,9 +361,14 @@ GenreReview analyseGenre(const Snapshot& snapshot, const GenreOptions& options, 
             "excepted by " + e.owner + " (" + e.origin + "): " + e.reason + ". Expected " + t->expected + ", measured " + t->actual + ".");
     }
     for (const auto& t : rv.targets)
-        if (t.status == "missed")
-            add("genre.target_missed", t.advisory ? FindingSeverity::Info : FindingSeverity::Warning, t.bars.empty() ? 1 : t.bars.front(), t.id, t.tracks,
-                p.preset.id + " expects " + t.expected + "; measured " + t.actual + " (" + t.source + ").");
+        if (t.status == "missed") {
+            // soft ranges: a range target slightly outside its range is a note, further out a warning, never a rejection
+            const bool range = t.deviation > 0;
+            const bool warn = !t.advisory && (!range || t.deviation > gen::kSoftRangeWarnDeviation);
+            const std::string soft = range ? " " + fmt2(100.0 * t.deviation) + "% outside the range (soft target, penalty " + fmt2(t.penalty) + ")" : "";
+            add("genre.target_missed", warn ? FindingSeverity::Warning : FindingSeverity::Info, t.bars.empty() ? 1 : t.bars.front(), t.id, t.tracks,
+                p.preset.id + " expects " + t.expected + "; measured " + t.actual + soft + " (" + t.source + ").");
+        }
     std::stable_sort(rv.findings.begin(), rv.findings.end(), [](const GenreFinding& a, const GenreFinding& b) {
         if (a.bar != b.bar) return a.bar < b.bar;
         if (a.code != b.code) return a.code < b.code;
@@ -415,6 +439,8 @@ Json genreReviewToJson(const GenreReview& r) {
         for (const auto& x : t.tracks) tr.push(x);
         o["tracks"] = tr;
         o["exception"] = t.exception;
+        o["deviation"] = t.deviation;
+        o["penalty"] = t.penalty;
         ts.push(o);
     }
     j["targets"] = ts;
@@ -522,7 +548,7 @@ GenreResult proposeGenre(const Snapshot& snapshot, const GenreRequest& request, 
         } else {
             const Composition& rc = dry.project.score;
             bool inRange = !rc.timeMap.tempos().empty();
-            for (const auto& tc : rc.timeMap.tempos()) inRange = inRange && tc.bpm() >= p.preset.tempoMin - 0.01 && tc.bpm() <= p.preset.tempoMax + 0.01;
+            for (const auto& tc : rc.timeMap.tempos()) inRange = inRange && inRangeTolerance(gen::tempoRangeDeviation(p.preset, tc.bpm())) <= 0;
             bool same = rc.tracks.size() == c.tracks.size();
             for (std::size_t i = 0; same && i < c.tracks.size(); ++i) same = keysOf(c.tracks[i]) == keysOf(rc.tracks[i]);
             if (!inRange) out.dropped.push_back("tempo: the revised plan does not bring every tempo into range");
