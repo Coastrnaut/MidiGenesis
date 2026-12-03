@@ -1,0 +1,106 @@
+{
+ "schema": "midigenesis.paper.ledger.v1",
+ "scope": "computational-only; no participant research; Round 6 planning (research side, proposals only, no product changes)",
+ "baseline": "089194fa",
+ "current": "RP-158 awaiting research-lead review; RP-159..RP-162 on hold",
+ "next_action": "Research lead reviews inventory.md. Phase 2 (RP-159..RP-162) starts when the research lead reports about 75% of MG-612..MG-643 passed (4 of 32 on 2026-12-03).",
+ "features": [
+  {
+   "id": "RP-158",
+   "title": "Round 6 inventory: paper claims vs code vs gaps",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "For every claim C01..C20 and reason R1..R4: what the paper says the system does or should measure, what the code does (file:line, read-only), the gap, the unmeasured quantity or untested comparison named by reviews and red teams, gap type (software-missing / experiment-missing / both / none) and whether a Round 5 MG feature closes it. Output docs/lab/round6/inventory.md.",
+   "status": "implemented_awaiting_review",
+   "evidence": [
+    "docs/lab/round6/inventory.md",
+    "specs/rp-158-round6-inventory/contracts/check_inventory.py",
+    "specs/rp-158-round6-inventory/status.md"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-158-round6-inventory",
+   "progress": {
+    "speckit": "specify, clarify, plan, checklist (39/39), tasks, analyze (3 fixed), implement, converge (1 partial fixed) done"
+   }
+  },
+  {
+   "id": "RP-159",
+   "title": "Round 6 grand plan",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/round6-plan.md: themes, each tied to the claims/reasons it gives evidence for, hypothesis, falsifying result, baselines and ablations, and why it is worth building; honest about limits (no listening, no participants, metrics are diagnostics).",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "waits for Round 5 to reach about 75% passed (MG-612..MG-643)"
+   ],
+   "spec": "specs/rp-159-round6-grand-plan",
+   "progress": {
+    "speckit": "not started"
+   }
+  },
+  {
+   "id": "RP-160",
+   "title": "Round 6 ledger proposal",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/ledger-proposal.json: R6-NNN features in the exact .autonomy/ledger.json feature schema, with phase, predecessors, scope, acceptance, evidence expected, dependency order and a batch plan for about 6 parallel agents on disjoint files. Each feature carries a field pointing to its eight Spec Kit prompts (prompts/R6-NNN.md, one anchor per skill).",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "waits for Round 5 to reach about 75% passed (MG-612..MG-643)"
+   ],
+   "spec": "specs/rp-160-round6-ledger-proposal",
+   "progress": {
+    "speckit": "not started"
+   }
+  },
+  {
+   "id": "RP-161",
+   "title": "Round 6 agent prompts",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/prompts/R6-NNN.md: one file per feature with eight ready-to-paste prompts, one per Spec Kit skill in order (owner 2026-12-03): /speckit-specify (goal, paper claim served, scope, users, constraints), /speckit-clarify (open questions with documented default answers), /speckit-plan (architecture, files, Qt-free core boundary, data, experiment design and analysis), /speckit-checklist (requirement-quality topics: scientific validity, measurement, reproducibility, privacy/offline, accessibility where relevant), /speckit-tasks (breakdown hints, test-first, ctest names), /speckit-analyze (cross-artifact checks incl. preregistration vs analysis), /speckit-implement (guidance, Release + core-release presets, -j 8, no Debug core), /speckit-converge (done criteria, evidence files, feedback to the paper claim, null-result handling).",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "waits for Round 5 to reach about 75% passed (MG-612..MG-643)"
+   ],
+   "spec": "specs/rp-161-round6-prompts",
+   "progress": {
+    "speckit": "not started"
+   }
+  },
+  {
+   "id": "RP-162",
+   "title": "Round 6 experiment preregistration",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/experiments-r6.md: per experiment RQ, design, sample size and power reasoning, primary metric, analysis plan, stopping and exclusion rules, how null and contrary results return to the paper's claims.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "waits for Round 5 to reach about 75% passed (MG-612..MG-643)"
+   ],
+   "spec": "specs/rp-162-round6-preregistration",
+   "progress": {
+    "speckit": "not started"
+   }
+  }
+ ],
+ "baseline_note": "Branch claude/research-round6-plan-582249 cut from 089194fa (research/paper line) on 2026-12-03.",
+ "history": [
+  {
+   "date": "2026-12-03",
+   "event": "ledger created; RP-158 started"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "owner requirement via research lead: eight Spec Kit prompts per R6 feature (RP-160, RP-161 acceptance updated)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-158 inventory implemented: 20 claims, 80 rows, roll-up 7/24/48/1/0, 40/40 citations ok, SC-005 72/72"
+  }
+ ]
+}
