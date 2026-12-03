@@ -31,9 +31,13 @@ Front 0 = candidates no one dominates; front k+1 = candidates dominated only by 
   gap between their neighbours on the 0..1 scale.
 - Preference score = weighted mean of the known objective values (weights > 0); the known-weight share reports
   how much of the weight was actually known.
-- Order: front, preference score (descending; none last), crowding (descending), id. Weights therefore never lift
-  a candidate above one that dominates it (test `weightsNeverOverrideDominance`, 5 weight sets x 2 policies).
-- Diversity archive: in rank order, accept a candidate whose RMS distance (over objectives known for both) to
+- Order (`kRankingOrder`, emitted as `"order"` in the JSON): front (ascending), preference score (descending; none
+  last), crowding (descending), id. Inside a front the **weighted score decides first**; crowding distance only breaks
+  exact score ties, so a high-scoring inner member ranks above a boundary member with infinite crowding (test
+  `orderInsideFrontScoreFirst`). Weights never lift a candidate above one that dominates it (test
+  `weightsNeverOverrideDominance`, 5 weight sets x 2 policies). This is not NSGA-II crowded-comparison selection:
+  crowding does not retain diversity in the order itself; the archive below does.
+- Diversity archive (a separate output; it never reorders the ranking): in rank order, accept a candidate whose RMS distance (over objectives known for both) to
   every archived candidate is >= the minimum distance (default 0.05); size limit default 5; candidates with no
   known objective are skipped.
 
@@ -45,6 +49,12 @@ Errors: `ranking.no_objectives`, `ranking.unknown_metric`, `ranking.bad_options`
 about 10% unknown, from a fixed-seed integer LCG. The values are labelled with three registered metric ids only so
 the objective ids validate; they are synthetic numbers, not metric computations. The oracle recomputes dominance by
 brute force and fronts by definition under both policies: 0 mismatches required.
+
+## Scale in the product
+
+The MCP callers rank small pools: `evolve.rank` takes the project and at most 16 candidates, and `evolve.search` caps
+the population at 16, generations at 8 and evaluations at 64 (`src/mcp/evolution_tools.cpp`). Fronts there hold few
+members, so the in-front order is mostly the preference score; crowding rarely decides.
 
 ## Not used
 
