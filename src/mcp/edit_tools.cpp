@@ -25,8 +25,7 @@ constexpr const char* kApproval =
     "studio; no tool changes the project or its file.";
 
 Json patchSchema() {
-    return stringSchema(2, 262144, "MGL patch JSON: {\"mgl_patch\":1,\"base_revision\":\"r1-...\",\"ops\":[...]} with 1..256 operations "
-                                   "(replace_motif, revise_chord, regenerate_phrase, adjust_track)");
+    return stringSchema(2, 262144, transactionOpsDoc());  // MG-626: operations and fields documented
 }
 
 Json idsJson(const std::vector<StableId>& ids, bool& truncated) {

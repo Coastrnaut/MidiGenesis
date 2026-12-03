@@ -1,0 +1,20 @@
+MG-626 red phase 2026-12-03T07:18:38Z source ecea6c593a2290b4ef7ea75459f50864771b652e (tests written, product unchanged)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-core
+    Start 425: core.mcp_authoring_standalone
+1/1 Test #425: core.mcp_authoring_standalone ....***Failed  Required regular expression not found. Regex=[mcp_authoring_check: OK
+]  0.13 sec
+CHECK failed: !isError(cc) (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\mcp_authoring_check.cpp:212)
+CHECK failed: isError(locked) && text(locked).find("mcp.compile.locked") != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\mcp_authoring_check.cpp:282)
+CHECK failed: !isError(c1) (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\mcp_authoring_check.cpp:350)
+CHECK failed: d.find(mgl::txOpName(k)) != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\mcp_authoring_check.cpp:415)
+mcp_authoring_check: 4 group(s) failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.77 sec
+
+The following tests FAILED:
+	425 - core.mcp_authoring_standalone (Failed)
+Errors while running CTest
+test_mcp_evolution::refineKeep (QtTest, Release preset) references evolve.refine_keep and Candidate::origin, which do not exist yet: it does not compile in the red phase (not built here to keep the slot's Release tree linkable).

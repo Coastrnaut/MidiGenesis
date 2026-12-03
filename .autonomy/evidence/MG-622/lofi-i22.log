@@ -1,0 +1,4 @@
+lofi require_gate winner i0: gate passed, MELODY B2 notes 88, interval entropy 0.633, stepwise 0.524, range 12
+lofi guards off winner i1 (contour_flat, gate_passed false): MELODY B2 notes 99 of 55, interval entropy 0.312, stepwise 0.932, range 6 (measured, not asserted)
+lofi guards on winner i14 (phrase_sentence, gate_passed false): MELODY B2 notes 60 of 55, interval entropy 0.574, stepwise 0.696, range 12 (measured, not asserted)
+rank/refine: lofi gate-failing project ineligible with require_gate; refine refused (gate_failed); guarded refine 0.606410 -> 0.751323
