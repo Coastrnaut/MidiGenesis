@@ -54,3 +54,12 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 - [X] T015 Drop the Qualifiers sentence on C09 source sharing (Edges already states it) and keep the node <= 275 words with six fields, per review-round3-C07.json node_review issue 6 and FR-003 (partial)
 - [X] T016 Record in `specs/rp-124-c07-argument/contracts/node.md` the reading that reviewed contrary entries from `counterarguments.md` (e.g. Agrawal et al.) may be cited in the Counterargument field under FR-004, which SC-002's link-only wording does not override, per review-round3-C07.json node_review issue 2 (partial)
 - [ ] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead)
+
+## Phase 8: Convergence
+
+- [X] T018 Replace `revised_claim` in docs/lab/paper/lit/C07.json with the red team's proposed claim wording adapted to the reconciled reasons (base-revision check at whole-branch grain, all-or-nothing commit as a design property, commit-time locks, typed region-scoped edits; semantic staleness on merges, crash-time atomicity and persistent user-set locks not established; completion cost), logging the old text in `wording_log`, per redteam-C07 claim_verdict and proposed_claim_wording (contradicts)
+- [X] T019 Update `counterargument`, `gaps` and `closest_work` in docs/lab/paper/lit/C07.json for the reconciled direct counts (R1 1, R2 1, R3 1, R4 2), the R4 replacement and the merged red-team works, and add a claim-level `redteam_response` answering strongest_counterargument and claim_verdict, per redteam-C07 strongest_counterargument (missing)
+- [X] T020 Rewrite docs/lab/paper/argument-nodes/C07.md (six fields, at most 275 words): final wording; warrant from counted links including the write-skew limit (R1) and the new R4; qualifiers; counterargument field stating the red team's strongest counterargument and the honest answer (whole-branch check refuses same-branch cross-unit staleness but over-refuses disjoint work, unmeasured); X4 with whole-score caveat; edges incl. C01 (R4 moved from C01); pending items marked "(pending re-review)", per RP-124 acceptance and redteam-C07 (contradicts)
+- [X] T021 Check the node word count and that every cited work is counted or a reviewed/merged contrary entry; record the count in specs/rp-124-c07-argument/tasks.md notes, per FR-003/FR-004 (missing)
+
+Note (T021, 2026-12-03): node is 260 words (251 excluding field labels and heading), six fields; cited works are counted links or merged red-team contrary entries marked "(pending re-review)".
