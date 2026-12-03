@@ -1533,7 +1533,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+    "speckit": "round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
    },
    "spec": "specs/rp-078-c11-r1-evidence"
   },
@@ -1561,7 +1561,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+    "speckit": "round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
    },
    "spec": "specs/rp-079-c11-r2-evidence"
   },
@@ -1589,7 +1589,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+    "speckit": "round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
    },
    "spec": "specs/rp-080-c11-r3-evidence"
   },
@@ -1617,7 +1617,7 @@
      "claim-evidence-matrix.csv",
      "lit/C11.json"
     ],
-    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+    "speckit": "round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
    },
    "spec": "specs/rp-081-c11-r4-evidence"
   },
@@ -2802,7 +2802,7 @@
    ],
    "spec": "specs/rp-128-c11-argument",
    "progress": {
-    "speckit": "C11 Phase B committed; lead: Kapoor label (indirect per review), C10/C11 edge direction"
+    "speckit": "round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
    }
   },
   {
@@ -3443,6 +3443,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-074,RP-075,RP-076,RP-077,RP-127: implemented_awaiting_reconcile - round-3 review fixes applied; red team RP-147 pending"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-078,RP-079,RP-080,RP-081,RP-128: implemented_awaiting_rereview - round-3 fixes applied; Lumer, Gu, HAL-R4 need re-review; red team RP-148 pending"
   }
  ]
 }
