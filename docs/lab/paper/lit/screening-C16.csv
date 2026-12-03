@@ -1,0 +1,15 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,include,metrical grid tokens improve beat regularity,C16-R1
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,include,metre and accompaniment conditioning,C16-R1;C16-R2
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,include,meter-relative syncopation measures,C16-R1
+doi:10.1371/journal.pone.0074692,Syncopation and the Score,2013,full_text,include,contrary: perception not predicted by summed scores,C16-R1 (contrary)
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,include,shared inter-track context; drum pattern ratio,C16-R2
+arxiv:1905.06118,Learning to Groove with Inverse Sequence Transformations,2019,full_text,include,velocity + microtiming representation and metrics,C16-R3
+doi:10.3389/fdigh.2018.00025,Computational Models of Expressive Music Performance: A Comprehensive and Critical Review,2018,full_text,include,velocity/IOI as standard expressive parameters,C16-R3
+doi:10.1007/s00521-018-3758-9,This time with feeling,2020,full_text,include,velocity/timing resolution choices,C16-R3
+ismir:2004-151,Dance Music Classification: A Tempo-Based Approach,2004,full_text,include,style-specific tempo ranges,C16-R4
+ismir:2004-165,Towards Characterisation of Music via Rhythmic Patterns,2004,full_text,include,genre-specific rhythm patterns,C16-R4
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,genre differences in symbolic rhythm/density features,C16-R4
+doi:10.3389/fpsyg.2014.01036,Syncopation creates the sensation of groove in synthesized music examples,2014,full_text,include,contrary/context: non-monotonic syncopation-groove relation,C16-R4 (contrary)
+arxiv:2202.04464,Conditional Drums Generation using Compound Word Representations,2022,full_text,exclude,authors state objective metrics do not allow strong conclusions,C16-R2
+witek2014,"Syncopation, body-movement and pleasure in groove music",2014,title,exclude,listener-rating study; DOI not resolved; not needed,C16-R2
