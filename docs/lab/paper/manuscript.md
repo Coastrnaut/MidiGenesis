@@ -354,7 +354,9 @@ The AI song flow has these steps:
 MGL describes sections, arrangement, harmony and metre timelines, named themes and motifs, engine choices with
 parameters, patches and explicit notes. The pinned build lists 126 constructs (`mgl coverage`). Of these, 101 change
 the compiled
-notes, 9 are validated only, and 16 are recorded only. Recorded constructs, such as energy ramps, variation,
+notes, 9 are validated only, and 16 are recorded only. A text grammar covering all 53 lexer keywords,
+`docs/mgl/grammar.md` (checked by the `docs.mgl_grammar_complete` test), was merged on the main branch after the pinned
+build (commit 26fa60e6, 2026-12-03); before it, the MG-149 grammar contract named 32 of the 53 keywords. Recorded constructs, such as energy ramps, variation,
 development, voicing and cadence goals, are kept in the plan but do not change notes. A validator checks semantics,
 and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry is written
 as explicit notes, and the decompiler reports it; same-pitch overlapping notes are dropped with a counted warning
@@ -420,10 +422,14 @@ The layer is designed to enforce the following project requirements:
 - no automatic resend of a request whose outcome is uncertain;
 - no silent switch between remote providers.
 
-These parts are tested in the repository. Request redaction covers the system text, turn text and tool descriptions,
-not the content of tool results, so track names, which the prompt withholds by default, reach the provider through
-the `song.summary` and `song.notes` tool results (`src/orchestration/song_tools.cpp:118-131`, `:194`; engineering has
-accepted this as a Round 5 defect and is fixing it). Nothing checks that the local server binds to loopback. On the
+These parts are tested in the repository. In the pinned build, request redaction covered the system text, turn
+text and tool descriptions but not the content of tool results, so track names, which the prompt withholds by
+default, reached the provider through the `song.summary` and `song.notes` tool results; every run in this paper used
+that build. Since commit 926478c7 on the main branch (2026-12-03, after our runs), `sanitizeRequest`
+(`src/ai/privacy.cpp`) also redacts and caps tool results, and, unless track names are shared, replaces each
+withheld track name with its "<role> <n>" alias in the system text, turns, tool results and earlier tool inputs; the
+coordinator attaches the song's tracks through `SongScopedProvider`, and `PrivacyFilteredProvider` restores the real
+names in the reply. Nothing checks that the local server binds to loopback. On the
 shipped paths, automatic resend after a provider failure is limited to rate-limit refusals and one exception: with a
 key file of several accounts, a 401 or 403 rejection resends the same request with the next account's key
 (`src/ai/keyfile.cpp:373-392`, wired through `src/qt/provider_factory.cpp:258` and `src/gui/mainwindow.cpp:1342`).
@@ -480,8 +486,12 @@ including SQLite and Git. Locks on hierarchical units, such as a track over its 
 unit, and lock granularity sets the trade-off between protection and permitted edits (Gray et al. 1976). A refused
 proposal is never applied to the committed store, so rejection leaves accepted state unchanged; this follows from the
 previous mechanisms and is not independent evidence of benefit; it holds only at the checked granularity and costs
-refused valid proposals, which we did not measure. Section locks guard only section metadata at commit; edits to a
-locked section's notes pass (`src/orchestration/state.cpp:363-368`). <!-- node: C07 --> Logged transactions with crash recovery are designed to return
+refused valid proposals, which we did not measure. In the pinned build, section locks guarded only section metadata
+at commit, so a whole-score edit to a locked section's notes passed; X4 ran on that build and did not test section
+locks. Since commit 01326a11 on the main branch (2026-12-03), `lockViolations` (`src/orchestration/state.cpp`) also
+refuses a commit that changes the notes, controller events or chords inside a locked section's bars on any track
+(via `regionMaterialChanged`, `src/core/region_locks.cpp`); the workspace command line exits 7 with
+`ws.service.locked`. <!-- node: C07 --> Logged transactions with crash recovery are designed to return
 storage to the last transaction-consistent state, provided the device, file system, fsync handling and transaction
 scope behave as assumed (Haerder and Reuter 1983), and never-overwriting revision history keeps earlier stored states
 addressable (Maddox et al. 2016). The history records workspace changes, not their causes, and restoring a stored
