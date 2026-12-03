@@ -66,21 +66,11 @@ public:
     QString backendName() const override { return "memory"; }
 };
 
-void writeApprovedLlmManifest(const QString& dir) {
-    QDir().mkpath(dir);
-    QFile f(dir + "/local_llm.json");
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(R"({"schema":"midigenesis.model-manifest","version":1,"entries":[{"name":"Local LLM endpoint","kind":"local-llm-endpoint",)"
-            R"("approval":{"status":"approved","approver":"test-owner","evidence":"test fixture","reason":"test"}}]})");
-}
-
 MainWindow::Options opts(const QTemporaryDir& d, const QString& shell, const QString& workspace = {}) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath(shell + "-recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = d.filePath("approved_manifests");
-    writeApprovedLlmManifest(o.manifestDir);
     o.extensionDir = d.filePath("extensions");
     o.autosaveMs = 0;
     o.audioDevice = false;
