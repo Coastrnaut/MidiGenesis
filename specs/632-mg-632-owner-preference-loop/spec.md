@@ -38,7 +38,7 @@ real owner listening (filling a sheet) is a human-only step; this feature never 
 - Q: How is the owner-run workspace import tested without fabricating listening? → A: A unit test builds an in-memory sheet text to exercise that code path only; it is never written to disk, never kept as a fixture and never reported as listening. Committed fixtures are synthetic-test only.
 - Q: Re-importing the same sheet? → A: Idempotent: a trial already imported (same package id and trial in the choice reason) is skipped and counted as skipped.
 - Q: How are clips placed in the listening folder (Q1 of the clarify pass)? → A: Copied byte for byte (never linked or renamed in place) to `trialNN_A<ext>` / `trialNN_B<ext>` keeping each source's lower-case extension; every source must be an existing regular file of 1 byte..512 MiB; a clip whose copy size differs is an error (`pref.loop.clip`) and the package is not reported as built.
-- Q: What exactly is a variant's "ranking weight" (Q2)? → A: Two numbers per variant: `preferredOverAverage` = 1 / (1 + e^-strength) (the MG-506 "your choices" scale, 0..1) and `weight` = e^strength / sum of e^strength over the package's variants (sums to 1). Variants never compared keep strength 0 and are marked "not compared".
+- Q: What exactly is a variant's "ranking weight" (Q2)? → A: Two numbers per variant: `preferredOverAverage` = 1 / (1 + e^-strength) (the MG-506 "your choices" scale, 0..1) and `weight` = e^strength / sum of e^strength over the package's variants (sums to 1). Both are computed over the compared variants only; variants never compared have unknown weights (never 0), are marked "not compared" and are listed after compared ones in package order (MG-506 rule: unknown is never zero).
 - Q: Does ranking a sheet write anything (Q3)? → A: No. `rank` is read-only (key and sheet are only read); only the workspace import writes, and only the person's MG-504 records. Packages are written once (no overwrite of an existing sheet or key).
 - Q: Which rows does the workspace import record (Q4)? → A: Only rated rows (A, B or =); blank rows are skipped and reported as unrated; `=` becomes the MG-504 "no preference" choice; the reason text is `blind listening <package id> trial <n>` so the source stays visible.
 - Q: What is an actual owner blocker here (Q5)? → A: Only the listening itself: filling an `owner-run` sheet is a human-only step. Until the owner does it, no owner preference is claimed anywhere; the feature ships with synthetic fixtures only. No approval is assumed.
@@ -72,12 +72,12 @@ weight, the data label, sufficiency, the consistency rate on repeated pairs and 
 
 **Why this priority**: It is the acceptance of EP-11.
 
-**Independent Test**: With the synthetic fixture: a blank sheet gives "no data" and equal weights; the filled
+**Independent Test**: With the synthetic fixture: a blank sheet gives "no data" and every weight unknown; the filled
 synthetic sheet changes the order to the one its choices imply and shows the consistency rate, labelled synthetic.
 
 **Acceptance Scenarios**:
 
-1. **Given** a blank sheet, **When** it is ranked, **Then** every variant has strength 0, the label is "no data" and the consistency rate is unknown.
+1. **Given** a blank sheet, **When** it is ranked, **Then** every variant is "not compared" (weight unknown, never 0), the order is the package order, the label is "no data" and the consistency rate is unknown.
 2. **Given** a filled synthetic sheet, **When** it is ranked, **Then** the order follows the choices, the label says synthetic fixture (not a human preference), the result says owner listening: no, and the consistency rate is shown.
 3. **Given** a sheet from another package, an unknown choice, a missing trial row or a bad provenance, **When** it is ranked, **Then** it is refused with a specific error.
 
@@ -106,6 +106,7 @@ adds nothing; a synthetic sheet is refused.
 - More repeats than pairs, or repeats that cannot be spaced (fallback: append at the end with the swap; still at least 2 apart when possible, otherwise refused).
 - Sheet with extra rows, duplicate trials, CRLF line endings, spaces, lowercase a/b, BOM.
 - Partially filled sheet: ranking uses rated trials only and reports rated/total.
+- Spreadsheet programs treat a leading `=` as a formula: `same` (any case) is accepted as an alias of `=`.
 - All choices `=`: strengths 0, consistency still computed.
 - Listening folder already containing a sheet: refused (no overwrite).
 
@@ -160,7 +161,7 @@ choices are the person's records in the song workspace (local only, resettable t
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For the synthetic fixture, entering ratings changes the ranking from "no data" (all equal) to the order the choices imply, in one command.
+- **SC-001**: For the synthetic fixture, entering ratings changes the ranking from "no data" (every weight unknown) to the order the choices imply, in one command.
 - **SC-002**: The consistency rate is shown on every ranking output (a number or "unknown").
 - **SC-003**: 100% of built packages keep the key outside the listening folder; a key path inside is refused.
 - **SC-004**: 100% of outputs from synthetic sheets are labelled synthetic and report no owner listening; synthetic sheets are never imported into a workspace.
