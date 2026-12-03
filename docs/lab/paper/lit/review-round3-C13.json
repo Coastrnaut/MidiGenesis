@@ -1,0 +1,307 @@
+{
+ "reviewer": "independent-review-round3-C13",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C13 (RP-086..RP-089, RP-130), commit 621d41b6: every scout-merged revision-3 link (Huang et al. 2025, Yin et al. 2023 in R1 and R4, Urbano et al. 2013 in R1 and R4, Kumar and Sarmento, Wu et al. 2026, PESQetarian, Beirami et al., Madaan et al., McFee et al. 2016), the new contrary entries (Huang et al. 2025 best-of-N, NotaGen), the Sequence Tutor link/contrary duplication in R3, Urbano 2011 directness, the missingness_gap line and its query trail, all four argument_notes and argument-nodes/C13.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (Yin, Urbano 2013, PESQetarian, NotaGen), DataCite (Zenodo 1417774/1417775) and OpenAlex with the bearer header (10 IDs in one filtered call). Every cached PDF's sha256 recomputed in docs/pdf: all 11 new files and the four round-2 revision-3 files match the records. Text extracted with pdftotext -layout; every locator of the new entries read by the reviewer. Directness for C13 = the cited finding was measured on symbolic music or on music generation; reasoned positions, surveys and audio retrieval evaluation are indirect; music_domain recorded separately. One Crossref missingness query re-run; OpenAlex search re-runs were blocked by the exhausted daily budget.",
+ "links": [
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2503.16669",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4417150325: title, 8 authors, 2025, arXiv only; arXiv v1 header 20 Mar 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "audio music generation (not symbolic)",
+   "full_text": "yes: docs/pdf/arxiv-2503.16669.pdf sha256 773472cc... matches; Abstract, Sec. 2.1, Table 1 (p. 6), Table 2 and its caption (p. 8) read",
+   "notes": "Table 2: FAD (VGGish) tau 0.14 (p 0.77), FAD-CLAP 0.14 (p 0.77), MAD 0.62 (p 0.07) against Bradley-Terry overall preference for 7 TTM systems. Numbers correct. Directness: direct under the C13 definition (measured on music generation: metric rankings against listener preferences), but music_domain is audio text-to-music, not symbolic, and the metrics are distribution-level embedding divergences, not per-piece symbolic features; say so wherever it is cited for C13. Note for wording: the authors call MAD's correlation 'statistically significant' although p = 0.07 with n = 7; the record's 'best p = 0.07' is the honest reading. Also note in limitations that ties (19-25%) were discarded. The same table is the strongest counterevidence to the claim: a redesigned metric tracks preference at tau 0.62."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (Crossref: Machine Learning 112:1785-1822, 2023, Yin, Reuben, Stepney, Collins; OpenAlex W4328052330)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "symbolic music generation",
+   "full_text": "yes: docs/pdf/doi-10.1007_s10994-023-06309-w.pdf sha256 65509fcd... matches; Sect. 1 (p. 1787) and Sect. 3 (p. 1792) read",
+   "notes": "p. 1787: metric evaluation presupposes metrics are accurate proxies for stylistic success; metrics necessary, not sufficient. p. 1792: output can match basic pitch/rhythm features yet miss higher-level properties. Accurate. Directness: indirect for R1. The work is symbolic music generation, but the R1 passage is the authors' reasoned position in the introduction and review, not something they measured; the C13 definition (measured on symbolic music or music generation) applies to the cited finding, not to the paper's topic. music_domain: symbolic music generation. Counts as a supporting argument by domain experts."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "doi:10.1007/s10844-013-0249-4",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (Crossref: JIIS 41:345-369, 2013, Urbano, Schedl, Serra; OpenAlex W1988273857 with UPF repository location)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "MIR retrieval evaluation (survey; evidence drawn from Text IR)",
+   "full_text": "yes: docs/pdf/urbano2013-jiis.pdf (UPF accepted manuscript) sha256 02015c13... matches; Sec. 3.3 (ms p. 7), Sec. 4.1 (ms p. 9), Sec. 4.4 (construct validity) read",
+   "notes": "Sec. 4.1: some measures correlate better with others than with themselves; a system-measure difference need not be noticeable to users. Accurate, but both points sit in Sec. 4.1 Conclusion Validity, not under construct validity as the finding's first clause implies; Sec. 4.4 (little correlation between system- and user-measures in Text IR user studies) is the construct-validity passage and is the better locator for 'selected construct'. Directness: indirect. A survey that synthesises Text IR evidence (Webber, Sakai, Hersh) for MIR retrieval; it measures nothing on music generation or symbolic music. music_domain: MIR retrieval evaluation (methodology)."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "arxiv:2304.08953",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4366459490: title, Kumar and Sarmento, 2023, arXiv only)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "symbolic music (three corpora)",
+   "full_text": "yes: docs/pdf/arxiv-2304.08953.pdf sha256 7ed46d94... matches; Sec. 3.3/4.1 (SI-x caveat, p. 3), Tables 2-4 'Real' column (p. 5) read",
+   "notes": "Real SI-short 0.4637 Folk, 0.3228 MAESTRO, 0.5069 DadaGP; the authors state a higher SI-x value is not necessarily better and judge closeness to the real corpus. Accurate. Countable for the reference-value clause only, as merged. Limits to state: one value per corpus (means of one structure metric family; no distributions or spread); the three corpora differ in texture and instrumentation (monophonic folk, solo piano, multi-track rock) as much as in genre, so this shows corpus dependence, not genre dependence as such; preprint. Direct: measured on symbolic music corpora and generated output."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2511.17879",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4416815079: 9 authors, 2026, ICLR and arXiv locations; PDF header 'Published as a conference paper at ICLR 2026', arXiv v4)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "symbolic music generation",
+   "full_text": "yes: docs/pdf/arxiv-2511.17879.pdf sha256 e31316d3... matches; Abstract, Sec. 1 and Fig. 1, Sec. 3.2, Sec. 5 results and qualitative feedback, Tables 1-2 (p. 15) read",
+   "notes": "Table 1 (test set): coherence-RL ReaLchords raises note-in-chord harmony from 0.368 (online MLE) to 0.484 while Vendi diversity falls from 29.5 to 21.0 (ground truth 27.9); GAPT restores 26.6 at 0.497. Users describe the coherence-RL model repeating the same two chords. Accurate. Precision for the paper: the measured harmony did not fall, so this is 'proxy up, an unmeasured quality (diversity, perceived agency) down', not 'proxy up, target down' in the Gao sense; the reward is an ensemble of learned coherence models plus rule penalties, including a repetition penalty that did not prevent the collapse. The KL insufficiency is asserted for their setting (anchor is an offline model). Direct: symbolic melody-to-chord generation."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2406.03460",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (Crossref 10.21437/interspeech.2024-2051: Interspeech 2024 pp. 3854-3858, de Oliveira, Welker, Richter, Gerkmann; OpenAlex W4402111353)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "none (speech)",
+   "full_text": "yes: docs/pdf/arxiv-2406.03460.pdf sha256 528135b8... matches; Abstract, Sec. 1, Table 1 and Fig. 2 (p. 3) read",
+   "notes": "3.82 PESQ on VB-DMD; worst listening experience among systems in a 10-expert test; most other instrumental metrics worse than the noisy mixture (red in Table 1). Accurate. Indirect: speech, not music. Deliberate adversarial exploitation of one metric, so it shows that exploitation is possible, not how likely it is under milder pressure."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2401.01879",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4390602519: 7 authors, 2025, ICML and arXiv locations)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the KL bound (log n - (n-1)/n, an upper bound, not an equality) and win-rate bound n/(n+1) are right; 'good reward/KL tradeoffs' is the paper's win-rate vs KL tradeoff with the selection reward taken as the objective",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": "none (LLM text)",
+   "full_text": "yes: docs/pdf/arxiv-2401.01879.pdf sha256 98df91a0... matches; Abstract, Sec. 1 Eq. 4 and Fig. 1, Sec. 3 Eq. 18 read",
+   "notes": "Not countable as R3 support. The paper never separates a proxy from a target: it bounds how far best-of-n moves from the base policy and its win rate under the same reward. 'Small pools exert little pressure, so exploitation is limited' needs a second premise (gold reward vs KL curves, e.g. Gao et al.) and is the lead's inference, not Beirami's finding. It plays exactly the role Skalse et al. play (bounding the finite-pool qualifier), yet Skalse sits in contrary and Beirami in links. Make them consistent: either both as qualifier evidence outside the counted links (recommended), or both as links whose verdict is limited to the qualifier. As a counted link it would inflate R3 with a work that does not show proxy exploitation."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "doi:10.1007/s10844-013-0249-4",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (as above)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "MIR retrieval evaluation (survey)",
+   "full_text": "yes: same manuscript; Sec. 4.1 (ms p. 9) read",
+   "notes": "Sec. 4.1: an evaluation result estimates a population mean; confidence intervals should always be calculated and may be too wide for any accurate conclusion; confidence vs prediction intervals. Accurate. Indirect (methodological survey drawing on Text IR; no music measurement). Says nothing about missingness."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (as above)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "symbolic music generation (listening study)",
+   "full_text": "yes: same PDF; Sect. 2.3 and Bayes factor table (pp. 1793-1796), results pp. 1807-1808 read",
+   "notes": "Bayes factors such as 0.403 and 0.433 (anecdotal evidence for H0) and 0.089 (strong for H0); the authors note anecdotal results warrant follow-up and that frequentist tests can only fail to reject equality. Accurate. Direct: a measured listening study on symbolic music generation (50 participants). Fix the entailment: the paper does not show that 'the same score difference supports different conclusions depending on how uncertainty is quantified'; it shows that several system comparisons carried only anecdotal evidence either way, so reading them from point differences would overclaim. Concerns uncertainty of listener ratings, not of symbolic metric values; no missingness."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "arxiv:2406.10229",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4399759481: 8 authors, 2024, arXiv only)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: seed SD and bootstrap 95% CIs are reported (Table 1: e.g. COPA SD 2.15 and CI 8.30 points, HumanEval 1.11 and 3.98), but the paper does not state that 'many observed differences between training choices are not meaningful'; it says seed variance is generally well below the CI and that variance dictates whether differences are meaningful",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": "none (LLM benchmarks)",
+   "full_text": "yes: docs/pdf/arxiv-2406.10229.pdf sha256 c27743bb... matches; Abstract, Sec. 3 definitions, Table 1 and the seed-variance paragraph (p. 4) read",
+   "notes": "Countable after rewording only. Accurate wording: 'Across 10 identically configured 7B pretraining runs, seed SD reached about 1-2 points and per-model bootstrap 95% CIs up to 8.3 points on small benchmarks; the authors urge practitioners to factor variance into model comparisons.' With that finding the verdict becomes supports (indirect). The R4 argument_note's 'erase many benchmark differences' is not in the paper and must go."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "doi:10.5281/zenodo.1417774",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (DataCite: concept DOI 10.5281/zenodo.1417774, version 10.5281/zenodo.1417775, McFee, Humphrey, Urbano 2016; OpenAlex W2512301079 with ISMIR location)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": "MIR evaluation (audio; proposal)",
+   "full_text": "yes: docs/pdf/ismir2016-000257.pdf sha256 47bbf5d8... matches; Sec. 3.3 Incremental evaluation (p. 289) read",
+   "notes": "Finding accurate. Not countable: a proposal for a future evaluation framework. The 'ranked with uncertainty inversely proportional to the number of annotations' sentence describes the planned design; the only evidence is cited Text and Video IR work ([3, 15, 25]). The missing annotations are a planned, growing subset, which is a sample-size issue rather than missingness that could bias a comparison, and nothing concerns metric values undefined for some pieces. Keep it as context in the missingness_gap line (the honest 'nearest music hit'), not as a counted link."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "ismir:2011-000023",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (prior round; ISMIR 2011 pp. 597-602, OpenAlex W2136449711)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "audio MIR retrieval evaluation",
+   "full_text": "yes: docs/pdf/ismir2011-000023.pdf sha256 2518cbac... matches; Sec 4 (57% AG-Broad, 54% AG-Fine significant) and Sec 5 re-read",
+   "notes": "Directness restated: indirect under the C13 definition given for this review (measured on symbolic music or music generation). This is audio music similarity retrieval with human relevance judgments: music-domain evaluation, but neither symbolic nor generation. Overrides the round-2 'direct' label so integrate.py picks it up. If the lead adopts a broader 'measured on music evaluation' definition, it is direct, but then Huang 2025 and Urbano 2013 must be judged by the same rule. music_domain: audio MIR evaluation. Verdict unchanged."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2503.21878",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (OpenAlex W4416526658: 6 authors, 2025, ICML and arXiv locations; arXiv v2 read)",
+   "locator_checked": "yes (docs/pdf/arxiv-2503.21878.pdf sha256 22e38d72... matches; Abstract, Sec. 1, Fig. 1 read)",
+   "accurate": "yes",
+   "notes": "Best-of-N with an imperfect reward provably suffers reward hacking once N passes a critical threshold; Fig. 1: accuracy first rises then degrades with N; the pessimistic variant is scaling-monotonic. Placement: it is contrary only to the finite-pool qualifier; for the core of R3 it is supporting evidence (selection alone, without gradient updates, can exploit a proxy). Say that in the bearing. LLM math/reasoning tasks; indirect."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "doi:10.24963/ijcai.2025/1134",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (Crossref: IJCAI-25 pp. 10207-10215, Wang, Wu, Hu, Du, Peng, Huang, Fan, Li, Yu, Sun; arXiv 2502.18008 read; openalex field empty, add it)",
+   "locator_checked": "yes (docs/pdf/arxiv-2502.18008.pdf sha256 b10f17fd... matches; Sec. 4.2, Table 2, Fig. 3 read)",
+   "accurate": "yes, with two omissions",
+   "notes": "Numbers correct: NotaGen 43.5 before, 2.2 no preference, 54.3 after; ACS rises monotonically over three DPO rounds; PPL worsens; 92 participants, at least 35 valid responses per test group. Omissions that weaken it as counterevidence: (1) no significance test is reported for the A/B votes; (2) Table 2 shows MuPT's bar-alignment error rising from 0.824 to 4.676 while its ACS proxy rose from 0.515 to 0.674, a structural measure degrading as the proxy climbed, which is partial support for R3 inside the contrary work. The authors also note the CLaMP 2 score may be unreliable for corrupted pieces. Directness should read direct (symbolic music generation), not indirect. Conceding it as a boundary condition (moderate pressure) is fair."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:1611.02796",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Sec 5.1, Fig. 2a re-read in docs/pdf copy)",
+   "accurate": "yes",
+   "notes": "Sequence Tutor is a counted R3 link (RL-only model drives log p(a|s) to near random) and also an R3 contrary entry (KL-regularised variants improve rule metrics without collapse). Both results are real and come from one experiment, so this is not a contradiction, but the same work cannot be both counted support and independent counterevidence. Resolve: delete the R3 contrary entry and keep its content in the link's counterevidence field, where it already is ('KL-regularised variants improved rule metrics while retaining likelihood'). The argument_note then cites the regularised result as the work's own limit, beside Wu et al. (KL insufficient in their setting). The R1 contrary entry for Sequence Tutor (rule-metric gains preferred by raters) is a different finding and stays."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "doi:10.52202/068431-0687",
+   "reviewer": "independent-review-round3-C13",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "not re-read (unchanged in this commit)",
+   "accurate": "not re-assessed",
+   "notes": "Consistency only: Skalse (contrary) and Beirami (link) serve the same qualifier role. See the Beirami link note: place both outside the counted links."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C13-R1",
+   "countable_links": 6,
+   "direct_links": 3,
+   "comment": "Lerch survey (direct), Yang and Lerch (direct), Theis (indirect), Huang 2025 (direct, audio generation), Yin 2023 (indirect: reasoned position), Urbano 2013 (indirect: survey). Direct evidence measured on symbolic metrics specifically is still none; Huang's tau values are audio, distribution-level."
+  },
+  {
+   "id": "C13-R2",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Yang and Lerch, MusPy, Kumar and Sarmento (direct, reference values only), McKay and Fujinaga (indirect, joint features). Kumar's corpora confound genre with texture and instrumentation."
+  },
+  {
+   "id": "C13-R3",
+   "countable_links": 5,
+   "direct_links": 2,
+   "comment": "Gao, Pan, PESQetarian (indirect), Sequence Tutor and Wu et al. (direct, symbolic). Beirami partial (qualifier only; move beside Skalse). Wu is the first direct case of RL exploitation of a learned musical reward with human-rated consequences."
+  },
+  {
+   "id": "C13-R4",
+   "countable_links": 5,
+   "direct_links": 1,
+   "comment": "Agarwal, Sterne, Urbano 2011 (restated indirect), Urbano 2013 (indirect), Yin 2023 (direct). Madaan partial until the finding is reworded (then 6 countable, indirect). McFee 2016 partial (proposal; context only). The missingness half rests on Sterne alone (non-music); if Urbano 2011 is kept direct, direct = 2."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C13-R1",
+   "verdict": "follows; one precision fix and one stale phrase",
+   "comment": "The support follows from counted links and the concession is the right one. Add that Huang et al. rank seven audio systems with distribution-level metrics (so tau values are fragile: MAD p = 0.07, FAD p = 0.77) and are not symbolic, and that Yin et al. state a position rather than measure. Drop 'merged in revision 3 and awaiting re-review'. Name MAD's tau 0.62 as the strongest counterevidence explicitly (it is now stronger than Jazz Transformer, which computed no correlation)."
+  },
+  {
+   "reason": "C13-R2",
+   "verdict": "follows; add the confound",
+   "comment": "Kumar's numbers are right. Add that the three corpora differ in texture and instrumentation as well as genre, and that only per-corpus means of one metric family are given. Drop 'awaiting re-review'. The no-counterevidence statement and the encoding concession are honest."
+  },
+  {
+   "reason": "C13-R3",
+   "verdict": "mostly follows; one overclaim about the finite-pool bound",
+   "comment": "Gao, Pan, Sequence Tutor, Wu and PESQetarian support the reason as stated. Wu: say the coherence-RL model kept or raised measured harmony while diversity fell (Vendi 29.5 to 21.0), so the degraded quality is one the reward did not measure. Fix 'Skalse et al. and Beirami et al. bound the finite-pool risk': Beirami bounds KL from the base policy (at most log n - (n-1)/n), not exploitation, and Skalse shows only that unhackable proxy pairs exist for finite policy sets; the bound on exploitation is an inference that combines Beirami's KL bound with Gao's gold-reward-vs-KL curves. Say so. For NotaGen add 'no significance test reported' and that MuPT's bar-alignment error rose about 5.7-fold while its proxy rose; that keeps the concession honest in both directions. Remove Sequence Tutor from the R3 contrary list (see contrary_reviews)."
+  },
+  {
+   "reason": "C13-R4",
+   "verdict": "partly follows; Madaan misstated, McFee overweighted",
+   "comment": "'Madaan et al. show seed variance large enough to erase many benchmark differences' is not in the paper; replace with 'Madaan et al. report seed SDs of 1-2 points and 95% CIs up to 8 points on small LLM benchmarks and urge that comparisons account for them'. McFee et al. is a proposal: cite it as the nearest music hit in the missingness line, not as support. Yin: replace 'several comparisons gave only anecdotal evidence either way' with the exact form (anecdotal evidence for no difference in several comparisons). The Urbano 2011 concession and the non-music missingness admission are correct."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C13-R4",
+   "field": "missingness_gap",
+   "verdict": "adequate, bounded",
+   "comment": "12 queries are logged in search-log-C13.jsonl (6 OpenAlex with per-page 10, 6 Crossref with rows 10) plus an abstract screen of McFee 2016 and Zenodo 3727056. I re-ran Crossref query 1: total about 3.8 million, top 10 off-topic (metric tables, health imputation), matching the log. I could not re-run the OpenAlex queries: the daily OpenAlex budget was exhausted after my identity calls (HTTP error 'daily_budget'); McFee's identity was confirmed in my earlier OpenAlex call. The six Crossref notes are word-for-word identical, which suggests templated rather than per-query screening notes; state that Crossref relevance ranking returned off-topic items for all six. The line itself is honest; if McFee is demoted to context, change 'the one music hit' to 'the nearest music hit (McFee et al. 2016, a proposal about incomplete reference annotations)'. Untried queries worth one more bounded pass: 'NaN', 'undefined feature', 'jSymbolic', 'empty track' with 'symbolic music'."
+  },
+  {
+   "reason": "all",
+   "field": "no_direct_search",
+   "verdict": "n/a",
+   "comment": "No C13 reason has a no_direct_search string (all null)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C13.md",
+  "word_count": "289 by wc -w, 280 counting only alphanumeric tokens: over the 275 limit either way",
+  "follows_from_counted_links": "yes for the pre-review matrix; now incomplete",
+  "issues": [
+   "Over the 275-word limit. Cut the 'X1-X5 do not bear on C13' sentence and compress Edges.",
+   "Qualifier 'small-pool selection bounds exploitation (Skalse et al.)' overstates Skalse (existence of unhackable pairs for finite policy sets) and ignores the merged contrary Huang et al. 2025 (best-of-N hacks once N is large). Suggested: 'selection from small pools limits optimisation pressure (Beirami et al., KL at most log n) but large pools ranked by an imperfect score can still be exploited (Huang et al. 2025)'.",
+   "Stale: 'Revision-3 merges await re-review'. After this review, the warrant can add Huang et al. 2025 (R1), Kumar and Sarmento (R2), Wu et al. 2026 (R3, the only direct symbolic RL case with listener consequences) and Yin et al. 2023 (R4). Do not add Beirami, Madaan (until reworded) or McFee.",
+   "Strongest counterargument should now lead with Huang et al.'s MAD (tau 0.62 with listener preference, p 0.07, 7 audio systems) and NotaGen (proxy optimisation raised listener-preferred musicality), not only Jazz Transformer and Sequence Tutor. The rebuttal still holds (directional, narrow, reference-matched, moderate pressure).",
+   "Edge 'supports C14 in part ... X7 found weak trade-offs' misreads X7: objectives were nearly uncorrelated (median |rho| at most 0.22) and the 0.68 endpoint equals the random-ranking rate, which experiments.md says does not show that the scalar discards trade-offs. Suggested: 'X7: five objectives nearly uncorrelated; no evidence the composite discards trade-offs'."
+  ],
+  "experiments_use": "X6 matches experiments.md (5 of 5 testable pitch metrics passed, 2 misassigned, velocity invariance of accent alignment partly failed with 13 of 24 moved, 39 of 110 metrics reported). X7 matches (0.68 vs random 0.70; permutation null 95% 0.663-0.737). Both are correctly treated as system checks, not literature.",
+  "counterargument_handling": "honest but now dated (see issues)",
+  "edges": "qualifies C05/C06 and with C19 in P5 are reasonable as proposed; the C14 edge needs the X7 fix",
+  "verdict": "not acceptable as is: over the word limit and one overstated qualifier; acceptable after the five fixes"
+ },
+ "claim_wording": {
+  "claim": "C13",
+  "revised_claim_current_issue": "revised_claim names Jazz Transformer, Sequence Tutor and Yang and Lerch as directional agreement but omits the strongest new instance (Huang et al. 2025 MAD) and the NotaGen boundary case.",
+  "proposed_revised_claim_addition": "After '(Jazz Transformer; Sequence Tutor; partial agreement in Yang and Lerch)' add '; a redesigned audio metric ranked seven text-to-music systems close to listener preference (Huang et al. 2025)'.",
+  "counterargument_field": "Replace '(Skalse et al. Sec 5.2)' with 'selection from a small pool bounds divergence from the base distribution (Beirami et al.), although large pools ranked by an imperfect score can still be hacked (Huang et al. 2025, ICML)'.",
+  "stale_fields": "gaps still says 'C13-R1 and C13-R4 have two works each' and 'Theis et al. not read' (Theis is a counted R1 link); R1 note still says 'Two direct works'. Update both.",
+  "r4_revised_text": "Reason text 'uncertainty and missingness change interpretation' is supported for uncertainty (music and non-music) and for missingness only outside music (Sterne). Consider 'Because uncertainty changes interpretation (shown in music evaluation), and missingness can bias comparisons (shown outside music)'."
+ },
+ "claims": [
+  {
+   "id": "C13",
+   "comment": "Round 3: R1 6/3, R2 4/3, R3 5/2, R4 5/1 countable/direct. Beirami, Madaan and McFee partial. Remove the duplicate Sequence Tutor R3 contrary entry; put Beirami beside Skalse. Node over 275 words, qualifier on finite pools overstated, counterargument should lead with Huang MAD and NotaGen. Urbano 2011 restated indirect under the C13 definition. No direct symbolic-metric-vs-listener study and no music missingness study."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 12,
+  "supports": 9,
+  "partial": 3,
+  "contrary_entries_reviewed": 4,
+  "directness_changed": [
+   "C13-R4 Urbano et al. 2011 direct -> indirect (audio retrieval, not symbolic or generation)",
+   "C13-R1 Yin et al. 2023 proposed direct -> indirect (reasoned position for R1; stays direct for R4)",
+   "C13-R1 and C13-R4 Urbano et al. 2013 proposed direct -> indirect (survey)",
+   "C13-R4 McFee et al. 2016 indirect (unchanged; partial)",
+   "C13-R3 contrary NotaGen indirect -> direct (symbolic music generation)"
+  ]
+ }
+}
