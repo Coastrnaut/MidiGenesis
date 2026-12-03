@@ -60,3 +60,10 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T024 Reword CoIn's finding in C11-R3.contrary as argued, not shown (94.7% detection on simulated inflation of DeepSeek-R1 traces with a trusted auditor), per review-round3 contrary CoIn (partial)
 - [X] T025 Apply review directness labels in C11-R2 (Chen et al. and Gao et al. direct; old value in directness_worker) with lead_fix "directness per C11 rule (round-3 review)", per review-round3 totals.directness_changed (contradicts)
 - [X] T026 Log the round-3 fixes for C11-R2 in lit/search-log-C11.jsonl and screening-C11.csv tagged RP-079, per lead message 2026-12-03 (missing)
+
+## Phase 8: Convergence
+- [X] T027 Concede in C11-R2 revised_text and argument_note that capability checks reduce rather than prevent unsupported requests, that checks are backed by empirical probes and output validation, and that silent serving failures (empty output returned as success) and identity substitution pass declaration-based checks, per lit/redteam-C11.json C11-R2 must_answer (contradicts)
+- [X] T028 Add the declared-versus-empirical coverage half to the JSONSchemaBench finding (Definitions 5.1-5.2, Sec 5.2) and settle Chen et al. on one reading (served-behaviour change of the same named service) shared with R4, per redteam C11-R2 cherry_picking and overstated_links (partial)
+- [X] T029 Verify and add Reddy 2026 and Zhang et al. CCS 2026 (MidiGenesis admits approved OpenAI-compatible HTTPS endpoints) to C11-R2.contrary, and receive Cai et al. from R1 with bearing "serving differences not verifiable from text outputs", revision 3, merged_from "redteam-RP-148", per redteam C11-R2 missed_contrary and review-round4 contrary_reviews (missing)
+- [X] T030 Apply round-4 fixes: Verma "not attribute them to model capability alone" and the matched subset (Table A1); Gao et al. music_domain false, per lit/review-round4-C11.json (partial)
+- [X] T031 Record redteam_response on C11-R2, wording_log entry, search-log and screening rows tagged RP-079 (missing)
