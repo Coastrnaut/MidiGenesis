@@ -57,3 +57,7 @@ MVP = US2 + US1 (the D1 bass explains itself on the CLI). Then US3 for MCP agent
 
 FR-001 T002/T008 · FR-002 T002/T006 · FR-003 T002/T008 · FR-004 T002/T012 · FR-005 T002/T008 · FR-006 T003/T010 ·
 FR-007 T011/T015 · FR-008 T003/T012 · FR-009 T004/T013 · FR-010 T016
+
+## Phase 7: Convergence
+
+- [ ] T019 Assert in tests/core_standalone/gate_reasons_check.cpp that an exported bundle's quality_report.json carries hardGateReasons for a failing song and omits it for a passing one per FR-007 (partial)

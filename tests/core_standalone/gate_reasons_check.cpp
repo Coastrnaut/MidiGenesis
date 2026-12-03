@@ -4,9 +4,14 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <sstream>
 #include <string>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/theory/theory.h"
 
 namespace {
@@ -208,6 +213,30 @@ MG_TEST_MAIN(gate_reasons_check) {
         }
         Composition good = bassSong(28);
         check(gateReasonsJson(good, hardGate(good, GateConfig{})).asArray().empty(), "no reasons when passing");
+    }
+
+    // ---- export quality report (FR-007): reasons on failure only ----
+    {
+        namespace fs = std::filesystem;
+        const fs::path root = fs::temp_directory_path() / ("mg618_gate_" + std::to_string(std::random_device{}()));
+        exporter::BundleOptions bo;
+        bo.renderAudio = false;
+        bo.includeVariations = false;
+        bo.includeMusicXml = false;
+        auto report = [&](const Composition& c, const char* name) -> std::string {
+            auto b = exporter::exportBundle(c, nullptr, root.string(), name, bo);
+            if (!b.ok()) return "export failed: " + b.error().message;
+            std::ifstream in(fs::path(b.value().directory) / "quality_report.json", std::ios::binary);
+            std::stringstream ss;
+            ss << in.rdbuf();
+            return ss.str();
+        };
+        const std::string bad = report(bassSong(26), "low");
+        check(has(bad, "\"hardGatePassed\": false") && has(bad, "hardGateReasons") && has(bad, "28..67"), "failing export lists hardGateReasons");
+        const std::string good = report(bassSong(28), "floor");
+        check(has(good, "\"hardGatePassed\": true") && !has(good, "hardGateReasons"), "passing export has no reasons list");
+        std::error_code ec;
+        fs::remove_all(root, ec);
     }
 
     if (failures) {

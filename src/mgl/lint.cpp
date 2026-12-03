@@ -50,9 +50,17 @@ TrackRole resolveRole(const TrackStmt& t) {
     return TrackRole::Other;
 }
 
-// The range the hard gate checks a track's notes against (analysis.cpp hardGate: the role's default instrument range).
-// MG-618 makes the gate honour PROGRAM/REGISTER; this is the single place the lint reads the gate range from.
-const theory::InstrumentProfile& gateRange(TrackRole role) { return theory::defaultInstrumentFor(role); }
+// The range the hard gate checks a track's notes against (MG-618, analysis.cpp hardGate): the catalogued instrument with
+// the track's role and compiled GM program, else the role default. The program is resolved as the arrangement does
+// (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
+// This is the single place the lint reads the gate range from.
+const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role) {
+    int program = theory::defaultInstrumentFor(role).program;
+    if (t.program) program = *t.program;
+    else if (t.instrument)
+        if (auto p = theory::findInstrument(*t.instrument); p.ok()) program = p.value().program;
+    return *theory::instrumentForTrack(role, program).profile;
+}
 
 // Range an engine track generates in when it has no REGISTER (compiler.cpp: the instrument, else the role default).
 std::pair<int, int> defaultGenerationRange(const TrackStmt& t, TrackRole role) {
@@ -200,7 +208,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
         const auto& t = doc.tracks[i];
         const TrackRole role = resolveRole(t);
         if (isDrumRole(role)) continue;
-        const auto& gate = gateRange(role);
+        const auto& gate = gateRange(t, role);
         const std::string roleText = "the " + roleName(role) + " role";
         if (auto reg = trackRegister(t); reg && !trackEngines(t).empty()) {
             if (reg->first < gate.low || reg->second > gate.high) {

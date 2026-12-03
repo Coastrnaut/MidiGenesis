@@ -1,0 +1,173 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc-core
+      Start   3: core.mgl_lint
+      Start 319: cli.mgl_compile_a
+      Start 320: cli.mgl_compile_b
+      Start 317: cli.mgl_format_out
+      Start 336: cli.mgl_gate_d1_compile
+      Start 338: cli.mgl_gate_e1_compile
+      Start 342: cli.mgl_schema_out
+      Start 343: cli.mgl_examples_out
+      Start 355: cli.mgl_corpus_song_b
+      Start 350: cli.mgl_coverage_out
+      Start 354: cli.mgl_corpus_song_a
+      Start  14: core.mcp_standalone
+      Start  15: mcp.export_musicxml_xsd
+      Start 361: cli.mgl_patch_flow
+      Start  24: mcp.end_to_end
+      Start  21: mcp.stdio_noise
+ 1/84 Test #343: cli.mgl_examples_out ....................   Passed    0.21 sec
+      Start  23: mcp.stdio_interactive
+ 2/84 Test #319: cli.mgl_compile_a .......................   Passed    0.36 sec
+      Start 331: cli.mgl_compile_refused_score
+ 3/84 Test #320: cli.mgl_compile_b .......................   Passed    0.37 sec
+ 4/84 Test   #3: core.mgl_lint ...........................   Passed    0.48 sec
+      Start 324: cli.mgl_decompile_midi
+      Start 325: cli.mgl_decompile_project
+ 5/84 Test #338: cli.mgl_gate_e1_compile .................   Passed    0.38 sec
+ 6/84 Test #317: cli.mgl_format_out ......................   Passed    0.42 sec
+ 7/84 Test #342: cli.mgl_schema_out ......................   Passed    0.37 sec
+      Start  19: mcp.stdio_legacy
+      Start 333: cli.mgl_inspect
+      Start  17: mcp.stdio_resources
+ 8/84 Test #336: cli.mgl_gate_d1_compile .................   Passed    0.47 sec
+ 9/84 Test #355: cli.mgl_corpus_song_b ...................   Passed    0.41 sec
+      Start 340: cli.mgl_inspect_with_base
+      Start 346: cli.mgl_schema_stdout
+10/84 Test #350: cli.mgl_coverage_out ....................   Passed    0.44 sec
+11/84 Test #354: cli.mgl_corpus_song_a ...................   Passed    0.39 sec
+      Start 349: cli.mgl_examples_unwritable
+      Start 323: cli.mgl_compile_validates_midi
+12/84 Test #331: cli.mgl_compile_refused_score ...........   Passed    0.32 sec
+      Start 327: cli.mgl_decompile_bad_midi
+13/84 Test  #23: mcp.stdio_interactive ...................   Passed    0.43 sec
+      Start  20: mcp.stdio_modern
+14/84 Test #324: cli.mgl_decompile_midi ..................   Passed    0.37 sec
+      Start 337: cli.mgl_gate_d1_analyze
+15/84 Test #333: cli.mgl_inspect .........................   Passed    0.30 sec
+      Start 318: cli.mgl_format_check_written
+16/84 Test  #17: mcp.stdio_resources .....................   Passed    0.30 sec
+17/84 Test  #21: mcp.stdio_noise .........................   Passed    0.52 sec
+      Start  25: mcp.stdio_purity_negative
+      Start 307: cli.mgl_validate_parse_error
+18/84 Test  #19: mcp.stdio_legacy ........................   Passed    0.37 sec
+      Start 315: cli.mgl_format_json
+19/84 Test #349: cli.mgl_examples_unwritable .............   Passed    0.30 sec
+      Start 310: cli.mgl_usage_no_subcommand
+20/84 Test #340: cli.mgl_inspect_with_base ...............   Passed    0.36 sec
+21/84 Test #325: cli.mgl_decompile_project ...............   Passed    0.45 sec
+      Start 334: cli.mgl_inspect_semantic_error
+      Start 347: cli.mgl_schema_usage
+22/84 Test #323: cli.mgl_compile_validates_midi ..........   Passed    0.34 sec
+      Start 335: cli.mgl_compile_with_base
+23/84 Test #327: cli.mgl_decompile_bad_midi ..............   Passed    0.25 sec
+      Start   1: core.standalone
+24/84 Test #346: cli.mgl_schema_stdout ...................   Passed    0.45 sec
+      Start 328: cli.mgl_compile_bad_seed
+25/84 Test   #1: core.standalone .........................   Passed    0.10 sec
+26/84 Test  #25: mcp.stdio_purity_negative ...............   Passed    0.25 sec
+      Start  16: mcp.stdio_bad_grant
+      Start  18: mcp.stdio_grant_project_mutate
+27/84 Test #318: cli.mgl_format_check_written ............   Passed    0.31 sec
+28/84 Test #337: cli.mgl_gate_d1_analyze .................   Passed    0.33 sec
+29/84 Test #315: cli.mgl_format_json .....................   Passed    0.26 sec
+      Start 314: cli.mgl_format_check_loose
+      Start 352: cli.mgl_coverage_usage
+      Start  26: mcp.stdio_bad_root
+30/84 Test  #20: mcp.stdio_modern ........................   Passed    0.42 sec
+31/84 Test #310: cli.mgl_usage_no_subcommand .............   Passed    0.30 sec
+32/84 Test #347: cli.mgl_schema_usage ....................   Passed    0.25 sec
+33/84 Test #335: cli.mgl_compile_with_base ...............   Passed    0.24 sec
+34/84 Test #307: cli.mgl_validate_parse_error ............   Passed    0.35 sec
+      Start 357: cli.mgl_fuzz_corpus
+      Start 332: cli.mgl_compile_unwritable
+      Start 341: cli.mgl_revision_missing_project
+      Start 299: cli.mgl_validate_ok
+      Start 300: cli.mgl_validate_json_ok
+35/84 Test  #24: mcp.end_to_end ..........................   Passed    1.03 sec
+36/84 Test #334: cli.mgl_inspect_semantic_error ..........   Passed    0.38 sec
+      Start 326: cli.mgl_validate_decompiled
+      Start 348: cli.mgl_examples_flag_usage
+37/84 Test  #16: mcp.stdio_bad_grant .....................   Passed    0.26 sec
+38/84 Test  #18: mcp.stdio_grant_project_mutate ..........   Passed    0.25 sec
+39/84 Test #328: cli.mgl_compile_bad_seed ................   Passed    0.30 sec
+40/84 Test #314: cli.mgl_format_check_loose ..............   Passed    0.21 sec
+41/84 Test  #26: mcp.stdio_bad_root ......................   Passed    0.17 sec
+      Start 329: cli.mgl_compile_missing_out
+      Start 339: cli.mgl_gate_e1_analyze
+      Start 312: cli.mgl_usage_unknown_option
+      Start 351: cli.mgl_coverage_drift
+      Start 316: cli.mgl_format_parse_error
+42/84 Test #352: cli.mgl_coverage_usage ..................   Passed    0.32 sec
+      Start  27: mcp.stdio_usage
+43/84 Test #332: cli.mgl_compile_unwritable ..............   Passed    0.30 sec
+44/84 Test #341: cli.mgl_revision_missing_project ........   Passed    0.26 sec
+45/84 Test #357: cli.mgl_fuzz_corpus .....................   Passed    0.31 sec
+      Start 313: cli.mgl_format_check_canonical
+      Start 353: cli.mgl_corpus_validate_song
+      Start 359: cli.mgl_fuzz_bad_iterations
+46/84 Test #300: cli.mgl_validate_json_ok ................   Passed    0.26 sec
+47/84 Test #326: cli.mgl_validate_decompiled .............   Passed    0.25 sec
+48/84 Test #348: cli.mgl_examples_flag_usage .............   Passed    0.23 sec
+49/84 Test #299: cli.mgl_validate_ok .....................   Passed    0.31 sec
+      Start 345: cli.mgl_examples_drift
+      Start 308: cli.mgl_validate_semantic_error
+      Start 330: cli.mgl_compile_semantic_error
+      Start   7: core.gate_reasons
+50/84 Test #329: cli.mgl_compile_missing_out .............   Passed    0.31 sec
+      Start 358: cli.mgl_fuzz_usage
+51/84 Test #361: cli.mgl_patch_flow ......................   Passed    1.42 sec
+      Start 309: cli.mgl_validate_missing_file
+52/84 Test #351: cli.mgl_coverage_drift ..................   Passed    0.28 sec
+      Start 321: cli.mgl_compile_deterministic_midi
+53/84 Test   #7: core.gate_reasons .......................   Passed    0.11 sec
+54/84 Test #339: cli.mgl_gate_e1_analyze .................   Passed    0.37 sec
+55/84 Test #345: cli.mgl_examples_drift ..................   Passed    0.18 sec
+56/84 Test #312: cli.mgl_usage_unknown_option ............   Passed    0.34 sec
+57/84 Test #316: cli.mgl_format_parse_error ..............   Passed    0.30 sec
+      Start 311: cli.mgl_usage_unknown_subcommand
+      Start  28: mcp.print_config
+      Start 360: cli.mgl_fuzz_missing_input
+      Start 322: cli.mgl_compile_deterministic_project
+      Start 344: cli.mgl_schema_drift
+58/84 Test #313: cli.mgl_format_check_canonical ..........   Passed    0.36 sec
+59/84 Test  #27: mcp.stdio_usage .........................   Passed    0.41 sec
+      Start  29: mcp.print_config_refused
+      Start 356: cli.mgl_corpus_reproduce
+60/84 Test #353: cli.mgl_corpus_validate_song ............   Passed    0.38 sec
+61/84 Test #321: cli.mgl_compile_deterministic_midi ......   Passed    0.21 sec
+62/84 Test #308: cli.mgl_validate_semantic_error .........   Passed    0.33 sec
+      Start 429: core.mcp_song_workspace_standalone
+      Start  30: mcp.print_config_bad_host
+      Start  31: mcp.tool_catalog_current
+63/84 Test #359: cli.mgl_fuzz_bad_iterations .............   Passed    0.42 sec
+      Start 301: cli.mgl_lint_p0_round0
+64/84 Test #358: cli.mgl_fuzz_usage ......................   Passed    0.34 sec
+65/84 Test #330: cli.mgl_compile_semantic_error ..........   Passed    0.36 sec
+66/84 Test #322: cli.mgl_compile_deterministic_project ...   Passed    0.18 sec
+67/84 Test #344: cli.mgl_schema_drift ....................   Passed    0.15 sec
+68/84 Test #311: cli.mgl_usage_unknown_subcommand ........   Passed    0.24 sec
+      Start 303: cli.mgl_lint_warnings_only
+      Start 302: cli.mgl_lint_p0_final
+      Start 305: cli.mgl_lint_invalid_plan
+      Start 304: cli.mgl_lint_json
+      Start 306: cli.mgl_lint_off_unchanged
+69/84 Test #360: cli.mgl_fuzz_missing_input ..............   Passed    0.29 sec
+70/84 Test #309: cli.mgl_validate_missing_file ...........   Passed    0.37 sec
+71/84 Test  #28: mcp.print_config ........................   Passed    0.30 sec
+72/84 Test #356: cli.mgl_corpus_reproduce ................   Passed    0.18 sec
+73/84 Test #429: core.mcp_song_workspace_standalone ......   Passed    0.15 sec
+74/84 Test  #30: mcp.print_config_bad_host ...............   Passed    0.21 sec
+75/84 Test  #29: mcp.print_config_refused ................   Passed    0.26 sec
+76/84 Test  #31: mcp.tool_catalog_current ................   Passed    0.28 sec
+77/84 Test #301: cli.mgl_lint_p0_round0 ..................   Passed    0.27 sec
+78/84 Test #303: cli.mgl_lint_warnings_only ..............   Passed    0.26 sec
+79/84 Test #304: cli.mgl_lint_json .......................   Passed    0.22 sec
+80/84 Test #305: cli.mgl_lint_invalid_plan ...............   Passed    0.26 sec
+81/84 Test #306: cli.mgl_lint_off_unchanged ..............   Passed    0.23 sec
+82/84 Test #302: cli.mgl_lint_p0_final ...................   Passed    0.27 sec
+83/84 Test  #14: core.mcp_standalone .....................   Passed    2.89 sec
+84/84 Test  #15: mcp.export_musicxml_xsd .................   Passed    3.46 sec
+
+100% tests passed out of 84
+
+Total Test time (real) =   5.18 sec
