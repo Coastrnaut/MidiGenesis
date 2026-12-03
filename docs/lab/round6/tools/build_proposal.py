@@ -96,6 +96,31 @@ def batches(feats):
     return out
 
 
+RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-085", "R6-086"]
+
+
+def _reaches(by, i, target, seen):
+    if i == target:
+        return True
+    if i in seen or i not in by:
+        return False
+    seen.add(i)
+    return any(_reaches(by, p, target, seen) for p in by[i]["preds"])
+
+
+def finalize_release(feats):
+    """R6-090 (Round 6 evidence release) is computed centrally, after every block has loaded: its table predecessors,
+    plus the pipeline features RELEASE_CORE, plus every experiment feature; any candidate that itself depends on R6-090
+    is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090."""
+    by = {rid(f["n"]): f for f in feats}
+    if "R6-090" not in by:
+        return
+    cand = set(by["R6-090"]["preds"]) | {i for i in RELEASE_CORE if i in by}
+    cand |= {i for i, f in by.items() if f["kind"] == "experiment"}
+    cand.discard("R6-090")
+    by["R6-090"]["preds"] = sorted(i for i in cand if i == "MG-643" or not _reaches(by, i, "R6-090", set()))
+
+
 def finalize_integration(feats):
     """R6-060 closes the round: it depends on every other feature except R6-001 (reached transitively) and except any
     feature that itself depends on R6-060 (which would be a cycle the validator reports)."""
@@ -187,10 +212,22 @@ def render_experiments():
          "- Every result states the outcome (support, null or contrary), the estimate with interval and the minimum "
          "detectable effect at the achieved n; null and contrary results are reported like supporting ones.",
          "- Provider arms: deterministic mock arm (pipeline check, never reported as a model result) and replay arm of "
-         "stored redacted Round 5 responses (R6-106), both 0 USD with zero outbound connections; replay evidence covers "
-         "the recorded model versions, prompts and dates only; cells without a stored response are missing, never "
-         "synthesised. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No "
-         "silent provider fallback; no automatic resend of uncertain requests.",
+         "stored redacted Round 5 responses (R6-106/R6-107), both 0 USD with zero outbound connections; replay evidence "
+         "covers the recorded model versions, prompts and dates only; cells without a stored response are missing, never "
+         "synthesised. Every entry with a replay arm is coverage-gated: it states its gate on the E33 replay census (or "
+         "names the existing dataset it reads, such as the MG-286 cells in E56) and runs its contrast only on exact-bound "
+         "cells. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent "
+         "provider fallback; no automatic resend of uncertain requests.",
+         "- Outcomes: support, null, contrary, `not_estimable` (the data the primary needs do not exist, for example no "
+         "stored responses for an arm) or `not_run` (a declared gate was not met). A not-estimable result is never "
+         "reported as null or as 'not distinguished': null means the analysis ran on data and found no effect at the "
+         "stated MDE.",
+         "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
+         "determinism check reported separately, never extra trials.",
+         "- Run of record: each experiment feature's registered run is the run of record; the evidence-release pipeline "
+         "re-executes it and reuses outputs by hash when inputs match, and reports any difference as a finding.",
+         "- Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, "
+         "a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.",
          "- Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in "
          "and out and stable exit codes, so a Claude Code session can script every entry end to end.",
          "- Offline default: zero outbound connections in offline entries; mg_core stays Qt-free.", ""]
@@ -463,10 +500,10 @@ def render_plan(feats, bl, gap):
     L += ["", "## Optional extensions (outside the Round 6 pass)", "",
           "None of these is run in Round 6 and none blocks a record; each would need a new owner decision or cap.", "",
           "| Extension | Features | What the pass uses instead |", "|---|---|---|",
-          "| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | mock arm and replay of stored Round 5 responses |",
-          "| Live local Qwen arm (E22) | R6-042 | mock arm and replay of stored Round 5 Qwen responses |",
+          "| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | readiness entries: mock arm plus coverage census (replay only on cells E33 binds exactly); E56 observational re-analysis of the MG-286 cells |",
+          "| Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |",
           "| Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |",
-          "| Further physical machine and power-cut arms (E01, E08) | R6-022, R6-026 | CI runner as second machine; process-kill arm |",
+          "| Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |",
           "| OS packet capture (E15) | R6-048 | loopback mock and in-process socket audit |", "",
           "## Coverage of the gapped inventory reasons", "",
           "Every reason with a gap in `inventory.md` maps to at least one feature; reasons with no gap are listed as "
@@ -485,10 +522,13 @@ def render_plan(feats, bl, gap):
           "a paper fix; engineering features above change the code side only where the inventory found a defect.", "",
           "## Honest limits", "",
           "- No listening tests and no participants: every measure is a symbolic diagnostic, never a quality claim.",
-          "- Offline results hold for the recorded builds and machines only, unless E01 extends them.",
-          "- LLM results come from the replay of stored Round 5 responses and hold only for the recorded model "
-          "versions, prompts and dates; achieved n is fixed by what was stored, cells without a stored response are "
-          "missing and reported, and the MDE at the achieved n is stated (pilot scale, power at most about 0.6-0.7).",
+          "- Offline results hold for the recorded toolchain, build configurations and machine only; E01 tests two build "
+          "configurations of one toolchain on one machine, not other compilers or machines.",
+          "- Round 5 stored provider metadata, not reply bodies, for most arms, and none of the RQ01/RQ04/RQ05 arms ran "
+          "on the R6-004 briefs: E18-E22 are readiness entries whose replay arms run only on cells the E33 census binds "
+          "exactly, and they end `not_estimable` with the coverage table when nothing binds. The only LLM comparison "
+          "with data is E56, an observational re-analysis of the MG-286 cells (30 prompts, one model version per "
+          "provider, one prompt kit), which holds only for those recorded runs and is not RQ01.",
           "- Mock-arm results check the pipeline only and are never reported as model results.",
           "- Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.",
           "- Human-reference bands use published statistics with their own definitions; mismatched measures are refused, "
@@ -499,6 +539,7 @@ def render_plan(feats, bl, gap):
 
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
+    finalize_release(feats)
     finalize_integration(feats)
     bl = batches(feats)
     with open(os.path.join(ROOT, "ledger-proposal.json"), "w", encoding="utf-8", newline="\n") as fh:

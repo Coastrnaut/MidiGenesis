@@ -811,7 +811,8 @@ X(55, "CLI-vs-MCP route parity census",
   "Arms: (1) CLI route; (2) MCP route (R6-188) through the stdio client (R6-189). Baseline: CLI repeat in a fresh "
   "process. Cases per command: catalog example, schema-invalid inputs, refusal cases (locked unit, stale base, consent "
   "absent, budget exhausted) and seeds where the command takes one; provider-class commands with mock (R6-032) and "
-  "replay arms only. Cross-route replay: each frozen R6-189 route fixture transcript recorded on the CLI replayed over "
+  "replay arms only; the replay arm is gated on the E33 replay census and reads only the existing dataset of frozen "
+  "R6-189 route fixture transcripts (exact-bound cells only, coverage reported first; otherwise not_estimable). Cross-route replay: each frozen R6-189 route fixture transcript recorded on the CLI replayed over "
   "MCP and the reverse. Ablation: raw (uncanonicalised) envelopes, to count and name the fields the canonicaliser "
   "removes.",
   "Every catalogued studio command x its distinct cases (census); song and seed repeats (24 R6-004 songs where it takes "

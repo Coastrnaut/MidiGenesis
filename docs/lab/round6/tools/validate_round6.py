@@ -7,7 +7,12 @@ inventory coverage, and round6-plan.md coverage when present. Autonomy rules (ow
 "offline" with no blocker and no owner-run wording in scope or acceptance, every experiment cost "offline", and every
 experiment feature depends (transitively) on the studio CLI core R6-061; each experiment is owned by exactly one
 experiment feature and vice versa. Feature and experiment ids may be non-contiguous but must be unique and sorted.
-Unresolved predecessors are errors. Exit 1 on any error.
+Unresolved predecessors are errors. Review rules (2026-12-03): R6-060 depends on every feature that is not its own
+descendant (R6-001 reached transitively); a feature's text may name only R6 ids in its predecessor closure or among its
+descendants (errors for the base tables and ids R6-198..R6-205, warnings for block features); every experiment whose
+design uses a replay arm states its coverage gate on the E33 census or the existing dataset it reads; readiness entries
+report `not estimable`, never 'not distinguished'; exit codes declared by a feature must not redefine the R6-061 table
+(codes 11+ may be added). Exit 1 on any error.
 """
 import json
 import os
@@ -28,13 +33,48 @@ EXP_FIELDS = ["Research question", "Claims and reasons", "Features", "Design (ar
               "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
               "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary"]
 SPLIT = re.compile(r"(?<!\\)\|")
+HERE = os.path.dirname(os.path.abspath(__file__))
+RID = re.compile(r"R6-\d{3}")
 STUDIO_CLI = "R6-061"
 BANNED = ("owner-run", "owner approval", "owner gate")
 errors = []
+warnings = []
 
 
 def err(m):
     errors.append(m)
+
+
+def warn(m):
+    warnings.append(m)
+
+
+def owned(fid):
+    """Features whose text lives in the base tables (r6_features.py) or the review follow-up ids."""
+    n = int(fid[3:])
+    return n <= 60 or 198 <= n <= 205
+
+
+def load_tables():
+    """Feature text fields from the source tables (the rendered ledger keeps only scope and acceptance)."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import build_proposal  # noqa: E402  (loads base tables and blocks; renders nothing on import)
+    return {"R6-%03d" % f["n"]: f for f in build_proposal.FEATURES}
+
+
+def feature_text(f):
+    parts = [f["scope"], f["accept"], f["hyp"], f["null"], f["fixtures"], f["plan"]]
+    parts += [q + " " + a for q, a in f["clarify"]]
+    return " ".join(parts)
+
+
+def studio_exit_table(f):
+    """Parse '(0 ok, 2 usage, 3 io, ...)' after 'exit-code table' in the R6-061 scope; {} when absent."""
+    m = re.search(r"exit-code table[^(]*\(([^)]*)\)", f["scope"]) if f else None
+    if not m:
+        return {}
+    return {int(c): w.strip().split()[0].split("/")[0] for c, w in re.findall(r"(\d+) ([a-z][a-z /-]*)", m.group(1))}
 
 
 def read(p):
@@ -144,6 +184,58 @@ def main():
     for f in feats:
         if f["kind"] == "experiment" and STUDIO_CLI not in ancestors(f["id"]):
             err("%s experiment feature does not depend on the studio CLI %s" % (f["id"], STUDIO_CLI))
+    desc = {i: set() for i in ids}
+    for i in ids:
+        for a in ancestors(i):
+            if a in desc:
+                desc[a].add(i)
+    # R6-060 closes the round: every feature except R6-001 and its own descendants is a predecessor (finding 7).
+    if "R6-060" in byid:
+        want = {i for i in ids if i not in ("R6-001", "R6-060") and i not in desc["R6-060"]}
+        have = set(byid["R6-060"]["predecessors"])
+        if want - have:
+            err("R6-060 misses predecessors: %s" % ", ".join(sorted(want - have)))
+        if have - want - {"MG-643"}:
+            err("R6-060 has unexpected predecessors: %s" % ", ".join(sorted(have - want)))
+    # R6-090 (evidence release) depends on every experiment feature that is not its own descendant.
+    if "R6-090" in byid:
+        miss = sorted(f["id"] for f in feats if f["kind"] == "experiment" and f["id"] not in desc["R6-090"]
+                      and f["id"] not in byid["R6-090"]["predecessors"])
+        if miss:
+            err("R6-090 misses experiment predecessors: %s" % ", ".join(miss))
+    # Named ids outside the predecessor closure (finding 7): a feature may name its ancestors and its descendants.
+    tables = load_tables()
+    for i in ids:
+        if i in ("R6-060",) or i not in tables:
+            continue
+        ok = ancestors(i) | desc[i] | {i, "R6-004"}  # R6-004 fixtures are named descriptively by many features
+        bad = sorted(set(RID.findall(feature_text(tables[i]))) - ok)
+        if bad:
+            (err if owned(i) else warn)("%s names %s outside its predecessor closure (add the edge or drop the name)" % (
+                i, ", ".join(bad)))
+    # Exit codes (finding 13): a feature may not redefine the R6-061 table; new codes start at 11.
+    table = studio_exit_table(tables.get(STUDIO_CLI))
+    if not table:
+        warn("TODO exit-code rule skipped: R6-061 exit-code table not found in its scope text")
+    else:
+        for i in ids:
+            if i == STUDIO_CLI or i not in tables:
+                continue
+            text = feature_text(tables[i])
+            for m in re.finditer(r"exit[- ]?codes?[^.;()]{0,60}\(([^)]*)\)", text, flags=re.I):
+                pairs = re.findall(r"(?:^|[,;])\s*(\d+) ([a-z][a-z/-]*)", m.group(1))
+                if len(pairs) < 2:
+                    continue  # prose in parentheses, not a code list
+                for c, w in pairs:
+                    c = int(c)
+                    if c in table and w.split("/")[0] != table[c]:
+                        err("%s exit code %d '%s' redefines R6-061 '%s'" % (i, c, w, table[c]))
+                    elif c not in table and c < 11:
+                        err("%s exit code %d '%s' is not in the R6-061 table (new codes start at 11)" % (i, c, w))
+            for m in re.finditer(r"\bexit(?:s| with| code| status)? (\d+)\b", text, flags=re.I):
+                c = int(m.group(1))
+                if c not in table and c < 11:
+                    err("%s uses exit code %d, which the R6-061 table does not define" % (i, c))
     # batches
     seen, pos = [], {"MG-643": 0}
     for b in prop["batches"]:
@@ -222,6 +314,23 @@ def main():
         for fid in listed:
             if fid not in byid:
                 err("%s Features field names unknown feature %s" % (e, fid))
+    # Replay arms must be coverage-gated (finding 1); readiness entries never report 'not distinguished'.
+    for e, body in ent.items():
+        fld = {}
+        for fl in ("Design (arms, baselines, ablations)", "Units, sample size and power or precision", "Analysis plan",
+                   "Stopping rule", "Back to the paper if null"):
+            m = re.search(r"^- \*\*%s\*\*: (.+)$" % re.escape(fl), body, flags=re.M)
+            fld[fl] = m.group(1) if m else ""
+        design = fld["Design (arms, baselines, ablations)"]
+        gate_txt = " ".join(fld[k] for k in fld if k != "Back to the paper if null")
+        design = re.sub(r"replay arm (is )?not applicable|no replay arm", "", design, flags=re.I)
+        if e != "E33" and re.search(r"\breplay (arm|stratum|cell)|\(replay\)|replay of stored", design, flags=re.I):
+            if not re.search(r"E33|existing dataset|MG-\d{3}", gate_txt):
+                err("%s uses a replay arm but states no coverage gate on E33 or an existing dataset" % e)
+        if "readiness entry" in design.lower():
+            null = fld["Back to the paper if null"].lower()
+            if "not estimable" not in null or "not distinguished" in null.replace("never reported as 'not distinguished'", ""):
+                err("%s is a readiness entry but its null text is not the 'not estimable' wording" % e)
     named = {x for f in feats for x in f["experiments"]}
     if named != set(ent):
         err("experiments not 1:1: proposal-only %s, entries-only %s" % (sorted(named - set(ent)),
@@ -299,6 +408,8 @@ def main():
                 err("round6-plan.md contains " + bad)
     print("features %d, batches %d, experiments %d, prompt sections %d, gapped reasons %d covered %d" % (
         len(feats), len(prop["batches"]), len(ent), len(sec), n_gapped, len(covered & set(gap))))
+    for w in warnings:
+        print("WARNING " + w)
     for e in errors:
         print("ERROR " + e)
     print("errors: %d" % len(errors))
