@@ -41,7 +41,7 @@ if ($SourceRoot) { $root = (Resolve-Path $SourceRoot).Path }
 Set-Location $root
 if (-not [System.IO.Path]::IsPathRooted($BinaryDir)) { $BinaryDir = Join-Path $root $BinaryDir }
 if (-not [System.IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path $root $OutDir }
-foreach ($own in @('build/windows-msvc', 'build/windows-msvc-core', 'build/windows-msvc-vs2022')) {
+foreach ($own in @('build/windows-msvc', 'build/windows-msvc-core', 'build/windows-msvc-vs2022', 'build/windows-msvc-core-vs2022')) {
     if ((Join-Path $root $own) -eq $BinaryDir.TrimEnd('\', '/')) { throw "refusing the preset's own build tree $own" }
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
