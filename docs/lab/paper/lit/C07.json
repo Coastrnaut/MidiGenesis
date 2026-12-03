@@ -182,10 +182,43 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
      "lead_fix": "locator corrected (worked example in Sec 2.2-2.3, not Sec 3) and bearing restated as context, not contrary, per review-round2-C07-C08-C09-C20.json"
+    },
+    {
+     "work_key": "doi:10.14778/2735508.2735509",
+     "title": "Coordination Avoidance in Database Systems",
+     "authors": "Peter Bailis; Alan Fekete; Michael J. Franklin; Ali Ghodsi; Joseph M. Hellerstein; Ion Stoica",
+     "year": 2014,
+     "venue": "Proceedings of the VLDB Endowment 8(3) (extended version arXiv 1402.2237)",
+     "doi": "10.14778/2735508.2735509",
+     "arxiv": "1402.2237",
+     "openalex": "W2209943643",
+     "url": "https://arxiv.org/abs/1402.2237",
+     "version": "published (read as extended arXiv version)",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1; Sec 6 (Experiences with coordination, TPC-C)",
+     "finding": "Serializable isolation is sufficient but often not necessary for correctness; invariant-confluence analysis showed many real integrity constraints (including most TPC-C invariants) can be maintained without coordination, giving a 25-fold throughput gain over prior TPC-C New-Order results.",
+     "entailment": "contrary: A whole-state revision check refuses concurrent proposals that would be safe to merge; checking only the invariants a change can violate would refuse fewer valid proposals.",
+     "bearing": "A whole-state revision check refuses concurrent proposals that would be safe to merge; checking only the invariants a change can violate would refuse fewer valid proposals.",
+     "context": "Invariant confluence analysis of database integrity constraints; TPC-C prototype on up to 200 servers.",
+     "limitations": "Distributed databases and throughput, not interactive music editing or refusal rates; analogical only.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "f392e0c2a3925f8b69dff6d99a0eaf1ea08f243c8f0af39310f3c56a986032b9",
+     "cache_file": "arxiv-1402.2237.pdf",
+     "source_url": "https://arxiv.org/pdf/1402.2237",
+     "target_reason": "C07-R1",
+     "verdict_proposed": "contrary",
+     "rebuttal_hint": "Concede the over-refusal cost already named in the claim and cite this as its principled source; answer that MidiGenesis scopes staleness to locked units and touched tracks rather than whole-project serializability where possible, and propose measuring false refusals of stale-but-disjoint proposals.",
+     "revision": 3,
+     "scout": "contra",
+     "merged_from": "scout-contra",
+     "music_domain": false,
+     "verification": "2026-12-03 RP-062: Crossref and OpenAlex identity match (PVLDB 8(3):185-196, 6 authors); docs/pdf/arxiv-1402.2237.pdf sha256 recomputed and equal; locator read: abstract and Sec 1 state serializability is sufficient but not necessary and the 25-fold New-Order gain on 200 servers; Sec 6.1 Table 3 marks 10 of 12 TPC-C consistency conditions I-confluent",
+     "change": "scout-contra candidate verified and merged as contrary (RP-062), needs independent re-review"
     }
    ],
-   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only.",
-   "argument_note": "Kung and Robinson, and Berenson et al. establish the mechanism: validating at commit time against the state a transaction read detects writes invalidated by intervening commits; Gray adds version-based addressing. SeraEdit shows the check in an LLM music editor: proposals are bound to a whole-score fingerprint, and all 20 stale cases were refused, though these were constructed fingerprint mismatches, not real intervening commits. MOODS (partial) drops conflicting commands when an operator derives a version and avoids live conflicts by serialising edits, so it does not show commit-time stale detection. Music support is one single-author study on a development set. Conceded: detection is only as fine as the unit checked; refusal costs completion (SeraEdit's pipeline wrongly refused 34/110 tasks); merging (Ellis and Gibbs; CRDTs) is an alternative."
+   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only. 2026-12-03 (RP-062): SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits; MOODS is partial for R1 (it serialises live edits and filters commands at version derivation) and is not counted.",
+   "argument_note": "Kung and Robinson, and Berenson et al. establish the mechanism: validation at commit time against the state a transaction read detects writes invalidated by intervening commits, and Gray adds version-based addressing. SeraEdit shows the check in an LLM music editor, refusing all 20 stale cases, but these were constructed fingerprint mismatches in one single-author development study, not real intervening commits. Detection is only as fine as the unit checked, and Bailis et al. give the principled source of over-refusal: a whole-state check also refuses concurrent changes that preserve every invariant and could have been merged. Conceded: refusal costs completion (SeraEdit's pipeline wrongly refused 34/110 tasks), and merging (Ellis and Gibbs; CRDTs) is an alternative."
   },
   {
    "id": "C07-R2",
@@ -341,8 +374,9 @@
      "change": "added from review missed_contrary"
     }
    ],
-   "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented.",
-   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo or redo that enforce it; Pillai et al. show it holds only if the storage stack honours ordering and durability, hence 'correctly implemented'. SeraEdit observes the property in a music editor: patches are applied to a clone and committed only after checks, and all 183 rejections, including those after the patch had been applied to the clone, returned the original fingerprint. IteraSong (partial, not counted here) reports 200/200 'state consistency', a metric it does not define, with no injected mid-mutation failure. Conceded: the music result is in memory and untested under crashes, so the storage-level caveat rests on Pillai et al."
+   "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented. 2026-12-03 (RP-063): Gray, Haerder and Reuter, and Pillai et al. also support C09, so they are not independent corroboration across C07 and C09; IteraSong stays partial for R2 (its 'state consistency' metric is undefined and no failure is injected mid-mutation).",
+   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo or redo that enforce it; Pillai et al. show it holds only if the storage stack honours ordering and durability, hence 'correctly implemented'. SeraEdit observes the property in a music editor: patches are applied to a clone and committed only after checks, and all 183 rejections, including those after the patch had been applied to the clone, returned the original fingerprint. Conceded: the music result is in memory and untested under crashes, and a logged search found no study of crash-time partial changes in music software, so the storage-level caveat rests on Pillai et al.",
+   "no_direct_search": "Crash-time sub-question only (R2 keeps its direct in-memory link, SeraEdit): 6 queries over OpenAlex, Crossref and web search on 2026-12-03 (search-log-C07.jsonl, notes C07-R2 RP-063) found no study of partial-change avoidance under crashes in music or LLM music software; only forum bug reports and general file-system work."
   },
   {
    "id": "C07-R3",
@@ -486,8 +520,8 @@
      "change": "added from review missed_contrary"
     }
    ],
-   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so links are indirect.",
-   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing in groupware. MOODS shows the design in a score editor: per-part permission profiles and an explicit discussion of which musical unit should be lockable. SeraEdit measures protection: 0/73 produced scores with non-target changes and 20/20 constructed protected-scope edits refused. Conceded: protection costs permitted edits; in MOODS some orchestras needed more permissive profiles, and SeraEdit's 34/110 erroneous refusals belong to its whole validated pipeline, not to the scope check alone. Both protect per role or per patch, not with persistent user locks, so transfer to track and note locks is close but not exact."
+   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so the concurrency-lock links are indirect. Revision 3 (2026-12-03): Gray et al. 1976, Ellis and Gibbs, and Greenberg and Marwood are indirect (concurrency locks, analogy to policy locks); MOODS and SeraEdit are direct (unit protection in score editors, per role or per patch, not persistent user-set locks).",
+   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing in groupware. MOODS shows the design in a score editor: per-part permission profiles and an explicit discussion of which musical unit should be lockable. SeraEdit measures protection: 0/73 produced scores with non-target changes and 20/20 constructed protected-scope edits refused. Conceded: protection costs permitted edits (in MOODS some orchestras needed more permissive profiles, p. 232; SeraEdit's 34/110 erroneous refusals belong to its whole validated pipeline, not to the scope check alone), and both protect per role or per patch rather than with persistent user locks, so transfer to track and note locks is close but not exact."
   },
   {
    "id": "C07-R4",
@@ -676,7 +710,7 @@
      "change": "reviewer candidate read in full and added as contrary"
     }
    ],
-   "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here.",
+   "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here. 2026-12-03 (RP-065): the two Gray 1981 contrary entries are distinct findings (TR p.2: real side effects outside the store cannot be undone; TR pp.9-10: waits are aborts) and both stay.",
    "argument_note": "Kung and Robinson, and Bernstein et al. (intentions lists, shadow versions), show that deferring writes until commit leaves committed state intact when a transaction is refused. SeraEdit (all 200 caller inputs unchanged; all 183 rejected transactions kept their fingerprints) and IteraSong (40/40 invalid requests rejected without mutation, revision not advanced) measure this in music editing, from independent groups. SeraEdit's figure is the same measurement used for R2, and IteraSong's rejections are pre-mutation checks, so R4 stays derivative of R1/R2, as its wording says. Conceded: SeraEdit's pipeline wrongly refused 34/110 tasks; the reason claims preservation, not completion."
   }
  ],
@@ -684,18 +718,19 @@
  "closest_work": [
   {
    "work_key": "doi:10.1016/j.softx.2026.103158",
-   "how_it_compares": "SeraEdit (Gao, SoftwareX, Dec 2026): language-guided MusicXML edits as scoped, deterministically validated patch transactions with rollback and review; reports a protection/completion tradeoff. Closest prior system; identity via Crossref, content abstract only (full text 403)."
+   "how_it_compares": "SeraEdit (Gao, SoftwareX, Dec 2026): language-guided MusicXML edits as scoped, deterministically validated patch transactions with rollback and review; reports a protection/completion tradeoff. Closest prior system; identity via Crossref, read in full as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392, CC BY 4.0); the ScienceDirect version of record was not reachable lawfully. Measured cost: 34/110 erroneous refusals and 73 vs 105 produced scores against full rewriting."
   },
   {
    "work_key": "doi:10.1145/3359591.3359737",
    "how_it_compares": "Local-first software with CRDTs merges concurrent edits instead of refusing stale ones; MidiGenesis instead refuses stale revisions."
   }
  ],
- "gaps": "No peer-reviewed full-text study of revision-checked edit contracts for AI-proposed music edits was found; SeraEdit (the closest system) is abstract-only. The false-refusal and completion rates of refusal-based contracts are unmeasured in the literature found here and must come from the paper's own experiment, labelled as such. All transaction, recovery and groupware links are indirect (analogy); direct countable links: 0. Fekete et al. 2005 (Making snapshot isolation serializable) and Reed 1978 were not read; ARIES not read in full. Track-lock evidence concerns concurrency locks, not policy locks. Revision 3 (evidence round 2): direct music-domain links added: SeraEdit (author R1 manuscript, full text) for R1-R4, IteraSong (preprint) for R2 and R4, and MOODS (TOCHI 2002) for R1 and R3. These replace 'abstract-only' and 'direct countable links: 0' above once re-reviewed. No music-domain study of crash-time atomicity or of persistent user-set track locks was found. Wording proposal for the lead: the revised claim's sentence that all support is indirect, and the sentence that SeraEdit was read as abstract only, no longer hold if the revision-3 links pass re-review.\n\n2026-12-03 round-2 re-review update: Replace 'SeraEdit (the closest system) is abstract-only' and 'direct countable links: 0' with: direct countable links R1 1 (SeraEdit), R2 1 (SeraEdit), R3 2 (MOODS, SeraEdit), R4 2 (SeraEdit, IteraSong); MOODS partial for R1, IteraSong partial for R2.",
+ "gaps": "No version-of-record full-text study of revision-checked edit contracts for AI-proposed music edits was found; SeraEdit, the closest system, was read in full as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392), not the SoftwareX version of record. Direct countable links per the round-2 review: R1 1 (SeraEdit), R2 1 (SeraEdit), R3 2 (MOODS, SeraEdit), R4 2 (SeraEdit, IteraSong); MOODS is partial for R1 and IteraSong partial for R2. All direct evidence comes from three systems, and SeraEdit alone covers R1-R4 (one author, 20 synthetic scores, constructed faults, one model alias). Transaction, recovery and groupware links are indirect (analogy). The false-refusal and completion cost of refusal-based contracts is measured only in SeraEdit (34/110 erroneous refusals; 73 vs 105 produced scores); MidiGenesis rates must come from the paper's own experiment, labelled as such. No music-domain study of crash-time atomicity (logged search, RP-063) or of persistent user-set track or note locks (logged search, RP-064) was found. Fekete et al. 2005 and Reed 1978 were not read; ARIES not read in full. Lock evidence beyond MOODS and SeraEdit concerns concurrency locks, not policy locks.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: revision-3 links and argument notes added; claim wording left to the lead (see gaps)",
   "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json",
-  "2026-12-03 lead pass: argument notes R1-R4 revised (MOODS partial for R1, IteraSong partial for R2, refusal cost attributed to the whole pipeline, R4 derivative); counterargument updated (SeraEdit read in full); link and contrary fixes; from review-round2-C07-C08-C09-C20.json"
+  "2026-12-03 lead pass: argument notes R1-R4 revised (MOODS partial for R1, IteraSong partial for R2, refusal cost attributed to the whole pipeline, R4 derivative); counterargument updated (SeraEdit read in full); link and contrary fixes; from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 worker RP-062..RP-065 (lead instruction): stale claim-level text fixed - gaps rewritten (SeraEdit read in full from the author's R1 manuscript, not abstract-only; direct counts R1 1, R2 1, R3 2, R4 2 per review-round2-C07-C08-C09-C20.json; crash-time and persistent-lock searches logged as RP-063/RP-064) and closest_work SeraEdit entry no longer says abstract only; claim wording unchanged"
  ]
 }
