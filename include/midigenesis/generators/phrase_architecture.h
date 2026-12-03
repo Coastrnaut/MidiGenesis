@@ -43,10 +43,23 @@ const std::vector<Structure>& allStructures();
 std::string structureId(Structure s);  // catalog suffix, e.g. "sentence"
 // phrase.bad_param for unitBars outside 1..4.
 Result<PhrasePlan> makePlan(Structure s, int unitBars);
+// MG-621 owner amendment 2026-12-03 (sentence redesign under chord_snap): the basic idea one engine call reuses. The
+// first sentence fits it (per-material shift and per-note changes) and stores it; every later basic idea, repetition and
+// continuation fragment of the call restates it. Never persisted.
+struct SentenceTheme {
+    bool set = false;          // false until the first sentence of the engine call has been fitted
+    std::vector<Note> cell;    // the first basic-idea statement after the fit; onsets relative to its start
+};
+
 // Realises one plan instance starting at `startBar`; phrase.infeasible when the register holds no tonic or dominant.
 // With chord_snap on (MG-621) statements are shifted per material and `frozen`, when given, receives one flag per
-// returned note: true for statement notes (the note-level snap leaves them alone).
-Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng, std::vector<bool>* frozen = nullptr);
+// returned note: true for statement notes (the note-level snap leaves them alone). Plans with a continuation unit
+// (sentence, compound period) use the sentence design under chord_snap: the basic idea in `theme` (a local one when
+// null) is restated by every basic idea and repetition, the continuation is three fragments of its first half (the
+// third replaces the approach line), and each statement takes the exact or scale-step shift with the most strong-beat
+// chord tones. With chord_snap off `theme` is not used and the output is unchanged.
+Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng, std::vector<bool>* frozen = nullptr,
+                                  SentenceTheme* theme = nullptr);
 
 // Appends the eight MG-224 strategies (phrase_*). Called at the end of registerBuiltinStrategies.
 void registerPhraseArchitectureStrategies(GeneratorRegistry& r);

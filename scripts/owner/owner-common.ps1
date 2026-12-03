@@ -79,7 +79,14 @@ function Get-OwnerHostFacts {
 
 function Get-OwnerSha256 {
     param([Parameter(Mandatory = $true)][string]$Path)
-    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    # .NET instead of Get-FileHash: Windows PowerShell started from PowerShell 7 inherits its PSModulePath and cannot
+    # autoload Get-FileHash (Microsoft.PowerShell.Utility), and the owner scripts must work from either shell.
+    $stream = [System.IO.File]::OpenRead($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path))
+    try {
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try { $bytes = $sha.ComputeHash($stream) } finally { $sha.Dispose() }
+    } finally { $stream.Dispose() }
+    return -join ($bytes | ForEach-Object { $_.ToString('x2') })
 }
 
 # Release build tool (tests/tools or tests/gui target) by name under the build folder, or '' when it is not built.

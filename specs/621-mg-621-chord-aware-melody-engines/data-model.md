@@ -23,3 +23,12 @@
 
 ## Strong beat
 Onset exactly on beat index 0, or 2 (numerator 4), or 3 (numerator 6), of the bar containing it.
+
+## SentenceTheme (amendment 2026-12-03)
+| field | type | rule |
+|---|---|---|
+| set | bool | false until the first sentence of the engine call has been fitted |
+| cell | notes (relative onset, duration, pitch) | the first basic-idea statement after the D8 fit; restated by every basic idea, repetition and (first half) fragment of the call |
+
+Lifetime: one engine call (one track section); never persisted; only used with `chord_snap = 1` on plans with a
+continuation unit.

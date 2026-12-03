@@ -39,6 +39,14 @@
       }
     },
     {
+      "name": "windows-msvc-core-vs2022",
+      "inherits": "windows-msvc-core",
+      "displayName": "Windows x64 MSVC core only (no Qt, Visual Studio 2022)",
+      "description": "Same as windows-msvc-core for CI images with Visual Studio 2022 (owner 2026-12-03: the Debug core compile check runs in CI).",
+      "generator": "Visual Studio 17 2022",
+      "binaryDir": "${sourceDir}/build/windows-msvc-core-vs2022"
+    },
+    {
       "name": "windows-msvc-vs2022",
       "inherits": "windows-msvc",
       "displayName": "Windows x64 MSVC (Visual Studio 2022)",
@@ -61,6 +69,11 @@
     {
       "name": "windows-msvc-core-debug",
       "configurePreset": "windows-msvc-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-core-vs2022-debug",
+      "configurePreset": "windows-msvc-core-vs2022",
       "configuration": "Debug"
     },
     {

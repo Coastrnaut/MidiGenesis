@@ -34,3 +34,6 @@
 - Agent self-review 2026-12-02: all items judged to pass; 0 [NEEDS CLARIFICATION] markers. Parameter names
   (`chord_snap`, `density_mode`, `span`) and diagnostic codes are user-facing plan vocabulary, not implementation
   detail. Boxes are left unchecked for the lead's review (Round 5 rule).
+- Agent self-review 2026-12-03 (owner amendment, US6 / FR-014..FR-018 / SC-006): all items judged to pass; 0
+  [NEEDS CLARIFICATION] markers. Sentence vocabulary (basic idea, repetition, fragment, continuation) is the plan
+  author's musical vocabulary. Boxes left unchecked for the lead's review.

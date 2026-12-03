@@ -2,7 +2,7 @@
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony,
 voice leading, tension, rhythm, groove, texture, form, development, expression, audio preview, originality and
-prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->110 metrics
+prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->118 metrics
 (compared with the built `metric_tool` by the documentation checker); 39 of them form the frozen round-1 baseline.
 
 | Page | Contents |

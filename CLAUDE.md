@@ -39,9 +39,9 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
 - **Gates skip the Debug tests**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-build-release,core-test-release"`
-  (Debug and the Debug core are still built as compile checks; owner 2026-12-03: core tests run on the Release core
-  build, ~45 s instead of ~210 s). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"`
+  (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
+  of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release + the Qt-free core only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
