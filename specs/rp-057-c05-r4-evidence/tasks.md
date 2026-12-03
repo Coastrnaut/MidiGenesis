@@ -86,7 +86,7 @@ MVP = US1 (music link). Then US2, US3.
 
 ## Phase 9: Convergence
 
-- [ ] T023 Lead: accept or cap the C05-R4 link count in docs/lab/paper/lit/C05.json (6 entries: 4 countable ReAct, MAST, Who&When, AI Chains; 2 context Cococo analogy and AGDebugger mixed, moved from contrary per review-round3-C05) against FR-006's limit of 5 (contradicts)
+- [X] T023 Lead: accept or cap the C05-R4 link count in docs/lab/paper/lit/C05.json (6 entries: 4 countable ReAct, MAST, Who&When, AI Chains; 2 context Cococo analogy and AGDebugger mixed, moved from contrary per review-round3-C05) against FR-006's limit of 5 (contradicts)
 
 ## Phase 10: Convergence
 
@@ -100,3 +100,13 @@ MVP = US1 (music link). Then US2, US3.
 - [X] T031 Restate AI Chains in reasons[3].links as qualitative attribution by inspection without counts per redteam-C05 R4 overstated_links (partial)
 - [X] T032 Apply verdict concede: replace reasons[3].revised_text with coarse-classification wording (step attribution unreliable, labels noisy, reasoning text not causal); log in wording_log; rewrite argument_note (<= 4 sentences) per redteam-C05 R4 verdict/proposed_wording (contradicts)
 - [X] T033 Write reasons[3].redteam_response covering every R4 audit item, the link-vs-contrary balance and base rate (6:1 to counted 4 : 7), verdict and must_answer; add screening rows and a search-log entry; validate docs/lab/paper/lit/C05.json per brief (missing)
+
+## Phase 11: Convergence
+
+- [X] T034 CRITICAL: Restore source_url (versioned arXiv PDF URL verified against docs/pdf copy, sha256 recomputed) on the MAST (arxiv:2503.13657) and ReAct (arxiv:2210.03629) C05-R4 entries in docs/lab/paper/lit/C05.json per review-round4-C05 provenance_regression and brief "Never break counting" (contradicts)
+- [X] T035 Resolve T023 by capping C05-R4.links at 5: move ReAct (context per review-round4-C05) and Cococo (labelled music analogy) to a context list, keep MAST, Who&When, AI Chains, AGDebugger, and move Repair or Resample from contrary to links per review-round4-C05 t023_recommendation and FR-006 (contradicts)
+- [X] T036 Rewrite the Repair or Resample entry with its human step-attribution data (Sec 4.3: three annotators, exact node agreement 73.88%, 95.90% for two of three, Fleiss kappa 0.62 category / 0.81 node type; agreement not accuracy; 21.08% final labels changed; Fig 1 single illustrative case) and correct RT4-06 and RT4-11 per review-round4-C05 links arxiv:2608.25920 (contradicts)
+- [X] T037 Fix MAST wording ('three expert annotators' during taxonomy development; 0.79 round annotators and trace count not stated) and correct RT4-07 per review-round4-C05 links arxiv:2503.13657 (contradicts)
+- [X] T038 Put Claude-Sonnet-4 40.65% in the AgenTracer finding (drop worker_correction) and add agent-level accuracy 37.9-56.9% handcrafted / 37.3-66.7% automated per review-round4-C05 contrary_reviews arxiv:2509.03312 (partial)
+- [X] T039 Fix the Zenodo label-audit bearing (dataset gap cannot isolate a taxonomy effect; only the 13.5% empty labels show noise) and correct RT4-01; fix the Wallat entailment label (direct) per review-round4-C05 contrary_reviews (partial)
+- [X] T040 Adopt the reviewer's r4_revised_text (human node agreement 74%, kappa 0.62; MAST expert annotators), log in wording_log, rewrite argument_note (<= 4 sentences, counted links) and correct RT4-09 counts per review-round4-C05 because_tests R4, argument_notes C05-R4, redteam_response_review RT4-09 (contradicts)
