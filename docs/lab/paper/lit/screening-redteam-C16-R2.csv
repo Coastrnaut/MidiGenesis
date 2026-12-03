@@ -1,0 +1,373 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+doi:10.1002/med4.70002,"Toward the Comprehensive Evaluation of Medical Text Generation by Large Language Models: Programmatic Metrics, Human Assessment, and Large Language Models Judgment",2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerjcs.1196/table-2,Table 2: Results of objective evaluation metrics.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.5220/0013400500003911,Towards High-Fidelity ECG Generation: Evaluation via Quality Metrics and Human Feedback,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.18653/v1/2022.gem-1.40,Assessing Inter-metric Correlation for Multi-document Summarization Evaluation,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.18653/v1/2026.gem-main.88,ReproHum #0031–01: Reproducing a Human Readability Evaluation for Question–Answer Generation Systems,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1101/2024.03.20.24304620,Development of a Human Evaluation Framework and Correlation with Automated Metrics for Natural Language Generation of Medical Diagnoses,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.18653/v1/2022.gem-1.24,Human perceiving behavior modeling in evaluation of code generation models,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.1145/3786175.3788347,Multicalibration for LLM-based Code Generation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1167/4.4.7,Predicting subjective judgment of best focus with objective image quality metrics,2004,C16-R2,irrelevant,exclude,off-topic
+doi:10.1121/10.0015745,Performance evaluation of automotive Hands-free microphones using subjective and objective metrics and their correlation,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9780203975343-13,"Art, Judgment and Belief: Towards the Condition of Music",2005,C16-R2,irrelevant,exclude,off-topic
+doi:10.5220/0005280603090317,Objective and Subjective Metrics for 3D Display Perception Evaluation,2015,C16-R2,irrelevant,exclude,off-topic
+doi:10.1117/12.2568490.6181971301001,[no title],,C16-R2,irrelevant,exclude,off-topic
+doi:10.18653/v1/2021.gem-1.2,Human Perception in Natural Language Generation,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.1504/ijict.2026.10076785,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,C16-R2,irrelevant,exclude,"title only, no abstract or evaluation detail retrievable"
+doi:10.1504/ijict.2026.152436,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,C16-R2,irrelevant,exclude,"title only, no abstract or evaluation detail retrievable"
+doi:10.2316/p.2010.674-008,A Two-Layer Approach for Multi-Track Segmentation of Symbolic Music,2010,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icassp48485.2024.10448249,Multi-View Midivae: Fusing Track- and Bar-View Representations for Long Multi-Track Symbolic Music Generation,2024,C16-R2,irrelevant,exclude,"title only, no abstract or evaluation detail retrievable"
+doi:10.70517/ijhsa47187,M2S-GAN: A Cross-Track Attention-Based Transformer Model for Multi-Track Music Generation with Music Theory Constraints,2025,C16-R2,irrelevant,exclude,"title only, no abstract or evaluation detail retrievable"
+doi:10.1109/icassp55912.2026.11463443,ViTex: Visual Texture Control for Multi-Track Symbolic Music Generation via Discrete Diffusion Models,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1609/aaai.v32i1.11312,MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment,2018,C16-R2,mixed,include,
+doi:10.1093/gmo/9781561592630.article.j454100,Track,2003,C16-R2,irrelevant,exclude,off-topic
+doi:10.1145/3527927.3535200,Calliope: A Co-creative Interface for Multi-Track Music Generation,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/ultsym.2000.922534,On evaluation of inter-channel interaction in multi-track SAW devices,,C16-R2,irrelevant,exclude,off-topic
+doi:10.24963/ijcai.2023/652,Q&amp;A: Query-Based Representation Learning for Multi-Track Symbolic Music re-Arrangement,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781350932319,Track 34 Monophonic music: “Monophonia” by J.G. Wilson,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/he/9780198787570.003.3375,29. Multi-track,2017,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/he/9780198823100.003.3375,29. Multi-Track,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/he/9780198747673.003.3375,29. Multi-track,2016,C16-R2,irrelevant,exclude,off-topic
+arxiv:1709.06298,MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment,2017,C16-R2,mixed,include,
+doi:10.5771/9780810886407-7,Chapter 3 Our Usual Musical Menu Is Melody with Subsidiary Accompaniment,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.1525/mp.2022.40.2.89,Veridical and Schematic Memory for Harmony in Melody-and-Accompaniment Textures,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.5771/9780810886407-61,Chapter 11 Melody and Harmony in Notation,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/oso/9780190051105.003.0008,Melody and Accompaniment,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781315261126-11,Harmony and Accompaniment in Village Style,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.5771/9780810886407-5,"Chapter 2 Harmony, Unlike Melody, Is Pure Only in Theory",2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.5771/9780810886407-25,Chapter 7 East Is East Is Melody; West Is West Is Harmony,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/ism63611.2024.00024,Homophonic Music Composition Using a GAN and LSTM Pipeline for Melody and Harmony Generation,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/smc53654.2022.9945549,Homophonic Music Composition Using Pipelined LSTMs for Melody and Harmony Generation,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003570530-48,Melody,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.5771/9780810886407-31,Chapter 8 The Universal Patterns of Melody: Melody Types,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/j.ctv1nxcvzf.10,Melody and Harmony,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.5622/illinois/9780252043956.003.0004,"Bob Dylan as Composer, I",2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003570530-49,Harmony,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1504/ijict.2026.10079459,Deep learning-driven vocal melody generation and simulation of polyphonic harmony arrangements,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2601.16150,Pay (Cross) Attention to the Melody: Curriculum Masking for Single-Encoder Melodic Harmonization,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1186/s13636-022-00267-2,A latent rhythm complexity model for attribute-controlled drum pattern generation,2023,C16-R2,supports,exclude,"polyphonic drum rhythm complexity measure within one drum part, not between parts"
+doi:10.1093/gmo/9781561592630.article.42826,Tonal space,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.28101,Tonal answer,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1162/leon_a_00769,The Serial Collaborator: A Meta-Pianist for Real-Time Tonal and Non-Tonal Music Generation,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.j130600,Drum fill,2003,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.08202,Drum-calls,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.l2275169,Board drum,2015,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.51418,Frame drum,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.j030600,Bass drum,2003,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.51419,Friction drum,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.51416,Goblet drum,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.52583,Kick drum,2001,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/9780429029745-12,Temporal Asynchrony in Epilepsy: The Ultimate Rhythmic Temporal Synchrony in the Epileptic Orgasm,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.4135/9781412950657.n224,Synchrony and Asynchrony,2003,C16-R2,irrelevant,exclude,off-topic
+doi:10.7554/elife.108613.1.sa0,Reviewer #2 (Public review): Multiscale dynamical characterization of cortical brain states: from synchrony to asynchrony,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1007/s00221-007-1127-5,Asynchrony from synchrony: long-range gamma-band neural synchrony accompanies perception of audiovisual speech asynchrony,2007,C16-R2,irrelevant,exclude,off-topic
+doi:10.2139/ssrn.7226259,The Relationship Between Unconscious Semantic Priming and Stimulus-Onset Asynchrony (SOA),2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.7554/elife.108613.1.sa1,Reviewer #1 (Public review): Multiscale dynamical characterization of cortical brain states: from synchrony to asynchrony,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.7554/elife.108613.1.sa2,eLife Assessment: Multiscale dynamical characterization of cortical brain states: from synchrony to asynchrony,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1038/s41598-019-39919-3,Synchrony and asynchrony between an epigenetic clock and developmental timing,2019,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj.1873/fig-1,Figure 1: Distributions of eyeblink onset asynchrony across participants.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/beheco/arh057,"Synchrony, asynchrony, and temporally random mating: a new method for analyzing breeding synchrony",2004,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fnint.2014.00092,Content congruency and its interplay with temporal synchrony modulate integration between rhythmic audiovisual streams,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/noe0824706326.ch381,Synchrony and Asynchrony Plantings,2002,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/0304-3975(96)80117-4,Categories for synchrony and asynchrony,1995,C16-R2,irrelevant,exclude,off-topic
+doi:10.1098/rsos.241501/v2/review2,"Review for ""Beyond perfect synchrony: shared interpersonal rhythmic timing enhances self-other merging judgements""",2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.31234/osf.io/pjvke,Neural representations of observed interpersonal synchrony/asynchrony in the social perception network,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9798216529736.ch09,Bass and Drum Synergy,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.3998/mpub.6047957.cmp.38,"Prince, ""Family Name,"" drum &amp; bass ostinato",,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781350975279,Drum Bass,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003585169-14,Drum groove creation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.a2256374,Drum ’n’ bass,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.1525/mp.2016.34.2.123,The Asymmetrical Influence of Timing Asynchrony of Bass Guitar and Drum Sounds on Groove,2016,C16-R2,opposes,exclude,no open-access full text (bass-drum asynchrony and groove)
+doi:10.3998/mpub.6047957.cmp.23,"Prince, ""When Doves Cry,"" drum machine ostinato and hypothetical bass groove",,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9798216529736.ch01,A Passion for the Groove,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003585169-13,Groove amalgamation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9798216434443.ch-005,Miking the Bass Drum,2015,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003585169-12,Creating linear drum grooves,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.31219/osf.io/g7xs5_v1,"The Lucerne Groove Library: An audio stimulus corpus of 444 short Western popular music drum and bass patterns with behavioural, structural, and audio measurements",2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/oed/5439502461,"drum and bass, n.",2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9798216529736.ch12,Solo Bass Arranging: An Introducion,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj-cs.3539/supp-2,"Supplemental Information 2: Jupyter notebook describing the implementation of a Random Forest-based machine learning model, detailing feature preparation, model training, and performance evaluation, used as a baseline comparison in the study.",,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerjcs.677/fig-17,Figure 17: Comparative results of evaluation measures in comparison with baseline approaches.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.18699/bgrs/sb-2022-044,Massive comparison of the ‘genomic’ and ‘shuffled’ background set generation approaches for efficiency of de novo motif search in A. thaliana ChIP-seq data,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.18699/sbb-2022-044,Massive comparison of the ‘genomic’ and ‘shuffled’ background set generation approaches for efficiency of de novo motif search in A. thaliana ChIP-seq data,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.5920/jcms.1255,The music box operad: Random generation of musical phrases from patterns,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj-cs.2721/table-8,Table 8: Performance comparison of the proposed model with baseline models across evaluation metrics.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.2139/ssrn.7264680,"Can AI Close the Grant Funding Gap? A Multi-Agent LLM System for Automated Grant Application Generation with Blind Expert Evaluation, Single-Agent Baseline Comparison, and Design Science Research Framework",2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj-cs.3829/table-5,Table 5: The evaluation results of GS-Swin Transformer and baseline comparison models on test set.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.7554/elife.31035.008,"Figure 3—figure supplement 2. Significance of the PR-AUC value reported for all conditions with at least 5% of the tested strains showing a sick phenotype, against the distribution of three randomization strategies.",,C16-R2,irrelevant,exclude,off-topic
+doi:10.70675/30c51604z0a2dz431ezbb41z84ce6424a006,Random Generation for the Performance Evaluation of Scheduling Algorithms,,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerjcs.677/table-5,"Table 5: Social media dataset F1, Precision, Recall and Average accuracy statistics: comparison with baseline approaches evaluation measures.",,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerjcs.677/table-3,"Table 3: Amazon Dataset F1, Precision,Recall and Average accuracy statistics: comparison with baseline approaches evaluation measures results.",,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj-cs.3829/table-6,Table 6: The evaluation results of GS-Swin Transformer and grid-search-optimized baseline comparison models on test set.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.15587/1729-4061.2024.314808,"Generation, evaluation and comparison of DNA-based (pseudo) random sequences",2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1063/1.3644242,Localization in shuffled lattice random-fill structures,2011,C16-R2,irrelevant,exclude,off-topic
+doi:10.5920/jcms.2017.12,Limitations from Assumptions in Generative Music Evaluation,2017,C16-R2,mixed,exclude,"creativity-evaluation assumptions, not cross-part metrics"
+doi:10.1016/0167-739x(93)90003-8,"The Japanese national Fifth Generation project: Introduction, survey, and evaluation",1993,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/0167-739x(87)90038-0,The scope and limitations of first generation expert systems,1987,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781315091792-7,Chapter Seven: Instrumental Music (1): the Founding Generation,2017,C16-R2,irrelevant,exclude,off-topic
+doi:10.14264/3e7140b,"The solo piano music of Australia's ""younger generation"" composers : a stylistic survey",,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781315091792-14,Chapter Fourteen: Instrumental Music (3): the Post-World War 1 Generation,2017,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/s0167-739x(97)00041-1,Overcoming the limitations of the traditional loop parallelization,1998,C16-R2,irrelevant,exclude,off-topic
+doi:10.18653/v1/2021.gem-1.9,Human Evaluation of Creative NLG Systems: An Interdisciplinary Survey on Recent Papers,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/j.future.2015.10.015,"Software defined cloud: Survey, system and evaluation",2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.1080/23761199.2018.1445823,Can Turkish-Armenian music diplomacy emulate the Turkish-Greek example?: prospects and limitations,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/j.future.2004.10.004,Exploring practical limitations of TCP over transatlantic networks,2005,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/0167-739x(87)90040-9,Results of survey on trends in expert systems in Japan,1987,C16-R2,irrelevant,exclude,off-topic
+doi:10.54097/00mxxz05,Creative Demands and Practical Limitations of Controllable Music Generation from the Human Perception Perspective,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1037/pmu0000218.supp,Supplemental Material for Music Conducting Functions: A Mixed-Methods Evaluation of Theory and Survey Validity,2018,C16-R2,irrelevant,exclude,off-topic
+arxiv:2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,C16-R2,opposes,include,
+arxiv:2506.05104,Survey on the Evaluation of Generative Models in Music,2025,C16-R2,mixed,exclude,general evaluation survey; weaker than included metric survey arXiv:2509.00051 for cross-part metrics
+arxiv:2409.09378,Prevailing Research Areas for Music AI in the Era of Foundation Models,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2409.03715,Applications and Advances of Artificial Intelligence in Music Generation:A Review,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2411.13577,WavChat: A Survey of Spoken Dialogue Models,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2501.15177,Audio-Language Models for Audio-Centric Tasks: A Systematic Survey,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2506.10274,Discrete Audio Tokens: More Than a Survey!,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerj-cs.4186/table-4,Table 4: Per-seed test-set generation metrics.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/ats56056.2022.00031,Two-Dimensional Test Generation Objective,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.24425/aoa.2025.154824,Listening Effort in Reverberant Rooms: A Comparative Study of Subjective Perception and Objective Acoustic Metrics,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/3344320,Introduction to Music Appreciation: An Objective Approach to Listening,1961,C16-R2,irrelevant,exclude,off-topic
+doi:10.5220/0005857601720180,Source and Test Code Size Prediction - A Comparison between Use Case Metrics and Objective Class Points,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/telfor.2012.6419445,Impulse response of listening rooms influence on the objective characteristics of electrical music,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/iccchina.2012.6356906,The Perceptual Objective Listening Quality Assessment algorithm in telecommunication: Introduction of ITU-T new metrics POLQA,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/gmo/9781561592630.article.a2240755,Easy listening,2013,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/test.1988.207873,Delay test generation. I. Concepts and coverage metrics,,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/3345090,Feasibility of Tracking Musical form as a Cognitive Listening Objective,1973,C16-R2,irrelevant,exclude,off-topic
+doi:10.1007/978-3-319-68480-2_12,World Music: Listening to Steve Reich Listening to Africa; Listening to György Ligeti Listening to Reich,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/3344937,A Graduate Level Listening Test in Music History and Analysis,1976,C16-R2,irrelevant,exclude,off-topic
+doi:10.1017/cbo9780511626913.005,Test generation and coverage metrics,2009,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/app13063567,Methods of Automated Music Comparison Based on Multi-Objective Metrics of Network Similarity,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/3331295,Introduction to Music Appreciation: An Objective Approach to Listening,1970,C16-R2,irrelevant,exclude,off-topic
+doi:10.5622/illinois/9780252043949.003.0004,Syncopation and Color,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.3366/edinburgh/9781474447546.003.0011,City Rhythms: An Approach to Urban Rhythm Analysis,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/acprof:oso/9780195340051.003.0007,Wolf: Syncopation and the Rhythms of Speech,2010,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9798216407768.ch-009,Rhythms and Rhythm Patterns,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781350001787.ch-008,Diminished and Augmented Intervals; Rhythm: Syncopation,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1385/1-59745-257-2:29,Statistical Analysis of Biological Rhythm Data,,C16-R2,irrelevant,exclude,off-topic
+doi:10.64058/fads.26.01.10satsr,Syncopation and the Syncopated Rhythm,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781350981416,Syncopation,2013,C16-R2,irrelevant,exclude,off-topic
+doi:10.1080/09291019509360334,Rhythms and autocorrelation analysis,1995,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781350978799,Syncopation,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/9781351247771-39,Evolution and Phylogenetic Analysis of Musical Rhythms,2019,C16-R2,irrelevant,exclude,off-topic
+doi:10.1515/9781474447560-013,8 City Rhythms: An Approach to Urban Rhythm Analysis,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003331155-12,Syncopation,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9781003570530-8,Syncopation in Compound Meters,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9780429275814-8,Syncopation in Compound Meters,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1609/aaai.v39i23.34680,Drop the Beat! Freestyler for Accompaniment Conditioned Rapping Voice Generation,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/jj.28174253.16,The Universal Drum,2009,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/oed/1080023311,"drum beat, n.",2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.32614/cran.package.drumr,drumr: Turn R into a Drum Machine,2019,C16-R2,irrelevant,exclude,off-topic
+doi:10.14445/23488379/ijeee-v10i2p101,Automatic Drum Beat Generation using GAN,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/engproc2024068025,Enabling Diffusion Model for Conditioned Time Series Generation,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.26686/wgtn.16934443,"Transforming Dalit Identity: Ancient Drum Beat, New Song",,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/j.ctv1fx4hcd.10,Beat! Beat! Drums!” (from Drum-Taps),2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.4324/9780080547565-5,From the beat of the distant drum …,2012,C16-R2,irrelevant,exclude,off-topic
+doi:10.55277/researchhub.p8g6e6c0.1,Online Read Ebook The Beat I Drum by Dusti Bowling,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.31390/gradschool_dissertations.4088,"""Beat the drum ecclesiastic"":  Gilbert Sheldon and the settlement of Anglican orthodoxy",,C16-R2,irrelevant,exclude,off-topic
+doi:10.5040/9781501367304.ch-006,"Turn the Beat Around: Eno, Disco, and the Drum Machine",2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/9781908911025-48,"The beat, beat, beat of the drum: the discovery of circulation and the tools to measure it",2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.2307/40123043,Drum Beat,1968,C16-R2,irrelevant,exclude,off-topic
+doi:10.1016/b978-0-240-51973-9.50004-5,From the beat of the distant drum …,2007,C16-R2,irrelevant,exclude,off-topic
+arxiv:2210.06007,JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE,2022,C16-R2,supports,exclude,"audio beat-conditioned drum accompaniment; matches the claim's own audio example, adds no opposing evidence"
+doi:10.25236/ajcis.2025.081005,Theory Structured Harmonic Embeddings for Chord Conditioned Melody Generation,2025,C16-R2,supports,exclude,chord-conditioned melody; harmonic only
+doi:10.3390/math11081915,MelodyDiffusion: Chord-Conditioned Melody Generation Using a Transformer-Based Diffusion Model,2023,C16-R2,supports,exclude,"chord-conditioned melody; harmonic only, no baseline check"
+doi:10.1186/s13636-023-00288-5,Variational Autoencoders for chord sequence generation conditioned on Western harmonic music complexity,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icassp49357.2023.10096398,Chord-Conditioned Melody Harmonization With Controllable Harmonicity,2023,C16-R2,supports,exclude,same work as arXiv:2202.08423
+doi:10.1109/ism.2020.00040,Melody-Conditioned Lyrics Generation with SeqGANs,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/smartnets69662.2026.11604687,TextQ-Melody: Semantically-Conditioned Quantum Variational Circuits for Text-to-Melody Generation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/nabic.2014.6921876,Automatic melody generation considering chord progression by genetic algorithm,2014,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/access.2021.3065831,Chord Conditioned Melody Generation With Transformer Based Decoders,2021,C16-R2,supports,exclude,chord-conditioned melody; harmonic only
+doi:10.1109/access.2025.3589525,Style-VT: Style Conditioned Chord Generation by Variational Transformer With Chord Substitution,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1186/s13636-023-00314-6,Generating chord progression from melody with flexible harmonic rhythm and controllable harmonic density,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.20855/ijav.2026.31.32261,Guitar Chord Music Generation Based on Melody Constraints and Transformer Generation Network,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.24425/ijet.2024.149516,Sofcomputing approach to melody generation based on harmonic analysis,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.2139/ssrn.5497488,S M NAZMUZ SAKIB VERTEX–CHORD CONSTANT IN LINE GEOMETRY: SMALL-CHORD ASYMPTOTICS AND A HARMONIC CHORD LAW,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.21437/interspeech.2024-1837,An End-to-End Approach for Chord-Conditioned Song Generation,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.32604/iasc.2023.027165,Main Melody Configuration and Chord Algorithm for Relaxing Music Generation,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2002.02393,Continuous Melody Generation via Disentangled Short-Term Representations and Structural Conditions,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2611.38263,When Good Harmony Is Not Enough: Preserving Human Intention in Explainable Music Generation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.70675/cfdfcdaaz4844z47bczb4cbze6a2ecfc4ac7,Representation learning for symbolic music,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icassp55912.2026.11463020,MuseTok: Symbolic Music Tokenization for Generation and Semantic Understanding,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1145/3746278.3759377,Symbolic Music Generation with Adaptive Representation Alignment in Texture,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/mmrp.2019.00022,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,C16-R2,irrelevant,exclude,off-topic
+doi:10.4018/978-1-59904-150-6.ch002,MPEG Symbolic Music Representation,2008,C16-R2,irrelevant,exclude,off-topic
+doi:10.52202/085713-0496,Unifying Symbolic Music Arrangement: Track-Aware Reconstruction and Structured Tokenization,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.52202/085713-0375,GPSToken: Gaussian Parameterized Spatially-adaptive Tokenization for Image Representation and Generation,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.15663/wje.v13i1.287,Music to measure: Symbolic representation in children’s composition,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.7717/peerjcs.1704/fig-7,Figure 7: Results comparison for tokenization.,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1145/3746278.3759392,SyMuRBench: Benchmark for Symbolic Music Representations,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.4018/978-1-4666-2497-9.ch005,Chronicle,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/oso/9780197578841.003.0002,"Music, Space, and Symbolic Communication in Bach’s Installation Cantatas",2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.1177/20592043231216254,Mel2Word: A Text-Based Melody Representation for Symbolic Music Analysis,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,C16-R2,supports,exclude,harmony-constrained generation; harmonic only
+arxiv:2609.33757,YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2604.09054,HAFM: Hierarchical Autoregressive Foundation Model for Music Accompaniment Generation,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2610.38252,A Tutorial on Generative Models for Music Audio,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icme59968.2025.11210239,Addressing Emotion Bias in Music Emotion Recognition and Generation with Frechet Audio Distance,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icassp48485.2024.10446663,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1021/acs.jcim.6c02441.s001,Frechet ChemNet Distance Is Blind to Double-Bond Stereochemistry,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1021/acs.jcim.6c02441.s002,Frechet ChemNet Distance Is Blind to Double-Bond Stereochemistry,,C16-R2,irrelevant,exclude,off-topic
+doi:10.5220/0011798100003414,Classification of HCI Datasets Using Information Fusion and Weighted Frechet Distance,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.5220/0009178703420347,Detecting Neonatal Seizures using Short Time Fourier Transform and Frechet Distance,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icassp55912.2026.11464031,Understanding Frechet Speech Distance for Synthetic Speech Quality Evaluation,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.15330/ms.48.2.165-170,Frechet distance between weighted rooted trees,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.15330/ms.50.1.88-92,Gromov-Frechet distance between metric curves,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.1021/acs.jcim.8b00234.s001,Frechet ChemNet Distance: A Metric for Generative Models for Molecules in Drug Discovery,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/icip49359.2023.10222893,MDFD: Study of Distributed Non-IID Scenarios and Frechet Distance-Based Evaluation,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/9781315215006-3,Reliability and Reliability Evaluation,2018,C16-R2,irrelevant,exclude,off-topic
+doi:10.1201/b16836-4,Reliability and Reliability Evaluation,2000,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/oxfordhb/9780190248093.013.38,Challengesto Reliability and Validity in the Evaluation of Music Teaching,2019,C16-R2,irrelevant,exclude,off-topic
+doi:10.1109/nssmic.2014.7430957,Frechet distance for model observer training data selection,2014,C16-R2,irrelevant,exclude,off-topic
+arxiv:2504.21815,From Aesthetics to Human Preferences: Comparative Perspectives of Evaluating Text-to-Music Systems,2025,C16-R2,opposes,exclude,"audio text-to-music metric inconsistency, not cross-part; covered by arXiv:2509.00051"
+arxiv:2611.00685,Text-to-music Generation via Structured Captions AND Interpretable Evaluation,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2511.17323,MusicAIR: A Multimodal AI Music Generation Framework Powered by an Algorithm-Driven Core,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2506.19085,Benchmarking Music Generation Models and Metrics via Human Preference Studies,2025,C16-R2,opposes,exclude,"audio text-to-music metric-human correlation, not cross-part; general point covered by arXiv:2509.00051"
+arxiv:2511.07268,"Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",2025,C16-R2,mixed,exclude,"solo piano, single-track metrics; no cross-part relation"
+arxiv:2503.21254,Vision-to-Music Generation: A Survey,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2508.19251,MuSpike: A Benchmark and Evaluation Framework for Symbolic Music Generation with Spiking Neural Networks,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2512.10264,MR-FlowDPO: Multi-Reward Direct Preference Optimization for Flow-Matching Text-to-Music Generation,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2409.07450,VMAS: Video-to-Music Generation via Semantic Alignment in Web Music Videos,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2601.07237,The ICASSP 2026 Automatic Song Aesthetics Evaluation Challenge,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2402.00282,PAM: Prompting Audio-Language Models for Audio Quality Assessment,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2507.01022,Workflow-Based Evaluation of Music Generation Systems,2025,C16-R2,mixed,exclude,"workflow evaluation, not cross-part metrics"
+arxiv:2406.10970,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2603.01101,SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music Generation,2026,C16-R2,supports,include,
+arxiv:2501.06959,Sanidha: A Studio Quality Multi-Modal Dataset for Carnatic Music,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2204.09917,SinTra: Learning an inspiration model from a single multi-track music segment,2022,C16-R2,supports,exclude,single-segment multi-track model; no metric-validity test
+arxiv:2510.00395,SAGE-Music: Low-Latency Symbolic Music Generation via Attribute-Specialized Key-Value Head Sharing,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2008.07703,PopMAG: Pop Music Accompaniment Generation,2020,C16-R2,supports,exclude,multi-track accompaniment harmony metrics; not a metric-validity study
+arxiv:2202.05528,MusIAC: An extensible generative framework for Music Infilling Applications with multi-level Control,2022,C16-R2,supports,exclude,control tokens move pitch/rhythm metrics; per-track metrics
+arxiv:2604.09721,Jamendo-MT-QA: A Benchmark for Multi-Track Comparative Music Question Answering,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2504.14071,"Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2008.02480,Mixing-Specific Data Augmentation Techniques for Improved Blind Violin/Piano Source Separation,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2506.13001,Adaptable Symbolic Music Infilling with MIDI-RWKV,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2508.05306,Estimating Musical Surprisal from Audio in Autoregressive Diffusion Model Noise Spaces,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2408.02514,Stem-JEPA: A Joint-Embedding Predictive Architecture for Musical Stem Compatibility Estimation,2024,C16-R2,supports,exclude,audio stem compatibility retrieval; audio
+arxiv:2604.09371,Discrete Token Modeling for Multi-Stem Music Source Separation with Language Models,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2009.04172,Multiple F0 Estimation in Vocal Ensembles using Convolutional Neural Networks,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2602.03523,D3PIA: A Discrete Denoising Diffusion Model for Piano Accompaniment Generation From Lead sheet,2026,C16-R2,supports,exclude,"lead-sheet conditioned accompaniment; harmonic conditioning, not read in full"
+arxiv:2503.06346,Accompaniment Prompt Adherence: A Measure for Evaluating Music Accompaniment Systems,2025,C16-R2,supports,include,
+arxiv:1812.10906,A Framework for Automated Pop-song Melody Generation with Piano Accompaniment Arrangement,2018,C16-R2,irrelevant,exclude,off-topic
+arxiv:2404.16969,COCOLA: Coherence-Oriented Contrastive Learning of Musical Audio Representations,2024,C16-R2,mixed,include,
+arxiv:2404.09313,Text-to-Song: Towards Controllable Music Generation Incorporating Vocals and Accompaniment,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2005.10841,TripleK: A Mathematica package for evaluating triple-K integrals and conformal correlation functions,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2607.01287,Adaptive Companionship for Group-Following Robots: Handling Dynamically Changing Group Formations,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:1011.2447,Efficient Tree-Amplitudes in N=4: Automatic BCFW Recursion in Mathematica,2010,C16-R2,irrelevant,exclude,off-topic
+arxiv:2306.08620,Anticipatory Music Transformer,2023,C16-R2,mixed,exclude,"infilling/accompaniment control; human evaluation, no cross-part metric validity test"
+arxiv:2002.03082,RL-Duet: Online Music Accompaniment Generation Using Deep Reinforcement Learning,2020,C16-R2,supports,exclude,learned reward for accompaniment; not a metric-validity study
+arxiv:2208.14750,Harmonization and Evaluation; Tweaking the Parameters on Human Listeners,2022,C16-R2,irrelevant,exclude,off-topic
+arxiv:2601.00943,PhyEduVideo: A Benchmark for Evaluating Text-to-Video Models for Physics Education,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2604.07612,Towards Real-Time Human-AI Musical Co-Performance: Accompaniment Generation with Latent Diffusion Models and MAX/MSP,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2406.11143,Scorecards for Synthetic Medical Data Evaluation and Reporting,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:1706.09088,Modeling Musical Context with Word2vec,2017,C16-R2,irrelevant,exclude,off-topic
+arxiv:1012.0652,Collective Phase Chaos in the Dynamics of Interacting Oscillator Ensembles,2010,C16-R2,irrelevant,exclude,off-topic
+arxiv:1103.6194,Dynamics of multi-frequency oscillator ensembles with resonant coupling,2011,C16-R2,irrelevant,exclude,off-topic
+arxiv:1709.06967,Synchronization in Kuramoto-Sakaguchi ensembles with competing influence of common noise and global coupling,2017,C16-R2,irrelevant,exclude,off-topic
+arxiv:2107.05009,PocketVAE: A Two-step Model for Groove Generation and Control,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2301.01162,Language Models are Drummers: Drum Composition with Natural Language Pre-Training,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2605.10281,Drum Synthesis from Expressive Drum Grids via Neural Audio Codecs,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2004.00188,Improving Perceptual Quality of Drum Transcription with the Expanded Groove MIDI Dataset,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2202.04464,Conditional Drums Generation using Compound Word Representations,2022,C16-R2,mixed,include,
+arxiv:2505.08203,Not that Groove: Zero-Shot Symbolic Music Editing,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2609.04224,Beyond SDR: How Music Source Separation Reshapes Rhythm-Relevant Signal Properties,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2610.33974,Music of the Deep: An acoustic blueprint of sperm whale codas,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:1907.07897,Neural Shuffle-Exchange Networks -- Sequence Processing in O(n log n) Time,2019,C16-R2,irrelevant,exclude,off-topic
+arxiv:2011.06801,"A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",2020,C16-R2,mixed,exclude,broad generation survey; evaluation section superseded by arXiv:2509.00051
+arxiv:2211.09124,A Review of Intelligent Music Generation Systems,2022,C16-R2,mixed,exclude,broad review; superseded by arXiv:2509.00051
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2018,C16-R2,irrelevant,exclude,off-topic
+arxiv:2507.03599,MusGO: A Community-Driven Framework For Assessing Openness in Music-Generative AI,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2112.09401,AI-Empowered Persuasive Video Generation: A Survey,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2605.14765,Persian MusicGen: A Large-Scale Dataset and Culturally-Aware Generative Model for Persian Music,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2605.21538,"Academic Text-to-Music Grand Challenge: Datasets, Baselines, and Evaluation Methods",2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2407.03648,High Fidelity Text-Guided Music Editing via Single-Stage Flow Matching,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2008.01291,Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2511.09090,Diff-V2M: A Hierarchical Conditional Diffusion Model with Explicit Rhythmic Modeling for Video-to-Music Generation,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2506.07634,SongBloom: Coherent Song Generation via Interleaved Autoregressive Sketching and Diffusion Refinement,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2208.05162,Controlling Perceived Emotion in Symbolic Music Generation with Monte Carlo Tree Search,2022,C16-R2,irrelevant,exclude,off-topic
+arxiv:2601.14786,Training-Efficient Text-to-Music Generation with State-Space Modeling,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2209.00291,Generating Coherent Drum Accompaniment With Fills And Improvisations,2022,C16-R2,mixed,include,
+arxiv:1809.06127,DeepDrum: An Adaptive Conditional Neural Network,2018,C16-R2,mixed,exclude,early conditional drum LSTM; superseded by included Makris 2022 (same group)
+arxiv:2601.02357,DARC: Drum accompaniment generation with fine-grained rhythm control,2026,C16-R2,supports,exclude,"audio drum stem generation with rhythm prompts; audio, not read in full"
+arxiv:2509.05145,Exploring Situated Stabilities of a Rhythm Generation System through Variational Cross-Examination,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2008.02791,Few-Shot Drum Transcription in Polyphonic Music,2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2202.08423,Chord-Conditioned Melody Harmonization with Controllable Harmonicity,2022,C16-R2,supports,exclude,chord-conditioned harmonization; harmonic only
+arxiv:2511.08755,Chord-conditioned Melody and Bass Generation,2025,C16-R2,mixed,include,
+arxiv:1710.02280,Generating Nontrivial Melodies for Music as a Service,2017,C16-R2,irrelevant,exclude,off-topic
+arxiv:2109.00663,Controllable deep melody generation via hierarchical music structure representation,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2108.00378,SurpriseNet: Melody Harmonization Conditioning on User-controlled Surprise Contours,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2111.12986,A-Muze-Net: Music Generation by Composing the Harmony based on the Generated Melody,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2506.15548,Versatile Symbolic Music-for-Music Modeling via Function Alignment,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2208.05697,Re-creation of Creations: A New Paradigm for Lyric-to-Melody Generation,2022,C16-R2,irrelevant,exclude,off-topic
+arxiv:2306.03718,Emotion-Conditioned Melody Harmonization with Hierarchical Variational Autoencoder,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2412.00325,MusicGen-Chord: Advancing Music Generation through Chord Progressions and Interactive Web-UI,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:1703.10847,MidiNet: A Convolutional Generative Adversarial Network for Symbolic-domain Music Generation,2017,C16-R2,irrelevant,exclude,off-topic
+arxiv:2409.06307,An End-to-End Approach for Chord-Conditioned Song Generation,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2609.34735,From Human Narrative to Harmonic Structure: A Human-Centered Investigation of Algorithmic Music Generation through the Chord Wheel Diagram,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2307.10304,Polyffusion: A Diffusion Model for Polyphonic Score Generation with Internal and External Controls,2023,C16-R2,supports,exclude,"chord/texture controls; harmonic, not a metric-validity study"
+arxiv:2310.17202,miditok: A Python package for MIDI file tokenization,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2408.01180,Nested Music Transformer: Sequentially Decoding Compound Tokens in Symbolic Music and Audio Generation,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2304.08953,From Words to Music: A Study of Subword Tokenization Techniques in Symbolic Music Generation,2023,C16-R2,mixed,exclude,"tokenization changes structure metrics; representation sensitivity, not cross-part"
+arxiv:2010.08091,"PiRhDy: Learning Pitch-, Rhythm-, and Dynamics-aware Embeddings for Symbolic Music",2020,C16-R2,irrelevant,exclude,off-topic
+arxiv:2501.04630,Evaluating Interval-based Tokenization for Pitch Representation in Symbolic Music Analysis,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2505.15559,Moonbeam: A MIDI Foundation Model Using Both Absolute and Relative Music Attributes,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2604.19532,BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,2026,C16-R2,irrelevant,exclude,off-topic
+arxiv:2209.07974,"musicaiz: A Python Library for Symbolic Music Generation, Analysis and Visualization",2022,C16-R2,irrelevant,exclude,off-topic
+arxiv:2408.15176,Unifying Symbolic Music Arrangement: Track-Aware Reconstruction and Structured Tokenization,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2205.05448,Symphony Generation with Permutation Invariant Language Model,2022,C16-R2,irrelevant,exclude,off-topic
+arxiv:2112.00355,Score Transformer: Generating Musical Score from Note-level Representation,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2509.12267,A Traditional Approach to Symbolic Piano Continuation,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2512.11348,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2410.20518,MidiTok Visualizer: a tool for visualization and analysis of tokenized MIDI symbolic music,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2107.14653,DadaGP: A Dataset of Tokenized GuitarPro Songs for Sequence Models,2021,C16-R2,irrelevant,exclude,off-topic
+arxiv:2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,C16-R2,supports,exclude,"distributional symbolic metric, not a cross-part relation metric"
+arxiv:2507.06917,Musical Source Separation Bake-Off: Comparing Objective Metrics with Human Perception,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2409.15545,Addressing Emotion Bias in Music Emotion Recognition and Generation with Frechet Audio Distance,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2504.18157,DOSE : Drum One-Shot Extraction from Music Mixture,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2306.10065,Taming Diffusion Models for Music-driven Conducting Motion Generation,2023,C16-R2,irrelevant,exclude,off-topic
+arxiv:2507.08530,MIDI-VALLE: Improving Expressive Piano Performance Synthesis Through Neural Codec Language Modelling,2025,C16-R2,irrelevant,exclude,off-topic
+arxiv:2406.08800,Can Synthetic Audio From Generative Foundation Models Assist Audio Recognition and Speech Modeling?,2024,C16-R2,irrelevant,exclude,off-topic
+arxiv:2504.15217,DRAGON: Distributional Rewards Optimize Diffusion Generative Models,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1111/nyas.70306,All About That Bass Drum? Asynchrony Effects on the Perceived Timing of Compound Musical Sounds.,2026,C16-R2,mixed,exclude,no open-access full text
+doi:10.3389/fcogn.2026.1969727,"Beyond unison: auditability and partner-differentiated cooperation in joint music-making, with body percussion as a test case.",2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1111/nyas.70326,Synchrony and Reciprocity in Rhythmic Interaction.,2026,C16-R2,mixed,exclude,review of rhythmic interaction; weaker than included Jacoby 2021 primary data
+doi:10.1371/journal.pone.0328719,The groove hypothesis-music and dance reimagined: A sensory motor synchronization study.,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.1098/rsos.240920,Rhythmic qualities of jazz improvisation predict performer identity and style in source-separated audio recordings.,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1038/s41598-024-68326-6,Effect of time delay on performance and timing control in dyadic rhythm coordination using finger tapping.,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1098/rstb.2020.0331,Extreme precision in rhythmic interaction is enabled by role-optimized sensorimotor coupling: analysis and modelling of West African drum ensemble music.,2021,C16-R2,opposes,include,
+doi:10.1038/s41598-022-05298-5,Joint rushing alters internal timekeeping in non-musicians and musicians.,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2022.997752,Judgment of togetherness in performances by musical duos.,2022,C16-R2,mixed,exclude,audience togetherness judgement of performed duos; synchrony preference cited second-hand
+doi:10.3389/fnhum.2021.717810,Behavioral and Neural Dynamics of Interpersonal Synchrony Between Performing Musicians: A Wireless EEG Hyperscanning Study.,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/brainsci12020127,"Musical Performance in Adolescents with ADHD, ADD and Dyslexia-Behavioral and Neurophysiological Aspects.",2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.1093/texcom/tgac014,Neural correlates with individual differences in temporal prediction during auditory-motor synchronization.,2022,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2021.707090,Temporal Coordination in Piano Duet Networked Music Performance (NMP): Interactions Between Acoustic Transmission Latency and Musical Role Asymmetries.,2021,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/brainsci13101390,Cognitive Crescendo: How Music Shapes the Brain's Structure and Function.,2023,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2020.573030,The Question of Lag: An Exploration of the Relationship Between Conductor Gesture and Sonic Response in Instrumental Ensembles.,2020,C16-R2,irrelevant,exclude,off-topic
+doi:10.1007/s11571-026-10512-5,Modeling the rhythmic complexity of professional drumming with an oscillation-driven reservoir computer.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/s25226836,Enhancing Musical Learning Through Mixed Reality: A Case Study Using PocketDrum and Meta Quest 3 for Drum Practice.,2025,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC13817277,Letter of Thanks for UEG Week 2026 Reviewers,2026,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC9771678,T,2020,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC11470995,UEG Week 2024 Poster Presentations,2024,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC6796246,UEG Week 2018 Poster Presentations,2018,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC5391000,UEG Week 2016 Poster Presentations,2016,C16-R2,irrelevant,exclude,off-topic
+doi:10.3168/jds.2014-8433,"Effect of blending Jersey and Holstein-Friesian milk on Cheddar cheese processing, composition, and quality.",2015,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC4212306,UEG Week 2014 Poster Presentations,2014,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC7159487,Poster Sessions,2010,C16-R2,irrelevant,exclude,off-topic
+doi:10.1007/s11606-011-1730-9,"Building 21st Century medicine through education, research, policy and practice. Abstracts of the Society of General Internal Medicine 34th Annual Meeting. Phoenix, Arizona. May 4-7, 2011.",2011,C16-R2,irrelevant,exclude,off-topic
+doi:10.1002/art.38216,"Abstracts of the 2013 Annual Meeting of the American College of Rheumatology. October 25-30, 2013. San Diego, California, USA.",2013,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC7102320,"Abstracts of the European Association of Nuclear Medicine Congress : 20–24 May, 1990 Amsterdam, The Netherlands",1990,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2026.1932126,Relational-responsive music sharing and third-party charitable allocation: a 7-day randomized field experiment on social media.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1371/journal.pone.0335853,Random rotational embedding Bayesian optimization for human-in-the-loop personalized music generation.,2025,C16-R2,irrelevant,exclude,off-topic
+epmc:PMCPMC13719563,Teaching and psychological associations of adolescent piano composition skills: a study on constructivist practices and reflective guidance based on teacher reports,,C16-R2,irrelevant,exclude,off-topic
+doi:10.1111/nyas.70372,Distinct Rhythmic Competencies Identified via Internet-Based Assessment.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/jintelligence14110306,Compressing Wallas: Does Improvisation-Based Instruction Transfer to Executive Functions and Creative Thinking? A Systematic Review and Meta-Analysis Guided by a Temporal Regime Model of Creativity.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1371/journal.pone.0346421,A study of the limitations of musical experience in Ancient Chinese Poetry - The case of the creation concert of Wei's Music Score.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.2196/105520,"Implementation of Sensor-Augmented Conversational Agent for Personalized Lifestyle Support in Older Adults With Mild Cognitive Impairment: 2-Week, Single Arm, Feasibility Study.",2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.3390/s26165228,ELI: A Conversational LLM-Based Interface for Human-AI Driving Teams and Its Impact on Performance and Driver Status.,2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1038/s41598-025-32433-9,Automated modeling to high level-of-detail composite object using spatial BIM objects and properties.,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2025.1495005,The role of musical self-concept and embodiment in stress and flourishing among Chinese university music students.,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.3389/fpsyg.2024.1386831,Flow and performance: a quantitative study of elicitation modeling in a piano performance perspective.,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1162/imag_a_00248,The effects of musicality on brain network topology in the context of Alzheimer's disease and memory decline.,2024,C16-R2,irrelevant,exclude,off-topic
+doi:10.1038/s41746-025-02145-5,AI-guided digital intervention with physiological monitoring reduces intrusive memories after experimental trauma.,2025,C16-R2,irrelevant,exclude,off-topic
+doi:10.3758/s13428-026-03091-0,"Talking surveys: How photorealistic embodied conversational agents shape response quality, engagement, and satisfaction.",2026,C16-R2,irrelevant,exclude,off-topic
+doi:10.1155/2024/1790168,"Music's Dual Role in Emotion Regulation: Network Analysis of Music Use, Emotion Regulation Self-Efficacy, Alexithymia, Anxiety, and Depression.",2024,C16-R2,irrelevant,exclude,off-topic

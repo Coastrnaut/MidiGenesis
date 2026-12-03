@@ -77,3 +77,11 @@ Counts: counted links unchanged (6, 4 direct) until re-review; contrary 6 (1 new
 | no_direct_search | added (direct for mechanism only) |
 
 Counts: **counted 6, 4 direct (mechanism only; 0 direct for spend between roles)**. Counting check: 0 failures.
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+- Reviewer verified the round-4 TAB numbers verbatim; added that on Terminal-Bench TAB is 0.1 pp below the best static
+  split ("maintained accuracy" = about equal).
+- Item 0 action no longer says "awaiting re-review"; `no_direct_search` names search-log-redteam-C12.jsonl.
+
+Counts (reviewer simulation): C12-R2 counted 6, direct 4 (mechanism only; 0 for spend between roles); unchanged.

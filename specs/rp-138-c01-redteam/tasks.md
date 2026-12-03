@@ -53,3 +53,11 @@ T005-T008 touch disjoint PDFs and reason sections and can run side by side.
 ## Implementation strategy
 
 MVP = US1 (blind case) for all four reasons; then the audit (US2) and base rate (US3); assemble and validate.
+
+## Phase 7: Convergence
+
+- [X] T016 Write the blind negations of the reworded C01-R3 (prose brief to checkable targets) and C01-R4 (realiser gap per field) (inputs: claim_text, revised_claim, R3/R4 text/revised_text in lit/C01.json and scope.md only) and >= 8 preregistered queries per reason into specs/rp-138-c01-redteam/r3r4-supplement.md before the first query is run per FR-001, US1/AC1 (partial)
+- [X] T017 Run every preregistered R3/R4 query (OpenAlex primary; Crossref, DataCite, arXiv API or Europe PMC when OpenAlex returns 429, recorded in the log), log each call to the NEW docs/lab/paper/lit/search-log-redteam-C01-R3R4.jsonl, screen the top 15 hits per query into the NEW docs/lab/paper/lit/screening-redteam-C01-R3R4.csv and compute the R3/R4 base rates per FR-002, FR-003, SC-001, SC-002 (partial)
+- [X] T018 Verify each included R3/R4 work (identity, OA PDF in docs/pdf with sha256, locator read, numbers, quote < 15 words, direct, music_domain) and draft the R3/R4 opposing arguments with a timestamp before reading any C01 R3/R4 links per FR-004, FR-005, FR-008, US1/AC2 (partial)
+- [X] T019 Unblind: read the C01-R3/R4 links, contrary entries, notes, argument_note, the C01 node, the C01 counterarguments section, review files and first-round redteam-C01.json; audit the R3/R4 selection and give a verdict, proposed wording, must_answer per reason and a claim-level comment per FR-006, FR-009, US2 (partial)
+- [X] T020 Write the NEW docs/lab/paper/lit/redteam-C01-R3R4.json (R3 and R4 only plus claim-level comment; indent=1, UTF-8, LF), validate JSON/JSONL/CSV parsing, quote lengths and sha256, and confirm that no first-round file changed per FR-007, SC-003, SC-004 (partial)

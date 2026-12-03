@@ -79,3 +79,16 @@
   corrected; answer_type codes (a-d, reconcile-brief legend) added to every R1 response item.
 - Directness: Huang direct under the paper's music-claim rule (lead decision 2026-12-03), recorded in directness_note.
 - Counts unchanged: C16-R1 4 counted, 4 direct.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+- Huang limitations: Table 5 re-read in 2002.00212.txt: REMI without Chord vs Baseline 3, 92 vs 60, p = 0.0187 (0.044
+  is the Baseline 3 vs Baseline 1 row). Corrected; counting fields kept.
+- revised_text: 'timing statistics (downbeat salience, groove consistency, metre adherence)' (wording_log).
+- Huang directness_note cites the umbrella definition (specs/rp-001-evidence-round2/spec.md).
+- Note: pdftotext -layout misaligns the Table 5 p-values; -raw output gives REMI vs Baseline 3 0.0187 and Baseline 3 vs
+  Baseline 1 0.0440 (the source of the round-4 slip).
+
+## Review round 7 (review-round7-C16.json, 2026-12-03)
+
+- **T037.** The four R1 red-team contrary entries (Pop Music Transformer Baseline 3, Fradet, Jazz Transformer, Oore grid) were reviewed in rounds 4-5 but still read 'awaiting re-review'. They now read 'reviewed (review rounds 4-5)'. Counts unchanged: R1 4/4.

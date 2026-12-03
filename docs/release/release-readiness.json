@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-03T03:56:44+00:00",
+  "ledger_updated_utc": "2026-12-03T18:37:00+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -272,6 +272,31 @@
         }
       ],
       "context": []
+    },
+    {
+      "key": "round5",
+      "title": "Round 5 full songs and albums (MG-612..MG-643)",
+      "status": "pending",
+      "features": 32,
+      "passed": 28,
+      "pending": [
+        "MG-638",
+        "MG-639",
+        "MG-642",
+        "MG-643"
+      ],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-642",
+          "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
+          "state": "pending",
+          "note": ""
+        }
+      ],
+      "context": []
     }
   ],
   "release": {
@@ -304,7 +329,7 @@
       }
     ]
   },
-  "owner_pending": 13,
+  "owner_pending": 14,
   "owner_pending_all": [
     {
       "id": "MG-092",
@@ -447,6 +472,12 @@
     {
       "id": "MG-609",
       "scope": "owner visual review of native screenshots",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-642",
+      "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
       "state": "pending",
       "note": ""
     }

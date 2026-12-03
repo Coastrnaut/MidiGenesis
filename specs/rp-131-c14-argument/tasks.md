@@ -77,3 +77,13 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 
 - [X] T029 Replace `docs/lab/paper/argument-nodes/C14.md` with review-round5-C14.json node_review.proposed_node_275_words (Nordmoen et al. added to the R3 Warrant now that it counts); verify <= 275 words and that every cited work is counted, contrary or counterargument per FR-002..FR-008 (partial)
 - [X] T030 Re-run the counting check (revision >= 3 links: source_url or cache_source_url, cache_sha256, access full_text), the T10 scan and validate C14.json parses per SC-001 (partial)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 6, 2026-12-03)
+
+**Goal**: paper text for C14 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T031 Verify the code facts of paper-code-mismatches item(s) 6 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/analysis/ranking.cpp:133-140 (score first, crowding ties), src/mcp/evolution_tools.cpp:1147-1150 (population <= 16, evaluations <= 64)
+- [X] T032 Correct `docs/lab/paper/lit/C14.json` to match the code, neutrally and without product promises: `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T033 Correct `docs/lab/paper/argument-nodes/C14.md`: Final wording: neither X7 nor the score-first, 64-evaluation search meets the condition (<= 275 words, whole file; quickstart numbers kept); shorten fields, never drop them
+- [X] T034 Correct the shared paper text that states the same thing: manuscript.md §3.7 ranking sentence
+- [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C14.json` parses

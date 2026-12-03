@@ -72,3 +72,40 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T031 Rewrite C01-R3 argument_note and redteam_response: concede plan independence (the same verification is available to a direct generator whose brief is explicit), drop "tested only in X2" (X2 has no LLM and ties at ceiling) per review-round4 argument_notes C01-R3 (partial)
 - [X] T032 Run and log a contrary/no-direct search of at least 6 queries for the new R3 (OpenAlex if budget allows, else Crossref/DataCite, never keyless), screen results, and write the C01-R3 `no_direct_search` string per review-round4 no_direct_search_review and FR-002 (missing)
 - [X] T033 Fix Bouthillier's preferred citation (MLSys 2021, no Crossref DOI) in the displaced block and record that the new R3 had no blind red team of its own per review-round4 contrary_reviews and redteam_response_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T034 Rescope C01-R3 (owner rule: keep four reasons) to the prose-to-targets step: a typed plan is where a prose brief becomes explicit, checkable targets; rewrite revised_text, status ("narrowed"), argument_note and note; record the "C01 enables C06" relation as an edge (verification gains belong to C06) per review-round5 reason_tests C01-R3 option (b) and claim_wording proposals (contradicts)
+- [X] T035 Merge MuseCoco's text-to-attribute result (99.96% template text vs 75.88-78.11% on 17 musician-written texts; Sec 4.3.1, Tables 5-6, PDF pp.8-9; App. A/B.3 Table 12) as a C01-R3 link (trained BERT: indirect for an LLM plan writer), revision 3 with source_url and cache_sha256 per review-round5 missed_support C01-R3 (missing)
+- [X] T036 Search (arXiv API; OpenAlex if budget allows; Crossref/DataCite for identity) for verified evidence on LLM or model extraction of structured targets from free-text music (or analogous) briefs; verify identity, sha256 and locators, merge supporting works as revision-3 links and opposing findings as contrary, log every query and screen results, so R3 reaches at least two proposed links, else record the honest count and gap per review-round5 claims C01 and FR-002/FR-007 (missing)
+- [X] T037 Mark PICARD verdict_proposed "partial" for C01-R3 (grammar/schema validity during decoding, not the brief's targets; same finding as R2) and update the MusicConstraintBench R3 link's stale limitations ("no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393)") and its bearing for the rescoped reason per review-round5 links C01-R3 (contradicts)
+- [X] T038 Add source_url and cache_sha256 (with identity fields) to the two revision-3 R3 contrary entries (MusicConstraintBench 2609.23665; twelve-tone 2607.11334) per review-round5 contrary_reviews C01-R3 (partial)
+- [X] T039 Add round-5 redteam_response items for R3 (because test, PICARD, restates C06/C02-R4, missed MuseCoco support), rewrite the no_direct_search string with the arXiv trail, keep the "needs a blind red team" open item and log "RP-040 round5" per review-round5 no_direct_search_review and redteam_needed (partial)
+
+## Phase 11: Convergence
+
+- [X] T040 Normalise `merged_from` of the round-5 C01-R3 links and contrary entries to the "scout-<name>" form ("scout-RP-040-round5"), keeping their origin in `scout` per FR-004 (partial)
+
+## Phase 12: Convergence
+
+- [X] T041 Reframe C01-R3 (red-team verdict concede; keep four reasons) around a typed plan exposing the prose-to-targets translation as an artefact that can be inspected and corrected before notes exist; replace "governs/bounds" with "tracks", add ComposerX "as well or better on key and tempo, on its valid half" and the brief-to-plan fidelity must_answer; update revised_text, status, note, argument_note, open_items per redteam-C01-R3R4 and review-round6 fixes_needed (contradicts)
+- [X] T042 Merge the verified red-team works for R3 (Hallucination Snowball 2608.14588, Underspecification 2607.01953, BEAVER 2409.02038, Stechly 2402.08115, Mustango, Wang 2608.11899 as contrary; SCAP 2611.00685 as indirect support) with revision 3, merged_from "redteam-RP-138", source_url, cache_sha256, review_status "awaiting re-review" per FR-003/FR-004 (partial)
+- [X] T043 Apply round-6 link fixes: Text2Score (p.7 ablation, ComposerX significance and valid-half, tempo-unit error, non-monotone ablation, W7161119968, inconsistent plans), MuseCoco (Table 12 p.16, in-distribution template set, 17 texts, label source, major/minor only), nl2spec (published CC BY Table 1 p.391, 33.3/47.2/58.3%, 86.1% interactive, hard set, baseline wording, W4384521943), NL2TL (Sec 1 p.2, 62/87/84%, consumer UI, decomposition, W4389519952), MusicConstraintBench verdict_proposed partial, ComposerX contrary entry per FR-003 (partial)
+- [X] T044 Fix the R3 no_direct_search trail (62 examined, not 83), log the 5 failed HTTP attempts, the 3 OpenAlex reruns (429) and their Crossref fallback, and screen 2604.07321 and 2608.06287 per FR-007/FR-011 (partial)
+- [X] T045 Rename `answer` to `answer_type` in the R3 redteam_response and add a/b/c/d answers for every redteam-C01-R3R4 R3 audit item, verdict and must_answer per FR-009 (partial)
+- [X] T046 Weaken the R3 C06 edge to "C01 supplies one source of targets for C06 (non-inferential)" per review-round6 fixes_needed (partial)
+
+## Phase 13: Convergence
+
+- [X] T047 Apply review-round7 R3 wording: 86.1% is human correction of exposed sub-translations in nl2spec only (1.4 loops; at least 9 of 36 items ambiguous); scope "lossy" with Mustango (explicit control sentences read at 94.5%, audio) in revised_text and argument_note per FR-006 (partial)
+- [X] T048 Replace "at the plan/format step"/"plan step introduced a tempo-unit error" with the authors' "formatting translation gap during generation" (vs Midi-LLM; 75 BPM per eighth written as 150 BPM per quarter, p.6) in the R3 Text2Score link, R3 contrary entry, R3-R6-03 and R3-R6-05 per FR-003 (contradicts)
+- [X] T049 Fix the Stechly contrary (graph colouring sound verifier 34-38%; Blocksworld self-critique 40 to 55%) and log that the RP-138 R3R4 red team used keyless OpenAlex after a 429, so its OpenAlex IDs are unverified; retry them with the bearer key, else keep identities on DataCite/Crossref per FR-003/FR-007 (partial)
+
+## Phase 14: Convergence
+
+- [X] T050 Add "relative to Midi-LLM" to the R3 Text2Score contrary finding; reword the R3 argument_note and R3-R7-01 to "found at least 9 of 36 items ambiguous and shows exposed sub-translations resolving such cases" (printed p.392); write ComposerX "key and time signature" and Mustango's "trained chord and beat predictors" in R3 revised_text and argument_note per review-round8-C01 and FR-006 (contradicts)
+- [X] T051 Clear review_status "awaiting re-review" on the R3 revision-3 entries reviewed in review-round7/round8-C01 and add R3-R8-* redteam_response items per FR-009 (partial)
+
+## Phase 15: Convergence
+
+- [X] T052 Write "key, time signature and tempo" in the bearing of the R3 ComposerX/Text2Score contrary entry (arxiv:2605.13431) per review-round8-C01 claim_wording and FR-006 (partial)
