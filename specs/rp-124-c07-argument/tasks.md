@@ -81,3 +81,14 @@ Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no 
 - [X] T027 Correct `docs/lab/paper/lit/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T028 Correct `docs/lab/paper/argument-nodes/C07.md`: Qualifiers: section locks check metadata at commit, MGL refuses note edits (<= 275 words, whole file); shorten fields, never drop them
 - [X] T029 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C07.json` parses
+
+## Phase 11: Convergence
+
+- [X] T030 Rewrite the code-alignment sentence of `gaps` in docs/lab/paper/lit/C07.json so a locked section's notes are protected only by a region lock (state.cpp:369) or MGL replaceRegion (transaction.cpp:93-103) and an envelope-level proposal changing them passes the commit (read from code, not tested), logging the previous wording, per review-round5-C07 W5 and claim_wording.gaps_fix (contradicts)
+- [X] T031 Fix the stray 'and' in the closing list of `revised_claim`, logging the previous wording, per review-round5-C07 W10 (partial)
+- [X] T032 Edit docs/lab/paper/argument-nodes/C07.md: Qualifiers 'Section locks guard only section metadata at commit; envelope edits to their notes pass.'; Final wording '; only at the checked granularity'; Experiments 'state unchanged; stale cases are whole older scores; no AI actor' and 'locked-track'; Edges 'P4 with C08, C09, C20'; keep <= 275 words by wc -w on the whole file, per review-round5-C07 W6, W11 and node_review.issues (partial)
+- [X] T033 Add claim-level `redteam_response` items CL-07.. answering every review-round5-C07 finding (W1-W11, redteam_response_audit issues, node edges for argument-map.md/C06.md left to the lead) with answer_type a/b/c/d, per reconcile-brief answer codes (missing)
+- [X] T034 Add 'reviewed (...)' suffixes to the three displaced-reason `change` fields that still say 'needs independent re-review', per review-round5-C07 W9 (partial)
+- [X] T035 Validate: C07.json parses and keeps indent=1 format; every reason link has non-empty source_url and access full_text; simulate counts (R1 4/1, R2 5/1, R3 3/0, R4 4/2); `python -I scripts/quality_gate.py scan` clean; record node word count as a note, per FR-003/FR-004 and the brief (missing)
+
+Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275; same rule as rounds 3-5), six fields. Counts simulated with tools/integrate.py load_reviews()/countable() and the revision-3 provenance gate: R1 4/1, R2 5/1, R3 3/0, R4 4/2 (unchanged). Eight revision-2 links have no source_url (allowed by the revision < 3 rule; unchanged). quality_gate scan: 0 wording hits. Map edits left to the lead: argument-map.md 'P3 needs P4 ... (C05 -> C07)' and C06.md reciprocity of 'supports C06'.
