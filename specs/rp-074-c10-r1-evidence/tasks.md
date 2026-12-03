@@ -96,3 +96,9 @@ re-review"; the lead re-reviews, counts and runs tools/integrate.py.
 - [X] T035 Set the LLM-Redactor C10-R1 review_status to the round-4 verdict (supports, direct, countable; finding matches Tables 4-6), in lit/C10.json per review-round4-C10.json links C10-R1 (partial)
 - [X] T036 Update RT1-06: the node warrant no longer cites PAPILLON for "sends nothing" (rationale from Kleppmann et al. and Spiekermann and Cranor; PAPILLON and LLM-Redactor as measured hybrid pipelines), cross-referenced to RP-127, in lit/C10.json per review-round4-C10.json RT1-06 (partial)
 - [X] T037 Append the round-4 note to C10-R1.note, log the pass (tag RP-074, round 4) in lit/search-log-C10.jsonl and update the quickstart Results with counts 6/3, in specs/rp-074-c10-r1-evidence/quickstart.md per FR-012 (partial)
+
+## Phase 9: Convergence
+
+- [X] T038 Remove 'awaiting re-review' from the RT1-03 and RT1-04 answers (reviewed in round 4, review-round4-C10.json), in lit/C10.json per review-round5-C10.json redteam_response_review.stale_strings (contradicts)
+- [X] T039 State the MG-292 idle as a short idle (about 1 s; tests/gui/test_provider_studio.cpp:155) in C10-R1 revised_text and argument_note and add the client-side precision (MidiGenesis connects only to loopback or approved local endpoints, src/qt/netpolicy.cpp:112, 147-151, but does not check how the server is bound); wording_log entries, in lit/C10.json per review-round5-C10.json code_fact_checks (MG-292, loopback) and argument_notes C10-R1 (partial)
+- [X] T040 Record a round-5 review_response on C10-R1 (answer_type per finding), set round-5 review_status on the Kollnig 2022a/2022b contrary entries, append the round-5 note, log the pass (tag RP-074, round 5) in lit/search-log-C10.jsonl and update the quickstart Results (6/3 unchanged), in lit/C10.json and specs/rp-074-c10-r1-evidence/quickstart.md per review-round5-C10.json and FR-012 (partial)

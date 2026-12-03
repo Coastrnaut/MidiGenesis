@@ -63,3 +63,7 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 ## Phase 7: Convergence
 
 - [X] T013 Cross-reference the search-source deviation (OpenAlex 429; preregistered queries run on Crossref rows 20 + DataCite arXiv; identity via OpenAlex singleton DOI lookups) for T002/T003 in research.md and the search_deviation field of docs/lab/paper/lit/redteam-C10.json per plan: sources (partial)
+
+## Phase 8: Convergence
+
+- [X] T014 Record in research.md that the round-5 re-review (review-round5-C10.json closure.new_red_team_needed false) found no reason replaced or materially reworded since RP-147, so no new red team is needed; redteam-C10.json unchanged, in specs/rp-147-c10-redteam/research.md per review-round5-C10.json closure (missing)

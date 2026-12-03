@@ -13,3 +13,9 @@
 - **Event**: the first OpenAlex works-search call returned HTTP 429 (the key's daily budget was exhausted, Retry-After about 31,170 s). It is logged with hits null.
 - **Decision**: run the preregistered queries unchanged on Crossref (rows 20, all 44 queries, so >= 15 screened each) plus DataCite arXiv (page size 10); resolve OpenAlex identity of included works by singleton DOI lookups (logged as `openalex-id`), which stayed within the key's remaining budget. No keyless OpenAlex calls were made to get around the limit.
 - **Effect**: Crossref relevance ranking is noisier than OpenAlex (more off-topic hits: 510 of 938 rows irrelevant); arXiv coverage comes from DataCite, whose phrase matching returned 0 hits for most long queries.
+
+## Round-5 re-review outcome (2026-12-03)
+
+- **Event**: the independent round-5 re-review (lit/review-round5-C10.json) checked the round-4 answers to this red team.
+- **Decision**: no new red team; closure.new_red_team_needed is false because no reason was replaced or materially reworded since RP-147 (fix 1 adds a code-fact qualifier to R2's note). redteam-C10.json is unchanged.
+- **Effect**: RT4-02 recoded b; stale 'awaiting re-review' strings removed; counts unchanged (R1 6/3, R2 6/2, R3 8/6, R4 4/2).

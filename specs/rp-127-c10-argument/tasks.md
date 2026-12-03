@@ -105,3 +105,10 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T035 Correct `docs/lab/paper/argument-nodes/C10.md`: Qualifiers: loopback binding unchecked, tool results unredacted (six fields <= 275); shorten fields, never drop them
 - [X] T036 Correct the shared paper text that states the same thing: manuscript.md §3.4 redaction sentence
 - [X] T037 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C10.json` parses
+
+## Phase 11: Convergence
+
+- [X] T038 Make the MG-292 scope one list (startup, short idle, settings edits, declined consent) in revised_claim sentence 2 (proposed parenthesis) and the counterargument; wording_log entries, in lit/C10.json per review-round5-C10.json code_fact_checks[2] and wording_proposals (contradicts)
+- [X] T039 Replace the gaps code-alignment sentence with the proposed wording naming the song.summary/song.notes track-name path and the client-side loopback enforcement, neutrally with file:line and 'reported to engineering'; wording_log entry, in lit/C10.json per review-round5-C10.json wording_proposals C10.gaps (contradicts)
+- [X] T040 Update the node: Response 'startup, short idle, settings edits and declined consent only'; Qualifiers 'tool results unredacted (track names via song.summary)' and 'Brandimarte et al.' without pending; Claim 'No traffic capture'; Edges 'C12 (consent; reciprocated); C09 (flagged)'; Open items without pending Brandimarte; six fields <= 275 words (wc -w including labels), in docs/lab/paper/argument-nodes/C10.md per review-round5-C10.json node_review (contradicts)
+- [X] T041 Record a claim-level round-5 review_response (closure, engineering proposal reported, no new red team), update CL-02 if its MG-292 list differs, run quality_gate scan and the counting/source_url check, update the quickstart Results, in lit/C10.json and specs/rp-127-c10-argument/quickstart.md per review-round5-C10.json claims and closure (partial)

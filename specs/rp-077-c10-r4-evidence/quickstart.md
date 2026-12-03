@@ -72,3 +72,5 @@ Run 2026-12-03 (RP-077 implement):
 - Mireshghallah et al. and Zhang et al. settled indirect to match their counting reviewers; count unchanged: 4
   countable, 2 direct (Tran et al., ACL 2025 memory study).
 - argument_note rev 7, 4 sentences, control-paradox concession added; 1 log line and 1 screening row tagged RP-077.
+- Round 5 (review-round5-C10.json): Brandimarte reviewed (contrary, accurate, indirect), pending marker dropped
+  (argument_note rev 8); Grassl locator pp. 12-14 and 19-20; RT4-02 recoded b; counts unchanged 4 countable, 2 direct.
