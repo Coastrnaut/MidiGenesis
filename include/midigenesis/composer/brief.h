@@ -82,6 +82,12 @@ std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,
 // duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
 orch::CompositionBrief toCompositionBrief(const SongBrief& b);
+// EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
+// "BPM: <n>" (case-insensitive, whole word, 20..300); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
+// 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
+// structured tempo or metre is unset; a structured field always wins.
+std::optional<double> tempoFromText(std::string_view text);
+std::optional<Meter> meterFromText(std::string_view text);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
 // value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and

@@ -346,6 +346,38 @@ MG_TEST_MAIN(composer_brief_check) {
         // The mapping is pure: the brief is unchanged and maps identically again.
         CHECK(b == full() && planDraftFromBrief(b) == d);
     }
+    {
+        // EP-25 (research pilot P1a, 2026-12-03): a tempo or metre written only in the prose was overridden by the 120 BPM
+        // 4/4 default, so the plan text told the model "Tempo: 120 BPM" and both songs came out at 120.
+        SongBrief prose;
+        prose.prompt = "A slow soul ballad at 84 BPM in 6/8 with warm Rhodes.";
+        const orch::PlanBrief pb = toPlanBrief(prose);
+        CHECK(pb.tempoBpm == 84 && pb.meterNumerator == 6 && pb.meterDenominator == 8);
+        CHECK(orch::planBriefText(planDraftFromBrief(prose)).find("Tempo: 84 BPM") != std::string::npos);
+        CHECK(orch::planBriefText(planDraftFromBrief(prose)).find("120 BPM") == std::string::npos);
+        const orch::CompositionBrief c = toCompositionBrief(prose);
+        CHECK(c.tempo && *c.tempo == 84.0 && c.meter && c.meter->first == 6 && c.meter->second == 8);
+        // Spellings: "92bpm", "tempo 100.5 bpm", "BPM: 128"; the first in-range number wins.
+        CHECK(tempoFromText("lofi beat around 92bpm") == std::optional<double>(92.0));
+        CHECK(tempoFromText("Tempo 100.5 BPM, then faster") == std::optional<double>(100.5));
+        CHECK(tempoFromText("BPM: 128 house groove") == std::optional<double>(128.0));
+        CHECK(tempoFromText("900 bpm or 70 bpm") == std::optional<double>(70.0));
+        // Not a tempo: no unit, out of range, or part of a longer word.
+        CHECK(!tempoFromText("a 1990s pop song") && !tempoFromText("10 bpm drone") && !tempoFromText("3 bpms"));
+        CHECK(meterFromText("a waltz in 3/4 time") == std::optional<Meter>(Meter{3, 4}));
+        CHECK(meterFromText("7/8 groove") == std::optional<Meter>(Meter{7, 8}));
+        CHECK(!meterFromText("a 50/50 mix of drums") && !meterFromText("chorus 1/3 louder") && !meterFromText("on 12/25"));
+        // A structured field always wins over the prose.
+        SongBrief both = prose;
+        both.tempo = 70.0;
+        both.meter = Meter{4, 4};
+        const orch::PlanBrief pw = toPlanBrief(both);
+        CHECK(pw.tempoBpm == 70 && pw.meterNumerator == 4 && pw.meterDenominator == 4);
+        // No tempo anywhere: the plan default (120 BPM, 4/4) stays, and the base is kept as before.
+        SongBrief none;
+        none.prompt = "A bright pop song.";
+        CHECK(toPlanBrief(none).tempoBpm == 120 && !toCompositionBrief(none).tempo);
+    }
     std::printf("composer_brief_check: OK\n");
     return 0;
 }
