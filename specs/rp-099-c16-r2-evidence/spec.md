@@ -61,6 +61,10 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   no closure is written and the lead is told that a rejected re-review would reopen the closure search.
 - Q: May the narrowed reason text or the claim's "no symbolic evidence" clause be updated after the merge? → A: Not
   before re-review. A proposed rewording is recorded in this feature directory for the lead.
+- Q: Does the 4-sentence argument-note limit bind the note after later review rounds? → A: It binds the note this
+  task writes (checked at this task's closure, SC-003). Later red-team (RP-153) and independent re-review rounds may
+  lengthen the note to answer their findings; those changes are governed by the review files
+  (`lit/review-round*-C16.json`, `lit/redteam-C16*.json`) and by the node's word budget in RP-133, not by this task.
 - Q: Where do the per-candidate audit trace tables go? → A: Inside this feature directory (the plan's research and
   data-model files), not in `lit/`.
 
@@ -132,7 +136,8 @@ string and the trail has at least 6 queries across 2 or more sources.
   joint entailment and concede the strongest counterevidence.
 - **FR-007**: Every query MUST be logged in `lit/search-log-C16.jsonl` with the tag RP-099.
 - **FR-008**: If no direct supporting link is merged (candidate dropped, partial or indirect), `no_direct_search` MUST
-  be a one-line string, backed by at least 6 logged queries across 2 or more sources.
+  be a one-line string, backed by at least 6 logged queries across 2 or more sources (OpenAlex plus Crossref or the
+  arXiv listing), within the OpenAlex budget of at most 60 searches per worker named in plan.md.
 - **FR-009**: Writes MUST be limited to `lit/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv` and this
   feature directory; no git writes; `.specify/feature.json` untouched.
 - **FR-010**: Merged items MUST stay uncounted until the lead's independent re-review; closure reports "counted N +
@@ -147,6 +152,9 @@ string and the trail has at least 6 queries across 2 or more sources.
 - **FR-015**: A direct link found by the closure search MUST pass the same checks, be cached open access in
   `docs/pdf/`, carry `revision: 3`, `found_by: "RP-099"` (no `merged_from`) and `music_domain`, and stay uncounted
   until re-review.
+- **FR-016**: Listening or rating results of a merged work (Makris 2022's listener ratings) MUST be stated as results
+  for that cited system only; neither the link, the note nor the proposed rewording may present them as a quality
+  claim about MidiGenesis output.
 
 ### Key Entities
 

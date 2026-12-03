@@ -10,39 +10,39 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is identity verification specified for all four DOIs? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement stated, including recording the provenance of author copies? [Completeness, Spec §FR-002, research.md D1]
-- [ ] CHK003 Are the added fields (revision, merged_from, music_domain, verification with eligibility) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the reporting of the stale ledger baseline required? [Completeness, Clarifications, contracts/c20-r4-merge.md]
+- [x] CHK001 Is identity verification specified for all four DOIs? [Completeness, Spec §FR-001] (Met: FR-001: OpenAlex and Crossref for all four DOIs; verification.md lists each)
+- [x] CHK002 Is the cached-copy requirement stated, including recording the provenance of author copies? [Completeness, Spec §FR-002, research.md D1] (Met: FR-002 requires docs/pdf, sha256 and the repository URL of author copies)
+- [x] CHK003 Are the added fields (revision, merged_from, music_domain, verification with eligibility) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now lists revision, merged_from, music_domain and verification with eligibility; data-model.md)
+- [x] CHK004 Is the reporting of the stale ledger baseline required? [Completeness, Clarifications, contracts/c20-r4-merge.md] (Met: Clarification 4, FR-009 and contract item 6 require reporting the stale ledger baseline)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Are the eligibility tests for survey, infrastructure and case papers concrete enough to separate observed facts or reasoned analysis from opinion? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK006 Is "direct" tied to a reported test (replication, re-run, audit), so a music infrastructure description cannot be labelled direct? [Clarity, Spec §FR-006, §SC-004]
-- [ ] CHK007 Are the concessions the note must keep (Raff code release; Pineau author help) and add (Six et al. values differed) named? [Clarity, Spec §FR-008, Clarifications]
+- [x] CHK005 Are the eligibility tests for survey, infrastructure and case papers concrete enough to separate observed facts or reasoned analysis from opinion? [Clarity, Spec §FR-005, Clarifications] (Met: FR-005 now defines tested, observed case, reasoned analysis and opinion-only; Clarification 2 gives per-paper tests)
+- [x] CHK006 Is "direct" tied to a reported test (replication, re-run, audit), so a music infrastructure description cannot be labelled direct? [Clarity, Spec §FR-006, §SC-004] (Met: FR-006 now allows direct only for eligibility 'tested'; SC-004 and contract item 3)
+- [x] CHK007 Are the concessions the note must keep (Raff code release; Pineau author help) and add (Six et al. values differed) named? [Clarity, Spec §FR-008, Clarifications] (Met: FR-008 now names the Raff, Pineau and Six et al. concessions (research D4))
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is relabelling the corpus paper from "direct" to "indirect" consistent with the C20 rule as applied in RP-114..RP-116? [Consistency, Clarifications]
-- [ ] CHK009 Is the baseline (matrix: 3 counted, 1 direct) used consistently in spec, contract and success criteria? [Consistency, Spec §Context, §SC-002]
-- [ ] CHK010 Is the note-revision number (3) consistent with the note history? [Consistency, Spec §FR-012]
+- [x] CHK008 Is relabelling the corpus paper from "direct" to "indirect" consistent with the C20 rule as applied in RP-114..RP-116? [Consistency, Clarifications] (Met: Clarification 1 and research D3: a design description without a test is indirect, the same test RP-114..116 apply)
+- [x] CHK009 Is the baseline (matrix: 3 counted, 1 direct) used consistently in spec, contract and success criteria? [Consistency, Spec §Context, §SC-002] (Met: Context, Clarification 4 and SC-002 all use the matrix baseline of 3 counted, 1 direct)
+- [x] CHK010 Is the note-revision number (3) consistent with the note history? [Consistency, Spec §FR-012] (Met: Clarification 5 gives the history (worker, lead pass, this rewrite); later revisions governed by review files)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-004 (no direct label without a test) be checked from the locator and verification fields? [Measurability, Spec §SC-004]
-- [ ] CHK012 Is the closure report ("counted 3 + merged pending M") defined so the lead can reconcile it with the matrix? [Measurability, contracts/c20-r4-merge.md]
+- [x] CHK011 Can SC-004 (no direct label without a test) be checked from the locator and verification fields? [Measurability, Spec §SC-004] (Met: SC-004 checks direct labels against verification.eligibility and the locator)
+- [x] CHK012 Is the closure report ("counted 3 + merged pending M") defined so the lead can reconcile it with the matrix? [Measurability, contracts/c20-r4-merge.md] (Met: contract item 6 fixes the report, including music-domain links, dropped count and baseline)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are outcomes defined for each candidate type failing eligibility (survey as opinion, case as advice only)? [Coverage, Edge Cases]
-- [ ] CHK014 Is multi-reason use of Six et al. addressed? [Coverage, Edge Cases]
-- [ ] CHK015 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints]
+- [x] CHK013 Are outcomes defined for each candidate type failing eligibility (survey as opinion, case as advice only)? [Coverage, Edge Cases] (Met: Edge Cases 2-4 and US1 scenario 2: drop and log under the opinion-only rule)
+- [x] CHK014 Is multi-reason use of Six et al. addressed? [Coverage, Edge Cases] (Met: Edge Case 1: each reason decides on its own locator)
+- [x] CHK015 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints] (Met: plan Constraints: serialized, re-read, edit only C20-R4)
 
 ## Dependencies, Assumptions and Scope
 
-- [ ] CHK016 Are the write boundaries (C20-R4 object, three lit files, no ledger edit, no git) stated as requirements? [Scope, Spec §FR-009]
-- [ ] CHK017 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-010]
-- [ ] CHK018 Is it specified how author copies' page numbers relate to the journal version in locators, so a re-reviewer can find each locator? [Clarity, Gap, research.md D1]
+- [x] CHK016 Are the write boundaries (C20-R4 object, three lit files, no ledger edit, no git) stated as requirements? [Scope, Spec §FR-009] (Met: FR-009 and SC-006)
+- [x] CHK017 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-010] (Met: FR-010 and Assumptions)
+- [x] CHK018 Is it specified how author copies' page numbers relate to the journal version in locators, so a re-reviewer can find each locator? [Clarity, Gap, research.md D1] (Met: FR-002 now fixes the 'author copy pp. N' plus section convention)
 
 ## Notes
 

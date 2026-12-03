@@ -83,6 +83,16 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Do existing links get `music_domain`? → A: No; only merged items (standing decision); existing links are touched
   only for the Chang et al. directness alignment.
 
+- Q: (checklist review 2026-12-03) Do this feature's FRs and SCs also bind the later rounds on C17-R3? → A: No.
+  They describe the RP-104 revision-3 task and are judged on the state it handed over (the RP-104 rows of
+  `specs/rp-104-c17-r3-evidence/trace.md`). Later changes to C17-R3 came from the independent re-reviews
+  (`lit/review-round3-C17.json` to `lit/review-round6-C17.json`) and the red team RP-154 (`lit/redteam-C17.json`) and
+  are governed by those files and the RP-134 node budget. In particular: after review round 3 the lead adopted the C17
+  directness rule (direct = measured on symbolic music or symbolic music generation), which supersedes the directness
+  defaults and alignments of this spec; entries with `merged_from` `redteam-RP-154` or a review file are later-round
+  merges, not this feature's; and the 4-sentence `argument_note` limit binds the note this task wrote, while the later
+  answered note is governed by the review rounds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)

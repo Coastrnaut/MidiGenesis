@@ -79,6 +79,16 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Where are directness or field decisions traced? → A: In `specs/rp-103-c17-r2-evidence/trace.md` (one row per
   decision: field, old value, new value, source), kept inside the feature directory.
 
+- Q: (checklist review 2026-12-03) Do this feature's FRs and SCs also bind the later rounds on C17-R2? → A: No.
+  They describe the RP-103 revision-3 task and are judged on the state it handed over (the RP-103 rows of
+  `specs/rp-103-c17-r2-evidence/trace.md`). Later changes to C17-R2 came from the independent re-reviews
+  (`lit/review-round3-C17.json` to `lit/review-round6-C17.json`) and the red team RP-154 (`lit/redteam-C17.json`) and
+  are governed by those files and the RP-134 node budget. In particular: after review round 3 the lead adopted the C17
+  directness rule (direct = measured on symbolic music or symbolic music generation), which supersedes the directness
+  defaults and alignments of this spec; entries with `merged_from` `redteam-RP-154` or a review file are later-round
+  merges, not this feature's; and the 4-sentence `argument_note` limit binds the note this task wrote, while the later
+  answered note is governed by the review rounds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)
@@ -129,7 +139,9 @@ the strongest counterevidence.
   PDF in `docs/pdf/` with matching sha256, and the locator read by the implementer.
 - **FR-003**: Each merged item MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-<name>"` and
   `"music_domain"`.
-- **FR-004**: Works already present (including in `dropped_links`) MUST be skipped and logged; one study counts once.
+- **FR-004**: Works already present MUST be skipped and logged; "already present" means the same study in `links`,
+  `contrary` or `dropped_links` of C17-R2 under any key (DOI, proceedings or HAL key, preprint/published twin, as for
+  Hooked 2013); one study counts once.
 - **FR-005**: Each decision MUST be logged in `lit/screening-C17.csv`; each query in `lit/search-log-C17.jsonl` tagged
   RP-103.
 - **FR-006**: The `argument_note` MUST have at most 4 sentences, follow only from counted or newly merged links,

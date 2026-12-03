@@ -88,6 +88,14 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   search-log lines carry `notes` starting "RP-114". `no_direct_search` is not added (3 direct counted links).
 - Q: C20.json has no `argument_note_revision` field; what is set? → A: The field is created on C20-R1 with value 2
   (revision 1 is the current worker note accepted in round 2); the new note is revision 2.
+- Q (checklist review 2026-12-03): How do later rounds relate to this spec? → A: This spec governs the snapshot this
+  feature delivered (revision-3 merges, note revision 2, `verification.md`). Later independent re-reviews
+  (`lit/review-round3-C20.json` to `review-round5-C20.json`) and the RP-157 red-team merges (`merged_from:
+  "redteam-RP-157"`) may count, relabel or add entries and rewrite the note; those changes are governed by the review
+  files, not by this spec. Recorded outcomes: round 3 counted Malka et al. (indirect), kept Lamb and Zacchiroli partial
+  (not counted) and relabelled Chen et al. ICSE 2022 indirect to direct for consistency with Rahman 2026; the note is
+  now at revision 4. The 4-sentence limit and revision number of FR-010, FR-014 and SC-005 bind the note as this
+  feature wrote it.
 - Q: How is closure reported? → A: Counted links only come from the lead's independent re-review; the feature ends
   "implemented, awaiting re-review" and reports "counted 3 + merged pending M".
 
@@ -156,19 +164,23 @@ they jointly entail the reason, and concedes the strongest counterevidence.
 
 ### Functional Requirements
 
-- **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref (or the arXiv
-  record for preprints): title, authors, year and venue as resolved.
+- **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex plus the registry of its
+  identifier type: Crossref for IEEE/ACM/journal DOIs, DataCite for the Zenodo DOI (mirdata), the arXiv record for
+  preprints: title, authors, year and venue as resolved (research.md D4).
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text cached under `docs/pdf` (legacy fallback
-  `out/paper-cache`) whose recomputed sha256 equals the recorded value.
+  `out/paper-cache`) whose recomputed sha256 equals the recorded value, with the source URL recorded (`source_url` or
+  `cache_source_url`); on a mismatch the Edge Case rule applies (re-fetch, else drop and log).
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; the finding is a paraphrase of at
   most 2 sentences with quotes under 15 words, and any numbers match the text.
-- **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-<name>"` and
-  `"music_domain": true|false`.
+- **FR-004**: Merged entries, in `links` and in `contrary` alike, MUST keep all scout fields and add `"revision": 3`,
+  `"merged_from": "scout-<name>"`, `"music_domain": true|false` and a `verification` block (data-model.md).
 - **FR-005**: A candidate MUST be placed by what its locator shows against the narrowed R1 text: support (`links`),
   scope-bounding failure that pinning does not address (`contrary`), or off-reason (excluded, logged).
 - **FR-006**: Works already present in C20-R1 (by work key or a preprint/published twin) MUST be skipped and logged.
-- **FR-007**: A failed or excluded candidate MUST be logged in `screening-C20.csv` and `search-log-C20.jsonl` with the
-  reason, entries tagged RP-114.
+- **FR-007**: A failed, excluded or skipped candidate MUST be logged in `screening-C20.csv` (decision include or
+  exclude, `reason` starting "RP-114:", and for an off-reason work a pointer to the reason it bears on, e.g. "see
+  RP-115/RP-117") and in `search-log-C20.jsonl` (`notes` starting "RP-114"). The per-candidate audit table is
+  `specs/rp-114-c20-r1-evidence/verification.md`.
 - **FR-008**: Directness MUST follow the C20 rule (reproducibility or documentation tested on research software or
   music-computing instruments); round-2 review labels of counted links are not changed; conflicting scout labels are
   relabelled and logged.

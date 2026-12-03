@@ -68,6 +68,19 @@ Resolved autonomously with documented defaults (no owner questions asked):
   and concessions, add Savage and Atkinson as a second direct symbolic study and Baker and Müllensiefen for listener
   recognition with error, staying within 4 sentences.
 
+Checklist review 2026-12-03 (before closing):
+
+- Q: Do the later rounds change what this feature is judged on? → A: This spec governs the RP-107 snapshot
+  (verification, merge and the note as RP-107 wrote it). Later rounds rewrote the reason and the note: red team
+  RP-155 (`redteam-C18.json`, which added Ren et al. and Wang et al. to `contrary`) and `review-round3..6-C18.json`.
+  Those review files govern the current reason and note and win over this spec.
+- Q: What happens to the counts if one or both candidates fail verification? → A: Nothing is removed: C18-R2 stays at
+  its 3 counted links (1 direct), each drop is logged, and the closure reports "counted 3 + merged pending M" with M
+  the number of candidates that passed (0, 1 or 2).
+- Q: Krause et al. and Meredith already appear in both `links` and `contrary`; does FR-004's "no work in both lists"
+  forbid that? → A: No. Those pre-existing `contrary` entries record internal limitations of linked works (Context);
+  the rule binds the merge of this feature's scout candidates, which must not be placed in both lists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
@@ -92,7 +105,8 @@ as merged links, merged contrary entries or logged drops in `screening-C18.csv`.
    **When** merged, **Then** it goes into `contrary` with a `bearing`, not into `links`; a finding that is above
    chance but limited (e.g. recognition dependent on work-specific expertise) stays in `links` with the limit in
    `counterevidence`.
-3. **Given** a candidate failing any verification, **When** screened, **Then** it is dropped with a logged reason.
+3. **Given** a candidate failing any verification, **When** screened, **Then** it is dropped with a logged reason and
+   C18-R2 stays at its 3 counted links (1 direct).
 
 ### User Story 2 - The argument note follows only from counted and newly merged evidence (Priority: P2)
 
@@ -117,9 +131,12 @@ motif-link checks must be symbolic, transformation-aware and report error.
   not duplicates.
 - Savage and Atkinson tune parameters on the same 26 tunes: the limitation is kept and the accuracy is not presented
   as a held-out estimate.
-- A Zenodo concept DOI versus version record mismatch (1417134 vs 1417135): identity checked on both.
+- A Zenodo concept DOI versus version record mismatch (1417134 vs 1417135): identity checked on both; both must
+  resolve to the same record and match title, authors, year and the ISMIR 2015 proceedings entry, otherwise the merge
+  is blocked and the drop logged.
 - The cached PDF is missing or its hash differs: no merge until a lawful open-access copy is cached and hashed.
-- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed".
+- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed", re-reads the file
+  immediately before each write and changes only C18-R2 keys; the duplicate check is repeated if the file changed.
 
 ## Requirements *(mandatory)*
 
@@ -133,14 +150,17 @@ motif-link checks must be symbolic, transformation-aware and report error.
   registry, the cached PDF in `docs/pdf/` with its sha256 recomputed and compared, and the locator read in the full
   text.
 - **FR-004**: A verified candidate MUST be merged into `links` or `contrary` by its bearing, keeping all its fields,
-  with `revision: 3`, `merged_from: "scout-theory"` and `music_domain`; a work already present under C18-R2 MUST be
-  skipped; no work may appear in both lists.
+  with `revision: 3`, `merged_from: "scout-theory"`, `music_domain` and a `verified` record (identity, hash_match,
+  locator_read, by, date, and a `directness_note` when the scout's label is changed; data-model.md); a work already
+  present under C18-R2 MUST be skipped; a merged candidate MUST NOT appear in both lists (pre-existing
+  internal-limitation entries excepted, see Clarifications).
 - **FR-005**: A candidate that fails any check MUST be dropped with the reason logged in `screening-C18.csv`; every
   verification query MUST be logged in `search-log-C18.jsonl`, tagged with "RP-107".
 - **FR-006**: The `argument_note` MUST be at most 4 sentences, follow only from counted or newly merged links, and
   concede the strongest counterevidence.
 - **FR-007**: Merged links MUST stay unreviewed; closure reports "counted N + merged pending M" and the feature ends
-  "implemented, awaiting re-review".
+  "implemented, awaiting re-review". Two lead gates apply: no write to `lit/C18.json` before the lead's "proceed"
+  message, and a merged link counts only after the lead's independent re-review (`review-round3-C18.json` or later).
 - **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R2 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.

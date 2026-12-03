@@ -36,7 +36,7 @@ without a test; other reasons unchanged; governance/docs ctest subset unaffected
 
 **Constraints**: open access only (author copies from institutional repositories qualify); quotes under 15 words;
 writes limited to three lit files and this directory; `.specify/feature.json` persist skipped; edits serialized with
-RP-114..RP-116; the stale ledger baseline is reported, not edited.
+RP-114..RP-116 (re-read `lit/C20.json` before each write and change only the C20-R4 object); the stale ledger baseline is reported, not edited.
 
 **Scale/Scope**: 4 candidates; 1 reason; 1 note.
 

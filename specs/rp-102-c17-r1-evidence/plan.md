@@ -20,7 +20,7 @@ on 429); `pdftotext` or equivalent for reading
 **Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
 (`ismir2018-medeot-structurenet.pdf`, `arxiv-2502.18008.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
 **Project Type**: research documentation feature (no native build; only governance/docs ctest if the lead requires it)
 **Performance Goals**: n/a; OpenAlex calls for the whole C17 package <= 60
 **Constraints**: open access only; quotes < 15 words; no git writes; no `.specify/feature.json`; writes only in the

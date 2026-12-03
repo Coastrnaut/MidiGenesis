@@ -151,28 +151,42 @@ the lead".
   `argument-map.md` MUST NOT be edited.
 - **FR-002**: The node MUST contain six fields: final wording; warrant; qualifiers; strongest counterargument with
   rebuttal or concession; bearing experiments; edges.
-- **FR-003**: The warrant MUST be in "C20, because ..." form and explain why R1-R4 jointly entail the claim.
-- **FR-004**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv`, an entry in
-  `counterarguments.md`, a red-team finding, or an X1-X7 result or deviation; repository tests MUST NOT be presented as
-  literature.
+- **FR-003**: The warrant MUST be in "C20, because ..." form and explain why R1-R4 jointly entail the claim: R1 lets
+  the offline path be repeated, R2 lets components be compared, R3 lets negative results delimit hypotheses, R4 lets
+  outsiders inspect (research.md D2). A work supporting two reasons (Musgrave et al., R2 and R3) is named under each
+  but counted once in any claim-level tally.
+- **FR-004**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv`, a verified
+  `contrary` entry or the `revised_claim`/`revised_text` of `lit/C20.json`, an entry in `counterarguments.md`, a
+  red-team finding in `lit/redteam-C20.json`, or an X1-X7 result in `experiments.md` or a deviation in
+  `deviations.md`; repository tests MUST NOT be presented as literature. SC-002 is checked by matching each node
+  statement to a row of the statement trace in `trace.md` whose source resolves in one of these files.
 - **FR-005**: The strongest counterargument MUST be the register entry (or red-team finding) that would defeat the
-  most reasons if true.
+  most reasons if true; a red-team finding replaces the register entry when it would defeat at least as many reasons
+  and also limits the claim-level wording (delivered: the RP-157 objection "reproducible only where nothing of
+  research interest happens").
 - **FR-006**: Bearing experiments MUST be cited with their actual results and scope (X1 one machine, fixed build), and
   MUST NOT be read as cross-environment, LLM or quality evidence.
 - **FR-007**: The block MUST be about 250 words or fewer (at most 275).
 - **FR-008**: The node MUST NOT be written before RP-114..RP-117 are implemented (Phase B order).
-- **FR-009**: No git writes, no product code, no MG IDs, no provider spend.
+- **FR-009**: Writes are limited to the node file and `specs/rp-137-c20-argument/`; no edits to `argument-map.md`,
+  `lit/`, the matrix or the ledger (answers that belong in `lit/C20.json` go through the lead); no git writes, no
+  product code, no MG IDs, no provider spend.
 - **FR-010**: Links merged but not yet re-reviewed MAY appear only marked "provisional" and never as the sole support.
 - **FR-011**: The node file MUST use the existing node style: `### C20 (RP-137) - <short title>` heading, six
   bold-labelled fields in parent order and a "**Check:**" line; heading and check line are excluded from the count.
 - **FR-012**: Each edge MUST be marked "confirmed" or "flagged for the lead".
-- **FR-013**: Every RP-157 finding MUST be answered (rebuttal with evidence, narrowing, concession or dropped reason)
-  before the node is closed; while RP-157 is pending, the check line says so.
+- **FR-013**: Every RP-157 finding MUST be answered before the node is closed, with one answer type: rebut (cite
+  verified evidence that defeats the finding), narrow (reword the claim or reason so the finding no longer applies),
+  concede (keep the wording and state the limit in qualifiers or the response), or drop (remove the reason). Each
+  answer is a row (finding id, verdict, answer type, evidence, where applied) of the red-team answer table in
+  `trace.md`; while RP-157 is pending, the check line says so.
 - **FR-014**: The statement trace and the red-team answer table MUST be kept in `specs/rp-137-c20-argument/trace.md`.
-- **FR-015**: The node MUST concede the paper's own documented trail gaps (deviations 8 and 9) where it cites them.
+- **FR-015**: The node MUST concede the paper's own documented trail gaps (deviations 8 and 9) wherever it cites X5,
+  X6 or X7 (contract item 5).
 - **FR-016**: The final wording MUST NOT call LLM-dependent outputs reproducible ("hybrid" dropped or limited).
 - **FR-017**: If RP-157 has not delivered at Phase B, the feature MUST end "implemented, blocked on RP-157" and converge
-  MUST append the task of answering its findings.
+  MUST append the task of answering its findings. The node is "closed" only after every finding is answered (FR-013)
+  and the lead's adversarial check is done (states as in data-model.md: pending, written, closed).
 
 ### Key Entities
 

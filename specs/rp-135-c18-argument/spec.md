@@ -76,6 +76,34 @@ Resolved autonomously with documented defaults (no owner questions asked):
   quality). A possible C14 edge (consistency vs diversity as a trade-off) is included only if C14's text supports it;
   otherwise dropped with a reason in the trace.
 
+Checklist review 2026-12-03 (before closing; reconciles the spec with review rounds 3-6):
+
+- Q: Which file governs the node after the first draft? → A: The node was rewritten in review rounds 3-6
+  (`lit/review-round3..6-C18.json`, `node_review`), each recorded in `trace.md`. Where those reviews changed a rule
+  of this spec, the review wins; the points below record the changes.
+- Q: How are words counted? → A: Whitespace tokens of the whole node block including the heading and the Check line
+  (`wc -w`, as in `node_review.word_count` of rounds 5-6); 250 is the target and 275 the hard limit. The delivered
+  node has 275.
+- Q: Is the strongest counterargument still the register entry? → A: No. Red team RP-155 (`lit/redteam-C18.json`,
+  `lit/C18.json` counterargument) produced an objection that defeats more reasons (R1, R2 and R4 through the
+  similarity screens, and the claim's diversity half): palette and motif constraints raise similarity while screens
+  catch only near-verbatim copies and agree poorly with listeners, and no album plan has run. By the umbrella rule
+  (defeats the most reasons; music evidence) it replaces the production-imprint entry, which stays in the
+  qualifiers. Response: conceded.
+- Q: Which edges stand? → A: An edge stands only if the other claim's node reciprocates it or it is marked
+  "proposed". Round 4 dropped "depends on C15" and "qualified by C13" (not reciprocated in C15.md or C13.md) and
+  "depends on C19" became "related to C19 (proposed)"; C03 and C17 ("supported by") and C16 ("sibling") were added
+  from reciprocating nodes; C14 stays dropped. Because of the word limit the node shows each edge's relation, and its
+  one-clause justification is kept in `trace.md` (edge tables); an edge with a relation in the node and a reason in
+  the trace counts as justified for SC-004.
+- Q: What does "circular support" mean? → A: Two claims that each list the other as "supports" or "depends on" in
+  the same direction of support (C18 depends on X while X depends on C18). "Sibling" and "related to" are not support
+  relations.
+- Q: Does FR-005's "RQ18 is blocked" still hold? → A: No. Since the build pinned for the paper an album layer was
+  merged (MG-629/630, passed, not evaluated here); `experiments.md` and `handoff.md` now say the RQ18 offline arms are
+  runnable but not run and an LLM-planned arm needs a provider cap. FR-005 is read as: no X1-X7 run and no album plan
+  has run; RQ18's state is stated as the current `experiments.md` gives it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader sees why C18 holds and how far (Priority: P1)
@@ -115,7 +143,8 @@ qualifies) and a one-clause justification, consistent with the provisional P1 �
 
 ### Edge Cases
 
-- Evidence features change a reason's wording at implement time: the node follows the final `lit/C18.json`.
+- Evidence features or review rounds change a reason's wording at implement time: the node follows the final
+  `lit/C18.json` and the warrant is rewritten for all four reasons in their current form.
 - Merged scout links still await re-review: the node cites only counted links, or names a pending one as "pending
   re-review" where it changes a concession (e.g. a within-collection symbolic duplication study for R4).
 - A provisional edge does not hold: the node drops it and states why in the trace.
@@ -134,13 +163,20 @@ qualifies) and a one-clause justification, consistent with the provisional P1 �
   a `counterarguments.md` entry or an X result; links awaiting re-review are not cited as support; repository
   experiments are not literature.
 - **FR-004**: The node MUST NOT be written before RP-106..RP-109 are implemented (Phase B order).
-- **FR-005**: The experiments field MUST state that X1-X7 include no album-level run and that RQ18 is blocked; any X
-  cited MUST be cited with its actual result and not as quality evidence.
+- **FR-005**: The experiments field MUST state that X1-X7 include no album-level run and give RQ18's current state
+  (blocked when written; later "offline arms runnable, not run", see Clarifications); any X cited MUST be cited with
+  its actual result and not as quality evidence.
 - **FR-006**: The strongest counterargument MUST be chosen by the umbrella rule and answered or conceded.
-- **FR-007**: The node MUST be about 250 words or fewer and make no music-quality or perceived-coherence claim.
+- **FR-007**: The node MUST be at most 275 words (target 250), counted as whitespace tokens of the whole block
+  including heading and Check line, and make no music-quality or perceived-coherence claim.
 - **FR-008**: The feature MUST NOT edit `argument-map.md`, the manuscript, `adversarial-review.md`, `lit/C18.json`
   or the ledger; the lead merges and checks.
 - **FR-009**: Research only: no product code, no MG IDs, no provider spend, no git writes.
+- **FR-010**: The qualifiers (or, for the album plan, the response) MUST state, for each evidence basis: R1 is audio and largely production imprint with no
+  symbolic counterpart (0 direct for the MIDI claim); R3 has 0 direct links (audio features and playlists); R2 has no
+  study of motif reuse across album tracks; R4 screens catch near-verbatim copies with method-dependent recall and
+  agree poorly with listeners; and the album plan's status (no album layer in the pinned build; the later album layer
+  unevaluated).
 
 ### Key Entities
 
@@ -156,13 +192,15 @@ qualifies) and a one-clause justification, consistent with the provisional P1 �
 - **SC-001**: 6 of 6 fields present in the node.
 - **SC-002**: 0 untraced statements in a sentence-by-sentence audit of the node, recorded in
   `specs/rp-135-c18-argument/trace.md`.
-- **SC-003**: Node length at most about 250 words (fields only).
-- **SC-004**: Every edge has a relation and a justification; 0 circular supports.
+- **SC-003**: Node length at most 275 words by `wc -w` over the whole block including heading and Check line
+  (target 250).
+- **SC-004**: Every edge has a relation in the node and a justification in the node or `trace.md`; 0 circular
+  supports (definition in Clarifications).
 - **SC-005**: 0 writes outside `docs/lab/paper/argument-nodes/C18.md` and this feature directory.
 
 ## Assumptions
 
 - `docs/lab/paper/argument-nodes/` exists (C01-C07 nodes present); this feature adds `C18.md`.
 - The adversarial check and manuscript alignment are the lead's steps after merging.
-- The product has no album layer (RQ18 blocked), so the final wording reads as a capability to encode and check
-  constraints, not as a tested album feature.
+- The pinned build had no album layer (RQ18 blocked); the album layer merged later (MG-629/630) is unevaluated, so the
+  final wording reads as a design that could state and check constraints, not as a tested album feature.

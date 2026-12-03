@@ -12,36 +12,36 @@ Depth: standard. Audience: the lead (reviewer) and the adversarial checker.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named with what each must contain? [Completeness, Spec §FR-001, Contract]
-- [ ] CHK002 Is the source of each field (lit/C12.json, counterarguments.md, experiments.md, argument-map.md) specified? [Completeness, Data model]
-- [ ] CHK003 Is the trace audit (`trace.md`, sentence → source) required and located inside the feature directory? [Completeness, Plan, Spec §Clarifications]
+- [x] CHK001 Are all six fields named with what each must contain? [Completeness, Spec §FR-001, Contract] (Met: FR-001 and contracts/node.md name the six fields)
+- [x] CHK002 Is the source of each field (lit/C12.json, counterarguments.md, experiments.md, argument-map.md) specified? [Completeness, Data model] (Met: data-model.md Source column per field)
+- [x] CHK003 Is the trace audit (`trace.md`, sentence → source) required and located inside the feature directory? [Completeness, Plan, Spec §Clarifications] (Met: plan Storage and Clarifications put trace.md in the feature directory)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is the final wording fixed to one sentence with "predictability gain not measured" explicit? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true)? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is the split between concession (throughput/availability trade-off) and rebuttal (scope: per call vs per project; no idempotency guarantee) stated precisely enough to write without new evidence? [Clarity, Research D3]
-- [ ] CHK007 Is the word-count rule (whole block, ~250, hard 275) unambiguous? [Measurability, Spec §SC-003]
+- [x] CHK004 Is the final wording fixed to one sentence with "predictability gain not measured" explicit? [Clarity, Spec §Clarifications] (Met: checklist-review Clarification: one sentence from current revised_claim, 'not measured' explicit)
+- [x] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true)? [Clarity, Spec §FR-004] (Met: FR-004 rule: undercuts the most of R1-R4, ties to the red team)
+- [x] CHK006 Is the split between concession (throughput/availability trade-off) and rebuttal (scope: per call vs per project; no idempotency guarantee) stated precisely enough to write without new evidence? [Clarity, Research D3] (Met: checklist-review Clarification: concede completion cost, answer on scope from existing files)
+- [x] CHK007 Is the word-count rule (whole block, ~250, hard 275) unambiguous? [Measurability, Spec §SC-003] (Met: checklist-review Clarification fixes what is counted (field bodies with labels; 266 delivered))
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are the proposed edges consistent with argument-map.md ("C10-C12 bound the cost of P3") and with the relation vocabulary (supports, depends on, qualifies)? [Consistency, Spec §Clarifications, Research D5]
-- [ ] CHK009 Is "related to C10" an allowed relation, or should it be mapped to one of the three contract relations? [Conflict, Contract, Spec §User Story 2]
-- [ ] CHK010 Is the treatment of merged, unreviewed links ("pending re-review", never sole support) consistent with the evidence features' closure rule? [Consistency, Spec §FR-009]
+- [x] CHK008 Are the proposed edges consistent with argument-map.md ("C10-C12 bound the cost of P3") and with the relation vocabulary (supports, depends on, qualifies)? [Consistency, Spec §Clarifications, Research D5] (Met: Clarifications and research D5 use only contract relations; C10 edge written as inverse 'qualified by')
+- [x] CHK009 Is "related to C10" an allowed relation, or should it be mapped to one of the three contract relations? [Conflict, Contract, Spec §User Story 2] (Met: 'related to' not allowed; C10 edge mapped (checklist-review Clarification))
+- [x] CHK010 Is the treatment of merged, unreviewed links ("pending re-review", never sole support) consistent with the evidence features' closure rule? [Consistency, Spec §FR-009] (Met: FR-009 and Clarification: pending re-review, never sole support, closure counts reviewed links)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is it required that the experiments field states that X1-X7 used no network or spend and so do not test C12? [Coverage, Spec §FR-005]
-- [ ] CHK012 Is the labelling of X4 (substrate) and §4 provider costs (exploratory) required, with what each may support? [Clarity, Spec §Clarifications]
-- [ ] CHK013 Is the behaviour defined if RP-082..RP-085 change a reason's wording or a merged link is rejected at re-review? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Are prohibited claims (measured predictability gain, better music) listed as a checkable requirement? [Measurability, Spec §FR-006, §SC-004]
+- [x] CHK011 Is it required that the experiments field states that X1-X7 used no network or spend and so do not test C12? [Coverage, Spec §FR-005] (Met: FR-005 and Clarification: X1-X7 no network or spend)
+- [x] CHK012 Is the labelling of X4 (substrate) and §4 provider costs (exploratory) required, with what each may support? [Clarity, Spec §Clarifications] (Met: Clarification and clarify pass label X4 substrate and section 4 exploratory with what each supports)
+- [x] CHK013 Is the behaviour defined if RP-082..RP-085 change a reason's wording or a merged link is rejected at re-review? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: node reopened; no statement rests on a rejected link alone)
+- [x] CHK014 Are prohibited claims (measured predictability gain, better music) listed as a checkable requirement? [Measurability, Spec §FR-006, §SC-004] (Met: FR-006 and SC-004)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK015 Is the dependency on RP-082..RP-085 completion stated as a gate for writing the node? [Dependency, Spec §FR-008]
-- [ ] CHK016 Is it stated that the adversarial check and manuscript alignment are the lead's, not this feature's? [Assumption, Spec §Assumptions]
-- [ ] CHK017 Are write-scope limits (only argument-nodes/C12.md and the feature directory; no argument-map.md edit) stated as requirements? [Completeness, Spec §FR-007]
+- [x] CHK015 Is the dependency on RP-082..RP-085 completion stated as a gate for writing the node? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions)
+- [x] CHK016 Is it stated that the adversarial check and manuscript alignment are the lead's, not this feature's? [Assumption, Spec §Assumptions] (Met: Assumptions: adversarial check and alignment are the lead's)
+- [x] CHK017 Are write-scope limits (only argument-nodes/C12.md and the feature directory; no argument-map.md edit) stated as requirements? [Completeness, Spec §FR-007] (Met: FR-007)
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass before closing): every item evaluated against spec, plan, contracts and the delivered files; spec/plan fixed where needed (Clarifications marked "checklist review 2026-12-03").

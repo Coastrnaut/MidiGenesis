@@ -10,38 +10,38 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named and ordered in the requirements? [Completeness, Spec §FR-002, data-model.md]
-- [ ] CHK002 Is the source of each field's content (C08 links, counterarguments.md, experiments.md, argument-map.md) specified? [Traceability, Spec §FR-004]
-- [ ] CHK003 Is the warrant required to cover all four reasons, including how each contributes (inspection R1/R3, comparability R2, measurability R4)? [Completeness, research.md]
+- [x] CHK001 Are all six fields named and ordered in the requirements? [Completeness, Spec §FR-002, data-model.md]
+- [x] CHK002 Is the source of each field's content (C08 links, counterarguments.md, experiments.md, argument-map.md) specified? [Traceability, Spec §FR-004]
+- [x] CHK003 Is the warrant required to cover all four reasons, including how each contributes (inspection R1/R3, comparability R2, measurability R4)? [Completeness, research.md] -- Clarification added: warrant covers R1-R4 with contributions
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "about 250 words" quantified (at most 275)? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is the selection rule for the strongest counterargument stated, with a fallback if "Encoding Matters" is dropped? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Are the forbidden claims in the final wording (lossless or deterministic roundtrip as a property of the formats) explicit? [Clarity, Spec §FR-005]
-- [ ] CHK007 Is it explicit that X5 tests MGL compile/decompile and must not be presented as a MIDI or MusicXML re-import roundtrip? [Clarity, Spec §Edge Cases]
+- [x] CHK004 Is "about 250 words" quantified (at most 275)? [Clarity, Spec §FR-003]
+- [x] CHK005 Is the selection rule for the strongest counterargument stated, with a fallback if "Encoding Matters" is dropped? [Clarity, Spec §Clarifications] -- Clarifications: fallback if Encoding Matters dropped; superseded by RP-145 red team (added)
+- [x] CHK006 Are the forbidden claims in the final wording (lossless or deterministic roundtrip as a property of the formats) explicit? [Clarity, Spec §FR-005]
+- [x] CHK007 Is it explicit that X5 tests MGL compile/decompile and must not be presented as a MIDI or MusicXML re-import roundtrip? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the planned edges agree with pillar P4 and "P1 + P4 -> reproducibility" in argument-map.md or require a stated correction? [Consistency, Spec §User Story 2]
-- [ ] CHK009 Is the final wording requirement consistent with the revised claim in lit/C08.json (shared-subset roundtrip, losses measured after canonicalization)? [Consistency, Spec §Context]
+- [x] CHK008 Do the planned edges agree with pillar P4 and "P1 + P4 -> reproducibility" in argument-map.md or require a stated correction? [Consistency, Spec §User Story 2]
+- [x] CHK009 Is the final wording requirement consistent with the revised claim in lit/C08.json (shared-subset roundtrip, losses measured after canonicalization)? [Consistency, Spec §Context] -- Clarification added: final wording follows current revised_claim
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can "every statement traces to a source" be checked objectively? [Measurability, Spec §SC-002]
-- [ ] CHK011 Are the minimum number of edges (4) and experiments (2) stated, including X5's 2/24 result? [Measurability, Spec §SC-003, §SC-004]
+- [x] CHK010 Can "every statement traces to a source" be checked objectively? [Measurability, Spec §SC-002] -- Clarification added: per-sentence trace check and wc -w method
+- [x] CHK011 Are the minimum number of edges (4) and experiments (2) stated, including X5's 2/24 result? [Measurability, Spec §SC-003, §SC-004]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the treatment of results against the claim (X5 2/24 for generate projects; MIDI re-import not run) required? [Coverage, Spec §User Story 1]
-- [ ] CHK013 Is the marking of statements resting on unreviewed links specified? [Edge Case, Spec §Clarifications]
-- [ ] CHK014 Is behaviour defined when an evidence task narrows a reason further before the node is written? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the scope limit of X1 (one machine, fixed build and seed) required in the node? [Coverage, Spec §Edge Cases]
+- [x] CHK012 Is the treatment of results against the claim (X5 2/24 for generate projects; MIDI re-import not run) required? [Coverage, Spec §User Story 1]
+- [x] CHK013 Is the marking of statements resting on unreviewed links specified? [Edge Case, Spec §Clarifications]
+- [x] CHK014 Is behaviour defined when an evidence task narrows a reason further before the node is written? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is the scope limit of X1 (one machine, fixed build and seed) required in the node? [Coverage, Spec §Edge Cases]
 
 ## Scope and Dependencies
 
-- [ ] CHK016 Are the files this feature must not edit (argument-map.md, counterarguments.md, manuscript) listed? [Completeness, Spec §FR-001]
-- [ ] CHK017 Is the dependency on RP-066..RP-069 implement steps and on the lead's adversarial check documented? [Dependency, Spec §Assumptions]
+- [x] CHK016 Are the files this feature must not edit (argument-map.md, counterarguments.md, manuscript) listed? [Completeness, Spec §FR-001]
+- [x] CHK017 Is the dependency on RP-066..RP-069 implement steps and on the lead's adversarial check documented? [Dependency, Spec §Assumptions]
 
 ## Notes
 

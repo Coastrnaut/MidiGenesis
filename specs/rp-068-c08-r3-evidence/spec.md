@@ -56,6 +56,16 @@ Resolved autonomously with documented defaults (no owner questions asked).
   toolkit's qualitative comparison (MusPy) it is weaker on playback data, which MIDI carries.", the revised_claim takes
   the reviewer's three-sentence wording, and wording_log records the reversal. The earlier answer above no longer applies.
 
+- Q (checklist review): How is SC-005 checked from recorded fields alone? → A: A merged item passes when its entry
+  in `lit/C08.json` has a resolved identifier (`doi`, `openalex`, `arxiv` or the URL key), a `cache_file` and a
+  `cache_sha256` equal to the recomputed sha256 of that file in `docs/pdf/`, and a non-empty `locator` and `finding`; the
+  identity lookup is the matching line in `lit/search-log-C08.jsonl` and the decision is the row in `lit/screening-C08.csv`
+  (stage, decision, reason, claim_reason).
+- Q (checklist review): Do later review rounds change this feature's targets? → A: No. Review rounds 3-5
+  (`lit/review-round3-C08.json`..`review-round5-C08.json`) and the RP-145 red-team merges (`merged_from:
+  "redteam-RP-145"`) later relabelled or added entries; the expected counts in SC-001/SC-002 are this feature's snapshot,
+  and FR-001 (>= 3 counted, >= 1 direct) is judged on the reviewed state the lead's `tools/integrate.py` produces.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason keeps verified, honestly labelled support (Priority: P1)
@@ -92,7 +102,8 @@ screening file records why it was dropped; the note mentions it.
 ### User Story 3 - The argument note follows only from counted links (Priority: P2)
 
 The lead needs a note of at most 4 sentences that shows how the links jointly entail the reason, concedes exporter
-dependence and keeps the playback clause marked as unsupported.
+dependence and attributes the playback clause only as the 2026-12-03 decision record allows (to the counted
+MusPy qualitative comparison, never to Foscarin et al. or Encoding Matters).
 
 **Independent Test**: The note names only counted or newly merged works, is 4 sentences or fewer and names the
 strongest counterevidence.
@@ -100,7 +111,7 @@ strongest counterevidence.
 **Acceptance Scenarios**:
 
 1. **Given** the final link and contrary set, **When** the note is rewritten, **Then** it passes the "because" and
-   "why" tests and does not attribute the playback clause to any work.
+   "why" tests and attributes the playback clause to no work other than the counted MusPy comparison (decision record).
 
 ### Edge Cases
 
@@ -149,7 +160,7 @@ strongest counterevidence.
 - **SC-002**: Direct count is at least 1 (expected 2, unchanged).
 - **SC-003**: 1 of 1 scout candidate is merged into `contrary` with revision 3 and merged_from, or logged as dropped.
 - **SC-004**: The argument note is 4 sentences or fewer, names the exporter-dependence counterevidence and attributes
-  the playback clause to no work.
+  the playback clause to no work other than the counted MusPy comparison (superseded "no work" per the decision record).
 - **SC-005**: 0 merged items lack a verified sha256, an identity check or a read locator.
 
 ## Assumptions

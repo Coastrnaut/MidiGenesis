@@ -36,7 +36,8 @@ claim fields unchanged; governance/docs ctest subset unaffected.
 **Performance Goals**: at most 25 registry calls (including the conditional search); fetches at least 3 s apart.
 
 **Constraints**: open access only; quotes under 15 words; no padding; writes limited to three lit files and this
-directory; `.specify/feature.json` persist skipped; edits serialized with RP-114/116/117 on the same file.
+directory; `.specify/feature.json` persist skipped; edits serialized with RP-114/116/117 on the same file
+(re-read `lit/C20.json` before each write and change only the C20-R2 object).
 
 **Scale/Scope**: 2 candidates (plus up to a few search hits); 1 reason; 1 note.
 

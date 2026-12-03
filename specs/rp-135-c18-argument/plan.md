@@ -16,6 +16,11 @@ album plan; RQ18 blocked; X6 within-piece motif recurrence only), and edges to C
 holds). A trace table goes to `specs/rp-135-c18-argument/trace.md`. The lead merges the node into `argument-map.md`,
 runs the adversarial check and aligns the manuscript.
 
+Later rounds (checklist review 2026-12-03): review rounds 3-6 (`lit/review-round3..6-C18.json`) rewrote the node; the
+spec's Clarifications record the changes (275-word hard limit by `wc -w` including heading and Check line; strongest
+counterargument from red team RP-155; edges C01, C03, C17, C19 proposed, C16 sibling, with C15 and C13 dropped as not
+reciprocated; RQ18 offline arms runnable, not run, after the unevaluated album layer MG-629/630).
+
 ## Technical Context
 **Language/Version**: Markdown; Python 3 stdlib (`python -I`) for word counts and trace checks
 **Primary Dependencies**: `lit/C18.json` (final reasons and notes), `claim-evidence-matrix.csv` (counted links),
@@ -23,9 +28,10 @@ runs the adversarial check and aligns the manuscript.
 `argument-map.md` (pillars, provisional edges), `lit/C01.json`, `lit/C13.json`, `lit/C14.json`, `lit/C15.json`,
 `lit/C19.json` (revised claims for edge checks)
 **Storage**: `docs/lab/paper/argument-nodes/C18.md`; `specs/rp-135-c18-argument/trace.md`
-**Testing**: quickstart checks (six fields, <= ~250 words, trace audit, write scope);
+**Testing**: quickstart checks (six fields, <= 275 words by `wc -w` including heading and Check line, target 250,
+trace audit, write scope);
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes)
+**Target Platform**: written in the shared checkout `C:/GIT/MidiGenesis`; since the owner rule of 2026-12-03 research files live in the research worktree `.claude/worktrees/research-paper` (branch research/paper); no git writes, the lead commits
 **Project Type**: research documentation (argument node)
 **Performance Goals**: n/a
 **Constraints**: only counted links as support; no music-quality or perceived-coherence claim; no edits to

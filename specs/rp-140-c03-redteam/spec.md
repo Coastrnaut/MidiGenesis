@@ -130,6 +130,20 @@ Resolved autonomously with documented defaults from the red-team brief (no owner
 - Q: How is the base rate counted? → A: Unique works per reason (deduplicated by work key within the reason), over all
   preregistered queries and sources; claim-level (C) rows are reported as their own base-rate entry.
 
+### Session 2026-12-03 (checklist review, after delivery)
+
+- Q: Which query types must each reason's preregistered set cover? → A: Failure or limitation terms, a comparison or
+  benchmark term, a survey term and neutral evaluation terms for every reason; null-result and replication terms where
+  the reason's negation names them (R2 q4 "null result"; R4 q4 and q9 replication). R1 and R3 carry no explicit
+  null-result or replication query; this is a recorded limitation of the preregistration (the sets cannot change after
+  the first query), partly offset by the comparison queries (R1 q4, R3 q1-q2) that surface null comparisons.
+- Q: Do the revised reason texts in Context match the blind-input fields exactly? → A: Context gives condensed
+  paraphrases of the `text`/`revised_text` values read on 2026-12-03 before the first query; the negations were written
+  against those values. The fields changed later (RP-046..RP-049 convergence; C03-R3 replaced), which is why the
+  replaced R3 got its own blind supplementary round (`r3-supplement.md`).
+- Q: What must each verdict carry? → A: stands: the reason the opposing case fails; narrow: the scope kept and the
+  proposed wording; concede: the conceded text; drop: the failing reason. Every verdict also carries a must_answer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Blind opposing case per reason (Priority: P1)
@@ -165,8 +179,8 @@ proposed wording.
 
 1. **Given** the red-team corpus, **When** C03's links and contrary entries are compared, **Then** each missed contrary
    work is named with work_key and locator.
-2. **Given** the audit, **When** a verdict is given, **Then** it names the scope (narrow), the conceded text (concede)
-   or the failing reason (drop).
+2. **Given** the audit, **When** a verdict is given, **Then** it names why the opposition fails (stands), the scope
+   (narrow), the conceded text (concede) or the failing reason (drop).
 
 ### Edge Cases
 
@@ -195,8 +209,10 @@ proposed wording.
   report missed contrary, cherry-picking, overstated links, directness disputes and base-rate comment per reason.
 - **FR-008**: Each reason MUST get a verdict (stands / narrow / concede / drop), proposed wording and a must_answer.
 - **FR-009**: Output `docs/lab/paper/lit/redteam-C03.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
-- **FR-010**: No writes outside the spec dir, the three red-team lit files and new PDFs in docs/pdf; no git writes; no
-  Semantic Scholar, no paywall bypass, no LLM/provider calls; the OpenAlex key only in the Authorization header.
+- **FR-010**: No writes outside the spec dir, the three red-team lit files (plus the three `redteam-C03-R3` files of
+  the supplementary R3 round, `r3-supplement.md`) and new PDFs in docs/pdf; no git writes; no Semantic Scholar, no
+  paywall bypass, no LLM/provider calls; the OpenAlex key only in the Authorization header, never printed, logged or
+  written to any file.
 - **FR-011**: Opposing arguments MUST weigh representativeness: surveys, meta-analyses, replications and multi-system
   comparisons are preferred over single dramatic cases, and a single case is labelled as such.
 - **FR-012**: Downloaded files MUST be treated as untrusted data: never executed, only parsed for text by scripts kept
