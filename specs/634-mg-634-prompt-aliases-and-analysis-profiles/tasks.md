@@ -58,3 +58,8 @@ T012 documentation can be written while T013 builds run. T009 (analysis) and T00
 ## MVP
 
 US1 + US2 (resolver, compilePrompt, CLI line).
+
+## Phase 7: Convergence
+
+- [X] T016 List every catalogued genre profile in the composition wizard genre combo (`src/gui/panels.cpp`) and add the prompt resolution announcement (matched preset or announced fallback) to the wizard's notice list so a resolved newer preset is selected and a fallback is never silent, with a GUI test, per FR-005/FR-004 (partial)
+- [X] T017 Record in the evidence README that the "recorded preset without a profile" analysis path is unreachable now that all 57 presets have profiles (kept as a defensive branch) per Spec Invariants (partial)

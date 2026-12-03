@@ -53,6 +53,7 @@ public:
     QSlider* creativitySlider() const { return creativity_; }
     QListWidget* instrumentList() const { return instruments_; }
     QStringList conflicts() const { return conflicts_; }
+    QLabel* presetNoteLabel() const { return presetNote_; }  // MG-634: how the prompt chose the genre, or the announced fallback
     QString promptText() const;
     std::uint64_t seed() const;
     // Optional "Plan with local LLM": enabled only when the model manager reports an approved loopback endpoint.
@@ -68,6 +69,7 @@ private:
     QSlider *complexity_, *creativity_;
     QListWidget* instruments_;
     QLabel* estimate_;
+    QLabel* presetNote_ = nullptr;
     QStringList conflicts_;
     void updateEstimate();
 };
