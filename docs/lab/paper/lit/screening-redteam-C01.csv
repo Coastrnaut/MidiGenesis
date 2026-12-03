@@ -1,0 +1,590 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+W4379251846,MuseCoco: Generating Symbolic Music from Text,2023,R1,supports,exclude,supporting primary (attribute-conditioned two-stage); not part of opposing case
+W4401043564,Mustango: Toward Controllable Text-to-Music Generation,2024,R1,supports,exclude,audio text-to-music with music-domain controls; audio not symbolic
+W4392909390,Music Understanding LLaMA: Advancing Text-to-Music Generation with Question Answering and Captioning,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3207290297,Video Background Music Generation with Controllable Music Transformer,2021,R1,supports,exclude,attribute-controlled transformer; no direct-LLM baseline
+W4406072684,MusiConGen: Rhythm and Chord Control for Transformer-Based Text-to-Music Generation,2024,R1,supports,exclude,audio chord/rhythm control; audio not symbolic
+W4404574133,Improving Controllability and Editability for Pretrained Text-to-Music Generation Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4402671802,Text-to-Song: Towards Controllable Music Generation Incorporating Vocal and Accompaniment,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7117894180,[Paper] TPSMG: Text-Controllable Polyphonic Symbolic Music Generation,2025,R1,supports,exclude,text-controllable model; no direct-LLM baseline; paper-only record
+W4404782988,BeamR: Beam Reweighing with Attribute Discriminators for Controllable Text Generation,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4391632167,MusicRL: Aligning Music Generation to Human Preferences,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4408573818,"AI-Enabled Text-to-Music Generation: A Comprehensive Review of Methods, Frameworks, and Future Directions",2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4409362477,"UniMuMo: Unified Text, Music, and Motion Generation",2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4403746926,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2758804652,A Functional Taxonomy of Music Generation Systems,2017,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7172514056,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,R1,mixed,exclude,"direct LLM-native generation, representation matters more than size; no plan-layer comparison"
+doi:10.3724/sp.j.1004.2010.1569,A Two-stage Prosodic Structure Generation Strategy for Mandarin Text-to-speech Systems,2010,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.23919/acc.1988.4789704,Two-Stage Actuation for Improved Accuracy of Contouring,1988,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2020.findings-emnlp.33,"Control, Generate, Augment: A Scalable Framework for Multi-Attribute Text Generation",2020,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1145/3727648.3727721,Rank Attribute Strength for Controllable Text Generation,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/caibda65784.2025.11183057,A Two-Stage Table-to-Text Generation Method Based on Structure Understanding and Language Generation,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2024.findings-acl.258,Evaluating the Smooth Control of Attribute Intensity in Text Generation with LLMs,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.24200/sci.2016.3861,Monitoring multivariate-attribute quality characteristics in two stage processes using discriminant analysis based control charts,2016,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1177/0020294018786744,Designing of an attribute control chart for two-stage process,2018,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1353/amu.2022.0004,Poetic Text and Melodic Text: Text-Setting in Two Song Traditions of Timor,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2022.gem-1.49,Exploring a POS-based Two-stage Approach for Improving Low-Resource AMR-to-Text Generation,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.6211579,Keyword-Speaker-Extraction-Generation (KSEG): A two-stage summarizing framework for Chinese online medical dialogue text,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2024.findings-emnlp.734,TARA: Token-level Attribute Relation Adaptation for Multi-Attribute Controllable Text Generation,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.4615516,A Data-Driven Robust Two-Stage Weight Assignment Method for Uncertain Multi-Attribute Decision Making,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/tcsvt.2025.3639218/mm1,Diffusion-Based Text-Guided Image Generation with Fine-Grained Spatial Object-Attribute Relationships_supp1-3639218.pdf,,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.1093/acprof:oso/9780195182088.003.0002,Musical Analysis as Stage Direction,2006,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3148695041,Symbolic Music Generation with Diffusion Models,2021,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3108047681,Symbolic Music Generation with Transformer-GANs,2021,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3092850823,PopMAG: Pop Music Accompaniment Generation,2020,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415951562,MuseTok: Symbolic Music Tokenization for Generation and Semantic Understanding,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2746068898,MidiNet: A Convolutional Generative Adversarial Network for Symbolic-domain Music Generation,2017,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4389519533,Byte Pair Encoding for Symbolic Music,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4382239517,A Domain-Knowledge-Inspired Music Embedding Space and a Novel Attention Mechanism for Symbolic Music Modeling,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7223938190,Does Notation Matter? MusicXML Tokenisation for Symbolic Music Generation and Understanding,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4224330111,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3193083951,"GAN computers generate arts? A survey on visual arts, music, and literary text generation using generative adversarial network",2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2415924536,Modelling Symbolic Music: Beyond the Piano Roll,2016,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4392120655,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4412605354,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,R1,supports,exclude,"controllable framework, no direct-LLM baseline"
+doi:10.1109/icme59968.2025.11209296,End to End Text to Sign Language Generation using MultiGAU,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/w18-6505,End-to-End Content and Plan Selection for Data-to-Text Generation,2018,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/gmo/9781561592630.article.j479700,West End,2003,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.18653/v1/2020.coling-main.218,Have Your Text and Use It Too! End-to-End Neural Data-to-Text Generation with Semantic Fidelity,2020,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.7717/peerj-cs.4103/fig-6,"Figure 6: End-to-end pipeline from the input image through component, text detection, OCR, node extraction, and component-to-node mapping to netlist generation and circuit solutions.",,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.21203/rs.3.rs-11485353/v1,"The Generalist Strikes Back:\\A General LLM Agent Outperforms Specialist Bioinformatics Agents on Free-Form, End-to-End Benchmark Analysis",2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/gmo/9781561592630.article.o902110,Happy End,2002,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.1093/gmo/9781561592630.article.49673,End correction,2001,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.7717/peerj-cs.4103/supp-10,"Supplemental Information 10: End-to-end pipeline: from the input image through component and text detection, OCR, node extraction, and component-to-node mapping to netlist generation and circuit solutions.",,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.1016/j.eswa.2022.118258,End-to-End generation of Multiple-Choice questions using Text-to-Text transfer Transformer models,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.7717/peerj-cs.942/fig-3,Figure 3: End-to-end delay generation model.,,R1,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.1109/kst65016.2025.11003289,DOTA: Deformable Optimized Transformer Architecture for End-to-End Text Recognition with Retrieval-Augmented Generation,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.22214/ijraset.2025.70529,From Text to Tune: An End-to-End AI Pipeline for Automated Music Composition,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2020.acl-main.146,End-to-End Neural Word Alignment Outperforms GIZA++,2020,R1,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2020.inlg-1.10,"The CACAPO Dataset: A Multilingual, Multi-Domain Dataset for Neural Pipeline and End-to-End Data-to-Text Generation",2020,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4414359717,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415100157,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415309746,Large Language Models' Internal Perception of Symbolic Music,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4385763800,Discrete Diffusion Probabilistic Models for Symbolic Music Generation,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415332383,ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following,2026,R1,supports,exclude,LLMs weak at ABC instruction following (supports premise that direct generation is weak); benchmark of understanding
+W7214058364,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,R1,mixed,include,
+W7128393398,Large Language Model Reasoning Failures,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4389518925,Automatic Evaluation of Attribution by Large Language Models,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4392935324,Dissociating language and thought in large language models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7133324408,Efficient Long-Sequence Diffusion Modeling for Symbolic Music Generation,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7163990266,Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding,2026,R1,mixed,include,
+W7168285269,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2891757161,Symbolic Music Genre Transfer with CycleGAN,2018,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4401978739,MuChoMusic: Evaluating Music Understanding in Multimodal Audio-Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4392271377,Natural Language Processing Methods for Symbolic Music Generation and Information Retrieval: A Survey,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4409362600,Text2midi: Generating Symbolic Music from Captions,2025,R1,opposes,include,
+W4394774588,MuPT: A Generative Symbolic Music Pretrained Transformer,2025,R1,mixed,exclude,direct ABC pretrained transformer; no adherence comparison
+W4403589915,SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints,2024,R1,supports,exclude,attribute/constraint-conditioned control reported; no comparison with direct LLM generation
+W4414449251,Amadeus: Autoregressive Model with Bidirectional Attribute Modelling for Symbolic Music,2026,R1,supports,exclude,attribute modelling; no direct-LLM baseline
+W4417301638,Text2midi-InferAlign: Improving Symbolic Music Generation with Inference-Time Alignment,2026,R1,mixed,exclude,end-to-end model plus inference-time alignment improves caption faithfulness; alternative to plan layer; not read in full
+W7151459751,Composer Vector: Style-steering Symbolic Music Generation in a Latent Space,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4403579702,MeloTrans: A Text to Symbolic Music Generation Model Following Human Composition Habit,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4417462369,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4400434698,MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss,2024,R1,mixed,include,
+W7201876368,Diff-Symbo: Text-Controlled Long-Duration Symbolic Music Generation Using Autoregressive Latent Diffusion Model,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4407368669,Robotouille: An Asynchronous Planning Benchmark for LLM Agents,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7084066371,Where LLM Agents Fail and How They can Learn From Failures,2025,R1,mixed,exclude,"cascading planning errors in agents; environment agents, not plan-to-score compilation (indirect)"
+W7164837075,SIMMER: Benchmarking Latent Failures in LLM Executable Planning with a World Model,2026,R1,mixed,exclude,latent failures in executable planning; indirect
+W7127092014,Why Reasoning Fails to Plan: A Planning-Centric Analysis of Long-Horizon Decision Making in LLM Agents,2026,R1,mixed,exclude,LLM planning fails over long horizons; indirect
+W4415798981,Can Graph Learning Improve Planning in LLM-based Agents?,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7239436698,From Local Errors to System Failures: Modeling and Benchmarking Error Propagation in Multi-Agent LLM Systems,2026,R1,mixed,exclude,error propagation in multi-agent LLM pipelines; indirect
+W7221124572,Error-Propagation Modeling for Failure Attribution in LLM-Based Multi-Agent Systems,2026,R1,mixed,exclude,error propagation failure attribution; indirect
+W4416716969,AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems?,2026,R1,mixed,exclude,failure attribution in agentic systems; indirect
+W4412877164,Evaluation and Benchmarking of LLM Agents: A Survey,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4403370443,"From LLMs to LLM-based Agents for Software Engineering: A Survey of Current, Challenges and Future",2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7160999896,PIVOT: Bridging Planning and Execution in LLM Agents via Trajectory Refinement,2026,R1,supports,exclude,plan/execution bridging improves agents; indirect
+W4417094666,ALAS: A Stateful Multi-LLM Agent Framework for Disruption-Aware Planning,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4416018523,ALAS: Transactional and Dynamic Multi-Agent LLM Planning,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7163179117,FALAT: Tracing Failures in LLM Agent Trajectories via Dependency-Guided Search,2026,R1,mixed,exclude,failure tracing in agent trajectories; indirect
+W7123414824,Beyond Entangled Planning: Task-Decoupled Planning for Long-Horizon Agents,2026,R1,supports,exclude,decoupled planning helps long-horizon agents; indirect
+W2752134738,Deep Learning Techniques for Music Generation -- A Survey,2017,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7133229781,Simple and Controllable Music Generation,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4386228790,A Survey of AI Music Generation Tools and Models,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415062261,Vision-to-Music Generation: A Survey,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2982753834,Deep Learning Techniques for Music Generation,2019,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4414877175,Controllable Video Generation: A Survey,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4416681998,A Survey on Evaluation Metrics for Music Generation,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4377140494,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7225342367,Creative Demands and Practical Limitations of Controllable Music Generation from the Human Perception Perspective,2026,R1,mixed,exclude,controls mismatch creator perception; low-evidence position article
+W4399743538,AI-Based Affective Music Generation Systems: A Review of Methods and Challenges,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W2775487773,Deep learning for music generation: challenges and directions,2018,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4402952717,Foundation Models for Music: A Survey,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4386065807,EDGE: Editable Dance Generation From Music,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4401306660,"Can LLMs ""Reason"" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",2024,R1,supports,exclude,LLMs poor at conditioned symbolic generation (premise); no structured comparison
+W7163664759,Exploring LLMs for South Asian Music Understanding and Generation,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4396819664,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,R1,supports,exclude,"direct LLM fails, multi-agent structure helps; GPT-4 qualitative/limited eval"
+W4399198763,LLMs Meet Multimodal Generation and Editing: A Survey,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4413155808,FilmComposer: LLM-Driven Music Production for Silent Film Clips,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7140073867,How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation,2026,R1,mixed,exclude,fine-tuned direct LLM ABC generation; no structured-layer comparison
+W4387800910,MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7167678751,Music I Care About: Automated Multimodal Benchmarking of LLM Music Perception Skills on (Almost) Any Music,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W7214754139,From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing,2026,R1,mixed,exclude,base instruction LLM poor at operation-aware ABC; fine-tuning fixes it; used under R4
+W7204946886,Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4399794686,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,R1,supports,exclude,audio+symbolic conditioning of audio model; audio output
+W7163871559,Controllable Symbolic Music Generation via Stage-Aware Style Routing and Differentiable Melody Regularization,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4398226295,Music ControlNet: Multiple Time-Varying Controls for Music Generation,2024,R1,supports,exclude,audio time-varying controls; audio not symbolic
+W4221148975,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,R1,supports,exclude,explicit description conditioning improves control; no direct-LLM baseline
+W4416036169,WildScore: Benchmarking MLLMs in-the-Wild Symbolic Music Reasoning,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4291219990,Symbolic Music Loop Generation with Neural Discrete Representations,2022,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4405355407,Does Representation Matter? Exploring Intermediate Layers in Large Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4402672004,Improving Text Embeddings with Large Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4417262055,Improving Reasoning Performance in Large Language Models via Representation Engineering,2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4404792888,When ”A Helpful Assistant” Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4362515116,A Survey of Large Language Models,2026,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4391766565,Large Language Models: A Survey,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415797059,On the Worst Prompt Performance of Large Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4323697341,Larger language models do in-context learning differently,2023,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4405354515,Large Concept Models: Language Modeling in a Sentence Representation Space,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W3215529831,Show Your Work: Scratchpads for Intermediate Computation with Language Models,2021,R1,supports,exclude,intermediate computation (scratchpad) helps LLMs; indirect
+W4390490761,Explainability for Large Language Models: A Survey,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4391801188,Do Membership Inference Attacks Work on Large Language Models?,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4401042655,Metacognitive Prompting Improves Understanding in Large Language Models,2024,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4415313826,"Taxonomy, Opportunities, and Challenges of Representation Engineering for Large Language Models",2025,R1,irrelevant,exclude,off-topic for reason on title/abstract
+W4404783537,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.,2024,R2,opposes,include,
+W4406302175,Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models,2024,R2,opposes,exclude,duplicate record (arXiv version) of included Let Me Speak Freely
+W4405425153,StructuredRAG: JSON Response Formatting with Large Language Models,2024,R2,mixed,exclude,"JSON format following 82.55% average success, high variance; not music; covered by included works"
+W4415797059,On the Worst Prompt Performance of Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4320005767,Galactica: A Large Language Model for Science,2022,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4384920109,Challenges and Applications of Large Language Models,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4384071683,Large language models encode clinical knowledge,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4405627013,Alignment faking in large language models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4410202262,Unleashing the potential of prompt engineering for large language models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4410371768,Continual Learning of Large Language Models: A Comprehensive Survey,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7133223873,Large Language Models Are Zero-Shot Time Series Forecasters,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4385570090,Parallel Context Windows for Large Language Models,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4308615640,Measuring Progress on Scalable Oversight for Large Language Models,2022,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415797127,Long-form factuality in large language models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4401042463,Instructional Fingerprinting of Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/tse.2024.3411928/mm1,LUNA: A Model-Based Universal Analysis Framework for Large Language Models_supp1-3411928.pdf,,R2,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.5194/egusphere-egu22-6866,"How does the performance of rainfall-runoff models degrade due to multi-annual drought? A large-sample, multi-model study.",2022,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.17487/rfc8851,RTP Payload Format Restrictions,2021,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/fllm67465.2025.11390947,Effect of Selection Format on LLM Performance,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/nana66698.2025.00060,Format-Transforming Encryption Based on Large Language Model,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.21275/sr24309100709,Advancing AI: Enhancing Large Language Model Performance through GPU Optimization Techniques,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.3390/electronics15163683,Investigating the Impact of Supervision Format on Reasoning Performance in Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.53829/ntr202408fr1,NTT’s Large Language Model “tsuzumi”: A High-performance and Low-energy-consumption Large Language Model with Expertise in Specific Fields,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7650999,"VQuant: An Agentic Large Language Model Architecture for Automated Quantitative Financial Analysis and Document Generation: Reasoning-Augmented Tool Orchestration, In-Loop Numerical Computation, and Multi-Format Reporting",2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/fllm63129.2024.10852426,Self-Reflection in Large Language Model Agents: Effects on Problem-Solving Performance,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.3102/2108827,The Performance of the Expanded Format Over Likert Scale Response Format in a Large-Scale Educational Survey,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1186/s12903-026-09323-1,"Benchmarking large language models on Turkish dental specialty examination questions: effects of model, discipline, and question format",2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2025.findings-naacl.194,Verifiable Format Control for Large Language Model Generations,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1021/acsaem.5c03924.s001,Forensic and Performance Evaluation of Large Format Commercial Sodium-Ion Cells,,R2,irrelevant,exclude,not a study (figure/supplement/reference entry)
+W4412886968,Grammar-Constrained Decoding Makes Large Language Models Better Logical Parsers,2025,R2,supports,exclude,grammar-constrained decoding improves logical parsing
+W7224137476,AGDecode: Semantic Attribute Grammar Derivatives for Safety-Constrained Decoding of Large Language Models,2026,R2,supports,exclude,semantic attribute grammar constrained decoding
+W4402595111,Automated Synthesis of Hardware Designs using Symbolic Feedback and Grammar-Constrained Decoding in Large Language Models,2024,R2,supports,exclude,GCD plus symbolic feedback for hardware synthesis
+W7167910994,AGDecode: Semantic Attribute Grammar Derivatives for Safety-Constrained Decoding of Large Language Models (proof scripts),2026,R2,supports,exclude,proof scripts companion record; duplicate
+W4389520385,Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning,2023,R2,supports,exclude,GCD improves structured NLP tasks without finetuning
+W4407310552,Flexible and Efficient Grammar-Constrained Decoding,2025,R2,supports,exclude,efficient GCD engine (tooling; validity guarantee)
+W4415798509,Grammar-Aligned Decoding,2024,R2,mixed,include,
+W3200285169,PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models,2021,R2,supports,exclude,PICARD constrained decoding removes invalid SQL
+W7170066313,Decode-Time Grammars: Constrained LLM Generation over a Refinement Order of Grammar Fragments,2026,R2,supports,exclude,decode-time grammars
+W7133240551,Grammar Prompting for Domain-Specific Language Generation with Large Language Models,2023,R2,supports,exclude,grammar prompting improves DSL generation
+W7172491735,Efficient Grammar-Constrained Decoding via Parser Stack Classification,2026,R2,supports,exclude,GCD tooling
+W7239851020,From Grammar Deltas to Token Masks: Incremental Constrained Decoding under Runtime Grammar Evolution,2026,R2,supports,exclude,incremental constrained decoding
+W7164396689,Grammar-Constrained Decoding Can Jailbreak LLMs into Generating Malicious Code,2026,R2,mixed,exclude,GCD can be abused to jailbreak (harm of constraint channel); not adherence
+W4416033842,Logically Constrained Decoding,2025,R2,supports,exclude,logically constrained decoding
+W4405023514,XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models,2024,R2,supports,exclude,structured generation engine (tooling)
+doi:10.2139/ssrn.6116106,Integer Programming-Constrained Decoding for Reducing constraint-based Hallucinations in Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2025.acl-industry.34,Grammar-Constrained Decoding Makes Large Language Models Better Logical Parsers,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.21203/rs.3.rs-6823036/v1,Post-OCR Correction Using Large Language Models with Constrained Decoding,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/naecon61878.2024.10670630,Automated Synthesis of Hardware Designs using Symbolic Feedback and Grammar-Constrained Decoding in Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.26907/1562-5419-2026-29-4-1269-1292,Constrained Decoding for Structural Error Suppression in Dependency Tree Generation with Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.36227/techrxiv.174495300.03784996/v1,Beyond Tokens: A Survey on Decoding Methods for Large Language Models and Large Vision-Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1007/979-8-8688-0515-8_9,Decoding Risk: Transforming Banks with Customer Embeddings,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/edge72783.2026.00040,Democratizing Autonomous Deep Research: A Neuro-Symbolic Framework for Small Language Models via Grammar-Constrained Decoding,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/fllm67465.2025.11391123,Fine-Tuning Large Language Models for Vocabulary-Constrained Language Learning,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/2026.emnlp-main.1981,Bargaining with Internal Evidence: Receiver-Constrained Decoding for Factual Reliability in Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2024.emnlp-main.870,Unlocking Anticipatory Text Generation: A Constrained Approach for Large Language Models Decoding,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.31979/etd.n2hx-h7ca,Dish-to-Grocery Structured Prediction with Index-Constrained Large Language Models,,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.58837/chula.the.2025.670,Hybrid decoding strategies for large language models in the Thai food exchange domain,,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1115/msec2026-181624,Precise Robot Command Understanding Using Grammar-Constrained Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.3103/s0005105526700810,Constrained Decoding for Structural Error Suppression in Dependency Tree Generation with Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415795303,SELF-DISCOVER: Large Language Models Self-Compose Reasoning Structures,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4385774107,Cumulative Reasoning with Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4406733450,JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models,2025,R2,mixed,exclude,constrained decoding frameworks uneven coverage/compliance in practice; not music; covered by included works
+W4416037364,SLOT: Structuring the Output of Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7163444166,Reasoning Structure of Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7239473786,LLMASP: A Framework for Mitigating Hallucinations and Supporting Symbolic Reasoning in Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4367692219,Causal Reasoning and Large Language Models: Opening a New Frontier for Causality,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7158177143,The Structured Output Benchmark: A Multi-Source Benchmark for Evaluating Structured Output Quality in Large Language Models,2026,R2,mixed,exclude,structured output quality benchmark; not read
+W4402706365,Structured Event Reasoning with Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4412886747,Disentangling Memory and Reasoning Ability in Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4414859475,ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4406614997,Reasoning Abilities of Large Language Models: In-Depth Analysis on the Abstraction and Reasoning Corpus,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415797413,SGLang: Efficient Execution of Structured Language Model Programs,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7214611155,Integrating Answer Set Programming and Large Language Models for Reliable Structured Knowledge Extraction,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415964096,AdapTrack: Constrained Decoding without Distorting LLM's Output Intent,2026,R2,mixed,exclude,constrained decoding distorts output intent; covered by GAD
+W4417097323,Constrained Sampling for Language Models Should Be Easy: An MCMC Perspective,2025,R2,mixed,exclude,constrained sampling distortion; covered by GAD
+W7152110148,Cactus: Accelerating Auto-Regressive Decoding with Constrained Acceptance Speculative Sampling,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7165642529,The Alignment Problem in Constrained Code Generation,2026,R2,mixed,exclude,constrainer misalignment (incomplete/unsound) in typed decoding; code domain; covered by GAD/DCCD
+W4414586098,Foundations of Top-$k$ Decoding for Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4411119473,Entropy-Based Decoding for Retrieval-Augmented Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7133891395,The Hidden Cost of Structured Generation in LLMs: Draft-Conditioned Constrained Decoding,2026,R2,mixed,include,
+W7116095401,Fast Controlled Generation from Language Models with Adaptive Weighted Rejection Sampling,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7203628045,"Repair, Not Improvement: Decomposing Constrained Decoding in Tool-Call Abstention",2026,R2,mixed,exclude,grammar enforcement removes abstention answers in tool routing; indirect
+W4415798669,SLED: Self Logits Evolution Decoding for Improving Factuality in Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4414819492,Constrained Adaptive Rejection Sampling,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7165026022,Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7240091026,Post-Training Quantization and Grammar-Constrained Decoding for Edge Small Language Models: A Comprehensive Technical Survey and Analytical Taxonomy,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4414359717,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,R2,irrelevant,exclude,ABC model training; no validity-check bearing
+W4415100157,NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,2025,R2,irrelevant,exclude,duplicate NotaGen record
+W7116045800,Evaluating Large Language Models in Scientific Discovery,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415032442,FormalMATH: Benchmarking Formal Mathematical Reasoning of Large Language Models,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4394708663,Guiding Large Language Models to Generate Computer-Parsable Content,2024,R2,supports,exclude,unconstrained small LMs exceed 95% DSL error rates; CFG constraints fix
+W7220806755,On the capabilities and risks of large language models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7165770987,Evaluating the utility of large language models for detecting and simulating language dysfunction,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7171820009,Large Language Models for Software Engineering Diagrams: A Systematic Review of UML and ER modelling,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W138482264,An administrative model for UCON ABC,2010,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W1978952452,A Syntactic Theory of Message Passing,1980,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4413120818,Defense Against Syntactic Textual Backdoor Attacks With Token Substitution,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7202417577,Leveraging Large Language Models for Automated Insight Generation in Textile Manufacturing,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4400611418,Automata-based constraints for language model decoding,2024,R2,supports,exclude,automata constraints prevent parse errors
+W3165941178,Evaluating Saliency Methods for Neural Language Models,2021,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415192132,Learning by Teaching: Engaging Students as Instructors of Large Language Models in Computer Science Education,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4403024086,LLM-aided explanations of EDA synthesis errors,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7128784047,SAFuzz: Semantic-Guided Adaptive Fuzzing for LLM-Generated Code,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7138089774,Incoherence as Oracle-less Measure of Error in LLM-Based Code Generation,2026,R2,mixed,exclude,incoherence as error measure; code domain
+W4391799121,Efficient and Universal Watermarking for LLM-Generated Code Detection,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7134943833,"Security and Quality in LLM-Generated Code: A Multi-Language, Multi-Model Analysis",2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4399795583,We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7214951147,SemOPT: Fixing Semantic Errors in LLM-based Optimization Modeling via Reward-Guided Search,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4406867827,Distinguishing LLM-Generated from Human-Written Code by Contrastive Learning,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4411233288,Leveraging LLMs for Legacy Code Modernization: Evaluation of LLM-Generated Documentation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4406959951,Comparing Human and LLM Generated Code: The Jury is Still Out!,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4403920420,Evaluating LLMs’ grammatical error correction performance in learner Chinese,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4417077378,RulER: Automated Rule-Based Semantic Error Localization and Repair for Code Translation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4404781930,A Survey on Detection of LLMs-Generated Content,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4417097196,SafeGenBench: A Benchmark Framework for Security Vulnerability Detection in LLM-Generated Code,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4404481617,Evaluation of Code LLMs on Geospatial Code Generation,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4375870077,Exploring Softly Masked Language Modelling for Controllable Symbolic Music Generation,2023,R2,supports,exclude,soft masking controllable symbolic generation
+W4224330111,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7214058364,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,R2,supports,exclude,hard validation gate rejecting malformed scores is part of the RL recipe; used under R1
+W7155158103,BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W3207166518,Symbolic Knowledge Distillation: from General Language Models to Commonsense Models,2022,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4415332383,ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7238744324,Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation,2026,R2,irrelevant,exclude,"negative results for structure-aware architecture; training-side, not output checking"
+W4414578659,YuE: Scaling Open Foundation Models for Long-Form Music Generation,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4287894292,Symbolic Knowledge Distillation: from General Language Models to Commonsense Models,2021,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4387390329,xVal: A Continuous Numerical Tokenization for Scientific Language Models,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4403370403,Steer-by-prior Editing of Symbolic Music Loops,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7168327706,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,R2,mixed,include,
+W4413619343,ERLD-HC: Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7214566767,Reinforcement Learning for Better Vibes: Steering Symbolic Music Generation with Composite Audio Rewards,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4401978739,MuChoMusic: Evaluating Music Understanding in Multimodal Audio-Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7117780264,Anka: A Domain-Specific Language for Reliable LLM Code Generation,2025,R2,supports,exclude,constrained DSL yields 99.9% parse success for Claude 3.5 Haiku
+W4414913062,A Survey on LLM-Based Code Generation for Low-Resource and Domain-Specific Programming Languages,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7165664091,Text2DSL: LLM-Based Code Generation for Domain-Specific Languages,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7164205164,Evaluating LLM-generated code for domain-specific languages: Molecular dynamics with LAMMPS,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7159680098,SpatialGrammar: A Domain-Specific Language for LLM-Based 3D Indoor Scene Generation,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4403007658,On the Effectiveness of Large Language Models in Domain-Specific Code Generation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7225229476,DSL-Bench: Evaluating and Explaining LLM Code Generation Across Domain-Specific Languages,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7151308640,Type-Stability-Aware Hallucination Detection for Domain-Specific Code Generation LLMs,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4403524626,Planning In Natural Language Improves LLM Search For Code Generation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7215766576,Fine-Tuning LLMs for Secure Prompt-to-API Code Generation in Domain-Specific Environments,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4408562727,Bias Testing and Mitigation in LLM-based Code Generation,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4416548195,A Survey on Code Generation with LLM-based Agents,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7128361367,Towards neuro-symbolic constrained decoding for reliable code generation with LLMs,2026,R2,supports,exclude,neuro-symbolic constrained decoding for reliable code
+W4406866661,HumanEvalComm: Benchmarking the Communication Competence of Code Generation for LLMs and LLM Agent,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4411267925,Type-Constrained Code Generation with Language Models,2025,R2,supports,exclude,type-constrained decoding reduces compilation errors
+W4226242393,Synchromesh: Reliable code generation from pre-trained language models,2022,R2,supports,exclude,Synchromesh constrained semantic decoding improves validity
+W7125135101,A Survey on Large Language Models for Code Generation,2026,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4323927478,Planning with Large Language Models for Code Generation,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4399601909,Self-Planning Code Generation with Large Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7161716664,Constrained Code Generation with Diffusion Language Models,2026,R2,supports,exclude,constrained code generation with diffusion LMs
+W4402711364,A Survey on Evaluating Large Language Models in Code Generation Tasks,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W3177813494,Evaluating Large Language Models Trained on Code,2021,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4401508141,Chain-of-Thought in Neural Code Generation: From and for Lightweight Language Models,2024,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4387963756,"Evaluating, Understanding, and Improving Constrained Text Generation for Large Language Models",2023,R2,mixed,exclude,LLMs fail many lexical/structural constraints; constrained text generation evaluation
+W7133188041,Scaling Data-Constrained Language Models,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4383097638,Code as Policies: Language Model Programs for Embodied Control,2023,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W4406688098,Exploring Parameter-Efficient Fine-Tuning Techniques for Code Generation with Large Language Models,2025,R2,irrelevant,exclude,off-topic for reason on title/abstract
+W7123666280,Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism,2026,R3,mixed,exclude,GPU nondeterminism at token-probability level; covered by included numerical-sources work
+W7196924653,Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference,2025,R3,mixed,include,
+W4411551677,Large Language Models as Configuration Validators,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7106831764,DiFR: Inference Verification Despite Nondeterminism,2025,R3,mixed,exclude,inference verification despite nondeterminism
+W4392414327,Large Language Models for Software Engineering: Survey and Open Problems,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7156090691,Introducing Background Temperature to Characterise Hidden Randomness in Large Language Models,2026,R3,mixed,exclude,"hidden randomness in LLMs; SSRN, not read"
+W7126072214,Quantifying non deterministic drift in large language models,2026,R3,mixed,exclude,non-deterministic drift; not read
+W4389524413,CLAIR: Evaluating Image Captions with Large Language Models,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4389104713,An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7171707238,Understanding the Sources of Randomness in Large Language Model Outputs,2026,R3,mixed,exclude,sources of randomness; SSRN no abstract
+W4406658975,Current applications and challenges in large language models for patient care: a systematic review,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7127986425,A Guide to Large Language Models in Modeling and Simulation: From Core Techniques to Critical Challenges,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4391335180,Generative Expressive Robot Behaviors using Large Language Models,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4415746319,Metamorphic Testing of Large Language Models for Natural Language Processing,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7153875007,Zero-shot interpretable biomedical literature appraisal with generative large language models,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.32657/10356/210531,Advancing zero-shot and multilingual generalization in large language models,,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1016/b978-0-443-33592-1.00009-7,Application of large language models: zero-shot learning,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.5514738,Zero-Knowledge Preference Proofs for Private Personalization in Large Language Models,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.14711/thesis-991013223046403412,Instruction-tuned large language models for zero-shot task-oriented dialogue systems,,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.5863202,SPC-Based Structural Attribution and Zero-Turn Response Architecture in Large Language Models,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7498101,Can Zero -Shot Large Language Models Forecast Gold Prices? An Empirical Evaluation,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.31235/osf.io/sthwk_v1,Large Language Models for Text Classification: From Zero-Shot Learning to Instruction-Tuning,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.31235/osf.io/sthwk_v2,Large Language Models for Text Classification: From Zero-Shot Learning to Instruction-Tuning,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.5220/0012688900003720,HERO-GPT: Zero-Shot Conversational Assistance in Industrial Domains Exploiting Large Language Models,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.31235/osf.io/sthwk,Large Language Models for Text Classification: From Zero-Shot Learning to Instruction-Tuning,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.4918216,Vl-Zsif: A Unified Framework for Vision-Language Tasks and Zero-Shot Image Classification Using Large Language Models,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.18653/v1/2024.kallm-1.2,Zero- and Few-Shots Knowledge Graph Triplet Extraction with Large Language Models,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.5114036,Evaluating Pre-Trained Large Language Models on Zero Shot Prompts for Parallelization of Source Code,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.64898/2026.09.27.754822,Evidence Scaling for Zero-Shot Protein Reasoning with Large Language Models,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.5497461,Introducing Background Temperature to Characterise Hidden Randomness in Large Language Models,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7214973324,REPRODUCIBILITY OF LARGE LANGUAGE MODELS’ OUTPUTS IN STRUCTURED CARDIOLOGY CLINICAL DECISION-MAKING,2026,R3,mixed,exclude,clinical LLM output reproducibility; domain-specific abstract only
+W4408867481,Assessing Consistency and Reproducibility in the Outputs of Large Language Models: Evidence Across Diverse Finance and Accounting Tasks,2025,R3,mixed,exclude,finance LLM output consistency; domain-specific
+W7223545251,RELIABILITY OF STRUCTURED OUTPUTS OF LARGE LANGUAGE MODELS IN TERMS OF LOGICAL CONSISTENCY AND REPRODUCIBILITY,2026,R3,mixed,exclude,structured outputs logical consistency/reproducibility; not read
+W7204769139,"Reproducibility code for ""Structured Representations and Outcome-Conditioned Output Matching in a Large Language Model""",2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7161256808,"Same Patient, Different Recommendation: Non-Reproducible Clinical Outputs from Large Language Models (Preprint)",2026,R3,mixed,exclude,non-reproducible clinical outputs; preprint
+W7171201407,Consistency evaluation protocol: A reproducible framework for assessing large language model output repeatability,2026,R3,mixed,exclude,repeatability protocol
+W7160850926,Hallucination Detection and Confidence Calibration for Large Language Model Outputs: Reproducible Experiments on HaluEval,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7221887050,A REPRODUCIBLE FRAMEWORK FOR EVALUATING ROMANIZED SINDHI OUTPUT CONSISTENCY IN CONVERSATIONAL LARGE LANGUAGE MODELS: PILOT EVIDENCE FROM REPEATED PROMPTING,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4413221669,A statistical framework for evaluating the repeatability and reproducibility of large language models,2026,R3,mixed,exclude,repeatability statistics framework
+W4388718089,Instruction-Following Evaluation for Large Language Models,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4389520670,Enabling Large Language Models to Generate Text with Citations,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7133217935,Emergent and Predictable Memorization in Large Language Models,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7107967231,Large Language Models for Software Engineering: A Reproducibility Crisis,2025,R3,mixed,exclude,LLM4SE reproducibility smells; dataset record
+doi:10.2139/ssrn.5189069,Assessing Consistency and Reproducibility in the Outputs of Large Language Models: Evidence Across Diverse Finance and Accounting Tasks,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7109538,Understanding the Sources of Randomness in Large Language Model Outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.51593/2023ca009,Controlling Large Language Model Outputs: A Primer,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.21203/rs.3.rs-11602543/v1,Naming the deliverable raises convention coverage in large language model outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.31979/etd.7wq3-5nzv,RelCheck,,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.3390/publications14030043,How Does Prompt Anchoring Affect Large Language Model Outputs?,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.6721779,A Designed-for-Test Measurement of Phantom-Brand Presence in Large Language Model Outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.21203/rs.3.rs-8980233/v1,The Dice Roll Method: A Standardized Protocol for Measuring Stochastic Bias in Large Language Model Outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.52651/nmb.c.2025.9788080406882.108-125,Geolocation-Driven Variability in Large Language Model Outputs and its Implications for Hybrid Threats,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.70534/qm-2026-0003,Large Language Model-Supported Data Collation: Addressing Accuracy and Reproducibility,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/aice71085.2026.11736957,Manipulating Large Language Model Outputs through Activation Steering,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7127098,Cognitive Drift in Generative AI: Self-Normalized Displacement as a Measurement Principle for Semantic Coherence in Large Language Model Outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1016/j.cjca.2026.07.184,P192 REPRODUCIBILITY OF LARGE LANGUAGE MODELS’ OUTPUTS IN STRUCTURED CARDIOLOGY CLINICAL DECISION-MAKING,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.66288/actamedi.2026.63,Methodological Considerations in Comparative Readability Analyses of Large Language Model Outputs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/ictai66417.2025.00022,Bounded PCTL Model Checking of Large Language Model Outputs,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4414290345,"Sustainable LLM Inference for Edge AI: Evaluating Quantized LLMs for Energy Efficiency, Output Accuracy, and Inference Latency",2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4416610439,MathArena: Evaluating LLMs on Uncontaminated Math Competitions,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7120088840,A survey on LLM-as-a-judge,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7163127167,How Much Can Repeated Running Buy? A Measured Variance Ceiling for LLM Code Evaluation,2026,R3,mixed,exclude,repeated-run variance ceiling for LLM code eval; covered
+W4402385990,"Non-Determinism of ""Deterministic"" LLM Settings",2024,R3,mixed,include,
+W4411120389,"The Good, The Bad, and The Greedy: Evaluation of LLMs Should Not Ignore Non-Determinism",2025,R3,mixed,exclude,greedy vs sampling variance in evaluation; covered by included works
+W4400582623,A Quantitative and Qualitative Evaluation of LLM-Based Explainable Fault Localization,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4405254932,On Evaluating the Durability of Safeguards for Open-Weight LLMs,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7134826263,PostTrainBench: Can LLM Agents Automate LLM Post-Training?,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7214745576,Prioritizing Repeated LLM Evaluation for Hidden Failure Discovery,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4417182809,Evaluating LLM Agent Collusion in Double Auctions,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4391912901,How to Train Data-Efficient LLMs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4399424882,To Believe or Not to Believe Your LLM,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4388275102,ChipNeMo: Domain-Adapted LLMs for Chip Design,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4412944485,LLM-as-an-Interviewer: Beyond Static Testing Through Dynamic LLM Evaluation,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4402860127,An Empirical Study of the Non-Determinism of ChatGPT in Code Generation,2025,R3,mixed,include,
+W4411359806,Studying How Configurations Impact Code Generation in LLMs: The Case of ChatGPT,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4395029328,No Need to Lift a Finger Anymore? Assessing the Quality of Code Generation by ChatGPT,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4410553039,Revisiting the Non-Determinism of Code Generation by the GPT-3.5 Large Language Model,2025,R3,mixed,exclude,GPT-3.5 code nondeterminism revisited; covered by included Ouyang et al.
+W7138462561,Non-Determinism of “Deterministic” LLM System Settings in Hosted Environments,2025,R3,mixed,exclude,hosted-API version of included Atil et al. study; duplicate finding
+W4393305539,ChatGPT vs SBST: A Comparative Assessment of Unit Test Suite Generation,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7154569595,Dataset-Level Metrics Mask Non-Determinism: A Fine-Grained Non-Determinism Evaluation in Diffusion Language Models,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4398187660,Methodology for Code Synthesis Evaluation of LLMs Presented by a Case Study of ChatGPT and Copilot,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4377291442,On the assessment of generative AI in modeling tasks: an experience report with ChatGPT and UML,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4385749752,A Comparative Study of Code Generation using ChatGPT 3.5 across 10 Programming Languages,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4378676756,ChatGPT and Software Testing Education: Promises & Perils,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4411359942,On the Possibility of Breaking Copyleft Licenses When Reusing Code Generated by ChatGPT,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4379259169,"ChatGPT: Jack of all trades, master of none",2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4403201088,A scoping review of ChatGPT research in accounting and finance,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4385018165,Reproducibility in Machine Learning-Driven Research,2023,R3,mixed,exclude,ML reproducibility review; general
+W4409415146,"Reproducibility in machine‐learning‐based research: Overview, barriers, and drivers",2025,R3,mixed,exclude,ML reproducibility barriers review; general
+W3029316972,Machine learning for condensed matter physics,2020,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2889393096,"Perspectives on the Impact of Machine Learning, Deep Learning, and Artificial Intelligence on Materials, Processes, and Structures Engineering",2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4388856981,"""Get in Researchers; We're Measuring Reproducibility"": A Reproducibility Study of Machine Learning Papers in Tier 1 Security Conferences",2023,R3,mixed,exclude,reproducibility study of security ML papers; general
+W4403647694,"Machine learning and deep learning: Methods, techniques, applications, challenges, and future research opportunities",2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2756393761,Artificial Intelligence’s Fair Use Crisis,2017,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2906266202,Machine Learning in Official Statistics,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4302202403,CONSTRAINED MUSIC GENERATION USING MODEL-CHECKING,2016,R3,supports,exclude,constrained music generation by model checking (deterministic verification); old
+W2114690085,The Need for Open Source Software in Machine Learning,2007,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3091305078,Double trouble? The communication dimension of the reproducibility crisis in experimental psychology and neuroscience,2020,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7152564641,The Rhetoric of Machine Learning,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4376873982,A Systematic Study on Reproducibility of Reinforcement Learning in Recommendation Systems,2023,R3,mixed,exclude,RL recsys reproducibility; general
+W4310921901,Edge Impulse: An MLOps Platform for Tiny Machine Learning,2022,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4399851416,Machine Learning and the Analysis of Culture,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4408254262,Exploring the Performance-Reproducibility Trade-Off in Quality-Diversity,2025,R3,mixed,exclude,"performance-reproducibility trade-off in QD; robotics, not LLM/music"
+W7166844895,GraphSynth: Resolving the Diversity-Reliability Trade-off with Probabilistic Factor Graphs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2344649269,The evolution of the competition–dispersal trade-off affects α- and β-diversity in a heterogeneous metacommunity,2016,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4416955635,WaterSearch: Exploring Seed Pooling for Improving the Quality-Detectability Trade-off in LLM Watermarking,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2614972745,Life history trade-off moderates model predictions of diversity loss from climate change,2017,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7171708009,Modeling survival–diversity trade-offs and rearrangement cascades in synthetic yeast SCRaMbLE,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7127297415,Adaptive Quality-Diversity Trade-offs for Large-Scale Batch Recommendation,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7162089584,Deterministic vs. Probabilistic Summarisation: An Empirical Trade-off Study in Design Pattern Centric Java Code,2026,R3,mixed,exclude,deterministic vs probabilistic summarisation trade-off; code summarisation
+W4416045213,Deterministic or probabilistic? The psychology of LLMs as random number generators,2025,R3,mixed,exclude,LLMs as random number generators; not pipeline
+W2193611209,Many-objective optimization and visual analytics reveal key trade-offs for London’s water supply,2015,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4416711887,Jointly Reinforcing Diversity and Quality in Language Model Generations,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7202197702,Pareto-guided Monte Carlo tree search explores multi-objective trade-offs missed by scalar antimalarial generation,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7202181095,"Security Tests as Executable Specifications for LLM Code Generation: Benefits, Trade-offs, and Coverage Limits",2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4414972283,ParallelBench: Understanding the Trade-offs of Parallel Decoding in Diffusion LLMs,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4415798332,WaterMax: breaking the LLM watermark detectability-robustness-quality trade-off,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2809256243,How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments,2018,R3,mixed,exclude,seed count power analysis in deep RL; training-time seeds
+W3199892937,Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision,2021,R3,mixed,include,
+W2754517384,Deep Reinforcement Learning That Matters,2018,R3,mixed,exclude,deep RL results vary with seeds; training-time seeds
+W3135261467,Accounting for Variance in Machine Learning Benchmarks,2021,R3,mixed,include,
+W2962723954,Randomized Prior Functions for Deep Reinforcement Learning,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2963120839,Deep Reinforcement Learning that Matters,2017,R3,mixed,exclude,duplicate of Deep RL that Matters
+W2903771406,On the Ineffectiveness of Variance Reduced Optimization for Deep Learning,2019,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3100366369,An Introduction to Deep Reinforcement Learning,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3041117828,A Study of Gradient Variance in Deep Learning,2020,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3195610867,"Applicability of computer vision in seed identification: deep learning, random forest, and support vector machine classification algorithms",2021,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4210763612,Identification of Rice Seed Varieties Based on Near-Infrared Hyperspectral Imaging Technology Combined with Deep Learning,2022,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2766151966,Regularization for Deep Learning: A Taxonomy,2017,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3212443015,Robust seed germination prediction using deep learning and RGB image data,2021,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2999617596,Network Randomization: A Simple Technique for Generalization in Deep Reinforcement Learning,2020,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2800191438,Reward Estimation for Variance Reduction in Deep Reinforcement Learning,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2898827701,On the evaluation of generative models in music,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2752134738,Deep Learning Techniques for Music Generation -- A Survey,2017,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W3092850823,PopMAG: Pop Music Accompaniment Generation,2020,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4327974172,"Musicaiz: A python library for symbolic music generation, analysis and visualization",2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2775487773,Deep learning for music generation: challenges and directions,2018,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4386058682,Dance-Conditioned Artistic Music Generation by Creative-GAN,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7236867966,Evaluating the Evaluation of Music Generation Models with Generative Psychometrics,2026,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4405300913,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4415537706,MuCodec: Ultra Low-Bitrate Music Codec for Music Generation,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4403746926,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W7133238265,MARBLE: Music Audio Representation Benchmark for Universal Evaluation,2023,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4402856492,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4410771312,Musimple: A Simplified Music Generation System with Diffusion Transformer,2025,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4406461271,"Amphion: an Open-Source Audio, Music, and Speech Generation Toolkit",2024,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W2758804652,A Functional Taxonomy of Music Generation Systems,2017,R3,irrelevant,exclude,off-topic for reason on title/abstract
+W4225570023,MusIAC: An Extensible Generative Framework for Music Infilling Applications with Multi-level Control,2022,R4,supports,exclude,infilling with multi-level control keeps context; no coherence failure measured
+W4415125017,Adaptable Symbolic Music Infilling with MIDI-RWKV,2025,R4,supports,exclude,MIDI-RWKV infilling for co-creation; context kept
+W4409346657,Compose with Me: Collaborative Music Inpainter for Symbolic Music Infilling,2025,R4,supports,exclude,collaborative inpainter modifies segments without reconstructing piece
+W4285294723,GLM: General Language Model Pretraining with Autoregressive Blank Infilling,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3213405631,Music Score Expansion with Variable-Length Infilling,2021,R4,mixed,exclude,VLI expansion preserves boundaries partially; n=20 case study
+W4380993674,Anticipatory Music Transformer,2024,R4,supports,exclude,anticipatory infilling conditioned on fixed controls
+W4287265459,GLM: General Language Model Pretraining with Autoregressive Blank Infilling,2021,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4385763800,Discrete Diffusion Probabilistic Models for Symbolic Music Generation,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4303647705,Melody Infilling with User-Provided Structural Context,2022,R4,mixed,include,
+W3148695041,Symbolic Music Generation with Diffusion Models,2021,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3203515544,Water sensitive outcomes for infill development: infill performance evaluation framework,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4394640856,Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encoding,2021,R4,supports,exclude,variable-length infilling between fixed contexts
+W4368755685,Visual Chain of Thought: Bridging Logical Gaps with Multimodal Infillings,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4377140494,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3095570946,Reading Between the Lines: Exploring Infilling in Visual Narratives,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/access.2025.3554648,An Exploration of Controllability in Symbolic Music Infilling,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1609/aaai.v39i2.32122,Compose with Me: Collaborative Music Inpainter for Symbolic Music Infilling,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.36334/modsim.2019.h3.jin,Daily rainfall data infilling with a stochastic model,2019,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/mtp/1.4.14,Music Group Psychotherapy: An Evaluation Model,1984,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1142/9789812791306_0309,ANALYTICAL MODEL OF NAVIGATION CHANNEL INFILLING BY CROSS-CHANNEL TRANSPORT,2003,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.5194/epsc2021-749,3D geological model of Rembrandt basin on Mercury and calculation basin infilling volumes,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7374378,"The Cloze Scaling Laws: Prober Parameter Dynamics, Native Blank-Infilling Architecture, and Multi-Model Provenance Traceback in Large Language Models",2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2139/ssrn.7368141,"The Cloze Scaling Laws: Prober Parameter Dynamics, Native Blank-Infilling Architecture, and Multi-Model Provenance Traceback in Large Language Models",2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/oed/1079238839,"infilling, n.",2024,R4,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.3997/2214-4609.201801931,Potential Pitfalls Related to the Use of Seismic Constraint during Geological Model Infilling,2018,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2118/64748-ms,Evaluation on Results of Multiple Infilling &amp; Adjustment in Sazhong Area,2000,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1037/e575372009-001,Evaluation of a three-dimensional model of emotional expression in music,1972,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.2523/64748-ms,Evaluation on Results of Multiple Infilling &amp; Adjustment in Sazhong Area,2000,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1177/030573567312004,Toward a Better Model for Curriculum Evaluation,1973,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1007/978-3-540-72816-0_11446,infilling,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7160947525,Investigation of model training approaches for music inpainting on limited data,2025,R4,mixed,exclude,inpainting fails to respect surrounding pattern on limited data; not open access
+W3032697904,NONOTO: A Model-agnostic Web Interface for Interactive Music Composition by Inpainting,2019,R4,supports,exclude,inpainting interface
+W4224933341,Music Phrase Inpainting Using Long-Term Representation and Contrastive Loss,2022,R4,mixed,exclude,phrase inpainting: long-term structure hard beyond several beats; not open access
+W2972919410,Audio inpainting of music by means of neural networks,2018,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4389519533,Byte Pair Encoding for Symbolic Music,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3022195800,GACELA: A Generative Adversarial Context Encoder for Long Audio Inpainting of Music,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4415538808,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3182466123,The Piano Inpainting Application,2021,R4,supports,exclude,piano inpainting application
+W4415334163,Versatile Symbolic Music-for-Music Modeling via Function Alignment,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7214754139,From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing,2026,R4,mixed,include,
+W4396819664,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,R4,irrelevant,exclude,multi-agent composition; not editing locality
+W4224330111,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4221148975,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/gmo/9781561592630.article.l2291557,Symbolic Sound Corporation,2016,R4,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.1108/s0163-2396(2014)0000042018,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1080/07494460802664015,Split Levels: Symbolic to Sub-symbolic Interactive Music Systems,2009,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-239620140000042018,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,2014,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1109/synasc51798.2020.00034,Semantic Image Inpainting via Maximum Likelihood,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-2396(2014)0000042016,Studies in Symbolic Interaction,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-239620140000042017,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,2014,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-2396(2014)0000042017,Studies in Symbolic Interaction,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.70675/cfdfcdaaz4844z47bczb4cbze6a2ecfc4ac7,Representation learning for symbolic music,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.7763/lnse.2015.v3.192,Discovering Hidden Themes in Symbolic Music Text,2015,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1093/oxfordhb/9780190082161.013.28,Symbolic Interaction and Music,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-239620140000042016,Studies in Symbolic Interaction,2014,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-2396201647,Symbolic Interactionist Takes on Music,2016,R4,irrelevant,exclude,off-topic for reason on title/abstract
+doi:10.1108/s0163-2396(2014)0000042019,Copyright Page,,R4,irrelevant,exclude,not a study (figure/supplement/reference entry)
+doi:10.70675/e61251fezad0fz421azbf48za7b1536aabd7,Interactive deep generative models for symbolic music,,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4402671939,Learning to Edit: Aligning LLMs with Knowledge Editing,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4416018623,Understanding Robustness of Model Editing in Code LLMs,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4415249762,WikiBigEdit: Understanding the Limits of Lifelong Knowledge Editing in LLMs,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4413267841,Migrating Code At Scale With LLMs At Google,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4415797375,"Vitron: A Unified Pixel-level Vision LLM for Understanding, Generating, Segmenting, Editing",2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7165676395,Orthogonal Representation Editing: Decoupling Semantic Entanglement in Batch Knowledge Editing of LLMs,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7165679523,Exposing the Illusion of Erasure in Knowledge Editing for LLMs,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7166840545,Orthogonal Representation Editing: Decoupling Semantic Entanglement in Batch Knowledge Editing of LLMs,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7241608851,ReelCodeBench: Can Frontier LLMs Edit What They Rebuild?,2026,R4,mixed,exclude,"LLMs editing their own programs; code/video domain, not read"
+W4400583006,CORE: Resolving Code Quality Issues using LLMs,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7125637239,Beyond Functional Correctness: Exploring Hallucinations in LLM-Generated Code,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7237262109,Training LLMs to Follow Reasoning Instructions with Minimal Edits,2026,R4,irrelevant,exclude,minimal-edit training signal; not content editing
+W4415796843,"WorldCoder, a Model-Based LLM Agent: Building World Models by Writing Code and Interacting with the Environment",2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4417449794,HyperEdit: Unlocking Instruction-based Text Editing in LLMs via Hypernetworks,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4416035612,Pun Unintended: LLMs and the Illusion of Humor Understanding,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4409564575,Generative Motion Infilling from Imprecisely Timed Keyframes,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2593580004,The Impact of Design upon Urban Infill Development,2000,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4413017374,Subversive Social Heritage & Adaptive Infill: The Future of Kensington Market,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4417090351,A Survey on Cross-Modal Interaction Between Music and Multimodal Data,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7223445094,Toward Fair Comparison of Symbolic Music Generators: A Unified YNote Protocol for Jiangnan-Style Music with GNNs and LLMs,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7172455763,AnyBand: Unified Multi-Bandwidth Speech Extension via Frequency-Aware In-Context Spectral Infilling,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4392120655,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4404842751,Generative AI for Music and Audio,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4395093993,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3099378280,"A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7155158103,BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7221754228,Harmonic Representations in Symbolic Music Transformers are Localized and Controllable,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7224955535,A Tutorial on Generative Models for Music Audio,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4399062261,Everything is Editable: Extend Knowledge Editing to Unstructured Data in Large Language Models,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4368304560,Privacy-Preserving In-Context Learning for Large Language Models,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4394743141,Evaluating the Ripple Effects of Knowledge Editing in Language Models,2024,R4,irrelevant,exclude,"knowledge-editing ripple effects (model weights), not content editing"
+W4403195962,Knowledge Editing for Large Language Models: A Survey,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4412888427,Context-Robust Knowledge Editing for Language Models,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4390572883,A Comprehensive Study of Knowledge Editing for Large Language Models,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4362598605,Inspecting and Editing Knowledge Representations in Language Models,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4403882889,AlphaEdit: Null-Space Constrained Knowledge Editing for Language Models,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4414971614,Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4403943312,Editing Personality For Large Language Models,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4417423726,A Survey of Context Engineering for Large Language Models,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7166860107,CaPEdit: Capability-Preserving Lifelong Knowledge Editing For Language Models,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4415797485,WISE: Rethinking the Knowledge Memory for Lifelong Model Editing of Large Language Models,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4404783928,Editing Conceptual Knowledge for Large Language Models,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4389523760,Can We Edit Multimodal Large Language Models?,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4386065807,EDGE: Editable Dance Generation From Music,2023,R4,irrelevant,exclude,dance editing
+W4404574133,Improving Controllability and Editability for Pretrained Text-to-Music Generation Models,2024,R4,supports,exclude,editability for text-to-music (audio)
+W4403746926,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4312606165,Toward Interactive Music Generation: A Position Paper,2022,R4,mixed,exclude,end-to-end generation lacks control; argues for interactive editing; position paper
+W4384656536,Editable User Profiles for Controllable Text Recommendations,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4387838399,Loop Copilot: Conducting AI Ensembles for Music Generation and Iterative Editing,2023,R4,supports,exclude,iterative editing keeps attributes table
+W2296327288,Ascograph: A User Interface For Sequencing And Score Following For Interactive Music,2014,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2971732922,User-Influenced/Machine-Controlled Playback: The variPlay Music App Format for Interactive Recorded Music,2019,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3047453285,Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2758804652,A Functional Taxonomy of Music Generation Systems,2017,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3010876998,Music2Dance: DanceNet for Music-Driven Dance Generation,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3204221554,AI Choreographer: Music Conditioned 3D Dance Generation with AIST++,2021,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4380303621,SDMuse: Stochastic Differential Music Editing and Generation via Hybrid Representation,2023,R4,supports,exclude,SDEdit-style music editing
+W759032859,Interactive music formats : will audiences interact?,2015,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2154352757,User engineering principles for interactive systems,1971,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4388020856,IgLM: Infilling language modeling for antibody sequence design,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7151558049,Unlocking Prompt Infilling Capability for Diffusion Language Models,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7113254208,Discrete Diffusion for Text Infilling,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4416035402,Flexible-length Text Infilling for Discrete Diffusion Models,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2963614567,Unsupervised Hierarchical Story Infilling,2019,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7207852819,"Predict, Don’t Iterate: Efficient Adaptive-Length Infilling for Diffusion Language Models",2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4320502957,Reprogramming Pretrained Language Models for Antibody Sequence Infilling,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2946197666,TIGS: An Inference Algorithm for Text Infilling with Gradient Search,2019,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3210790666,Conformal Prediction for Text Infilling and Part-of-Speech Prediction,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4288804596,Efficient Training of Language Models to Fill in the Middle,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7127445681,DreamOn: Diffusion Language Models For Code Infilling Beyond Fixed-size Canvas,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4367313469,A Generative Model for the Mycenaean Linear B Script and Its Application in Infilling Text from Ancient Tablets,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7166803157,Unlocking the Potential of Diffusion Language Models through Template Infilling,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7133229781,Simple and Controllable Music Generation,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4398226295,Music ControlNet: Multiple Time-Varying Controls for Music Generation,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3093153364,A variational autoencoder for music generation controlled by tonal tension,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4401043564,Mustango: Toward Controllable Text-to-Music Generation,2024,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2616321149,Music generation with variational recurrent autoencoder supported by history,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2982753834,Deep Learning Techniques for Music Generation,2019,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2775487773,Deep learning for music generation: challenges and directions,2018,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W3049637270,Learning Interpretable Representation for Controllable Polyphonic Music Generation,2020,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7133222008,Efficient Neural Music Generation,2023,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W2752134738,Deep Learning Techniques for Music Generation -- A Survey,2017,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4297847212,Domain Adversarial Training on Conditional Variational Auto-Encoder for Controllable Music Generation,2022,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W7235230205,CuCaT: Cut-Structured Camera Trajectory Generation for Dance Music Videos,2026,R4,irrelevant,exclude,off-topic for reason on title/abstract
+W4412605354,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,R4,irrelevant,exclude,off-topic for reason on title/abstract
