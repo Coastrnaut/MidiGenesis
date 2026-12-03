@@ -1,0 +1,373 @@
+{
+ "reviewer": "independent-review-round5-C09",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C09 (RP-070..RP-073, RP-126; red team RP-146): every change to lit/C09.json and argument-nodes/C09.md since review-round4-C09.json was committed (9daa200d), i.e. commit 10a3bec3 (round-4 review fixes). Commit 1d809e76 (paper-code alignment) did not touch C09 files. Changed entries reviewed: R4 link Ryan 2014 (entailment, limitations, locator, verdict, review_status); contrary Zheng FAST 2013 (identity), Pillai R2 disclosure bearing, Maes-Bermejo 2022 (finding, locator, limitations, notes), Maes-Bermejo 2024 (venue), Wu 2026 (limitations), Xu 2026 (limitations), Shabani 2025 (bearing, limitations), Berweck 2012 (locator, limitations, secondary); revised_text R1/R2/R4; all four argument_notes; R4 note; R1/R4 no_direct_search; redteam_response items R1[1], R1[9], R2[0], R2[3], R3[2], R4[8], R4[10] and the four new review-round-4 items; revised_claim; counterargument; node. Also re-checked: red-team answer completeness against lit/redteam-C09.json (the only redteam-C09*.json file), code facts against origin/main (a3408665), integrate.py counting with this file, claim-evidence-matrix.csv. File name sorts after review-round4-C09.json in the glob order of tools/integrate.py, so entries here override earlier ones for the same reason+work_key; links not listed keep their earlier verdicts.",
+ "method": "Identity: OpenAlex with the bearer header (all 200, no 429) for W1444959585 (Zheng 2013: title, 2013, 4 authors, FAST), W1412006679 (Pillai: 2014, 6 authors, OSDI), W4220763157 and W4401140659 (Maes-Bermejo 2022/2024, 5 authors each, EMSE), W7223220022 (Wu: 3 authors, arXiv), W7167604696 (Xu: 3 authors, arXiv), W2955298743 (Ryan: 1 author, DOI 10.17615/fhkk-dv90), W4411552880 (Shabani: 4 authors), W1778950907 (Berweck: 1 author, 2012, Huddersfield repository); Crossref for 10.1007/s10664-022-10117-6 (EMSE 27:65, 2022-03-17), 10.1007/s10664-024-10530-z (EMSE 29:127, 2024) and 10.1109/icse55347.2025.00238 (47th ICSE 2025); DataCite for 10.17615/fhkk-dv90 (Ryan 2014, UNC Chapel Hill), 10.48550/arxiv.2610.28655 and 10.48550/arxiv.2607.04697 (3 creators each, 2026): all match the records. sha256 recomputed for every cached PDF in C:/GIT/MidiGenesis/docs/pdf: Zheng 42174236..., Pillai 4f802c5a..., Maes-Bermejo 2022 a7987470..., 2024 39a1289a..., Wu 17e7c380..., Xu c25d62cf..., Ryan 0ac04247..., Shabani 79c6b78a..., Berweck 6a5fe666...: all equal cache_sha256. Full text extracted with pdftotext (-layout, and -raw for Maes-Bermejo 2022 pp. 13-14 because -layout interleaves Table 3 rows) and every new or changed locator read by the reviewer: Maes-Bermejo 2022 Abstract, Table 3, Table 4, Table 5, Sec 7.2, Sec 7.3; Maes-Bermejo 2024 Abstract and Sec 5 (Full Testability 22.12% vs 52.53%); Ryan Abstract (pp. iii-iv), Sec 3.5 and 3.5.1 (pp. 69-71), Table 3.5.1.1 (pp. 71-73), Sec 3.6 (pp. 75-77), .xml results (pp. 109-110); Xu Abstract, Sec 3 strata, Sec 5 results, threats; Wu front matter and Abstract; Berweck Sec 5.1 end (p. 169), Sec 5.2.1 (p. 170) and footnotes 413-416. Code facts read with git show origin/main:<path>. Counting simulated by importing tools/integrate.py (load_reviews, countable, prov_ok rule) over lit/C09.json with the existing review files; this file re-records only Ryan among links, with the same counting outcome. Directness for C09 unchanged: recovery, versioning or provenance tested in music or score/creative-editing systems.",
+ "links": [
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.17615/fhkk-dv90",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (OpenAlex W2955298743 re-queried with bearer: title, 2014, 1 author, Carolina Digital Repository, DOI 10.17615/fhkk-dv90; DataCite: Ryan, 2014, UNC Chapel Hill; sha256 0ac04247... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: Abstract pp. iii-iv; Sec 3.5.1 pp. 69-71; Table 3.5.1.1 pp. 71-73; Sec 3.6 pp. 75-77; .xml results pp. 109-110",
+   "notes": "The round-4 entailment and verdict fixes are applied correctly; the finding (two Delphi studies, 50 formats, 21 factors, 20 years or more) is accurate, and the entailment now matches the Abstract (three factors above the emergent threshold). Counts as the third, weakest R4 link (indirect expert opinion). Two errors in the new limitations text, neither changing the count: (1) 'two Delphi panels of 12 and 13 experts' gives the recruitment plan, not the panels: Sec 3.6 says 25 were recruited (12 and 13), four dropped out before the questionnaires, and data are reported from the 21 who took part (20 completed; e.g. 10 rated .xml). Write 'two Delphi panels, 21 experts in all (25 recruited as 12 and 13; about 10 per panel)'. (2) 'no music formats' is false: Table 3.5.1.1 includes audio formats (.mp3, .wav, .spx); there is no MIDI or notation format. Write 'no MIDI or notation formats (audio formats such as .mp3 and .wav were rated)'. Locator: Table 3.5.1.1 is on pp. 71-73, not within pp. 69-71; write 'Sec 3.5.1 (pp. 69-71) and Table 3.5.1.1 (pp. 71-73)'. Verified: zip/tar deliberately excluded (Sec 3.5.1, p. 71); six of the .xml raters noted that text stays readable while meaning may not (p. 110); formats from NARA's CI-BER extension list for federal agencies excluding NASA."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/fast13/technical-sessions/presentation/zheng",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (OpenAlex W1444959585 re-queried with bearer today: same title, 2013, 4 authors, File and Storage Technologies; sha256 42174236... matches)",
+   "locator_checked": "not re-read (unchanged; read in round 4)",
+   "accurate": "yes",
+   "notes": "Only verification.identity changed; the re-query statement is true. Accept."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (OpenAlex W1412006679: 2014, 6 authors, OSDI; sha256 4f802c5a... of pillai2014.pdf matches the R1 record)",
+   "locator_checked": "not re-read (unchanged locator)",
+   "accurate": "yes",
+   "notes": "Bearing now says 'listed here for disclosure only ... counted once (under C09-R1)'. This settles round-4 contrary_reviews[2]; integrate.py prints the bearing in counterarguments.md, so the counted-once note survives integration. Accept."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1007/s10664-022-10117-6",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (Crossref: EMSE 27:65, 2022, 5 authors; OpenAlex W4220763157; sha256 a7987470... matches)",
+   "locator_checked": "yes (Abstract; Table 3 via pdftotext -raw p. 13; Table 4 p. 13; Table 5 p. 14; Sec 7.2 and 7.3 pp. 20-21)",
+   "accurate": "partly: the main correction is right; the new 'about 15%' figure uses the wrong denominator and the wrong replication variant (an error the round-4 review itself introduced)",
+   "notes": "Correct now: the under-10% figure is the replication (79 repositories, 139,389 commits); Table 3 'All' median 8.74% (Replication, original build configs); medium history median 36.24% to 1.70%; reproduction on 80 other projects (300,873 commits) mean 41% (Sec 7.3). Error: 'about 15% of all replication commits built' and locator 'Table 5 (replication 15.10% of commits built)'. In Table 5, 15.10% is Replication-c (17,692 of 117,124 commits with a Maven or Ant build configuration, Ant included; the authors say this is not comparable with the original study). The variant that Table 3's 8.74% median describes is Replication-a, 14.40% (14,664 of 101,811 commits with a build configuration; Table 4). Neither figure is a rate over all commits: 14,664 of 139,389 is 10.5%. Proposed finding clause: '(replication median 8.74%; 14.40% of the commits that had a build configuration, Table 4)'. Same correction in limitations ('not an overall commit rate (about 15%)' -> 'not a pooled rate (14.40% of commits with a build configuration)'), locator ('Table 4 (replication 14.40%)'), verification.locator, and redteam_response R2[0] and R2[12]. The contrary verdict and the R2 wording ('under 10% of commits buildable in half of 79 re-built Java projects') stand."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1007/s10664-024-10530-z",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (Crossref: EMSE 29:127, 2024, 5 authors; OpenAlex W4401140659; sha256 39a1289a... matches)",
+   "locator_checked": "yes (Abstract; Sec 5 Full Testability)",
+   "accurate": "yes",
+   "notes": "Venue fix applied. The R2 argument_note says 'all tests passed in 52.53% of buildable snapshots'; the paper says on average (per project) for 52.53% of snapshots on which tests can be built, and 22.12% over all commits. Suggested: 'all tests passed in a mean 52.53% of test-buildable snapshots (22.12% of all snapshots)'. Optional precision; accept."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.48550/arxiv.2610.28655",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (DataCite: 3 creators, 2026, arXiv; OpenAlex W7223220022; sha256 17e7c380... matches)",
+   "locator_checked": "yes (front matter: accepted at a NeurIPS 2026 workshop; Abstract: neither rate is an involvement rate)",
+   "accurate": "yes",
+   "notes": "Limitations and argument_note wording applied as proposed in round 4 and verified in the PDF. Accept."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.48550/arxiv.2607.04697",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (DataCite: 3 creators, 2026; OpenAlex W7167604696; sha256 c25d62cf... matches)",
+   "locator_checked": "yes (Abstract; Sec 3 strata A and B; Sec 5: 716 of 747 evaluable, 119/601 and 48/115; 2,896 of 580,913 co-active pairs cross-agent, 122 of 2,807 repositories)",
+   "accurate": "yes",
+   "notes": "New limitations (747 pairs, 716 evaluable, one pair per repository, cross-agent 0.5% of co-active pairs in 122 of 2,807 repositories) all verified. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1109/icse55347.2025.00238",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (Crossref: 4 authors, 47th ICSE 2025; OpenAlex W4411552880; sha256 79c6b78a... matches)",
+   "locator_checked": "not re-read (round-4 reading: 32 weekly rebuilds in nine months, 30-minute limit)",
+   "accurate": "yes",
+   "notes": "Bearing and limitations now say re-executed later, not moved elsewhere; matches the round-4 reading. Accept."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "url:eprints.hud.ac.uk/id/eprint/17540",
+   "reviewer": "independent-review-round5-C09",
+   "identity": "ok (OpenAlex W1778950907 re-queried: 2012, 1 author, Huddersfield repository; sha256 6a5fe666... matches)",
+   "locator_checked": "yes (p. 169 ends Sec 5.1; Sec 5.2.1 on p. 170; footnotes 413-416 name the InterPARES 2 project, Longton's 2004 survey and Gagne's overview)",
+   "accurate": "yes",
+   "notes": "Locator p. 170 and the third-hand source chain are now correct. Accept."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C09-R1",
+   "countable_links": 2,
+   "direct_links": 0,
+   "comment": "Haerder-Reuter, Gray (principle papers, indirect). Meets the integrate.py gate (>=2) but stays below the FR-001 target of 3; the note and node say so. Unchanged; matches claim-evidence-matrix.csv (02433925)."
+  },
+  {
+   "id": "C09-R2",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Gray, Decibel (indirect); MOODS, SHARP, IteraSong (direct; SHARP and IteraSong in-session only). Simmhan partial. Matches the matrix."
+  },
+  {
+   "id": "C09-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Decibel, OrpheusDB (indirect); MOODS, SHARP (direct, per-list or per-pattern; not independent of R2). Matches the matrix."
+  },
+  {
+   "id": "C09-R4",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "RO-Crate, CDE (author-run), Ryan 2014 (expert opinion, indirect; re-recorded here as supports). Boettiger, ReproZip, Hentschel partial. Matches the matrix."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C09-R1",
+   "verdict": "follows; code facts verified",
+   "comment": "Uses only the two counted principle papers for support; every measured study is contrary and conceded. The round-4 fixes are applied: disk-full via the page limit, MG-350 limited to second-connection lock and read-only file, MG-563 for deny-ACE permission errors and a lock held by another process, one writing process per workspace (MG-325) plus one studio writer thread (MG-324), WAL with synchronous FULL and an opt-in rollback fallback. All verified on origin/main (see engineering_citation_audit)."
+  },
+  {
+   "reason": "C09-R2",
+   "verdict": "follows; one optional precision",
+   "comment": "'79 re-built' fix and the two-repository Wu wording applied. Optional: the Maes-Bermejo 2024 figure is a project mean over test-buildable snapshots (22.12% over all snapshots); see contrary_reviews."
+  },
+  {
+   "reason": "C09-R3",
+   "verdict": "follows",
+   "comment": "19.8% same-agent and 41.7% cross-agent split, with cross-agent only 0.5% of co-active pairs, verified. Merge-by-human-choice statement verified in round 4."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "follows; one wording fix",
+   "comment": "Ryan sentence, 're-executing code or environments' and the schema condition applied. 'whose tables can be read only with the MidiGenesis schema' overstates: any SQLite reader opens the tables, and the table definitions are in the file; what needs the MidiGenesis documentation is their meaning (canonical JSON blobs addressed by content hash, revision graph). Write 'whose tables any SQLite reader can open but only the documented MidiGenesis schema explains'. The revised_text's 'reading ... needs its documented schema' has the same issue in milder form; see wording_proposals."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C09-R1",
+   "verdict": "stands",
+   "comment": "'red team RP-146: 0 of 197 screened' appended; base_rate R1 screened 197 in lit/redteam-C09.json and 197 C09-R1 rows in screening-redteam-C09.csv; no music or editor crash study among them."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "stands",
+   "comment": "'0 of 218 screened' matches 218 C09-R4 rows; the music rows are electroacoustic preservation practice, documentation and surveys (Berweck merged as contrary); none measures transfer of a project archive between machines."
+  }
+ ],
+ "engineering_citation_audit": {
+  "verdict": "all code statements added in 10a3bec3 are true on origin/main (a3408665)",
+  "verified": [
+   "Studio writer queue per process: src/gui/document.cpp:35 (std::unique_ptr<ws::WriterQueue> writer) and :980 (WriterQueue::start); src/workspace/writer_queue.cpp:1 'Single writer queue (MG-324)'.",
+   "Project lock MG-325: include/midigenesis/workspace_qt/project_lock.h:2-4 (contract 325; 'admits one writer instance; a second instance opens read-only'; OS byte-range lock on workspace.lock); studio acquires it at src/gui/document.cpp:904 (ProjectLock::tryAcquire).",
+   "CLI refuses writes while another process holds the project: src/cli_ws/ws_cli.cpp:408-418 (openForWrite returns ws.cli.in_use when the open is read-only because of the holder).",
+   "MCP server: src/cli_ws/mcp_main.cpp:1-6 and :102-115 (read-only without --grant-propose; with it, lock acquired, exit 7 'ws.cli.in_use' while another session holds it).",
+   "BEGIN IMMEDIATE per write transaction: src/workspace_qt/sqlite_store.cpp:1656, :1712, :1955.",
+   "WAL then synchronous FULL, rollback journal only on explicit fallback: src/workspace_qt/sqlite_store.cpp:1889-1902 (comment: requested only when WAL did not take effect and the caller explicitly chose the fallback), :1924 (allowRollbackFallback in DurabilityRequest).",
+   "Refusal below FULL or foreign keys off: src/workspace/durability.cpp:47-49.",
+   "Page-limit disk-full: src/workspace_qt/sqlite_store.cpp:2173-2183 (limitPagesForTest sets PRAGMA max_page_count, test only).",
+   "MG-350 scope: tests/workspace_qt/test_workspace_disk_faults.cpp:1-9 (disk full REAL via max page count; lock REAL via a second connection; permission via read-only attribute; I/O SIMULATED).",
+   "MG-563 scope: tests/workspace_qt/test_fault_disk_access.cpp:1-13 (lock REAL from a separate process fault_lock_holder; permission REAL via read-only attribute and explicit Windows deny ACEs; quota via max_page_count).",
+   "MG-565: tests/workspace_qt/test_fault_edit_race.cpp:1-12 (person and assistant through the single writer queue MG-324; one process, deterministic interleavings plus seeded threads).",
+   "Hash and blob layer: include/midigenesis/workspace/content_hash.h:2 (MG-320, used by MG-321); include/midigenesis/workspace/blob_store.h:2 (MG-321)."
+  ],
+  "overstatements": [],
+  "minor": [
+   "The MG-350 header calls the read-only attribute case 'permission denied'; the record's 'read-only file' is the more exact description. Fine."
+  ]
+ },
+ "redteam_response_audit": {
+  "verdict": "substantively complete, but not in the current reconciliation format: every audit item, base_rate_comment, verdict, must_answer and the claim-level strongest_counterargument of lit/redteam-C09.json has a matching response (R1 11, R2 12, R3 10, R4 12 items, plus one review-round-4 log item per reason); none of the 49 items carries answer_type, and there is no claim-level redteam_response with CL-.. items (the claim-level answer lives in the counterargument field and in four per-reason 'strongest_counterargument (claim level)' items that each say 'referred to RP-126'). Other claims (C01, C03, C16 and others) carry these codes; counterarguments.md flagged the same gap for C05.",
+  "unanswered_findings": [],
+  "badly_answered_or_stale": [
+   "R1[0], R2[0], R3[0], R4[0] action strings still say 'merged contrary (redteam-RP-146, awaiting re-review)'; all those merges were reviewed in round 4. Write 'merged contrary (redteam-RP-146; accepted in review round 4)'.",
+   "R2[0] and R2[12] responses carry the 'about 15% ... 15.10% of commits built' error (see contrary_reviews, Maes-Bermejo 2022).",
+   "Four claim-level items say the answer is in 'C09-ARG (RP-126)'; no file or field of that name exists. Point to the C09 counterargument field and argument-nodes/C09.md.",
+   "R3[2] Sterman et al. CSCW 2022 (CC-BY) and Variolite remain unread leads; the response says so honestly and the screening rows are corrected. A person should still read Sterman before final reconciliation; not a blocker for closure because its reported point concerns adoption, not isolation."
+  ],
+  "proposed_answer_types": {
+   "C09-R1": "0 c, 1 c, 2 c (screened, not merged; logged), 3 d, 4 c, 5 b, 6 c (agreed, no change), 7 c, 8 b, 9 c, 10 c",
+   "C09-R2": "0 b, 1 c, 2 c, 3 b, 4 c, 5 d, 6 b, 7 b, 8 c, 9 b, 10 b, 11 c",
+   "C09-R3": "0 b, 1 c, 2 c, 3 b, 4 b, 5 b, 6 b, 7 b, 8 c, 9 c",
+   "C09-R4": "0 b, 1 c, 2 c, 3 c, 4 c, 5 d, 6 d, 7 c (agreed), 8 b, 9 b, 10 c, 11 c",
+   "review-round-4 log items (R1[11], R2[12], R3[10], R4[12])": "not red-team findings; either move to wording_log or leave without answer_type",
+   "claim-level": "add redteam_response at claim level: CL-01 claim_verdict 'narrow' -> b (each reason narrowed); CL-02 strongest_counterargument -> c (conceded in counterargument field and node); CL-03 proposed_claim_wording -> b (adopted as revised_claim with two corrections: 'half of 79 re-built Java projects' instead of 80, and the schema condition)"
+  }
+ },
+ "round4_fix_audit": [
+  {
+   "fix": "Ryan entailment, limitations, verdict (links[0])",
+   "applied": "yes, with two new limitation errors (12 and 13 experts; no music formats) and a page range off by two pages"
+  },
+  {
+   "fix": "Zheng identity re-query",
+   "applied": "yes (confirmed independently)"
+  },
+  {
+   "fix": "Pillai R2 counted-once disclosure",
+   "applied": "yes"
+  },
+  {
+   "fix": "Maes-Bermejo 2022: 79-project replication, not 80",
+   "applied": "yes in finding, limitations, locator, notes, R2 revised_text, R2 argument_note, revised_claim, counterargument, node; the added 'about 15%' figure is wrong (see contrary_reviews)"
+  },
+  {
+   "fix": "Maes-Bermejo 2024 venue",
+   "applied": "yes"
+  },
+  {
+   "fix": "Wu limitations and argument_note wording",
+   "applied": "yes"
+  },
+  {
+   "fix": "Xu limitations (sampling, 0.5%)",
+   "applied": "yes"
+  },
+  {
+   "fix": "Shabani: re-executed later, not transferred",
+   "applied": "yes (bearing, limitations, R4 revised_text)"
+  },
+  {
+   "fix": "Berweck p. 170 and secondary source",
+   "applied": "yes"
+  },
+  {
+   "fix": "R1: disk-full via page limit; MG-563 permissions; writer queue per process with MG-325",
+   "applied": "yes (revised_text, argument_note, redteam_response[1] and [9])"
+  },
+  {
+   "fix": "R4 revised_text and note: re-executing code or environments; schema condition",
+   "applied": "yes"
+  },
+  {
+   "fix": "no_direct_search red-team counts (optional)",
+   "applied": "yes"
+  },
+  {
+   "fix": "R3 Sterman/Variolite screening rows",
+   "applied": "yes"
+  },
+  {
+   "fix": "MG-321 blob layer citation",
+   "applied": "yes"
+  },
+  {
+   "fix": "Node: pending markers, build figure, Pillai edge, Check line",
+   "applied": "yes"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C09.md",
+  "word_count": "274 by wc -w for the whole file (round 4 counted 266 the same way); 257 excluding the header and Check line. Within 275, but one word of headroom by the whole-file count, so any fix must be word-neutral.",
+  "experiments_match": "yes: X4 stale edits 80 of 80 (experiments.md X4 table; crash recovery outside X4 scope); X1 72 of 72 and 60 of 60 (experiments.md X1); 'no X tests recovery, restoration, branching or transfer' is accurate.",
+  "follows_from_counted_links": "yes: R1 Haerder-Reuter, Gray; R2 Gray, Decibel, MOODS, SHARP, IteraSong; R3 Decibel, OrpheusDB, MOODS, SHARP; R4 RO-Crate, CDE, Ryan; all counted.",
+  "issues": [
+   "Strongest counterargument: '20-42% agent merge conflicts' is accurate as a range, but the 42% figure is the rare cross-agent case (0.5% of co-active pairs). Optional, word-neutral: '20% (same-agent) agent merge conflicts'. Not required for closure.",
+   "Check line: update to 'round-5 re-review applied' after the fixes."
+  ],
+  "counterargument": "Honest: the red team's strongest counterargument is stated with corrected numbers (half of 79 projects) and conceded; the response narrows the claim to a design rationale with named conditions.",
+  "edges": "Unchanged since round 4 except the Pillai wording in the C07 edge, which is now correct ('Pillai contrary in both; count once')."
+ },
+ "wording_proposals": [
+  {
+   "field": "reasons[C09-R4].links[doi:10.17615/fhkk-dv90].limitations",
+   "replace": "Expert opinion (two Delphi panels of 12 and 13 experts)",
+   "with": "Expert opinion (two Delphi panels, 21 experts in all; 25 recruited as 12 and 13)"
+  },
+  {
+   "field": "reasons[C09-R4].links[doi:10.17615/fhkk-dv90].limitations",
+   "replace": "(no music formats)",
+   "with": "(no MIDI or notation formats; audio formats such as .mp3 and .wav were rated)"
+  },
+  {
+   "field": "reasons[C09-R4].links[doi:10.17615/fhkk-dv90].locator",
+   "replace": "Sec 3.5.1 Selecting File Formats (pp. 69-71, Table 3.5.1.1)",
+   "with": "Sec 3.5.1 Selecting File Formats (pp. 69-71) and Table 3.5.1.1 (pp. 71-73)"
+  },
+  {
+   "field": "reasons[C09-R4].links[doi:10.17615/fhkk-dv90].verification.locator",
+   "replace": "Sec 3.6 (12 and 13 participants)",
+   "with": "Sec 3.6 (25 recruited as 12 and 13; 21 took part)"
+  },
+  {
+   "field": "reasons[C09-R2].contrary[doi:10.1007/s10664-022-10117-6].finding",
+   "replace": "(replication median 8.74%; about 15% of all replication commits built)",
+   "with": "(replication median 8.74%; 14.40% of the commits that had a build configuration, Table 4)"
+  },
+  {
+   "field": "reasons[C09-R2].contrary[doi:10.1007/s10664-022-10117-6].locator",
+   "replace": "Table 5 (replication 15.10% of commits built)",
+   "with": "Table 4 (replication 14.40% of commits with a build configuration; 15.10% in Table 5 counts Ant configurations too)"
+  },
+  {
+   "field": "reasons[C09-R2].contrary[doi:10.1007/s10664-022-10117-6].limitations",
+   "replace": "and not an overall commit rate (about 15%)",
+   "with": "and not a pooled rate (14.40% of commits with a build configuration)"
+  },
+  {
+   "field": "reasons[C09-R2].contrary[doi:10.1007/s10664-022-10117-6].verification.locator",
+   "replace": "8.74% median and 15.10% overall are the replication (79 repositories)",
+   "with": "8.74% median (Table 3) and 14.40% of commits with a build configuration (Table 4) are the replication (79 repositories)"
+  },
+  {
+   "field": "reasons[C09-R2].redteam_response[0].response",
+   "replace": "(about 15% of its commits built)",
+   "with": "(14.40% of its commits with a build configuration built)"
+  },
+  {
+   "field": "reasons[C09-R2].redteam_response[12].response",
+   "replace": "median 8.74%, 15.10% of commits built",
+   "with": "median 8.74%, 14.40% of commits with a build configuration built"
+  },
+  {
+   "field": "reasons[C09-R4].argument_note",
+   "replace": "whose tables can be read only with the MidiGenesis schema",
+   "with": "whose tables any SQLite reader can open but only the documented MidiGenesis schema explains"
+  },
+  {
+   "field": "reasons[C09-R4].revised_text",
+   "replace": "reading a MidiGenesis archive's tables needs its documented schema",
+   "with": "interpreting a MidiGenesis archive's tables needs its documented schema"
+  },
+  {
+   "field": "reasons[C09-R2].argument_note (optional)",
+   "replace": "all tests passed in 52.53% of buildable snapshots (2024)",
+   "with": "all tests passed in a mean 52.53% of test-buildable snapshots (22.12% of all; 2024)"
+  },
+  {
+   "field": "reasons[*].redteam_response[0].action",
+   "replace": "merged contrary (redteam-RP-146, awaiting re-review)",
+   "with": "merged contrary (redteam-RP-146; accepted in review round 4)"
+  },
+  {
+   "field": "reasons[*].redteam_response[*] claim-level items, response",
+   "replace": "C09-ARG (RP-126)",
+   "with": "the C09 counterargument field and argument-nodes/C09.md (RP-126)"
+  },
+  {
+   "field": "reasons[*].redteam_response[*].answer_type and claim-level redteam_response",
+   "replace": "(missing)",
+   "with": "add answer_type per redteam_response_audit.proposed_answer_types and a claim-level redteam_response with CL-01..CL-03"
+  },
+  {
+   "field": "argument-nodes/C09.md Check line",
+   "replace": "round-4 re-review applied; lead re-check pending",
+   "with": "round-5 re-review applied; lead re-check pending"
+  }
+ ],
+ "closure_verdict": {
+  "can_close": "yes, after the record fixes above (Ryan limitations and locator; Maes-Bermejo 2022 'about 15%'/15.10% denominator in finding, locator, limitations, verification and two responses; R4 schema wording; stale 'awaiting re-review' actions; answer_type codes and claim-level CL items). None changes a count, a verdict, a directness label or the node's argument, so the lead can apply them and close without another full review round; a spot check of the applied strings suffices.",
+  "new_red_team_needed": "no: no reason was replaced or materially reworded since red team RP-146; all changes in 10a3bec3 are corrections and narrowings that the red team itself asked for.",
+  "standing_limits": "R1 has 2 counted links (below the FR-001 target of 3), stated in note and node; R4 rests on 0 direct and 3 indirect links, one of them expert opinion; Sterman CSCW 2022 remains an unread OA lead for R3."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C09",
+   "comment": "Round 5 (commit 10a3bec3, round-4 fixes): all round-4 fixes applied; identities (OpenAlex bearer, Crossref, DataCite) and all nine cached sha256 values re-verified; code facts true on origin/main. Counts R1 2/0, R2 5/3, R3 4/2, R4 3/0 (match the matrix). Remaining record errors, none count-changing: Ryan limitations ('12 and 13 experts' is the recruitment plan, 21 took part; audio formats were rated); Maes-Bermejo 2022 'about 15% of all commits' is 14.40% of commits with a build configuration (15.10% includes Ant); R4 'read only with the schema' overstates; stale 'awaiting re-review' actions; no answer_type codes or CL items. Can close after these; no new red team needed."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "partial": 0,
+  "contrary_entries_reviewed": 8,
+  "directness_changed": []
+ }
+}
