@@ -107,3 +107,18 @@ MVP = US1 (verified merges). Then US2 note, US3 alignment, polish. Stop and repo
 ## Phase 9: Convergence
 
 - [X] T029 Append a round-3 sentence to the C17-R3 reason `note` (review outcome, Chang and Dai 2020 direct per C17 rule, Dahale partial) per FR-010 and trace (partial)
+
+## Phase 10: Convergence
+
+- [X] T030 Verify and add McFee et al. 2017 (doi:10.3389/fpsyg.2017.01337; considerable inter-annotator disagreement) as a C17-R3 contrary entry, merged_from "redteam-RP-154", and record Guo and Herremans 2025 (doi:10.1109/access.2025.3554648) as an unread lead, per R3 missed_contrary (missing)
+- [X] T031 Narrow C17-R3 `revised_text` (phrase-scale two-sided generation; checks measure conformance to the stated convention, not transition quality; label 67%, boundary about 77% agreement; Pati null), state Dai 2020/Dai 2021 POP909 non-independence, rewrite argument_note, wording_log, `redteam_response` for every audit item, verdict and must_answer, per redteam-C17.json R3 (contradicts)
+- [X] T032 Fill `directness` and `music_domain` on every C17-R3 entry, per R3 directness_disputes (partial)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 11: Convergence
+
+- [X] T033 Append a red-team (RP-154) sentence to the C17-R3 reason `note` per the note-correction requirement and trace (partial)

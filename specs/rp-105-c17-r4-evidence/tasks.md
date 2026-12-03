@@ -86,3 +86,19 @@ MVP = US1 (verified merge). Then US2 note, then polish. Stop and report on any i
 - Review fixes applied. C17-R4 counted 3 / direct 3 under the C17 rule (MorpheuS, Guo 2020, Ebrahimzadeh); MusIAC
   direct, partial, not counted. Two of three counted links from the Herremans group. Ledger baseline for RP-105 and
   its title (superseded R4 text) stale (lead). Red-team answers pending.
+
+## Phase 8: Convergence
+
+- [X] T020 Verify and add TenseMusic (doi:10.31234/osf.io/xck3w; loudness highest weight, tonal tension medium, 3-20 s windows) and MuseMorphose (doi:10.1109/taslp.2023.3270726; attributes correlate about .3, independence architecture-dependent) as C17-R4 contrary entries, merged_from "redteam-RP-154", per R4 missed_contrary/must_answer (missing)
+- [X] T021 Add to Guo et al. 2020 that the cloud-diameter control changed melody rhythm and that generated tension profiles worked worse than templates (Verstraelen 2019, reported second-hand), per R4 cherry_picking (partial)
+- [X] T022 Narrow C17-R4 `revised_text` to score-level separability only (tension correlation 0.50 at 8 bars, 0.42 at 16; perceived tension and energy driven by loudness and time windows), rewrite argument_note, wording_log, `redteam_response` for every audit item incl. the MusIAC/MorpheuS design-property directness dispute, verdict and must_answer (contradicts)
+- [X] T023 Fill `directness` and `music_domain` on every C17-R4 entry (partial)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 9: Convergence
+
+- [X] T024 Append a red-team (RP-154) sentence to the C17-R4 reason `note` per the note-correction requirement and trace (partial)
