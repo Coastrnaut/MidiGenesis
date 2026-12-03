@@ -224,7 +224,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.edit("docs/lab/engineering/autocreator.md", "#### MG-500 — Feature 500", "#### MG-5OO — Feature 500")
         p = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
         p.write_text(p.read_text(encoding="utf-8") + "\n#### MG-500 — Feature 500\n", encoding="utf-8", newline="\n")
-        self.assertRejected("R1", "MG-500", "expected autocreator.md")
+        self.assertRejected("R1", "MG-500", "expected docs/lab/engineering/autocreator.md")
 
     def test_round3_table_row_missing(self):
         self.edit("docs/lab/engineering/autocreator.md", "| MG-510 | Phase |", "| MG-5l0 | Phase |")
