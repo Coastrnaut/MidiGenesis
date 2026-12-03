@@ -13,7 +13,7 @@ struct ModelExample {
     std::string text;     // canonical MGL text (formatText output)
 };
 
-inline constexpr const char* kModelReferenceSha256 = "581bca15aadf0076ddac4ff015c42142494d7adee5c92523cf333c6071e797c9";
+inline constexpr const char* kModelReferenceSha256 = "45b0aa17ae6bba93dce61b12814b6bca6720a5b4f4ec3d37ccc722e608404460";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
