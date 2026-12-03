@@ -156,7 +156,7 @@ adds nothing; a synthetic sheet is refused.
 
 `pref.loop.variants`, `pref.loop.pairs`, `pref.loop.repeats`, `pref.loop.key_inside`, `pref.loop.exists`,
 `pref.loop.clip`, `pref.loop.io`, `pref.loop.key` (unreadable key), `pref.loop.sheet` (malformed sheet, wrong package,
-invalid choice), `pref.loop.provenance`; workspace import: `orch.listening.synthetic`, `orch.listening.actor`, plus the
+invalid choice), `pref.loop.provenance`; workspace import: `orch.listening.synthetic`, `orch.listening.actor`, `orch.listening.empty` (no rated trial), plus the
 MG-504 `orch.preference.*` and `cand.*` errors.
 
 ### Data ownership
