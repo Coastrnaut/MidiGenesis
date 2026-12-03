@@ -254,10 +254,17 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
         CHECK(r.findings.back().rule == "lint.too_many_findings");
     }
 
-    // Current example corpus (pre-MG-616 baseline): lint runs on every plan; findings are expected until MG-616 repairs
-    // the corpus, after which this block must assert that the repaired songs report nothing.
+    // Example corpus after the MG-616 repair. Lint never changes a plan. The nine repaired songs and exercise ex11 report
+    // no register, band, range or channel finding; what remains is theme material that MG-616 keeps as written (the
+    // melodies are not rewritten; harmony-following themes are MG-620): exactly these lint.theme.* warnings per song.
+    // The other exercises are technique plans outside the repair and are reported, not asserted.
     {
-        std::size_t plans = 0, findings = 0;
+        const std::map<std::string, std::size_t> repairedThemeFindings = {
+            {"songs/ambient_tidal_glass.mgl", 0}, {"songs/cinematic_northern_gate.mgl", 7}, {"songs/folk_hill_country.mgl", 4},
+            {"songs/house_night_signal.mgl", 0},  {"songs/jazz_late_set.mgl", 0},           {"songs/latin_salt_harbor.mgl", 0},
+            {"songs/lofi_rain_study.mgl", 5},     {"songs/pop_bright_window.mgl", 3},        {"songs/rock_iron_road.mgl", 0},
+            {"exercises/ex11_walking_bass.mgl", 0}};
+        std::size_t plans = 0, repaired = 0, exerciseFindings = 0;
         for (const auto* dir : {"songs", "exercises"})
             for (const auto& e : fs::directory_iterator(root / "corpus" / dir)) {
                 auto d = parseFile(e.path());
@@ -266,12 +273,27 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
                 const auto r = lintPlan(*d);
                 CHECK(dumpCanonical(*d) == before);
                 ++plans;
-                findings += r.findings.size();
-                std::printf("corpus %s/%s: %zu errors, %zu warnings\n", dir, e.path().filename().string().c_str(), r.errors(), r.warnings());
+                const std::string rel = std::string(dir) + "/" + e.path().filename().string();
+                std::printf("corpus %s: %zu errors, %zu warnings\n", rel.c_str(), r.errors(), r.warnings());
                 for (const auto& f : r.findings) std::printf("  %s\n", formatLintFinding(f).c_str());
+                const auto it = repairedThemeFindings.find(rel);
+                if (it == repairedThemeFindings.end()) {
+                    exerciseFindings += r.findings.size();
+                    continue;
+                }
+                ++repaired;
+                CHECK_MSG(r.errors() == 0, rel + "\n" + dump(r));
+                std::size_t theme = 0;
+                for (const auto& f : r.findings) {
+                    CHECK_MSG(f.rule.rfind("lint.theme.", 0) == 0, rel + ": unexpected " + formatLintFinding(f));
+                    theme += f.rule.rfind("lint.theme.", 0) == 0 ? 1 : 0;
+                }
+                CHECK_MSG(theme == it->second, rel + ": " + std::to_string(theme) + " theme findings, expected " + std::to_string(it->second) + "\n" + dump(r));
             }
         CHECK(plans == 21);
-        std::printf("corpus baseline: %zu plans, %zu findings (MG-616 pending)\n", plans, findings);
+        CHECK(repaired == repairedThemeFindings.size());
+        std::printf("corpus after MG-616: %zu plans, %zu repaired plans asserted, %zu findings on the other exercises\n", plans, repaired,
+                    exerciseFindings);
     }
 
     std::puts("mgl_lint_check: OK");
