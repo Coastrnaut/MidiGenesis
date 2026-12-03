@@ -269,6 +269,23 @@ MG_TEST_MAIN(specialist_roles_check) {
         check(coord.usage().providerCalls == 0, "offline: no provider call");
         for (const auto& r : specialists) check(coord.stagedByRole()[r] >= 1, "offline specialist still stages: " + r);
     }
+    {  // US2/AC2: a small budget runs out before the specialists; the switch to offline is logged, never silent
+        auto st = CompositionState::create(project(kPlanFull));
+        RecordingMock mock;
+        SessionConfig cfg;
+        cfg.roles = aiRoles;
+        cfg.provider = &mock;
+        cfg.tools = toolPolicy(registry);
+        cfg.budget.providerCallsPerSession = 4;
+        Coordinator coord(*st.state, cfg);
+        coord.run();
+        check(coord.usage().providerCalls <= 4 && mock.seen.size() <= 4, "small budget respected");
+        bool announced = false;
+        for (const auto& e : coord.log().entries())
+            announced = announced || (e.event == "budget" && e.message.find("later roles run offline") != std::string::npos);
+        check(announced, "budget exhaustion announced in the run log");
+        for (const auto& r : specialists) check(coord.stagedByRole()[r] >= 1, "offline after the budget, still stages: " + r);
+    }
     {  // default session unchanged: no specialist runs and no staged-per-role line
         auto st = CompositionState::create(project(kPlanFull));
         Coordinator coord(*st.state, {});
