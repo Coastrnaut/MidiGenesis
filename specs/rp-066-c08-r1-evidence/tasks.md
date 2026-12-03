@@ -71,3 +71,12 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R1.
 - [X] T022 Apply verdict "narrow": write `revised_text` limited to the note/timing/tempo event layer read by named toolkits, with meta-information, malformed exports and reader divergence conceded, plus a `wording_log` entry citing RP-145 per RP-145 redteam C08-R1 verdict (partial)
 - [X] T023 Answer must_answer (which tools the paper commits to; inspection beyond pitch, onset and tempo is not claimed; the paper has run no MIDI re-import) in `redteam_response` per RP-145 redteam C08-R1 must_answer (missing)
 - [X] T024 Log the verification lookups in `lit/search-log-C08.jsonl` and one screening row per merged red-team work in `lit/screening-C08.csv`; validate C08.json parses per FR-008 (missing)
+
+## Phase 10: Convergence
+
+- [X] T025 Correct the Borovik 2026 C08-R1 contrary: only the 208 score MIDI files are MuseScore exports (the 94 zero-duration performance files are not), and the authors call them parsing issues without separating writer from reader fault per review-round4-C08.json contrary_reviews C08-R1 Borovik (partial)
+- [X] T026 Reframe the MusPyExpress 2026 and PDMX 2025 C08-R1 contraries as statements by MusPy's own group about reading MusicXML (95.33% counts files containing expression text; no measured failure rate; PDMX content displaced into annotations), weak under R1 per review-round4 contrary_reviews C08-R1 (partial)
+- [X] T027 Trim the Beyer and Dai C08-R1 contrary (Table 3) `limitations` so it describes the Table 3 use (performance MIDI, quantization), not the Table 5 reconstruction per review-round4 contrary_reviews C08-R1 Beyer (contradicts)
+- [X] T028 Rewrite the C08-R1 argument_note sentence "every measurement of what a reader extracts" with the reviewer's wording (files and converters; MusPy's group states, not measures) per review-round4 argument_notes C08-R1 (contradicts)
+- [X] T029 Add `answer_type` (a/b/c/d per the brief legend) to every C08-R1 `redteam_response` item and correct responses that repeat the fixed errors per reconcile brief answer codes / review-round4 redteam_coverage (missing)
+- [X] T030 Check every C08-R1 link for `source_url`, `access == "full_text"` and cache_sha256; report gaps per reconcile brief "Never break counting" (partial)
