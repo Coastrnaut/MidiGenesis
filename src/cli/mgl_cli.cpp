@@ -27,6 +27,7 @@
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
+#include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/transaction.h"
 
@@ -52,7 +53,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
-                 "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n";
+                 "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n"
+                 "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n";
     return code(CliExit::Usage);
 }
 
@@ -548,13 +550,58 @@ int cmdFuzz(const Args& a) {
     return r.ok() ? 0 : code(CliExit::Validation);
 }
 
+
+// MG-638: whole-mix register planner. Reports suggested REGISTER bands, overlaps and measured collisions; with --out it
+// writes the proposed plan to a NEW file (never the input). The input plan is never modified.
+int cmdRegisters(const Args& a) {
+    if (a.positional.size() != 1) return usage("registers takes exactly one PLAN");
+    mgl::RegisterPlanOptions o;
+    if (a.has("seeds")) {
+        o.seeds.clear();
+        std::string list = a.get("seeds");
+        std::size_t start = 0;
+        while (start <= list.size()) {
+            const std::size_t comma = list.find(',', start);
+            const std::string item = list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+            auto s = parseSeed(item);
+            if (!s) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
+            o.seeds.push_back(*s);
+            if (comma == std::string::npos) break;
+            start = comma + 1;
+        }
+        if (o.seeds.empty() || o.seeds.size() > mgl::kMaxRegisterSeeds) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
+    }
+    const std::string& plan = a.positional[0];
+    if (a.has("out")) {
+        std::error_code e1, e2;
+        const auto in = std::filesystem::weakly_canonical(pathFromUtf8(plan), e1);
+        const auto out = std::filesystem::weakly_canonical(pathFromUtf8(a.get("out")), e2);
+        if (!e1 && !e2 && in == out) {
+            std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
+            return code(CliExit::Validation);
+        }
+    }
+    int ec = 0;
+    auto doc = loadPlan(plan, ec);
+    if (!doc) return ec;
+    const auto r = mgl::planRegisters(*doc, o);
+    if (a.has("json")) std::cout << mgl::registerPlanJson(r).dump(2) << "\n";
+    else if (r.ok()) std::cout << mgl::formatRegisterPlan(r, plan);
+    if (!r.ok()) {
+        if (!a.has("json")) std::cerr << mgl::formatRegisterPlan(r, plan);
+        return code(r.errorCode == "registers.compile" ? CliExit::Generation : CliExit::Validation);
+    }
+    if (a.has("out")) return writeText(a.get("out"), r.proposedText);
+    return 0;
+}
+
 }  // namespace
 
 // Entry for `midigenesis mgl ...`; argv[1] is "mgl".
 int runMglCommand(int argc, char** argv) {
     if (argc < 3) return usage("missing subcommand");
     const std::string sub = argv[2];
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations"};
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
@@ -569,5 +616,6 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
     if (sub == "fuzz") return cmdFuzz(a);
+    if (sub == "registers") return cmdRegisters(a);
     return usage("unknown subcommand '" + sub + "'");
 }
