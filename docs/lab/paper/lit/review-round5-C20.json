@@ -1,0 +1,316 @@
+{
+ "reviewer": "independent-review-round5-C20",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C20 (RP-114..RP-117, RP-137, red team RP-157): everything changed in lit/C20.json and argument-nodes/C20.md since review-round4-C20.json was committed (a414f3e2), i.e. d5b1d870 (round-4 wording fixes: R4 argument_note revision 6, Kapoor and Narayanan entailment/bearing, Gundersen and Kjensmo finding, music_domain on MARBLE, Raff 2019 link and contrary and Gundersen and Kjensmo, Rahman change field, counterargument last sentence, node Qualifiers and Check line, round4_review_response blocks) and 1d809e76 (code alignment: revised_claim recording clause replaced; gaps appended with code facts). redteam-C20.json unchanged since round 4. File name sorts after review-round4-C20.json, so its verdicts override earlier ones for the same reason+work_key; links not listed keep earlier verdicts.",
+ "method": "Identity: OpenAlex with bearer header for every changed entry (Kapoor W4385576721, Gundersen and Kjensmo W2788572835, Raff W2970043916, MARBLE W7133238265, Rahman W7213976253: DOI, title, year, first author agree) plus Crossref (Patterns 4(9):100804; NeurIPS 36 pp. 39626-39647 for MARBLE). Provenance: sha256 recomputed for every file in C:/GIT/MidiGenesis/docs/pdf and matched against every C20 revision>=3 link and contrary entry (0 mismatches; every revision>=3 entry has source_url or cache_source_url, cache_sha256 and access full_text). Locators read with pdftotext -layout: Kapoor and Narayanan (arxiv-2207.07048.pdf) Sec 2 scope paragraph, Sec 3.4, Sec 4 Finding 1, Fig. 1 caption, Appendix overview and App. C; Gundersen and Kjensmo (gundersen2018.pdf) abstract p. 1644 and Sec 'Results' (400 surveyed, 325 empirical). Code facts: git show origin/main (a3408665, descendant of 753a1b38) for include/midigenesis/workspace/transcripts.h, src/workspace/transcripts.cpp, include/midigenesis/workspace/store.h, include/midigenesis/ai/audit.h, .github/workflows/windows-ci.yml, CMakePresets.json, tests/CMakeLists.txt, tests/unit/test_mgl_corpus.cpp; artifact-manifest.json, preregistration.json and deviations.md read in the worktree. Red team: script match of every redteam-C20.json evidence item and audit item against the four per-reason redteam_response lists and the claim-level items. Node: word count by trace.md's rule. Counts: tools/integrate.py run on a scratch copy of docs/lab/paper (lit/, tools/ and inputs) with this file present (no repository writes).",
+ "links": [
+  {
+   "reason": "C20-R2",
+   "work_key": "arxiv:2306.10548",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W7133238265 via the arXiv DOI 10.48550/arxiv.2306.10548 resolves to the merged NeurIPS 36 record, DOI 10.52202/075280-1722, Crossref pp. 39626-39647; Yuan et al. 2023)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2306.10548.pdf sha256 b89593b9... matches",
+   "notes": "Round-4 fix applied: music_domain true (music audio benchmark), correct. Housekeeping (optional): the record keeps the arXiv DOI only; the venue field already names NeurIPS 2023 D&B, so adding proceedings_doi 10.52202/075280-1722 and pages 39626-39647 would complete it. cache_file is unset although the hash matches arxiv-2306.10548.pdf. Not countable (partial), unchanged."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W2970043916, DOI 10.48550/arxiv.1909.06674, Raff 2019)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1909.06674.pdf sha256 7debaf60... matches",
+   "notes": "Round-4 fix applied: music_domain false. Countable, indirect; unchanged."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.21203/rs.3.rs-11098237/v1",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W7213976253, Research Square 2026, Md Mostafizur Rahman)",
+   "locator_checked": "yes (rs-11098237-v1.pdf sha256 a69cdd5e... matches)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Round-4 cosmetic fix applied: change field now records the directness_note. Accept."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W2970043916)",
+   "locator_checked": "yes (sha256 7debaf60... matches)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "music_domain false added. Accept."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1609/aaai.v32i1.11503",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W2788572835 bearer header; Crossref AAAI 32(1))",
+   "locator_checked": "yes (gundersen2018.pdf sha256 e846152c... matches; abstract p. 1644: 400 papers surveyed, 20-30% per factor, none documents all; results section: 325 empirical papers analysed, RXD metrics 0.20-0.30)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Round-4 fixes applied: music_domain false; finding now '325 empirical IJCAI/AAAI papers (of 400 surveyed)'. Accurate. Accept."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1016/j.patter.2023.100804",
+   "reviewer": "independent-review-round5-C20",
+   "identity": "ok (OpenAlex W4385576721; Crossref Patterns 4(9):100804)",
+   "locator_checked": "yes (arxiv-2207.07048.pdf sha256 c433bced... matches; Sec 2 scope paragraph, Sec 3.4, Sec 4 Finding 1, Fig. 1 caption, Appendix overview and App. C read)",
+   "accurate": "partly: the Sec 2 lower-bound clause is accurate; the model-info-sheet clause overstates the source",
+   "directness": "direct",
+   "notes": "Sec 2 clause verified: the survey is a lower bound because most reviews look only at paper content, not code and data. Model info sheets: the added clause says the sheets 'detected the leakage in each case (Sec 4, App. C)'. The source does not report a detection. Sec 4 says sheets 'enable the detection of leakage in each case (Appendix C)'; the Fig. 1 caption says sheets 'would detect leakage in every paper'; App. C 'detail[s] how model info sheets would address each type of leakage' by mapping leakage types to sheet questions (Q9-21). The authors made the errors visible by reviewing code and re-running analyses. The sheets were designed afterwards and argued, not applied as a test. Sec 3.4 adds that sheet claims 'cannot be verified in the absence of computational reproducibility'. So 'detected' is inaccurate, and 'which supports recorded, structured documentation as enabling inspection' becomes an authors' argument, not evidence. Round 4 suggested this addition and phrased it as 'enabled detection'; this review corrects that suggestion. Fix the entailment, bearing and R4 argument_note (wording_proposals W1-W2). The locator field still lists only the abstract, Sec 1 and p. 8; add 'Sec 2 (lower bound); Sec 3.4; Sec 4 Finding 1; App. C'. Contrary, so no count effect."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C20-R1",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Trisovic, Pimentel, Samuel (direct), Malka (indirect). Unchanged since round 4. The simulated tools/integrate.py run with this file gives 4/3."
+  },
+  {
+   "id": "C20-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "mir_eval, Musgrave, mirdata, Six. MARBLE partial, indirect (music_domain now true). Simulated 4/4."
+  },
+  {
+   "id": "C20-R3",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Dacrema, Melis, Musgrave, Sturm GTZAN (preprint). Clark partial, not counted. Simulated 4/4."
+  },
+  {
+   "id": "C20-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Pineau and Six (direct); Raji, Raff 2019, Urbano (weak) and Boutard and Guastavino (weak) (indirect). Simmhan and Hentschel partial. Simulated 6/2."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C20-R1",
+   "verdict": "follows; honest",
+   "comment": "Unchanged since round 4."
+  },
+  {
+   "reason": "C20-R2",
+   "verdict": "follows; honest",
+   "comment": "Unchanged since round 4."
+  },
+  {
+   "reason": "C20-R3",
+   "verdict": "follows with the design condition",
+   "comment": "Unchanged since round 4."
+  },
+  {
+   "reason": "C20-R4",
+   "verdict": "follows; one wording fix",
+   "comment": "Revision 6 applied both round-4 fixes: Simmhan is marked '(partial, not counted)', and the 329-paper clause now reads 'found only later, mostly from the papers themselves (a lower bound)'. Both are accurate (Kapoor Sec 2). One new inaccuracy: the parenthesis '(where model info sheets detected the leakage in each case)' states as an observed result what Kapoor and Narayanan present as an argument (Sec 4; App. C maps leakage types to sheet questions). See W2. The support sentence still names only counted links plus Simmhan, which is marked as not counted, and Hentschel, which is marked partial. The conclusion 'possible, not practised or error-detecting' still follows."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C20-R1..R4",
+   "verdict": "not applicable",
+   "comment": "No no_direct_search strings; each reason has a direct counted link. No search-log lines added since round 4."
+  }
+ ],
+ "redteam_response_audit": {
+  "items_checked": 63,
+  "missing_answer_type": 0,
+  "unanswered_findings": [],
+  "badly_answered_findings": [],
+  "comment": "redteam-C20.json is unchanged since round 4. Every evidence item (R1 5, R2 6, R3 3, R4 4, claim level 4) and every audit category (missed_contrary, cherry_picking, overstated_links, directness_disputes, base_rate, verdict, proposed wording, must_answer) has a matching entry. The entries are CL-01..CL-07 at claim level and 13/14/15/14 per reason. Each has answer_type a-d and a substantive response, or 'Adopted verbatim.' for the three proposed-wording items, which is adequate because the revised_text equals the proposal. Bouthillier (red-team evidence under R1, R2 and R3) is answered in each reason's list and conceded in each note. The Kapoor answer (C20-R4, missed contrary) is still answered with c (conceded); the model-info-sheet overstatement (issue 1) does not unanswer it but must be corrected."
+ },
+ "round4_fix_audit": [
+  {
+   "fix": "R4 note: Simmhan partial, not counted",
+   "status": "done, verified"
+  },
+  {
+   "fix": "R4 note: 'likewise' replaced; 329 papers a lower bound",
+   "status": "done, verified against Kapoor Sec 2"
+  },
+  {
+   "fix": "Kapoor bearing: model info sheets (Sec 4, App. C)",
+   "status": "done but overstated ('detected'); round 4's own suggestion was imprecise; see issue 1"
+  },
+  {
+   "fix": "Kapoor bearing: Sec 2 lower bound",
+   "status": "done, verified"
+  },
+  {
+   "fix": "music_domain on MARBLE (true), Raff link and contrary (false), Gundersen and Kjensmo (false)",
+   "status": "done"
+  },
+  {
+   "fix": "Gundersen and Kjensmo finding '(of 400 surveyed)'",
+   "status": "done, verified p. 1644 and results section"
+  },
+  {
+   "fix": "Rahman change field",
+   "status": "done"
+  },
+  {
+   "fix": "counterargument last sentence tightened",
+   "status": "done; now reads 'can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans)'"
+  },
+  {
+   "fix": "node Check line and 'Chen et al. 2022'",
+   "status": "done"
+  },
+  {
+   "fix": "argument-map.md lines 27, 32-33, 69",
+   "status": "not done (lead action outside this feature); flagged again"
+  }
+ ],
+ "code_alignment_review": [
+  {
+   "statement": "revised_claim: 'LLM-dependent results are recorded (by default request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, which are off by default)'",
+   "verdict": "accurate",
+   "evidence": "include/midigenesis/workspace/store.h:265-289 (origin/main): ProviderAuditRecord is commented 'One append-only, transcript-free audit row per provider exchange' and holds schemaHash, requestHash, responseHash, usageKnown/inputTokens/outputTokens and resultHash/candidate/revision ('One-time link to the exact musical result'). include/midigenesis/workspace/transcripts.h:40: TranscriptSettings 'bool enabled = false;'. src/workspace/transcripts.cpp:63-64: save() refuses with ws.transcript.disabled when transcripts are off. Session-level audit format: include/midigenesis/ai/audit.h:40-56 (AuditRecord with requestHash/responseHash/usage and an optional transcript), audit.h:65 'transcriptIncluded = false'."
+  },
+  {
+   "statement": "gaps: '(include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64)'",
+   "verdict": "accurate within one line",
+   "evidence": "transcripts.h:40 is 'bool enabled = false;'. transcripts.cpp:63 holds the check 'if (!s.value() || !s.value()->enabled)' and :64 the ws.transcript.disabled refusal. Prefer ':63-64'. A cite of store.h:265-289 for the hash-only audit row would support 'stores request and response hashes and the musical result' directly; the cited lines show only that transcripts are opt-in."
+  },
+  {
+   "statement": "gaps: CI builds with Visual Studio 2022 on windows-2022 with the windows-msvc-vs2022 presets; local presets use Visual Studio 2026; both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp)",
+   "verdict": "accurate",
+   "evidence": ".github/workflows/windows-ci.yml:18,38,47 'runs-on: windows-2022'; :61-65 configure, build and 'ctest --preset windows-msvc-vs2022-release'. CMakePresets.json:13 'generator: Visual Studio 18 2026' (windows-msvc); :50-55 windows-msvc-vs2022 'Visual Studio 17 2022'. tests/CMakeLists.txt:811 globs unit/test_*.cpp into the Release suite. tests/unit/test_mgl_corpus.cpp:3 (header comment: compile whose SMF SHA-256 equals the pinned fingerprint) and :299 (QVERIFY2 compiled sha == pinned midi_sha256). Caveat for the wording: test_mgl_corpus is a Qt unit test (full build only). 'holds only for green CI runs and is not reported as a result' is the right hedge."
+  },
+  {
+   "statement": "gaps: 'The artifact manifest records the compiler as MSVC without the version the preregistration environment promised (deviation to log)'",
+   "verdict": "fact accurate; parenthesis stale",
+   "evidence": "docs/lab/paper/artifact-manifest.json:13 'compiler': 'MSVC (CMake CXX compiler id MSVC)'; docs/lab/paper/preregistration.json:8 'MSVC (version from CMake cache recorded in manifest)'. The deviation is already logged as deviations.md item 18 ('Compiler version not recorded', lines 109-111). Replace '(deviation to log)' with '(deviations.md item 18)'."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C20.md",
+  "word_count": "269 by trace.md's rule (bold labels counted, heading and Check line excluded): round-4 version 267 plus 'et al.'. A plain whitespace split that also counts the six bullet dashes gives 275. Within the 275 limit either way, but at the ceiling: any addition needs an equal cut.",
+  "follows_from_counted_links": "yes. Warrant names counted links per reason (R1 Trisovic, Pimentel, Samuel, Malka; R2 mir_eval, Musgrave, mirdata, Six; R3 Dacrema, Melis, Sturm; R4 Pineau, Raff, Six). Henderson and Pawel are attributed as conditions from contrary entries, separated by a semicolon. Qualifiers cite contrary entries only.",
+  "experiment_facts": "X1 72/72 and 60/60, one machine, fixed build, no perturbation: experiments.md lines 35-43 agree. X7 'composite top 3 at a random ranking's rate': 0.68 vs 0.70 random (lines 139-142). Deviations 8 and 9 named; unchanged.",
+  "counterargument": "honest: conceded in scope; the response claims only a re-runnable realisation and scoring path (one machine, one build), matching the tightened counterargument field.",
+  "issues": [
+   "The Check line 'review-round4-C20 confirmed round-3 fixes' needs updating with this round: 'review-round5-C20 confirmed round-4 fixes; Kapoor info-sheet wording fixed' (outside the word count).",
+   "The node does not mention model info sheets, so issue 1 does not reach the node.",
+   "argument-map.md lines 27, 32-33 and 69 (C20 scope) are still the lead's action (flag carried over)."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C20",
+  "revised_claim": "Acceptable. The code-alignment replacement of the recording clause is accurate (see code_alignment_review) and matches C09.",
+  "counterargument_field": "Acceptable; the tightened last sentence reads correctly and does not claim more than X1 tested.",
+  "gaps_field": "Three stale or imprecise bits: (a) 'Counts after review-round3-C20' should read 'after review-round5-C20' (counts unchanged: R1 4/3, R2 4/4, R3 4/4, R4 6/2); (b) transcripts.cpp:64 -> :63-64 and add store.h:265-289 for the hash-only audit row; (c) '(deviation to log)' -> '(deviations.md item 18)'."
+ },
+ "wording_proposals": [
+  {
+   "id": "W1",
+   "field": "lit/C20.json reasons[C20-R4].contrary[work_key=doi:10.1016/j.patter.2023.100804].bearing and .entailment (entailment keeps its 'contrary: ' prefix)",
+   "replace": "and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection;",
+   "with": "the authors argue that their model info sheets would enable detection in each case (Sec 4; App. C maps each leakage type to sheet questions, an argument, not a test) and note that sheet claims cannot be verified without computational reproducibility (Sec 3.4);"
+  },
+  {
+   "id": "W2",
+   "field": "lit/C20.json reasons[C20-R4].argument_note (revision 7)",
+   "replace": "surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case),",
+   "with": "surfaced only through dedicated re-examination (the authors argue, without testing, that their model info sheets would have exposed it),"
+  },
+  {
+   "id": "W3",
+   "field": "lit/C20.json reasons[C20-R4].contrary[Kapoor].locator",
+   "replace": "Abstract (p. 1); Sec 1 scope and definitions (p. 1); model info sheets (abstract; p. 8)",
+   "with": "Abstract (p. 1); Sec 1 scope and definitions (p. 1); Sec 2 lower-bound paragraph; Sec 3.4 limitations of model info sheets; Sec 4 Finding 1 and Fig. 1 caption; App. C"
+  },
+  {
+   "id": "W4",
+   "field": "lit/C20.json gaps",
+   "replace": "Counts after review-round3-C20 (counted/direct)",
+   "with": "Counts after review-round5-C20 (counted/direct)"
+  },
+  {
+   "id": "W5",
+   "field": "lit/C20.json gaps",
+   "replace": "transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states.",
+   "with": "transcripts are opt-in (include/midigenesis/workspace/store.h:265-289 transcript-free audit row; include/midigenesis/workspace/transcripts.h:40; src/workspace/transcripts.cpp:63-64), as C09 states."
+  },
+  {
+   "id": "W6",
+   "field": "lit/C20.json gaps",
+   "replace": "(deviation to log)",
+   "with": "(deviations.md item 18)"
+  },
+  {
+   "id": "W7",
+   "field": "argument-nodes/C20.md Check line",
+   "replace": "review-round4-C20 confirmed round-3 fixes",
+   "with": "review-round5-C20 confirmed round-4 fixes and code alignment; Kapoor info-sheet wording fixed"
+  },
+  {
+   "id": "W8 (optional)",
+   "field": "lit/C20.json reasons[C20-R2].links[work_key=arxiv:2306.10548]",
+   "replace": "(no proceedings DOI; cache_file unset)",
+   "with": "add proceedings_doi '10.52202/075280-1722', pages '39626-39647', cache_file 'arxiv-2306.10548.pdf'"
+  }
+ ],
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C20",
+   "comment": "Round 5: round-4 fixes and the 1d809e76 code alignment verified. Counts unchanged (simulated): R1 4/3, R2 4/4, R3 4/4, R4 6/2; every reason has at least 2 counted links. Required fixes: W1-W2 (Kapoor model info sheets argued, not shown to detect), W4-W6 (stale gaps label, line cite, deviation item). Optional: W3, W7 (bookkeeping), W8. Closure: C20 can close once W1, W2 and W4-W6 are applied. These are wording and pointer fixes on a contrary entry and the gaps field. No reason is replaced or materially reworded, so no new red team is needed. A lead check of the applied text is enough; a further full review round is not required."
+  }
+ ],
+ "closure_verdict": {
+  "can_close": "after fixes",
+  "required_fixes": [
+   "W1",
+   "W2",
+   "W4",
+   "W5",
+   "W6"
+  ],
+  "optional_fixes": [
+   "W3",
+   "W7",
+   "W8"
+  ],
+  "new_red_team_needed": false,
+  "reason": "No reason replaced or materially reworded since RP-157; the changes are a contrary bearing, one note parenthesis and gaps pointers."
+ },
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 1,
+  "partial": 1,
+  "contrary_entries_reviewed": 4,
+  "rejected_or_drop": [],
+  "not_countable": [
+   "C20-R1 Lamb and Zacchiroli (partial)",
+   "C20-R2 MARBLE (partial)",
+   "C20-R3 Clark et al. (partial)",
+   "C20-R4 Simmhan et al. (partial)",
+   "C20-R4 Hentschel et al. (partial)"
+  ],
+  "directness_changed": [],
+  "directness_confirmed": [
+   "C20-R2 MARBLE indirect",
+   "C20-R4 Raff 2019 indirect",
+   "C20-R1 contrary Rahman direct",
+   "C20-R4 contrary Gundersen and Kjensmo direct",
+   "C20-R4 contrary Kapoor and Narayanan direct",
+   "C20-R4 contrary Raff 2019 indirect"
+  ],
+  "provenance_failures": []
+ }
+}

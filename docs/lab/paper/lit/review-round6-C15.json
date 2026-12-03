@@ -1,0 +1,232 @@
+{
+ "reviewer": "independent-review-round6-C15",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C15 (RP-094..RP-097, RP-132; red team RP-152) for everything changed in lit/C15.json and argument-nodes/C15.md since review-round5-C15.json was committed (fb58358c): commit a2951460 (round-5 fixes: R1 must_answer band response, claim-level strongest_counterargument response, R2 code sentence and must_answer for MG-630, R3 locators for Yin, Chen and Popescu, Yin limitation (note 23), R3 revised_text Yin scope, Genchel contrary access field, DeepBach directness_note, answer_type on every redteam_response item, new round-5 items and CL-02, node Qualifiers and Counterargument) and commit 1d809e76 (code alignment: R2 argument_note '(MG-630)' -> '(MG-630, merged, not yet gated)'). Sorts after review-round5-C15.json, so its verdicts override earlier ones for the same reason and work_key; links not listed keep their earlier verdicts.",
+ "method": "git diff fb58358c HEAD on lit/C15.json and argument-nodes/C15.md, read in full. sha256 recomputed for every cached file named in C15.json (C:/GIT/MidiGenesis/docs/pdf; 20 entries with cache_file plus DeepBach arxiv-1612.01010.pdf): all match the records. Identity: OpenAlex with the bearer header returned 200 for the three DOIs whose records changed (Chen MMRP 2019 W2901139351; Popescu Sci Rep 2021 W3128059078; Yin Mach Learn 2023 W4328052330; titles, years and authors match); the next two OpenAlex calls (search for the arXiv-only Genchel and DeepBach) returned 429 and were not retried and no keyless call was made; Crossref confirms Chen (MMRP pp. 77-84), Popescu and Yin (Machine Learning 112, pp. 1785-1822); DataCite confirms arXiv 1907.05208 (Genchel, Pati, Lerch 2019) and 1612.01010 (Hadjeres, Pachet, Nielsen). Locators re-read in pdftotext -layout output: Yin Sec 6.2.1 and the BF10 values between the page headers 1805 and 1806, note 23 between the headers 1813 and 1814; Chen section headings (III Methodology A-D; IV Experiments A Dataset, B Survey, C Hypothesis Test, D Survey Evaluation, E Pattern Discovery by VMO; V Discussion), Table I and n = 106; Popescu abstract (65 listeners, two experts, section and phrase levels); DeepBach Sec 2.2, 2.3.2 and Alg. 1 range restriction; NCT dataset '11.1% of all events' with each note labelled. Code read with git show origin/main:<path> at a3408665: src/composer/album_metrics.cpp, src/analysis/analysis.cpp, src/analysis/metric_form.cpp, src/analysis/structure_adherence.cpp, src/generators/genre_profiles.cpp; ledger state of MG-615/622/629/630/635/637 read from origin/main:.autonomy/ledger.json. Red-team answers checked by script (answer_type on every per-reason item and the claim-level items) and by reading each finding against redteam-C15.json. Counts simulated with tools/integrate.py on a scratch copy of lit/ and tools/ including this file. Node words counted with wc -w on the whole file as in round 5. C15 directness rule: measured on symbolic music or music generation.",
+ "links": [
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1109/mmrp.2019.00022",
+   "reviewer": "independent-review-round6-C15",
+   "identity": "ok (OpenAlex W2901139351 with bearer header; Crossref MMRP 2019 pp. 77-84; Chen, Zhang, Dubnov, Xia)",
+   "locator_checked": "yes, with a section-number error: the listener survey is Sec IV-B (criteria), IV-C (ANOVA, t-tests) and IV-D (n = 106); Sec III-B is 'Data Representation'",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-1811.08380.pdf sha256 004a66ce... matches",
+   "notes": "Verdict unchanged (partial: the encoded structure is an architecture, not a plan; not countable). Locator fix needed: 'Sec III-B and IV-D, Table I' -> 'Sec IV-B to IV-D, Table I'. The round-5 review introduced the wrong 'III-B'; the same string is repeated in the R3 redteam_response item 'review-round5-C15: Yin locator ...' (response) and should be corrected there too."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1038/s41598-021-82629-y",
+   "reviewer": "independent-review-round6-C15",
+   "identity": "ok (OpenAlex W3128059078 with bearer header; Crossref Scientific Reports 2021; Popescu, Widdess, Rohrmeier)",
+   "locator_checked": "yes (abstract, p. 1)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: scirep-s41598-021-82629-y.pdf sha256 121e02ee... matches",
+   "notes": "Locator now 'Abstract (p. 1)' and agrees with verified.locator_read. Context only (boundary perception in audio of one style); not countable."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "arxiv:1612.01010",
+   "reviewer": "independent-review-round6-C15",
+   "identity": "ok (DataCite 10.48550/arxiv.1612.01010: title, 2016 preprint, Hadjeres/Pachet/Nielsen; ICML 2017 version per record)",
+   "locator_checked": "yes (arxiv-1612.01010.pdf: Sec 2.2 and Alg. 1 restrict each voice to notes within its usual range; Sec 2.3.2 sampling constraints)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-1612.01010.pdf sha256 be2bf8c5... matches cache_sha256",
+   "notes": "Only the directness_note changed (stale 'Awaiting re-review.' removed). Direct under the C15 rule, enforcement by construction, not a measurement; caveat stays in the note and argument_note."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "reviewer": "independent-review-round6-C15",
+   "identity": "ok (DataCite 10.48550/arxiv.1907.05208: Genchel, Pati, Lerch 2019)",
+   "locator_checked": "yes (provenance only)",
+   "accurate": "yes",
+   "notes": "access full_text added; source_url and cache_sha256 bf02ec37... match docs/pdf/arxiv-1907.05208.pdf. Contrary entries do not count."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "reviewer": "independent-review-round6-C15",
+   "identity": "ok (OpenAlex W4328052330 with bearer header; Crossref Machine Learning 112, pp. 1785-1822)",
+   "locator_checked": "yes: Sec 6.2.1 and the BF10 values 0.11, 100.58, 134.16 lie between the page headers 1805 and 1806, so p. 1805 is right; note 23 lies between the headers 1813 and 1814 (p. 1813), the 56% sentence on the same page; 'pp. 1813-1814' acceptable",
+   "accurate": "yes",
+   "notes": "Note-23 limitation added accurately (the authors argue fairness because both deep models' titles claim long-term structure). yin2023-shallow-gains-mlj.pdf sha256 65509fcd... matches."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C15-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Yeh, Choi, Dai, MPB corpus, Classical NCT (direct under the C15 rule); Genchel partial. integrate.py on a scratch copy including this file: 5/5. The committed claim-evidence-matrix.csv now agrees (5 True). Under a stricter generation-tested rule 5 / 2."
+  },
+  {
+   "id": "C15-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Theme Transformer, MeloForm, SIARCT-CFP; Richards partial. Unchanged; matrix agrees."
+  },
+  {
+   "id": "C15-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Dai, Jazz Transformer, MeloForm (direct), Richards (indirect). Chen, Popescu, van Balen partial. Matrix agrees."
+  },
+  {
+   "id": "C15-R4",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "DeepBach (direct, by construction), Fischer (direct), McAdams (indirect); Bogaard partial. Matrix agrees."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C15-R1",
+   "verdict": "follows",
+   "comment": "Unchanged since round 5; follows from the five counted links and answers DeepChoir, Ji and Lehmkuhl."
+  },
+  {
+   "reason": "C15-R2",
+   "verdict": "follows; one stale status phrase and a capitalisation slip",
+   "comment": "The MG-630 sentence is now correct in substance (verified on origin/main a3408665: src/composer/album_metrics.cpp formsOf 30-51 builds prime, inversion, retrograde and retrograde inversion; searchLines 115-130 keeps the highest pitch per onset on every non-drum track (isDrumTrack 68); findMotif 132-161 matches exact semitone intervals at any transposition and only labels rhythm (rhythmOf 54-66, exact/scaled/free); album.motif_track_coverage guard 251, album.recurring_motifs 265, album.motif_spread.* 269). But the code-alignment qualifier '(MG-630, merged, not yet gated)' (commit 1d809e76, aligned to 753a1b38) is stale: origin/main a3408665 records MG-630 state 'pass' on batch gate 20261203T181655Z (source_revision ce8d55a2, updated 2026-12-03T18:35:49Z). Also '...detection error; Within a song' has a capital after a semicolon."
+  },
+  {
+   "reason": "C15-R3",
+   "verdict": "follows",
+   "comment": "Unchanged; revised_text Yin clause now scoped to 30 s string-quartet excerpts, matching the revised_claim and the Yin record."
+  },
+  {
+   "reason": "C15-R4",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C15-R4",
+   "verdict": "adequate",
+   "comment": "Unchanged since round 5."
+  }
+ ],
+ "redteam_response_review": {
+  "answer_type_coverage": "Complete: R1 12/12, R2 11/11, R3 13/13, R4 11/11 per-reason items coded; claim-level strongest_counterargument 'c', CL-01 'b', CL-02 'b'. Every finding in redteam-C15.json (per reason: missed_contrary, cherry_picking, overstated_links, directness_disputes, base_rate_comment, verdict, must_answer; claim level: strongest_counterargument, proposed_claim_wording) has a recorded answer.",
+  "answer_quality": "No unanswered or badly answered finding. R1 must_answer (band) and the claim-level response now say that no human reference uses the same measure and that a like-for-like band needs the same measure on a human corpus; verified against analysis.cpp 244-271 on origin/main (on-beat notes of all pitched tracks, pitched() at 115 excludes drums and percussion, against chordAt) and genre_profiles.cpp 55-60 (pop 0.81-0.97, observed 0.8655..0.9198, seeds 1..8 widened by 0.05, 'not a quality target'). R2 must_answer now covers MG-630 and is accurate (theme_recurrence analysis.cpp 477-497, tag presence; section.motif_return src/analysis/structure_adherence.cpp 159-160, tag-based; melody.motif_recurrence 342-347; form.motif_recurrence metric_form.cpp 124 and 209).",
+  "coding_consistency": "Minor, optional: unread red-team leads are coded differently (R1 Parncutt/Koops 'b', R2 Tomasevic 'c', R4 Huron 1989 'c'). R1's 'b' is defensible (label validity added to revised_text); not a blocker.",
+  "stale_text": "R3 item 'review-round5-C15: Yin locator ...' response repeats the wrong 'Sec III-B/IV-D' (see links)."
+ },
+ "code_fact_checks": [
+  {
+   "fact": "MG-630 album motif search: realised top-note lines, exact interval matches of each planned motif in four forms, any transposition, rhythm labelled not required (R2 argument_note and must_answer)",
+   "verdict": "correct",
+   "detail": "origin/main a3408665 src/composer/album_metrics.cpp:30-51 (formsOf), :54-66 (rhythmOf), :68 (isDrumTrack), :115-130 (searchLines, highest pitch per onset), :132-161 (findMotif), :251/:265/:269 (metric ids), :374-379 (catalogue text)."
+  },
+  {
+   "fact": "'MG-630, merged, not yet gated' (R2 argument_note, from commit 1d809e76)",
+   "verdict": "stale",
+   "detail": "origin/main:.autonomy/ledger.json MG-630 state 'pass', source_revision ce8d55a27057938d90426d931e3f3097e5eeb27b, evidence .autonomy/evidence/MG-642/20261203T181655Z/manifest.json (commit a3408665, 2026-12-03 13:45 -0500). Same for MG-615, MG-622, MG-629, MG-635, MG-637. The phrase is true only of 753a1b38, the revision the alignment used."
+  },
+  {
+   "fact": "harmony.chord_tone_ratio counts on-beat notes of all pitched parts against the sounding chord (analysis.cpp 244-271)",
+   "verdict": "correct",
+   "detail": "origin/main src/analysis/analysis.cpp:245 collects notes of pitched() tracks (:115 excludes Drums and Percussion roles); :264 skips notes not on a beat; :265 chordAt; :268 chord-tone test; :271 value."
+  },
+  {
+   "fact": "pop band 0.81-0.97, observed 0.8655-0.9198 over seeds 1..8, widened by 0.05, not a quality target (genre_profiles.cpp 55-84)",
+   "verdict": "correct",
+   "detail": "origin/main src/generators/genre_profiles.cpp:55-57 comment, :60 pop entry; band table ends :85."
+  },
+  {
+   "fact": "longform.theme_recurrence tag presence (analysis.cpp ~477-497); melody.motif_recurrence (~342-347); form.motif_recurrence (metric_form.cpp ~124)",
+   "verdict": "correct",
+   "detail": "origin/main analysis.cpp:479-497, :342-347; metric_form.cpp:124 (spec) and :209 (S(a, b) >= 0.75)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C15.md",
+  "word_count": "275 by wc -w on the whole file (round-5 method; at the limit); six fields 264 (Final wording 44, Warrant 54, Qualifiers 32, Counterargument 78, Experiments 41, Edges 17)",
+  "within_275": true,
+  "follows_from_counted_links": "yes: the Warrant names only counted links (R1 Yeh, Choi, Dai, MPB, NCT; R2 Theme Transformer, MeloForm; R3 Dai, MeloForm, Jazz Transformer, Richards; R4 DeepBach, Fischer, McAdams); SIARCT-CFP counted but not named, acceptable",
+  "experiments_match": "yes: X6 24/24 chord-tone ratio and motif recurrence, 19/24 phrase development, invariant to tempo, velocity, transposition for these three (experiments.md X6 table); X7 five objectives, median |rho| <= 0.22",
+  "counterargument": "Honest: bookkeeping sentence removed; 'checks show consistency with the engine's own output, not human practice' replaces the imprecise 'confirm plan execution'. DeepChoir, MeloForm, Ji and Yin stated with their limits.",
+  "issues": [
+   "Optional: Qualifiers '(MidiGenesis: exact forms)' can be read as an exemption from detection error. Clearer: '(MidiGenesis matches exact forms only)' (+2 words); offset by cutting '; X1-X5 do not bear' in Experiments (-4 words)."
+  ],
+  "verdict": "acceptable"
+ },
+ "claim_wording": {
+  "claim": "C15",
+  "issues": "revised_claim unchanged and accurate. Only the R2 argument_note status qualifier and two text slips need fixing.",
+  "proposed_r2_code_sentence": "Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (MG-630); its plan-free measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error."
+ },
+ "wording_proposals": [
+  {
+   "field": "reasons[C15-R2].argument_note",
+   "old": "so such counts must carry their detection error; Within a song, MidiGenesis",
+   "new": "so such counts must carry their detection error; within a song, MidiGenesis"
+  },
+  {
+   "field": "reasons[C15-R2].argument_note",
+   "old": "in four forms (MG-630, merged, not yet gated);",
+   "new": "in four forms (MG-630);",
+   "why": "MG-630 passed the batch gate 20261203T181655Z (origin/main ledger). If a status is wanted, '(MG-630, gated 2026-12-03)'."
+  },
+  {
+   "field": "reasons[C15-R3].links[doi:10.1109/mmrp.2019.00022].locator",
+   "old": "Abstract (p. 1); Sec III-B and IV-D, Table I (survey, n = 106; ANOVA and t-tests); Sec IV-E and Fig. 10 (VMO pattern plots); Sec V",
+   "new": "Abstract (p. 1); Sec IV-B to IV-D, Table I (survey, n = 106; ANOVA and t-tests); Sec IV-E and Fig. 10 (VMO pattern plots); Sec V"
+  },
+  {
+   "field": "reasons[C15-R3].redteam_response[finding starts 'review-round5-C15: Yin locator'].response",
+   "old": "Chen locator adds Sec III-B/IV-D, Table I",
+   "new": "Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)"
+  },
+  {
+   "field": "wording_log",
+   "new": "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'"
+  },
+  {
+   "field": "argument-nodes/C15.md (optional)",
+   "old": "transformed-occurrence counts carry detection error (MidiGenesis: exact forms); ... No experiment varies a plan; X1-X5 do not bear.",
+   "new": "transformed-occurrence counts carry detection error (MidiGenesis matches exact forms only); ... No experiment varies a plan."
+  }
+ ],
+ "missed_contrary": [],
+ "fixes_needed": [
+  "1. reasons[C15-R2].argument_note: '(MG-630, merged, not yet gated)' -> '(MG-630)' (stale: MG-630 state pass on origin/main a3408665, gate 20261203T181655Z); add a wording_log entry.",
+  "2. reasons[C15-R2].argument_note: '; Within a song' -> '; within a song'.",
+  "3. reasons[C15-R3].links[doi:10.1109/mmrp.2019.00022].locator: 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D' (survey is Sec IV-B; III-B is Data Representation); same string in the R3 round-5 redteam_response item's response.",
+  "4. Outside C15 scope, for the lead: 'not yet gated' for MG-622, MG-629/630 and MG-637 is stale paper-wide after a3408665 (assertionoutline.md is generated; manuscript.md 463 and 484, baseline.md 221, deviations.md 107, experiments.md 20, handoff.md 58, and the C-file notes that feed assertionoutline lines 677, 897 and 903).",
+  "5. Optional: node Qualifiers '(MidiGenesis matches exact forms only)', offset by dropping '; X1-X5 do not bear'."
+ ],
+ "redteam_needed": {
+  "needed": false,
+  "scope": "C15 (RP-152)",
+  "why": "No reason was replaced or materially reworded since round 5; the changes are corrections the reviews asked for (band comparison, MG-630 code sentence, locators, answer codes). Every redteam-C15.json finding has a coded answer."
+ },
+ "closure": "C15 can close after fixes 1-3 (text-only; no count change, no new red team). Fix 4 is a paper-wide alignment item for the lead; fix 5 is optional.",
+ "claims": [
+  {
+   "id": "C15",
+   "comment": "Round 6: every round-5 fix applied and verified (band response no longer claims a like-for-like comparison; MG-630 code sentence correct against origin/main album_metrics.cpp; Yin p. 1805 and note 23; Popescu abstract; Genchel access; DeepBach note; answer_type complete 47/47 plus claim level). Counts R1 5/5, R2 3/3, R3 4/3, R4 3/2 (integrate.py on scratch; matrix agrees). Remaining: stale '(MG-630, merged, not yet gated)' (gated 20261203T181655Z), Chen locator 'Sec III-B' should be IV-B, one capitalisation slip. Node 275 words, follows from counted links, X6/X7 numbers match. Closable after fixes 1-3; no new red team."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 1,
+  "partial": 2,
+  "finding_inaccurate": [],
+  "contrary_entries_reviewed": 2,
+  "contrary_accurate": 2,
+  "verdict_changed": [],
+  "directness_changed": [],
+  "provenance": "All 20 cache_file entries plus DeepBach recomputed: sha256 match. OpenAlex bearer 200 x3, then 429 x2 (not retried, no keyless call); Crossref and DataCite used for the rest."
+ }
+}
