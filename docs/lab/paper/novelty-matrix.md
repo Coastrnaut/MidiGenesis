@@ -14,6 +14,10 @@ Second-pass changes (adversarial-review.md M6, M7 and Contribution 4):
 - ComposerX page numbers now refer to the ISMIR 2024 camera-ready (printed pages 669-679).
 - §4 is rewritten. Three of the four earlier "not found" combinations are narrowed, with parts withdrawn; N is now 16.
 
+Update 2026-12-03 (later, node alignment): statements in §4 about what MidiGenesis does or what prior work shows are
+held to the argument nodes (`argument-nodes/C##.md`, Claim (final) and Qualifiers) and marked `<!-- node: C## -->`.
+The §1 table and the §3 cells are unchanged.
+
 ## 1. Sources and how they were read
 
 Identity was checked against the arXiv API (all arXiv items), Crossref and OpenAlex (SeraEdit, M6(GPT)3, StruSpec), the
@@ -209,7 +213,7 @@ counted.
 | Feature | Prior work that has it |
 |---|---|
 | **An LLM writes a song-level plan and non-neural engines write a multitrack MIDI song from it** | **M6(GPT)3**: the LLM writes a JSON plan of sections, tempo, metre, scales, tracks, chord progressions and valence-arousal; a genetic algorithm, Markov chains and rules write melody, bass, motif, chord and drum tracks of a multi-minute song [§3-6 pp. 2-7]. The plan can be modified by further prompts [§3.1 p. 3]. This is the same architecture class as MGL plus engines. Sera's code (not its paper) has a smaller version: an LLM fills a JSON composition plan and a seeded local realizer writes pitches for a selection [`sera_edit/composer/`] |
-| **An LLM plans and a trained model writes the notes** | ByteComposer: LLM attributes into a trained generator [§3.3 pp. 4-5]. MuseCoco: text, then attributes, then music, with a BERT classifier rather than an LLM [§3.1 p. 4]. Text2Score: an LLM bar-wise plan executed by a trained decoder, including open-weight planners [p. 3; Table 4 p. 6]. Text2Score already reports a matched comparison of plan-then-execute against direct LLM composition (ComposerX), in its favour. Any "plan beats direct notes" statement would be *their* result, not ours |
+| **An LLM plans and a trained model writes the notes** | ByteComposer: LLM attributes into a trained generator [§3.3 pp. 4-5]. MuseCoco: text, then attributes, then music, with a BERT classifier rather than an LLM [§3.1 p. 4]. Text2Score: an LLM bar-wise plan executed by a trained decoder, including open-weight planners [p. 3; Table 4 p. 6]. Text2Score already reports a matched comparison of plan-then-execute against direct LLM composition (ComposerX), in its favour; ComposerX was valid for only half the prompts but matched the requested key and time signature on every valid output (the key significantly more often than the plan route), and the mechanism is not isolated. Any "plan beats direct notes" statement would be *their* result, about trained executors and mainly validity and bar bookkeeping, not ours <!-- node: C01 --> |
 | **An LLM writes code in a music language that a deterministic engine renders to notes** | StruSpec: LLM-written Strudel programs, a bounded deterministic subset, exact traces, typed contracts and verified repair, 4,000 generations from four models [§3-6 pp. 4-13]. Decomposer: frontier LLMs and fine-tuned Qwen3 write Strudel rendered by a deterministic headless runtime [§2-3 pp. 3-8; App. E p. 26]. Okuda and Jo: GPT-3 and ChatGPT write and modify TidalCycles code [§2-3 pp. 3-6]. A typed, validated language between the LLM and the MIDI output is therefore not new. StruSpec also shows that executable or compilable output overstates correctness (81.03% compiled, 15.98% met every hard constraint) [§6.1 pp. 10-11]; the same caution applies to MGL validation |
 | **Deterministic replay of the non-LLM path** | Byte-identical replay of a seeded procedural generator is a generic property (adversarial-review.md, Contribution 4). SeraEdit reports identical patch and result fingerprints across 240 repeated task-language groups of its local rule path [R1 §3]. StruSpec reports exact agreement between two independent semantics on 99,999 of 100,000 programs [§4.1 p. 7] |
 | **Role-specialized multi-agent composition** | ComposerX [§2.3.1 p. 671]; CoComposer [Table 1 p. 2]; WeaveMuse [§2.1 p. 1]. **Counterevidence on benefit:** in CoComposer's Table 2 (p. 4), a single GPT-4o agent scored above ComposerX on all four AudioBox-Aesthetics axes and close to CoComposer on all except PC (production complexity), where CoComposer is ahead (reading verified against the cached paper; agrees with counterarguments.md C04 and the manuscript §2.2; adversarial-review.md C12 resolved). ComposerX's multi-agent output was valid in only 50% of Text2Score's prompts at 4,484 calls [Text2Score Table 2 p. 5; p. 6] |
@@ -242,8 +246,9 @@ works and SeraEdit's full text cover most of them.
    - Tested in this paper: seeded replay on research-authored MGL (X1), offline. LLM authorship of MGL is observed
      only, so the claim must be split as the review asks (M6): "design (untested with LLM authorship)" and "tested:
      seeded replay of the offline path".
-   - The increment over M6(GPT)3 is reproducibility and a typed interface, not the plan-plus-engines idea. Seeded replay
-     itself is generic, so this item is a design difference, not a capability no one has.
+   - The increment over M6(GPT)3 is reproducibility of the offline path and a typed interface, not the plan-plus-engines
+     idea. Seeded replay itself is generic, so this item is a design difference, not a capability no one has. LLM
+     outputs are recorded, not reproducible. <!-- node: C01, C20 -->
 2. **Narrowed: persistent track and note locks held by the workspace across commits, combined with stale-revision
    refusal, in one store shared by manual, MGL, agent, CLI and MCP edits.**
    - Withdrawn: "stale-base-revision refusal on AI-proposed music edits". SeraEdit has it, with constructed stale tests.
@@ -254,6 +259,8 @@ works and SeraEdit's full text cover most of them.
      no AI actor (adversarial-review.md §4.1). Until the M5 cases are run, this item is design only, and the X4 claim
      must be worded as the review proposes.
    - SeraEdit measures false refusals; MidiGenesis does not. On edit safety, SeraEdit's evidence is stronger than ours.
+     Any refusal guarantee holds only at the granularity checked and costs refused valid proposals (unmeasured).
+     <!-- node: C07 -->
 3. **One system that joins these pieces** (unchanged in substance):
    - a typed plan language and seeded engines;
    - a curated *propose-only* per-role tool subset;
@@ -264,11 +271,11 @@ works and SeraEdit's full text cover most of them.
    The novelty, if any, is in the integration and its computational tests, not in any single part. No single work among
    the 16 combines plan-level generation, a persistent edit workspace and propose-only tools. SeraEdit (editing),
    IteraSong (editing and MCP) and M6(GPT)3 (plan plus engines) each cover one side.
-4. **Narrowed: perturbation, known-groups and gaming tests of the system's own *quality* metrics, with failures
-   reported** (MG-287, X6).
+4. **Narrowed: perturbation, known-groups and gaming tests of the system's own symbolic metrics (diagnostics of
+   selected constructs, not quality measures), with failures reported** (MG-287, X6). <!-- node: C13 (open) -->
    - Libretto validates its axes for redundancy and genre signal.
    - StruSpec validates its constraint *checker* with differential and metamorphic tests.
-   - Not found among the 16: gaming or invariance tests aimed at symbolic *quality* metrics.
+   - Not found among the 16: gaming or invariance tests aimed at symbolic metrics used as quality diagnostics.
    - Perturbation testing of evaluation metrics exists in the wider evaluation literature (Yang and Lerch 2020; Lerch et
      al. 2025), so this is a methodological difference, not a new method.
 
@@ -293,6 +300,8 @@ works and SeraEdit's full text cover most of them.
 - **Not that roles help.**
   - The roles-vs-generalist arm (RQ04) is blocked, and only 9 of 20 roles run.
   - The in-domain contrary result (CoComposer Table 2) must be cited.
+  - In the wider literature separate specialized agents gained only conditionally: at matched budgets or workloads
+    most comparisons found parity or loss. <!-- node: C04 -->
 - **Not "first" anything**:
   - first MCP music system (IteraSong and DAWZY predate us);
   - first transactional, stale-checked or scope-protected music editing (SeraEdit, IteraSong);
@@ -305,10 +314,13 @@ works and SeraEdit's full text cover most of them.
   - Tool use varied from 0 to 520 calls with settings.
   - LLM tool-grounded diagnosis is blocked.
   - The diagnosis tool misled on 2 of 4 songs in the MCP trial (baseline.md §3 C05).
-- **Not that metrics measure quality.** X6 and MG-287 are construct checks with failures. Pareto (X7) shows that
-  trade-offs exist, not better selections.
+- **Not that metrics measure quality.** X6 and MG-287 are construct checks with failures. <!-- node: C13 (open) -->
+  Pareto (X7) does not show that the composite discards trade-offs (its top 3 keeps non-dominated candidates at the
+  rate of a random ranking), nor better selections. <!-- node: C14 -->
 - **Not cross-machine or LLM-level determinism.** X1 covers one build, one machine and fixed research-authored inputs.
-- **Not a privacy guarantee.** There is no traffic capture; RQ10 is deferred.
+- **Not a privacy guarantee.** There is no traffic capture; RQ10 is deferred. The offline and remote boundaries are
+  design rationale for reducing unnecessary disclosure; minimization does not bound inference, and after consent the
+  provider receives the plan under its retention. <!-- node: C10 -->
 - **Not edit safety beyond what X4 covered.**
   - X4 used a single process, sequential commands, the CLI path only, no AI actor, and a lock flag in the submitted
     score.

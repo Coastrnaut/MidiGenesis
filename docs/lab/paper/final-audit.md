@@ -6,6 +6,14 @@ binary runs. All run numbers were re-read from `out/paper-exp/run1/*.json(l)` an
 with `python -I`. Files edited in this pass: `manuscript.md`, `baseline.md` (one sentence), `novelty-matrix.md` (one
 inconsistency), and this file.
 
+> Update 2026-12-03 (later; this audit is kept as written): it describes the manuscript at commit 35123221. The
+> manuscript was afterwards aligned to the 20 argument nodes (`manuscript-node-audit.md`: 52 locations, 16 ok, 20
+> narrowed, 16 concessions added), and the combined thesis in `argument-map.md` is a scoped draft until C13 closes.
+> The counts in §3 (88 entries, 72 literature entries, the per-reason citation list) were not re-run after that
+> alignment or after the evidence grew to 366 of 460 counted links (80/80 reasons with at least 2, 76/80 with at
+> least 3, 8 reasons without a counted direct link); re-run the citation check before submission. §7 item 9 is
+> resolved: experiments.md X4 now says the harness was committed only after the run (deviation 8).
+
 ## 0. Summary
 
 | Item | Result |
@@ -229,3 +237,5 @@ excluded).
 10. **Open experiments the review asked for** (not author decisions but open before a stronger claim): adversarial X4
     cases (stale-but-non-conflicting, lock clear plus edit, non-person `lock_change`, unlocked edits under locks,
     randomised order, AI actor); X6 null-perturbation control; X1 environment perturbations; X5 MIDI re-import.
+11. **C13 and the combined thesis** (added 2026-12-03): C13 is open (RP-130, RP-150 wait on an OpenAlex search
+    rerun), so the abstract and §1 thesis wording stay a draft until it closes.
