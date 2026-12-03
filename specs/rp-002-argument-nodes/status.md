@@ -36,7 +36,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 | T023 [US1] C20 node (RP-137): "An openly documented hybrid platfo | RP-137 | done | done | see tasks.md note |
 | T024 [US3] Independent adversarial check per node by a fresh revi | RP-118..RP-137 | 19 done, RP-130 open | done | 20 per-node records indexed in adversarial-review.md "Round 2 (node checks)" (lit/review-round*-C##.json) |
 | T025 [US3] Revise nodes with verdict revise/concede and re-check  | all | - | open | 13 nodes with verdict revise closed in ledger after their fixes; C13 (revise) re-check waits on RP-130/RP-150 |
-| T026 [US3] Align manuscript sentences for each checked claim to i | all | - | open | lead only (FR-008); manuscript.md outside the research agent scope |
+| T026 [US3] Align manuscript sentences for each checked claim to i | all | - | done | 2026-12-03, delegated by the lead: 52 locations, 16 ok, 20 narrowed, 16 added; node comments in manuscript.md; C13 marked (open); see "Manuscript alignment (T026)" |
 | T027 [US2] Confirm, revise or drop each provisional dependency (P | all | - | done | see tasks.md note |
 | T028 [US2] Edge-symmetry and circularity check across the 20 node | all | - | done | see tasks.md note |
 | T029 [US2] Final combined-thesis wording plus abstract/introducti | all | - | open | lead only; needs all 20 nodes passed (C13 open) and manuscript.md |
@@ -77,3 +77,39 @@ Result: 0 untraced statements in 5 audited nodes, so SC-002 is met for the sampl
 fourth trace class that FR-003 did not name; spec.md "Lead decisions 2026-12-03" now states when they trace. The
 audit checked that each source says what the node attributes to it only where the review files already did; it did not
 re-read full texts.
+
+## Manuscript alignment (T026, FR-008, SC-005), 2026-12-03
+
+Sentences checked per claim (manuscript.md section: verdict; rewrite). SC-005 = 0 after the edit (by this audit).
+- C01: §1 p1-p2, §1 Contrib. 4, §2.1 Text2Score, §3.2, §5.2, §9: narrowed (Text2Score result limited to trained
+  executors, validity and bar bookkeeping, with ComposerX key/time-signature concession; "the one comparison" -> two
+  preprints, mechanisms not isolated; "removes whole classes" -> "exposes"; claim boundary and concessions added).
+- C02: §1 p2, §3.2: narrowed (trained generators; few, unreplicated, unvalidated measures; no LLM-written form plan
+  tested; themes countable by construction; boundaries in pop songs).
+- C03: §2.1 M6(GPT)3, §3.3, §5.3: narrowed ("followed with measured correspondence" -> small studies, some
+  parameters; parameters interact) and added (complementarity unmeasured; checked LLM never compared).
+- C04: §2.2, Table 7 RQ04, §8 item 7, §9: narrowed (one agent can follow the partition; music comparisons mixed and
+  unmatched, not "only ... contrary"); RQ04 test = budget-matched single agent with the same partition.
+- C05: §5.9, §9: narrowed (coarse classification) and added (musical diagnosis untested; 8B tool-calling drop;
+  validators err both ways).
+- C06: §2.2, §5.8: added (no revision test; sound-check condition; reviser reseeds against self-median, one pass).
+- C07: §1, §3.6, §5.4, §9: added (granularity, write skew, over-refusal unmeasured, section locks guard metadata only).
+- C08: §3.8, §5.5: added/narrowed (no lossless roundtrip claimed; counts tool- and metric-specific).
+- C09: §3.6, §8 item 7: narrowed to designed, conditional recovery and addressable states; no experiment.
+- C10: §3.4, §8 item 7, §9: narrowed (allowlist proviso) and added (minimization does not bound inference;
+  provider retention after consent).
+- C11: §3.4, Table 7 RQ11, §8 item 7: added (configurations, not locality; untested).
+- C12: §3.4: narrowed ("billable" dropped) and added (completion/throughput cost; no predictability gain measured).
+- C13 (open): §1 Contrib. 4, §2.4, §3.7, §5.6, §5.8, §7.1, §9: narrowed ("quality diagnostics" -> diagnostics of
+  selected constructs) and added (matched reference; per-candidate judging not licensed; exploitation live risk).
+  Marked `C13 (open)`; re-check when RP-130 closes.
+- C14: §3.7, §5.7, §9: added (conflict and pool-size condition; X7 missed it).
+- C15: §3.2, §5.6, §7.1: narrowed (recurrence is not development) and added (self-calibrated bands).
+- C16: §5.3: added (settable and measurable by construction; hand-set relative targets).
+- C17: §3.2, §5.2: added (checkable targets; LLM-authored plans untested).
+- C18: §3.9, Table 7 RQ18: added (constraints checkable; no perceived coherence).
+- C19: Table 7 RQ19, §9: narrowed (near-literal overlap with stated references, unmeasured error) and added (no
+  tracing of LLM-imported material; labels checked for form only).
+- C20: §1 Contrib. 4, §5.1, §9, §10: narrowed (inspection possible, not practised) and added (LLM results recorded,
+  not reproducible; repetition is not replication).
+Open follow-ups: tasks.md T060.
