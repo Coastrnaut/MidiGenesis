@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-627 MCP usability: Add a section activity map, the named failing gene, a styles list, consistent track ids, per-track metric scope, compact outputs, score labels and roman numerals in score_harmony, and review the degenerate calibrated bands (research EP-19, MCP P12). Define prioritized user journeys, functional and nonfunctional requirements, non-goals, error states, data ownership and acceptance: A scripted primed agent improves a corpus song in at most 8 MCP calls, where improving means a named guard moves into its band with the gate still passing; each output change has a contract test. Preserve existing functionality and approved Round 4 decisions."
 
+## Audience (plain language)
+
+This feature is for the people and AI agents who use MidiGenesis through its MCP tool interface. In plain words: an
+agent should be able to find out which styles exist and where each instrument plays, measure one instrument in one
+part of a song, read results whose labels say what they mean, and fix a weak spot in a song in a handful of steps
+instead of dozens. The tool and field names in this spec are the product surface that agents see (like menu names in
+an app), not internal code; no internal function or class is named as a requirement.
+
 ## Context and evidence
 
 - Research EP-19 (`docs/lab/engineering-plan.md`) and the MCP-only trial (`docs/lab/mcp-trial.md`, proposals P4-P8,
@@ -50,7 +58,7 @@ owner blocker found: no spend, credentials, release or destructive operation is 
   from opening the session to the gate counts (8); `workspace.close_session` is cleanup and not counted. It is
   labelled a scripted agent, not a model run; no real model or provider is used.
 - Q: What makes a calibrated band degenerate and what happens then? → A: Degenerate when `band_high - band_low <=
-  2 × kCalibrationBandMargin + 1e-9` (the 10th and 90th percentiles coincide). The fit then comes from the advisory
+  2 × margin + 1e-9` with the calibration band margin 0.02 (the 10th and 90th percentiles coincide). The fit then comes from the advisory
   range (`fit_source: advisory`, `band_degenerate: true`); band numbers stay in the output. The calibration data in
   `mg_core` is not changed (fixture hashes unchanged); the review lists the affected style/metric pairs.
 
@@ -170,9 +178,12 @@ degenerate and the fit falls back to the advisory range, so an agent is not push
 - **FR-005** `evaluate.diagnose` flagged slices MUST add `track_name` and keep `track` as the 0-based index used by
   `score.summary` (`-1` for non-track slices), documented as such.
 - **FR-006** `evaluate.metrics` MUST accept an optional scope: `track` (name), and either `section` (label) or
-  `from_bar`/`to_bar` (1-based score bars as in `score.notes`); the result MUST include a `scope` object. Errors:
-  `mcp.evaluate.unknown_track`, `mcp.evaluate.unknown_section`, `mcp.evaluate.scope` (section and bars together, or
-  reversed bars). Without a scope the output is unchanged except for `scope` stating the whole song.
+  `from_bar`/`to_bar` (1-based score bars as in `score.notes`); the result MUST include a `scope` object. Errors
+  (code → JSON pointer of the refused input): `mcp.evaluate.unknown_track` → `/track`,
+  `mcp.evaluate.unknown_section` → `/section`, `mcp.evaluate.scope` (section and bars together, or reversed bars) →
+  empty pointer (the request as a whole, since two fields conflict); the existing `mcp.evaluate.unknown_style` keeps
+  `/style`. Bars outside 1..100000 are refused by the input schema before the tool runs. Without a scope the output is
+  unchanged except for `scope` stating the whole song.
 - **FR-007** `evaluate.metrics` and `evolve.search` MUST accept optional `compact` (default false). Compact metrics
   keep `id`, `value`, `confidence`, `unknown` and the style fit (`fit`, `fit_source`, band fields; the advisory range only
   when no style is given) and omit the descriptors and prose (`family`, `kind`, `version`, `raw`, `units`, `explanation`,
@@ -233,11 +244,17 @@ degenerate and the fit falls back to the advisory range, so an agent is not push
 
 ### Measurable Outcomes
 
-- **SC-001** The scripted primed agent improves a corpus song in at most 8 MCP calls with zero failed calls: a named
-  metric's style fit moves into its calibrated band for the lead track, and the hard gate passes on the candidate.
-- **SC-002** 100% of the output changes listed in FR-001..FR-010 have a contract test that fails without the change.
-- **SC-003** Compact metrics output for the full catalogue is at most half the size of the default output.
-- **SC-004** All existing MCP regression tests pass; the interop goldens differ only in the `tools/list` line.
+Each outcome is stated as something an observer can see in the tool results, independent of how it is built.
+
+- **SC-001** An agent that knows the workflow improves a corpus song in at most 8 tool calls with zero failed calls:
+  one named measurement of the lead instrument moves from outside to inside its style's expected range, and the
+  song still passes the hard quality check afterwards.
+- **SC-002** Every visible output change listed in FR-001..FR-010 is checked by an automated test that fails when the
+  change is missing (100% coverage of the list).
+- **SC-003** Asking for compact results returns at most half as much text as the default answer for the same full
+  set of measurements.
+- **SC-004** Everything that worked before still works: all existing tool checks pass, and the recorded sample
+  conversations differ only in the list of available tools.
 
 ## Assumptions
 
