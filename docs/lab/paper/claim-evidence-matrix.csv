@@ -43,7 +43,7 @@ C03,C03-R4,arxiv:2606.20536,Dufour2026the,Abstract and Sec 1 (PDF pp.1-2); Sec 4
 C04,C04-R1,doi:10.5281/zenodo.14877425,Deng2024composerx,"Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6",indirect,independent-rereview-a,supports,True
 C04,C04-R1,doi:10.18653/v1/2024.acl-long.810,Qian2024chatdev,"Sec 4.2, Table 4 (row Roles) vs Table 1",indirect,independent-review-1,supports,True
 C04,C04-R1,doi:10.1145/3672459,Dong2024selfcollaboration,"Sec 4.3 (RQ2), Table 4; Sec 4.6.2 cost",indirect,independent-rereview-a,supports,True
-C04,C04-R1,doi:10.18653/v1/2024.naacl-long.15,Wang2024unleashing,"Sec 3.1 and Table 2 (p. 260); Sec 3.4 and Fig. 6; Sec 4 ""Dynamic personas v.s. fixed personas"", Fig. 7b",direct,independent-review-round2-b,supports,True
+C04,C04-R1,doi:10.18653/v1/2024.naacl-long.15,Wang2024unleashing,"Sec 3 baselines (p. 260); Sec 3.1 and Table 2 (p. 261); Sec 3.4 and Fig. 6; Sec 4 ""Dynamic personas v.s. fixed personas"", Fig. 7b",direct,independent-review-round2-b,supports,True
 C04,C04-R2,arxiv:2308.00352,Hong2024metagpt,"Sec 3.2 (structured communication, shared message pool), Sec 4.4, Table 3",indirect,independent-review-1,supports,True
 C04,C04-R2,doi:10.1145/3672459,Dong2024selfcollaboration,Table 4 (rows Coder vs + Analyst),indirect,independent-rereview-a,supports,True
 C04,C04-R2,arxiv:2405.09901,Wang2024wholesong,"Sec 3 and Table 1 (four-level hierarchy: Form, reduced lead sheet, lead sheet, accompaniment); Sec 5.2 baselines; Sec 5.3 and Table 2 (p. 8)",indirect,independent-review-round2-b,supports,True
@@ -53,7 +53,7 @@ C04,C04-R3,arxiv:2402.08115,Stechly2024on,"Sec 1 (pp. 1-2); Sec 5, Table 1 and T
 C04,C04-R4,arxiv:2610.07261,Muku2026verifying,"Sec 5 (three arms), Sec 6.1-6.2, Table 2, Table 3 and Fig. 2 (pp. 5-7); Sec 9 threats",direct,independent-review-round2-b,supports,True
 C04,C04-R4,doi:10.1109/icse.2013.6606619,,Sec I and Table I (conflict frequencies in four projects); Sec VII and Tables III-IV (evaluation); Sec VIII threats,indirect,independent-review-round2-b,partial,False
 C04,C04-R4,doi:10.1109/tse.2013.28,Brun2013early,"Sec 4.1-4.3, Figs. 4-6 (pp. 1361-1362)",indirect,independent-review-round2-b,supports,True
-C04,C04-R4,doi:10.1371/journal.pone.0193562,,"Sec 5.1.4 (subjects), Sec 5.2.2 and Fig. 12 (pp. 16-21)",indirect,independent-review-round2-b,partial,False
+C04,C04-R4,doi:10.1371/journal.pone.0193562,,"Sec 5.1.4 (subjects, p. 14); Sec 5.2.2 and Fig. 12 (pp. 17-21)",indirect,independent-review-round2-b,partial,False
 C05,C05-R1,arxiv:2210.03629,Yao2023react,"Sec 3.3, Table 2",indirect,independent-review-1,supports,True
 C05,C05-R1,arxiv:2305.11738,Gou2024critic,"Sec 4.1-4.2, Tables 1-2 (CRITIC vs CRITIC w/o Tool)",direct,independent-review-1,supports,True
 C05,C05-R1,arxiv:2302.04761,Schick2023toolformer,"Sec 4.2.2, Table 4",indirect,independent-review-1,supports,True
@@ -81,7 +81,7 @@ C07,C07-R1,doi:10.1145/319566.319567,Kung1981on,Sec 1 p.215; Sec 3.1 p.218 (vali
 C07,C07-R1,doi:10.1145/223784.223785,Berenson1995a,"Sec 4.1 (phenomenon P4, history H4) and Sec 4.2 (First-committer-wins), TR p.6",indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C07,C07-R1,url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,Gray1981the,"Section 'Time-domain addressing: one solution', TR pp.7-8",indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C07,C07-R1,doi:10.1016/j.softx.2026.103158,Gao2026seraedit,"R1 manuscript Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding precedes cloning), Sec 3 (stale fingerprint rejects and rolls back the whole patch), Sec 3.2 (constructed-error families); VALIDATOR_DETECTION_REPORT.md table (stale_source 20/20)",direct,independent-review-round2-C07-C08-C09-C20,supports,True
-C07,C07-R1,doi:10.1145/568513.568515,Bellini2002cooperative,"Sec 3.3 pp. 208-210 (collisions; commands serialized through a central master score); Sec 5 pp. 222-223 (filtering of additional command lists removes commands that conflict, such as a change on a deleted symbol)",direct,independent-review-round2-C07-C08-C09-C20,partial,False
+C07,C07-R1,doi:10.1145/568513.568515,Bellini2002cooperative,Sec 3.3 pp. 208-210 (commands serialized through a central master score); Sec 5 pp. 222-223 (filtering of additional command lists when a version is derived); p. 225 (command lists bound to their Neutral Version),direct,independent-review-round2-C07-C08-C09-C20,partial,False
 C07,C07-R2,url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,Gray1981the,"Introduction/'A general model of transactions', TR pp.1-2",indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C07,C07-R2,doi:10.1145/289.291,Haerder1983principles,Sec 1.1 pp.289-290 (ACID); Sec 1.3 p.292 (transaction and global UNDO),indirect,independent-rereview-C07-C08-C09-C20,supports,True
 C07,C07-R2,url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,Pillai2014all,Sec 4.3 'Summary' (60 vulnerabilities); Sec 4.4.1 'Atomicity across system calls'; Table 3,indirect,independent-rereview-C07-C08-C09-C20,supports,True
@@ -161,7 +161,7 @@ C11,C11-R4,doi:10.18653/v1/2024.emnlp-industry.91,Tam2024let,"Sec 5.3, Table 3",
 C12,C12-R1,arxiv:2305.05176,Chen2024frugalgpt,"Sec 1, Table 1 (p. 1); Sec 2 problem statement (p. 3)",indirect,independent-review-2,supports,True
 C12,C12-R1,arxiv:2407.01502,Kapoor2025ai,Sec 2.2 and Fig. 1 (pp. 3-4),indirect,independent-review-2,supports,True
 C12,C12-R1,doi:10.18653/v1/2025.findings-acl.1274,Han2025tokenbudgetaware,"Sec 1 (p. 2) and Sec 4 ""Token Elasticity"", Fig. 2 (pp. 4-5)",indirect,independent-rereview-a,supports,True
-C12,C12-R1,arxiv:2503.04697,Aggarwal2025l,"Abstract and Sec 1 (p. 1); Sec 4 baselines (p. 5); App. A, Table 2 and hard-violation discussion (p. 16)",direct,independent-review-round2-e,supports,True
+C12,C12-R1,arxiv:2503.04697,Aggarwal2025l,"Abstract and Sec 1 (p. 1); Sec 4 baselines (p. 5); Sec 5 (length error); App. A.1, Table 2 (length error); App. A.2, Figs. 12-13 (hard violations, p. 16)",direct,independent-review-round2-e,supports,True
 C12,C12-R1,arxiv:2511.17006,,"Abstract and Sec 1 (pp. 1-2); Sec 3.3, Tables 1-2 (pp. 5-6); App. C.1, Table 5 (p. 19)",direct,independent-review-round2-e,partial,False
 C12,C12-R2,arxiv:2401.00588,Sheng2024fairness,"Sec 1 (p. 1); Sec 3; Sec 5.2, Fig. 9 isolation experiment (p. 11)",indirect,independent-rereview-a,supports,True
 C12,C12-R2,openalex:w2111087562,Waldspurger1994lottery,"Sec 3 ""Modular Resource Management"" (p. 2) and Sec 5.5 ""Load Insulation"", Fig. 9 (p. 7)",indirect,independent-review-2,supports,True
@@ -199,7 +199,7 @@ C14,C14-R3,arxiv:2310.13032,Bradley2024qualitydiversity,"Abstract (p. 1); Fig. 1
 C14,C14-R3,arxiv:2606.09780,,"Abstract (p. 1); Sec 3.1.2 ""Behaviour Space Coverage"" (p. 8); Sec 3.5 ""Abandoning Diversity"", Fig. 8 (p. 15)",indirect,independent-review-round2-e,partial,False
 C14,C14-R4,doi:10.1007/s11081-023-09839-3,Digabel2023a,"Sec 1, eq. (1) extended-value objective (p. 1); Sec 2.4 ""Known (K) versus hidden (H)"" and NUSH class (pp. 10-12)",indirect,independent-review-2,supports,True
 C14,C14-R4,doi:10.1136/bmj.b2393,Sterne2009multiple,"Box 1 ""Types of missing data""; sections on complete-case analysis and sensitivity analysis (PMC full text)",indirect,independent-review-2,supports,True
-C14,C14-R4,arxiv:1403.5607,Gelbart2014bayesian,"Sec 1.4 (p. 4); Sec 4.1, Fig. 2a (p. 10); Sec 4.3, Fig. 2b (pp. 10-11)",indirect,independent-review-round2-e,supports,True
+C14,C14-R4,arxiv:1403.5607,Gelbart2014bayesian,"Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA, Fig. 2a (p. 10); Sec 4.3 MNIST, Fig. 2b (pp. 10-11)",indirect,independent-review-round2-e,supports,True
 C15,C15-R1,doi:10.1080/09298215.2021.1873392,Yeh2021automatic,"Sec 4 (metric definitions); Sec 5.2 and Table 1 (arXiv v3 pp. 11-12, 17-19)",direct,independent-review-5,supports,True
 C15,C15-R1,arxiv:2010.07518,Dai2020automatic,"Sec 5, Fig. 6 (chord distributions, t-tests) and Fig. 7 (melody pitches given the I chord), arXiv pp. 6-7",indirect,independent-rereview-d,supports,True
 C15,C15-R1,doi:10.1109/access.2021.3065831,Choi2021chord,"Sec V-A-2 (chord tone ratio) and Table 2, p. 42076",direct,independent-rereview-d,supports,True
