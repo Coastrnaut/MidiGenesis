@@ -80,3 +80,11 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T028 Align the C12.json `counterargument` with round 4 ("unless an answer was forced", "at the median", ECT as unseen faults) and log it in `wording_log` per FR-004 (partial)
 - [X] T029 Add a claim-level `redteam_response` (CL-01..) with `answer_type` for the red team's claim verdict, strongest counterargument and proposed claim wording per reconcile brief answer codes (missing)
 - [X] T030 Append a round-4 section to `specs/rp-129-c12-argument/trace.md` (changes, word count) per plan: trace (missing)
+
+## Phase 9: Convergence
+
+- [X] T031 Replace the node counterargument's Budget Internalization clause with the reviewer's wording ("hard caps cut off 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens, and forcing an answer at the cap recovered only part (Budget Internalization)") per review-round5-C12 node_review / FR-004 (contradicts)
+- [X] T032 Apply the same forcing fix to the C12.json `counterargument` ("... at 2k-8k tokens, with forcing an answer at the cap recovering only part, Budget Internalization ...") with a wording_log entry per review-round5-C12 claim_wording (contradicts)
+- [X] T033 Fix the node Edges: mark the unreciprocated C05, C06 and C09 edges "(unreciprocated)" and align the C10 relation with C10's "qualifies C12" per review-round5-C12 node_review (contradicts)
+- [X] T034 Set Check to "round-5 re-review applied" and keep the node <= 275 words per FR-006 (partial)
+- [X] T035 Append a round-5 section to `specs/rp-129-c12-argument/trace.md` (changes, word count) per plan: trace (missing)

@@ -114,3 +114,17 @@ failure instead of guessing.
 - [X] T047 Append a corrected search-log line for 2607.05316 (Sec 3, Fig. 2, App. B.1 read; the earlier "Sec 4" line misstated it) without rewriting history per FR-005 / review-round4-C12 (partial)
 - [X] T048 Run the never-break-counting check (every C12-R1 link has non-empty `source_url`, `access` == "full_text", `cache_sha256`) per reconcile brief (missing)
 - [X] T049 Append a round-4 section to `specs/rp-082-c12-r1-evidence/verification.md` (counted 10, 5 direct) per plan: audit trace (missing)
+
+## Phase 11: Convergence
+
+- [X] T050 Replace C12-R1 `revised_text` with review-round5-C12 claim_wording r1_revised_text_issue wording ("leaves calls cut off and charged up to the cap, without an answer unless one is forced at the cap"), logged in `wording_log` per FR-006 (contradicts)
+- [X] T051 Budget Internalization (arxiv:2611.26172) entailment: forcing recovers only part of the loss (AIME 4K +8.9 pp from 1.11%, far below 78.33% at 64K; GPQA 4K +56.2 pp); optionally note prompt-stated budgets are largely ignored (App. B) per review-round5-C12 contrary_reviews (contradicts)
+- [X] T052 2607.05316 entailment: "cites earlier scheduling work that predicted length with nonlinear methods"; attribute prompt-only predictors to Robust Length Prediction (2604.07931 Sec 3.2) with its per-prompt spread as the limit; argument_note revision 8 with the reviewer's "white-box probes (How Much is Left?) and prompt-only predictors (Robust Length Prediction, Sec 3.2)" wording per review-round5-C12 (contradicts)
+- [X] T053 Add a redteam_response item (c) for red-team evidence doi:10.18653/v1/2025.findings-acl.1274 (Han et al., TALE): already a counted link, used as the red team reads it per review-round5-C12 redteam_response_review (missing)
+- [X] T054 Update the stale "awaiting re-review" action strings on C12-R1 items 0, 9, 10 to "reviewed round 4" per review-round5-C12 (partial)
+- [X] T055 Name the red-team trail file search-log-redteam-C12.jsonl in C12-R1 `no_direct_search` per review-round5-C12 no_direct_search_review (partial)
+- [X] T056 Append a round-5 section to `specs/rp-082-c12-r1-evidence/verification.md` (counted 10, direct 5) per plan: audit trace (missing)
+
+## Phase 12: Convergence
+
+- [X] T057 Correct C12-R1 redteam_response items 0 ("recovers much of the loss") and 10 ("cites black-box prompt-only predictors") to the round-5 readings (forcing recovers only part; "nonlinear methods", prompt-only predictors in Robust Length Prediction Sec 3.2) per review-round5-C12 contrary_reviews (contradicts)
