@@ -85,3 +85,11 @@ MVP = US1 (independent support). US2 closes the direct-evidence gap honestly; US
 - [X] T031 Astolfi et al. (arxiv:2406.10429) C14-R3 contrary: locator -> Sec 3.1 (p. 7); `directness` -> indirect for R3 (no selection rule tested); bearing -> "in conditional image generators, settings that raised set diversity lowered realism and consistency; whether diversity-aware selection costs peak quality depends on whether it removes the top candidate, which no merged work tests for music" (transfers poorly to pool selection) per review-round4-C14.json contrary_reviews (contradicts)
 - [X] T032 Replace "diversity can cost peak quality (Astolfi et al. 2024)" in C14-R3 `revised_text` with the set-diversity wording and add to `note` "red-team RP-151 verdict stands; status narrowed since round 2" per review-round4-C14.json status_review (partial)
 - [X] T033 Fill `music_domain` on every C14-R3 link and contrary entry where missing and recompute `directness_music_rule` (direct only if music_domain and directness == "direct") per FR-002 and review-round4-C14.json directness_rule_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T034 Nordmoen et al. (doi:10.3389/frobt.2021.639173) link: locator -> "Abstract; Sec III-A (p. 7), Figs 4-8 (pp. 8-10); Sec III-B (pp. 8-9), Fig. 11 (p. 11); Sec IV (pp. 13-15) of arXiv 2012.04375 v1"; `review_status` and `status` -> reviewed round 5: supports, indirect, countable; fix the page numbers in `verification` per review-round5-C14.json links[] (partial)
+- [X] T035 C14-R3 `argument_note`: drop "uncounted until its corrected finding is re-reviewed" and add Nordmoen et al. to "Mouret and Clune, Pugh et al. and QDAIF jointly entail" as independent comparative support; <= 4 sentences; bump revision per FR-007 (partial)
+- [X] T036 RT3-04 page numbers (Sec III-A p. 7; Sec III-B pp. 8-9; Fig. 11 p. 11; Sec IV pp. 13-15) and drop "uncounted until re-reviewed" there and in RT3-09; RT3-03 "Sec 4 read" -> Sec 3.1 per review-round5-C14.json redteam_answers_review (partial)
+- [X] T037 Astolfi et al. (arxiv:2406.10429) R3 contrary `limitations`: replace "authors evaluate partly their own lab's models" with the corrected R1 text per review-round5-C14.json contrary_reviews (partial)
+- [X] T038 Update the Nordmoen screening row in `docs/lab/paper/lit/screening-C14.csv` to "reviewed round 5, countable" per FR-009 (partial)
