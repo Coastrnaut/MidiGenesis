@@ -74,3 +74,9 @@ runs tools/integrate.py.
 - [X] T021 Update reasons[C19-R4].argument_note (4 sentences or fewer) to name Ritchie as conceptual, add Miles et al. as merged contrary, and state that R4 bars reading a clean screen as merit, not as originality, in lit/C19.json per FR-009 equivalent and red team RP-156 C19-R4 (partial)
 - [X] T022 Add reasons[C19-R4].redteam_response answering every RP-156 C19-R4 audit item (1 missed_contrary, 1 cherry_picking, 1 overstated_link, 2 directness_disputes, base_rate_comment), the verdict and must_answer with answer_type codes, in lit/C19.json per red team RP-156 (missing)
 - [X] T023 Log every T018 lookup in lit/search-log-C19.jsonl (notes "RP-113 redteam-RP-156") and add a screening row per T018 work (reason "RP-113: ...") to lit/screening-C19.csv; validate JSON parse and 7-column CSV per FR-011 and FR-013 (missing)
+
+## Phase 7: Convergence
+
+- [X] T024 Add cache_source_url to Pichot et al. (OSF download URL whose download sha256 equals the cached docx), set version "accepted manuscript (PsyArXiv)" and review_status "reviewed (review-round3-C19)", in lit/C19.json per review-round3-C19 links[C19-R4 Pichot] and provenance_check (missing)
+- [X] T025 Correct Miles et al.: overall effect small (Cohen's d = 0.289); d = 0.96 is the positive chorus-to-chorus surprise difference only; add verified source_url to the Miles and Song contrary entries, in lit/C19.json per review-round3-C19 contrary_reviews[C19-R4] (partial)
+- [X] T026 Update reasons[C19-R4].argument_note: drop stale "awaiting re-review" markers for reviewed works, give Miles et al.'s small d, note that Madison and Schiolde's novelty is unfamiliarity through repetition; add reasons[C19-R4].review_response, in lit/C19.json per review-round3-C19 argument_notes[C19-R4] (partial)

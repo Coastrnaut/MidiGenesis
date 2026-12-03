@@ -35,3 +35,8 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Foscarin et al. relabelled indirect (score diff, not provenance). revised_text narrowed to recorded transformations; argument_note revision 5 (4 sentences); redteam_response 10 items.
 - Counted links unchanged: 2 counted (Miles et al., Missier et al.), 0 direct; merged pending: Souza et al., Morreale et al. (links) plus 3 contrary.
 - T019 still open: OpenAlex keyed probe returned HTTP 429 on 2026-12-03.
+
+## Results (review-round3-C19, 2026-12-03)
+
+- Morreale et al. moved to C19-R2 contrary (reviewed partial). revised_text takes the review wording; argument_note revision 6 (Souza for lineage queries; recording rests on X1, X4 and code); no_direct_search corrected (5 Crossref + 1 twin check + 2 DataCite, top 10 each).
+- source_url added (download sha256 equal) to Li, Cooper, Basu; Li version "arXiv v2"; Foscarin contrary duplicate gets source fields. Counts per review: 3 counted / 0 direct. T019 open (OpenAlex HTTP 429).

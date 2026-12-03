@@ -79,3 +79,28 @@ Strongest counterargument now the RP-156 one (LLM-imported material), which reac
 Node words (excluding heading and Check line, wc): 270 (limit 275). Untraced statements: 0. Provisional items marked "(pending re-review)": Yuan et al.; Li et al.; Cooper et al.
 
 Evidence state after RP-156: C19-R1 counted 2 (0 direct), merged pending 2 links + 3 contrary; C19-R2 counted 3 (3 direct), merged pending 1 link + 5 contrary; C19-R3 counted 3 (1 direct), merged pending 2 links + 3 contrary; C19-R4 counted 3 (1 direct after Ritchie relabel), merged pending 4 links + 2 contrary.
+
+## Review-round3-C19 revision (2026-12-03, T022-T024)
+
+Claim adopts the review's proposed wording (lit/C19.json revised_claim; wording_log; claim-level review_response).
+Counts per review-round3-C19: C19-R1 3 counted / 0 direct; C19-R2 2 / 2; C19-R3 4 / 1; C19-R4 6 / 4, plus Pichot et
+al. (indirect) once its review sets a verdict (cache_source_url now recorded). Morreale et al. and Deng et al. moved to
+C19-R2 contrary; Velardo et al. and Stober and Dornis partial; Ritchie and Foscarin et al. indirect.
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| Q1 | Claim | Deterministic part auditable; library screen of a track's top line against an approved reference set at an unmeasured error rate; misses LLM-imported material; labels checked only for form; no proof of originality, lawful use or quality | lit/C19.json revised_claim; R1-R4 revised_text; review-round3-C19 claim_wording | counted links + code |
+| Q2 | Warrant | Recorded lineage can be queried and compared | matrix C19-R1 Miles2007the (counted, indirect); Souza et al. (counted) | counted |
+| Q3 | Warrant | Similarity flags near-literal overlap with stated references | matrix C19-R2 Yin2022measuring (counted, direct) | counted |
+| Q4 | Warrant | Licence and provenance labels are user declarations checked only for form (conceded) | src/analysis/analysis.cpp:615-619 (ReferenceCorpus::add checks 'original' or 'approved:*', stores only the fingerprint); include/midigenesis/analysis/analysis.h:78-86; src/analysis/diversity.cpp:40-42, 101-103; src/workspace/archive.cpp:50-53; src/export/package.cpp:47-50 | code |
+| Q5 | Warrant | Audits find published licence metadata mostly missing or wrong | matrix C19-R3 Longpre2024a (counted) | counted |
+| Q6 | Warrant | Novelty differs from merit | matrix C19-R4 Madison2017repeated (counted, direct) | counted |
+| Q7 | Qualifiers | An independent symbolic test 30/40 at an in-sample cutoff | Yuan et al. 2023, C19-R2 contrary, reviewed in review-round3-C19 | contrary (reviewed), not sole support |
+| Q8 | Qualifiers | No shipped GUI/CLI/MCP path runs the screen; compares each track's top line; transposed caught, re-rhythmed or re-harmonised not | src/analysis/analysis.cpp:598-640 (6-grams of pitch interval and duration-ratio class; top line per onset); screenOriginality callers tests/unit/test_analysis.cpp:245,250 and tests/unit/test_diversity.cpp:212 only; src/evolution/diversity_search.cpp:219 (empty reference list) | code |
+| Q9 | Counterargument | Provenance cannot see, attribution cannot recover LLM-imported material | Li et al. (arXiv v2), Cooper et al., C19-R1 contrary, reviewed in review-round3-C19 | contrary (reviewed); red-team record |
+| Q10 | Response | Conceded: process record and screen design; overlap-risk awaits RQ19 ("reported with references, detector and threshold" dropped: OriginalityReport holds matches, maxOverlap, flagged and a disclaimer only, analysis.h:85) | preregistration.json deferred arm (RQ19); code | prereg record + code |
+| Q11 | Experiments | X1 offline, fixed build, seed, one machine, 72/72 and 60/60; X4 80/80 per class; neither tests the screen | experiments.md X1, X4 | experiment result |
+| Q12 | Edges | C09 scoped to in-workspace audit trail (lead decision 3); C13 related; C18, C20 proposed | rows 21-24 above; lead Phase B decision 3 | unchanged |
+
+Node words (six fields, heading and Check line excluded, quickstart rule): 275 (limit 275). Untraced statements: 0.
+No "(pending re-review)" markers remain: every merged work was reviewed in review-round3-C19.
