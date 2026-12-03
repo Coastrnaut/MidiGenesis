@@ -81,3 +81,15 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 - [X] T017 Update the Diff-XYZ entry in reasons[1].links of docs/lab/paper/lit/C05.json: venue "NeurIPS 2025 Workshop: Deep Learning for Code in the Agentic Era"; finding cites Diff Generation EM for search-replace (Claude 4 Sonnet 0.94, GPT-4.1 0.95, GPT-4o 0.73, Qwen2.5-Coder-7B 0.28, raw Table 5 read by the worker); entailment limited to "can be applied mechanically" and to search-replace vs udiff (not a general line-number rule) per FR-011 (partial)
 - [X] T018 Close T015: review-round3-C05 rules that C05-R2 needs no `no_direct_search` field (SWE-agent direct) and that the RP-055 music-gap trail is adequate per FR-007 (partial)
 - [X] T019 Re-run verify.py C05-R2 and record in SCRATCH/verify-r2.md per SC-004 (partial)
+
+## Phase 9: Convergence
+
+- [X] T020 Verify (DataCite identity, sha256 of docs/pdf/2410.06992.pdf, Abstract read) and merge SWE-Bench+ into reasons[1].contrary of docs/lab/paper/lit/C05.json (merged_from "redteam-RP-142", revision 3, awaiting re-review) and answer it for both task-resolution links per redteam-C05 R2 must_answer (missing)
+- [X] T021 Verify and merge Jiang et al. 2026 (implementation failures 1.6% of 243; docs/pdf/2605.12270.pdf Sec IV.A) into reasons[1].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R2 must_answer (missing)
+- [X] T022 Verify and merge Tao et al. 2026 (search-and-replace 23.3% overall, 11.3% multi-span; Table 1) as a mixed contrary in reasons[1].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R2 missed_contrary (missing)
+- [X] T023 Verify and merge Nashid et al. ASE 2025 (no model repairs the Fragment class) as a mixed contrary in reasons[1].contrary of docs/lab/paper/lit/C05.json per redteam-C05 R2 missed_contrary (missing)
+- [X] T024 Verify Nguyen et al. 2026 and record it against the Tam et al. contrary entry in reasons[1] of docs/lab/paper/lit/C05.json (context link, not counted) per redteam-C05 R2 evidence (missing)
+- [X] T025 Add the SWE-agent Table 3 arms that hurt (iterative search 12.0 vs 15.7; full-file viewer 12.7 vs 18.0), n = 300 and the single run to the SWE-agent link in reasons[1].links of docs/lab/paper/lit/C05.json per redteam-C05 R2 cherry_picking and overstated_links (partial)
+- [X] T026 State one model (Claude 2), oracle retrieval, 2023, about 2.6 points for the SWE-bench link in reasons[1].links of docs/lab/paper/lit/C05.json and record the representativeness dispute (label kept indirect) per redteam-C05 R2 overstated_links/directness_disputes (partial)
+- [X] T027 Apply verdict narrow: revise reasons[1].revised_text so task resolution is not claimed for scores and the benchmark caveats are stated; log old text in wording_log; rewrite argument_note (<= 4 sentences) per redteam-C05 R2 verdict/proposed_wording (contradicts)
+- [X] T028 Write reasons[1].redteam_response covering every R2 audit item, the base-rate comment, the verdict and must_answer; add screening rows and a search-log entry; validate docs/lab/paper/lit/C05.json per brief (missing)
