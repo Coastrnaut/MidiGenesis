@@ -65,7 +65,8 @@ See [research.md](research.md), [data-model.md](data-model.md), [contracts/produ
 - Stage table: S0, S1 (Claude, 1 repair), S1.5 (offline lint), S2 (Qwen alternative hook), S3 (compile seeds),
   S4 (measure), S5a (Qwen critique), S5b (Claude critic diff, 1 repair), S6 (apply diff, rank), S7a/S7b (Qwen judge,
   both orders), S8 (export), optional AB (Claude album bible).
-- Bounded inputs (constants): spec text 6000, plan 48000, facts 4000, critique 4000 bytes; preflight builds each
+- Bounded inputs (constants): spec text 6000, plan 48000, at most 12 guard facts of 300 bytes, critique 4000, judge
+  facts 4000 bytes per candidate, judge brief 280 bytes; preflight builds each
   stage's request from a synthetic context at those bounds and prices it with the wire-guard formula.
 - Threads: one thread; the campaign writes each event in its own store transaction; the wire guard's spend check and
   dispatch line stay under the cross-process lock.
