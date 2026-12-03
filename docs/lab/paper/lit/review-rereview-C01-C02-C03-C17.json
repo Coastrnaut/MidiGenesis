@@ -1,0 +1,424 @@
+{
+ "reviewer": "independent-rereview-C01-C02-C03-C17",
+ "date": "2026-12-03",
+ "supersedes": "review-C01-C02-C03-C17.json for the (reason, work_key) pairs listed here (later file in sorted glob order)",
+ "scope": "All links with revision 2 in C01, C02, C03 and C17 (this includes every link the earlier review did not count that is still in a supporting list).",
+ "method": "Recomputed sha256 of every cited cache file; all 21 recorded hashes match (out/paper-cache). Identity: DOIs via doi.org CSL-JSON (Crossref/DataCite), arXiv IDs via one export.arxiv.org API call, Zenodo record API for Wallis et al. venue. Text: pdftotext of the cached PDFs (and tag-stripped Europe PMC XML) into the session scratchpad; every locator was read in that text. No OpenAlex or Semantic Scholar calls; no new downloads.",
+ "links": [
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2201.10936",
+   "identity": "ok (arXiv API v4: title/4 authors match; comment 'Published in ICLR 2023')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 5.2/6.2 text (PDF p.7) and Table 3: expert-description model adheres to the description and beats Choi et al. and MuseMorphose on similarity metrics; Sec 3.2 confirms non-injectivity caveat. Supports only 'explicit attributes act as followed targets', not the 'versus direct LLM note generation' clause (stated)."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "identity": "ok (DataCite: title/4 authors match; arXiv 2109.00663 comment gives ISMIR 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 4.2: 92.27%/94.63% on 500 phrases from 20 test songs confirmed; Table 2/listening: framework vs 'without' conditions confirmed (196 listeners, 1212 pairs). Supports only the first half of R1 (stated)."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "acl:2024.findings-acl.373",
+   "identity": "ok (Crossref 10.18653/v1/2024.findings-acl.373: 32 authors now match the recorded list; pp.6252-6271)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "ACL PDF (sha d843c60f matches): Sec 5.2.2 'Format Correctness Evaluation' and Table 5 (p.6259) give 99.6/94.6/65.4 on 500 prompts; 'Task-wise Metrics' (p.6259) attributes GPT-4's low score to mostly malformed ABC. Detection half only; the 5.4% GPT-4 rate is modest (stated). Minor: the contrary entry for this work in C01-R2 still cites arXiv numbering (Sec 5.2.3, Table 6, PDF p.9); align it with the ACL PDF."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "arxiv:2201.11227",
+   "identity": "ok (arXiv 2201.11227v1, 7 authors; ICLR 2022 from OpenAlex, not re-verified on OpenReview)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 4.1 Results (PDF p.7): 43%->72% SQL validity, all Vega-Lite errors eliminated for GPT-3 13B (55% valid without), SMCalFlow >=97% well-typed: revised wording now matches. Note for limitations: Fig. 5 shows conceptual errors survive the constraints, and Fig. 4(b) shows generate-then-test (sampling + filtering, closer to post-hoc validation) needs ~3 Codex samples to match on SQL."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "identity": "ok (Crossref: EMNLP 2021 pp.9895-9901, 3 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Results paragraph (Sec 3, PDF p.4): 12% execution errors for T5-3B, 'only 2% of the predictions are unusable' with PICARD; revised wording is exact. Fine-tuned T5, not prompted LLMs (stated). Locator heading: results sit under the experiments section after Sec 2 'The PICARD Method'."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2408.04667",
+   "identity": "ok (arXiv v5, 13 authors; unpublished preprint, labelled)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Abstract and Sec 5/7 (PDF pp.3-5): 5 models, 8 tasks, 10 runs, temperature 0, top-p 1, fixed seed; up to 15% accuracy variation, up to 70% best-worst gap. Sec 8 reports local Llama3-8B without optimizations was deterministic, which the narrowed entailment now acknowledges. Supports only the premise; 'a seeded deterministic compiler keeps the realisation repeatable' is a design property, not a literature finding."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1145/3697010",
+   "identity": "ok (Crossref TOSEM 34(2):1-28, 2025; arXiv 2308.02828v2 carries the DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "RQ1.1 text and Table 2: 75.76/51.00/47.56% confirmed (these are at the default temperature 1, as the finding implicitly states); 'Answer to RQ2' confirms temperature 0 reduces but does not remove non-determinism. Premise-only support (stated). Ouyang does not test fixed seeds; the 'fixed seed' part of R3 rests on Atil et al. alone."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2405.09901",
+   "identity": "ok (arXiv 2405.09901v1, 3 authors; comment gives ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Re-judged against the reworded C02-R1 (commit 1c9e61c7: hierarchical or cascaded generation conditioned on a whole-song form layer vs flat generation). Sec 5.2 says both baselines are flat phrase-level generators given the same phrase labels (Polyffusion+ph.l. is explicitly called an ablation of the cascaded design). Sec 5.3 / Table 2 confirm significantly higher chord and accompaniment ILS for the cascade (chord 1.32 vs 0.52/0.68; ground truth 1.42), and the Sec 5.3 listening study (57 participants, Fig. 3) reports significantly better whole-song structure ratings. This matches the new reason directly, and the labelled flat baselines support its 'labels alone did not produce structure' clause. Earlier verdict 'partial' is withdrawn. Caveats: ILS is the authors' own metric; the melody ILS advantage is not claimed; trained diffusion models on POP909 with form copied from real songs. The link's entailment ('making form an explicit top layer...') still credits the form layer rather than the cascade; align it with the counterevidence field."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1109/icassp43922.2022.9747802",
+   "identity": "ok (Crossref: ICASSP 2022 pp.191-195, 6 authors match; read arXiv 2110.05020v3, sha c68d7896 matches; equivalence of arXiv v3 and the IEEE version not checked)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Table 3 (Sec 4.2): structure MOS 3.53/3.60 (MELONS, MELONS-R) vs 2.41 CP-Transformer and 2.77/2.81 basic graph; p<1e-6 with Holm-Bonferroni; 12 professionals, 80 samples; Sec 4.1 relation accuracy 77.33-92.88%. Missing counterevidence that should be recorded: PopMNet, which is also conditioned on an explicit (basic) structure graph, scored 2.31 on structure, below the unconditioned CP-Transformer (2.41), so an explicit structure layer is not sufficient by itself; the CP-Transformer comparison also changes architecture (stated)."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2208.14345",
+   "identity": "ok (arXiv 2208.14345v1, 6 authors; ISMIR 2022 per PDF footer)",
+   "locator_checked": "yes",
+   "finding_accurate": "no",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "The finding says the expert system 'develops given motifs'. Sec 3.1/3.1.1 shows the musical form is given and the motifs are generated by rules from chord and rhythm patterns. The 97.79% belongs to MeloForm as a whole (expert system plus trained refinement), the same correction already made under C03-R2. Also, Sec 4.2 reports that the label-conditioned baseline POP909_lm reached 100% on the same phrase-label accuracy measure. So form accuracy does not separate explicit motif plans from label conditioning, which weakens the 'rather than prompts' contrast. Setting-1 ablation (Fig. 3) confirmed. Countable once reworded to 'rule-generated motifs placed and developed according to a given form; hybrid system 97.79%'."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.5281/zenodo.7316611",
+   "identity": "ok (DataCite: title/4 authors match; ISMIR 2022 proceedings pp.125-131 per PDF running heads)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 4.3-4.5, Tables 2-3 (pp.128-130): boundary identification 0.633 (REMI+Ph&BC) / 0.583 (CP+Ph&BC) vs chance 0.130 and vs ablations 0.306-0.550; closure 3.00/3.28 vs 1.29 (POP909cut), 1.35 (REMI forced cut). Supports only the third conjunct of R3 (explicit position timeline -> boundary and closure placement), with meter only and no harmony. Boundary identification stayed significantly below real pieces (0.778), so 'places boundaries where designated' should read 'more identifiably than ablations, below human pieces'. Also, CP without the new events ended naturally (3.17) when length was not designated."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "arxiv:2209.00182",
+   "identity": "ok (arXiv 2209.00182v1, 3 authors; comment gives ISMIR 2022)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 4.1.1 and Fig. 8 (PDF p.5): POP909 tonic at phrase end 35% vs ~20% elsewhere; VAE output 20-21% at all positions; no entropy difference by position for 1000 4-bar and 1000 8-bar VAE phrases. Supports the second conjunct (a generator without position information does not reproduce end marking), one VAE only. Wording issue in the entailment: the evidence is melodic tonic pitch, not 'boundary-marking harmony'. Same group and dataset as Dai et al. 2020 in this reason; distinct study (generator analysis), so distinct work. This work is also listed as contrary in C02-R3 for a different finding (Sec 3.2): acceptable, but keep the two findings clearly separate."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "identity": "ok (Crossref TACL 12:1417-1440, 5 authors; read arXiv 2406.01297v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Abstract findings (1)-(2) and Sec 4 ('Negative Results', which names plan generation) and Sec 5.1 (external tools and knowledge) confirmed. Secondary survey; its conclusion partly rests on Huang et al. 2024 (arXiv 2310.01798), which is already a link in C02-R4, so it is not independent evidence. Missing counterevidence: Sec 5.1 'Verifiable Tasks' says self-correction works on easily verifiable tasks such as Self-Refine's include-the-given-words task. Omission checks are of that kind, so the 'LLM does not catch its own errors' half is weaker for easily checked omissions."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok (Crossref IEEE TAFFC 10(4):510-523, 2019; read arXiv 1812.04832 preprint, sha 7d00aaa2 matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 5.1/5.4 (pattern and pitch-range hard constraints) and Sec 7.2 / Fig. 10 (one piece, 'Clowns': 0.9748/0.9918/0.9993 vs random 0.4103/0.2053/0.6174) confirmed; single-example wording now correct; Sec 7.3 reversion caveat recorded. MorpheuS is now a link in 4 reasons (C02-R2, C03-R1, C03-R2, C17-R4), all resting on the same single example."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "arxiv:2208.14345",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Revised finding is accurate (97.79% for the hybrid; Sec 4.4 forms only described). Because the evaluated system includes a trained refinement network, it supports 'training-free' only partially, as the worker states. Not countable."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 5.2 (tension objective) and Sec 7.2 / Fig. 10 confirmed; restated as a single example with template-derived targets. Sec 7.3 says users may supply their own profile, but no such run is reported."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.849860",
+   "identity": "ok (DataCite: title/4 authors match; Zenodo record 849861 lists the 8th Sound and Music Computing Conference, SMC2011, Padova, 6-9 July 2011)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Abstract ('rule-based algorithm to generate the music from scratch'); Sec 2.4 / Table 1 mappings; Sec 3.1-3.3 / Table 2: 11 participants x 4 blocks x 36 trials; intended-perceived valence r=0.475, arousal r=0.679, crossover r=0.364 (Sec 4) all confirmed. Perceptual affect, not symbolic structure (stated)."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3389/fpsyg.2023.1158172",
+   "identity": "ok (Crossref: Frontiers in Psychology 14, 2023, 3 authors match; read Europe PMC XML PMC10281186, sha aa17d368 matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 1.3 (probabilistic rule-based system with a bespoke chord-progression matrix, developed with a composer); Sec 3.1.1 (26 participants); Sec 3.2.1 / Fig. 1 (R2 0.90 valence, 0.96 arousal, regressions on mean ratings per level) confirmed; valence compression at extremes recorded. Distinct group from Wallis et al.; it cites Wallis but is an independent study."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:1709.01620",
+   "identity": "ok (arXiv v4, 3 authors; comment says a simplified version of the Springer book (2019 in the comment); book not read; preprint labelled)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 1.2.3 (arXiv pp.7-8) pros/cons list confirmed. This is an expert 'quick comparison' (after Mozer 1994) of two learned families, not an empirical finding. It is the weakest kind of evidence the brief allows, and C03-R3 now rests on two secondary sources only."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "identity": "ok (arXiv v1, 17 authors; arXiv comment 'Submitted to MLSys2021'; the PDF running head reads 'Proceedings of the 3rd MLSys Conference, Austin, TX, USA, 2020', apparently a stale template; recorded venue Proc. MLSys vol. 3 (2021) plausible but not cross-checked)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 2.2 / Fig. 1 (seed-controlled sources; per Sec 7, data splitting dominates and weight init is a small part) and the recommendation to randomize (Sec 1 contributions, Sec 5, App. C.1, which also recommends seeding every source with different seeds per run so runs can be paired) confirmed. The recommendation is in Sec 5 / App. C.1, not Sec 2 as the locator says; add it. Contrary to 'recording the seed makes any run reproducible': App. A ('Notes on reproducibility') reports that one case study (image segmentation) could not be made reproducible even with all seeds fixed. The venue was not cross-checked against proceedings.mlsys.org."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2002.06305",
+   "identity": "ok (arXiv 2002.06305v1, 6 authors; no published version found; preprint labelled)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Abstract, Table 1 and Sec 1 contributions: 2,100 fine-tuning trials varying only seeds; best seeds beat published BERT results (e.g. ~7 points on RTE/CoLA); weight-init and data-order seeds comparable. Training-time variance, not sampling from a generator (stated)."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2209.00182",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 4.1.1 (PDF p.5): 'cannot find any salient repetition comparable to repeated phrases by listening or by automated analysis'. Sec 4.1.3 / Figs 7 and 11: Music Transformer cross-entropy below one bit over the last 30% vs POP909 rise near 20%. Confirmed. Supports 'lose long-range repetition', partly qualitatively. It does not show 'drift from earlier material'; that half of R1 rests on Theme Transformer."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.1415037",
+   "identity": "ok (DataCite: 5 authors match; ISMIR 2015 Malaga per PDF running head)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 3.1 (1715 segments, 321 songs, 973 participants), Sec 4 / Table 2 (timbral recurrence: more representative sections more recognizable; vocal prominence strongest), symbolic model (recognizable melodies more repetitive; marginal R2 .06-.10) confirmed. Correlational, recognition of familiar songs (stated)."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2010.07518",
+   "identity": "ok (arXiv v1, 3 authors; comment gives CSMC-MuMe 2020 proceedings; preprint label kept)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 5 (PDF p.6): V-I transition probability 0.89/0.84/0.94 at phrase end / phrase end mid-section / section end vs 0.47 elsewhere; P<.0001 for the position tests. Confirmed; dropped half correctly removed."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (cached PDF read; sha256 matches)",
+   "notes": "Sec 5.1 (template rhythm and dynamics treated as constants) and Sec 7.2 / Fig. 10 confirmed; single-example scope now stated. Separation holds by construction, and the target is tonal tension, not loudness or density 'energy'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 3,
+   "comment": "MuseCoco (unchanged), FIGARO, Dai 2021. Only MuseCoco (preprint, 21 prompts) tests the comparison with direct LLM writing; the reason's plural 'attribute-conditioned systems report higher adherence than direct LLM note generation' overstates. Write 'one attribute-conditioned system (MuseCoco, preprint) reports...'."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 3,
+   "comment": "ChatMusician (identity fixed), Synchromesh (wording fixed), PICARD. Fine as worded."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 2,
+   "comment": "Both premise-only. The consequent ('a seeded deterministic compiler keeps the realisation repeatable') is a design property; label it as such."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 3,
+   "comment": "Not in re-review scope (no revision-2 links); earlier verdicts stand."
+  },
+  {
+   "id": "C02-R1",
+   "countable_links": 2,
+   "comment": "After the coordinator's rewording (commit 1c9e61c7) Wang et al. 2024 supports and MELONS still supports: 2 countable, gate ok but thin. MELONS is a two-stage structure-graph-then-melody system, so it fits 'hierarchical' only loosely. Its CP-Transformer comparison also changes architecture, and its PopMNet counterpoint is now in the reason text."
+  },
+  {
+   "id": "C02-R2",
+   "countable_links": 2,
+   "comment": "Theme Transformer and MorpheuS. MeloForm is not counted until its finding is corrected ('given motifs' is wrong; the 97.79% belongs to the hybrid). Note also that POP909_lm reached 100% on the same measure."
+  },
+  {
+   "id": "C02-R3",
+   "countable_links": 3,
+   "comment": "Dai 2020 (corpus), Dai-Yu-Dannenberg 2022 (VAE lacks end marking), Naruse 2022 (explicit position events). Each supports one conjunct. Dai 2020 and Dai 2022 come from the same lab and both use POP909. Wording: 'places boundaries and closure where designated' overstates: listeners identified them more often than in the ablations but less often than in human pieces. The harmony-frame link is still untested (stated)."
+  },
+  {
+   "id": "C02-R4",
+   "countable_links": 3,
+   "comment": "Valmeekam, Huang, Kamoi. Kamoi is a survey partly built on Huang, so it is not independent. Its 'verifiable tasks' caveat should go into counterevidence."
+  },
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "comment": "Two surveys plus the MorpheuS example (wording now correct)."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 3,
+   "comment": "MorpheuS (one example), Wallis 2011 and Agres 2023 (perceptual affect parameters). MeloForm is partial. Honest only if the paper says the measured parameters are affect settings and one tension profile; no form or length parameter has a measured adherence study."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 2,
+   "comment": "Fernandez and Vico plus Briot: both qualitative and secondary, and Briot compares two learned families. Meets the count, but it is weak."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 3,
+   "comment": "Henderson, Bouthillier, Dodge. All three concern ML training variance. 'Recording the seed makes any run reproducible' is overstated: Bouthillier App. A reports a pipeline that full seeding could not make reproducible, and Atil et al. (C01-R3) show fixed seeds do not make hosted LLMs deterministic. Reword to 'makes runs of an otherwise deterministic engine reproducible (design property)'. Bouthillier is also still listed as contrary to this reason against the old 'fix one seed' wording; that entry is now moot."
+  },
+  {
+   "id": "C17-R1",
+   "countable_links": 3,
+   "comment": "Jazz Transformer, Theme Transformer, Dai 2022. 'Drift from earlier material' rests on Theme Transformer only."
+  },
+  {
+   "id": "C17-R2",
+   "countable_links": 2,
+   "comment": "Dai 2020 and Van Balen 2015; adequately hedged."
+  },
+  {
+   "id": "C17-R3",
+   "countable_links": 2,
+   "comment": "Wei et al. 2021 and Dai 2020; fine as narrowed."
+  },
+  {
+   "id": "C17-R4",
+   "countable_links": 2,
+   "comment": "MorpheuS (single example, separation by construction, tonal tension) and Guo et al. 2020 (arXiv 2010.06230, unchanged). 'Energy' is broader than what was tested; consider 'tension'."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "Re-review: revised claim is honest about the single comparative preprint and about R3/R4 not bearing on adherence. Remaining overstatement is in R1's plural wording."
+  },
+  {
+   "id": "C02",
+   "comment": "Re-review (updated): with R1 reworded to hierarchical/cascaded vs flat generation, R1 has 2 countable links. The claim should keep the point that explicit labels alone did not produce structure."
+  },
+  {
+   "id": "C03",
+   "comment": "Re-review: R2 is now supported, but only by affect-parameter studies (perceptual) and one tension example. 'Expose parameters that listeners or measures confirm are followed' is acceptable if those limits are stated. R4's 'any run reproducible' is overstated."
+  },
+  {
+   "id": "C17",
+   "comment": "Re-review: appropriately hedged. Minor: R4 'energy' should read 'tension'."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C02",
+   "reason": "C02-R1",
+   "work_key": "doi:10.1109/icassp43922.2022.9747802",
+   "locator": "Table 3 (Sec 4.2)",
+   "finding": "PopMNet, conditioned on an explicit basic structure graph, was rated 2.31 on structure vs 2.41 for unconditioned CP-Transformer.",
+   "bearing": "An explicit structure layer is not sufficient by itself."
+  },
+  {
+   "claim": "C02",
+   "reason": "C02-R2",
+   "work_key": "arxiv:2208.14345",
+   "locator": "Sec 4.2",
+   "finding": "The phrase-label-conditioned baseline POP909_lm reached 100% phrase-label repetition accuracy.",
+   "bearing": "Label conditioning alone can produce exact recurrence on this measure, so the form-accuracy metric does not favour explicit motif plans."
+  },
+  {
+   "claim": "C03",
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "locator": "App. A Notes on reproducibility",
+   "finding": "One case study could not be made reproducible even with every seed fixed.",
+   "bearing": "Recording seeds does not by itself make every run reproducible."
+  },
+  {
+   "claim": "C02",
+   "reason": "C02-R4",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "locator": "Sec 5.1 'Verifiable Tasks'",
+   "finding": "Self-correction works on tasks whose correctness is easy to verify, such as including given words.",
+   "bearing": "An LLM may catch easily checkable omissions itself."
+  }
+ ],
+ "duplicates": "No work appears twice as support within one reason. Same work as both support and contrary within one reason (different findings): ChatMusician in C01-R2 and Dai-Yu-Dannenberg 2022 in C02-R3. Both are acceptable but should be described as separate findings. Bouthillier in C03-R4 contrary is moot after narrowing. Non-independence: Kamoi (survey) partly summarizes Huang 2024 in C02-R4; Dai 2020 and Dai 2022 (C02-R3) come from one lab and one dataset. MorpheuS supports 4 reasons from one example piece.",
+ "totals": {
+  "links_rereviewed": 25,
+  "countable": 23,
+  "partial": 2
+ }
+}

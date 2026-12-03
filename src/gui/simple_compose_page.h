@@ -78,6 +78,7 @@ private:
     QTimer* poll_;
     std::uint64_t seed_ = 1;
     QString refusal_;
+    QString presetNote_;  // MG-634: how the description chose the preset, or the announced fallback
     void briefChanged();
     void jobFinished(int id, const QString& state);
     void refresh();

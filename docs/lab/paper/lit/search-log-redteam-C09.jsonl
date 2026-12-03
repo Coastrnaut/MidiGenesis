@@ -1,0 +1,77 @@
+{"ts": "2026-12-03T15:22:04Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "application crash consistency vulnerabilities file system", "hits": 17031, "screened": 10}
+{"ts": "2026-12-03T15:22:07Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "application crash consistency vulnerabilities file system", "hits": 5604141, "screened": 15}
+{"ts": "2026-12-03T15:22:08Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "power fault database failure testing", "hits": 136276, "screened": 10}
+{"ts": "2026-12-03T15:22:11Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "power fault database failure testing", "hits": 3597020, "screened": 15}
+{"ts": "2026-12-03T15:22:11Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "fsync failure application recovery", "hits": 450, "screened": 10}
+{"ts": "2026-12-03T15:22:12Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "fsync failure application recovery", "hits": 2701531, "screened": 15}
+{"ts": "2026-12-03T15:22:12Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "crash recovery bugs empirical study", "hits": 4667, "screened": 10}
+{"ts": "2026-12-03T15:22:13Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "crash recovery bugs empirical study", "hits": 7393602, "screened": 15}
+{"ts": "2026-12-03T15:22:13Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "file system crash consistency bug finding", "hits": 7705, "screened": 10}
+{"ts": "2026-12-03T15:22:14Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "file system crash consistency bug finding", "hits": 4101281, "screened": 15}
+{"ts": "2026-12-03T15:22:14Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "SSD power failure data corruption", "hits": 2431, "screened": 10}
+{"ts": "2026-12-03T15:22:15Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "SSD power failure data corruption", "hits": 5747931, "screened": 15}
+{"ts": "2026-12-03T15:22:16Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "transaction isolation anomalies web applications", "hits": 13238, "screened": 10}
+{"ts": "2026-12-03T15:22:19Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "transaction isolation anomalies web applications", "hits": 3569759, "screened": 15}
+{"ts": "2026-12-03T15:22:19Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "write-ahead logging crash recovery evaluation", "hits": 4807, "screened": 10}
+{"ts": "2026-12-03T15:22:21Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "write-ahead logging crash recovery evaluation", "hits": 2667745, "screened": 15}
+{"ts": "2026-12-03T15:22:22Z", "rp": "RP-146", "reason": "C09-R1", "source": "openalex", "query": "crash consistency survey", "hits": 73129, "screened": 10}
+{"ts": "2026-12-03T15:22:22Z", "rp": "RP-146", "reason": "C09-R1", "source": "crossref", "query": "crash consistency survey", "hits": 839787, "screened": 15}
+{"ts": "2026-12-03T15:22:23Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "compilability of past commits snapshots", "hits": 13703, "screened": 10}
+{"ts": "2026-12-03T15:22:24Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "compilability of past commits snapshots", "hits": 263878, "screened": 15}
+{"ts": "2026-12-03T15:22:24Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "perils of mining git history rewriting", "hits": 96, "screened": 10}
+{"ts": "2026-12-03T15:22:25Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "perils of mining git history rewriting", "hits": 2546339, "screened": 15}
+{"ts": "2026-12-03T15:22:26Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "Jupyter notebooks reproducibility large-scale study", "hits": 18978, "screened": 10}
+{"ts": "2026-12-03T15:22:34Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "merge conflicts empirical study frequency", "hits": 183116, "screened": 10}
+{"ts": "2026-12-03T15:22:35Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "merge conflicts empirical study frequency", "hits": 7653571, "screened": 15}
+{"ts": "2026-12-03T15:22:35Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "branching strategy cost integration problems", "hits": 636090, "screened": 10}
+{"ts": "2026-12-03T15:22:36Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "branching strategy cost integration problems", "hits": 2612873, "screened": 15}
+{"ts": "2026-12-03T15:22:36Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "semantic merge conflicts detection", "hits": 74958, "screened": 10}
+{"ts": "2026-12-03T15:22:39Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "semantic merge conflicts detection", "hits": 1818646, "screened": 15}
+{"ts": "2026-12-03T15:22:39Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "exploratory programming alternatives versioning", "hits": 478072, "screened": 10}
+{"ts": "2026-12-03T15:22:42Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "exploratory programming alternatives versioning", "hits": 442503, "screened": 15}
+{"ts": "2026-12-03T15:22:42Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "snapshot isolation anomalies", "hits": 19114, "screened": 10}
+{"ts": "2026-12-03T15:22:43Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "snapshot isolation anomalies", "hits": 307219, "screened": 15}
+{"ts": "2026-12-03T15:22:43Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "trunk-based development feature branches", "hits": 69124, "screened": 10}
+{"ts": "2026-12-03T15:22:44Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "trunk-based development feature branches", "hits": 11967173, "screened": 15}
+{"ts": "2026-12-03T15:22:44Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "collaborative music editing version control branching", "hits": 24032, "screened": 10}
+{"ts": "2026-12-03T15:22:45Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "collaborative music editing version control branching", "hits": 3973456, "screened": 15}
+{"ts": "2026-12-03T15:22:45Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "parallel development conflicts awareness", "hits": 933785, "screened": 10}
+{"ts": "2026-12-03T15:22:46Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "parallel development conflicts awareness", "hits": 5853716, "screened": 15}
+{"ts": "2026-12-03T15:22:46Z", "rp": "RP-146", "reason": "C09-R3", "source": "openalex", "query": "design alternatives exploration creative tools", "hits": 429291, "screened": 10}
+{"ts": "2026-12-03T15:22:47Z", "rp": "RP-146", "reason": "C09-R3", "source": "crossref", "query": "design alternatives exploration creative tools", "hits": 3501997, "screened": 15}
+{"ts": "2026-12-03T15:22:48Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "research code re-execution failure large-scale", "hits": 269654, "screened": 10}
+{"ts": "2026-12-03T15:22:49Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "research code re-execution failure large-scale", "hits": 16911738, "screened": 15}
+{"ts": "2026-12-03T15:22:49Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "Dockerfile build failures empirical", "hits": 1093, "screened": 10}
+{"ts": "2026-12-03T15:22:50Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "Dockerfile build failures empirical", "hits": 429243, "screened": 15}
+{"ts": "2026-12-03T15:22:50Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "artifact evaluation reproducibility computer systems", "hits": 232670, "screened": 10}
+{"ts": "2026-12-03T15:22:50Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "artifact evaluation reproducibility computer systems", "hits": 8865654, "screened": 15}
+{"ts": "2026-12-03T15:22:51Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "electroacoustic music preservation obsolescence", "hits": 152, "screened": 10}
+{"ts": "2026-12-03T15:22:51Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "electroacoustic music preservation obsolescence", "hits": 597904, "screened": 15}
+{"ts": "2026-12-03T15:22:52Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "digital preservation file format obsolescence", "hits": 5574, "screened": 10}
+{"ts": "2026-12-03T15:22:53Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "digital preservation file format obsolescence", "hits": 1705187, "screened": 15}
+{"ts": "2026-12-03T15:22:53Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "reproducibility packaging tools ReproZip evaluation", "hits": 196, "screened": 10}
+{"ts": "2026-12-03T15:22:56Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "reproducibility packaging tools ReproZip evaluation", "hits": 2633756, "screened": 15}
+{"ts": "2026-12-03T15:22:56Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "software dependency decay reproducibility", "hits": 66668, "screened": 10}
+{"ts": "2026-12-03T15:22:56Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "software dependency decay reproducibility", "hits": 738214, "screened": 15}
+{"ts": "2026-12-03T15:22:57Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "computer music works sustainability reproduction", "hits": 33314, "screened": 10}
+{"ts": "2026-12-03T15:22:58Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "computer music works sustainability reproduction", "hits": 3910146, "screened": 15}
+{"ts": "2026-12-03T15:22:58Z", "rp": "RP-146", "reason": "C09-R4", "source": "openalex", "query": "research software archive Zenodo reuse", "hits": 19410, "screened": 10}
+{"ts": "2026-12-03T15:22:59Z", "rp": "RP-146", "reason": "C09-R4", "source": "crossref", "query": "research software archive Zenodo reuse", "hits": 15323640, "screened": 15}
+{"ts": "2026-12-03T15:24:18Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "compilability of past commits snapshots", "hits": 13703, "screened": 10}
+{"ts": "2026-12-03T15:24:19Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "compilability of past commits snapshots", "hits": 263878, "screened": 15}
+{"ts": "2026-12-03T15:24:21Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "perils of mining git history rewriting", "hits": 96, "screened": 10}
+{"ts": "2026-12-03T15:24:21Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "perils of mining git history rewriting", "hits": 2546339, "screened": 15}
+{"ts": "2026-12-03T15:24:23Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "Jupyter notebooks reproducibility large-scale study", "hits": 18978, "screened": 10}
+{"ts": "2026-12-03T15:24:24Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "Jupyter notebooks reproducibility large-scale study", "hits": 8153700, "screened": 15}
+{"ts": "2026-12-03T15:24:26Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "version history navigation exploratory programming", "hits": 33900, "screened": 10}
+{"ts": "2026-12-03T15:24:32Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "version history navigation exploratory programming", "hits": 2823419, "screened": 15}
+{"ts": "2026-12-03T15:24:34Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "version control reproducibility research limitations", "hits": 1293145, "screened": 10}
+{"ts": "2026-12-03T15:24:35Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "version control reproducibility research limitations", "hits": 17478793, "screened": 15}
+{"ts": "2026-12-03T15:24:37Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "music production version control study", "hits": 259409, "screened": 10}
+{"ts": "2026-12-03T15:24:37Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "music production version control study", "hits": 11433700, "screened": 15}
+{"ts": "2026-12-03T15:24:40Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "provenance capture incomplete workflow reproducibility", "hits": 15014, "screened": 10}
+{"ts": "2026-12-03T15:24:40Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "provenance capture incomplete workflow reproducibility", "hits": 268964, "screened": 15}
+{"ts": "2026-12-03T15:24:42Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "history rewriting squash commits information loss", "hits": 536, "screened": 10}
+{"ts": "2026-12-03T15:24:43Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "history rewriting squash commits information loss", "hits": 6311228, "screened": 15}
+{"ts": "2026-12-03T15:24:45Z", "rp": "RP-146", "reason": "C09-R2", "source": "openalex", "query": "undo history reconstruction user study", "hits": 4767, "screened": 10}
+{"ts": "2026-12-03T15:24:45Z", "rp": "RP-146", "reason": "C09-R2", "source": "crossref", "query": "undo history reconstruction user study", "hits": 9344866, "screened": 15}

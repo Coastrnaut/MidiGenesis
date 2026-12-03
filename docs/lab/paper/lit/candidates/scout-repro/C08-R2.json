@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.5281/zenodo.3527749",
+  "title": "mirdata: Software for Reproducible Usage of Datasets",
+  "authors": "Rachel M. Bittner; Magdalena Fuentes; David Rubinstein; Andreas Jansson; Keunwoo Choi; Thor Kell",
+  "year": 2019,
+  "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019), Delft, pp. 99-106",
+  "doi": "10.5281/zenodo.3527749",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://zenodo.org/record/3527750",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec. 4.2 (pp. 101-102), Figs. 3-5",
+  "finding": "iKala f0 annotations lack time stamps; public code infers them in five different ways (three hop sizes, two alignments), none of which matched the likely correct one, and the choices changed melody metrics significantly.",
+  "entailment": "Shows by analogy why explicit, stored timing matters: when time positions are implicit, loaders disagree and downstream measurements change.",
+  "context": "Audio MIR datasets (Beatles, iKala, Salami); checksum comparison of four researchers' copies, GitHub survey of annotation loaders, re-evaluation with mir_eval.",
+  "limitations": "Audio annotation files, not MIDI; the evidence is about missing timing rather than MIDI tick encoding.",
+  "directness": "indirect",
+  "counterevidence": "none found",
+  "cache_sha256": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
+  "cache_file": "repro-mirdata-ismir2019.pdf",
+  "source_url": "https://zenodo.org/record/3527750/files/ismir2019_paper_000009.pdf",
+  "verdict_proposed": "include",
+  "revision": 3,
+  "scout": "repro"
+ }
+]

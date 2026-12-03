@@ -1,0 +1,247 @@
+{
+ "reviewer": "independent-review-round3-C15",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C15 (RP-094..RP-097, RP-132), commit 772e26de. Covers every revision-3 entry in links and contrary (MPB Corpus, Classical NCT, Richards 2016 in R2 and R3, van Balen et al. 2013, Bogaard et al. 2025; Reed 2022 contrary; Genchel contrary unchanged since round 2), the R3 narrowing to the studied generator family, the absent no_direct_search strings and the 14 search-log additions, all four argument_notes, argument-nodes/C15.md and its trace, the matrix counts and the ledger baselines. Also restates Dai et al. 2020 (C15-R1) directness for consistency with the C15 definition. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Identity via Crossref (5 DOIs), DataCite (10.5281/zenodo.1415623) and OpenAlex with the bearer header (6 work IDs); all match the records. sha256 recomputed for the 6 docs/pdf copies named in the revision-3 entries plus arxiv-2010.07518.pdf: all 7 match. Text extracted with pdftotext -layout; every locator of the new items read by the reviewer (MPB Sec 3.3-4, 5.4, Table 6; NCT Sec 2.2-3.2, 4.4, Table 2; Reed [1.1.1]-[1.2.6], [3.2.1]; Richards [4]-[8], [55]-[69], notes 15 and 46; van Balen Sec 2-5, Table 1; Bogaard Participants, Methods stimuli, Exp. 2 exploratory analysis, General discussion). Directness for C15 = measured on symbolic music or music generation, applied literally.",
+ "links": [
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.5334/tismir.357",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (Crossref and OpenAlex W7203642724: Almada, de Carvalho, Martins, TISMIR 9(1):565-587, 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/tismir2026-mpb-corpus.pdf sha256 b18fe96f... matches; Sec 3.3 (MAI, pp. 572-573), Sec 4 (single annotator, p. 573), Table 6 (p. 577), Sec 5.4 (p. 578) read",
+   "notes": "Confirmed: 500 songs, 50 per composer; inflections about one fifth of melody notes; per-composer MAI 0.582-0.741 (Table 6); Saude 0.817 vs Angela 0.416. Restated direct: under the C15 definition the measure is computed on symbolic annotations of real songs (no generation test is required). Caveats the lead should carry: (1) harmonic analysis and note-function encoding are manual (Sec 3.4 steps 3-5; the authors say harmonic analysis cannot yet be reliably automated) by one annotator; (2) an inflection is defined by stepwise approach to a structural note, not by pitch-class membership, so MAI is not the same quantity as a mechanical chord-tone ratio. Locator nits: MAI spans pp. 572-573; Figs 11-12 are on pp. 580-582, not p. 578."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.2197/ipsjjip.34.998",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (Crossref and OpenAlex W7221828731: Takahashi, Kaneko, Sagayama, Nakashika, J. Inf. Process. 34:998-1006, 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/jip2026-classical-nct.pdf sha256 e209581e... matches; Sec 2.2-2.3, 3.1-3.2, Figs 4-7 captions, Sec 4.4 and Table 2 read",
+   "notes": "Confirmed: 57 pieces, 7,874 bars, 224,784 note events, 24,966 (about 11.1%) non-chord tones; neighbour, passing, escape and anticipation tones less often at harmony onsets; non-suspension NCTs shorter; Bayesian classifier weighted F1 0.68 (Transformer 0.28, worth adding as the authors' own contrast). Restated direct (symbolic MusicXML scores). Caveats: annotation is all voices, not melody only; harmony labels come from earlier RWC work [16], not the three experts; the authors record multiple valid interpretations for some notes and note double non-chord tones outside the theory, so expert chord-relative status is not mechanical pitch-class membership. The paper says 'significantly' for Fig. 6 without a test statistic; the record's 'descriptive' caveat is right."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:2010.07518",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2010.07518.pdf sha256 0932bc22... matches; Sec 5 (P < .0001; V-I 0.89/0.84/0.94 vs 0.47; Fig. 7 descriptive) re-read",
+   "notes": "Directness restated only, for consistency: the same paper is 'direct' in C15-R3 and the merged MPB and NCT corpus studies are direct under the C15 definition (measured on symbolic music). The round-2 'indirect' label rested on 'not that chord context controls generation', which is a stricter definition. Lead: either adopt the stated definition (Dai, MPB, NCT all direct) or state the stricter one and set all three indirect; do not mix. Verdict unchanged."
+  },
+  {
+   "reason": "C15-R2",
+   "work_key": "doi:10.30535/mto.22.1.3",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (Crossref 'Film Music Themes', subtitle omitted; OpenAlex W2314311647 full title; Richards, MTO 22(1), 2016)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/richards2016-mto-film-themes.pdf sha256 df73e363... matches; [57]-[62], [69], notes 15 and 46 read",
+   "notes": "Numbers confirmed (482 themes; 74% grammatical; most frequent types restate the basic idea). Not countable for R2: R2 says explicit conditioning and development operations PRODUCE measurable recurrence; Richards tests no operation and shows only that human film themes recur, which fails the why test for R2 (the argument note itself says it 'adds only' that). R2 keeps 3 direct countable links without it. Two record errors: (1) the counterevidence 'discursive and motto themes without such restatement' is wrong for motto themes, which repeat a motive or ostinato throughout ([4]); they lack a responding second half, not restatement. (2) The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58])."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.30535/mto.22.1.3",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (as for C15-R2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (wording fix)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: same PDF; [7]-[8] (p. 3), [60]-[61] (p. 14) read",
+   "notes": "Supports the first clause of the narrowed R3 only: repetition versus variation versus contrast at phrase level is an explicit, countable property of real themes (period most common class, composite least, [60]). Wording fix: the four classes apply to grammatical themes (74% of 482), not to all 482; say 'among the grammatical themes'. Indirect: categorical single-analyst labels on film soundtracks (partly transcribed by ear), not a computed symbolic measure. Same motto-theme counterevidence error as in R2."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.5281/zenodo.1415623",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (DataCite 10.5281/zenodo.1415623, version 1415624, four creators, 2013; OpenAlex W1500744329)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: 'below repetition-based chorus detectors' is the authors' assertion in Sec 5 with no comparison figure in the paper",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/vanbalen2013-ismir-chorus.pdf sha256 84df6a74... matches; Sec 2.1-2.3, 3.1-3.2, Table 1, Sec 4-5 read",
+   "notes": "Numbers confirmed (7,762 sections; F = 0.52 vs random 0.36; position d-separated from chorusness). Fails the why test for R3: the study deliberately measures acoustic correlates of chorusness INDEPENDENT of repetition (Sec 5) - loudness, sharpness, roughness, pitch salience on audio - so it says nothing about repetition/variation structure being measurable. The argument note's gloss ('repetition versus contrast is a countable property') misdescribes it. Audio-only and correlational. Not countable; drop from R3 or keep only as context for section function."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "doi:10.1038/s41598-025-16404-8",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (Crossref and OpenAlex W4413769233: Bogaard, Mesik, Oxenham, Sci Rep 15:31686, 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/scirep2025-harmonicity-voices.pdf sha256 d64ea504... matches; Participants, stimulus construction, Exp. 2 exploratory edge analysis (chi2(1)=5.73; two non-significant cells), General discussion read",
+   "notes": "Finding accurate (24 main, 20 control, 7 overlapping; edge advantage exploratory). Directness label kept direct for consistency with Fischer et al. (perception on music stimuli rendered from MIDI). Not countable: R4 names pitch separation and part crossing; this study manipulated neither. Stimulus selection excluded identical-note overlaps, and crossings occurred in only about 10% of passages; the edge-versus-inner effect is register position, from an exploratory post hoc analysis, and the authors frame it as replicating earlier edge-salience work. It is a second lab, but it does not lift the one-lab concession for separation and crossing."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.30535/mto.28.2.6",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (Crossref 'An Idiom of Melodic-Harmonic Divorce', subtitle omitted; OpenAlex W4286522597; Reed, MTO 28(2), 2022)",
+   "locator_checked": "yes ([1.1.1]-[1.2.6], [3.2.1]; reed2022-mto-subcircle.pdf sha256 edc506d3... matches)",
+   "accurate": "yes",
+   "notes": "Confirmed: sub-circle motion defined in [1.2.2]; 2,266 +P4 vs 410 +m3 root motions are cited from de Clercq and Temperley (2011); [1.2.5] argues that calling the melodic arrival a non-harmonic tone misreads which stratum leads; [3.2.1] concedes selection bias. The bearing is a fair inference, not Reed's own claim: Reed discusses labels, not chord-tone metrics, and with his 'add9' labelling the note would count as a chord tone. Say 'against a plain-triad chord label'. The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand and unread here (gaps already lists Temperley)."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "reviewer": "independent-review-round3-C15",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "not re-read (unchanged since round 2)",
+   "accurate": "yes (round 2)",
+   "notes": "Bearing unchanged in 772e26de; round-2 caveat already applied."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C15-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Before review (matrix): 3 countable / 2 direct (Yeh, Choi direct; Dai indirect), matching claim-evidence-matrix.csv. After: Yeh, Choi, Dai (restated direct), MPB Corpus, Classical NCT. Genchel stays partial. If the lead keeps a stricter 'tested in generation' definition, the count is 5 / 2."
+  },
+  {
+   "id": "C15-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Before: 3 / 3, matching. After: unchanged (Theme Transformer, MeloForm, SIARCT-CFP). Richards partial: shows recurrence in human themes, not that conditioning produces it."
+  },
+  {
+   "id": "C15-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Before: 3 / 3, matching. After: Dai, Jazz Transformer, MeloForm (direct) plus Richards (indirect). van Balen partial (repetition-independent audio features)."
+  },
+  {
+   "id": "C15-R4",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Before: 3 / 1, matching. After: unchanged (DeepBach, McAdams indirect; Fischer direct). Bogaard partial (register position, exploratory; separation and crossing not manipulated). Enforceability half still rests on DeepBach alone."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C15-R1",
+   "verdict": "follows; must be updated and misses a counterpoint",
+   "comment": "Follows from Yeh, Choi and Dai. Update: name MPB and NCT as counted, drop '(pending re-review)' for Reed. Missing concession, now in the record from MPB, NCT and Reed together: expert chord-relative status is not pitch-class membership (MPB inflections are defined by stepwise approach; NCT needs three-expert consensus and records multiple valid readings; Reed's add9 arrivals). A mechanical chord-tone ratio is therefore a proxy for the analysed relation, and real repertoires sit well below 1 (about 11% NCTs in classical scores; about one fifth inflections and MAI 0.58-0.74 in MPB). Add one sentence saying so."
+  },
+  {
+   "reason": "C15-R2",
+   "verdict": "follows; one link miscast",
+   "comment": "Counted links and concessions are right. Richards should be described as context, not counted ('shows recurrence in human themes; tests no operation'), and the motto-theme point should be corrected: post-1990 motto themes repeat a motive throughout; they lack a responding half. That also sharpens the existing concession: recurrence alone is not development."
+  },
+  {
+   "reason": "C15-R3",
+   "verdict": "partly follows; misdescribes van Balen and omits MeloForm's own counterevidence",
+   "comment": "(1) van Balen measures acoustic chorus correlates independent of repetition; it does not show repetition versus contrast is countable. Drop it or describe it correctly. (2) Richards counts (indirect); drop 'pending re-review'. (3) The strongest counterevidence on record beyond the Jazz Transformer tokens is MeloForm's own POP909_lm result (100% phrase-label control with poorer listening scores; 'simply repeating phrases' deficient). The note should concede that hitting a repetition target is not sufficient, which matches the claim's 'no quality' stance. (4) 'one unconstrained generator family' - see claim_wording on the R3 narrowing."
+  },
+  {
+   "reason": "C15-R4",
+   "verdict": "follows",
+   "comment": "Correct conclusion: the one-lab concession stands. Replace 'pending re-review' with: Bogaard et al. (a second lab) found edge voices easier to follow only in an exploratory analysis of register position; separation and crossing were not manipulated; not counted."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C15-R1",
+   "verdict": "not needed",
+   "comment": "C15.json records no no_direct_search for any reason; each reason has at least one countable direct link (R4 only one: Fischer). The 14 search-log lines added in 772e26de are identity lookups (Crossref, OpenAlex, DataCite), not gap searches; all agree with my own lookups. The PLOS One 2014 multi-part study (10.1371/journal.pone.0084085) was screened out for R4 with a sound reason (timing and attention, not pitch separation); its full text was not re-read here."
+  },
+  {
+   "reason": "C15-R4",
+   "verdict": "consider adding",
+   "comment": "R4's enforceability half has one link (DeepBach) and no study of ranges reducing collisions in generated music. A no_direct_search string naming the voice-crossing and collision queries already in search-log-C15.jsonl ('voice crossing frequency corpus Bach chorales register overlap', Huron 2001 paywalled) would make the absence explicit in the outline."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C15.md",
+  "word_count": "259 for the heading plus the six fields (<= 275); 333 by wc for the whole file including the 'Open items' and 'Check' bullets. Other closed nodes (C03, C04, C07) are <= 275 as whole files; move the open items to trace.md or the ledger when closing.",
+  "follows_from_counted_links": "yes at commit time (only matrix-counted links cited), but stale after this review",
+  "experiments_check": "X6 numbers match experiments.md (chord_tone_ratio 24/24, motif_recurrence 24/24, phrase_development 19/24 with 5 unchanged; all three invariant to tempo, velocity, transposition). X7 statement accurate; optionally add that chord-tone ratio had the largest (still weak) correlation, rho -0.22 with groove consistency.",
+  "issues": [
+   "Warrant R1 should read 'Yeh, Choi, Dai, MPB, NCT' and R3 'Dai, MeloForm, Jazz Transformer, Richards' once this review is integrated; R2 and R4 unchanged (Richards, van Balen and Bogaard are not counted).",
+   "Qualifiers: 'Western pop, jazz, classical corpora' should add Brazilian popular music (MPB) and film themes (Richards).",
+   "Counterargument: the concession 'good melodies depart from chords' now has counted support (NCT about 11% non-chord tones; MPB inflections about one fifth, MAI 0.58-0.74) and Reed's contrary; cite them, and concede that chord-tone ratio is a proxy for expert chord-relative status.",
+   "Counterargument omits MeloForm's 100% control with poorer listening scores, the clearest in-scope evidence that meeting a repetition target is not merit.",
+   "Edges: 'Depends on C01 ... confirmed' matches C01.md at 772e26de and HEAD, but the uncommitted working-tree C01.md now reads 'supports C15, C16, C18 (proposed: plan layer)'; if that edit lands, C15's 'confirmed' is stale. 'Qualified by C13' is not reciprocated in C13.md (which qualifies only C05 and C06); add it there or mark it proposed. C17 does list 'supported by C15', so that edge is reciprocal. C02's 'supports C15 (to confirm)' is still open, as the node says.",
+   "Open items line still says the merged links 'await the lead's re-review'; update after integration."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C15",
+  "revised_claim_current_issue": "Honest overall. 'Controllable' still rests on learned generators (Choi, Theme Transformer, MeloForm), not rule-based plans; the round-2 caveat stands.",
+  "r3_narrowing": "The narrowing is honest about the Jazz Transformer but now misstates the literature: 'the one unconstrained generator family studied' implies no other study exists, while this paper itself counts Dai et al. 2022 ('What is missing in deep music generation', arxiv:2209.00182, C17-R1 and C02-R3) on repetition shortfalls of deep generators. Either review Dai 2022 for C15-R3 and widen, or reword so the scope is the evidence cited here, not the world.",
+  "proposed_r3_revised_text": "Because repetition/variation structure at phrase and section level is a measurable property of real music, and the unconstrained generator measured among the links counted here (the Jazz Transformer, a Transformer-XL trained on jazz lead sheets) fell short of it; whether explicit structure supplies it must be measured on the realised output, since structure tokens alone did not guarantee it and meeting a repetition target did not by itself improve listening scores (MeloForm).",
+  "proposed_r1_note_sentence": "Expert-annotated corpora (MPB, Classical NCT) and Reed's analysis show that a note's chord-relative status depends on its approach, metric position and the analysed stratum, so a mechanical chord-tone ratio is a proxy, and real repertoires sit well below 1."
+ },
+ "decisions": [
+  {
+   "question": "MPB and Classical NCT directness (scout: direct; lead: indirect)",
+   "decision": "Direct under the stated C15 definition (measured on symbolic music). Restated here with Dai 2020 R1 for consistency. If the lead prefers 'tested in generation', set Dai R1, MPB, NCT indirect together and state that definition in C15.json."
+  },
+  {
+   "question": "Richards in two reasons",
+   "decision": "R3 counts (indirect, phrase-level repetition/variation/contrast classes); R2 partial (no conditioning or development operation). Different findings, different verdicts."
+  },
+  {
+   "question": "van Balen 2013",
+   "decision": "Partial. It measures repetition-independent audio correlates; fails the why test for R3."
+  },
+  {
+   "question": "Bogaard 2025 directness and count",
+   "decision": "Directness direct (same basis as Fischer); verdict partial (register position, exploratory, separation and crossing not manipulated)."
+  },
+  {
+   "question": "Reed contrary",
+   "decision": "Accept as contrary for R1 with the wording fix 'against a plain-triad chord label'."
+  }
+ ],
+ "stale_ledger_baselines": [
+  "RP-094 title is 'Evidence C15-R1: same' (the literal revised_text placeholder), not the reason text 'Because chord context defines measurable pitch relations'.",
+  "RP-094..RP-097 acceptance 'Raise from 3 to >=3 (target 3)' is already met by the baseline, so it tests nothing.",
+  "RP-094..RP-097 progress.open still says 'merge and re-review scout candidates', which 772e26de did; progress.reviewed still points to lit/review-round2-*.json.",
+  "After this review: RP-094 5 verified / 5 direct (baseline 3/2); RP-095 3/3 (unchanged); RP-096 4/3 (baseline 3/3); RP-097 3/1 (unchanged).",
+  "RP-132 title still uses the original claim 'can improve defined melody-structure measures', which the revised claim now explicitly denies; argument-map.md row C15 has the same stale text. RP-132 acceptance says 'write the claim's argument in argument-map.md' while the node lives in argument-nodes/C15.md.",
+  "RP-132 blocker RP-152 (red team) is still open, so the node cannot close regardless of this review."
+ ],
+ "claims": [
+  {
+   "id": "C15",
+   "comment": "Round 3: MPB, Classical NCT (R1) and Richards (R3) count; Richards (R2), van Balen (R3) and Bogaard (R4) are partial; Reed contrary accepted with a wording fix. R1 5/5 (or 5/2 under a stricter directness definition), R2 3/3, R3 4/3, R4 3/1. The R3 narrowing should be scoped to the evidence cited, not to 'the one family studied'. New concessions to add: chord-tone ratio is a proxy for analysed chord-relative status; meeting a repetition target is not merit (MeloForm). The circularity objection still stands."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 8,
+  "supports": 5,
+  "partial": 3,
+  "contrary_entries_reviewed": 2,
+  "directness_changed": [
+   "C15-R1 MPB: indirect -> direct",
+   "C15-R1 Classical NCT: indirect -> direct",
+   "C15-R1 Dai 2020 (arxiv:2010.07518): indirect -> direct (consistency restatement)"
+  ],
+  "verdict_changed": [],
+  "partial_list": [
+   "C15-R2 doi:10.30535/mto.22.1.3 Richards",
+   "C15-R3 doi:10.5281/zenodo.1415623 van Balen",
+   "C15-R4 doi:10.1038/s41598-025-16404-8 Bogaard",
+   "C15-R1 arxiv:1907.05208 Genchel (unchanged from round 2)"
+  ]
+ }
+}

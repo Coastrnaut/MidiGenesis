@@ -1,0 +1,174 @@
+{
+ "reviewer": "independent-review-round3-C09",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C09 (RP-070..RP-073, RP-126), commit c5b891b3: the two new R1 contrary entries (Mohan et al. 2018 CrashMonkey; Rebello et al. ATC 2020), the R1 no_direct_search trail (8 queries tagged RP-070), the R3 argument_note SHARP edit, the R4 provisional direct link Hentschel et al. 2025, the two new R4 contrary entries (Polfreman et al. 2006; Boutard and Guastavino 2012), all four argument_notes and argument-nodes/C09.md (273 words, edges to C06, C07, C20, C19). Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via OpenAlex with bearer header (W2895482461, W3042805522, W4409781970, W2168280064, W1987466178), Crossref (10.1038/s41597-025-04976-z, 10.1017/S1355771806001543, 10.1162/comj_a_00147) and DataCite (10.48550/arXiv.1810.02904). All five cached PDFs' sha256 recomputed in docs/pdf and matched the records. Text extracted with pdftotext -layout and every cited locator read by the reviewer; SHARP (manesh2024-sharp-cc.pdf) section headings re-read for the R3 note. Search trails: 5 of the 16 RP-070/RP-073 queries re-run in OpenAlex (counts 400, 15, 33 and cites-chains 3 and 5 reproduced). X numbers checked against experiments.md (X1 72/72, 60/60; X4 80/80 per class, crash recovery out of scope). Directness for C09 = recovery, versioning or provenance tested in music or creative-editing systems; a design or deployment description that does not test the reason's mechanism is not direct.",
+ "links": [
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1038/s41597-025-04976-z",
+   "reviewer": "independent-review-round3-C09",
+   "identity": "ok (Crossref: Scientific Data 12:685, 2025-04-23, Hentschel, Rammos, Neuwirth, Rohrmeier; OpenAlex W4409781970). Record lacks the article number 685.",
+   "locator_checked": "yes (repro-annotated-corpus-scidata2025.pdf sha256 b3125c90... matches; Background p. 2-3, Methods 'Version releases' steps 1-6 p. 4, the package description at the end of Methods, Data Records p. 4-5, Technical Validation, Usage Notes and Code availability read)",
+   "finding_accurate": "partly: the release mechanism (snapshot per merge, Frictionless package of ZIP plus JSON descriptor, GitHub release, Zenodo DOI, two-position semantic versioning) is described correctly. The limitations field is wrong to say the packaged content is 'derived tables plus MuseScore files': the paper says each package is a ZIP of five TSV tables plus a JSON descriptor (Methods end; Data Records p. 5). It does not say the package holds the MuseScore scores, which users open from the repositories.",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Downgraded from provisional direct; not countable. R4's mechanism is transfer to, and reuse on, another machine. The paper describes a deployed pipeline (40 sub-corpora, a release per merge) and tests only that each TSV conforms to its JSON descriptor's column types (Technical Validation). Reuse is asserted in one sentence (DiMCAT 'can load the DLC1' and builds the project homepages), not evaluated. That is the same standard under which ReproZip was rated partial: cross-machine reuse asserted, not tested. Unlike MOODS (counted direct for R2), whose Sec 6 reports rehearsal sessions actually restarted from the stored base, nothing here reports a snapshot being retrieved and reused. Under the C09 definition ('tested in music') it is therefore not direct; music_domain stays true. It may still be cited as closest music-domain practice: a versioned symbolic-score corpus published as self-describing snapshots, each with its own DOI. Note for the lead: the RP-073 search-log lines say 'Hentschel et al. merged as provisional direct'. Append a new log line rather than editing them, and add an R4 no_direct_search string (proposed below)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C09-R1",
+   "work_key": "arxiv:1810.02904",
+   "reviewer": "independent-review-round3-C09",
+   "identity": "ok (OpenAlex W2895482461 and DataCite 10.48550/arXiv.1810.02904: title, 5 authors, 2018). The record correctly names OSDI 2018 as the published version; the OSDI copy is open access at usenix.org and preferred by WORKER-BRIEF, but the preprint reading is acceptable for these locators.",
+   "locator_checked": "yes (repro-crashmonkey-1810.02904.pdf sha256 b1010a17... matches; Abstract, Sec 1, Sec 2 and Sec 3 read)",
+   "accurate": "yes",
+   "notes": "Abstract and Sec 1: 24 of 26 reported bugs found, 10 new bugs (7 present since 2014), one data-loss bug in the verified FSCQ, broken rename atomicity and files lost after fsync. Sec 3: 24 of 26 need three or fewer core operations, and all reported bugs follow fsync-related calls. Directness indirect and music_domain false are correct. The bearing is fair, with one precision: B3 crashes only after persistence points and excludes crashes mid-operation (Sec 1), so it bounds rather than exhausts file-system failure modes. Accepted as contrary/qualifier."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
+   "reviewer": "independent-review-round3-C09",
+   "identity": "ok (OpenAlex W3042805522, USENIX ATC 2020; proceedings cover page in the cached PDF: title, 5 authors, ISBN 978-1-939133-14-4)",
+   "locator_checked": "yes (usenix-atc20-rebello.pdf sha256 81793e13... matches; Abstract, Sec 1, Sec 3.3 and Table 1, Sec 4.1-4.3 and Table 2 read)",
+   "accurate": "yes for the finding; the bearing and entailment wording overreach slightly",
+   "notes": "The abstract says the applications' strategies are all insufficient, with data loss and corruption; Table 2 gives OldVersion, FalseFailure, KeyCorruption, ValueCorruption and KeyNotFound per application, and Sec 3.3 shows pages marked clean after a failed fsync. Two precisions are needed. (1) The fault is a failed fsync, an I/O error on a data-block write, not an interrupted write or crash. 'Transactional writes do not by themselves guard interrupted writes' should read 'transactional engines did not survive a failed durability call (fsync error): ...'. (2) The application experiments ran on CuttleFS, a FUSE file system that emulates the ext4, XFS and Btrfs failure behaviour measured in Sec 3. They did not run on those file systems directly, so the context field should say 'emulated'. Accepted as contrary."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1017/S1355771806001543",
+   "reviewer": "independent-review-round3-C09",
+   "identity": "ok (Crossref: Organised Sound 11(3):229-242, 2006, Polfreman, Sheppard, Dearden; OpenAlex W2168280064)",
+   "locator_checked": "yes (repro-timetorewire-os2006.pdf sha256 e6eb5a01... matches; Sec 1 pp. 229-230, Sec 2 p. 231, end of Sec 4 p. 239, Sec 5 pp. 240-241, Sec 6 pp. 241-242 read)",
+   "accurate": "yes, with a locator slip",
+   "notes": "Sec 2 p. 231: a contemporaneous computer may be needed unless the data is in a generic format such as a MIDI file. Sec 5 p. 241: standard MIDI files 'should be usable'; proprietary files may be unrecoverable without the original system. Sec 6 asks for platform-independent text data plus a reference implementation. These are practitioner-survey statements and recommendations; no re-realisation from a generic record is reported, so placing the paper in contrary with directness indirect is right. The scout's 'direct' is correctly rejected. Locator slip: the verification note puts the Integra transfer problems in Sec 5, but they are at the end of Sec 4 (p. 239) and second-hand (Bullock and Coccioli 2005). 'Found saved settings unusable' in the R4 note should read 'report from a publisher-archive survey and their own migrations that ...'."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1162/comj_a_00147",
+   "reviewer": "independent-review-round3-C09",
+   "identity": "ok (Crossref: Computer Music Journal 36(4):59-80, 2012, Boutard, Guastavino; OpenAlex W1987466178)",
+   "locator_checked": "yes (repro-gesturefollowing-cmj2012.pdf sha256 2613265c... matches; Abstract p. 59, the engineering-dependencies passage pp. 65-66, the future-paths section p. 73, Discussion p. 74, Conclusion pp. 74-75 read)",
+   "accurate": "partly: overstated",
+   "notes": "The study did not test a-posteriori documentation and observe that it missed knowledge. It argues, from a grounded-theory analysis of one work's two-year creation process, that a-posteriori documentation is limited and that documentation must be tied to the process (Conclusion p. 75). The Discussion stresses that the case is idiosyncratic and that further research is needed to test such a documentation framework (p. 74). 'Including libraries and versions' comes from the framework's engineering-dependencies category (pp. 65-66), not from the cited Abstract or Conclusion; add that locator or drop the phrase. The bearing is about process knowledge and intent, which is closer to provenance than to transferring a captured state. Keep it as a weak qualifier, and reword the record bearing and the R4 note from 'found ... missed' to 'argue from one grounded-theory case that a-posteriori documentation cannot capture process knowledge'. Accepted as contrary/qualifier with that rewording."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C09-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Haerder-Reuter, Gray, Pillai (all indirect; unchanged; matches claim-evidence-matrix.csv). The new entries are contrary only; both accepted (Rebello with the fsync-failure and CuttleFS wording fixes)."
+  },
+  {
+   "id": "C09-R2",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Gray, Decibel (indirect), MOODS, SHARP, IteraSong (direct); Buneman et al. partial. Matches the matrix. Unchanged in this commit."
+  },
+  {
+   "id": "C09-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Decibel, OrpheusDB (indirect), MOODS, SHARP (direct). Matches the matrix. Only the argument_note changed; its SHARP wording is inaccurate, see argument_notes."
+  },
+  {
+   "id": "C09-R4",
+   "countable_links": 2,
+   "direct_links": 0,
+   "comment": "RO-Crate, CDE (indirect), matching the matrix. Hentschel et al. 2025 reviewed: partial, indirect, not counted (not provisional direct). Boettiger and ReproZip remain partial. Polfreman and Boutard accepted as contrary, with wording fixes."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C09-R1",
+   "verdict": "follows; answers the strongest counterevidence by concession; three small fixes",
+   "comment": "Support sentences use only the counted links. Zheng et al. remains the strongest counterevidence and is stated correctly. Fixes: (1) drop both 'pending re-review' markers (Rebello and Mohan accepted as contrary). (2) Rebello: 'found that none of five stores, SQLite included, handled injected fsync failures (I/O errors on durability calls, emulated per file system) correctly'. (3) 'Conceded through ... the claim's fault-injection requirement' should add that the MidiGenesis save path has not been fault-injected (X4 scope excludes crash recovery), so the requirement is unmet, not satisfied."
+  },
+  {
+   "reason": "C09-R2",
+   "verdict": "follows; unchanged in this commit",
+   "comment": "No round-3 edit; it still matches the five counted links and concedes the weak persistence evidence."
+  },
+  {
+   "reason": "C09-R3",
+   "verdict": "added SHARP sentence is inaccurate; fix",
+   "comment": "The note says SHARP supports R2 and R3 'from different sections (Sec 4.3.1, 4.4.2 ... here; Sec 4.1-4.3 ... for R2)'. Sec 4.3.1 'Click to Retrieve Code' lies inside the R2 range Sec 4.1-4.3, and it is the same retrieve-a-version mechanism the R2 finding cites. Only the observed uses differ (Sec 6.2.1-6.2.2 backtracking for R2; Sec 6.2.3-6.2.4 comparing variants for R3). Proposed: 'SHARP also supports both from the same version-tree design (Sec 4.3), though with different observed uses (backtracking, Sec 6.2.1-6.2.2, for R2; comparing variants, Sec 6.2.3-6.2.4, for R3), so its two links are not independent either.' Otherwise the note follows and the merge counterevidence is conceded honestly."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "does not follow as written; fix after the Hentschel downgrade",
+   "comment": "Replace the Hentschel sentence with: 'In music, Hentschel et al. describe a versioned symbolic-score corpus released as self-describing snapshots (five tables plus a JSON descriptor, each with a DOI), but test only schema conformance, not reuse elsewhere, so it is not counted.' Polfreman: 'report from a publisher-archive survey and their own migrations that ...' instead of 'found'. Boutard and Guastavino: 'argue from one grounded-theory case that a-posteriori documentation misses process knowledge' instead of 'found'. Drop all 'pending re-review'. The final sentence ('No music-domain study measuring transfer of a project archive to another machine was found') is correct and should stay. Add the no_direct_search string below."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C09-R1",
+   "verdict": "adequate",
+   "comment": "8 queries tagged RP-070 in search-log-C09.jsonl (4 OpenAlex searches, 1 cites:W1412006679 chain, 3 Crossref), matching the string. I re-ran 2 OpenAlex searches and the cites chain: counts 400, 15 and 3 reproduced, and the top results contain no music or DAW crash-recovery study (one interpretivist DAW music-therapy study, not about recovery). Screening depth is shallow (10 of 400-1605 examined; Crossref 8 of about 10^6 relevance-ranked), which is normal for a negative search; the string should not claim more than 'among examined results'."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "needed (missing)",
+   "comment": "With Hentschel downgraded, R4 has no direct link, so a no_direct_search string is required. The trail exists: 8 queries tagged RP-073 (4 OpenAlex searches, 1 cites:W4205738517 chain, 3 Crossref). I re-ran one search and the cites chain: counts 33 and 5 reproduced, and the 5 RO-Crate citers include the two screened-out music-domain items. Proposed string: '8 queries on 2026-12-03 (OpenAlex 4 plus a cites-chain from RO-Crate, Crossref 3) found no music-domain study measuring transfer or reuse of a project archive on another machine; Hentschel et al. 2025 (versioned score-corpus releases, reuse untested) is the closest practice and is partial; trail tagged RP-073 in search-log-C09.jsonl.' The existing RP-073 log notes say 'merged as provisional direct'; append a correcting line rather than rewriting history."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C09.md",
+  "word_count": "273 by wc -w (limit 275); the fixes below are word-neutral or shorter",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Qualifiers: '(Hentschel et al., pending re-review, is the only music archive)' must change after the downgrade. Proposed: 'R1 and R4 are analogies; Hentschel et al. (versioned score-corpus releases, reuse untested) is not counted.'",
+   "Response: 'Rebello et al., pending re-review' -> 'Rebello et al.: none of five stores survived failed fsyncs'. Note also, within the word budget, that the MidiGenesis save path has not been fault-injected. 'Recovery must be verified by fault injection' is a requirement, not something already met.",
+   "Warrant R1 names only Haerder-Reuter and Gray; Pillai is the third counted R1 link and is used as counterargument. That is acceptable because Pillai supports the proviso, but do not present the R1 warrant as resting on independent support: it is the same Gray/Haerder-Reuter/Pillai set that C07-R2 counts.",
+   "Counterargument and rebuttal are honest: recoverability is conceded to the engine plus fault injection, and the rebuttal (reconstruction and isolation come from kept history) rests on R2/R3, which have direct music links. That is fair, though those links are qualitative and none tests persistence across restarts, as the Qualifiers say."
+  ],
+  "experiments_use": "Correct. X4: 80/80 stale edits refused with state unchanged (experiments.md table), and X4 scope excludes crash recovery, GUI and MCP, so 'no X tests recovery, reconstruction, branching or transfer' is accurate. X1: 72/72 and 60/60 byte-identical, fixed build/input/seed, one machine. Both are labelled neighbouring only, which is right.",
+  "edges": [
+   {
+    "edge": "supports C06",
+    "verdict": "justified (weak)",
+    "comment": "C06's node already says it depends on C09 for rollback. R2 (IteraSong undo/rollback to an earlier state; SHARP backtracking) is the counted basis. Consistent both ways."
+   },
+   {
+    "edge": "depends on C07",
+    "verdict": "reword",
+    "comment": "C07's node says 'shares sources with C09 (versioned recovery complements refusal)', not that C09 depends on C07. Logically, versioning (R2-R4) does not require checked commits; only R1 recovery shares C07-R2's transactional premise, and it does so through the same three sources. Proposed: 'shares premises with C07 (R1 rests on the Gray, Haerder-Reuter and Pillai sources C07-R2 counts; not independent)'. That matches C07's node and avoids double-counting those sources as two pillars."
+   },
+   {
+    "edge": "supports C20",
+    "verdict": "justified (weak), narrow it",
+    "comment": "C20 concerns repeatable, auditable results of the deterministic path. Kept history lets a past workspace state be re-examined (auditability), but X1 repeatability comes from determinism, not from versioning. Proposed: 'supports C20's auditability (earlier states can be re-examined); not its repeatability'."
+   },
+   {
+    "edge": "supports C19 (new)",
+    "verdict": "weak; keep only with a scope limit, or drop",
+    "comment": "No counted C09 link tests provenance. Decibel's version graph records derivation, and Buneman et al. (provenance) is partial. C19 is about overlap-risk assessment against outside works, which workspace change history does not address: C09's own claim says it records provenance only of changes made through the workspace. If kept: 'supports C19's audit trail for in-workspace changes only; says nothing about overlap with outside works'. Otherwise drop it to save words."
+   }
+  ],
+  "shared_sources_with_C07": "Gray 1981, Haerder-Reuter 1983 and Pillai 2014 are counted in both C07 (R1/R2) and C09 (R1; Gray also C09-R2). The node states 'not independent', which is right. Any pillar-level tally must count them once.",
+  "verdict": "acceptable after the Hentschel, pending-marker and C07/C19 edge fixes"
+ },
+ "claim_wording": {
+  "claim": "C09",
+  "revised_claim_current_issue": "Consistent with the review: 'Crash recovery and archive transfer are supported only by analogy' stays true because Hentschel is not counted. Optionally add Rebello et al. next to the Zheng sentence: 'and under injected fsync failures, five widely used stores lost or corrupted data'.",
+  "proposed_addition": "Under injected fsync failures, five widely used stores including SQLite lost or corrupted data, and mature Linux file systems (and one verified file system) had crash-consistency bugs."
+ },
+ "claims": [
+  {
+   "id": "C09",
+   "comment": "Round 3: R1 3/0, R2 5/3, R3 4/2, R4 2/0 countable/direct. Hentschel 2025 partial, indirect, not counted, so R4 needs a no_direct_search string (trail RP-073 exists). CrashMonkey, Rebello, Polfreman and Boutard are accepted as contrary, with wording fixes (Rebello: fsync failure, not interruption; Boutard: argued, not found). The R3 note's SHARP 'different sections' wording is inaccurate. Node: reword the C07 edge to 'shares premises' and scope or drop the C19 edge."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 0,
+  "partial": 1,
+  "contrary_entries_reviewed": 4,
+  "directness_changed": [
+   "C09-R4 Hentschel et al. 2025 direct (provisional) -> indirect, verdict partial"
+  ]
+ }
+}

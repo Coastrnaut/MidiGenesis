@@ -1,0 +1,32 @@
+{
+ "alsoMatched": [],
+ "announcement": "lofi_hiphop (matched \"lofi\")",
+ "fallback": false,
+ "matched": "lofi",
+ "preset": "lofi_hiphop",
+ "words": "lofi"
+}
+{
+ "alsoMatched": [],
+ "announcement": "boom_bap (matched \"boom bap\")",
+ "fallback": false,
+ "matched": "boom bap",
+ "preset": "boom_bap",
+ "words": "boom bap"
+}
+{
+ "alsoMatched": [],
+ "announcement": "pop (matched \"pop\")",
+ "fallback": false,
+ "matched": "pop",
+ "preset": "pop",
+ "words": "pop"
+}
+{
+ "alsoMatched": [],
+ "announcement": "no genre word in the prompt matched a preset; using the default preset progressive_trance (see: midigenesis aliases)",
+ "fallback": true,
+ "matched": "",
+ "preset": "progressive_trance",
+ "words": "a song about the sea"
+}

@@ -113,7 +113,7 @@ Evolution, export quality reports and the studio's score panel look up a weight 
 ids resolve to a weight profile, and each preset's calibrated metric bands say which metric values its own generated
 material falls in.
 
-**Independent Test**: `weightProfileFor(id)` succeeds for the five ids with weights over catalogued metrics summing
+**Independent Test**: looking up the weight profile by preset id succeeds for the five ids with weights over catalogued metrics summing
 to 1; composing with seeds 1..4 yields metric values inside every band of the preset.
 
 **Acceptance Scenarios**:
@@ -163,8 +163,16 @@ to 1; composing with seeds 1..4 yields metric values inside every band of the pr
 - **FR-009**: Each new profile MUST differ from every other profile in at least 4 of the 12 descriptor fields.
 - **FR-010**: Documentation counts (presets 52 to 57), the genre profile guide and the catalogue integration report
   MUST be updated; nothing else in them may change.
-- **FR-011**: New sources MUST use ids S1250..S1279, each verified by a read-only fetch, with the exact section or
-  locator, and be added to the JSON register, the Markdown register and the Round 5 research note.
+- **FR-011**: New sources MUST use ids S1250..S1279 (this feature used S1250..S1258), each verified by a read-only
+  fetch, and be added to the JSON register, the Markdown register and the Round 5 research note. Each new register
+  entry MUST fill the register's required fields (bibliographic fields, access date, verification level and how it
+  was verified, claim, exact section or locator, limitations, provenance and license, decision) and, for these
+  sources, also the method, design hypothesis, alternatives and the test that checks the decision; the research check
+  enforces the required fields.
+- **FR-012**: Privacy is not applicable at runtime and is stated as such: the profiles, bands, weight profiles and
+  fixtures are static program and test data that hold no personal data, prompts, credentials or key material, and
+  composing or checking a preset makes no network connection. The only network use was the one-time read-only source
+  verification fetches during research, which sent no personal or project data.
 
 ### Non-goals
 

@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <map>
+#include <set>
 
 #include "midigenesis/generators/motif_transforms.h"
 #include "strategy_support.h"
@@ -150,14 +152,108 @@ struct Realiser {
     Tick barTick(int relBar) const { return in.ctx.barTick(startBar + relBar); }
     Tick beatAt(int relBar) const { return in.ctx.beatTicks(startBar + relBar); }
 
-    void placeMaterial(const Material& m, int transpose, Tick start, Tick end, int velocity, bool accentFirst) {
+    // MG-621 chord_snap: every statement of one material (the basic idea and its repetition, the two fragments) moves by
+    // the same extra scale-step shift, chosen once for the phrase; the statement notes are then frozen and only the free
+    // notes (approach lines, cadence) get the note-level snap.
+    bool snap = false;
+    std::map<int, int> shift;                 // material key -> extra scale steps
+    std::map<int, std::vector<int>> delta;    // material key -> semitone change per material note (same in every statement)
+    std::set<std::pair<Tick, int>> statement; // (onset, pitch) of placed statement notes
+    V materialNotes(const Material& m, int transpose, Tick start, Tick end, int velocity, bool accentFirst) const {
+        V v;
         bool first = true;
         for (const auto& x : m) {
             Tick s = start + x.onset;
             if (s >= end) break;
-            out.push_back({0, s, std::min(x.duration, end - s), pitchOf(x.degree + transpose), first && accentFirst ? 96 : velocity});
+            v.push_back({0, s, std::min(x.duration, end - s), pitchOf(x.degree + transpose), first && accentFirst ? 96 : velocity});
             first = false;
         }
+        return v;
+    }
+    void placeMaterial(const Material& m, int transpose, Tick start, Tick end, int velocity, bool accentFirst, int key = -1) {
+        const int k = snap && key >= 0 && shift.count(key) ? shift.at(key) : 0;
+        V v = materialNotes(m, transpose + k, start, end, velocity, accentFirst);
+        if (snap && key >= 0 && delta.count(key))
+            for (std::size_t j = 0; j < v.size() && j < delta.at(key).size(); ++j) v[j].pitch += delta.at(key)[j];
+        if (snap)
+            for (const auto& n : v) statement.insert({n.start, n.pitch});
+        out.insert(out.end(), v.begin(), v.end());
+    }
+    // MG-621 owner amendment 2026-12-03 (sentence design under chord_snap): statements restate one shared cell and each
+    // takes the exact or scale-step shift with the most strong-beat chord tones.
+    Tick callEnd = 0;           // the registry cuts notes at or after the engine call's end: they never count for a shift
+    std::vector<int> scaleAll;  // every scale pitch 0..127, ascending
+    bool chordToneAt(const Note& n) const {
+        const ChordEvent* ch = in.ctx.chordAt(n.start);
+        return ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), theory::pc(n.pitch)) != ch->pitchClasses.end();
+    }
+    int strongChordTones(const V& v) const {
+        int hits = 0;
+        for (const auto& n : v) hits += n.start < callEnd && isStrongBeat(in.ctx, n.start) && chordToneAt(n) ? 1 : 0;
+        return hits;
+    }
+    // Scale-step shift by k keeping the chromatic offset above the scale pitch at or below p; -1 outside 0..127.
+    int stepShift(int p, int k) const {
+        auto it = std::upper_bound(scaleAll.begin(), scaleAll.end(), p);
+        if (it == scaleAll.begin()) return -1;
+        const std::ptrdiff_t i = (it - scaleAll.begin()) - 1, j = i + k;
+        if (j < 0 || j >= static_cast<std::ptrdiff_t>(scaleAll.size())) return -1;
+        return scaleAll[static_cast<std::size_t>(j)] + (p - scaleAll[static_cast<std::size_t>(i)]);
+    }
+    // Places `cell` (onsets relative to its start) at `start`, cut at `end`, moved as a whole: exact transpositions t in
+    // -12..12 keeping every pitch in the scale (t = 0 always allowed) and scale-step shifts k in -3..3, every pitch in
+    // [low, high]; most strong-beat chord tones wins, exact over scale-step on equal counts, then the smaller shift, then
+    // downwards. A candidate equal to `avoid` (the previous fragment's pitches) is skipped; if none remains the cell keeps
+    // its pitches. The placed notes are statement notes (frozen for the note snap). Returns the chosen pitches.
+    std::vector<int> placeStatement(const V& cell, Tick start, Tick end, bool accentFirst, const std::vector<int>* avoid) {
+        V v;
+        for (const auto& c : cell) {
+            const Tick s = start + c.start;
+            if (s >= end) break;
+            v.push_back({0, s, std::min(c.duration, end - s), c.pitch, v.empty() && accentFirst ? 96 : 84});
+        }
+        std::vector<int> base;
+        for (const auto& n : v) base.push_back(n.pitch);
+        struct Best { bool found = false; int hits = -1, mag = 0; bool up = false; std::vector<int> pitches; };
+        auto consider = [&](Best& b, int shift, const std::vector<int>& ps) {
+            if (avoid && ps == *avoid) return;
+            V t = v;
+            for (std::size_t i = 0; i < t.size(); ++i) t[i].pitch = ps[i];
+            const int hits = strongChordTones(t), mag = std::abs(shift);
+            const bool up = shift > 0;
+            if (!b.found || hits > b.hits || (hits == b.hits && (mag < b.mag || (mag == b.mag && !up && b.up)))) b = {true, hits, mag, up, ps};
+        };
+        Best exact, step;
+        for (int t = -12; t <= 12; ++t) {
+            std::vector<int> ps;
+            bool ok = true;
+            for (int p : base) {
+                const int q = p + t;
+                ok = ok && q >= in.low && q <= in.high && (t == 0 || std::binary_search(scaleAll.begin(), scaleAll.end(), q));
+                ps.push_back(q);
+            }
+            if (ok) consider(exact, t, ps);
+        }
+        for (int k = -3; k <= 3; ++k) {
+            std::vector<int> ps;
+            bool ok = true;
+            for (int p : base) {
+                const int q = stepShift(p, k);
+                ok = ok && q >= in.low && q <= in.high;
+                ps.push_back(q);
+            }
+            if (ok) consider(step, k, ps);
+        }
+        const Best* pick = exact.found && (!step.found || exact.hits >= step.hits) ? &exact : step.found ? &step : nullptr;
+        if (pick)
+            for (std::size_t i = 0; i < v.size(); ++i) v[i].pitch = pick->pitches[i];
+        std::vector<int> chosen;
+        for (const auto& n : v) {
+            statement.insert({n.start, n.pitch});
+            chosen.push_back(n.pitch);
+        }
+        out.insert(out.end(), v.begin(), v.end());
+        return chosen;
     }
     int lastPitchBefore(Tick t) const {
         const Note* best = nullptr;
@@ -205,8 +301,21 @@ struct Realiser {
 };
 }  // namespace
 
-Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng) {
+Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng, std::vector<bool>* frozen,
+                                  SentenceTheme* theme) {
     Realiser r{plan, in, startBar};
+    r.snap = in.param("chord_snap") >= 0.5;
+    // MG-621 owner amendment 2026-12-03: plans built from the sentence (a continuation unit) use the sentence design
+    // under chord_snap; a caller without a shared theme gets one for this plan only.
+    const bool design = r.snap && std::any_of(plan.units.begin(), plan.units.end(), [](const Unit& un) { return un.function == Function::Continuation; });
+    SentenceTheme localTheme;
+    if (design && !theme) theme = &localTheme;
+    if (design) {
+        r.callEnd = in.ctx.barTick(in.startBar + in.bars);
+        const auto sc = in.ctx.scale();
+        for (int p = 0; p <= 127; ++p)
+            if (theory::inScale(p, in.ctx.key.tonic, sc)) r.scaleAll.push_back(p);
+    }
     r.cands = scalePitches(in);
     if (withPc(r.cands, in.ctx.key.tonic).empty() || withPc(r.cands, dominantPc(in)).empty())
         return R::fail("phrase.infeasible", "the register holds no tonic or no dominant pitch for the cadences");
@@ -220,6 +329,115 @@ Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& i
     Material m2 = makeMaterial(rng, 2, plan.unitBars, beats, beat, -dir);
     const Material* mats[] = {&m0, &m1, &m2};
 
+    auto fragmentOf = [&](Tick s, Tick e) -> Result<Material> {
+        motif::Figure fig;
+        Tick half = (e - s) / 2;
+        fig.span = e - s;
+        std::size_t count = 0;
+        for (const auto& x : m0) {
+            fig.notes.push_back({x.degree, x.onset, x.duration, 84, false});
+            if (x.onset < half) ++count;
+        }
+        auto fr = motif::fragment(fig, 0, std::max<std::size_t>(1, count));
+        if (!fr) return fr.error();
+        Material frag;
+        for (const auto& x : fr.value().notes) frag.push_back({x.degree, x.onset, std::min(x.duration, half - x.onset)});
+        return frag;
+    };
+    constexpr int kFragmentKey = 3;
+    if (r.snap && !(design && theme->set)) {
+        // MG-621: one extra shift per material, chosen over all of its statements in this phrase (most strong-beat chord
+        // tones; all notes in the register when the unshifted material is; then the smallest shift, downwards first).
+        struct Placement { int key; Material m; int transpose; Tick s, e; };
+        std::vector<Placement> pls;
+        for (const auto& un : plan.units) {
+            Tick s = r.barTick(un.startBar), e = r.barTick(un.startBar + un.bars);
+            Tick bodyEnd = un.cadence != Cadence::None && !un.elided ? r.barTick(un.startBar + un.bars - 1) : e;
+            if (un.function == Function::Continuation) {
+                auto frag = fragmentOf(s, e);
+                if (!frag) return frag.error();
+                pls.push_back({kFragmentKey, frag.value(), 0, s, s + (e - s) / 2});
+                pls.push_back({kFragmentKey, frag.value(), -1, s + (e - s) / 2, bodyEnd});
+            } else if (un.function != Function::Cadential && un.material >= 0) {
+                pls.push_back({un.material, *mats[un.material], un.transpose, s, bodyEnd});
+            }
+        }
+        auto chordTone = [&](const Note& n) {
+            const ChordEvent* ch = in.ctx.chordAt(n.start);
+            return ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), theory::pc(n.pitch)) != ch->pitchClasses.end();
+        };
+        for (int key = 0; key <= kFragmentKey; ++key) {
+            // For a shift k: per material note j, the semitone change d (|d| <= 5, keeping every statement's note in the
+            // register) that makes the most strong-beat occurrences of note j chord tones (ties: smallest |d|, then down).
+            auto plan_k = [&](int k, std::vector<int>& d) {
+                std::vector<V> statements;
+                for (const auto& p : pls)
+                    if (p.key == key) statements.push_back(r.materialNotes(p.m, p.transpose + k, p.s, p.e, 84, false));
+                std::size_t len = 0;
+                for (const auto& v : statements) len = std::max(len, v.size());
+                d.assign(len, 0);
+                int total = 0;
+                for (std::size_t j = 0; j < len; ++j) {
+                    int bestHits = -1, bestD = 0, bestLeaps = 0;
+                    for (int m = 0; m <= 5; ++m)
+                        for (int dd : {-m, m}) {
+                            if (m == 0 && dd != 0) continue;
+                            int hits = 0, leaps = 0;  // leaps: steps to the neighbours (<= 2 semitones) the change turns into leaps
+                            bool ok = true;
+                            for (const auto& v : statements) {
+                                if (j >= v.size()) continue;
+                                Note n = v[j];
+                                n.pitch += dd;
+                                if (n.pitch < in.low || n.pitch > in.high) { ok = false; break; }
+                                if (isStrongBeat(in.ctx, n.start) && chordTone(n)) ++hits;
+                                if (j > 0) {
+                                    const int prev = v[j - 1].pitch + d[j - 1];
+                                    if (std::abs(v[j].pitch - v[j - 1].pitch) <= 2 && std::abs(n.pitch - prev) > 2) ++leaps;
+                                }
+                                if (j + 1 < v.size() && std::abs(v[j + 1].pitch - v[j].pitch) <= 2 && std::abs(v[j + 1].pitch - n.pitch) > 2) ++leaps;
+                            }
+                            if (ok && (hits > bestHits || (hits == bestHits && leaps < bestLeaps))) { bestHits = hits; bestD = dd; bestLeaps = leaps; }
+                        }
+                    d[j] = bestD;
+                    total += std::max(0, bestHits);
+                }
+                return total;
+            };
+            std::vector<int> bestDelta;
+            int bestK = 0, bestCt = plan_k(0, bestDelta);
+            for (int m = 1; m <= 3; ++m)
+                for (int k : {-m, m}) {
+                    std::vector<int> d;
+                    const int ct = plan_k(k, d);
+                    if (ct > bestCt) { bestCt = ct; bestK = k; bestDelta = d; }
+                }
+            r.shift[key] = bestK;
+            r.delta[key] = bestDelta;
+        }
+        if (design) {
+            // the first sentence of the engine call fixes the fitted basic idea (onsets relative to its start)
+            for (const auto& un : plan.units)
+                if (un.function == Function::BasicIdea && un.material == 0) {
+                    const Tick s = r.barTick(un.startBar), e = r.barTick(un.startBar + un.bars);
+                    V cell = r.materialNotes(m0, un.transpose + r.shift[0], s, e, 84, false);
+                    for (std::size_t j = 0; j < cell.size() && j < r.delta[0].size(); ++j) cell[j].pitch += r.delta[0][j];
+                    for (auto& n : cell) n.start -= s;
+                    theme->cell = cell;
+                    theme->set = true;
+                    break;
+                }
+        }
+    }
+    // The fragment of the shared basic idea: its first half, durations cut at the half.
+    auto themeFragment = [&](Tick half) {
+        V f;
+        for (const auto& n : theme->cell)
+            if (n.start < half) f.push_back({0, n.start, std::min(n.duration, half - n.start), n.pitch, 84});
+        if (f.empty() && !theme->cell.empty()) f.push_back(theme->cell.front());
+        return f;
+    };
+    std::vector<int> lastFragment;  // pitches of the previous fragment of this sentence (anti-loop)
+
     std::vector<int> phraseStarts;
     for (const auto& ps : plan.phrases) phraseStarts.push_back(ps.startBar);
     bool pendingElision = false;
@@ -229,27 +447,34 @@ Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& i
         bool cadenceHere = un.cadence != Cadence::None && !un.elided;
         Tick bodyEnd = cadenceHere ? r.barTick(un.startBar + un.bars - 1) : e;
         bool accent = std::find(phraseStarts.begin(), phraseStarts.end(), un.startBar) != phraseStarts.end();
-        if (un.function == Function::Continuation) {
+        if (design && theme->set && un.function == Function::Continuation) {
+            // sentence design: two fragments of the shared basic idea, each shifted for the chords, never a literal repeat
+            const Tick half = (e - s) / 2;
+            const V frag = themeFragment(half);
+            lastFragment = r.placeStatement(frag, s, s + half, false, nullptr);
+            lastFragment = r.placeStatement(frag, s + half, bodyEnd, false, &lastFragment);
+        } else if (design && theme->set && un.function == Function::Cadential) {
+            // sentence design: a third fragment replaces the approach line; a longer body keeps the approach for the rest
+            const Tick half = (e - s) / 2, fragEnd = std::min(s + half, bodyEnd);
+            if (fragEnd > s) lastFragment = r.placeStatement(themeFragment(half), s, fragEnd, false, lastFragment.empty() ? nullptr : &lastFragment);
+            int targetPc = un.cadence == Cadence::Authentic ? in.ctx.key.tonic : dominantPc(in);
+            if (bodyEnd > fragEnd) r.approach(fragEnd, bodyEnd, targetPc, un.startBar);
+            lastFragment.clear();
+        } else if (design && theme->set && un.material == 0) {
+            // sentence design: every basic idea and repetition restates the shared basic idea
+            r.placeStatement(theme->cell, s, bodyEnd, accent, nullptr);
+        } else if (un.function == Function::Continuation) {
             // continuation: the first half of the basic idea (MG-223 fragmentation), stated twice, the second a step lower
-            motif::Figure fig;
             Tick half = (e - s) / 2;
-            fig.span = e - s;
-            std::size_t count = 0;
-            for (const auto& x : m0) {
-                fig.notes.push_back({x.degree, x.onset, x.duration, 84, false});
-                if (x.onset < half) ++count;
-            }
-            auto fr = motif::fragment(fig, 0, std::max<std::size_t>(1, count));
-            if (!fr) return fr.error();
-            Material frag;
-            for (const auto& x : fr.value().notes) frag.push_back({x.degree, x.onset, std::min(x.duration, half - x.onset)});
-            r.placeMaterial(frag, 0, s, s + half, 84, false);
-            r.placeMaterial(frag, -1, s + half, bodyEnd, 84, false);
+            auto frag = fragmentOf(s, e);
+            if (!frag) return frag.error();
+            r.placeMaterial(frag.value(), 0, s, s + half, 84, false, kFragmentKey);
+            r.placeMaterial(frag.value(), -1, s + half, bodyEnd, 84, false, kFragmentKey);
         } else if (un.function == Function::Cadential) {
             int targetPc = un.cadence == Cadence::Authentic ? in.ctx.key.tonic : dominantPc(in);
             if (bodyEnd > s) r.approach(s, bodyEnd, targetPc, un.startBar);
         } else if (un.material >= 0) {
-            r.placeMaterial(*mats[un.material], un.transpose, s, bodyEnd, 84, accent);
+            r.placeMaterial(*mats[un.material], un.transpose, s, bodyEnd, 84, accent, un.material);
         }
         if (pendingElision) {
             // the previous phrase's cadence lands on this unit's first beat; the new phrase continues after it
@@ -262,6 +487,8 @@ Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& i
         if (un.cadence != Cadence::None && un.elided) { pendingElision = true; pendingType = un.cadence; }
         std::stable_sort(r.out.begin(), r.out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
     }
+    if (frozen)
+        for (const auto& n : r.out) frozen->push_back(r.statement.count({n.start, n.pitch}) > 0);
     return r.out;
 }
 
@@ -285,16 +512,22 @@ void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         Structure s = d.s;
-        addStrategy(r, makeInfo("phrase_" + structureId(s), d.name, "phrase", {TrackRole::Lead}, d.desc, d.prov, {{"unit_bars", 1, 4, 2, "bars per basic idea (plan unit)"}}),
+        addStrategy(r, makeInfo("phrase_" + structureId(s), d.name, "phrase", {TrackRole::Lead}, d.desc, d.prov, {{"unit_bars", 1, 4, 2, "bars per basic idea (plan unit)", true}, chordSnapParam()}),
                     [s](const StrategyInput& in, RandomStream& rng) -> R {
                         auto plan = makePlan(s, static_cast<int>(in.param("unit_bars")));
                         if (!plan) return plan.error();
+                        const bool snap = in.param("chord_snap") >= 0.5;
                         V out;
+                        std::vector<bool> frozen;
+                        SentenceTheme theme;  // MG-621 amendment: one basic idea per engine call (sentence design, snap only)
                         for (int b = in.startBar; b < in.startBar + in.bars; b += plan.value().totalBars) {
-                            auto part = realize(plan.value(), in, b, rng);
+                            auto part = realize(plan.value(), in, b, rng, snap ? &frozen : nullptr, snap ? &theme : nullptr);
                             if (!part) return part.error();
                             out.insert(out.end(), part.value().begin(), part.value().end());
                         }
+                        // MG-621: statements were shifted in realize (per material, or per statement in the sentence
+                        // design); the note snap handles the free notes.
+                        if (snap) snapStrongBeatsToChordTones(out, in.ctx, in.low, in.high, &frozen);
                         return out;
                     });
     }

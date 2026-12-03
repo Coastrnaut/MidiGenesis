@@ -1,0 +1,346 @@
+Thu Dec  3 13:55:21 UTC 2026
+$ python -I tests/scripts/mg_unittest_parallel.py tests/scripts/test_final_reconcile_round4.py
+===== worker 1/4: 3 cases, exit 0
+test_blocked_round4_feature_listed (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_blocked_round4_feature_listed) ... ok
+test_markdown_section_and_next_actions (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_markdown_section_and_next_actions) ... ok
+test_owner_checks_fixed_list_and_states (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_owner_checks_fixed_list_and_states) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 23.743s
+
+OK
+===== worker 2/4: 3 cases, exit 0
+test_complete_once_607_609_610_pass (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_complete_once_607_609_610_pass) ... ok
+test_no_round4_summary_without_declaration (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_no_round4_summary_without_declaration) ... ok
+test_owner_pending_subgates_never_counted_as_passed (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_owner_pending_subgates_never_counted_as_passed) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 22.204s
+
+OK
+===== worker 3/4: 3 cases, exit 0
+test_ledger_unchanged_by_round4_summary (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_ledger_unchanged_by_round4_summary) ... ok
+test_not_applicable_without_note_is_not_pass (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_not_applicable_without_note_is_not_pass) ... ok
+test_r4_scope_is_611_every_id_present (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_r4_scope_is_611_every_id_present) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 22.890s
+
+OK
+===== worker 4/4: 3 cases, exit 0
+test_live_like_state_is_incomplete_not_fail (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_live_like_state_is_incomplete_not_fail) ... ok
+test_owner_check_id_missing_from_ledger_is_r13 (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_owner_check_id_missing_from_ledger_is_r13) ... ok
+test_without_amendment_span_ends_at_610 (test_final_reconcile_round4.FinalReconcileRound4SummaryTest.test_without_amendment_span_ends_at_610) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 22.937s
+
+OK
+mg_unittest_parallel: test_final_reconcile_round4.py: 12 cases in 4 workers, 24.2 s: OK
+exit=0
+$ python -I tests/scripts/mg_unittest_parallel.py tests/scripts/test_final_reconcile_round3.py
+===== worker 1/4: 17 cases, exit 0
+test_all_passed_is_complete (test_final_reconcile_round3.FinalReconcileRound3Test.test_all_passed_is_complete) ... ok
+test_inconsistent_round3_count (test_final_reconcile_round3.FinalReconcileRound3Test.test_inconsistent_round3_count) ... ok
+test_readiness_summary_and_hold (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_summary_and_hold) ... ok
+test_round3_duplicate_ledger_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_duplicate_ledger_id) ... ok
+test_round3_name_mismatch (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_name_mismatch) ... ok
+test_round3_pass_unknown_revision (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_unknown_revision) ... ok
+test_round3_real_pass_with_mock_evidence (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_real_pass_with_mock_evidence) ... ok
+test_stale_index_and_owner_review_are_next_actions (test_final_reconcile_round3.FinalReconcileRound3Test.test_stale_index_and_owner_review_are_next_actions) ... ok
+test_duplicated_planned_id_is_an_error (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_duplicated_planned_id_is_an_error) ... ok
+test_extended_missing_round4_record_fails (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_extended_missing_round4_record_fails) ... ok
+test_ledger_never_modified (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_ledger_never_modified) ... ok
+test_release_candidate_pass_still_rejected (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_release_candidate_pass_still_rejected) ... ok
+test_round3_heading_in_archive (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_heading_in_archive) ... ok
+test_round3_out_of_order (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_out_of_order) ... ok
+test_round3_pass_without_checks (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_without_checks) ... ok
+test_round3_table_row_missing (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_table_row_missing) ... ok
+test_stale_index_and_owner_review_are_next_actions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_stale_index_and_owner_review_are_next_actions) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 83.368s
+
+OK
+===== worker 2/4: 17 cases, exit 0
+test_every_pending_round3_feature_listed (test_final_reconcile_round3.FinalReconcileRound3Test.test_every_pending_round3_feature_listed) ... ok
+test_index_freshness_not_checked_without_generators (test_final_reconcile_round3.FinalReconcileRound3Test.test_index_freshness_not_checked_without_generators) ... ok
+test_readiness_unavailable_reported (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_unavailable_reported) ... ok
+test_round3_heading_duplicated (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_heading_duplicated) ... ok
+test_round3_out_of_order (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_out_of_order) ... ok
+test_round3_pass_without_checks (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_without_checks) ... ok
+test_round3_table_row_missing (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_table_row_missing) ... ok
+test_without_round3_block_scope_is_301 (test_final_reconcile_round3.FinalReconcileRound3Test.test_without_round3_block_scope_is_301) ... ok
+test_every_pending_round3_feature_listed (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_every_pending_round3_feature_listed) ... ok
+test_extended_scope_610_with_four_rounds (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_extended_scope_610_with_four_rounds) ... ok
+test_readiness_integrity_errors_fail (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_integrity_errors_fail) ... ok
+test_require_complete_fails_while_round3_pending (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_require_complete_fails_while_round3_pending) ... ok
+test_round3_id_must_live_in_archive (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_id_must_live_in_archive) ... ok
+test_round3_owner_subgates_are_owner_actions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_owner_subgates_are_owner_actions) ... ok
+test_round3_passed_without_spec_dir (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_passed_without_spec_dir) ... ok
+test_round4_planned_not_errors_before_extend (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round4_planned_not_errors_before_extend) ... ok
+test_without_round3_block_scope_is_301 (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_without_round3_block_scope_is_301) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 82.935s
+
+OK
+===== worker 3/4: 17 cases, exit 0
+test_evidence_index_missing_file (test_final_reconcile_round3.FinalReconcileRound3Test.test_evidence_index_missing_file) ... ok
+test_ledger_never_modified (test_final_reconcile_round3.FinalReconcileRound3Test.test_ledger_never_modified) ... ok
+test_release_candidate_pass_still_rejected (test_final_reconcile_round3.FinalReconcileRound3Test.test_release_candidate_pass_still_rejected) ... ok
+test_round3_heading_in_archive (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_heading_in_archive) ... ok
+test_round3_owner_subgates_are_owner_actions (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_owner_subgates_are_owner_actions) ... ok
+test_round3_passed_without_spec_dir (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_passed_without_spec_dir) ... ok
+test_round_summaries_and_revisions (test_final_reconcile_round3.FinalReconcileRound3Test.test_round_summaries_and_revisions) ... ok
+test_write_check_round_trip_and_title (test_final_reconcile_round3.FinalReconcileRound3Test.test_write_check_round_trip_and_title) ... ok
+test_evidence_index_missing_file (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_evidence_index_missing_file) ... ok
+test_inconsistent_round3_count (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_inconsistent_round3_count) ... ok
+test_readiness_summary_and_hold (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_summary_and_hold) ... ok
+test_round3_duplicate_ledger_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_duplicate_ledger_id) ... ok
+test_round3_missing_ledger_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_missing_ledger_id) ... ok
+test_round3_pass_changed_log (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_changed_log) ... ok
+test_round3_pending_without_spec_dir_is_next_action (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pending_without_spec_dir_is_next_action) ... ok
+test_round_summaries_and_revisions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round_summaries_and_revisions) ... ok
+test_write_check_round_trip_and_title (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_write_check_round_trip_and_title) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 96.154s
+
+OK
+===== worker 4/4: 16 cases, exit 0
+test_evidence_index_missing_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_evidence_index_missing_id) ... ok
+test_readiness_integrity_errors_fail (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_integrity_errors_fail) ... ok
+test_require_complete_fails_while_round3_pending (test_final_reconcile_round3.FinalReconcileRound3Test.test_require_complete_fails_while_round3_pending) ... ok
+test_round3_missing_ledger_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_missing_ledger_id) ... ok
+test_round3_pass_changed_log (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_changed_log) ... ok
+test_round3_pending_without_spec_dir_is_next_action (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pending_without_spec_dir_is_next_action) ... ok
+test_scope_is_581_and_incomplete (test_final_reconcile_round3.FinalReconcileRound3Test.test_scope_is_581_and_incomplete) ... ok
+test_all_passed_is_complete (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_all_passed_is_complete) ... ok
+test_evidence_index_missing_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_evidence_index_missing_id) ... ok
+test_index_freshness_not_checked_without_generators (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_index_freshness_not_checked_without_generators) ... ok
+test_readiness_unavailable_reported (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_unavailable_reported) ... ok
+test_round3_heading_duplicated (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_heading_duplicated) ... ok
+test_round3_name_mismatch (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_name_mismatch) ... ok
+test_round3_pass_unknown_revision (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_unknown_revision) ... ok
+test_round3_real_pass_with_mock_evidence (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_real_pass_with_mock_evidence) ... ok
+test_scope_is_581_and_incomplete (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_scope_is_581_and_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 79.245s
+
+OK
+mg_unittest_parallel: test_final_reconcile_round3.py: 67 cases in 4 workers, 96.5 s: OK
+exit=0
+$ python -I tests/scripts/mg_unittest_parallel.py tests/scripts/test_final_reconcile.py
+===== worker 1/4: 14 cases, exit 0
+test_attribution_trailer_rejected (test_final_reconcile.FinalReconcileTest.test_attribution_trailer_rejected) ... ok
+test_check_scans_commits_after_report (test_final_reconcile.FinalReconcileTest.test_check_scans_commits_after_report) ... ok
+test_forbidden_wording_rejected (test_final_reconcile.FinalReconcileTest.test_forbidden_wording_rejected) ... ok
+test_ledger_name_mismatch (test_final_reconcile.FinalReconcileTest.test_ledger_name_mismatch) ... ok
+test_missing_plan (test_final_reconcile.FinalReconcileTest.test_missing_plan) ... ok
+test_next_actions_cover_pending_features (test_final_reconcile.FinalReconcileTest.test_next_actions_cover_pending_features) ... ok
+test_pass_without_native_check (test_final_reconcile.FinalReconcileTest.test_pass_without_native_check) ... ok
+test_pending_subgate_is_owner_action_not_error (test_final_reconcile.FinalReconcileTest.test_pending_subgate_is_owner_action_not_error) ... ok
+test_real_kind_with_mock_json_flag (test_final_reconcile.FinalReconcileTest.test_real_kind_with_mock_json_flag) ... ok
+test_real_pass_without_evidence (test_final_reconcile.FinalReconcileTest.test_real_pass_without_evidence) ... ok
+test_require_complete_passes_when_everything_landed (test_final_reconcile.FinalReconcileTest.test_require_complete_passes_when_everything_landed) ... ok
+test_round2_spec_dir_missing_for_blocked (test_final_reconcile.FinalReconcileTest.test_round2_spec_dir_missing_for_blocked) ... ok
+test_tag_present_rejected (test_final_reconcile.FinalReconcileTest.test_tag_present_rejected) ... ok
+test_write_commit_check_and_stale (test_final_reconcile.FinalReconcileTest.test_write_commit_check_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 66.393s
+
+OK
+===== worker 2/4: 13 cases, exit 0
+test_blocked_subgate_needs_note (test_final_reconcile.FinalReconcileTest.test_blocked_subgate_needs_note) ... ok
+test_check_without_report (test_final_reconcile.FinalReconcileTest.test_check_without_report) ... ok
+test_history_summary_counts (test_final_reconcile.FinalReconcileTest.test_history_summary_counts) ... ok
+test_ledger_out_of_order (test_final_reconcile.FinalReconcileTest.test_ledger_out_of_order) ... ok
+test_missing_plan_heading (test_final_reconcile.FinalReconcileTest.test_missing_plan_heading) ... ok
+test_nonzero_exit (test_final_reconcile.FinalReconcileTest.test_nonzero_exit) ... ok
+test_pass_without_revision (test_final_reconcile.FinalReconcileTest.test_pass_without_revision) ... ok
+test_real_evidence_digest_mismatch (test_final_reconcile.FinalReconcileTest.test_real_evidence_digest_mismatch) ... ok
+test_real_kind_with_mock_path (test_final_reconcile.FinalReconcileTest.test_real_kind_with_mock_path) ... ok
+test_release_hold_and_blocked_listed (test_final_reconcile.FinalReconcileTest.test_release_hold_and_blocked_listed) ... ok
+test_round1_bad_log_still_fails (test_final_reconcile.FinalReconcileTest.test_round1_bad_log_still_fails) ... ok
+test_round3_plan_does_not_replace_round2 (test_final_reconcile.FinalReconcileTest.test_round3_plan_does_not_replace_round2) ... ok
+test_tool_is_offline_and_never_publishes (test_final_reconcile.FinalReconcileTest.test_tool_is_offline_and_never_publishes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 46.946s
+
+OK
+===== worker 3/4: 13 cases, exit 0
+test_blocked_without_blocker_text (test_final_reconcile.FinalReconcileTest.test_blocked_without_blocker_text) ... ok
+test_clean_fixture_is_incomplete_and_lists_pending (test_final_reconcile.FinalReconcileTest.test_clean_fixture_is_incomplete_and_lists_pending) ... ok
+test_ledger_duplicate_id (test_final_reconcile.FinalReconcileTest.test_ledger_duplicate_id) ... ok
+test_mg135_pass_rejected (test_final_reconcile.FinalReconcileTest.test_mg135_pass_rejected) ... ok
+test_missing_round1_heading (test_final_reconcile.FinalReconcileTest.test_missing_round1_heading) ... ok
+test_not_applicable_without_reason (test_final_reconcile.FinalReconcileTest.test_not_applicable_without_reason) ... ok
+test_passed_feature_without_spec_dir (test_final_reconcile.FinalReconcileTest.test_passed_feature_without_spec_dir) ... ok
+test_real_evidence_missing_file (test_final_reconcile.FinalReconcileTest.test_real_evidence_missing_file) ... ok
+test_real_pass_with_build_kind_only (test_final_reconcile.FinalReconcileTest.test_real_pass_with_build_kind_only) ... ok
+test_report_makes_no_quality_claim (test_final_reconcile.FinalReconcileTest.test_report_makes_no_quality_claim) ... ok
+test_round1_revision_outside_history_is_reported_not_failed (test_final_reconcile.FinalReconcileTest.test_round1_revision_outside_history_is_reported_not_failed) ... ok
+test_round3_records_are_out_of_scope (test_final_reconcile.FinalReconcileTest.test_round3_records_are_out_of_scope) ... ok
+test_unknown_revision_round2 (test_final_reconcile.FinalReconcileTest.test_unknown_revision_round2) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 52.218s
+
+OK
+===== worker 4/4: 13 cases, exit 0
+test_changed_log (test_final_reconcile.FinalReconcileTest.test_changed_log) ... ok
+test_duplicated_table_row (test_final_reconcile.FinalReconcileTest.test_duplicated_table_row) ... ok
+test_ledger_missing_id (test_final_reconcile.FinalReconcileTest.test_ledger_missing_id) ... ok
+test_missing_log (test_final_reconcile.FinalReconcileTest.test_missing_log) ... ok
+test_mock_labelled_real_on_pending_subgate (test_final_reconcile.FinalReconcileTest.test_mock_labelled_real_on_pending_subgate) ... ok
+test_pass_without_checks (test_final_reconcile.FinalReconcileTest.test_pass_without_checks) ... ok
+test_pending_feature_without_spec_dir_is_next_action (test_final_reconcile.FinalReconcileTest.test_pending_feature_without_spec_dir_is_next_action) ... ok
+test_real_kind_with_fake_provider (test_final_reconcile.FinalReconcileTest.test_real_kind_with_fake_provider) ... ok
+test_real_pass_with_mock_kind (test_final_reconcile.FinalReconcileTest.test_real_pass_with_mock_kind) ... ok
+test_require_complete_fails_while_pending (test_final_reconcile.FinalReconcileTest.test_require_complete_fails_while_pending) ... ok
+test_round2_spec_dir_duplicated (test_final_reconcile.FinalReconcileTest.test_round2_spec_dir_duplicated) ... ok
+test_round3_state_never_fails (test_final_reconcile.FinalReconcileTest.test_round3_state_never_fails) ... ok
+test_unreadable_ledger (test_final_reconcile.FinalReconcileTest.test_unreadable_ledger) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 48.876s
+
+OK
+mg_unittest_parallel: test_final_reconcile.py: 53 cases in 4 workers, 66.8 s: OK
+exit=0
+$ python -I tests/scripts/mg_unittest_parallel.py tests/scripts/test_release_readiness.py
+===== worker 1/4: 10 cases, exit 0
+test_all_pass_is_go_but_release_hold (test_release_readiness.ReleaseReadinessTest.test_all_pass_is_go_but_release_hold) ... ok
+test_ci_qt_version_reported_as_context (test_release_readiness.ReleaseReadinessTest.test_ci_qt_version_reported_as_context) ... ok
+test_missing_log_rejected (test_release_readiness.ReleaseReadinessTest.test_missing_log_rejected) ... ok
+test_nonzero_exit_rejected (test_release_readiness.ReleaseReadinessTest.test_nonzero_exit_rejected) ... ok
+test_pass_without_checks_rejected (test_release_readiness.ReleaseReadinessTest.test_pass_without_checks_rejected) ... ok
+test_performance_blocker_is_no_go (test_release_readiness.ReleaseReadinessTest.test_performance_blocker_is_no_go) ... ok
+test_real_pass_with_mock_marker_rejected (test_release_readiness.ReleaseReadinessTest.test_real_pass_with_mock_marker_rejected) ... ok
+test_round4_area_absent_without_declaration (test_release_readiness.ReleaseReadinessTest.test_round4_area_absent_without_declaration) ... ok
+test_tag_rejected (test_release_readiness.ReleaseReadinessTest.test_tag_rejected) ... ok
+test_wrapped_owner_decision_bullet (test_release_readiness.ReleaseReadinessTest.test_wrapped_owner_decision_bullet) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.709s
+
+OK
+===== worker 2/4: 10 cases, exit 0
+test_blocked_non_owner_feature_is_no_go (test_release_readiness.ReleaseReadinessTest.test_blocked_non_owner_feature_is_no_go) ... ok
+test_ci_refused_is_no_go (test_release_readiness.ReleaseReadinessTest.test_ci_refused_is_no_go) ... ok
+test_missing_packaging_review_is_input_error (test_release_readiness.ReleaseReadinessTest.test_missing_packaging_review_is_input_error) ... ok
+test_older_ci_verdict_not_used (test_release_readiness.ReleaseReadinessTest.test_older_ci_verdict_not_used) ... ok
+test_pass_without_native_check_rejected (test_release_readiness.ReleaseReadinessTest.test_pass_without_native_check_rejected) ... ok
+test_real_pass_changed_evidence_rejected (test_release_readiness.ReleaseReadinessTest.test_real_pass_changed_evidence_rejected) ... ok
+test_real_pass_with_real_evidence_accepted (test_release_readiness.ReleaseReadinessTest.test_real_pass_with_real_evidence_accepted) ... ok
+test_round4_area_present_with_owner_subgates (test_release_readiness.ReleaseReadinessTest.test_round4_area_present_with_owner_subgates) ... ok
+test_tool_is_offline_and_never_publishes (test_release_readiness.ReleaseReadinessTest.test_tool_is_offline_and_never_publishes) ... ok
+test_write_check_and_stale (test_release_readiness.ReleaseReadinessTest.test_write_check_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.849s
+
+OK
+===== worker 3/4: 9 cases, exit 0
+test_changed_log_rejected (test_release_readiness.ReleaseReadinessTest.test_changed_log_rejected) ... ok
+test_failed_feature_makes_area_no_go (test_release_readiness.ReleaseReadinessTest.test_failed_feature_makes_area_no_go) ... ok
+test_nine_areas_reported (test_release_readiness.ReleaseReadinessTest.test_nine_areas_reported) ... ok
+test_owner_decisions_parsed (test_release_readiness.ReleaseReadinessTest.test_owner_decisions_parsed) ... ok
+test_pass_without_revision_rejected (test_release_readiness.ReleaseReadinessTest.test_pass_without_revision_rejected) ... ok
+test_real_pass_missing_evidence_rejected (test_release_readiness.ReleaseReadinessTest.test_real_pass_missing_evidence_rejected) ... ok
+test_release_candidate_pass_rejected (test_release_readiness.ReleaseReadinessTest.test_release_candidate_pass_rejected) ... ok
+test_round4_area_without_amendment_ends_at_610 (test_release_readiness.ReleaseReadinessTest.test_round4_area_without_amendment_ends_at_610) ... ok
+test_unknown_area_id_rejected (test_release_readiness.ReleaseReadinessTest.test_unknown_area_id_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.451s
+
+OK
+===== worker 4/4: 9 cases, exit 0
+test_check_without_report (test_release_readiness.ReleaseReadinessTest.test_check_without_report) ... ok
+test_missing_ledger_is_input_error (test_release_readiness.ReleaseReadinessTest.test_missing_ledger_is_input_error) ... ok
+test_no_ci_verdict_is_pending (test_release_readiness.ReleaseReadinessTest.test_no_ci_verdict_is_pending) ... ok
+test_owner_pending_listed_not_passed (test_release_readiness.ReleaseReadinessTest.test_owner_pending_listed_not_passed) ... ok
+test_pending_feature_makes_area_pending (test_release_readiness.ReleaseReadinessTest.test_pending_feature_makes_area_pending) ... ok
+test_real_pass_with_mock_kind_rejected (test_release_readiness.ReleaseReadinessTest.test_real_pass_with_mock_kind_rejected) ... ok
+test_report_makes_no_quality_claim (test_release_readiness.ReleaseReadinessTest.test_report_makes_no_quality_claim) ... ok
+test_round4_pending_member_makes_area_pending (test_release_readiness.ReleaseReadinessTest.test_round4_pending_member_makes_area_pending) ... ok
+test_unreadable_manifest_is_input_error (test_release_readiness.ReleaseReadinessTest.test_unreadable_manifest_is_input_error) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.225s
+
+OK
+mg_unittest_parallel: test_release_readiness.py: 38 cases in 4 workers, 9.3 s: OK
+exit=0
+$ python -I tests/scripts/mg_unittest_parallel.py tests/scripts/test_ledger_extend_round5.py
+===== worker 1/4: 10 cases, exit 0
+test_plan_fallback_matches_extend_spec_path (test_ledger_extend_round5.BindingTest.test_plan_fallback_matches_extend_spec_path) ... ok
+test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... ok
+test_unsupported_round (test_ledger_extend_round5.ExtendCliTest.test_unsupported_round) ... ok
+test_manifest_format_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_format_drift) ... ok
+test_missing_plan_id (test_ledger_extend_round5.ExtendRefusalTest.test_missing_plan_id) ... ok
+test_prior_ledger_without_amendment (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_without_amendment) ... ok
+test_round5_record_already_in_ledger (test_ledger_extend_round5.ExtendRefusalTest.test_round5_record_already_in_ledger) ... ok
+test_evidence_index_unchanged_before_extend (test_ledger_extend_round5.ReportsTest.test_evidence_index_unchanged_before_extend) ... skipped 'repository ledger already extended'
+test_release_readiness_both_states (test_ledger_extend_round5.ReportsTest.test_release_readiness_both_states) ... ok
+test_plan_has_five_documents (test_ledger_extend_round5.ValidatorScopeTest.test_plan_has_five_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 113.151s
+
+OK (skipped=1)
+===== worker 2/4: 10 cases, exit 0
+test_amend_round4_refused_after_round5 (test_ledger_extend_round5.ExtendCliTest.test_amend_round4_refused_after_round5) ... ok
+test_manifest_check_and_write (test_ledger_extend_round5.ExtendCliTest.test_manifest_check_and_write) ... ok
+test_duplicate_plan_id (test_ledger_extend_round5.ExtendRefusalTest.test_duplicate_plan_id) ... ok
+test_manifest_header_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_header_drift) ... ok
+test_out_of_order_plan_ids (test_ledger_extend_round5.ExtendRefusalTest.test_out_of_order_plan_ids) ... ok
+test_round4_extend_still_builds_29_records (test_ledger_extend_round5.ExtendRefusalTest.test_round4_extend_still_builds_29_records) ... ok
+test_simulated_extend_ok (test_ledger_extend_round5.ExtendRefusalTest.test_simulated_extend_ok) ... ok
+test_final_reconciliation_both_states (test_ledger_extend_round5.ReportsTest.test_final_reconciliation_both_states) ... ok
+test_appended_without_declaration (test_ledger_extend_round5.ValidatorScopeTest.test_appended_without_declaration) ... ok
+test_pre_extend_valid_with_round5_planned (test_ledger_extend_round5.ValidatorScopeTest.test_pre_extend_valid_with_round5_planned) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 351.316s
+
+OK
+===== worker 3/4: 10 cases, exit 0
+test_dry_run_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_dry_run_writes_nothing) ... ok
+test_refusal_writes_nothing (test_ledger_extend_round5.ExtendCliTest.test_refusal_writes_nothing) ... ok
+test_extend_never_changes_existing_records (test_ledger_extend_round5.ExtendRefusalTest.test_extend_never_changes_existing_records) ... ok
+test_manifest_record_drift (test_ledger_extend_round5.ExtendRefusalTest.test_manifest_record_drift) ... ok
+test_prior_ledger_incomplete (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_incomplete) ... ok
+test_round4_not_declared (test_ledger_extend_round5.ExtendRefusalTest.test_round4_not_declared) ... ok
+test_unknown_predecessor (test_ledger_extend_round5.ExtendRefusalTest.test_unknown_predecessor) ... ok
+test_handoff_both_states (test_ledger_extend_round5.ReportsTest.test_handoff_both_states) ... ok
+test_declared_beyond_plan (test_ledger_extend_round5.ValidatorScopeTest.test_declared_beyond_plan) ... ok
+test_round5_declared_but_not_appended (test_ledger_extend_round5.ValidatorScopeTest.test_round5_declared_but_not_appended) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 282.088s
+
+OK
+===== worker 4/4: 10 cases, exit 0
+test_extend_appends_32_pending_and_keeps_prior_records (test_ledger_extend_round5.ExtendCliTest.test_extend_appends_32_pending_and_keeps_prior_records) ... ok
+test_round4_extend_on_extended_ledger_refused (test_ledger_extend_round5.ExtendCliTest.test_round4_extend_on_extended_ledger_refused) ... ok
+test_later_predecessor (test_ledger_extend_round5.ExtendRefusalTest.test_later_predecessor) ... ok
+test_missing_dependency_line (test_ledger_extend_round5.ExtendRefusalTest.test_missing_dependency_line) ... ok
+test_prior_ledger_out_of_order (test_ledger_extend_round5.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ok
+test_round5_block_present (test_ledger_extend_round5.ExtendRefusalTest.test_round5_block_present) ... ok
+test_evidence_index_rounds (test_ledger_extend_round5.ReportsTest.test_evidence_index_rounds) ... ok
+test_owner_review_title_follows_declared_round (test_ledger_extend_round5.ReportsTest.test_owner_review_title_follows_declared_round) ... ok
+test_extended_valid (test_ledger_extend_round5.ValidatorScopeTest.test_extended_valid) ... ok
+test_round5_record_predecessor_drift (test_ledger_extend_round5.ValidatorScopeTest.test_round5_record_predecessor_drift) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 286.490s
+
+OK
+mg_unittest_parallel: test_ledger_extend_round5.py: 40 cases in 4 workers, 351.7 s: OK
+exit=0

@@ -1,0 +1,362 @@
+{
+ "reviewer": "independent-review-round2-b",
+ "date": "2026-12-03",
+ "scope": "Round-2 review of C04, C05, C06, C13: every link and contrary entry with revision 3 (12 links, 2 contrary entries), every reason's argument_note, and the revised claims. All 13 cached PDFs' sha256 recomputed and match (out/paper-cache and the docs/pdf copy). Identities via Crossref (6 DOIs) and OpenAlex (9 work IDs plus 2 searches for the ISMIR papers). Locators read in pdftotext extractions. Named review-round2-* so tools/integrate.py loads it after review-rereview-*.",
+ "links": [
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.18653/v1/2024.naacl-long.15",
+   "identity": "ok (Crossref: NAACL 2024 Vol 1, pp. 257-279, six authors match; OpenAlex W4401042992 lists the arXiv location; PDF header matches)",
+   "locator_checked": "yes (Sec 3 baselines on p. 260, Sec 3.1 results and Table 2 are on p. 261, not p. 260; Sec 3.4 Fig. 6; Sec 4 Fig. 7b)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Table 2 values confirmed: Trivia C.W. N=5 74.6 to 79.9, N=10 77.0 to 84.7; Self-Refine iter=1 uses three times more inferences (p. 260). Fig. 7b: SPP beats SPP-Fixed-Persona on all tasks, which isolates task-specific personas from the multi-turn self-feedback format. Caveats: SPP is one call but a much longer generation than standard prompting, so it is not equal-budget in tokens; the persona dialogue also includes self-critique; coverage is string-match of trivia answers in text, not music; benefit only for GPT-4 (Fig. 6). The reason's parenthesis ('evidence from code and symbolic-music agents') should now also say text tasks."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2405.09901",
+   "identity": "ok (arXiv 2405.09901 v1 header 'Published as a conference paper at ICLR 2024'; OpenAlex W4397028279 lists the ICLR location; authors match)",
+   "locator_checked": "yes (Sec 5.2 baselines, Sec 5.3 and Table 2 on p. 8)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Table 2 confirmed: chord ILS 1.32 vs 0.52/0.68, accompaniment 1.19 vs 0.61/0.74; melody rhythm 1.49 vs Transformer-XL 1.71 (conceded). Directness lowered from direct to indirect: the 'plan' is a learned symbolic reduction consumed by jointly trained diffusion stages, not a role or agent handoff; ILS is the authors' own latent-similarity metric; the Polyffusion 'ablation' also differs in generation procedure (inpainting). It supports 'upstream structural plan conditions downstream realization' in symbolic music by analogy only."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2610.07261",
+   "identity": "ok (OpenAlex W7220969396: title, 2026, single author Sumanyu Muku, arXiv only; PDF header arXiv:2610.07261v1 5 Oct 2026; not peer reviewed)",
+   "locator_checked": "yes (Sec 5, Sec 6.1-6.2, Tables 2-3, Fig. 2, Sec 9)",
+   "finding_accurate": "yes (numbers match: CTSR 1/9, 4/9, 9/9; conflicts 13, 12, 0; live 1.00 Opus K=15, 1.00 GPT-5-Codex K=5, 0.60 Haiku K=5), but incomplete",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Only direct test of the replaced reason, and weak: (1) Tier A agent edits are scripted and an agent takes the coordinated edit exactly when reassigned by the planner (Sec 5, Sec 9), so 9/9 and 0 conflicts are largely by construction given hand-declared scopes (Sec 4 claim is 'by construction'). (2) The live arm gives the consumer the exact contract migration while the reactive warning is deliberately vague; the author states the live result supports the combined intervention, not scheduling alone (Sec 6.2, Sec 8), and calls the C0 failure an information gap. (3) Sec 6.1: on sequential dependency scenarios reactive detection ties the planner; the advantage is specific to concurrency. (4) Single-author industry preprint, hand-built scenarios, K=5 pilots. It does show the core mechanism (declared scopes and dependencies flag conflicting items before edits, reassigned set R), which is what the reason says. Count it, but it should not carry the reason alone."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/icse.2013.6606619",
+   "identity": "ok (Crossref: ICSE 2013, pp. 732-741, Kasi and Sarma; OpenAlex W2297048691 venue label says ICSE-Companion, Crossref container is the main ICSE proceedings; PDF footer p. 732 matches)",
+   "locator_checked": "yes (Sec I, Table I, Sec VII Tables III-IV, Sec VIII)",
+   "finding_accurate": "partly",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Not countable. In the evaluation the conflicts were not exposed by Cassandra: they were identified by retrospectively integrating the actual history and then encoded as precedence constraints (Sec VII.A). The solver then found orders that would avoid most of those known conflicts, but the reordered histories could not be integrated because tasks were functionally dependent (Sec VII.A, Sec VIII Internal), so 'avoided' is a prediction; the paper's goal is feasibility (solver time). The worker's finding ('identified which tasks would conflict') therefore overstates what was shown. What Cassandra does support is the 'whereas' half (Table I: merge conflicts 7.6-19.3% of merges, resolution averages of days), which Brun already covers. Its use as a contrary entry is fine."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/tse.2013.28",
+   "identity": "ok (Crossref: IEEE TSE 39(10):1358-1375, 2013, four authors match; PDF is the author copy)",
+   "locator_checked": "yes (Sec 4.1-4.3, Figs. 4-6, pp. 1361-1362)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: 16% of merges textual conflicts; in Git, Perl5 and Voldemort 33% of the 399 clean textual merges led to build or test conflicts; textual conflicts persisted 3.2 days and 18.3 changesets on average (medians 0.7 days, 6). It supports only the second clause of the reason (conflicts left to integration persist unseen and surface late). The remedy it studies, speculative merging (Crystal), is early detection, i.e. the reactive arm in NP-Bench's terms, not scheduling; retrospective. Counted as indirect support of the contrast, not of the scheduling mechanism."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1371/journal.pone.0193562",
+   "identity": "ok (Crossref: PLOS ONE e0193562, 20 Mar 2018, Ye, Ye, Liu; OpenAlex W2729275717)",
+   "locator_checked": "yes (Sec 5.1.4 is on p. 14, Sec 5.2.2 and Fig. 12 on pp. 17-21; recorded page range slightly off)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Not countable for this reason. The intervention is a workspace-awareness visualisation of ongoing edits, which is exactly the reactive detection that the replaced reason contrasts with scheduling; it is not an explicit schedule of scopes, dependencies or merge order. The effect test is weak: 5 treatment vs 7 control pairs (24 students, unequal groups after a setup failure), Mann-Whitney U = 4.5 against a critical value of 5, analysis from videos. The anecdote that one control team avoided conflicts by agreeing a task order up front is closer to the reason but is a single case. The argument note's paraphrase ('making concurrent work visible') concedes the mismatch."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.1109/icst.2019.00020",
+   "identity": "ok (Crossref: ICST 2019, pp. 102-113, six authors match; OpenAlex W2905489084 lists the arXiv 1812.07283 location read here)",
+   "locator_checked": "yes (Sec IV.C with Fig. 3 and Table IX; Sec IV.D, Table X, Fig. 4)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Table X confirmed: kPAR correct/plausible 18/49 (Normal FL) vs 36/55 (Line Assumption); Sec IV.C: tools produced test-passing patches at non-faulty locations. Directness lowered to indirect: the contrast is oracle location vs ranked suspicious locations for a template-based APR tool, not unrestricted vs confined revision by an LLM; part of the gain is search efficiency (timeouts, ranking), not avoided damage to correct code. It supports the second half of the reason (changes at a correctly identified location fix more with fewer overfitting patches), with an oracle location."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2304.05128",
+   "identity": "ok (arXiv 2304.05128 v2; OpenAlex W4365205411 lists the ICLR location; authors match)",
+   "locator_checked": "yes (Sec 5 setup p. 7 'maximum ... 10 ... mostly end within 3 turns'; Sec 5.2.1 p. 9 with Fig. 6a; Appendix C.1, Fig. 8a)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: one turn typically sufficient on Spider, later turns within 0.1%; TransCoder major gain from the first turn (about 12 points). The 'within 3 turns' statement is an unquantified author remark, as the worker notes. Code/SQL with execution feedback only."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:1511.01844",
+   "identity": "ok (arXiv 1511.01844 v3 header 'Published as a conference paper at ICLR 2016'; OpenAlex W2099057450, year 2015 for the arXiv record; authors match)",
+   "locator_checked": "yes (Abstract; Sec 3.2; Sec 3.3; Sec 4)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Abstract and Sec 3.2: log-likelihood, Parzen estimates and sample quality are largely independent for high-dimensional data; evaluate for the intended application. Images and constructed examples; supports 'each metric captures a selected construct' by analogy for generative models in general."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "ismir:2004-000240",
+   "identity": "ok (ISMIR 2004 archive PDF; OpenAlex W1801907668 (Zenodo record) matches title, year and both authors; record the OpenAlex ID / Zenodo DOI in the link)",
+   "locator_checked": "yes (Sec 3 features; Sec 6 and Fig. 2)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: 109 features, 950 MIDI files, five-fold CV, 98% root and 90% leaf. Directness lowered to indirect: classification accuracy with GA-selected weighted feature subsets shows that joint feature distributions differ across genres, not that each individual metric's distribution does, and no per-feature distributions are reported (the worker's limitation says so). Possible source confounds in the 2004 MIDI collection."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2201.03544",
+   "identity": "ok (arXiv 2201.03544 v2; OpenAlex W4226251505 lists the ICLR location; authors match)",
+   "locator_checked": "yes (Sec 3.2 and Table 1 caption: 5 misalignments, 4 phase transitions; Sec 4, Fig. 2)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "RL control with author-designed misspecified proxies; supports proxy exploitation under increasing optimisation power. Four of nine proxies harmless (conceded)."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "ismir:2011-000023",
+   "identity": "ok (ISMIR 2011 proceedings pp. 597-602 per page footers; OpenAlex W2136449711 (Zenodo record) matches title, year and four authors)",
+   "locator_checked": "yes (Sec 4 and Fig. 1 p. 599; Sec 5 and Fig. 2 pp. 599-600)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value (also identical copy in docs/pdf); text extracted with pdftotext and the locator read",
+   "notes": "Confirmed: 57% (AG Broad) and 54% (AG Fine) of pairs significant with 100 queries; about 3-4% stability conflicts at 40+ queries, more below; no significant difference reversed sign. Music evaluation, but audio retrieval with human judgments rather than symbolic metrics; covers uncertainty only, not missingness."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/icse.2013.6606619",
+   "verdict": "accurate",
+   "notes": "Abstract and Sec I do say awareness tools find conflicts early but resolution is still post hoc. Weak as contrary: it argues against detection-only tools, i.e. for scheduling; its real bearing (exposing a conflict is not preventing it) is valid but minor. Listing the same work as support and contrary is confusing; keep it as contrary only."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
+   "verdict": "accurate",
+   "identity": "ok (Crossref: Findings of ACL 2026, pp. 29677-29694, Cheng et al., 7 authors); cached PDF sha256 matches",
+   "notes": "Table 1 (p. 29679) confirmed: number-indexed diffs average 14.07-37.66 pass@1 vs 57.07 for full code; content diffs 45.68/54.43 still below. Bearing correctly stated; it is the strongest contrary for C05-R2 and is properly conceded in the argument note."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C04-R1",
+   "verdict": "acceptable with one overstatement",
+   "comment": "'SPP shows [role partitioning] can live inside one agent at no extra budget' is overstated: SPP is one call but a long simulated dialogue, so it uses more tokens than standard prompting; say 'without extra agents or calls'. Otherwise the concession that the evidence supports role prompts, not separate agents, is accurate and important."
+  },
+  {
+   "reason": "C04-R2",
+   "verdict": "acceptable with qualification",
+   "comment": "Whole-Song's 'far better phrase-level structure' holds for chord and accompaniment ILS (authors' own metric), not melody rhythm; its plan is a learned reduction in a diffusion cascade, not a role handoff. Say 'by analogy'. The plan-adherence concession is good."
+  },
+  {
+   "reason": "C04-R3",
+   "verdict": "sound",
+   "comment": "No new links; narrowing matches the evidence."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "overstated",
+   "comment": "Three of four characterisations go beyond the sources: Cassandra did not expose conflicts (they were taken from retrospective integration and its avoided counts are unverified predictions); TeamWATCH tests awareness, which is the reactive alternative, not scheduling; NP-Bench's live result is the combined effect of up-front timing plus exact contract information against a deliberately vague warning, and its scripted tier is by construction. Brun is accurately described. The concessions at the end are good, but the note should say that the scheduling mechanism rests on one single-author preprint, and that reactive detection tied the planner on sequential dependencies (NP-Bench Sec 6.1)."
+  },
+  {
+   "reason": "C05-R1",
+   "verdict": "sound",
+   "comment": "No new links; accurate."
+  },
+  {
+   "reason": "C05-R2",
+   "verdict": "sound",
+   "comment": "Cheng et al. correctly added and conceded; the proposed framing (edits anchored to tool-resolved bar ranges and identifiers, not model-written offsets) follows from the contrary evidence. Two links only."
+  },
+  {
+   "reason": "C05-R3",
+   "verdict": "sound",
+   "comment": "Accurate."
+  },
+  {
+   "reason": "C05-R4",
+   "verdict": "sound",
+   "comment": "Accurate; step-attribution weakness conceded."
+  },
+  {
+   "reason": "C06-R1",
+   "verdict": "sound",
+   "comment": "Accurate."
+  },
+  {
+   "reason": "C06-R2",
+   "verdict": "acceptable",
+   "comment": "Liu et al. compares an oracle location with ranked suspicious locations in template APR, not unrestricted with confined revision; the note's 'confining edits to the known faulty lines doubles correct fixes' is numerically right, and the oracle caveat is stated."
+  },
+  {
+   "reason": "C06-R3",
+   "verdict": "sound",
+   "comment": "Self-Debug's turn evidence is accurately described; concession to Reflexion/debate is fair."
+  },
+  {
+   "reason": "C06-R4",
+   "verdict": "sound",
+   "comment": "Accurate."
+  },
+  {
+   "reason": "C13-R1",
+   "verdict": "sound",
+   "comment": "Theis et al. accurately described (high-dimensional data, images)."
+  },
+  {
+   "reason": "C13-R2",
+   "verdict": "slightly overstated",
+   "comment": "McKay and Fujinaga show that feature sets jointly separate genres, not that each metric's distribution differs; 'metric distributions are genre- and corpus-specific' rests on Yang and Lerch and MusPy for per-metric distributions."
+  },
+  {
+   "reason": "C13-R3",
+   "verdict": "sound",
+   "comment": "Accurate, including the four harmless proxies."
+  },
+  {
+   "reason": "C13-R4",
+   "verdict": "sound",
+   "comment": "Accurate; missingness evidence still non-music, as stated."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "countable_links": 4,
+   "direct": 1,
+   "comment": "ComposerX, ChatDev, Self-collaboration (prior) plus SPP (direct). None budget-matched in tokens."
+  },
+  {
+   "id": "C04-R2",
+   "countable_links": 3,
+   "direct": 0,
+   "comment": "MetaGPT, Self-collaboration (prior) plus Whole-Song (indirect, learned plan)."
+  },
+  {
+   "id": "C04-R3",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Unchanged in revision 3."
+  },
+  {
+   "id": "C04-R4",
+   "countable_links": 2,
+   "direct": 1,
+   "comment": "NP-Bench (direct, weak) and Brun (indirect, contrast half only). Cassandra and TeamWATCH partial. Passes the gate at the minimum; the scheduling mechanism itself rests on one single-author preprint."
+  },
+  {
+   "id": "C05-R1",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C05-R2",
+   "countable_links": 2,
+   "direct": 1,
+   "comment": "Unchanged; new contrary (Cheng et al.) verified."
+  },
+  {
+   "id": "C05-R3",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C05-R4",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C06-R1",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C06-R2",
+   "countable_links": 3,
+   "direct": 0,
+   "comment": "Huang, Tyen (prior) plus Liu et al. (indirect, oracle location)."
+  },
+  {
+   "id": "C06-R3",
+   "countable_links": 3,
+   "direct": 3,
+   "comment": "CRITIC, Self-Refine plus Self-Debug."
+  },
+  {
+   "id": "C06-R4",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C13-R1",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Lerch survey, Yang and Lerch plus Theis (indirect)."
+  },
+  {
+   "id": "C13-R2",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Yang and Lerch, MusPy plus McKay and Fujinaga (lowered to indirect)."
+  },
+  {
+   "id": "C13-R3",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Gao, Sequence Tutor plus Pan (indirect)."
+  },
+  {
+   "id": "C13-R4",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Agarwal, Sterne plus Urbano (direct, music, uncertainty only)."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C04",
+   "comment": "Round-2 review. C04-R4 replacement: legitimate rather than goalpost-moving, since the new wording returns close to the original reason ('explicit scheduling reveals conflicts'), narrowed to declared conflicts and honestly labelled as software and coding-agent evidence; the retired revision-1 drift is not revived. But it passes the because test only weakly: scheduling is a condition for making parallel role-split agents integrate cleanly, not a reason specialised agents beat a single agent, and a single agent writing tracks sequentially has no concurrent conflicts to schedule; NP-Bench has no single-agent arm. Revised claim: change 'supported from software engineering and one preprint' to 'from one single-author preprint on parallel coding agents, with software-engineering evidence only that unscheduled conflicts persist', and add that scheduling is a precondition for, not evidence of, a multi-agent benefit. Elsewhere the revised claim is appropriately cautious."
+  },
+  {
+   "id": "C05",
+   "comment": "Round-2 review: revised claim unchanged and consistent with the evidence; Cheng et al. supports the clause that the advantage depends on anchoring."
+  },
+  {
+   "id": "C06",
+   "comment": "Round-2 review: revised claim unchanged and accurate; the untested aesthetics half is correctly stated as untested."
+  },
+  {
+   "id": "C13",
+   "comment": "Round-2 review: revised claim accurate. Each reason now has three countable links; music-specific direct evidence for R3 is still only Sequence Tutor, and R4 missingness is non-music."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C04",
+   "reason": "C04-R4",
+   "work_key": "arxiv:2610.07261",
+   "locator": "Sec 6.1; Sec 8",
+   "finding": "On sequential dependency scenarios reactive detection and the planner tie; the planner's advantage appears only under concurrent contention.",
+   "bearing": "Explicit scheduling beats detection only when work is truly concurrent; for a sequential plan-to-realization pipeline (as in C04-R2) it adds nothing over detection."
+  }
+ ]
+}

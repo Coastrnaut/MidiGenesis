@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 630: governance.ledger_extend_round5_negative
+    Start 627: governance.ledger_extend_negative
+1/2 Test #627: governance.ledger_extend_negative ..........   Passed  427.96 sec
+2/2 Test #630: governance.ledger_extend_round5_negative ...   Passed  443.31 sec
+
+100% tests passed out of 2
+
+Total Test time (real) = 443.52 sec
+
+C:\GIT\MidiGenesis\.claude\worktrees\slot-3>

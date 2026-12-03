@@ -1,0 +1,271 @@
+{
+ "reviewer": "independent-review-round5-C03",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C03 (RP-046..RP-049, RP-120) after commit 472bee72, which applied review-round4-C03.json: the replaced C03-R3 (checkability of written constraints) reviewed as a new reason with its three links (Liu and Tang 2026, Prismriver, ComposerX Sec 4), its contrary entry, its no_direct_search trail and the 15-query gap search in search-log-C03.jsonl; every other round-4 fix (MorpheuS R1 relabel and Sec 7.1, MusicAgent to closest_work, rule-guided diffusion, MUS-ROVER, Wiafe-Franti, Dash-Agres, AffectMachine F = 11, Guo Fig. 3, Atil Sec 8.1, ChatMusician and MIDI-LLM, ComposerX and Zhou claim_contrary, FID Lottery bearing, displaced R3, music_domain); argument_note R3 and argument-nodes/C03.md. Sorts after review-round4-C03.json, so its link verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity: Crossref works/10.1145/3830435.3830954 (Prismriver: FARM '26 proceedings pp.47-58, Aniva and Wang, issued 2026-08-24); DataCite dois/10.48550/arxiv.2609.23665 (Liu and Tang 2026; no IsVersionOf/published relation) and dois/10.48550/arxiv.2606.19936 (Aniva and Wang 2026, IsVersionOf 10.1145/3830435.3830954). OpenAlex tried once with the bearer header: HTTP 429, so not used. sha256 of C:/GIT/MidiGenesis/docs/pdf copies recomputed: arxiv-2609.23665.pdf 85a7f5a5..., arxiv-2606.19936.pdf 927fd441..., arxiv-2404.18081.pdf 2d03b3ea..., all equal to the records. Text extracted with pdftotext -layout and per page; every R3 locator read by the reviewer (Liu-Tang Abstract/Fig. 1 p.1, Sec 3.2 and Table 1 p.3, Sec 5.2-5.3, Tables 2-3 p.6, Fig. 5 p.7, Sec 6 and Limitations p.8, App. C.1, App. D.20 and Table 52 p.35; Prismriver Abstract, Sec 1, Sec 5.1 p.7, Listings 10-12 and Sec 5.1.2 p.8, Sec 6 p.9; ComposerX Sec 3.3 and Sec 4 p.8). The search trail was re-run: the three 'invalid client filter' DataCite queries and the three 'strict match' ones were each repeated with client-id=arxiv.content and with prefix=10.48550 (all 0 both ways; client arxiv.content exists and the same filter returns 8 hits for 'music generation verifiable'). Four arXiv API queries (https, 4 s apart) checked for missed works. All other round-4 fixes checked by a field-level diff of C03.json at 472bee72^ and 472bee72 against review-round4-C03.json.",
+ "links": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round5-C03",
+   "identity": "ok (DataCite: arXiv 2609.23665, Liu and Tang 2026, v3 13 Oct 2026; preprint, no published version found)",
+   "locator_checked": "yes (Abstract and Fig. 1 p.1; Sec 3.2 and Table 1 p.3; App. C.1; Sec 5.2 p.6; App. D.20 and Table 52 p.35)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.23665.pdf sha256 85a7f5a5... matches",
+   "notes": "Verified: 32 constructed scores all verdicts correct; six single-property mutations each flip only the targeted verdict; meter check agrees on all 400 IrishMAN tunes (App. C.1); Llama-3.1-70B 0.630 at k = 1 vs 0.044 at k = 4 (Table 52, p.35). Direct for what it measures on symbolic music: written constraints decided mechanically and reliably on output (the 32 constructed scores are output realised from fixed property values), and zero-shot LLMs missing accumulated constraints. Not measured: any procedural engine's output. Three fixes: (1) locator: Table 52 is in App. D.20, PDF p.35; Sec 5.2 is p.6. (2) The k-slices pool different suites and family mixes (Fig. 1 caption); on the Mixed suite alone Llama-3.1-70B falls 0.720 -> 0.050 (App. D.20; n = 40 at k = 4), so the drop is robust but its size is confounded; add to limitations. (3) Do not generalise one model to 'LLMs': every zero-shot model in Table 52 met at most 0.089 of four-constraint items (Qwen3-4B 0.016, Qwen3-32B 0.083, MiniMax-M3 0.089), which is the accurate general statement."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1145/3830435.3830954",
+   "reviewer": "independent-review-round5-C03",
+   "identity": "ok (Crossref: FARM '26, Proceedings of the 14th ACM SIGPLAN FARM workshop, pp.47-58, 2026, Aniva and Wang; DataCite arXiv 2606.19936 IsVersionOf this DOI)",
+   "locator_checked": "yes, page numbers wrong",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2606.19936.pdf (arXiv v2) sha256 927fd441... matches",
+   "notes": "Sec 5.1.2 says a composition's adherence to counterpoint rules can be proven as a theorem, and Music Tools (SMT) and Mezzo (types) enforce rules; the FirstSpecies predicate and isFirstSpecies Prop are in Listing 12. Design demonstration only: no measurement, and the main text does not show a proof for the output of formCounterpoint (proof examples are deferred to Listing 19, App. B). Indirect is correct. Locator fix: Sec 5.1 is PDF p.7, Listings 10-12 and Sec 5.1.2 are PDF p.8, Sec 6 is PDF p.9 (record says pp.6-7)."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "reviewer": "independent-review-round5-C03",
+   "identity": "ok (DataCite arXiv 2404.18081, as in round 4; ISMIR 2024 per venue)",
+   "locator_checked": "yes (Sec 4 Discussion, PDF p.8)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2404.18081.pdf sha256 2d03b3ea... matches",
+   "notes": "Range violation despite directives (contrabass, C2-F4) and imperfect translation of instructions into ABC confirmed. It supports only the 'LLMs writing notes directly miss explicit constraints' half of R3, qualitatively ('occasionally', no rate), not checkability. Fixes: locator is 'Sec 4 Discussion' (a list of advantages and limitations), not 'Sec 4 Limitations'; add the same page's counter to counterevidence: under 'Controllability' the authors say tempo, key, time signature, chord progression and instrumentation were adeptly translated into ABC, so basic directives were mostly met."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 5.3 and Table 2 p.6; Table 3 p.6; Fig. 5 p.7; Sec 6 p.8)",
+   "accurate": "yes, but incomplete",
+   "notes": "0.160 -> 0.797 (Direct GRPO, Mixed) and surpassing all zero-shot baselines confirmed. 'Best-of-k reranking also raised compliance' is right but omits the number that bears most on a training-free claim: verifier reranking of the untrained Qwen3-4B reached 0.393 with 8 samples (Table 3) and 0.637 with 64 (Fig. 5, Sec 5.3), a training-free LLM-plus-checker route that needs no procedural engine; the authors conclude selection does not substitute for training. Record both numbers in finding and bearing: they cut both ways (checking needs no engine; training-free checking of an LLM stays well below 1.0). Using the same preprint as the sole direct link and as the main contrary is legitimate (different findings) but means R3's direct support and its strongest counter rest on one unreviewed two-author preprint; say so in the note."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.48550/arxiv.2402.14285",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Finding now says lowest rule loss for 2 of 3 rules (DPS-NN lower on pitch histogram, 0.001 vs 0.003), 'random pitch' marked as the authors' hypothetical with the measured version in Tables 12-13; bearing rewritten accordingly."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.48550/arxiv.1606.05572",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Locator Sec 4 and Figs 1-2 now PDF pp.3-4."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3934/aci.2023003",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Bearing rescoped to the field (Wallis and AffectMachine not among the 18); Sec 5 (structure manipulated in none of 18) added."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1145/3672554",
+   "accurate": "partly (one leftover)",
+   "notes": "Locator (Sec 4.1 pp.9-12, Table 1 p.15), mixed bearing and the limitation 'reviewer re-count: 8 of 18' applied. Leftover: the finding field still says 'count by the red team from the extracted table'; replace with 'reviewer re-count, round 4'."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.48550/arxiv.2010.06230",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Fig. 3 (pp.6-7) added for the interaction clause."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2408.04667",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Key aligned with C01; locator extended to Fig. 1, Sec 5.1, Sec 8.1; bearing states that local unoptimised inference was deterministic. The finding field itself still omits Sec 8.1 (only the bearing has it); acceptable."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2606.20536",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Bearing no longer tempers Yuan/Atil. But this contrary entry (revision 3) has no source_url and no cache_sha256; the same work's R4 link has both, so copy them."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.52202/085713-5653",
+   "accurate": "yes",
+   "notes": "Unchanged by this commit. Revision-3 contrary entry without source_url or cache_sha256: add them (Yuan et al. arXiv v2 PDF). Its bearing still carries the 'task-dependent' FID-Lottery nuance that the argument_note and the FID entry now reject for long LLM plans; trim it to match."
+  },
+  {
+   "reason": "claim",
+   "work_key": "acl:2024.findings-acl.373",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "work_key aligned with C01 (acl:2024.findings-acl.373)."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2511.03942",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "14.8% stated as pooled over three systems; user-study baselines named (AMT and text-ablated MIDI-LLM); bearing says text control plus adaptation."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Tie with MuseCoco and win over text2music (0.56, Sec 3.3) and the Sec 4 range violations recorded; bearing 'cuts both ways'. Still keyed and labelled as arXiv preprint although the venue is ISMIR 2024 (round-4 consistency note not applied)."
+  },
+  {
+   "reason": "claim",
+   "work_key": "doi:10.48550/arxiv.2407.21531",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "GPT-4 figures attributed to ChatMusician (Table 2 caption); AB-form failure described as one illustrative example."
+  },
+  {
+   "reason": "displaced C03-R3",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "accurate": "yes (round-4 fix applied)",
+   "notes": "Kept with the displaced reason; bearing says two corpus-trained statistical models. All six old R3 links and the Yin contrary are preserved under displaced_reasons; MusicAgent is in closest_work with the EMNLP demo DOI and directness indirect."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2604.18489",
+   "title": "Aligning Language Models for Lyric-to-Melody Generation with Rule-Based Musical Constraints",
+   "access": "abstract_only (reviewer, arXiv API)",
+   "why": "Rule-based musical constraints are used to build preference data and align an LLM (DPO then KTO), which 'substantially reduces rule violations'; a second instance of 'written checks train the LLM instead of realising notes procedurally' (contrary), and its SFT model's 'constraint violation' supports the LLM-failure half. Not screened in C03; verify full text before use."
+  },
+  {
+   "claim": "C03",
+   "work_key": "arxiv:2605.13431",
+   "title": "Text2Score: Generating Sheet Music From Textual Prompts",
+   "access": "abstract_only (reviewer, arXiv API)",
+   "why": "An LLM orchestrator writes a structured bar-wise plan (instruments, key, metre, harmony) and a trained execution model realises it in ABC; the abstract reports it outperforms a pure LLM agentic framework and three end-to-end baselines, including on prompt adherence. This is the closest measured test of 'LLM plan + realiser vs LLM-only' found, with a trained rather than procedural realiser: it belongs in closest_work and claim_contrary (training is again the measured route), and the gaps/counterargument wording should name it. It surfaced in the logged DataCite query 'LLM music constraints' and was dismissed as 'no checking study', a screening miss at claim level; it is absent from screening-C03.csv."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Unchanged since round 4: JAIR, ACM survey, MorpheuS (indirect for R1, Sec 7.1 counter now in counterevidence)."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Unchanged: MorpheuS, Wallis, Agres, Aspromallis (round-3/4 review directness direct). AffectMachine F = 11 added correctly. Braga and MeloForm not counted."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "New reason: Liu and Tang 2026 (direct, preprint), Prismriver (indirect, design), ComposerX Sec 4 (indirect, qualitative). Passes the 2-link gate, but the only direct link is one unreviewed preprint that is also the main contrary, and no link measures a procedural engine. See argument_notes for the restatement problem."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Unchanged: Henderson, Bouthillier, Dodge, FID Lottery, Gui, Retkowski; none direct."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is still stale for C03 (it lists the old R3 links JAIR, Briot and Carnovalini, JAIR and the ACM survey as direct, Wallis and Agres as indirect, and lacks Aspromallis, Gui, Retkowski and the new R3 links). Simulating tools/integrate.py logic on the current lit/C03.json and all review files including this one gives R1 3/0, R2 4/4, R3 3/1, R4 6/0 (countable/direct). Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C03-R3",
+   "verdict": "evidence sound; reason partly restates the claim and overlaps R1; note overgeneralises one model; reword",
+   "comment": "Restatement test: the revised_claim already says procedural generators 'can serve as checkable realisers'; R3's text 'because procedural realisers are checkable: their output can be verified against the constraints written into them' repeats that adjective as its own reason, so for the claim as worded the text is close to circular. Its 'why' content lies entirely in revised_text: (a) written musical constraints are decided mechanically and reliably on symbolic output (Liu-Tang Sec 3.2, Prismriver) and (b) zero-shot LLMs writing notes miss accumulated constraints (Liu-Tang Table 52, ComposerX Sec 4). After the conceded point (the same checks work on, and train, LLM output), (a) is not a property of procedural engines at all, and what remains specific to procedural engines is R1's 'hold by construction'; so R3 adds (b) plus 'checks are available' to R1. Because test: 'C03, because zero-shot LLMs miss explicit constraints and written constraints can be checked mechanically' is a sensible argument for using a checked realiser, and survives; 'C03, because procedural realisers are checkable' does not add a reason. Recommend rewording text to the non-circular form (see wording_proposals). The argument_note follows from counted links except that '0.630 of single- but 0.044 of four-constraint requests' is one model on pooled slices that differ in suite and family mix; say 'zero-shot models met at most 0.089 of four-constraint items (Llama-3.1-70B 0.630 -> 0.044)'. Strongest counterevidence is answered only by concession: add the training-free number (verifier reranking of an untrained LLM: 0.393 at 8 samples, 0.637 at 64), which is the honest comparison for a training-free claim and shows checking alone, without a realiser, still left a third of Mixed items non-compliant."
+  },
+  {
+   "reason": "C03-R1",
+   "verdict": "round-4 fixes applied",
+   "comment": "MorpheuS described as a design description, Sec 7.1 counter added; Huang et al. described as measured (lower OA; appendix models). Follows from counted links."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "round-4 fixes applied",
+   "comment": "revised_text is the reviewer's r2 proposal verbatim; Wiafe scoped to the field; AffectMachine F = 11 added. Follows."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "round-4 fixes applied",
+   "comment": "revised_text is the reviewer's r4 proposal ('hosted LLMs ... GPU type, count and batch size'); Atil Sec 8.1 in the note; FID Lottery bearing aligned. Follows."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R3",
+   "verdict": "results logged truthfully; one false diagnosis; search thin",
+   "comment": "search-log-C03.jsonl has 15 gap queries (5 Crossref, 10 DataCite) plus 5 identity lookups. Returned counts are accurate: I re-ran all six zero-result DataCite queries and each returns 0. But the annotation 'invalid client filter' on three of them is wrong: client-id=arxiv.content is a valid DataCite client (the client record exists and the same filter returns 8 hits for 'music generation verifiable'); those three returned 0 for the same reason as the three 'strict match' ones (all terms must match), and also return 0 with prefix=10.48550. Correct the three notes and the no_direct_search conclusion ('three with an invalid client filter'). The wording_log's '9 productive queries' is generous: the 5 Crossref queries had relevance-ranked millions of hits with 15 examined, four of them entirely off-topic, and both included works came from one DataCite query. No arXiv API, OpenAlex (429) or web search was used for a topic that lives mostly on arXiv; four arXiv API queries by this reviewer found two unscreened relevant works (missed_contrary: 2604.18489, 2605.13431). The conclusion's claim of 'one direct link' is fair for checking; the screening of Text2Score was not."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "unchanged (adequate)",
+   "comment": "No change in this commit."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "unchanged (adequate)",
+   "comment": "No change in this commit."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C03.md",
+  "word_count": 273,
+  "word_count_without_labels": 266,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Warrant R3: 'LLMs writing notes directly met 0.044 of four-constraint requests' generalises one model (Llama-3.1-70B) on a pooled slice; say 'zero-shot LLMs met at most 0.089 of four-constraint requests'.",
+   "Warrant R3: 'Output can be checked mechanically against those constraints' is true of any symbolic output (the concession); as written it reads as a property of the engine.",
+   "Counterargument response 'narrowed to control, checkability and reproducibility' does not answer MusicRLVR; the answer the evidence allows is the training-free axis: without training, verifier reranking of an LLM reached 0.637 at 64 samples, and MusicRLVR needs RL training.",
+   "Qualifiers: 'R3's direct link is a preprint' should add that it is also R3's main contrary.",
+   "If Text2Score is verified, the counterargument should name it (LLM plan + trained realiser beat an LLM-only pipeline), since the Final wording says complementarity is untested only for procedural realisers.",
+   "X1 (72/72, 60/60, 3 distinct outputs for seeds 1-3) and X3 (density rho 0.88-0.89, post hoc 0.97-0.98; energy weak and thresholded) match experiments.md. Edges unchanged and justified. 273 words including labels, within 275."
+  ],
+  "proposed_warrant_r3": "Written constraints can be checked mechanically on symbolic output, and zero-shot LLMs met at most 0.089 of four-constraint requests (R3, new; checks also serve LLMs).",
+  "proposed_counterargument_response": "Response: narrowed to control, checkability and reproducibility without training; untrained, verifier reranking of an LLM reached 0.637 at 64 samples. ComposerX wrote notes outside instrument ranges despite directives."
+ },
+ "wording_proposals": {
+  "r3_text": "Because zero-shot LLMs writing notes directly miss explicit musical constraints as they accumulate, while constraints written into a realiser can be checked mechanically against its output.",
+  "r3_revised_text": "Because written musical constraints can be decided mechanically and reliably on symbolic output (validated verifiers; proofs of rule adherence), and zero-shot LLMs writing notes directly miss them as they accumulate (at most 0.089 of four-constraint items; Llama-3.1-70B 0.630 -> 0.044; ComposerX range violations despite directives); the same checks also apply to and can train LLM output (training-free verifier reranking reached 0.637 at 64 samples, RL training 0.797), so checkability belongs to written constraints rather than to procedural engines, and checks certify compliance, not quality.",
+  "r3_status": "Set status to 'replaced' (schema value); the current string 'revised (replaces ...; needs lead re-review)' is not in the enum."
+ },
+ "fixes_needed": [
+  "Liu-Tang link: locator 'App. D.20 and Table 52 (PDF p.35)'; limitations: k-slices pool different suites (Mixed only: 0.720 -> 0.050, n = 40 at k = 4).",
+  "Liu-Tang contrary: add reranking numbers (0.393 best-of-8, Table 3; 0.637 best-of-64, Fig. 5) and the authors' conclusion that selection does not substitute for training.",
+  "Prismriver locator pages: Sec 5.1 p.7; Listings 10-12 and Sec 5.1.2 p.8; Sec 6 p.9.",
+  "ComposerX R3 link: locator 'Sec 4 Discussion (PDF p.8)'; counterevidence add the 'Controllability' passage (basic attributes adeptly translated).",
+  "R3 text/revised_text/argument_note and node per wording proposals; R3 status 'replaced'.",
+  "search-log-C03.jsonl and no_direct_search: correct the 'invalid client filter' diagnosis (filter is valid; 0 from strict matching).",
+  "Screen 2605.13431 (Text2Score) and 2604.18489 in screening-C03.csv; if verified, add Text2Score to closest_work/claim_contrary and name it in gaps and counterargument.",
+  "Dash-Agres contrary finding: replace 'count by the red team' with the reviewer re-count.",
+  "R4 contrary entries arxiv:2606.20536 and doi:10.52202/085713-5653 (revision 3): add source_url and cache_sha256; trim Yuan's 'task-dependent' nuance.",
+  "Re-run integrate.py (matrix stale)."
+ ],
+ "claim_wording": {
+  "claim": "C03",
+  "revised_claim_verdict": "acceptable",
+  "issues": [
+   "Reproducibility clause '(by design; measured for this engine in X1)' applied as proposed in round 4.",
+   "'whether they complement general-purpose LLMs better than fine-tuned symbolic LLMs or LLM-only pipelines is untested' remains true for procedural realisers; if Text2Score is verified, add that a trained realiser of an LLM plan did beat an LLM-only pipeline, so the open question is specific to training-free realisers."
+  ]
+ },
+ "integrate_py_note": "integrate.py ignores contrary_reviews, claim_contrary and redteam_response (as round 4 noted); the R3 contrary verdict here is informational only. Old R3 review entries keyed (C03-R3, jair/briot/carnovalini/brown) no longer match any link, so they are harmless.",
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 5: R3 replaced by a checkability reason. Its evidence is real and correctly read (Liu-Tang numbers, verifier validation, Prismriver, ComposerX all confirmed; sha256 equal), counts 3 countable / 1 direct, but the reason text restates the claim's 'checkable' clause and, after its own concession, adds to R1 only the LLM-failure premise; reword. Gap-search zeros are logged truthfully but three are mis-diagnosed as an invalid filter, and Text2Score (LLM plan + trained realiser beating an LLM-only pipeline) was missed at screening. Other round-4 fixes applied correctly, with small leftovers (Dash finding wording, two R4 contrary entries without source/hash, ComposerX ISMIR identity)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 3,
+  "contrary_entries_reviewed": 14,
+  "directness_changed": [],
+  "missed_works": 2,
+  "locator_fixes": 4
+ }
+}

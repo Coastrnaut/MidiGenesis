@@ -1,0 +1,365 @@
+{
+ "reviewer": "independent-review-round4-C02",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C02 (RP-042..RP-045, RP-119), commit 5f41d59f (reconciliation of red team RP-139): all nine contrary entries with merged_from 'redteam-RP-139' (Kader & Karmaker 2025 R1; Bhandari & Colton 2024 R1 and R2; Theme Transformer development-failure contrary R2; Zhou et al. 2024 R2; Ren et al. 2020 R2; Stechly et al. R4; Banayeeanzade et al. 2026 R4; SIMMER R4); the link fields changed by the commit (Wang 2024 limitation, MELONS counterevidence with PopMNet 2.31 vs 2.41 in Table 3, Theme Transformer and MorpheuS limitations, Dai-Yu-Dannenberg 2022 Sec 4.1.1 limitation); every redteam_response against lit/redteam-C02.json; the why/because tests for R2 and R4 after concession; revised_claim, all four revised_text and argument_note fields, the changed R4 no_direct_search, wording_log; argument-nodes/C02.md. Sorts after review-round3-*, so its verdicts override earlier ones per reason+work_key.",
+ "method": "Identity via Crossref (10.1007/978-3-031-56992-0_3 LNCS pp.33-51; 10.1109/tmm.2022.3161851 TMM 25:3495-3508; 10.1109/icassp43922.2022.9747802 pp.191-195; 10.1109/taffc.2017.2737984 TAFFC 10(4):510-523) and DataCite (10.48550/arxiv.{2509.00051, 2407.21531 'Accepted by ISMIR2024', 2010.12325, 2402.08115, 2612.02313, 2606.14574 'Accepted at COLM 2026', 2403.07995, 2405.09901 ICLR 2024, 2209.00182 ISMIR 2022}). OpenAlex NOT used: the daily budget is exhausted and no call was made. sha256 recomputed for every docs/pdf copy in scope; all 13 match the records (2509.00051 d6925938, 2403.07995 60e6eb95, 2111.04093 4862b01c, 2407.21531 1e3190ce, 2010.12325 ceb052f3, 2402.08115 90544a98, 2612.02313 0b403e5e, 2606.14574 cbd78ac1, 2209.00182 17307815, 2110.05020 c68d7896, 1812.04832 7d00aaa2, 2405.09901 1979340e, zenodo-7316611 b68f0aa9). Text extracted with pdftotext -layout and every locator read by the reviewer; garbled tables (MELONS Table 3, Theme Transformer Table IV, Ren Table 2, Stechly Table 1) reconstructed by column order and cross-checked against the prose (Ren's ten F1 values reproduce the stated mean 0.3549). No-direct-search check: 3 Crossref queries and 2 arXiv API queries run by the reviewer (see no_direct_search_review). Directness for C02 = measured on symbolic music or music generation; for R4 = mechanism tested in LLM agents; narrative reviews and surveys are indirect.",
+ "links": [
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2405.09901",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2405.09901, Wang, Min, Xia 2024, ICLR 2024; PDF header agrees)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2405.09901.pdf sha256 1979340e... matches; Sec 3.1, Sec 4, Sec 5.3 (ILS and subjective test), App. A and the appendix Form-generation examples read",
+   "notes": "Finding (ILS advantage for chord and accompaniment over phrase-labelled baselines) is accurate. The limitation added in 5f41d59f is NOT accurate: the paper does not take the evaluation Form from real songs. The Form language is extracted from POP909 phrase labels for training (App. A), but evaluation Forms are pre-defined by the authors (Sec 5.3: four common phrase types, 32 samples each; whole-song survey 'specifying Form' with intro, outro, repeated verses/choruses), and the model has its own Form-generation stage (Stage 1; appendix examples of generated Forms). Correct the limitation to: 'Form is given (author-specified in the evaluations), so the result shows fidelity to a given form; both baselines also receive the phrase labels, so it does not show that a form plan beats no plan.' Directness restated as direct under the C02 definition (overrides the earlier 'indirect'). Also missing from the record: the Sec 5.3 whole-song survey (57 participants, 32-measure pieces, Boundary Clarity and Phrase Similarity) reports significantly better structure ratings than both phrase-labelled baselines, but on only 3 author-selected samples per model; R1's 'one 15-listener whole-song study' therefore understates and should be reconciled after the worker records it."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1109/icassp43922.2022.9747802",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (Crossref: ICASSP 2022 pp.191-195, Zou et al.)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2110.05020.pdf (v3) sha256 c68d7896... matches; Sec 4.2, Table 3 and Fig. 4 read",
+   "notes": "Table 3 structure column by row order: CP-Transformer 2.41, PopMNet 2.31, PopMNet-R 2.54, MELONS-B 2.77, MELONS-B-R 2.81, MELONS 3.53, MELONS-R 3.60, Human 4.54. So 'PopMNet 2.31 vs 2.41' is correct, but the new counterevidence is selective: (a) PopMNet-R, conditioned on a real-song graph, scored 2.54, above CP-Transformer; (b) the paper reports Holm-corrected tests only for MELONS vs the others (p < 1e-6), none for PopMNet vs CP-Transformer, so the 0.10 gap is not shown to be a difference; (c) PopMNet is itself a two-network hierarchical system, not 'a flat generator given graphs' as the R1 argument_note says. Add (a) and (b) to the counterevidence. Also: MELONS (no R) uses a structure graph generated by its own structure network, and generated vs real graphs did not differ significantly (Sec 4.2), which contradicts revised_claim's 'most hierarchies are taken from real songs'. Directness restated as direct (C02 definition). Small listening test: 12 professionals, 10 motifs, 80 samples."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (Crossref: IEEE TMM 25:3495-3508, 2023, Shih, Wu, Zalkow, Mueller, Yang)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2111.04093.pdf sha256 4862b01c... matches; Sec VII-B, Table II, Sec VIII-A to VIII-C and Table IV read",
+   "notes": "Supports recurrence only, as the new limitation says. New counterevidence verified: Sec VIII-C states the model fails to develop the theme and varies it at random per theme region; Table IV group 2 (17 raters) structureness 3.16 vs 3.39 for originals, attributed to the 512-token window (about 9 bars). Add for balance: the same table rates theme variation 3.25 vs 3.29 for originals (group 2), and the paper says theme-related MOS were similar to the originals, so 'fails to develop' rests on the authors' own listening plus the overall-structureness gap (SDs about 1.0, no test), not on a development measure. The 'original pieces' are degraded token renderings (footnote 11). Directness restated as direct (C02 definition)."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (Crossref: IEEE TAFFC 10(4):510-523, 2019, Herremans and Chew)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-1812.04832.pdf sha256 7d00aaa2... matches; Sec 5.4 'Hard constraints' read",
+   "notes": "Sec 5.4: pattern variables are hard-constrained and other occurrences are set from the original by translation vectors, so recurrence is guaranteed by construction. The added limitation ('recurrence by construction, not development; no measure of perceived development') is accurate."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "arxiv:2209.00182",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2209.00182, Dai, Yu, Dannenberg 2022, ISMIR 2022)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2209.00182.pdf sha256 17307815... matches; Sec 4.1, 4.1.1, Fig. 8 and 4.1.2 read",
+   "notes": "New limitation verified: only the contrastive VAE's 4- and 8-bar outputs (1000 each) were analysed for phrase-position statistics; Music Transformer was analysed for vocabulary and cross-entropy (Sec 4.1.2, Figs. 9 and 11); for Transformers/LSTMs the paper only says no salient phrase repetition was found by listening or analysis. Two corrections remain: (1) the measured marking is the MELODIC tonic and scale-degree entropy, not cadential harmony or long notes, so the link's entailment ('does not reproduce boundary-marking harmony') and R3 clause (b) ('did not reproduce this marking', where 'this' = long notes and cadential harmony) misstate what was measured; (2) the VAE's fixed-length outputs were assumed to be phrases (Sec 4.1.1), so the test is construct-weak. Directness restated as direct (C02 definition)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2509.00051",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2509.00051, Kader and Karmaker 2025; arXiv preprint, not peer reviewed)",
+   "locator_checked": "yes (sha256 d6925938... matches; Sec 4.1 'Limitations of Symbolic Music Evaluation' and Sec 4.3, PDF p.9, read)",
+   "accurate": "yes",
+   "directness": "indirect (survey; no measurement of its own)",
+   "notes": "Paraphrase and page correct. Bearing is fair but generic: the survey argues symbolic metrics lack perceptual grounding and validated features; it does not test SI, SSM error or ILS specifically. Relabel directness indirect (record says direct)."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1007/978-3-031-56992-0_3",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (Crossref: LNCS, EvoMUSART 2024, pp.33-51, Bhandari and Colton; DataCite arXiv 2403.07995 accepted version)",
+   "locator_checked": "yes (sha256 60e6eb95... matches; 'Integrated Neuro-Symbolic Approaches' and 'Top Down Structure', PDF p.14, read)",
+   "accurate": "yes",
+   "directness": "indirect (narrative review)",
+   "notes": "The perceptual-foundations sentence concerns assessments of musicality in general and is an opinion without data; the same page says sub-task decomposition studies clearly demonstrate the viability of plan-then-generate. 'Mixed' bearing is right. Relabel indirect."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1007/978-3-031-56992-0_3",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (as above)",
+   "locator_checked": "partly: the Sec 3.2 Theme Transformer comment is on PDF p.7 (correct); 'Mastering Advanced Compositional Techniques' is on PDF p.13, not p.14 (p.14 holds the Conclusion's development sentence)",
+   "accurate": "yes",
+   "directness": "indirect (narrative review)",
+   "notes": "Not independent of Shih et al.: its Theme Transformer judgement restates that paper's Sec VIII-C. Count it as one review opinion that development is open, not as a second piece of evidence about Theme Transformer. Fix the page to p.13 (Sec 5) and p.14 (Sec 6)."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (Crossref TMM 25:3495-3508)",
+   "locator_checked": "yes (Sec VIII-C and Table IV, PDF p.9)",
+   "accurate": "partly",
+   "directness": "direct",
+   "notes": "Numbers and paraphrase correct (3.16 vs 3.39, group 2, 17 raters; 512 tokens). Omits that rated theme variation was 3.25 vs 3.29 for originals and that the authors call theme-related MOS similar to the originals; the development failure is the authors' informal listening plus overall structureness. Add that sentence to the finding."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2407.21531",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite, Zhou et al. 2024, 'Accepted by ISMIR2024'; PDF footer: Proc. 25th ISMIR, San Francisco 2024)",
+   "locator_checked": "yes (sha256 1e3190ce... matches; Sec 1 Fig. 1 discussion p.2, Sec 4.2 and Table 4 pp.4-5 read)",
+   "accurate": "partly: overgeneralised",
+   "directness": "direct",
+   "notes": "The Gemma/GPT-4/Qwen/Llama behaviour is described for ONE illustrative instruction (Fig. 1). Sec 4.2 says outputs 'occasionally' copy the prompt's motifs; Table 4 gives graded condition-adherence ratings (MFMC: GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9), i.e. partial adherence, not systematic copying. The finding's 'often copy the prompt' and revised_text's 'tended to copy it' overstate. Reword: 'in an illustrative case generalist LLMs copied the given motif or missed form AB, and copying occurred occasionally; condition-adherence ratings were middling (GPT-4 6.3)'. Bearing on MidiGenesis is indirect (the LLMs wrote ABC themselves)."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2010.12325",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2010.12325, Ren, Volk, Swierstra, Veltkamp 2020; preprint)",
+   "locator_checked": "yes (sha256 ceb052f3... matches; Table 2 and 'Why is there no significant improvement?', PDF p.10)",
+   "accurate": "yes",
+   "directness": "direct (symbolic music), but transfer to R2 is indirect",
+   "notes": "Table 2 is garbled in extraction; the ten individual F1 values (0.149 to 0.815) reproduce the paper's stated mean 0.3549, and pp 0.360 ranks 5th of 10 as stated. Three monophonic classical pieces, one test piece per fold. It concerns discovery of unknown patterns, not counting known motifs, as the limitation says; fair only as a construct-validity caution for development metrics."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2402.08115",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2402.08115, Stechly, Valmeekam, Kambhampati 2024, v2 Aug 2024; the ICLR 2025 venue claimed by the red team is not verifiable via Crossref/DataCite, keep 'later venue not verified')",
+   "locator_checked": "yes (sha256 90544a98... matches; Table 1 p.7, Sec 5.2 pp.8-9, and the 15-round timeout in Sec 4 read)",
+   "accurate": "partly: numbers right, budget framing wrong",
+   "directness": "direct",
+   "notes": "Feedback loops run 15 rounds, so Sampling k=15 is the call-matched control; k=25 uses more calls (fewer tokens). At k=15: Game of 24 resampling 28% vs binary 36% / first-error 38% (feedback wins); Graph Coloring 40% vs 34-38% (resampling matches or wins); Blocksworld 68% vs binary 60%, first-error 87%, all-errors 83% (detailed feedback wins); Mystery Blocksworld 9% vs 6-10% (tie). So 'matched or beat feedback in Game of 24' holds only at k=25. Also add: LLM self-critique lowered accuracy in 3 of 4 domains (Game of 24 5->3%, Graph Coloring 16->2%, Mystery 4->0%) and raised only Blocksworld (40->55%). The authors' conclusion supports the acceptance-test-plus-retries reading, so the bearing stands once the budget statement is fixed. Same group as four other R4 items."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2612.02313",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2612.02313, Banayeeanzade et al. 2026; preprint posted 1 Dec 2026)",
+   "locator_checked": "yes (sha256 0b403e5e... matches; Abstract, Sec 3.3, Sec 4 setup, Sec 4.2 and the appendix oracle-selection paragraph read)",
+   "accurate": "partly: key design facts missing",
+   "directness": "direct",
+   "notes": "Numbers correct. Missing: best-of-N is scored by the candidate with the highest score on the same test suite used for evaluation (Sec 3.3), i.e. oracle selection, an upper bound rather than a practical acceptance test; only 10 hard problems (40 total: 15 easy, 15 medium, 10 hard); main model gpt-oss-120b. On easy and medium problems several feedback types beat best-of-N (Sec 4.2). The bearing 'feedback gains need a budget-matched sampling control' stands; 'extra samples screened by a check do at least as well' must say 'by an oracle check, on 10 hard coding problems'."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2606.14574",
+   "reviewer": "independent-review-round4-C02",
+   "identity": "ok (DataCite 10.48550/arxiv.2606.14574, Lu, Zhang, Zhang 2026, 'Accepted at COLM 2026'; PDF header agrees)",
+   "locator_checked": "yes (sha256 cbd78ac1... matches; Abstract, Sec 4 methods, Sec 5.1 with Table 3 and Fig. 4, Sec 5.5 with Table 5 read)",
+   "accurate": "no (mechanism misdescribed; bearing partly reversed)",
+   "directness": "direct",
+   "notes": "The 'up to 72%' cut in latent failures comes from counterfactual foresight simulation, which is LLM self-verification: the model predicts state changes, self-checks and revises, open-loop with no environment access (Sec 4). Self-Refine reduced total failures by over 40% for GPT-5.4 and Claude Opus 4.6 (Sec 5.1). Interactive methods with executor feedback (ReAct, Inner Monologue) nearly eliminated immediate failures but INCREASED latent failures versus vanilla (Table 5, Sec 5.5). So SIMMER is not 'a richer validator catches more': it (a) supports 'a validator detects only the errors it encodes' (execution feedback gives no signal for latent failures), and (b) OPPOSES R4's comparative half for 2026 frontier models: structured self-checking beat execution-feedback loops on latent failures. Rewrite finding and bearing accordingly and concede (b) in revised_text, argument_note and node. The locator should cite Sec 4, Sec 5.1 and Table 3, and Sec 5.5 and Table 5, not only the abstract."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C02-R1",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Wang 2024 and MELONS (supports; directness restated direct here) plus Compose & Embellish (round 3: supports, direct). Sci. Rep. 2026 and CAST stay partial. Wang's new limitation is wrong (evaluation Forms are author-specified, not copied), and Wang's 57-participant whole-song listening result is not recorded. MELONS's PopMNet contrast needs PopMNet-R 2.54 and 'no test reported'."
+  },
+  {
+   "id": "C02-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Theme Transformer (supports recurrence; restated direct), MorpheuS (direct), Yin-Yang (round 2, direct). MeloForm and the similarity-label preprint partial. Zhou et al. overgeneralised; Bhandari & Colton's Theme Transformer point is not independent of Shih et al."
+  },
+  {
+   "id": "C02-R3",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Dai 2020, van Kranenburg 2020, Dai-Yu-Dannenberg 2022 (restated direct here) direct; Naruse 2022 and Sears et al. 2014 keep earlier 'indirect' labels. Naruse would be direct under the C02 definition (it measures generated music) but is outside this commit and was not re-read in full; the lead should restate it (then 4 direct). Clause (b) wording misstates what Dai 2022 measured (melodic tonic, not long notes or cadential harmony)."
+  },
+  {
+   "id": "C02-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "As integrate.py computes today: 6 countable, 0 direct. StruSpec (doi:10.31224/7995, round 3 'supports', direct) is NOT counted because its record has access 'full_text (CC BY 4.0)' and integrate.py requires access == 'full_text' exactly; the R4 argument_note, no_direct_search and node all call it counted. Fix the access string (move the licence to a separate field); then 7 countable, 1 direct. Other links unchanged by this commit: Valmeekam 2023, Huang 2024, Kamoi 2024, Valmeekam-Marquez 2023, Gundawar 2024, Guan 2023 (indirect labels). Under the stated R4 definition (mechanism tested in LLM agents) all but Kamoi (a survey) would be direct; those labels came from earlier reviewers under a music-domain reading and were not re-read here. The lead must pick one rule; under the stated definition and with the access fix: 7 countable, 6 direct, 1 in music. The new contrary entries weaken the comparative half (SIMMER misdescribed; see contrary_reviews)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C02-R1",
+   "verdict": "mostly follows; two misdescriptions",
+   "comment": "Counted support (Wang, MELONS, C&E) is stated correctly and the concessions are honest. Fix: (1) 'labels or graphs given to a flat generator did not help (Jazz Transformer, PopMNet at 2.31 vs 2.41 ...)': PopMNet is a hierarchical two-network system, PopMNet-R scored 2.54 (> 2.41), and no test was reported for that pair; move PopMNet out of the 'flat generator' list and report both arms. (2) 'Wang's form layer is copied from real songs': wrong, evaluation Forms are author-specified and the model can generate Form; say 'Wang shows fidelity to a given form against baselines that also receive the labels'. Add Wang's 57-participant whole-song survey (3 selected samples per model) once recorded."
+  },
+  {
+   "reason": "C02-R2",
+   "verdict": "follows; one overstatement, one balance fix",
+   "comment": "The recurrence/development split is correct and follows from counted links. Change 'generalist LLMs given a motif and a form copied the motif or missed the form (Zhou et al.)' to 'in one illustrative case ... and occasionally in outputs'. Add that Theme Transformer's rated theme variation was near the originals (3.25 vs 3.29), so its development failure is the authors' judgement plus structureness. Note that Bhandari & Colton's development point is a review opinion partly derived from Shih et al."
+  },
+  {
+   "reason": "C02-R3",
+   "verdict": "follows; clause (b) wording fix",
+   "comment": "The note is accurate about Dai 2022 ('tonic at phrase ends no more often than elsewhere'), but revised_text clause (b) says 'did not reproduce this marking' after clause (a) defines marking as long notes and cadential harmony. Reword clause (b) to the melodic tonic and add that the VAE's outputs were assumed to be phrases."
+  },
+  {
+   "reason": "C02-R4",
+   "verdict": "does not fully answer the strongest counterevidence",
+   "comment": "The counted support is described correctly. But: (1) SIMMER is cited only for 'a validator detects only the errors it encodes (up to 56% latent failures)'; it also shows LLM self-verification (Self-Refine over 40% fewer failures; foresight 69-72% fewer latent failures for frontier models) beating execution-feedback loops on latent failures. That is the strongest counterevidence to 'catches more reliably than self-critique' and must be conceded or answered. (2) Stechly: 'resampling ... matched feedback in Graph Coloring and Game of 24' holds for Game of 24 only with 25 calls; at the call-matched k=15, feedback beat resampling in Game of 24 and Blocksworld. Also add that self-critique hurt in 3 of 4 Stechly domains. (3) Banayeeanzade's best-of-N is oracle-selected on the evaluation tests and covers 10 hard problems."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C02-R2",
+   "because_test": "passes narrowly: 'explicit structural control improves, because given motifs make recurrence controllable and countable by construction' is a sensible argument for the CONTROL half of the claim only; it gives no reason to expect better long-form structure.",
+   "why_test": "weak: 'by construction' makes the reason a design property; MorpheuS and Theme Transformer illustrate it rather than test it. Only Yin-Yang carries evidential weight, and it speaks to development, which the reason no longer claims. The clause 'developed with named operations' is decorative in the main sentence.",
+   "proposal": "Because explicitly given motifs make their recurrence controllable and countable by construction (MorpheuS, Theme Transformer); named development operations were rated as better structured than motif-prompted transformers in one 22-listener study (Yin-Yang), while a theme-conditioned model that repeated its theme did not develop it."
+  },
+  {
+   "reason": "C02-R4",
+   "because_test": "passes weakly: 'structural control improves, because a sound validator with retries makes LLM-written plans satisfy encoded rules' works only through C01/C03 (plan targets compiled by engines); R4 itself concerns plan validity, not musical structure.",
+   "why_test": "split: the acceptance-test-plus-retries half is answered (Stechly; Valmeekam-Marquez 40% to 88%; StruSpec in music). The comparative half 'more reliably than LLM self-critique' rests on GPT-4-era non-music studies and is contested by SIMMER for 2026 frontier models; it no longer passes as stated.",
+   "proposal": "Because a sound validator used as an acceptance test, with retries, raises the share of LLM-written plans that satisfy the rules it encodes (planning studies; one music preprint); in GPT-4-era planning studies self-critique fixed fewer errors and often hurt, while 2026 frontier models' structured self-checks cut latent failures that execution feedback missed; a validator detects only the errors it encodes."
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "id": "C-F1..C-F4",
+   "verdict": "answered",
+   "comment": "Claim narrowed and conceded as stated; C-F4 adds a real asymmetry argument (deterministic engines). But C-F2's 'copied structures' inherits the Wang/MELONS error below."
+  },
+  {
+   "id": "C-F5",
+   "verdict": "restates",
+   "comment": "Says the node states X6 is a construct check of the metric; the node says only 'X6 (true by construction)'. Make the node say it (word-neutral: 'X6 (metric check, not C02 evidence)')."
+  },
+  {
+   "id": "R1-F1..F5, F8, F9, F11, must_answer",
+   "verdict": "answered",
+   "comment": "Wording, merges and concessions match the findings; the must_answer response is honest."
+  },
+  {
+   "id": "R1-F6",
+   "verdict": "not answered: premise accepted unverified",
+   "comment": "The response says it 'verified that the Form level comes from POP909 songs'. The paper's evaluation Forms are author-specified and the model generates Form in Stage 1; only training Forms come from POP909 labels. The correct answer is a partial rebuttal (a): fidelity to a GIVEN form, with baselines also given the labels."
+  },
+  {
+   "id": "R1-F7",
+   "verdict": "partly answered",
+   "comment": "2.31 vs 2.41 verified, but PopMNet-R 2.54 and the absence of a test are omitted, and the note mislabels PopMNet as a flat generator given graphs."
+  },
+  {
+   "id": "R1-F10",
+   "verdict": "restates",
+   "comment": "Maps Dai 2022's template argument onto the C&E ablation sentence. The finding bears on MidiGenesis directly (form template plus content engines); the honest answer is a concession that engine content must respond to position and that no study checks this."
+  },
+  {
+   "id": "R2-F1..F9, must_answer",
+   "verdict": "answered",
+   "comment": "Except R2-F3: Zhou verified but overgeneralised ('tended to copy'); see contrary_reviews."
+  },
+  {
+   "id": "R3-F1",
+   "verdict": "partly answered",
+   "comment": "The subject is narrowed to one VAE, but the predicate 'this marking' still misstates what was measured (melodic tonic)."
+  },
+  {
+   "id": "R3-F2..F4, must_answer",
+   "verdict": "answered",
+   "comment": "The R3-F4 non-merge is reasoned."
+  },
+  {
+   "id": "R3-F5",
+   "verdict": "answered, code mislabeled",
+   "comment": "Code 'a' (rebuttal with verified evidence) is used for agreeing with a base rate; use 'c' or 'none needed'."
+  },
+  {
+   "id": "R4-F1, F2, F8, F9, F10",
+   "verdict": "answered",
+   "comment": ""
+  },
+  {
+   "id": "R4-F3",
+   "verdict": "partly answered",
+   "comment": "'Matches or beats feedback in Graph Coloring and Game of 24' ignores that k=15 is the call-matched control; at k=15 feedback beat resampling in Game of 24 (36-38% vs 28%)."
+  },
+  {
+   "id": "R4-F4",
+   "verdict": "partly answered",
+   "comment": "Verified from the abstract only; oracle best-of-N selection and n=10 hard problems omitted."
+  },
+  {
+   "id": "R4-F5",
+   "verdict": "not answered: misread",
+   "comment": "Verified from the abstract only. The 72% reduction is LLM self-simulation, and Self-Refine cut failures by over 40% for frontier models; this opposes R4's comparative half and was not engaged."
+  },
+  {
+   "id": "R4-F6, F7",
+   "verdict": "restates",
+   "comment": "Points back to round-3 concessions; acceptable because those concessions exist, but adding Stechly (same group) does not diversify the cluster."
+  },
+  {
+   "id": "R4 must_answer",
+   "verdict": "partly answered",
+   "comment": "'Feedback content beats resampling only in Blocksworld' is wrong at matched calls (also Game of 24). The open-item conclusion (run the budget-matched control in music) is right."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C02-R4",
+   "verdict": "adequate after this review; record the trail",
+   "comment": "The changed string adds 'or with budget-matched resampling (RP-139 red team: none found either)'. The red-team R4 trail (search-log-redteam-C02.jsonl) has 9 OpenAlex queries, none restricted to music, so 'none found either' is not backed for music; the 4 RP-045 music queries target verifier feedback, not resampling. Reviewer queries 2026-12-03 (OpenAlex not used, daily budget exhausted): Crossref query.bibliographic 'large language model music generation best-of-n sampling verifier', 'symbolic music generation rejection sampling constraint checker language model', 'LLM music composition self-refinement versus external feedback' (from-pub-date 2023, 10 rows each: no music study comparing a validator with self-critique or resampling); arXiv API abs:music AND abs:'large language' AND (resampling OR best-of-n OR rejection sampling): 0 hits; abs:music AND abs:LLM AND abs:verifier: 10 hits, only DJustify (already contrary) relevant. 'None found' now holds; the lead should log these five queries in search-log-C02.jsonl tagged RP-045 and drop the unbacked red-team parenthesis."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C02.md",
+  "word_count": "275 in the six fields including the bold labels (266 without); at the limit, so fixes must be word-neutral",
+  "follows_from_counted_links": "mostly; three statements go beyond or against the read evidence",
+  "issues": [
+   "Claim (final) 'a whole-song lead sheet or copied form' is wrong for the counted links: MELONS generates its own graph and Wang's evaluation Forms are given. Use 'a whole-song lead sheet, structure graph or given form'.",
+   "Warrant R3 'long notes and, in pop, cadences, which an explicit timeline restored': Naruse restored a closing melodic tonic and long notes, not cadences. Use 'long notes and a closing tonic, which an explicit timeline restored'.",
+   "Warrant R4 'a sound validator catches plan errors more reliably than self-critique' needs a scope ('in GPT-4-era planning studies') and the conceded mechanism ('as an acceptance test with retries'). SIMMER, a merged contrary, shows frontier-model self-checks beating execution feedback on latent failures; the node's counterargument omits it.",
+   "Counterargument 'LLMs copy given motifs' overstates Zhou et al. (one illustrative case; 'occasionally'). Use 'LLMs sometimes copy given motifs'.",
+   "Qualifiers 'R1's one direct whole-song study uses a lead sheet': under the C02 directness definition Wang and MELONS are direct too; say 'R1's one 15-listener whole-song study uses a lead sheet' (or update after Wang's survey is recorded).",
+   "Experiments 'X6 (true by construction)': say 'X6 (metric check, not C02 evidence)', which is what the C-F5 response claims the node says. X-numbers match experiments.md (X6 motif_recurrence 24/24, phrase_development 19/24; X1 60/60 mgl compile; X2 post hoc structured 24/24 vs prose 6/24).",
+   "Edges: 'supports C17 and C15 (to confirm)' is an unconfirmed edge in a final node; confirm with a one-line justification or drop. The C01/C03 asymmetry is still open (Open items says so)."
+  ],
+  "counterargument_handling": "Honest on trained generators, unvalidated indicators, Schoen & Tompits, no LLM-written plan, and X6. Not honest enough on R4: the strongest new counterevidence (SIMMER self-verification) is missing.",
+  "verdict": "acceptable after the claim wording, the R3 and R4 warrant fixes and the SIMMER concession"
+ },
+ "claim_wording": {
+  "claim": "C02",
+  "revised_claim_current_issue": "'Most hierarchies are taken from real songs (one cascade, Compose & Embellish, generates its own whole-song lead sheet)' is false: MELONS generates its own structure graph (rated 3.53 vs 3.60 with real-song graphs, not significant), and Wang et al. evaluate with author-specified Forms and have a Form-generation stage. The opening parenthesis 'a structure taken from real songs' has the same problem. The R4 sentence omits the frontier-model self-check result.",
+  "proposed_revised_claim_edits": [
+   "Replace '(a whole-song lead sheet or a structure taken from real songs, given motifs, boundary positions)' with '(a whole-song lead sheet, structure graph or given form, given motifs, boundary positions)'.",
+   "Replace 'Most hierarchies are taken from real songs (one cascade, Compose & Embellish, generates its own whole-song lead sheet), and no study tests LLM-written form plans.' with 'The upper layers are learned from real songs or written by the authors (MELONS and Compose & Embellish also generate their own), and no study tests LLM-written form plans.'",
+   "Replace 'where a sound external check helps mainly as an acceptance test for the rules it encodes' with 'where a sound external check helps mainly as an acceptance test for the rules it encodes, and newer models' structured self-checks also cut errors that execution checks missed'."
+  ],
+  "r1_revised_text": "Replace 'usually a generated lead sheet or a structure taken from real songs' with 'a generated lead sheet, a generated structure graph or a given form'; replace 'one structure-graph-conditioned system (PopMNet) was rated slightly below an unconditioned baseline (2.31 vs 2.41)' with 'a structure-graph system (PopMNet) was rated 2.31 with a generated graph and 2.54 with a real-song graph against 2.41 for an unconditioned baseline (no test reported)'. Reconcile 'one 15-listener whole-song study' with Wang's 57-participant survey once recorded.",
+  "r2_revised_text": "Replace 'generalist LLMs given a motif tended to copy it' with 'generalist LLMs given a motif sometimes copied it'. See reason_tests for a fuller rewrite.",
+  "r3_revised_text": "Clause (b): 'one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases)'.",
+  "r4_revised_text": "See the reason_tests proposal; at minimum scope 'more reliably than LLM self-critique' to GPT-4-era studies and concede SIMMER.",
+  "wording_log": "Accurate as a log of what was done. Add an entry when the corrections above land; the RP-139 entry should not imply the Wang copied-form point was verified."
+ },
+ "claims": [
+  {
+   "id": "C02",
+   "comment": "Round 4 (RP-139 reconciliation): identities and hashes all verified; Kader & Karmaker and Bhandari & Colton are indirect (reviews); the Wang 'copied form' limitation and the revised_claim's 'most hierarchies taken from real songs' are wrong; SIMMER is misdescribed and actually opposes R4's comparative half for frontier models; Stechly's resampling parity needs the k=15 call-matched caveat; Zhou is overgeneralised; R3 clause (b) misstates the measured marking. Counts per integrate.py with this file: R1 3 (3 direct), R2 3 (3 direct), R3 5 (3 direct), R4 6 (0 direct) because StruSpec's access string 'full_text (CC BY 4.0)' fails the exact 'full_text' check; after that fix R4 is 7 (1 direct). claim-evidence-matrix.csv is stale (it predates round 3: still shows C&E partial and lacks the round-3 R3/R4 links); rerun tools/integrate.py."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 5,
+  "partial": 0,
+  "contrary_entries_reviewed": 9,
+  "contrary_accurate": 3,
+  "contrary_partly_accurate": 5,
+  "contrary_inaccurate": 1,
+  "directness_changed": [
+   "C02-R1 Wang 2024 indirect -> direct (C02 definition)",
+   "C02-R1 MELONS indirect -> direct (C02 definition)",
+   "C02-R2 Theme Transformer indirect -> direct (C02 definition)",
+   "C02-R3 Dai, Yu, Dannenberg 2022 indirect -> direct (C02 definition)",
+   "contrary R1/R2 Kader & Karmaker and Bhandari & Colton direct -> indirect (reviews)"
+  ],
+  "openalex_calls": 0,
+  "openalex_note": "OpenAlex daily budget exhausted; identity via Crossref and DataCite only, as instructed."
+ }
+}

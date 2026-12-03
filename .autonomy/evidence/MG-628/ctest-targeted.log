@@ -1,0 +1,16 @@
+1/8 Test  #336: test_prompt_kit_local_body ..........   Passed    0.05 sec
+1072: prompt_kit_check: OK
+2/8 Test #1072: core.prompt_kit .....................   Passed    0.01 sec
+3/8 Test #1074: docs.prompt_kit_ab_mg625 ............   Passed    0.06 sec
+1073: prompt_kit_plan_check: OK
+4/8 Test #1073: core.prompt_kit_plan ................   Passed    0.02 sec
+1075: self-test: 12/12 mutations detected
+5/8 Test #1075: docs.prompt_kit_ab_negative .........   Passed    0.06 sec
+1077: songwriter guide A/B MG-628: 6 briefs, 2 arms, 2 providers, 3 seeds, 17 metrics, 7 pinned prompts, 4 capped runs, 0 defects
+1078: self-test: 16/16 mutations detected
+6/8 Test #1077: docs.songwriter_guide_ab_mg628 ......   Passed    0.06 sec
+7/8 Test #1078: docs.songwriter_guide_ab_negative ...   Passed    0.07 sec
+1076: songwriter_guide_check: OK (6 scenarios)
+8/8 Test #1076: core.songwriter_guide ...............   Passed    0.28 sec
+The following tests passed:
+100% tests passed out of 8

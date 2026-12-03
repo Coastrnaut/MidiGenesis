@@ -110,8 +110,7 @@ Round 2 uses general-purpose language models as planners for MidiGenesis' own en
   [docs/archive/round1-neural-candidates.json](../archive/round1-neural-candidates.json). Old requests or projects
   that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
   "legacy neural engine removed (round 2)".
-- **SoundFonts / FluidSynth.** None bundled ([models/manifests/soundfonts.json](../../models/manifests/soundfonts.json)
-  stays empty). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and
+- **SoundFonts / FluidSynth.** None bundled (the package ships no SoundFont and no SoundFont manifest). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and
   a SoundFont approved by SHA-256 can be selected in the studio's instrument preview
   ([instrument-preview.md](instrument-preview.md)); the command-line tool always uses the oscillator.
 

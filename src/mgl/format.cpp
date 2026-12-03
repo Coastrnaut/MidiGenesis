@@ -224,7 +224,9 @@ private:
         if (t.engine) items.push_back("ENGINE " + nameOnly(*t.engine, p + "/engine"));
         if (t.role) items.push_back("ROLE " + upper(*t.role));
         if (t.follow) {
-            if (t.follow->kind == FollowKind::Harmony) items.push_back("FOLLOW HARMONY " + nameOnly(t.follow->target, p + "/follow/target"));
+            if (t.follow->kind == FollowKind::Harmony)
+                items.push_back("FOLLOW HARMONY " + nameOnly(t.follow->target, p + "/follow/target") +
+                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : " SNAP") : ""));
             else items.push_back("FOLLOW TRACK " + t.follow->target);
         }
         if (t.registerLow && t.registerHigh) items.push_back("REGISTER " + *t.registerLow + ".." + *t.registerHigh);

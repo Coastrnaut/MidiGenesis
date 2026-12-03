@@ -13,54 +13,54 @@ offline, privacy, evidence.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the exact source revision of the byte-identical Round 4 archive named, and is it stated that the owner plan commit after it did not change `autocreator.md`? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 Are all sections the Round 5 active plan must carry (intro counts, archives, sections 1-7) listed? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are all refusal conditions of `extend --round 5` enumerated, including a missing `round4` declaration and an uncommitted repository ledger? [Completeness, Spec §FR-007]
-- [ ] CHK004 Is every field of the `round5` block specified with its value or derivation? [Completeness, Spec §FR-006, data-model]
-- [ ] CHK005 Are the manifest header fields and its write/check modes specified for Round 5? [Completeness, Spec §FR-006]
-- [ ] CHK006 Are all consumers that read Round 4 text from `autocreator.md` or bound Round 4 at "the last record" identified? [Completeness, Spec §FR-010..FR-014]
-- [ ] CHK007 Are negative tests required for every changed rule, including the Round 4 audit after activation? [Completeness, Spec §FR-015]
-- [ ] CHK008 Is the lead's post-merge command sequence documented in a durable note, not only in the spec? [Completeness, Spec §FR-016]
+- [x] CHK001 Is the exact source revision of the byte-identical Round 4 archive named, and is it stated that the owner plan commit after it did not change `autocreator.md`? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK002 Are all sections the Round 5 active plan must carry (intro counts, archives, sections 1-7) listed? [Completeness, Spec §FR-002]
+- [x] CHK003 Are all refusal conditions of `extend --round 5` enumerated, including a missing `round4` declaration and an uncommitted repository ledger? [Completeness, Spec §FR-007]
+- [x] CHK004 Is every field of the `round5` block specified with its value or derivation? [Completeness, Spec §FR-006, data-model]
+- [x] CHK005 Are the manifest header fields and its write/check modes specified for Round 5? [Completeness, Spec §FR-006]
+- [x] CHK006 Are all consumers that read Round 4 text from `autocreator.md` or bound Round 4 at "the last record" identified? [Completeness, Spec §FR-010..FR-014]
+- [x] CHK007 Are negative tests required for every changed rule, including the Round 4 audit after activation? [Completeness, Spec §FR-015]
+- [x] CHK008 Is the lead's post-merge command sequence documented in a durable note, not only in the spec? [Completeness, Spec §FR-016]
 
 ## Requirement Clarity
 
-- [ ] CHK009 Is "unchanged" defined precisely (canonical JSON equality of each of the first 611 records)? [Clarity, Spec §FR-008, SC-001]
-- [ ] CHK010 Is the declared-total rule unambiguous when both a `round5` block and the MG-611 amendment exist (643, not 644)? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK011 Is the normalization between the owner plan and the active plan limited to the heading separator, with everything else verbatim? [Clarity, Spec §FR-003]
-- [ ] CHK012 Is "every governance check green" bounded to the build-independent checks, with binary-dependent checks named as outside scope? [Clarity, Spec §SC-003, Assumptions]
+- [x] CHK009 Is "unchanged" defined precisely (canonical JSON equality of each of the first 611 records)? [Clarity, Spec §FR-008, SC-001]
+- [x] CHK010 Is the declared-total rule unambiguous when both a `round5` block and the MG-611 amendment exist (643, not 644)? [Clarity, Spec §FR-005, Clarifications]
+- [x] CHK011 Is the normalization between the owner plan and the active plan limited to the heading separator, with everything else verbatim? [Clarity, Spec §FR-003]
+- [x] CHK012 Is "every governance check green" bounded to the build-independent checks, with binary-dependent checks named as outside scope? [Clarity, Spec §SC-003, Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK013 Are the plan-document ranges consistent across spec, data model and the Round 4/5 audits (582-611 vs 612-643)? [Consistency, Spec §Key Entities]
-- [ ] CHK014 Is the historical `round4` block (plan `autocreator.md`) kept unchanged consistently with Round 4 checks reading the archive? [Consistency, Spec §FR-010, Clarifications]
-- [ ] CHK015 Do the owner review title, evidence index and release readiness requirements all switch on the same declaration (`round5`)? [Consistency, Spec §FR-013, FR-014]
-- [ ] CHK016 Is the `extend --round 4` behaviour explicitly preserved alongside the new round? [Consistency, Spec §FR-006]
+- [x] CHK013 Are the plan-document ranges consistent across spec, data model and the Round 4/5 audits (582-611 vs 612-643)? [Consistency, Spec §Key Entities]
+- [x] CHK014 Is the historical `round4` block (plan `autocreator.md`) kept unchanged consistently with Round 4 checks reading the archive? [Consistency, Spec §FR-010, Clarifications]
+- [x] CHK015 Do the owner review title, evidence index and release readiness requirements all switch on the same declaration (`round5`)? [Consistency, Spec §FR-013, FR-014]
+- [x] CHK016 Is the `extend --round 4` behaviour explicitly preserved alongside the new round? [Consistency, Spec §FR-006]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK017 Are the per-round counts (136, 165, 280, 30, 32) stated so the final reconciliation outcome is measurable? [Measurability, Spec §US3]
-- [ ] CHK018 Is "32 new pending records" testable field by field (state, checks, evidence, source revision, real-validation)? [Measurability, Spec §US2]
-- [ ] CHK019 Is SC-004 ("0 missed planted defects") tied to an enumerated defect list? [Measurability, Spec §US5, FR-015]
+- [x] CHK017 Are the per-round counts (136, 165, 280, 30, 32) stated so the final reconciliation outcome is measurable? [Measurability, Spec §US3]
+- [x] CHK018 Is "32 new pending records" testable field by field (state, checks, evidence, source revision, real-validation)? [Measurability, Spec §US2]
+- [x] CHK019 Is SC-004 ("0 missed planted defects") tied to an enumerated defect list? [Measurability, Spec §US5, FR-015]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK020 Are requirements defined for the window between merge and extend (lead records new gates)? [Coverage, Spec §Edge Cases]
-- [ ] CHK021 Are requirements defined for a later owner wording edit of `docs/round5/round5-plan.md`? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 Is behaviour specified for `amend-round4` after Round 5 starts? [Exception Flow, Spec §FR-007a]
-- [ ] CHK023 Is the shallow-clone / missing-revision failure mode specified as a non-silent failure? [Exception Flow, Spec §Edge Cases]
-- [ ] CHK024 Is rollback specified if the extend fails mid-way (atomic replace, nothing written on refusal)? [Recovery, Spec §FR-008]
+- [x] CHK020 Are requirements defined for the window between merge and extend (lead records new gates)? [Coverage, Spec §Edge Cases]
+- [x] CHK021 Are requirements defined for a later owner wording edit of `docs/round5/round5-plan.md`? [Edge Case, Spec §Edge Cases]
+- [x] CHK022 Is behaviour specified for `amend-round4` after Round 5 starts? [Exception Flow, Spec §FR-007a]
+- [x] CHK023 Is the shallow-clone / missing-revision failure mode specified as a non-silent failure? [Exception Flow, Spec §Edge Cases]
+- [x] CHK024 Is rollback specified if the extend fails mid-way (atomic replace, nothing written on refusal)? [Recovery, Spec §FR-008]
 
 ## Non-Functional Requirements
 
-- [ ] CHK025 Is the offline, standard-library-only constraint stated for every new or changed script? [NFR, Spec §NFR-001]
-- [ ] CHK026 Is it explicit that only the lead writes the repository ledger and the agent works on copies? [Human control, Spec §NFR-002, Non-Goals]
-- [ ] CHK027 Are privacy constraints (no profile paths, keys or e-mail addresses in docs, logs or evidence) covered? [Privacy, Spec §NFR-005]
-- [ ] CHK028 Are test time limits stated? [Performance, Spec §NFR-003]
+- [x] CHK025 Is the offline, standard-library-only constraint stated for every new or changed script? [NFR, Spec §NFR-001]
+- [x] CHK026 Is it explicit that only the lead writes the repository ledger and the agent works on copies? [Human control, Spec §NFR-002, Non-Goals]
+- [x] CHK027 Are privacy constraints (no profile paths, keys or e-mail addresses in docs, logs or evidence) covered? [Privacy, Spec §NFR-005]
+- [x] CHK028 Are test time limits stated? [Performance, Spec §NFR-003]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK029 Is the MG-642 real-validation default recorded as reversible and tied to the owner's spend-cap condition? [Assumption, Spec §Assumptions, Clarifications]
-- [ ] CHK030 Is the dependency on full git history (archive source revision, baseline ledger) documented? [Dependency, Spec §Edge Cases]
+- [x] CHK029 Is the MG-642 real-validation default recorded as reversible and tied to the owner's spend-cap condition? [Assumption, Spec §Assumptions, Clarifications]
+- [x] CHK030 Is the dependency on full git history (archive source revision, baseline ledger) documented? [Dependency, Spec §Edge Cases]
 
 ## Notes
 

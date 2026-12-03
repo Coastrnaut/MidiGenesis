@@ -6,35 +6,35 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 
 | # | id | name | v | category | roles | parameters | provenance | fixture (sha256 prefix) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `contour_ascending` | Contour phrase (ascending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `42b563f742f0` |
+| 1 | `contour_ascending` | Contour phrase (ascending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `42b563f742f0` |
 |  |  | Grid melody whose pitch follows a ascending contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 2 | `contour_descending` | Contour phrase (descending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `2b96a521c899` |
+| 2 | `contour_descending` | Contour phrase (descending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `2b96a521c899` |
 |  |  | Grid melody whose pitch follows a descending contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 3 | `contour_arch` | Contour phrase (arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `de5259a525e3` |
+| 3 | `contour_arch` | Contour phrase (arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `de5259a525e3` |
 |  |  | Grid melody whose pitch follows a arch contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 4 | `contour_inverted_arch` | Contour phrase (inverted_arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `abbd7d618cb5` |
+| 4 | `contour_inverted_arch` | Contour phrase (inverted_arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `abbd7d618cb5` |
 |  |  | Grid melody whose pitch follows a inverted_arch contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 5 | `contour_wave` | Contour phrase (wave) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `175cb51dc44d` |
+| 5 | `contour_wave` | Contour phrase (wave) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `175cb51dc44d` |
 |  |  | Grid melody whose pitch follows a wave contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 6 | `contour_flat` | Contour phrase (flat) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `c79a98971472` |
+| 6 | `contour_flat` | Contour phrase (flat) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `c79a98971472` |
 |  |  | Grid melody whose pitch follows a flat contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 7 | `motif_repetition` | Motif repetition | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `34b1a822b241` |
+| 7 | `motif_repetition` | Motif repetition | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `34b1a822b241` |
 |  |  | Repeats one generated motif, transposing every fourth statement by a scale step for light variety. |  |  |  |  |  |  |
-| 8 | `motif_sequence_up` | Ascending sequence | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `a60f28a62e91` |
+| 8 | `motif_sequence_up` | Ascending sequence | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `a60f28a62e91` |
 |  |  | States the motif repeatedly, each statement a diatonic step higher, resetting every four statements. |  |  |  |  |  |  |
-| 9 | `motif_sequence_down` | Descending sequence | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `c0604a0dd25a` |
+| 9 | `motif_sequence_down` | Descending sequence | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `c0604a0dd25a` |
 |  |  | States the motif repeatedly, each statement a diatonic step lower, resetting every four statements. |  |  |  |  |  |  |
-| 10 | `motif_inversion_answer` | Inversion answer | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `9f4b6d151576` |
+| 10 | `motif_inversion_answer` | Inversion answer | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `9f4b6d151576` |
 |  |  | Alternates the motif with its melodic inversion, answering each statement with its mirror image. |  |  |  |  |  |  |
-| 11 | `motif_retrograde_answer` | Retrograde answer | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `c32660da571b` |
+| 11 | `motif_retrograde_answer` | Retrograde answer | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `c32660da571b` |
 |  |  | Alternates the motif with its retrograde (reversed pitch and rhythm order). |  |  |  |  |  |  |
-| 12 | `motif_augmentation_cycle` | Augmentation cycle | 1 | motif | lead | length [3.00..8.00] | Classical motivic development technique; original implementation | `09790f9b4d6f` |
+| 12 | `motif_augmentation_cycle` | Augmentation cycle | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `09790f9b4d6f` |
 |  |  | Cycles the motif through original, augmented (double length) and transposed-augmented statements. |  |  |  |  |  |  |
-| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | - | Classical phrase structure (period forms); original implementation | `e30251655753` |
+| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `e30251655753` |
 |  |  | Builds paired two-bar phrases (call_response) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | - | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
+| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
 |  |  | Builds paired two-bar phrases (antecedent_consequent) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | - | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
+| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
 |  |  | Builds paired two-bar phrases (question_answer) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
 | 16 | `ornamented_phrase` | Ornamented phrase | 1 | melody | lead | amount [0.00..1.00] | Ornamentation practice; original implementation | `d9da02b144b3` |
 |  |  | Arch-contour phrases elaborated with grace notes, passing and neighbor tones, syncopation and octave displacement. |  |  |  |  |  |  |
@@ -256,45 +256,45 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Samples lines whose total semitone motion inside every two-bar phrase stays within a band (half to all of motion x intervals), with strong-beat chord tones and a tonic ending. |  |  |  |  |  |  |
 | 125 | `search_rhythm_conditioned` | Search: rhythm-conditioned line | 1 | search | lead | long_bias [0.00..1.00] | Non-chord-tone practice (passing and neighbour tones; Aldwell & Schachter) as rhythm-dependent constraints; original implementation | `bd7f870a1d09` |
 |  |  | Draws a rhythm first, then searches pitches whose rules depend on it: long notes on strong beats are chord tones, notes shorter than a beat are approached and left by step, so leaps occur only between long notes. |  |  |  |  |  |  |
-| 126 | `motif_interval_expansion` | Motif: interval expansion | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `452367fdc66b` |
+| 126 | `motif_interval_expansion` | Motif: interval expansion | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `452367fdc66b` |
 |  |  | States a seed motif on a bar line and answers it with versions whose scale-degree intervals are widened by 1.5x, 2x and 2.5x, keeping the contour. |  |  |  |  |  |  |
-| 127 | `motif_interval_contraction` | Motif: interval contraction | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `9e3e740b02d8` |
+| 127 | `motif_interval_contraction` | Motif: interval contraction | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `9e3e740b02d8` |
 |  |  | Answers a seed motif with versions whose intervals are narrowed (0.5x, 0.34x) without turning any step into a repetition. |  |  |  |  |  |  |
-| 128 | `motif_pitch_rotation` | Motif: pitch rotation | 1 | motif | lead | length [4.00..6.00] | Cyclic pitch rotation (serial practice, Krenek); original implementation | `06a8c458fe32` |
+| 128 | `motif_pitch_rotation` | Motif: pitch rotation | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Cyclic pitch rotation (serial practice, Krenek); original implementation | `06a8c458fe32` |
 |  |  | Keeps the seed rhythm and cyclically rotates the order of its pitches, one more position for each answer. |  |  |  |  |  |  |
-| 129 | `motif_rhythm_rotation` | Motif: rhythmic rotation | 1 | motif | lead | length [4.00..6.00] | Talea rotation (isorhythmic practice, concept); original implementation | `4634a2b8734e` |
+| 129 | `motif_rhythm_rotation` | Motif: rhythmic rotation | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Talea rotation (isorhythmic practice, concept); original implementation | `4634a2b8734e` |
 |  |  | Keeps the seed pitch order and cyclically rotates its rhythm (onset gaps with their durations), preserving the motif length. |  |  |  |  |  |  |
-| 130 | `motif_fragmentation` | Motif: fragmentation (liquidation) | 1 | motif | lead | length [4.00..6.00] | Fragmentation and liquidation (Schoenberg; Caplin, Classical Form); original implementation | `b61cea3a4859` |
+| 130 | `motif_fragmentation` | Motif: fragmentation (liquidation) | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Fragmentation and liquidation (Schoenberg; Caplin, Classical Form); original implementation | `b61cea3a4859` |
 |  |  | Answers the seed with ever shorter head fragments (n-1, n-2, ... notes, at least two), a classical liquidation process. |  |  |  |  |  |  |
-| 131 | `motif_recombination` | Motif: recombination | 1 | motif | lead | length [4.00..6.00] | Motive combination (Schoenberg); original implementation | `5a620320f142` |
+| 131 | `motif_recombination` | Motif: recombination | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Motive combination (Schoenberg); original implementation | `5a620320f142` |
 |  |  | Joins the head of the seed motif to the tail of a second seeded motif (and vice versa), keeping the second motif's junction interval. |  |  |  |  |  |  |
-| 132 | `motif_interpolation` | Motif: interpolation | 1 | motif | lead | length [4.00..6.00] | Passing-tone diminution (Aldwell & Schachter, Harmony and Voice Leading); original implementation | `26739c842ff4` |
+| 132 | `motif_interpolation` | Motif: interpolation | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Passing-tone diminution (Aldwell & Schachter, Harmony and Voice Leading); original implementation | `26739c842ff4` |
 |  |  | Answers the seed with a version whose leaps are filled with stepwise passing degrees inside the earlier note's time, keeping every original onset. |  |  |  |  |  |  |
-| 133 | `motif_metric_displacement` | Motif: metric displacement | 1 | motif | lead | length [4.00..6.00] | Metric displacement (Krebs, Fantasy Pieces, 1999); original implementation | `acff03f83870` |
+| 133 | `motif_metric_displacement` | Motif: metric displacement | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Metric displacement (Krebs, Fantasy Pieces, 1999); original implementation | `acff03f83870` |
 |  |  | Shifts the seed cyclically within its own length by a half, one and one-and-a-half beats so its accents fall on new metric positions. |  |  |  |  |  |  |
-| 134 | `motif_rational_augmentation` | Motif: rational augmentation (3:2) | 1 | motif | lead | length [4.00..6.00] | Proportional augmentation (mensural practice, concept); original implementation | `7377dfd6472d` |
+| 134 | `motif_rational_augmentation` | Motif: rational augmentation (3:2) | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Proportional augmentation (mensural practice, concept); original implementation | `7377dfd6472d` |
 |  |  | Answers the seed with an exact 3:2 augmentation of onsets, durations and length (a non-doubling proportional augmentation). |  |  |  |  |  |  |
-| 135 | `motif_rational_diminution` | Motif: rational diminution (3:4) | 1 | motif | lead | length [4.00..6.00] | Proportional diminution (mensural practice, concept); original implementation | `8c29296b75d8` |
+| 135 | `motif_rational_diminution` | Motif: rational diminution (3:4) | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Proportional diminution (mensural practice, concept); original implementation | `8c29296b75d8` |
 |  |  | Answers the seed with an exact 3:4 diminution of onsets, durations and length, refusing inexact ticks or notes under 30 ticks. |  |  |  |  |  |  |
-| 136 | `motif_progressive_rhythm` | Motif: progressive rhythm | 1 | motif | lead | length [4.00..6.00] | Written-out tempo modification (rhythmic notation practice); original implementation | `ed48c6a81fcb` |
+| 136 | `motif_progressive_rhythm` | Motif: progressive rhythm | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Written-out tempo modification (rhythmic notation practice); original implementation | `ed48c6a81fcb` |
 |  |  | Answers the seed with written-out ritardando (gaps growing linearly to 2x) and accelerando (shrinking to 0.5x) versions. |  |  |  |  |  |  |
-| 137 | `motif_metric_reinterpretation` | Motif: metric reinterpretation | 1 | motif | lead | length [4.00..6.00] | Metric regrouping and hemiola (Krebs; additive aksak rhythm, concept); original implementation | `4efde7073076` |
+| 137 | `motif_metric_reinterpretation` | Motif: metric reinterpretation | 1 | motif | lead | length [4.00..6.00]; chord_snap [0.00..1.00] | Metric regrouping and hemiola (Krebs; additive aksak rhythm, concept); original implementation | `4efde7073076` |
 |  |  | Keeps pitches and timing of the seed and re-accents it in additive groupings (3+3+2, 3+2+3 eighths), a hemiola-like regrouping. |  |  |  |  |  |  |
-| 138 | `phrase_sentence` | Phrase: sentence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `9bfc8390a9a3` |
+| 138 | `phrase_sentence` | Phrase: sentence | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `9bfc8390a9a3` |
 |  |  | Sentence: basic idea, exact repetition, fragmenting continuation and an authentic cadence held on the tonic. |  |  |  |  |  |  |
-| 139 | `phrase_contrasting_period` | Phrase: period with contrasting consequent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `55a9fb975070` |
+| 139 | `phrase_contrasting_period` | Phrase: period with contrasting consequent | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `55a9fb975070` |
 |  |  | Antecedent (basic + contrasting idea, half cadence) answered by a consequent that starts with new material and closes on an authentic cadence. |  |  |  |  |  |  |
-| 140 | `phrase_compound_period` | Phrase: compound period | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `7c4c34d01af9` |
+| 140 | `phrase_compound_period` | Phrase: compound period | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `7c4c34d01af9` |
 |  |  | Sixteen-bar compound period: a sentence ending on a half cadence, then the same basic idea restarting a sentence that ends on an authentic cadence. |  |  |  |  |  |  |
-| 141 | `phrase_rounded` | Phrase: rounded phrase | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `360b1f639976` |
+| 141 | `phrase_rounded` | Phrase: rounded phrase | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `360b1f639976` |
 |  |  | Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic. |  |  |  |  |  |  |
-| 142 | `phrase_sequence_to_cadence` | Phrase: sequence to cadence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `b9d1312cc62c` |
+| 142 | `phrase_sequence_to_cadence` | Phrase: sequence to cadence | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `b9d1312cc62c` |
 |  |  | A model stated and sequenced down by one and two scale steps, then a cadential approach to an authentic cadence. |  |  |  |  |  |  |
-| 143 | `phrase_antecedent_expansion` | Phrase: expanded antecedent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `0a7d4923640a` |
+| 143 | `phrase_antecedent_expansion` | Phrase: expanded antecedent | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `0a7d4923640a` |
 |  |  | Antecedent expanded by an extension (the contrasting idea one step lower) before its half cadence, then a regular consequent. |  |  |  |  |  |  |
-| 144 | `phrase_elision` | Phrase: elision | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `27e904d5a724` |
+| 144 | `phrase_elision` | Phrase: elision | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `27e904d5a724` |
 |  |  | Two phrases where the authentic cadence of the first is the first beat of the second (phrase overlap). |  |  |  |  |  |  |
-| 145 | `phrase_truncation` | Phrase: truncation | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `fb2e62b0291d` |
+| 145 | `phrase_truncation` | Phrase: truncation | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `fb2e62b0291d` |
 |  |  | A four-bar antecedent answered by a consequent one bar short, its authentic cadence arriving early. |  |  |  |  |  |  |
 | 146 | `expect_implication_realization` | Expectation: implication-realization | 1 | expectation | lead | temperature [0.05..0.50] | Implication-realization concepts (Narmour 1990; Schellenberg 1997) with original weights; original implementation | `fa56a245e21a` |
 |  |  | Chooses every note among candidates whose original implication-realization-style expectancy score is at least 0.6 (proximity, direction, interval size, return), never three equal pitches. |  |  |  |  |  |  |

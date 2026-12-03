@@ -11,7 +11,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->127 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
 
 ## Commands
 
@@ -98,6 +98,21 @@ that plays it, including override sections.
 Melody metrics (MG-617) read the whole melody: every Lead-role track merged (top note per onset), or, when a song has
 no Lead-role track, every non-bass track that plays a theme, or as a last resort the highest track. `analyze` reports
 the choice as `melodySource` and says "no Lead-role track" when there is none.
+
+## Engine parameters (MG-621)
+
+- Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:
+  `PARAM length = 4.5` fails with `mgl.sem.param_integer` and the hint "use 4 or 5". The contour engines' `density`
+  still accepts older fractional values.
+- `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
+  chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
+  earlier output.
+- `PARAM span = 7` on a `contour_*` engine draws the contour over eight scale pitches centred in the register, so the
+  line moves by step more often (`0`, the default, uses the whole register).
+- `PARAM density_mode = 1` on a track (or an `IN` block) with `DENSITY` below 1 keeps the same thinned notes but holds
+  each one until the next kept note instead of leaving gaps; without `DENSITY` it warns `mgl.sem.density_mode_unused`.
+  When `DENSITY` removes every strong-beat note of a pitched track in a section, the compiler reports the note
+  `mgl.compile.density_strong_beats`.
 
 ## Where MGL is used
 

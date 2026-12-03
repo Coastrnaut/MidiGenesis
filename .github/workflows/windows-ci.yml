@@ -32,6 +32,17 @@ jobs:
         run: cmake --preset windows-msvc-vs2022
       - name: Build Debug (compile check; Debug tests are not run)
         run: cmake --build --preset windows-msvc-vs2022-debug -j 4
+  # Owner 2026-12-03: local gates no longer build the Debug core; this job keeps it as a compile check. The Qt-free
+  # core needs no Qt, so it runs on its own runner in parallel with the other jobs.
+  build-core-debug:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (Qt-free core)
+        run: cmake --preset windows-msvc-core-vs2022
+      - name: Build Debug core (compile check; core tests run on the Release core in local gates)
+        run: cmake --build --preset windows-msvc-core-vs2022-debug -j 4
   build-test:
     runs-on: windows-2022
     timeout-minutes: 120

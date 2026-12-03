@@ -1,6 +1,6 @@
 // screenshot_inventory: MG-302 / MG-431 / MG-609 native on-screen screenshot inventory of the live studio windows.
 //
-//   screenshot_inventory --out DIR [--models-dir DIR] [--timeout-s N] [--neutral-dir DIR] [--dry-run] [--round4-only]
+//   screenshot_inventory --out DIR [--timeout-s N] [--neutral-dir DIR] [--dry-run] [--round4-only]
 //
 // Unlike ux_inventory (offscreen, WA_DontShowOnScreen), this tool SHOWS real windows on the desktop of the native
 // "windows" platform and captures them with QWidget::grab() (and QScreen::grabWindow() for the main window states).
@@ -370,7 +370,7 @@ const PanelButton kPanelButtons[] = {
 
 struct RunResult { bool ok = true; QString error; };
 
-RunResult runShell(Capture& cap, const QString& shellName, const QString& modelsDir, QTemporaryDir& tmp) {
+RunResult runShell(Capture& cap, const QString& shellName, QTemporaryDir& tmp) {
     RunResult rr;
     const QString base = tmp.filePath(shellName);
     QDir().mkpath(base + QStringLiteral("/extensions"));
@@ -379,7 +379,6 @@ RunResult runShell(Capture& cap, const QString& shellName, const QString& models
     o.journalPath = base + QStringLiteral("/recovery.mgj");
     o.libraryPath = base + QStringLiteral("/library.sqlite");
     o.extensionDir = base + QStringLiteral("/extensions");
-    if (!modelsDir.isEmpty()) o.manifestDir = modelsDir;
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.credentialStore = std::make_shared<MemoryStore>();
@@ -665,7 +664,6 @@ QJsonObject r4meta(const QString& kind, const QString& subject, const QString& s
 struct Round4 {
     Capture& cap;
     QTemporaryDir& tmp;
-    QString modelsDir;
     QStringList errors;
     int windows = 0;
     const QStringList themes{QStringLiteral("light"), QStringLiteral("dark"), QStringLiteral("high-contrast")};
@@ -683,7 +681,6 @@ struct Round4 {
         o.journalPath = base + QStringLiteral("/recovery.mgj");
         o.libraryPath = base + QStringLiteral("/library.sqlite");
         o.extensionDir = base + QStringLiteral("/extensions");
-        if (!modelsDir.isEmpty()) o.manifestDir = modelsDir;
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.credentialStore = std::make_shared<R4MemoryStore>();
@@ -1196,15 +1193,14 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("MidiGenesis screenshot inventory"));
     QApplication::setOrganizationName(QStringLiteral("MidiGenesis screenshot inventory"));
-    QString outDir, modelsDir;
+    QString outDir;
     int timeoutS = 720;
     bool round4Only = false;
-    const char* usage = "usage: screenshot_inventory --out DIR [--models-dir DIR] [--timeout-s N] [--neutral-dir DIR] [--dry-run] [--round4-only]\n";
+    const char* usage = "usage: screenshot_inventory --out DIR [--timeout-s N] [--neutral-dir DIR] [--dry-run] [--round4-only]\n";
     const QStringList args = app.arguments();
     for (int i = 1; i < args.size(); ++i) {
         const bool hasValue = i + 1 < args.size();
         if (args[i] == QStringLiteral("--out") && hasValue) outDir = args[++i];
-        else if (args[i] == QStringLiteral("--models-dir") && hasValue) modelsDir = args[++i];
         else if (args[i] == QStringLiteral("--timeout-s") && hasValue) timeoutS = args[++i].toInt();
         else if (args[i] == QStringLiteral("--neutral-dir") && hasValue) g_neutralDir = args[++i];
         else if (args[i] == QStringLiteral("--dry-run")) continue;  // handled before the application started
@@ -1245,12 +1241,12 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
     QJsonArray errors;
     if (!round4Only) {
         for (const QString shell : {QStringLiteral("studio2"), QStringLiteral("classic")}) {
-            const RunResult r = runShell(cap, shell, modelsDir, tmp);
+            const RunResult r = runShell(cap, shell, tmp);
             if (!r.ok) errors.append(QStringLiteral("%1: %2").arg(shell, r.error));
         }
     }
     {  // MG-609 Round 4 pass
-        Round4 r4{cap, tmp, modelsDir};
+        Round4 r4{cap, tmp};
         r4.run();
         for (const QString& e : r4.errors) errors.append(QStringLiteral("round4: %1").arg(e));
     }

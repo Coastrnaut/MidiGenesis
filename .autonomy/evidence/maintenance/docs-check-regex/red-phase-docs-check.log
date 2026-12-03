@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 672: docs.check
+1/1 Test #672: docs.check .......................***Failed  Required regular expression not found. Regex=[docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects
+] 67.20 sec
+COUNT docs/guides/api-mcp-setup.md:50 mcp-tools: documented 69, product reports 74
+COUNT docs/metrics/README.md:5 metrics: documented 110, product reports 118
+COUNT docs/mgl/README.md:14 mgl-constructs: documented 127, product reports 129
+COUNT README.md:23 mgl-constructs: documented 126, product reports 129
+COUNT README.md:24 metrics: documented 110, product reports 118
+COUNT README.md:29 mcp-tools: documented 69, product reports 74
+SAMPLE docs/samples/samples.json:1 ambient_piano_sketch: regenerated sha256 30cc12f9f933 != manifest c0500d173edd
+SAMPLE docs/samples/samples.json:1 folk_waltz_sketch: regenerated sha256 e9e6fdad7ae3 != manifest ff26796f7008
+SAMPLE docs/samples/samples.json:1 cool_jazz_sketch: regenerated sha256 f2e891d3ddba != manifest c5c954115841
+docs check: 22 blocks/53 commands verified, 13 count markers, 3 generated pages, 4 samples, 1621 links; 9 defects
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  67.75 sec
+
+The following tests FAILED:
+	672 - docs.check (Failed)
+Errors while running CTest

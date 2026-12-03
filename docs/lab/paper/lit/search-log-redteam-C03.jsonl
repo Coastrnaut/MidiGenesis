@@ -1,0 +1,54 @@
+{"ts": "2026-12-03T14:58:09Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "large language model symbolic music generation evaluation", "hits": 85980, "screened": 15}
+{"ts": "2026-12-03T14:58:10Z", "rp": "RP-140", "reason": "C", "source": "crossref", "query": "large language model symbolic music generation evaluation", "hits": 8575184, "screened": 15}
+{"ts": "2026-12-03T14:58:11Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "LLM music composition fine-tuning versus prompting", "hits": 5863, "screened": 15}
+{"ts": "2026-12-03T14:58:11Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "ChatGPT music generation limitations failure", "hits": 6655, "screened": 15}
+{"ts": "2026-12-03T14:58:12Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "large language model ABC notation music generation benchmark", "hits": 545, "screened": 15}
+{"ts": "2026-12-03T14:58:13Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "LLM agent music composition tools", "hits": 5377, "screened": 15}
+{"ts": "2026-12-03T14:58:14Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "text-to-MIDI generation large language model", "hits": 10307, "screened": 15}
+{"ts": "2026-12-03T14:58:14Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "hybrid neural symbolic music generation rule-based", "hits": 5939, "screened": 15}
+{"ts": "2026-12-03T14:58:15Z", "rp": "RP-140", "reason": "C", "source": "openalex", "query": "general-purpose language model music theory reasoning failure", "hits": 69456, "screened": 15}
+{"ts": "2026-12-03T14:58:16Z", "rp": "RP-140", "reason": "C", "source": "crossref", "query": "general-purpose language model music theory reasoning failure", "hits": 8652423, "screened": 15}
+{"ts": "2026-12-03T14:58:17Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "rule-based music composition limitations", "hits": 117252, "screened": 15}
+{"ts": "2026-12-03T14:58:17Z", "rp": "RP-140", "reason": "R1", "source": "crossref", "query": "rule-based music composition limitations", "hits": 7969803, "screened": 15}
+{"ts": "2026-12-03T14:58:18Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "expert system algorithmic composition evaluation", "hits": 397550, "screened": 15}
+{"ts": "2026-12-03T14:58:19Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "knowledge-based music generation brittleness", "hits": 7021, "screened": 15}
+{"ts": "2026-12-03T14:58:20Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "rule-based versus neural music generation comparison listening test", "hits": 16249, "screened": 15}
+{"ts": "2026-12-03T14:58:21Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "constraint programming music composition evaluation", "hits": 67078, "screened": 15}
+{"ts": "2026-12-03T14:58:21Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "voice leading rules learned neural network Bach chorales", "hits": 209, "screened": 15}
+{"ts": "2026-12-03T14:58:22Z", "rp": "RP-140", "reason": "R1", "source": "crossref", "query": "voice leading rules learned neural network Bach chorales", "hits": 2550505, "screened": 15}
+{"ts": "2026-12-03T14:58:23Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "algorithmic composition survey", "hits": 702264, "screened": 15}
+{"ts": "2026-12-03T14:58:24Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "computational creativity music generation rules failure", "hits": 10293, "screened": 15}
+{"ts": "2026-12-03T14:58:25Z", "rp": "RP-140", "reason": "R1", "source": "openalex", "query": "music theory constraints deep learning generation violations", "hits": 27454, "screened": 15}
+{"ts": "2026-12-03T14:58:25Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "controllable music generation evaluation attribute control accuracy", "hits": 83317, "screened": 15}
+{"ts": "2026-12-03T14:58:27Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "rule-based music emotion generation valence arousal evaluation", "hits": 5305, "screened": 15}
+{"ts": "2026-12-03T14:58:27Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "parameter control algorithmic composition perception listening", "hits": 23804, "screened": 15}
+{"ts": "2026-12-03T14:58:28Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "music generation control adherence null result", "hits": 3393, "screened": 15}
+{"ts": "2026-12-03T14:58:29Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "tension profile music generation evaluation", "hits": 55823, "screened": 15}
+{"ts": "2026-12-03T14:58:30Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "controllability symbolic music generation benchmark", "hits": 15892, "screened": 15}
+{"ts": "2026-12-03T14:58:30Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "affective algorithmic composition evaluation survey", "hits": 390507, "screened": 15}
+{"ts": "2026-12-03T14:58:31Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "user control generative music system study", "hits": 54040, "screened": 15}
+{"ts": "2026-12-03T14:58:32Z", "rp": "RP-140", "reason": "R2", "source": "openalex", "query": "music structure form control generation evaluation", "hits": 288280, "screened": 15}
+{"ts": "2026-12-03T14:58:33Z", "rp": "RP-140", "reason": "R2", "source": "crossref", "query": "music structure form control generation evaluation", "hits": 8800379, "screened": 15}
+{"ts": "2026-12-03T14:58:34Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "comparison of algorithmic composition methods evaluation", "hits": 1185858, "screened": 15}
+{"ts": "2026-12-03T14:58:34Z", "rp": "RP-140", "reason": "R3", "source": "crossref", "query": "comparison of algorithmic composition methods evaluation", "hits": 5464538, "screened": 15}
+{"ts": "2026-12-03T14:58:35Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "Markov model versus neural network music generation comparison", "hits": 12007, "screened": 15}
+{"ts": "2026-12-03T14:58:36Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "evolutionary algorithm music composition limitations", "hits": 10099, "screened": 15}
+{"ts": "2026-12-03T14:58:36Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "ensemble hybrid music generation models comparison", "hits": 15770, "screened": 15}
+{"ts": "2026-12-03T14:58:37Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "inductive bias music generation models", "hits": 29914, "screened": 15}
+{"ts": "2026-12-03T14:58:38Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "deep learning music generation survey", "hits": 179597, "screened": 15}
+{"ts": "2026-12-03T14:58:39Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "symbolic music generation benchmark evaluation models", "hits": 15221, "screened": 15}
+{"ts": "2026-12-03T14:58:39Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "grammar-based music generation evaluation", "hits": 56765, "screened": 15}
+{"ts": "2026-12-03T14:58:40Z", "rp": "RP-140", "reason": "R3", "source": "openalex", "query": "no free lunch algorithmic composition", "hits": 20813, "screened": 15}
+{"ts": "2026-12-03T14:58:41Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "random seed variance deep learning reproducibility", "hits": 84469, "screened": 15}
+{"ts": "2026-12-03T14:58:42Z", "rp": "RP-140", "reason": "R4", "source": "crossref", "query": "random seed variance deep learning reproducibility", "hits": 3829059, "screened": 15}
+{"ts": "2026-12-03T14:58:42Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "nondeterminism large language model temperature zero", "hits": 1658, "screened": 15}
+{"ts": "2026-12-03T14:58:43Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "reproducibility music information retrieval research", "hits": 31858, "screened": 15}
+{"ts": "2026-12-03T14:58:44Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "reproducibility crisis machine learning replication failure", "hits": 26436, "screened": 15}
+{"ts": "2026-12-03T14:58:44Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "seed sensitivity evaluation generative models", "hits": 87032, "screened": 15}
+{"ts": "2026-12-03T14:58:45Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "GPU nondeterminism training reproducibility", "hits": 1162, "screened": 15}
+{"ts": "2026-12-03T14:58:46Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "reproducibility music generation evaluation", "hits": 120165, "screened": 15}
+{"ts": "2026-12-03T14:58:46Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "LLM output variability repeated runs determinism", "hits": 1391, "screened": 15}
+{"ts": "2026-12-03T14:58:47Z", "rp": "RP-140", "reason": "R4", "source": "crossref", "query": "LLM output variability repeated runs determinism", "hits": 509024, "screened": 15}
+{"ts": "2026-12-03T14:58:48Z", "rp": "RP-140", "reason": "R4", "source": "openalex", "query": "replication study music generation", "hits": 129216, "screened": 15}
+{"ts": "2026-12-03T14:58:26Z", "rp": "RP-140", "reason": "R2", "source": "crossref", "query": "controllable music generation evaluation attribute control accuracy", "hits": null, "screened": 0, "error": "HTTP 429, retried below"}
+{"ts": "2026-12-03T14:59:23Z", "rp": "RP-140", "reason": "R2", "source": "crossref", "query": "controllable music generation evaluation attribute control accuracy", "hits": 6562529, "screened": 15}

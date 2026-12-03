@@ -1,0 +1,251 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "mcp_agent_song",
+  "mock": true,
+  "regenerate": "mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "compile",
+    "lint",
+    "metrics",
+    "critique",
+    "revision",
+    "export"
+  ],
+  "steps": [
+    {
+      "actor": "scripted-client",
+      "n": 1,
+      "name": "song_read",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 2,
+      "name": "lint_draft",
+      "obs": {
+        "error_rules": [
+          "lint.range.role_gate"
+        ],
+        "errors": 1,
+        "ok": false,
+        "source_sha256": "9bc65aade879bfe954126c09bca434e3ad463719ddb11bb661d3f91455de47af",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "findings",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 3,
+      "name": "lint_fixed",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "c8c70961186db5e9a9a8f7f3ca60b8003da0c7277abef97d03933f93ff314560",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 4,
+      "name": "open_session",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 5,
+      "name": "compile_session_candidate",
+      "obs": {
+        "notes": 191,
+        "revision": "r1-3c416513f9e0502993a34fb4e84c14ebec25fc622fb36a4c6dc2e27a841f07d2",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 6,
+      "name": "song_metrics",
+      "obs": {
+        "family": "song",
+        "known": 6,
+        "values": {
+          "song.energy_curve_fit": "unknown",
+          "song.hook_distinctiveness": 0.0,
+          "song.hook_recurrence": "unknown",
+          "song.melody_chord_tone_time": 0.8547,
+          "song.melody_fit_section_min": 1.0,
+          "song.melody_in_scale_time": 1.0,
+          "song.melody_strong_beat_chord_tones": 1.0,
+          "song.section_contrast": 0.0331
+        }
+      },
+      "stage": "metrics",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 7,
+      "name": "gate",
+      "obs": {
+        "errors": 0,
+        "passed": true,
+        "warnings": 0
+      },
+      "stage": "metrics",
+      "status": "passed",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 8,
+      "name": "diagnose",
+      "obs": {
+        "aesthetic_judgement": false,
+        "flagged_total": 9,
+        "metric": "melody.stepwise_ratio",
+        "slices": 20
+      },
+      "stage": "critique",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 9,
+      "name": "lint_revised",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "5ae8dc6d6088e3afa4460f0a0676861fafa46da8aabb0012665c1773c79a01af",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 10,
+      "name": "compile_revised_session_candidate",
+      "obs": {
+        "notes": 203,
+        "revision": "r1-c48bfaf8f33ef518eece69e88e0c2fbe61e76ef19128979323a82099ef12f564",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 11,
+      "name": "compare_revision",
+      "obs": {
+        "after": 0.5949,
+        "before": 0.7907,
+        "changed": true,
+        "metric": "melody.stepwise_ratio"
+      },
+      "stage": "revision",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 12,
+      "name": "person_edit",
+      "obs": {},
+      "stage": "guard",
+      "status": "ok",
+      "surface": "workspace"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 13,
+      "name": "stale_compile_refused",
+      "obs": {
+        "code": "ws.service.stale",
+        "unchanged": true
+      },
+      "stage": "guard",
+      "status": "refused",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 14,
+      "name": "compile_song_candidate",
+      "obs": {
+        "approval": "pending",
+        "author": "agent:assistant",
+        "draft_branch": true,
+        "main_unchanged": true,
+        "target": "song"
+      },
+      "stage": "compile",
+      "status": "pending",
+      "surface": "mcp"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 15,
+      "name": "export_before_approval",
+      "obs": {
+        "code": "mcp.song.not_approved",
+        "unchanged": true
+      },
+      "stage": "export",
+      "status": "refused",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 16,
+      "name": "person_approval_simulated",
+      "obs": {
+        "label": "TEST: simulated person approval",
+        "main_author": "user"
+      },
+      "stage": "approval",
+      "status": "ok",
+      "surface": "workspace"
+    },
+    {
+      "actor": "scripted-client",
+      "n": 17,
+      "name": "song_export",
+      "obs": {
+        "mcp_calls": 18,
+        "mgl_sha256": "5ae8dc6d6088e3afa4460f0a0676861fafa46da8aabb0012665c1773c79a01af",
+        "midi_bytes": 1904,
+        "midi_sha256": "d3e5fec0cb75fd23c9ae8bc070844c5ce4dd2498ad0274f794b2b6527dc79873",
+        "smf_parses": true,
+        "smf_tracks": 4,
+        "written_to_disk": false
+      },
+      "stage": "export",
+      "status": "ok",
+      "surface": "mcp"
+    }
+  ],
+  "story": "US3",
+  "title": "Scripted mock MCP client (stands in for Claude Code; not a model): lint, compile, measure, diagnose, revise, export"
+}

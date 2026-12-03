@@ -1,0 +1,661 @@
+{
+ "reviewer": "independent-review-3",
+ "date": "2026-12-03",
+ "method": "Every DOI was resolved via Crossref; arXiv metadata was checked via the export API. sha256 was recomputed for all 30 cached PDFs, and all match the worker's records. Text was re-extracted with pdftotext into a scratch directory and each locator was read. Directness was applied per the rule that database, file-system and groupware results transfer to a music workspace only by analogy.",
+ "links": [
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/319566.319567",
+   "identity": "ok (Crossref: TODS 6(2):213-226, 1981; authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. sha256 5bd2f2e7 recomputed and matches kung1981.pdf. Sec 1 p.215 and Sec 3.1 validation conditions confirmed; p.219 starvation/whole-database write-lock fallback confirmed. Validation is on read/write sets, finer than a whole-revision check, as the worker says."
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/223784.223785",
+   "identity": "ok (Crossref: SIGMOD '95 pp.1-10); text read is the MSR-TR arXiv cs/0701157 copy, journal_ref confirms same paper",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. sha256 734e83d4 matches. P4/H4 are in Sec 4.1 and First-committer-wins in Sec 4.2; write skew A5B confirmed in Sec 4.2."
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "identity": "ok (VLDB 1981 author copy, Tandem TR 81.3; no DOI; pages in VLDB proceedings 144-154 not recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 d1ea5a8e matches. TR p.8 confirms Reed's scheme aborts a write whose time does not exceed the current version start ('rewrite history'). Secondary description of Reed (1978); cite Reed directly if possible. Missed counterevidence in the same passage (TR pp.9-10): 'conflicts abort the writer', which may preclude long-running transactions; worker recorded 'none found'."
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. TR p.2 definition confirmed ('either all actions are done ... or none'). Definitional, not empirical: it establishes what atomicity means rather than evidence that a given implementation achieves it."
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1145/289.291",
+   "identity": "ok (Crossref: ACM Computing Surveys 15(4):287-317, 1983)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. sha256 13dc152e matches. Atomicity at p.289; transaction UNDO, global UNDO, partial REDO and the 'most recent transaction-consistent state' at p.292 confirmed. The CAD/long-transaction caveat is at p.292 (Sec 1.3), not Sec 1.2 as the worker's contrary entry says."
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "identity": "ok (OSDI 2014, USENIX; no DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 4f802c5a matches. Summary (60 vulnerabilities: 5 silent, 12 durability, 25 inaccessible, 17 errors) and Sec 4.4.1 confirmed. Caveats: the entailment 'damaging state' is somewhat strong, because Sec 4.4.1 says consequences were minor for three of four applications and that this class 'seems to affect applications less than other classes'. The paper mainly shows that claimed atomic protocols often fail in practice, so it supports the reason only conditionally (atomicity holds only if correctly implemented on the actual storage stack). It is application storage, not music."
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf",
+   "identity": "ok (Nijssen ed., Modelling in Data Base Management Systems, North-Holland 1976; chapter pp.365-394)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 034949a5 matches. pp.365-367 hierarchy, implicit descendant locking and S/X semantics confirmed. These are concurrency locks between transactions, not user policy locks, and the worker labels this honestly."
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/192844.193011",
+   "identity": "ok (Crossref: CSCW '94 pp.207-217)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 fe6dc79d matches. 'Groupware and Locking' section confirmed: coarse grain means locks are denied more often, plus the SASSE selection-lock example. This is a design analysis with anecdote. Missed contrary in the preceding section: conflicts are rare and people mediate themselves, so computer-mediated control may matter little."
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/67544.66963",
+   "identity": "ok (Crossref: SIGMOD '89 pp.399-407)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 529b5cd8 matches. Sec 2.2 'Locking' confirms the three problems (overhead, granularity, when to acquire and release). It is argument, not measurement. The same work is also listed as contrary under the same reason; that is acceptable but should be presented once, with both bearings."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1145/319566.319567",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. Sec 2: local copies, global only after validation, and copies deleted on abort cleanup are confirmed (p.217). The reason is close to a tautology of the mechanism."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1145/289.291",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. p.292 confirmed: 'UNDO removes all effects of this transaction ... and does not influence any other transaction'."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1145/223784.223785",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. Sec 4.2 says the later writer aborts under First-committer-wins, which prevents P4. 'Earlier committed write remains visible' is a fair inference from the SI semantics rather than a stated sentence. Kung, Haerder and Berenson are reused from R1/R2, so R4 adds no independent works."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+   "identity": "ok (ISMIR 2016 proceedings, author copy)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 56580b4a matches. Sec 1 'highly pervasive standard ... communicating information between digital music devices'; 178,561 files; Sec 2.2 meta-events not standardized; Table 1 (0.400 / 0.167 vs Isophonics Beatles) confirmed. Raffel frames exchange as between devices, not toolkits, so 'read and written by common toolkits' rests on MusPy/Partitura. Meta-event unreliability reflects human-authored third-party files, so it transfers to a generator's own exports only weakly."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "arxiv:2008.01951",
+   "identity": "ok as preprint (arXiv v1, comment 'Accepted by ISMIR 2020'); the published ISMIR 2020 version exists and should be cited",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 4706fd3f matches. Sec 3.1 and Table 2 confirmed: MIDI is described as a 'communication protocol between musical devices' lacking notes, measures and symbolic markings; I/O to MIDI, MusicXML and ABC; interfaces to music21, mido, pretty_midi and Pypianoroll. These are capability statements only."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "arxiv:2206.01071",
+   "identity": "ok as preprint (arXiv journal_ref: Proceedings of the Music Encoding Conference 2022, Halifax), so the 'not independently verified' note can be resolved",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 3dea57b8 matches. Sec 3.1 load_score_midi / load_performance_midi and inference of missing spelling and voice information confirmed."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 2.3 'Meter' confirmed (tempo required; beats computed from the first tick). Missed qualifiers: a time signature at the first tick is 'by convention ... not a requirement' (Sec 2.3), and in Sec 4.2 many files had tempos at a different metric level (double, half or a third), so tick timing fixes order but not necessarily the intended metrical level."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "identity": "ok (Crossref: ACM MM 2020 pp.1180-1188); text read is arXiv 2002.00212v3 (cache sha fc12c621 matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 1 (meter explicit in a score/MIDI with time signature and bar lines, implicit in MIDI-like time-shift) and Sec 3.3 (bar lines drift) confirmed. This concerns learnability for a neural model, not file roundtrip, and is correctly labelled indirect."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "arxiv:2310.08497",
+   "identity": "ok as preprint (arXiv comment 'ISMIR 2023'); cite the ISMIR 2023 published version",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 303791d2 matches. TimeShift versus Bar+Position semantics and downsampling of time values (Sec 2-3) confirmed."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "arxiv:2008.01951",
+   "identity": "ok as preprint (published ISMIR 2020)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 3.1: MusicXML has notes, measures and symbolic markings plus layout but 'falls short on playback-related data' (confirmed). MusPy is also used under R1; that is a different reason, so it is allowed."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "arxiv:2206.01071",
+   "identity": "ok as preprint (MEC 2022 per journal_ref)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 1 (measures, beats, parts, voices; time signature, spelling, key signature) and Sec 3.1 confirmed."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf",
+   "identity": "ok (ISMIR 2010)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 dcbfa07f matches. Kern-to-MusicXML for Finale/Sibelius, and Streams retrieving the last-defined clef, dynamic and metrical accent, confirmed. This is a 2010 capability description."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "identity": "ok (Crossref: DLfM 2019 pp.58-64; author order Foscarin, Jacquemard, Fournier-S'niehotta matches Crossref; HAL copy lists a different order)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 b17cf901 matches. Sec 1: the tree representation 'acts as a canonical model for disambiguation of the rhythmic content' (it is specifically rhythmic/bar content, narrower than the worker says), and many XML encodings render identically. Missed limitation (Sec 4): evaluation of OMR output 'not possible for many scores' due to XML quality issues; the model handles only correctly encoded scores; evaluation was qualitative (visual)."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
+   "identity": "ok (ISMIR 2018 pp.42-49)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "sha256 b2fb45cf matches. The MV2H components, penalizing each error once and excluding typesetting, are confirmed. Why test fails partly: MV2H is a multi-aspect transcription metric, not a canonicalization of encodings; it shows losses can be attributed per dimension, not that canonicalization makes roundtrip losses measurable."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
+   "identity": "ok (ISMIR 2014)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "sha256 fb9f97f6 matches. Sec 4.2 P-score offset normalization and Sec 5 'substantial differences in reported scores' confirmed. However, this is invariance of one beat metric to a constant offset in audio-derived annotations; it is an analogy to removing spurious differences, not evidence about measuring representation losses."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "doi:10.1145/289.291",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. p.292 global UNDO / partial REDO producing the most recent transaction-consistent state confirmed; failure list 'will never be complete' at p.290 (Sec 1.2) confirmed."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. TR pp.11-13 DO-UNDO-REDO and restartable undo/redo (Figs 3-5) confirmed. Conceptual."
+  },
+  {
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract, Sec 4.2.1 and the Summary confirmed; the SQLite rollback-journal durability point is confirmed (Sec 4.1 and Sec 7 discussion). Missed contrary: Sec 4.2.2 finds ordering and atomicity vulnerabilities in Git and Mercurial, which are themselves versioned stores; relevant to C09 overall. Linux only."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. TR p.8 time-domain addressing confirmed. The worker's contrary entry conflates issues: the exponential growth (Wood) concerns Davies/Bjork dependency chains for compensation, not retention of old versions per se."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.14778/2947618.2947619",
+   "identity": "ok (Crossref: PVLDB 9(9):624-635, 2016)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. sha256 57d42825 matches. Sec 2.2.2: a version is immutable, an update creates a new version ID, and there is version-level provenance; confirmed. This is a system design, not a measured reconstruction outcome."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/1084805.1084812",
+   "identity": "ok (Crossref: SIGMOD Record 34(3):31-36)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "sha256 4bde6855 matches. Sec 2.1 list confirmed, but it is a secondary list citing Goble and others, with no evidence. 'Replication recipes' (repeating a derivation) is not reconstruction of prior stored states, so the why test is only partly met."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.14778/2947618.2947619",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. Sec 2.2.2 branch as working copy and Sec 3.2 branch-point isolation in tuple-first storage confirmed."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "arxiv:1703.02475",
+   "identity": "ok as preprint, but the published version exists and should be preferred: PVLDB 10(10):1130-1141, 2017, doi:10.14778/3115404.3115417 (resolved via Crossref by reviewer)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Database/file-system result; transfers to a music workspace only by analogy, so the worker's 'direct' label is corrected to indirect. sha256 52870860 matches. Sec 2.2: only the user who performed the checkout may access the materialized table, and changes become visible on commit; confirmed."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/3359591.3359737",
+   "identity": "ok (Crossref: Onward! 2019 pp.154-178)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "sha256 60c6e47c matches. Sec 3.1.4 text confirmed, but it says pull requests let coarse-grained changes be discussed before merging and that binary formats merge poorly. Isolation of alternatives is implied, not stated or evidenced, and the piece is an essay. It is better used as a caveat (binary/non-text merge) than as support."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.3233/DS-210053",
+   "identity": "ok (Crossref: Data Science 5(2):97-138, 2022); text read is arXiv 2108.06503",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 05460cb6 matches. Sec 1 (zip solves packaging but not programmatic access or file roles) and Sec 2.2.2 (BagIt/OCFL/ZIP transfer) confirmed. The Sec 5.2 six-month image expiry is confirmed (footnote notes the policy was delayed). This is a specification/community paper on research artefacts, not workspaces; analogy."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.1145/2723872.2723882",
+   "identity": "ok (Crossref: SIGOPS OSR 49(1):71-79, 2015); text read is arXiv 1410.0846",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "sha256 2fdba2d9 matches. The 'Tackling code-rot with image versions' tarball passage is confirmed. But it concerns archiving a software environment image, not a data/workspace snapshot, and it is a perspective without measurement. It supports only the parenthetical environment-image clause."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1038/s41597-022-01143-6",
+   "identity": "ok (Crossref: Scientific Data 9:60, 2022)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 be05c877 matches. 74% / 56% failure and library/version errors (Sec on results, 'other library errors appeared if a library was not installed or was incompatible due to its version'); few dependency-capture files (2 renv). Confirmed. Note that file, path and missing-data errors were also common, so pinning removes one failure source only, consistent with the revised reason."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1609/aaai.v32i1.11503",
+   "identity": "ok (Crossref: AAAI-18, 32(1))",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "direct",
+   "notes": "sha256 e846152c matches. 325 empirical papers, 20-30% of variables documented and none documenting all: confirmed. Why test fails for the revised reason: it measures documentation rates, not causes of failed re-execution or the effect of pinning."
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1145/2723872.2723882",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "The 'Four technical challenges' and code-rot sections are confirmed. It is a perspective/tutorial with no measured effect; it restates causes from cited surveys. Low evidential weight for a 'documented causes' reason."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4 and Sec 5 confirmed: implementation differences gave substantial score differences, and a shared open implementation ensures 'different systems are being compared fairly'."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.1007/978-3-030-58595-2_41",
+   "identity": "ok (Crossref: ECCV 2020, LNCS pp.681-699); text read is arXiv 2003.08505v3",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 ecb578c4 matches. Sec 2.1 unfair comparisons (architecture and embedding-size confounds), Sec 3.1 fixed pipeline, and Sec 4.2 'drastically overstated' improvements confirmed. Vision domain; the meta-claim transfers."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "arxiv:2008.01951",
+   "identity": "ok as preprint (published ISMIR 2020)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Sec 5.3 cross-dataset experiment confirmed. It shows a common interface enabling dataset swaps, but nothing about confounds being removed or effects isolated; it is an exploratory perplexity experiment. Fails the why test for the revised (isolation) reason."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.1145/3298689.3347058",
+   "identity": "ok (Crossref: RecSys 2019 pp.101-109); text read is arXiv 1907.06902v3",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 772fd88b matches. 18 algorithms, 7 reproducible, 6 often beaten by simple heuristics, 1 better than baselines but not consistently better than a tuned non-neural method: confirmed."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "arxiv:1707.05589",
+   "identity": "ok as preprint (v2 'Under review at ICLR 2018'); it was published at ICLR 2018 (OpenReview), so cite that",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 a4f5bd47 matches. Abstract and Sec 6.1 / Table 1 (PTB) confirmed. The Wikitext-2 result is Sec 6.2 / Table 2, so the locator is incomplete."
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.1007/978-3-030-58595-2_41",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4.2 'Papers versus reality' confirmed. The same work is used under R2; that is a different reason, so it is allowed, but it counts once in unique-work totals."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "url:jmlr.org/papers/v22/20-303.html",
+   "identity": "ok (JMLR 22(164); text read is arXiv 2003.12206v4 'To appear at JMLR'; author list matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "sha256 0ea62d8a matches. Sec 3 confirmed: about 40% provided code; reviewer survey Yes 2255 looked and 1315 useful; positive association with score (p<1e-8). Observational. Counts are reviewer responses, not submissions."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1145/1084805.1084812",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "The Sec 2.1 'Audit Trail' list item is confirmed, but it is a one-line secondary assertion citing others; it provides no evidence that traces enable audit."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1145/3351095.3372873",
+   "identity": "ok (Crossref: FAT* 2020 pp.33-44); text read is arXiv 2001.00973",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "sha256 dd509e76 matches. Sec 3.1.2 'Traceability' (from aerospace and safety-critical SE; provenance of large datasets hard to trace) and Sec 4 SMACTR artifacts confirmed. Normative framework without empirical evaluation; low weight."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C07-R1",
+   "countable_links": 3,
+   "comment": "3 countable, all indirect (database CC). Direct countable: 0. Gray 1981 is a secondary description of Reed."
+  },
+  {
+   "id": "C07-R2",
+   "countable_links": 3,
+   "comment": "3 countable, all indirect. Gray and Haerder are definitional; Pillai shows that atomicity claims fail in practice, so the reason should say 'when correctly implemented on the storage stack'. Direct: 0."
+  },
+  {
+   "id": "C07-R3",
+   "countable_links": 3,
+   "comment": "3 countable, all indirect (concurrency and groupware locks, not policy locks). Ellis and Gibbs is simultaneously support and contrary. Direct: 0."
+  },
+  {
+   "id": "C07-R4",
+   "countable_links": 3,
+   "comment": "3 countable, but all 3 works are reused from R1/R2, so R4 contributes no independent works, and the reason is near-tautological. Direct: 0. Consider merging R4 into R1."
+  },
+  {
+   "id": "C08-R1",
+   "countable_links": 3,
+   "comment": "3 countable (2 of 3 read as preprints; published ISMIR 2020 and MEC 2022 versions exist)."
+  },
+  {
+   "id": "C08-R2",
+   "countable_links": 3,
+   "comment": "3 countable (1 direct, 2 indirect neural-tokenization works). Add the Raffel Sec 2.3/4.2 qualifiers about the metric level."
+  },
+  {
+   "id": "C08-R3",
+   "countable_links": 3,
+   "comment": "3 countable."
+  },
+  {
+   "id": "C08-R4",
+   "countable_links": 1,
+   "comment": "Only Foscarin counts; McLeod and mir_eval are weak analogies. The status 'supported' should become 'narrowed/thin'. Add Foscarin's own failure on ill-formed XML as a limitation."
+  },
+  {
+   "id": "C09-R1",
+   "countable_links": 3,
+   "comment": "3 countable, all indirect (worker labelled them direct). Direct: 0."
+  },
+  {
+   "id": "C09-R2",
+   "countable_links": 2,
+   "comment": "Gray and Decibel count (indirect); Simmhan is weak (secondary list; replication is not reconstruction)."
+  },
+  {
+   "id": "C09-R3",
+   "countable_links": 2,
+   "comment": "Decibel and OrpheusDB count (indirect; cite the OrpheusDB PVLDB 2017 version). Kleppmann is weak (essay; isolation implied only)."
+  },
+  {
+   "id": "C09-R4",
+   "countable_links": 1,
+   "comment": "Only RO-Crate counts; Boettiger concerns environment images, not workspace snapshots. Thin."
+  },
+  {
+   "id": "C20-R1",
+   "countable_links": 1,
+   "comment": "Only Trisovic counts. Gundersen measures documentation, not failure causes; Boettiger is a perspective. Thin."
+  },
+  {
+   "id": "C20-R2",
+   "countable_links": 2,
+   "comment": "mir_eval and Musgrave count; the MusPy cross-dataset experiment does not show isolation of effects."
+  },
+  {
+   "id": "C20-R3",
+   "countable_links": 3,
+   "comment": "3 countable (Melis should cite ICLR 2018). These are other fields' negative replications; they show the general value, not that this platform's negative findings delimit its own hypotheses."
+  },
+  {
+   "id": "C20-R4",
+   "countable_links": 2,
+   "comment": "Pineau (observational) and Raji (normative, low weight) count; Simmhan is weak."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C07",
+   "comment": "The revised claim is defensible only as an analogy, and it says so honestly. However, every link is database, file-system or groupware evidence; the worker labels most as 'direct', and these should be indirect. Strongest objection: preservation by refusal is trivially achieved by any conservative gate, so the claim needs the false-refusal / completion rate measured in-system (the only music-domain evidence, SeraEdit, is abstract-only). Optimistic schemes also degrade under contention (frequent stale AI proposals on an actively edited song), and Gray notes that 'conflicts abort the writer'. R4 duplicates the R1/R2 works."
+  },
+  {
+   "id": "C08",
+   "comment": "The revised claim is defensible and appropriately drops 'deterministic'. R4 (canonicalization makes losses measurable) is thin, with 1 countable link, so it should rest on the paper's own experiment, labelled as such. Strongest objection: roundtrip fidelity is a property of a specific exporter/importer pair, and MIDI tick timing does not fix the metric level (Raffel Sec 4.2)."
+  },
+  {
+   "id": "C09",
+   "comment": "The revised claim is defensible with its storage-stack proviso. All links are indirect. Strongest objection: Pillai et al. show that SQLite's default journal lacks durability, and that even Git and Mercurial (versioned stores) have crash-ordering and atomicity vulnerabilities. Recoverability is therefore an engineering property to be tested (fault injection), not something conferred by versioning. R2 and R4 are thin (2 and 1 countable)."
+  },
+  {
+   "id": "C20",
+   "comment": "The revised claim is defensible as 'more repeatable and auditable' with the robustness caveat. R1 has only 1 countable link (Trisovic). Strongest objection: model-dependent outputs (remote Claude, local Qwen) cannot be pinned and LLM inference can be nondeterministic even at temperature 0. Also, providing artifacts does not ensure they build (Collberg & Proebsting 2016). Limit the claim to the deterministic offline path."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim_reason": "C07-R1/R4",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "locator": "TR pp.9-10 (problems with time-domain addressing)",
+   "finding": "'Waits are aborts': in version-oriented systems conflicts abort the writer, which may preclude long-running transactions.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C07-R3",
+   "work_key": "doi:10.1145/192844.193011",
+   "locator": "Section preceding 'Groupware and Locking'",
+   "finding": "Conflicts in groupware may be rare because people mediate themselves, so computer-mediated concurrency control may be largely unnecessary.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C07-R2",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "locator": "Sec 4.4.1",
+   "finding": "Atomicity-across-system-call vulnerabilities had mostly minor consequences and affected applications less than other classes; this tempers the 'damaging state' entailment.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C09-R1/R2",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+   "locator": "Sec 4.2.2",
+   "finding": "Git and Mercurial (version-control stores) show ordering and atomicity vulnerabilities under crashes.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C08-R2",
+   "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+   "locator": "Sec 2.3; Sec 4.2",
+   "finding": "A first-tick time signature is a convention, not a requirement; many MIDI tempos sit at a different metric level (double/half/third), so tick timing does not guarantee the intended meter.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C08-R4",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "locator": "Sec 4",
+   "finding": "Comparison was impossible for many OMR scores due to XML quality issues; only correctly encoded scores are handled.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim_reason": "C07-R1/R4",
+   "work_key": "doi:10.1145/32204.32220",
+   "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; TODS 12(4):609-654, 1987)",
+   "finding": "Candidate: performance of optimistic versus blocking control under contention and resource limits (restart costs).",
+   "status": "identity verified via Crossref; not read, do not count"
+  },
+  {
+   "claim_reason": "C07-R1",
+   "work_key": "doi:10.1145/1071610.1071615",
+   "title": "Making snapshot isolation serializable (Fekete et al.; TODS 30(2):492-528, 2005)",
+   "finding": "Candidate: SI anomalies (write skew) and the checks needed beyond first-committer-wins.",
+   "status": "identity verified via Crossref; not read, do not count"
+  },
+  {
+   "claim_reason": "C20-R1/R4",
+   "work_key": "doi:10.1145/2812803",
+   "title": "Repeatability in computer systems research (Collberg, Proebsting; CACM 59(3):62-69, 2016)",
+   "finding": "Candidate: shared artifacts frequently failed to build.",
+   "status": "identity verified via Crossref; worker reported CACM 403; not read, do not count"
+  },
+  {
+   "claim_reason": "C20 (counterargument)",
+   "work_key": "arxiv:2408.04667",
+   "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+   "finding": "Candidate: LLM outputs vary across runs even at deterministic settings, bearing on repeatability of model-dependent results.",
+   "status": "arXiv title verified; not read, do not count"
+  },
+  {
+   "claim_reason": "C07-R4 contrary",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2026)",
+   "finding": "The worker left the title empty; Crossref resolves it as given. It remains abstract-only.",
+   "status": "identity verified via Crossref"
+  }
+ ],
+ "general": [
+  "The worker labels many database, file-system and versioning links 'direct' while their own limitations say 'by analogy'. They were relabelled indirect: C07 (all), C09 (all). Under the search-design rule that indirect links are reported separately, C07 and C09 have 0 direct countable links.",
+  "No links were rejected: all identities resolve and all findings were located. 9 links were judged weak (the why test failed or the source is secondary or perspective).",
+  "Preferred published versions not cited: OrpheusDB PVLDB 10(10) doi:10.14778/3115404.3115417; MusPy ISMIR 2020; Fradet ISMIR 2023; Melis ICLR 2018; Partitura MEC 2022."
+ ]
+}

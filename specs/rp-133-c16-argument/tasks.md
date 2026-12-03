@@ -1,0 +1,65 @@
+# Tasks: Argument node C16 (RP-133)
+
+**Input**: specs/rp-133-c16-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c16-node.md, quickstart.md)
+**Prerequisites**: RP-098..RP-101 implemented ("implemented, awaiting re-review") and the lead's "proceed".
+Paths are relative to `docs/lab/paper/` unless they start with `specs/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+Every shell command sets `SPECIFY_FEATURE_DIRECTORY=specs/rp-133-c16-argument SPECIFY_FEATURE_NO_PERSIST=1`.
+
+## Phase 1: Setup
+- [X] T001 Confirm RP-098..RP-101 status and collect per-reason "counted N + merged pending M" from their reports
+
+## Phase 2: Foundational
+- [X] T002 [P] Read the C16 rows of claim-evidence-matrix.csv (counted=True only) and the revised claim and argument notes in lit/C16.json
+- [X] T003 [P] Read the C16 entry of counterarguments.md, X1 and X3 (and X2, X4-X7 headings) in experiments.md, and the C01, C03, C13, C15, C18, C19 revised claims in lit/C##.json plus argument-nodes/C01.md edges
+
+## Phase 3: User Story 1 - A reader sees why C16 holds and how far (P1)
+Goal: node with final wording, warrant, qualifiers and experiments.
+Independent test: quickstart.md steps 2-6.
+- [X] T004 [US1] Write argument-nodes/C16.md heading and **Claim (final)** per research.md R1 (no stronger than the revised claim; no quality claim)
+- [X] T005 [US1] Write **Warrant** ("C16, because ..." R1-R4) and **Qualifiers** (learned models; R2 alignment audio-only; style-relative ranges; cited listening results concern their systems) in argument-nodes/C16.md
+- [X] T006 [US1] Write **Experiments**: X3 density (ρ 0.88-0.89 sampled; post hoc 0.97-0.98, truncation deviation noted) and energy limit (ρ ≥ 0.8 in 0 of 6 for velocity); X1 for the counterargument only; X2 (C01/C02), X4 (C07), X5 (C08), X6 (C13), X7 (C14) not bearing
+
+## Phase 4: User Story 2 - Counterargument answered or conceded (P1)
+Independent test: quickstart.md step 4 (trace) and contract item 5.
+- [X] T007 [US2] Write **Strongest counterargument** (register entry) and **Response**: concede adherence ≠ quality and partly-by-construction adherence (X1); rebut measurability with counted learned-generator evidence (FIGARO ablation, Pop Music Transformer beat STD); answer over-regularisation via R4 ranges; if re-review has counted Senn/Datseris by then, fold the listening concession in
+
+## Phase 5: User Story 3 - Edges explicit and non-circular (P2)
+Independent test: quickstart.md step 7.
+- [X] T008 [US3] Write **Edges** per research.md R5 (depends on C01; supports C03 if its text relies on followed parameters; qualified by C13; C15/C18 siblings; C19 none), each with relation, justification and status (confirmed/revised/dropped/new)
+
+## Phase 6: Polish
+- [X] T009 Add **Open items** (pending merged items per reason; proposed C16-R2 rewording if RP-099 recorded one) and `**Check:** pending (lead adversarial check).` to argument-nodes/C16.md
+- [X] T010 Count words of the six field bodies (<= 250, hard 275) and trim if needed
+- [X] T011 Fill the trace table in specs/rp-133-c16-argument/research.md (every factual statement → matrix row, register entry or X result); 0 untraced
+- [X] T012 Run quickstart.md steps 1-8; confirm argument-map.md untouched; status "node delivered, awaiting lead adversarial check"
+
+## Dependencies
+T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012. MVP: US1 + US2.
+
+## Phase 7: Convergence
+- [X] T013 Give the C15/C18 sibling edges and the C19 no-edge a one-line justification in docs/lab/paper/argument-nodes/C16.md, keeping the six field bodies <= 250 words (hard 275) per FR-007 (partial)
+
+## Phase 8: Convergence
+- [X] T014 Align **Claim (final)** with the adopted revised_claim: timing and density controllable; timing, density and dynamics measurable (dynamics control only jointly, FIGARO Table 3c); symbolic cross-part evidence is one listener rating of fit; style- and tempo-relative soft ranges, per review-round3-C16 node_review issue 1 and lead decision 3 (contradicts)
+- [X] T015 Make the counterargument response concede exactly: performed or random microtiming did not raise rated groove or swing over quantized timing and exaggeration lowered it (Senn; Datseris); one systematic jazz pattern did (Nelias, same group as Datseris); cite BEAT only as fidelity that partly answers over-regularisation for its metric, per node_review issues 3-4 (partial)
+- [X] T016 Replace "monotone" in **Experiments** with "rank-ordered over 3 distinct sampled levels" (truncation: 0.4 and 0.6 identical), per node_review x_numbers (partial)
+- [X] T017 Update **Qualifiers** and **Open items**: symbolic cross-part evidence is one listener rating, onset alignment only in audio; R4 adds Hindustani and Malian corpora (indirect); counted 19 after relabels and R4 rewording (R1 4, R2 3, R3 4, R4 6 incl. Nelias, 0 pending), Datseris and Senn accurate contrary; drop stale pending items, per node_review issues 2 and 6 and lead decisions 1-2 (partial)
+- [X] T018 Make **Edges** consistent with C01.md, C03.md, C13.md, C15.md and C18.md as they stand: C01 edge proposed (C01 still reads proposed); depends on C03 (engines realise the parameters), not "supports C03"; C13 qualifier proposed (unreciprocated); C15/C18 sibling proposed, per node_review issue 5 (contradicts)
+- [X] T019 Keep the six field bodies <= 275 words and refresh the trace table in specs/rp-133-c16-argument/research.md for every changed statement, per FR-002/FR-004 and lead instruction (partial)
+
+## Phase 9: Convergence
+- [X] T020 Narrow lit/C16.json revised_claim to "set and measured" per the red team's proposed claim wording (by construction for a deterministic engine; metre information and conditioning change timing regularity and cross-part relations in learned models, not reliably toward human values; no support for symbolic onset alignment or rule-based role rhythms; velocity a renderer-dependent proxy; soft ranges reported as fidelity) with a wording_log entry, and align **Claim (final)**, per redteam-C16 claim_verdict narrow (contradicts)
+- [X] T021 State the red team's strongest counterargument in the node and answer it: conceded by construction; X3 shows the engine does not guarantee adherence (energy did not move velocity, density levels truncated), so measurement is informative, per redteam-C16 strongest_counterargument (partial)
+- [X] T022 Rewrite the **Warrant** so R2 gives measurable cross-part relations only and state that MidiGenesis role rhythms have no literature support, per redteam-C16 R2 cherry_picking/overstated_links (contradicts)
+- [X] T023 Add to **Qualifiers** that velocity is measured as MIDI numbers with no renderer (Cancino-Chacon Sec 4.1.3) and that preset ranges are hand-set conventions whose closeness is conformity, per redteam-C16 R3/R4 must_answer (missing)
+- [X] T024 Update **Open items**: counted 17 (R1 4/4, R2 3/3, R3 4/3, R4 6/2), 11 red-team contrary entries pending re-review, red team answered, per reconcile brief (partial)
+- [X] T025 Keep the six fields <= 275 words and add the red-team rows to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)
+
+## Phase 10: Convergence
+- [X] T026 Rewrite the node Response: Bar/Position added downbeat salience but no beat-STD gain over a time-shift baseline (no grid effect either); measurement is informative because X3 density levels 0.4 and 0.6 truncated to identical output and drum-strategy energy did not control mean velocity (rho >= 0.8 in 0 of 6); Fradet as invalid backward positions, per review-round4-C16 node_review issues 2-4 and experiment_check (contradicts)
+- [X] T027 Correct Open items counts: R1 4 (4), R2 3 (2; JukeDrummer indirect), R3 4 (2; Cancino-Chacon and Oore indirect), R4 6 links in 5 lines (2); total 17 counted, 10 direct; note that directness takes effect through the review files, per review-round4-C16 node_review issue 1 and lead decision 2026-12-03 (contradicts)
+- [X] T028 Replace the stale C16.json counterargument with the red team's strongest counterargument as answered, update gaps (Makris 2022 counted; Witek 2014 an R4 contrary entry), and fix the claim-level redteam_response (X3 wording, CL-01.. ids, answer_type), per review-round4-C16 claim_wording (3) and redteam_coverage (contradicts)
+- [X] T029 Change 'no study measures' to 'no study found measures' in revised_claim and add that MidiGenesis sets velocity through MGL notes and PATCH VELOCITY and section-energy scaling, not a strategy parameter, with a wording_log entry; mirror in node Claim/Qualifiers, per review-round4-C16 claim_wording (1)(2) and node_review issues 5-6 (partial)
+- [X] T030 Keep the Warrant from presenting R2 as support for MidiGenesis role rhythms (R2 replaced: discriminating cross-part metrics), per review-round4-C16 node_review issue 7 (partial)
+- [X] T031 Keep the six field bodies <= 275 words and add the round-4 rows to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (partial)

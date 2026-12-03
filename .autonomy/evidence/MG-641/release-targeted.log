@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 1085: core.round5_journeys
+    Start 1086: docs.round5_journey_oracles
+    Start 1087: docs.round5_journey_oracles_negative
+1/4 Test #1086: docs.round5_journey_oracles ............   Passed    0.06 sec
+2/4 Test #1087: docs.round5_journey_oracles_negative ...   Passed    0.09 sec
+3/4 Test #1085: core.round5_journeys ...................   Passed    0.22 sec
+    Start 1088: workspace.round5_cli_journey
+4/4 Test #1088: workspace.round5_cli_journey ...........   Passed    0.84 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.20 sec

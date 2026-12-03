@@ -1,0 +1,142 @@
+phrase_sentence seed 1: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 1: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 1: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 1: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 1: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 1: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 2: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 2: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 2: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 2: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 2: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 2: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 2: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 2: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 3: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 3: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 3: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 3: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 3: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 4: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 4: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 5: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 5: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 5: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 5: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 5: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 1: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 1: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 1: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 1: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 1: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 1: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 2: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 2: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 2: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 2: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 2: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 2: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 3: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 3: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 3: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 3: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 4: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 4: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 4: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 4: fragment 3 repeats the previous fragment
+phrase_sentence seed 5: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_sentence seed 5: fragment 3 repeats the previous fragment
+phrase_sentence seed 5: statement at bar 8 does not restate the basic idea
+phrase_sentence seed 5: statement at bar 10 does not restate the basic idea
+phrase_sentence seed 5: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 5: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_sentence seed 5: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 5: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 5: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 1: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 2: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 1 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 2 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 1 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 2 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 3: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+phrase_compound_period seed 4: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 5: fragment 3 of the sentence at bar 0 is not the basic idea's opening
+phrase_compound_period seed 5: fragment 3 of the sentence at bar 8 is not the basic idea's opening
+CHECK failed: failures == 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\chord_aware_engines_check.cpp:471)
+snap antecedent_consequent: strong-beat chord tones 1.000, motif recurrence 0.954 (off: 0.954, note snap: 0.954)
+snap motif_interpolation: strong-beat chord tones 1.000, motif recurrence 0.865 (off: 0.947, note snap: 0.865)
+snap motif_interval_contraction: strong-beat chord tones 1.000, motif recurrence 0.898 (off: 0.958, note snap: 0.898)
+snap motif_sequence_up: strong-beat chord tones 0.907, motif recurrence 0.595 (off: 0.849, note snap: 0.433)
+snap phrase_sentence: strong-beat chord tones 0.809, motif recurrence 0.457 (off: 0.611, note snap: 0.195)
+chord_snap declared on 29 motif/phrase engines
+step snap: ok
+search_cadence_target meter 4/4 bars 16 phrase_bars 3 fingerprint 977ccbc23ad7ca93
+search_cadence_target meter 4/4 bars 15 phrase_bars 2 fingerprint be4c5640d985d1d5
+search_cadence_target meter 3/4 bars 16 phrase_bars 2 fingerprint fcd8f77708c82668
+search_cadence_target meter 3/4 bars 16 phrase_bars 4 fingerprint 146b3c92a12a4374
+search_cadence_target meter 3/4 bars 12 phrase_bars 3 fingerprint 174c069c9e0a3f1b
+search_cadence_target meter 3/4 bars 8 phrase_bars 3 fingerprint 6bd1f965c63d2588
+step cadence_fold: ok
+density 0.5: sounding ticks gaps 14080, sustain 28960
+step density_mode: ok
+step fractional: ok
+span contour_arch: stepwise default 0.028, span 7 0.557
+span contour_wave: stepwise default 0.042, span 4 0.510
+step span: ok
+sentence design: 180 statements checked, 117 failures
+step sentence_design: FAILED
+chord_aware_engines_check: 1 steps failed
+exit=1

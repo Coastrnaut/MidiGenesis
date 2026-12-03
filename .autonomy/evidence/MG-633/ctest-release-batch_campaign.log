@@ -1,0 +1,42 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-4/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1085
+    Start 1085: core.batch_campaign
+
+1085: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\Release\mg_core_tests.exe "batch_campaign_check"
+1085: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+1085: Environment variables: 
+1085:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1085: Environment variable modifications: 
+1085:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1085: Test timeout computed to be: 300
+1085: batch_campaign_check: uninterrupted 4 briefs x 11 stages in 0.023 s (mock providers)
+1085:   oracle ledger (uninterrupted)      requests=24 in=2400 out=1200 cost_micros=21000 open=0 uncertain=0
+1085:   view: 24 reservations, claude requests=12 qwen requests=12
+1085: batch_campaign_check: before_send at b2/S1/1: claude calls 4 -> 12 after resume (oracle 12)
+1085:   ledger before resume               requests=8 in=764 out=8542 cost_micros=212120 open=1 uncertain=0
+1085:   ledger after resume                requests=24 in=2400 out=1200 cost_micros=21000 open=0 uncertain=0
+1085: batch_campaign_check: after_send (dispatched) at b2/S1/1: held, 0 automatic resends; person retry -> claude calls 13
+1085:   ledger before resume               requests=8 in=764 out=8542 cost_micros=212120 open=1 uncertain=0
+1085:   ledger after person retry          requests=25 in=2464 out=9392 cost_micros=226120 open=0 uncertain=1
+1085: batch_campaign_check: after_send (settled, no result) at b3/S2/1: held, person abandoned, 0 resends
+1085: batch_campaign_check: after_result at b3/S5b/1: stored result used, claude calls 12 (oracle 12)
+1085:   ledger before resume               requests=17 in=1700 out=850 cost_micros=15750 open=0 uncertain=0
+1085:   ledger after resume                requests=24 in=2400 out=1200 cost_micros=21000 open=0 uncertain=0
+1085: batch_campaign_check: persistence faults: request-event failure released the reservation; result-event failure held as uncertain
+1085: batch_campaign_check: unreferenced reservation (crash before the request event) released on resume at no charge
+1085: batch_campaign_check: OK
+1/1 Test #1085: core.batch_campaign ..............   Passed    1.14 sec
+
+The following tests passed:
+	core.batch_campaign
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.99 sec
