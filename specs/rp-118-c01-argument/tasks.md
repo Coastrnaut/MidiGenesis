@@ -87,3 +87,10 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 ## Phase 11: Convergence
 
 - [X] T042 Restore in the node's Experiments field X1 with its result (moves with repeatability to C20) and "X3-X7 do not bear", keeping the six fields within 275 words per FR-012 and FR-002 (partial)
+
+## Phase 12: Convergence
+
+- [X] T043 Narrow C01 revised_claim per redteam-C01-R3R4 claim_verdict "narrow" (advantage mainly on what direct writing gets structurally wrong: validity, metre, length, bar-level chords; plan-free LLM reads explicit key and metre as well; plan's brief-to-target fidelity lossy and unmeasured) with a wording_log entry per FR-006 (partial)
+- [X] T044 Add claim-level redteam_response items CL-01... answering claim_verdict, strongest_counterargument, proposed_claim_wording, base rates and both must_answer questions with a/b/c/d `answer_type` codes per FR-006/FR-007 (missing)
+- [X] T045 Update the C01 counterargument (ComposerX, LLM-only with the same GPT-5.1, key and metre 100% on valid outputs, key significantly above the plan route, valid ABC on only 50% of prompts) and gaps (brief-to-plan fidelity unmeasured) per review-round6 and FR-004 (partial)
+- [X] T046 Rewrite argument-nodes/C01.md (<=275 words; Claim equals revised_claim; ComposerX counter; 33-78% LLM prose-to-spec range; R4 warrant scoped to MuseCoco and to metre/length/bar chords for general LLMs; drop "pending re-review"; weaken the C06 edge to "supplies one source of targets for C06 (non-inferential)"; keep X1/X2/X3-X7 and open items) per FR-001..FR-007 and FR-012 (partial)

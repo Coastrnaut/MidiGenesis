@@ -90,3 +90,8 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 ## Phase 11: Convergence
 
 - [X] T042 Fix the MuseBarControl author string in the C01-R1 contrary entry ("Xu, Haiming" -> "Haiming Xu") to match the R4 fix per review-round5 links C01-R4 (partial)
+
+## Phase 12: Convergence
+
+- [X] T043 State MuseBarControl in the C01-R1 argument_note from the untrained base (40.63%, rising to 65.27-78.33% after targeted training) and add Text2midi TBT 65.80 vs 54.63% (p=0.2051) beside TB per review-round6-C01 fixes_needed and FR-006 (partial)
+- [X] T044 Rename `answer` to `answer_type` in the C01-R1 redteam_response items (codes a/b/c/d) per review-round6-C01 and FR-009 (partial)
