@@ -155,6 +155,17 @@ int checkSearch() {
     auto l = hitsIn(hits, "L");
     CHECK(l.size() == 2 && l[0].start == 0 && l[1].start == 1920 && l[0].rhythm == RhythmMatch::Exact);
 
+    // A symmetric motif (intervals +2 +3 +2: prime == retrograde inversion) is counted in both forms at the same place.
+    auto sym = motifShape({"SYM", "MOTIF C4 D4 F4 G4; RHYTHM 1/4 1/4 1/4 1/4"});
+    CHECK(sym.ok());
+    Composition cs;
+    cs.tracks.push_back(lineTrack(cs, "S", TrackRole::Lead, 0, {64, 66, 69, 71}, {0, 480, 960, 1440}));
+    const auto symHits = findMotif(sym.value(), cs, 0);
+    CHECK(symHits.size() == 2 && symHits[0].start == 0 && symHits[1].start == 0);
+    CHECK(symHits[0].form == MotifForm::Prime && symHits[0].transposition == 4);
+    // RI form anchored on C4: inversion C4 Bb3 G3 F3 reversed = F3 G3 Bb3 C4, so E4 is 11 semitones above F3.
+    CHECK(symHits[1].form == MotifForm::RetrogradeInversion && symHits[1].transposition == 11);
+
     // A too-short motif is never searched.
     auto two = motifShape({"TWO", "MOTIF C4 D4; RHYTHM 1/4 1/4"});
     CHECK(two.ok() && findMotif(two.value(), c, 0).empty());

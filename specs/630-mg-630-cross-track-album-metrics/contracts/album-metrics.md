@@ -13,8 +13,9 @@ std::string_view motifFormName(MotifForm);    // prime | inversion | retrograde 
 std::string_view rhythmMatchName(RhythmMatch); // exact | scaled | free
 
 Result<MotifShape> motifShape(const Motif& m);                  // ws.album.bible on an invalid body
-std::vector<std::vector<const Note*>> searchLines(const Composition& score);  // per non-drum track, top note per onset
-std::vector<MotifHit> findMotif(const MotifShape& shape, const Composition& score, std::size_t trackIndex, int ppq);
+struct SearchLine { std::string track; std::vector<const Note*> notes; };
+std::vector<SearchLine> searchLines(const Composition& score);  // per non-drum track (role Drums or channel 10 excluded), top note per onset
+std::vector<MotifHit> findMotif(const MotifShape& shape, const Composition& score, std::size_t trackIndex);  // PPQ from score.timeMap
 AlbumCurve albumCurve(std::string id, std::string units, std::vector<std::optional<double>> values);
 // scores parallel to a.tracks (nullptr = no song version); readings parallel to a.tracks (MG-629).
 Result<AlbumMetrics> measureAlbum(const Album& a, const std::vector<TrackReadings>& readings,
@@ -39,6 +40,8 @@ const std::vector<AlbumMetricSpec>& albumMetricSpecs();
 `midigenesis_ws album metrics <dir> [--json]` - read-only; refuses like `album check` without an album. JSON:
 `{"ok":true,"revision":{...},"metrics":{schema, order, motifs[], curves[], summary[]}}`. Text: one line per motif
 (name, tracks with hits, recurring yes/no, per-track forms) and one line per curve.
+
+`peak` and `trough` are 0-based album positions in the JSON.
 
 ## Limits
 Chromatic matching only; diatonic/tonal answers, ornaments, fragments and octave displacement inside the motif are

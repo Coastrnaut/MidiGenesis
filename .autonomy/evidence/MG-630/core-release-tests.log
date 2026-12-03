@@ -1,0 +1,64 @@
+# MG-630 post-merge core-only Release, 2026-12-03T10:43:16Z
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 4
+    Start 4: core.album
+
+4: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc-core\tests\Release\mg_core_tests.exe "album_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/fixtures/album"
+4: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/tests
+4: Environment variables: 
+4:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+4: Test timeout computed to be: 600
+test 5
+    Start 5: core.album_metrics
+
+5: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc-core\tests\Release\mg_core_tests.exe "album_metrics_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/fixtures/album"
+5: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/tests
+5: Environment variables: 
+5:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+5: Test timeout computed to be: 600
+5: running checkShapes
+5: running checkSearch
+5: running checkCurves
+5: running checkFixtureEp
+4: running checkSchema
+4: running checkKeys
+4: running checkReadings
+4: running checkArcAndSequence
+4: 8-track exhaustive sequencing: 0.009 s
+4: running checkServiceAndExport
+5: fixture EP measured in 0.0015 s
+5: BEACON: 3 track(s)
+5:   first-light  hits   3 prime   3 inv   0 retro   0 ri   0 | exact   0 scaled   3 free   0
+5:   squall-line  hits   8 prime   0 inv   8 retro   0 ri   0 | exact   8 scaled   0 free   0
+5:   ignition     hits  14 prime  12 inv   2 retro   0 ri   0 | exact  14 scaled   0 free   0
+5:   long-watch   hits   0 prime   0 inv   0 retro   0 ri   0 | exact   0 scaled   0 free   0
+5: TIDE: 4 track(s)
+5:   first-light  hits   2 prime   2 inv   0 retro   0 ri   0 | exact   2 scaled   0 free   0
+5:   squall-line  hits   2 prime   2 inv   0 retro   0 ri   0 | exact   2 scaled   0 free   0
+5:   ignition     hits  13 prime  13 inv   0 retro   0 ri   0 | exact  13 scaled   0 free   0
+5:   long-watch   hits   7 prime   7 inv   0 retro   0 ri   0 | exact   6 scaled   1 free   0
+5: density n/s: 11.241 22.421 22.626 12.847 energy: 0.4652 0.7101 0.7276 0.4444
+5: running checkSpecs
+5: album_metrics_check: OK
+1/2 Test #5: core.album_metrics ...............   Passed    0.15 sec
+4: reading first-light: plan 0.517 nps 11.24 vel 67.0 energy 0.465 tempo 84 key G major
+4: reading squall-line: plan 0.779 nps 22.42 vel 82.6 energy 0.710 tempo 124 key E minor
+4: reading ignition: plan 0.821 nps 22.63 vel 83.2 energy 0.728 tempo 116 key D major
+4: reading long-watch: plan 0.465 nps 12.85 vel 59.3 energy 0.444 tempo 92 key B minor
+4: album_check: OK
+2/2 Test #4: core.album .......................   Passed    0.77 sec
+
+The following tests passed:
+	core.album_metrics
+	core.album
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.45 sec
