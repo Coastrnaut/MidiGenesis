@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 71 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 66 | `tools/list` |
+| Tool contracts | 73 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 68 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -63,6 +63,7 @@ Counts are reported per kind and never summed.
 | `evolve.rank` | Rank versions on objectives | read_only | score.read | objectives, project_id, session_id | candidates, guards, include_project, require_gate, unknown_policy |
 | `evolve.recombine` | Preview a recombination | read_only | score.read | kind, project_id, seed, session_id | candidate_a, candidate_b, track |
 | `evolve.refine` | Preview a local refinement | read_only | score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
+| `evolve.refine_keep` | Refine and keep the best as a candidate | candidate_write | candidate.write, score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
 | `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
@@ -89,6 +90,7 @@ Counts are reported per kind and never summed.
 | `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
+| `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, project_id, reason, seed, session_id |
 | `mgl.format` | Format an MGL plan canonically | read_only | mgl.read | source | form |
 | `mgl.lint` | Lint an MGL plan before compiling | read_only | mgl.read | source | - |
 | `mgl.validate` | Validate an MGL plan | read_only | mgl.read | source | - |
