@@ -117,7 +117,8 @@ void TestRealValidationConnect::connectSelectsNewestOpusAndDeletesTestCredential
     for (const auto& m : l["not_offered"].asArray())
         embeddingListedNotOffered = embeddingListedNotOffered || m["id"].asString() == "text-embedding-mock";
     QVERIFY(embeddingListedNotOffered);
-    for (const auto& req : local.requests) QVERIFY(req.contains("Host: 127.0.0.1:" + QByteArray::number(local.port())));
+    for (const auto& req : local.requests)
+        QVERIFY2(mgtest::hostHeader(req) == "127.0.0.1:" + QByteArray::number(local.port()), req.left(300).constData());
 }
 
 void TestRealValidationConnect::connectBlockedWithoutKeyFile() {
