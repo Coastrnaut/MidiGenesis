@@ -44,7 +44,7 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Lead: independent re-review of the two revision-3 links in C03-R2 (Aspromallis and Gold 2016, proposed direct; Braga et al. 2025, indirect) and of the extended revised_text in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-008 (missing; owned by the lead)
+- [X] T013 Lead: independent re-review of the two revision-3 links in C03-R2 (Aspromallis and Gold 2016, proposed direct; Braga et al. 2025, indirect) and of the extended revised_text in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-008 (missing; owned by the lead) — done: lit/review-round3-C03.json (Aspromallis and Gold 2016 supports direct; Braga et al. 2025 partial), Aspromallis directness re-checked in review-round4-C03.json; matrix regenerated 47caf2c1; ledger RP-047 done 4a572885
 - [X] T014 Align the claim-level `revised_claim` sentence "no form or length parameter has an adherence study" in `docs/lab/paper/lit/C03.json` with C03-R2's new form-ending case study (narrow to "no graded form or length adherence study"), through RP-120 or the lead per FR-006 and spec §Context (partial)
 
 ## Phase 7: Convergence
@@ -65,7 +65,7 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 
 ## Phase 9: Convergence
 
-- [ ] T025 Lead: independent re-review of the three revision-3 C03-R2 contrary entries merged from redteam-RP-140 (Wiafe and Franti, Dash and Agres, Guo et al.), the conceded revised_text, the Wallis and AffectMachine limitations, the Aspromallis directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T025 Lead: independent re-review of the three revision-3 C03-R2 contrary entries merged from redteam-RP-140 (Wiafe and Franti, Dash and Agres, Guo et al.), the conceded revised_text, the Wallis and AffectMachine limitations, the Aspromallis directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Wiafe and Franti, Dash and Agres, Guo et al., AffectMachine, redteam_response), fixes confirmed in review-round5-C03.json and review-round6-C03.json; matrix regenerated 47caf2c1
 
 ## Phase 10: Convergence
 
