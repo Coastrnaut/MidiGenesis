@@ -1,7 +1,7 @@
 {
  "claim": "C03",
  "claim_text": "Procedural generators complement general-purpose LLMs without requiring specialized model training.",
- "revised_claim": "Training-free procedural generators can serve as checkable realisers of an LLM's plan: they guarantee the constraints written into them (at the cost of hand-encoding them), some of their parameters (affect settings of two rule-based systems, one tension example) shift output in the intended direction in small studies, and they reproduce output from a recorded plan and seed (by design; measured for this engine in X1); whether they complement general-purpose LLMs better than fine-tuned symbolic LLMs or LLM-only pipelines is untested. Almost all algorithmic composition approaches still fall short of professional composers; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
+ "revised_claim": "Training-free procedural generators can serve as checkable realisers of an LLM's plan: they guarantee the constraints written into them (at the cost of hand-encoding them), some of their parameters (affect settings of two rule-based systems, one tension example) shift output in the intended direction in small studies, and they reproduce output from a recorded plan and seed (by design; measured for this engine in X1); a trained realiser of an LLM's bar-wise plan beat an LLM-only pipeline (Text2Score), but whether training-free realisers complement general-purpose LLMs better than fine-tuned symbolic LLMs or LLM-only pipelines is untested. Almost all algorithmic composition approaches still fall short of professional composers; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
  "reasons": [
   {
    "id": "C03-R1",
@@ -471,7 +471,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 4.1 rule-based systems (arXiv PDF pp.9-12: valence-arousal dependence p.11, genre-specific rules p.12); Table 1 (PDF p.15)",
-     "finding": "Rule-based systems are said to reliably express target emotions, but rule bases need expert knowledge, differ by genre and valence rules are hard to design; in Wallis et al. perceived valence depended on intended arousal; in Table 1 only 8 of 18 rule-based systems list human-based assessment (count by the red team from the extracted table).",
+     "finding": "Rule-based systems are said to reliably express target emotions, but rule bases need expert knowledge, differ by genre and valence rules are hard to design; in Wallis et al. perceived valence depended on intended arousal; in Table 1 only 8 of 18 rule-based systems list human-based assessment (reviewer re-count, round 4).",
      "entailment": "contrary: affect parameters of rule-based systems interact and their rule bases do not transfer across genres.",
      "bearing": "Mixed: rule bases are genre-specific, valence rules are hard to design and in Wallis et al. perceived valence depended on intended arousal, so parameters are not independent; the same section says most rule-based systems reliably generate affective music, which partly supports R2.",
      "context": "Narrative review of AI affective music generation systems grouped into rule-based, data-driven, optimization and hybrid families, with a summary table of evaluation methods.",
@@ -483,9 +483,10 @@
      "source_url": "https://arxiv.org/pdf/2301.06890",
      "revision": 3,
      "merged_from": "redteam-RP-140",
-     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (ACM Computing Surveys 56:1-34, 2024, Dash and Agres) (OpenAlex not used: daily budget); docs/pdf/arxiv-2301.06890.pdf sha256 recomputed, equal; Sec 4.1 read: valence depends on intended arousal (Wallis); the 8 of 18 count is the red team's and was not re-counted. Unreviewed until the lead re-review.",
+     "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (ACM Computing Surveys 56:1-34, 2024, Dash and Agres) (OpenAlex not used: daily budget); docs/pdf/arxiv-2301.06890.pdf sha256 recomputed, equal; Sec 4.1 read: valence depends on intended arousal (Wallis); the 8 of 18 count was confirmed by the reviewer's re-count (review-round4-C03.json). Unreviewed until the lead re-review.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: locator fixed, 8 of 18 confirmed by re-count, mixed bearing recorded.",
-     "music_domain": true
+     "music_domain": true,
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews: finding cites the reviewer re-count (round 4), not the red team."
     },
     {
      "work_key": "doi:10.48550/arxiv.2010.06230",
@@ -647,9 +648,9 @@
   },
   {
    "id": "C03-R3",
-   "text": "Because procedural realisers are checkable: their output can be verified against the constraints written into them.",
-   "revised_text": "Because output realised from explicitly written rules and constraints can be checked mechanically against them (programmatic verifiers or proofs), and general LLMs writing notes directly often miss explicit musical constraints (Llama-3.1-70B met 0.630 of single-constraint but 0.044 of four-constraint requests; ComposerX wrote notes outside instrument ranges despite directives); the same checks can also be applied to, and can train, LLM output, so checkability is a property of written constraints, not exclusive to procedural engines, and checks certify compliance, not quality.",
-   "status": "revised (replaces the inductive-bias reason, lead decision after review-round4-C03.json; needs lead re-review)",
+   "text": "Because zero-shot LLMs writing notes directly miss explicit musical constraints as they accumulate, while constraints written into a realiser can be checked mechanically against its output.",
+   "revised_text": "Because written musical constraints can be decided mechanically and reliably on symbolic output (validated verifiers; proofs of rule adherence), and zero-shot LLMs writing notes directly miss them as they accumulate (at most 0.089 of four-constraint items; Llama-3.1-70B 0.630 -> 0.044; ComposerX range violations despite directives); the same checks also apply to and can train LLM output (training-free verifier reranking reached 0.637 at 64 samples, RL training 0.797), so checkability belongs to written constraints rather than to procedural engines, and checks certify compliance, not quality.",
+   "status": "replaced",
    "replaces": "Because algorithm families have differing inductive biases. (now in displaced_reasons)",
    "links": [
     {
@@ -671,13 +672,14 @@
      "cache_file": "arxiv-2609.23665.pdf",
      "source_url": "https://arxiv.org/pdf/2609.23665",
      "revision": 3,
-     "verification": "RP-048 worker 2026-12-03: identity via DataCite (arXiv 2609.23665, 2026, Liu and Tang); Crossref title query found no proceedings version (OpenAlex not used: daily budget exhausted); docs/pdf/arxiv-2609.23665.pdf sha256 computed at download; Abstract, Sec 3.2 (verifier validation), Table 2/Table 52, Sec 6 conclusion and Limitations read. Unreviewed until the lead re-review.",
-     "locator": "Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); Sec 5.2 and Table 52 (Llama-3.1-70B by constraint count)",
-     "finding": "Eight families of musical constraints were decided programmatically by deterministic music21 verifiers, validated without annotators (all 32 constructed scores correct; each single-property mutation flips exactly the targeted family; meter check agrees on 400 IrishMAN tunes). Zero-shot, Llama-3.1-70B satisfied 0.630 of single-constraint items but only 0.044 of four-constraint items.",
-     "entailment": "Explicit musical constraints can be checked mechanically and reliably on symbolic output, and a general LLM writing notes directly misses most multi-constraint requests, so a realiser whose output is checked against written constraints addresses a measured failure.",
-     "limitations": "Preprint; monophonic ABC, Western tonal idioms, eight families; verifiers certify the requested properties, not quality (authors' own caution); the LLM baselines are zero-shot, not given a checker loop.",
+     "verification": "RP-048 worker 2026-12-03: identity via DataCite (arXiv 2609.23665, 2026, Liu and Tang); Crossref title query found no proceedings version (OpenAlex not used: daily budget exhausted); docs/pdf/arxiv-2609.23665.pdf sha256 computed at download; Abstract, Sec 3.2 (verifier validation), Table 2/Table 52, Sec 6 conclusion and Limitations read. Unreviewed until the lead re-review. Round 5 (RP-048 worker): Table 52 (p.35) and D.20 text (p.32) re-read from docs/pdf copy; values confirmed.",
+     "locator": "Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32)",
+     "finding": "Eight families of musical constraints were decided programmatically by deterministic music21 verifiers, validated without annotators (all 32 constructed scores correct; each single-property mutation flips exactly the targeted family; meter check agrees on 400 IrishMAN tunes). Zero-shot, every model in Table 52 met at most 0.089 of four-constraint items (Qwen3-4B 0.016, Qwen3-32B 0.083, MiniMax-M3 0.089; Llama-3.1-70B 0.630 at k = 1 -> 0.044 at k = 4).",
+     "entailment": "Explicit musical constraints can be checked mechanically and reliably on symbolic output, and zero-shot LLMs writing notes directly miss most four-constraint requests, so a realiser whose output is checked against written constraints addresses a measured failure.",
+     "limitations": "Preprint (two authors, unreviewed); monophonic ABC, Western tonal idioms, eight families; verifiers certify the requested properties, not quality (authors' own caution); the LLM baselines are zero-shot, not given a checker loop. The k-slices pool different suites and family mixes (Fig. 1 caption), so the size of the drop is confounded; on the Mixed suite alone Llama-3.1-70B falls 0.720 -> 0.050 (App. D.20; n = 40 at k = 4), so the drop is robust. No procedural engine's output was measured.",
      "counterevidence": "Same paper: the verifiers also train an LLM to satisfy the constraints (MusicRLVR raised Qwen3-4B Mixed all-satisfied from 0.160 to 0.797) and rerank its samples, so checkability does not require a procedural engine (see contrary entry).",
-     "merged_from": "gap search RP-048 round 4"
+     "merged_from": "gap search RP-048 round 4",
+     "round5_fix": "2026-12-03 per review-round5-C03.json links[R3]: locator App. D.20/Table 52 p.35; 'LLMs met 0.044' replaced by 'at most 0.089 across zero-shot models'; pooled-suite caveat added."
     },
     {
      "work_key": "doi:10.1145/3830435.3830954",
@@ -691,11 +693,11 @@
      "url": "https://doi.org/10.1145/3830435.3830954",
      "version": "published (read as arXiv v2 author copy)",
      "access": "full_text",
-     "locator": "Abstract and Sec 1 (PDF p.1); Sec 5.1 first species counterpoint, Listings 10-12 and Sec 5.1.2 (PDF pp.6-7); Sec 6",
+     "locator": "Abstract and Sec 1 (PDF p.1); Sec 5.1 first species counterpoint (PDF p.7); Listings 10-12 and Sec 5.1.2 (PDF p.8); Sec 6 (PDF p.9)",
      "finding": "A Lean 4 library in which algorithmically composed music (first species counterpoint) is written explicitly and counterpoint rules are stated as propositions, so a composition's adherence to the rules can be proven as a theorem; related systems (Music Tools in Agda, Mezzo in Haskell) enforce such rules by types or an SMT solver.",
      "entailment": "Rules written explicitly for a procedural composer can be checked mechanically against its output, here by proof.",
      "context": "Functional-programming workshop paper; library and examples, no empirical evaluation.",
-     "limitations": "Design demonstration on first species counterpoint; no measurement, no users, no LLM; workshop paper.",
+     "limitations": "Design demonstration on first species counterpoint; no measurement, no users, no LLM; the main text shows no proof for the output of formCounterpoint (proof examples deferred to Listing 19, App. B); workshop paper.",
      "directness": "indirect",
      "counterevidence": "none found",
      "music_domain": true,
@@ -704,34 +706,36 @@
      "source_url": "https://arxiv.org/pdf/2606.19936",
      "revision": 3,
      "merged_from": "gap search RP-048 round 4",
-     "verification": "RP-048 worker 2026-12-03: identity via Crossref (FARM '26, doi:10.1145/3830435.3830954) and DataCite (arXiv 2606.19936, Aniva and Wang) (OpenAlex not used: daily budget exhausted); docs/pdf/arxiv-2606.19936.pdf sha256 computed at download; Abstract, Sec 1, Sec 5.1-5.1.2 and Sec 6 read. Unreviewed until the lead re-review."
+     "verification": "RP-048 worker 2026-12-03: identity via Crossref (FARM '26, doi:10.1145/3830435.3830954) and DataCite (arXiv 2606.19936, Aniva and Wang) (OpenAlex not used: daily budget exhausted); docs/pdf/arxiv-2606.19936.pdf sha256 computed at download; Abstract, Sec 1, Sec 5.1-5.1.2 and Sec 6 read. Unreviewed until the lead re-review.",
+     "round5_fix": "2026-12-03 per review-round5-C03.json links[R3]: page numbers corrected (Sec 5.1 p.7; Listings 10-12, Sec 5.1.2 p.8; Sec 6 p.9)."
     },
     {
      "work_key": "doi:10.48550/arxiv.2404.18081",
      "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
      "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
      "year": 2024,
-     "venue": "ISMIR 2024 (arXiv/DataCite DOI)",
+     "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",
      "doi": "10.48550/arxiv.2404.18081",
      "arxiv": "2404.18081",
      "openalex": "W4396819664",
      "url": "https://arxiv.org/abs/2404.18081",
-     "version": "preprint (arXiv)",
+     "version": "published (ISMIR 2024; read as arXiv author copy)",
      "access": "full_text",
      "context": "Training-free multi-agent GPT-4-Turbo pipeline writing ABC notation, with no procedural music engine; expert screening and two listening tests (vs single-agent prompting and a Turing-style test).",
-     "limitations": "Qualitative example; no violation rate reported.",
+     "limitations": "Qualitative example ('occasionally'); no violation rate reported; supports only the LLM-failure half of R3, not checkability.",
      "directness": "indirect",
-     "counterevidence": "Same paper, Sec 3.3: the pipeline tied the trained MuseCoco and beat text2music on prompt match (claim_contrary entry).",
+     "counterevidence": "Same page, Sec 4 'Controllability': tempo, key, metre, chords and instrumentation were translated well into ABC, so basic directives were mostly met; Sec 3.3: the pipeline tied the trained MuseCoco and beat text2music on prompt match (claim_contrary entry).",
      "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
      "cache_file": "arxiv-2404.18081.pdf",
      "source_url": "https://arxiv.org/pdf/2404.18081",
      "revision": 3,
-     "locator": "Sec 4 Limitations (PDF p.8)",
+     "locator": "Sec 4 Discussion (PDF p.8): Instrumental Note Range Compliance and Controllability",
      "finding": "The training-free GPT-4-Turbo multi-agent pipeline occasionally generated notes beyond conventional instrument ranges despite directives (a contrabass example) and translated instructions into notation imperfectly.",
      "entailment": "LLM-only realisation violated explicit constraints it was told to respect, a failure that a realiser checked against written constraints would catch.",
      "merged_from": "claim_contrary ComposerX (redteam-RP-140), re-read in round 4",
      "verification": "RP-048 worker 2026-12-03: same work and cached PDF as the claim_contrary entry (sha256 equal); Sec 4 read for the range-violation passage. Unreviewed until the lead re-review.",
-     "music_domain": true
+     "music_domain": true,
+     "round5_fix": "2026-12-03 per review-round5-C03.json links[R3]: locator 'Sec 4 Discussion'; Controllability counter added; venue ISMIR 2024."
     }
    ],
    "contrary": [
@@ -755,17 +759,48 @@
      "source_url": "https://arxiv.org/pdf/2609.23665",
      "revision": 3,
      "verification": "RP-048 worker 2026-12-03: identity via DataCite (arXiv 2609.23665, 2026, Liu and Tang); Crossref title query found no proceedings version (OpenAlex not used: daily budget exhausted); docs/pdf/arxiv-2609.23665.pdf sha256 computed at download; Abstract, Sec 3.2 (verifier validation), Table 2/Table 52, Sec 6 conclusion and Limitations read. Unreviewed until the lead re-review.",
-     "locator": "Sec 5.3 and Table 2; Sec 6 Conclusion (PDF p.8); Fig. 5 best-of-k verifier reranking",
-     "finding": "Using only the deterministic verifiers as rewards (GRPO, no music-domain SFT), MusicRLVR raised Qwen3-4B's Mixed all-satisfied rate from 0.160 to 0.797, above all zero-shot baselines including Llama-3.1-70B; best-of-k verifier reranking also raised compliance.",
+     "locator": "Sec 5.3, Table 2 and Table 3 (PDF p.6); Fig. 5 (PDF p.7); Sec 6 Conclusion (PDF p.8)",
+     "finding": "Using only the deterministic verifiers as rewards (GRPO, no music-domain SFT), MusicRLVR raised Qwen3-4B's Mixed all-satisfied rate from 0.160 to 0.797, above all zero-shot baselines including Llama-3.1-70B. Training-free, verifier reranking of the untrained Qwen3-4B reached 0.393 with 8 samples (Table 3) and 0.637 with 64 (Fig. 5, Sec 5.3); the authors conclude selection does not substitute for training.",
      "entailment": "contrary: the same checks can be applied to, and can train, an LLM that writes notes directly; checkability is a property of written constraints, not of procedural engines.",
-     "bearing": "Checkability is not exclusive to procedural realisers: verifiers check and improve LLM-written output too. It supports checking against written constraints but not that a procedural engine is needed to obtain it.",
+     "bearing": "Cuts both ways. Checkability is not exclusive to procedural realisers: the verifiers check, rerank and train LLM-written output, and a training-free LLM-plus-checker route needs no procedural engine. But training-free checking of an LLM stayed well below 1.0 (0.637 at 64 samples, about a third of Mixed items still non-compliant), and the better route measured (0.797) needs RL training. It does not test a procedural realiser.",
      "limitations": "Preprint; trained model (RL fine-tuning), monophonic ABC; compliance not quality.",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
-     "merged_from": "gap search RP-048 round 4"
+     "merged_from": "gap search RP-048 round 4",
+     "note": "R3's only direct link and its main contrary are the same unreviewed two-author preprint (different findings); R3's direct support and strongest counter therefore rest on one source.",
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R3]: reranking numbers (0.393 best-of-8, 0.637 best-of-64) and the authors' conclusion added; one-preprint dependence noted."
+    },
+    {
+     "work_key": "arxiv:2604.18489",
+     "title": "Aligning Language Models for Lyric-to-Melody Generation with Rule-Based Musical Constraints",
+     "authors": "Hao Meng; Siyuan Zheng; Shuran Zhou; Qiangqiang Wang; Yang Song",
+     "year": 2026,
+     "venue": "ICASSP 2026 (IEEE), doi:10.1109/icassp55912.2026.11462728; read as arXiv 2604.18489v1",
+     "doi": "10.1109/icassp55912.2026.11462728",
+     "arxiv": "2604.18489",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2604.18489",
+     "version": "published (ICASSP 2026; read as arXiv v1 author copy)",
+     "access": "full_text",
+     "source_url": "https://arxiv.org/pdf/2604.18489",
+     "cache_file": "arxiv-2604.18489.pdf",
+     "cache_sha256": "23a5973b2ad0f17a165a124b9df348ee1a0268f273b26f63cf94b41736897981",
+     "context": "Lyric-to-melody generation with Qwen2.5-0.5B: SFT on lyric-melody pairs, then five deterministic rule-based constraints (format, lyric alignment, repeated notes, duration range, vocal register) label the SFT model's samples into preference data for DPO then KTO.",
+     "locator": "Abstract (PDF p.1); Sec 2.3 rule-based constraints (PDF p.2); Sec 3.3 and Fig. 2 violation frequency (PDF p.4)",
+     "finding": "Written rule checks were used to build preference data that aligned an LLM writing melodies directly; Fig. 2 shows rule violations reduced across all five rule types relative to the SFT baseline, which committed many violations, mostly duration and register.",
+     "entailment": "contrary: written musical rules can be enforced by training the LLM that writes notes, rather than by a procedural realiser.",
+     "bearing": "A second instance of 'written checks train the LLM instead of realising notes procedurally'; the SFT model's violations also support the LLM-failure half of R3 (for a fine-tuned, not zero-shot, model). Training is again the measured route; no procedural realiser is compared.",
+     "limitations": "Short conference paper; small (0.5B) fine-tuned model; violation counts shown only as a bar chart (no exact numbers in text); five simple rules; MOS by unstated raters; compliance, not quality.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "music_domain": true,
+     "revision": 3,
+     "merged_from": "review-round5-C03.json missed_contrary",
+     "review_status": "awaiting re-review",
+     "verification": "RP-048 worker 2026-12-03 (round 5): identity via arXiv API (2604.18489v1, 20 Apr 2026, comment: accepted by IEEE ICASSP 2026), DataCite (10.48550/arxiv.2604.18489) and Crossref (doi:10.1109/icassp55912.2026.11462728, ICASSP 2026); PDF downloaded from arxiv.org to docs/pdf/arxiv-2604.18489.pdf, sha256 computed; Abstract, Sec 2.3, Sec 3.2-3.3, Fig. 2 and Conclusion read. Unreviewed until the lead re-review."
     }
    ],
-   "note": "New reason (2026-12-03, lead decision 1 after review-round4-C03.json): the old R3 failed 'because' against the revised claim and is kept under displaced_reasons. Gap search (no_direct_search) found one direct link (Liu and Tang 2026, preprint) and two indirect ones (Prismriver, design; ComposerX Sec 4, qualitative); the strongest counterevidence is in the same direct paper.",
-   "argument_note": "Liu and Tang (2026) show that eight families of explicit musical constraints can be decided by validated deterministic verifiers on symbolic output, and that a general LLM writing notes directly met 0.630 of single- but 0.044 of four-constraint requests; Prismriver shows rule adherence of an algorithmic composition provable as a theorem, and ComposerX's LLM-only pipeline wrote notes outside instrument ranges despite directives. Jointly they entail that output realised from written constraints can be checked against them and that unchecked LLM output often misses such constraints. Conceded: the same verifiers check and train LLM output (MusicRLVR raised Qwen3-4B from 0.160 to 0.797), so checkability belongs to written constraints rather than to procedural engines; checks certify compliance, not quality; the direct link is a preprint on monophonic ABC.",
+   "note": "Replacement reason (2026-12-03, lead decision 1 after review-round4-C03.json; reworded in round 5 to the reviewer's non-circular form): the old R3 failed 'because' against the revised claim and is kept under displaced_reasons. Gap search (no_direct_search) found one direct link (Liu and Tang 2026, preprint) and two indirect ones (Prismriver, design; ComposerX Sec 4, qualitative); the strongest counterevidence is in the same direct paper, so R3's direct support and main contrary rest on one preprint. Meng et al. 2026 (ICASSP) added as a second contrary (rule checks used to train the LLM).",
+   "argument_note": "Liu and Tang (2026) show that eight families of explicit musical constraints can be decided by validated deterministic verifiers on symbolic output, and that zero-shot models met at most 0.089 of four-constraint items (Llama-3.1-70B 0.630 -> 0.044; pooled slices, Mixed-only 0.720 -> 0.050); Prismriver shows rule adherence of an algorithmic composition provable as a theorem (design only), and ComposerX's LLM-only pipeline wrote notes outside instrument ranges despite directives (while translating tempo, key, metre, chords and instrumentation well). Jointly they entail that written constraints can be checked mechanically on output and that zero-shot LLMs writing notes miss them as they accumulate. Conceded: the same verifiers rerank and train LLM output (training-free reranking 0.393 at 8 and 0.637 at 64 samples; RL training 0.797; rule-based preference alignment in Meng et al. 2026), so checkability belongs to written constraints rather than to procedural engines, and what is specific to procedural engines is R1's hold-by-construction; checks certify compliance, not quality. R3's only direct link is also its main contrary: one unreviewed two-author preprint on monophonic ABC.",
    "no_direct_search": {
     "scope": "output of a procedural or rule-based generator, or of an LLM, checked mechanically against written musical constraints (support), and checkability without procedural engines (contrary)",
     "sources": [
@@ -837,10 +872,11 @@
       "examined": 1
      }
     ],
-    "conclusion": "found: one direct link (Liu and Tang 2026, preprint: validated deterministic verifiers on symbolic music; LLM multi-constraint failure) and two indirect (Prismriver, proof of rule adherence, design only; ComposerX Sec 4, qualitative range violations); the same direct paper is the main contrary (verifiers also train LLMs). Anders and Miranda 2011 (ACM CSUR, constraint programming for music theories) and IJCAI 2024/2025 chord-progression CP papers screened but not read (no open copy checked). Six further DataCite queries returned 0 (three with an invalid client filter, three strict-match misses); logged in search-log-C03.jsonl."
+    "conclusion": "found: one direct link (Liu and Tang 2026, preprint: validated deterministic verifiers on symbolic music; zero-shot LLM multi-constraint failure) and two indirect (Prismriver, proof of rule adherence, design only; ComposerX Sec 4, qualitative range violations); the same direct paper is the main contrary (verifiers also rerank and train LLMs). Anders and Miranda 2011 (ACM CSUR, constraint programming for music theories) and IJCAI 2024/2025 chord-progression CP papers screened but not read (no open copy checked). Six further DataCite queries returned 0 because DataCite requires all query terms to match (the client-id=arxiv.content filter used on three of them is valid; an earlier note calling it invalid was wrong, corrected in search-log-C03.jsonl). The search was thin: five relevance-ranked Crossref queries (15 examined each, mostly off-topic) and DataCite; both included gap works came from one DataCite query; no arXiv API or web search was used by the worker. The round-5 reviewer's four arXiv API queries found two unscreened works (arXiv 2604.18489, now an R3 contrary; Text2Score 2605.13431, now claim-level), both screened with full text in round 5.",
+    "round5_fix": "2026-12-03 per review-round5-C03.json no_direct_search_review[R3]: 'invalid client filter' diagnosis corrected; search thinness stated."
    },
    "redteam_response": {
-    "source": "redteam-C03.json (RP-140) and review-round4-C03.json",
+    "source": "redteam-C03.json (RP-140), review-round4-C03.json and review-round5-C03.json",
     "verdict": "replaced",
     "answer": "d",
     "response": "The red team's R3 findings (concede) were answered on the old reason, which round 4 found fails 'because' against the narrowed claim; it is displaced with its evidence and answers, and replaced by a checkability reason that supports the claim's 'checkable realisers' clause, with its own gap search and contrary.",
@@ -849,6 +885,34 @@
       "finding": "old R3 findings (Yin, MusicAgent, Brown, Carnovalini, Fernandez-Vico)",
       "answer": "d",
       "response": "Kept with the displaced reason; Yin reworded (two corpus-trained models); MusicAgent moved to closest_work as gap evidence (indirect, EMNLP DOI)."
+     },
+     {
+      "finding": "round 5: R3 text restates the claim's 'checkable' clause",
+      "answer": "b",
+      "answer_type": "b",
+      "response": "text and revised_text reworded to the reviewer's form (zero-shot LLMs miss accumulating constraints; written constraints can be checked mechanically); status 'replaced'.",
+      "action": "reworded"
+     },
+     {
+      "finding": "round 5: '0.044' generalises one model on pooled slices",
+      "answer": "b",
+      "answer_type": "b",
+      "response": "now 'at most 0.089 of four-constraint items across zero-shot models'; pooled-suite caveat (Mixed only 0.720 -> 0.050, n = 40) in limitations.",
+      "action": "narrowed"
+     },
+     {
+      "finding": "round 5: contrary omits the training-free reranking numbers; one-preprint dependence",
+      "answer": "c",
+      "answer_type": "c",
+      "response": "0.393 (8 samples) and 0.637 (64) added with the authors' conclusion; note states R3's direct link and main contrary are one preprint.",
+      "action": "conceded"
+     },
+     {
+      "finding": "round 5 missed_contrary: arXiv 2604.18489 (Meng et al., ICASSP 2026)",
+      "answer": "c",
+      "answer_type": "c",
+      "response": "verified with full text and merged as R3 contrary (revision 3, awaiting re-review).",
+      "action": "merged contrary"
      }
     ]
    }
@@ -1033,12 +1097,18 @@
      "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)",
      "locator": "Abstract; Sec 3.2 and Table 3 (arXiv v2 PDF pp.1, 6)",
      "finding": "With the same seed and greedy decoding, outputs changed with GPU type, GPU count and batch size (up to about 9% accuracy standard deviation in BF16).",
-     "bearing": "Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording. Nuance (FID Lottery SAME-SEED control, Sec 4.1): numerical non-determinism barely moved FID, so the practical effect is task-dependent (long reasoning chains vs aggregate metrics).",
+     "bearing": "Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording and is, with Atil et al. 2024, the closer analogue for long single LLM plans (the FID Lottery SAME-SEED result concerns aggregate image metrics only and does not temper this).",
      "access": "full_text",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
      "lead_fix": "SAME-SEED nuance added to bearing, per review-round2-C01-C02-C03-C17.json contrary_reviews",
-     "music_domain": false
+     "music_domain": false,
+     "arxiv": "2506.09501",
+     "url": "https://arxiv.org/abs/2506.09501",
+     "source_url": "https://arxiv.org/pdf/2506.09501",
+     "cache_file": "arxiv-2506.09501.pdf",
+     "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R4]: source_url (arXiv v2 PDF) and cache_sha256 added (sha256 recomputed from docs/pdf/arxiv-2506.09501.pdf; equal to C01's record); 'task-dependent' FID-Lottery nuance trimmed to match the argument_note. Previous bearing: Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording. Nuance (FID Lottery SAME-SEED control, Sec 4.1): numerical non-determinism barely moved FID, so the practical effect is task-dependent (long reasoning chains vs aggregate metrics)."
     },
     {
      "work_key": "arxiv:2606.20536",
@@ -1050,7 +1120,13 @@
      "source": "review-round2-C01-C02-C03-C17.json",
      "redteam_note": "RP-140: the SAME-SEED result concerns an aggregate image metric (FID); for long single LLM plans Yuan et al. 2025 and Atil et al. 2024 are the closer analogue, so it does not temper the LLM-stage limit.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: bearing aligned with the argument_note.",
-     "music_domain": false
+     "music_domain": false,
+     "url": "https://arxiv.org/abs/2606.20536",
+     "source_url": "https://arxiv.org/pdf/2606.20536",
+     "cache_file": "arxiv-2606.20536.pdf",
+     "cache_sha256": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+     "access": "full_text",
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R4]: source_url and cache_sha256 copied from the R4 link; sha256 recomputed from docs/pdf/arxiv-2606.20536.pdf, equal."
     },
     {
      "work_key": "arxiv:2408.04667",
@@ -1169,7 +1245,7 @@
    }
   }
  ],
- "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines. Red team RP-140 (strongest counterargument): every measured route to better LLM music uses specialized training (ChatMusician preferred over GPT-4 in 76% of pairs; MIDI-LLM beating Text2midi), the training-free alternative studied is LLM-only prompting (ComposerX, 18.4% good cases), no study tests LLM plus procedural engine against either, and the procedural parameter evidence is two small affect studies whose authors warn that parameter interactions make other configurations unpredictable. Round 4 correction: 'every measured route uses specialized training' is overstated; measured gains mostly come from specialized training, but ComposerX's training-free pipeline tied MuseCoco and beat text2music on prompt match, and its range violations despite directives show why a checkable realiser matters.",
+ "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines. Red team RP-140 (strongest counterargument): every measured route to better LLM music uses specialized training (ChatMusician preferred over GPT-4 in 76% of pairs; MIDI-LLM beating Text2midi), the training-free alternative studied is LLM-only prompting (ComposerX, 18.4% good cases), no study tests LLM plus procedural engine against either, and the procedural parameter evidence is two small affect studies whose authors warn that parameter interactions make other configurations unpredictable. Round 4 correction: 'every measured route uses specialized training' is overstated; measured gains mostly come from specialized training, but ComposerX's training-free pipeline tied MuseCoco and beat text2music on prompt match, and its range violations despite directives show why a checkable realiser matters. Round 5: Text2Score (2026, preprint) shows an LLM plan plus a trained realiser beating an LLM-only pipeline (prompt adherence 3.48 vs 2.94), so the measured plan/realiser gain again came with training; and the same verifiers that check written constraints rerank an untrained LLM to 0.637 (64 samples) and train one to 0.797 (MusicRLVR). Answer: C03 is narrowed to training-free control, checkability and reproducibility; untrained checking of an LLM stays well short of full compliance, and the complementarity of training-free realisers remains untested.",
  "closest_work": [
   {
    "work_key": "arxiv:2208.14345",
@@ -1217,9 +1293,40 @@
    "how_it_compares": "LLM (ChatGPT) plans and calls a toolset of mostly trained music models; like MidiGenesis it separates planning from realisation, but its tools are not procedural engines and nothing is evaluated.",
    "round4_fix": "2026-12-03 lead decision after review-round4-C03.json: directness indirect (nothing measured); moved from C03-R3 contrary to closest_work as gap evidence; published EMNLP demo DOI recorded (identity via Crossref bibliographic query).",
    "music_domain": true
+  },
+  {
+   "work_key": "arxiv:2605.13431",
+   "title": "Text2Score: Generating Sheet Music From Textual Prompts",
+   "authors": "Keshav Bhandari; Sungkyun Chang; Abhinaba Roy; Francesca Ronchini; Emmanouil Benetos; Dorien Herremans; Simon Colton",
+   "year": 2026,
+   "venue": "arXiv preprint (v2, 29 Jul 2026; DataCite DOI 10.48550/arxiv.2605.13431); no published version found",
+   "doi": "10.48550/arxiv.2605.13431",
+   "arxiv": "2605.13431",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2605.13431",
+   "version": "preprint (arXiv v2)",
+   "access": "full_text",
+   "source_url": "https://arxiv.org/pdf/2605.13431",
+   "cache_file": "arxiv-2605.13431.pdf",
+   "cache_sha256": "d077cfa145596077cd7301f125b8a382d253cd6bdb1e808d9abefeb79bda72d6",
+   "context": "Two-stage text-to-sheet-music system: an LLM orchestrator (GPT-5.1, 1-shot) writes a structured bar-wise plan (instruments, key, time signature, pitch range, density, chord pitches, dynamics); an execution model (NotaGen-style decoder with a BERT plan encoder) trained from scratch on about 621k ABC scores with plans extracted from the data realises it. Baselines: ComposerX run on GPT-5.1 (LLM-only, no fine-tuning) and three end-to-end text-to-MIDI models; 238 prompts; 24 expert raters.",
+   "locator": "Abstract (PDF p.1); Baselines and Subjective Evaluation (PDF p.5); Table 2 (PDF p.5); Table 3 and Results and Analysis (PDF p.6); Table 4 and Limitations (PDF pp.6-7)",
+   "finding": "LLM plan plus trained realiser beat the LLM-only ComposerX pipeline on all five expert ratings (prompt adherence MOS 3.48 vs 2.94, p = 0.003; readability 3.98 vs 2.92) and on instrument match (83.15% vs 55.07%); ComposerX produced invalid XML for 119 of 238 prompts, but matched key and time signatures more often (100% vs 97.41% and 99.14%) and tempo (99.16% vs 92.24%).",
+   "limitations": "Preprint; realiser trained from scratch on about 621k scores (not training-free, not procedural); one LLM-only baseline, rated only on its valid outputs; objective metrics on valid files only; GPT-5.1 orchestrator; sheet-music (ABC/XML) domain.",
+   "directness": "direct",
+   "music_domain": true,
+   "revision": 3,
+   "merged_from": "review-round5-C03.json missed_contrary",
+   "review_status": "awaiting re-review",
+   "verification": "RP-120 worker 2026-12-03 (round 5): identity via arXiv API (2605.13431v2, Bhandari et al.) and DataCite (10.48550/arxiv.2605.13431, 2026, no IsVersionOf); Crossref title query returned no usable response, so no published version is established; docs/pdf/arxiv-2605.13431.pdf (v2, 29 Jul 2026) sha256 recomputed; Abstract, Introduction, Baselines, Tables 2-4, Results and Analysis, Limitations and Conclusion read. Unreviewed until the lead re-review.",
+   "role": "closest work (measured)",
+   "how_it_compares": "Closest measured test of 'LLM plan + realiser vs LLM-only': same plan/realise split as MidiGenesis, but its realiser is a model trained from scratch, not a training-free procedural engine.",
+   "entailment": "closest work: an LLM plan realised by a separate component beat an LLM-only pipeline, so the plan/realiser split has measured support, but only with a trained realiser.",
+   "bearing": "Supports the plan/realiser architecture and is contrary to the training-free part of C03: the measured realiser needed training.",
+   "counterevidence": "ComposerX (LLM-only) matched key, time signature and tempo more often."
   }
  ],
- "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found. Red team RP-140: no study compares LLM plus procedural engine with fine-tuned symbolic LLMs (ChatMusician, MIDI-LLM) or LLM-only pipelines (ComposerX); no link measures seed variance of a procedural engine; the LLM plan stage is not reproducible by seed (Atil et al. 2024; Yuan et al. 2025). Gap evidence: MusicAgent (EMNLP 2023 demos) asserts LLM-plus-tools complementarity without evaluation.",
+ "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found. Red team RP-140: no study compares LLM plus procedural engine with fine-tuned symbolic LLMs (ChatMusician, MIDI-LLM) or LLM-only pipelines (ComposerX); no link measures seed variance of a procedural engine; the LLM plan stage is not reproducible by seed (Atil et al. 2024; Yuan et al. 2025). Gap evidence: MusicAgent (EMNLP 2023 demos) asserts LLM-plus-tools complementarity without evaluation. Round 5: Text2Score (arXiv 2605.13431, preprint) is the closest measured test: an LLM bar-wise plan realised by a trained model beat the LLM-only ComposerX pipeline on expert ratings; no study tests a training-free procedural realiser the same way. R3's direct evidence and main contrary are one preprint (Liu and Tang 2026).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
   "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
@@ -1229,7 +1336,9 @@
   "2026-12-03 RP-046..049 red-team reconciliation: C03-R1 and C03-R4 narrowed, C03-R2 and C03-R3 conceded and reworded so they are true (red-team proposed wordings adapted); 13 missed contrary works verified and merged (merged_from redteam-RP-140); redteam_response added per reason and at claim level",
   "2026-12-03 round 4 (review-round4-C03.json): revised_claim reproducibility clause marked '(by design; measured for this engine in X1)' per the reviewer's proposed_revised_claim (lead decision 3).",
   "2026-12-03 round 4 lead decision 1: C03-R3 'Because algorithm families have differing inductive biases.' displaced (fails 'because' against the revised claim) to displaced_reasons with its evidence; replaced by 'Because procedural realisers are checkable: their output can be verified against the constraints written into them.' after a logged gap search (9 productive queries, Crossref and DataCite; OpenAlex budget exhausted).",
-  "2026-12-03 round 4: C03-R2 and C03-R4 revised_text replaced by the reviewer's r2/r4 proposals; MorpheuS indirect for R1; MusicAgent to closest_work; Atil and ChatMusician work_keys aligned with C01; music_domain added to every entry."
+  "2026-12-03 round 4: C03-R2 and C03-R4 revised_text replaced by the reviewer's r2/r4 proposals; MorpheuS indirect for R1; MusicAgent to closest_work; Atil and ChatMusician work_keys aligned with C01; music_domain added to every entry.",
+  "2026-12-03 round 5 (RP-048 worker, per review-round5-C03.json): C03-R3 text and revised_text reworded to the reviewer's non-circular form and status set to 'replaced'; correction to the round-4 entry: the gap search had 15 logged queries of which the reviewer judged the '9 productive queries' count generous (five Crossref queries mostly off-topic; both included works came from one DataCite query), and three DataCite zeros were mis-diagnosed as an invalid client filter (the filter is valid; DataCite requires all terms to match).",
+  "2026-12-03 round 5 (RP-120 worker, per review-round5-C03.json claim_wording and missed_contrary): revised_claim's open question narrowed to training-free realisers after Text2Score (trained realiser of an LLM plan beat an LLM-only pipeline); gaps and counterargument name Text2Score and the training-free reranking number."
  ],
  "claim_contrary": [
   {
@@ -1295,12 +1404,12 @@
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
    "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
    "year": 2024,
-   "venue": "ISMIR 2024 (arXiv/DataCite DOI)",
+   "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 (DataCite DOI)",
    "doi": "10.48550/arxiv.2404.18081",
    "arxiv": "2404.18081",
    "openalex": "W4396819664",
    "url": "https://arxiv.org/abs/2404.18081",
-   "version": "preprint (arXiv)",
+   "version": "published (ISMIR 2024; read as arXiv author copy)",
    "access": "full_text",
    "locator": "Abstract and Sec 1 (PDF p.1); Sec 3.3, Figs 4-5 and Table 7 (PDF pp.7-8); Sec 4 (PDF p.8)",
    "finding": "Expert-judged good-case rate 18.4% (about 4.34 USD per good piece); multi-agent preferred over CoT single agent 77% of the time; 32.2% of ComposerX pieces judged human versus 55.4% of real human pieces; on prompt match the training-free pipeline tied the trained MuseCoco and beat the fine-tuned text2music (0.56, Sec 3.3); Sec 4: notes beyond instrument ranges despite directives and imperfect translation of instructions into notation.",
@@ -1318,7 +1427,8 @@
    "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2404.18081, 2024, Deng, Yang, Yuan et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2404.18081.pdf sha256 recomputed, equal; Abstract (18.4% good-case rate) and Table 7 (32.2% judged human) confirmed. Unreviewed until the lead re-review.",
    "published_version": "ISMIR 2024 (venue per the paper; arXiv/DataCite DOI kept as work_key)",
    "round4_fix": "2026-12-03 per review-round4-C03.json: both directions recorded (tie with MuseCoco, win over text2music; range violations).",
-   "music_domain": true
+   "music_domain": true,
+   "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[claim]: labelled as published at ISMIR 2024 (work_key kept as the arXiv DOI for continuity with the R3 link)."
   },
   {
    "work_key": "doi:10.48550/arxiv.2407.21531",
@@ -1349,6 +1459,35 @@
    "published_version": "ISMIR 2024 (venue per the paper; arXiv/DataCite DOI kept as work_key)",
    "round4_fix": "2026-12-03 per review-round4-C03.json: GPT-4 figures attributed to ChatMusician; AB failure is one example.",
    "music_domain": true
+  },
+  {
+   "work_key": "arxiv:2605.13431",
+   "title": "Text2Score: Generating Sheet Music From Textual Prompts",
+   "authors": "Keshav Bhandari; Sungkyun Chang; Abhinaba Roy; Francesca Ronchini; Emmanouil Benetos; Dorien Herremans; Simon Colton",
+   "year": 2026,
+   "venue": "arXiv preprint (v2, 29 Jul 2026; DataCite DOI 10.48550/arxiv.2605.13431); no published version found",
+   "doi": "10.48550/arxiv.2605.13431",
+   "arxiv": "2605.13431",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2605.13431",
+   "version": "preprint (arXiv v2)",
+   "access": "full_text",
+   "source_url": "https://arxiv.org/pdf/2605.13431",
+   "cache_file": "arxiv-2605.13431.pdf",
+   "cache_sha256": "d077cfa145596077cd7301f125b8a382d253cd6bdb1e808d9abefeb79bda72d6",
+   "context": "Two-stage text-to-sheet-music system: an LLM orchestrator (GPT-5.1, 1-shot) writes a structured bar-wise plan (instruments, key, time signature, pitch range, density, chord pitches, dynamics); an execution model (NotaGen-style decoder with a BERT plan encoder) trained from scratch on about 621k ABC scores with plans extracted from the data realises it. Baselines: ComposerX run on GPT-5.1 (LLM-only, no fine-tuning) and three end-to-end text-to-MIDI models; 238 prompts; 24 expert raters.",
+   "locator": "Abstract (PDF p.1); Baselines and Subjective Evaluation (PDF p.5); Table 2 (PDF p.5); Table 3 and Results and Analysis (PDF p.6); Table 4 and Limitations (PDF pp.6-7)",
+   "finding": "LLM plan plus trained realiser beat the LLM-only ComposerX pipeline on all five expert ratings (prompt adherence MOS 3.48 vs 2.94, p = 0.003; readability 3.98 vs 2.92) and on instrument match (83.15% vs 55.07%); ComposerX produced invalid XML for 119 of 238 prompts, but matched key and time signatures more often (100% vs 97.41% and 99.14%) and tempo (99.16% vs 92.24%).",
+   "limitations": "Preprint; realiser trained from scratch on about 621k scores (not training-free, not procedural); one LLM-only baseline, rated only on its valid outputs; objective metrics on valid files only; GPT-5.1 orchestrator; sheet-music (ABC/XML) domain.",
+   "directness": "direct",
+   "music_domain": true,
+   "revision": 3,
+   "merged_from": "review-round5-C03.json missed_contrary",
+   "review_status": "awaiting re-review",
+   "verification": "RP-120 worker 2026-12-03 (round 5): identity via arXiv API (2605.13431v2, Bhandari et al.) and DataCite (10.48550/arxiv.2605.13431, 2026, no IsVersionOf); Crossref title query returned no usable response, so no published version is established; docs/pdf/arxiv-2605.13431.pdf (v2, 29 Jul 2026) sha256 recomputed; Abstract, Introduction, Baselines, Tables 2-4, Results and Analysis, Limitations and Conclusion read. Unreviewed until the lead re-review.",
+   "entailment": "contrary (training-free scope): the measured route to a better LLM-plan realiser was again specialized training.",
+   "bearing": "Cuts both ways. It shows an LLM plan plus a separate realiser beating an LLM-only pipeline, which supports complementarity in principle, but the realiser was trained, so it is no evidence for training-free procedural realisers; it narrows C03's open question to training-free realisers.",
+   "counterevidence": "n/a (this entry is itself contrary evidence)"
   }
  ],
  "redteam_response": {
@@ -1381,6 +1520,30 @@
     "finding": "strongest counterargument (specialized training is the measured route; no LLM-plus-engine test)",
     "answer": "c+a",
     "response": "Conceded in part: measured gains mostly come from specialized training. Rebutted in part with verified evidence: ComposerX's training-free pipeline tied MuseCoco and beat text2music on prompt match (Sec 3.3), and its notes outside instrument ranges despite directives (Sec 4) are literature evidence that LLM-only output needs a checkable realiser (now an indirect C03-R3 link)."
+   },
+   {
+    "id": "CL-01",
+    "finding": "review-round5 missed_contrary: Text2Score (arXiv 2605.13431) screened out as 'no checking study'",
+    "answer": "b",
+    "answer_type": "b",
+    "response": "verified with full text; added to closest_work and claim_contrary (revision 3, awaiting re-review); revised_claim narrowed so the untested question concerns training-free realisers; named in gaps, counterargument and node.",
+    "action": "merged and narrowed"
+   },
+   {
+    "id": "CL-02",
+    "finding": "review-round5 node_review: counterargument response does not answer MusicRLVR",
+    "answer": "c",
+    "answer_type": "c",
+    "response": "answered on the training-free axis: untrained verifier reranking reached 0.637 at 64 samples vs 0.797 with RL training; conceded that checking alone does not need a procedural engine.",
+    "action": "conceded in node and counterargument"
+   },
+   {
+    "id": "CL-03",
+    "finding": "review-round5 contrary_reviews: ComposerX labelled arXiv preprint",
+    "answer": "c",
+    "answer_type": "c",
+    "response": "relabelled ISMIR 2024 in claim_contrary and the R3 link.",
+    "action": "corrected"
    }
   ]
  },

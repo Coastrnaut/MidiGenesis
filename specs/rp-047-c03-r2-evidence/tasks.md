@@ -76,3 +76,7 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 - [X] T030 Add AffectMachine's own valence-on-arousal dependence (F = 11, p < 0.01, Sec 3.2.1) to its counterevidence per review-round4-C03.json links[R2 AffectMachine] (partial)
 - [X] T031 Answer the remaining red-team R2 gaps in redteam_response: the reason FIGARO is not merged, and arXiv 2108.01450 (Is Disentanglement enough?) per review-round4-C03.json redteam_response_review[R2] (missing)
 - [X] T032 Add music_domain fields to every C03-R2 link and contrary entry per review-round4-C03.json consistency_notes (missing)
+
+## Phase 11: Convergence
+
+- [X] T033 Replace "count by the red team from the extracted table" in the Dash and Agres (doi:10.1145/3672554) C03-R2 contrary finding with "reviewer re-count, round 4" and align its verification note per review-round5-C03.json contrary_reviews[R2 doi:10.1145/3672554] (partial)
