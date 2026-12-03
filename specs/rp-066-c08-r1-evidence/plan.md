@@ -1,0 +1,57 @@
+# Implementation Plan: Evidence C08-R1 (standard MIDI events support exchange)
+
+**Branch**: `research/paper` (Spec Kit dir `rp-066-c08-r1-evidence`) | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/rp-066-c08-r1-evidence/spec.md`
+
+## Summary
+Keep C08-R1's three counted direct links (Raffel and Ellis 2016, MusPy 2020, Partitura 2022), verify and merge the
+scout-repro candidate Polfreman, Sheppard and Dearden 2006 (Organised Sound) as an indirect supporting link (revision
+3, `merged_from: "scout-repro"`), and rewrite the argument note so it uses the archive observation only for exchange
+across tool generations and keeps the metadata concession. Research data only; no product code.
+
+## Technical Context
+**Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
+**Primary Dependencies**: Crossref (DOI 10.1017/S1355771806001543), OpenAlex (bearer key file, header only), the
+University of Hertfordshire repository copy (source URL in the candidate)
+**Storage**: `docs/lab/paper/lit/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
+**Testing**: Python -I validators: JSON parses; C08-R1 has >= 3 counted full-text links, >= 1 direct; merged item has
+revision 3, merged_from, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
+**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (shared with engineering; no git writes)
+**Project Type**: research documentation (doc/research-only: no native build, no ctest)
+**Performance Goals**: n/a (a handful of registry lookups)
+**Constraints**: open access only; quotes < 15 words; writes only in the three lit files; Phase B waits for "proceed"
+**Scale/Scope**: 1 reason, 3 counted links, 1 candidate
+
+## Constitution Check
+| Principle | Status |
+|---|---|
+| II Offline core / VII privacy | PASS: no product change; outbound only to scholarly registries allowed by the brief; key never printed |
+| V Evidence-backed delivery | PASS (adapted): merged only after identity, hash and locator checks; unreviewed until re-review |
+| VI Honest claims | PASS: candidate labelled indirect; metadata counterevidence kept conceded |
+| VII License/provenance | PASS: PDFs outside git with sha256 and source URL; short quotes only |
+| Native build gates | N/A: no C++/CMake change |
+
+Post-design re-check: PASS, no violations.
+
+## Project Structure
+### Documentation (this feature)
+```text
+specs/rp-066-c08-r1-evidence/
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md
+├── contracts/reason-evidence.md
+├── checklists/
+└── tasks.md
+```
+### Research artifacts touched
+```text
+docs/lab/paper/lit/C08.json              reason C08-R1 only (links, argument_note)
+docs/lab/paper/lit/search-log-C08.jsonl  verification queries appended
+docs/lab/paper/lit/screening-C08.csv     one row for the candidate
+docs/pdf/repro-timetorewire-os2006.pdf   cached PDF (gitignored; already present)
+```
+**Structure Decision**: edit only C08-R1 inside the shared per-claim file; R2-R4 belong to RP-067..RP-069 and are
+edited sequentially by the same worker, never concurrently.
+
+## Complexity Tracking
+None.
