@@ -7,7 +7,8 @@ Research lead, 2026-12-02. A strategy for the owner and engineering, not an impl
   mcp-trial.md.
 - The owner's first blind ratings.
 
-What engineering would need to build is in [engineering-plan.md](engineering-plan.md).
+What engineering would need to build is in [engineering-plan.md](engineering-plan.md). Stage prompts, output
+contracts and the P1/P2 test protocol are in [prompt-kit/](prompt-kit/README.md).
 
 ## 1. Principles
 
