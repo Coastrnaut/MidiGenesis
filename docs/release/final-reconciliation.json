@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "ae7e1761152a3d2a012225dbd2736e69dd40bb6f",
+  "revision": "1da9e80b2b3e653f901bb10dbca0d9d1a7e0e107",
   "result": "incomplete",
   "plan_count": 611,
   "ledger_count": 611,
@@ -9,12 +9,12 @@
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 28
+    "round4": 30
   },
   "states": {
     "blocked": 2,
-    "pass": 606,
-    "pending": 3
+    "pass": 607,
+    "pending": 2
   },
   "not_passed": [
     {
@@ -33,13 +33,7 @@
       "id": "MG-607",
       "name": "Real provider connect check",
       "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-609",
-      "name": "Native screenshot re-capture",
-      "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-610",
@@ -49,9 +43,9 @@
     }
   ],
   "evidence": {
-    "passed": 606,
-    "checks_verified": 4305,
-    "logs_verified": 384,
+    "passed": 607,
+    "checks_verified": 4312,
+    "logs_verified": 391,
     "real_passes": 14,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -469,17 +463,15 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
   },
   "history": {
-    "revision": "ae7e1761152a3d2a012225dbd2736e69dd40bb6f",
-    "commits": 974,
+    "revision": "1da9e80b2b3e653f901bb10dbca0d9d1a7e0e107",
+    "commits": 998,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: regenerate the evidence index (`python -I scripts/feature_evidence.py`); docs/guides/feature-evidence.md differs from the ledger.",
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-609 (Native screenshot re-capture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending.",
     "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -563,18 +555,18 @@
       "ids": "MG-582..MG-611",
       "plan": "autocreator.md",
       "states": {
-        "pass": 27,
-        "pending": 3
+        "pass": 28,
+        "pending": 2
       },
-      "passed": 27,
-      "source_revisions": 3
+      "passed": 28,
+      "source_revisions": 4
     }
   ],
   "evidence_index": {
     "path": "docs/guides/feature-evidence.md",
     "ids_listed": 611,
     "missing": [],
-    "fresh": false
+    "fresh": true
   },
   "owner_review": {
     "path": "docs/round2-owner-review.md",
@@ -603,19 +595,14 @@
     "ids": "MG-582..MG-611",
     "count": 30,
     "states": {
-      "pass": 27,
-      "pending": 3
+      "pass": 28,
+      "pending": 2
     },
-    "passed": 27,
+    "passed": 28,
     "open": [
       {
         "id": "MG-607",
         "name": "Real provider connect check",
-        "state": "pending"
-      },
-      {
-        "id": "MG-609",
-        "name": "Native screenshot re-capture",
         "state": "pending"
       },
       {
