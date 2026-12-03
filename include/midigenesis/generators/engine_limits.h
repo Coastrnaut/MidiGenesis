@@ -1,0 +1,62 @@
+#pragma once
+// MG-636 engine robustness per section (research EP-15): measured engine limits (minimum section bars and minimum
+// register span, probed on the catalogue fixture) and a per-section fallback for the whole-song writers (MGL compile
+// and the song engine). Qt-free and network-free.
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/math.h"
+
+namespace mg::gen {
+
+inline constexpr int kLimitProbeMaxBars = 8;  // the catalogue fixture length
+
+// Limits of one engine, measured on catalogFixtureInput (D minor, 128 BPM, 4/4, i-VI-III-VII, seed 2026, default
+// parameters, first role). Not a guarantee for other contexts: harmony-dependent search engines may still fail above
+// them, which the fallback covers.
+struct EngineLimits {
+    std::string id;
+    TrackRole role = TrackRole::Lead;
+    // Smallest section length n in 1..8 such that every length n..8 succeeds (start bar 0); 0 = none.
+    int minBars = 0;
+    // Smallest register span s in 1..fixtureSpan (register centred on the fixture register's midpoint, 8 bars) such that
+    // every span s..fixtureSpan succeeds; at least 1 (the registry requires low < high); -1 = none.
+    int minSpan = -1;
+    int fixtureSpan = 0;     // fixture register span for the role
+    std::string barsReason;  // error code at minBars-1 (empty when minBars <= 1)
+    std::string spanReason;  // error code at minSpan-1 (empty when minSpan <= 1)
+};
+
+EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s);
+std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg);  // reg.list(true) order
+
+// Ordered fallback engines per role (documented on docs/catalog/engine-limits.md). Each is measured at 1 bar.
+const std::vector<std::string>& fallbackChain(TrackRole role);
+
+struct EngineFallback {
+    std::string requested;              // engine named by the plan or preset
+    std::string used;                   // engine that wrote the section; empty = the section is left silent
+    std::string code, message;          // the requested engine's error
+    std::vector<std::string> attempts;  // "engine: [code] message" for each fallback that also failed
+};
+
+struct SectionRun {
+    std::vector<Note> notes;
+    std::optional<EngineFallback> fallback;  // unset when the requested engine succeeded
+};
+
+// Runs `engine` exactly as reg.run(engine, in, stream). Only when it fails, tries fallbackChain(in.role) in order
+// (skipping the requested engine and unregistered or disabled ids) with the same input, passing only the parameters
+// each fallback declares. Never fails; deterministic for a given input, stream and registry.
+SectionRun runWithFallback(const GeneratorRegistry& reg, const std::string& engine, const StrategyInput& in, const RandomStream& stream);
+
+// "engine E failed for track T in section S ([code] message); section written by fallback engine F" or
+// "...; no fallback engine could write the section (attempts), so it is left silent".
+std::string describeFallback(const EngineFallback& f, const std::string& track, const std::string& section);
+
+// Fix hint for an announced fallback: the requested engine's measured limits next to the section's bars and register span.
+std::string fallbackHint(const GeneratorRegistry& reg, const std::string& engine, int sectionBars, int registerSpan);
+
+}  // namespace mg::gen

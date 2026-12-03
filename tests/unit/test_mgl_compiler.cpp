@@ -353,9 +353,18 @@ void TestMglCompiler::engineFailureAndClipping() {
     }).ok());
     mgl::CompileOptions o;
     o.registry = &reg;
-    auto failing = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), o);
+    // MG-636: strict compiles keep the error; by default the section falls back (no chain engine is registered here, so
+    // the section stays silent) and the fallback is announced as a warning.
+    mgl::CompileOptions strict = o;
+    strict.engineFallback = false;
+    auto failing = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), strict);
     QVERIFY(!failing.ok());
     QVERIFY2(hasDiag(failing.diagnostics, "mgl.compile.engine_failed", "/tracks/0"), describe(failing.diagnostics).c_str());
+    auto fellBack = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE test_fail; ROLE lead }\n"), o);
+    QVERIFY2(fellBack.ok(), describe(fellBack.diagnostics).c_str());
+    QVERIFY2(hasDiag(fellBack.diagnostics, "mgl.compile.engine_fallback", "/tracks/0"), describe(fellBack.diagnostics).c_str());
+    QVERIFY(!hasDiag(fellBack.diagnostics, "mgl.compile.engine_failed"));
+    QVERIFY(fellBack.composition->tracks[0].notes.empty());
     auto clipped = mgl::compile(parseOk("MGL 1\nSECTION S 2 BARS\nSECTION T 1 BARS\nTRACK A { ENGINE test_wide; ROLE lead }\n"), o);
     QVERIFY2(clipped.ok(), describe(clipped.diagnostics).c_str());
     // The registry already confines engine output to the requested bars (MG-051); the compiler re-checks defensively.

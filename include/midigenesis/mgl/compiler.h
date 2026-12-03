@@ -32,6 +32,9 @@ struct CompileOptions {
     const gen::GeneratorRegistry* registry = nullptr;  // null = gen::GeneratorRegistry::builtin()
     const Composition* base = nullptr;  // optional: recompile over this composition, preserving its locks (never modified)
     CompileLimits limits;
+    // MG-636: when an engine fails in one section, write that section with the role's fallback engine (announced as the
+    // warning mgl.compile.engine_fallback) instead of failing the compile; false restores mgl.compile.engine_failed.
+    bool engineFallback = true;
 };
 
 enum class SourceKind { Track, Section, Chord, Notes };
