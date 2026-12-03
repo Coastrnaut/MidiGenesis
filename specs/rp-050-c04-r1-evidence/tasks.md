@@ -89,3 +89,7 @@ MVP = US1 (verified merges); then the note (US2); logging and polish close the f
 - [X] T046 Prefix RT1-08.answer with 'Superseded in round 4 (see round4_completion): ', per review-round5-C04 issue 13 and redteam_response_review (partial)
 - [X] T047 Replace the ComposerX (doi:10.5281/zenodo.14877425) 'not compared page by page' limitation after checking Sec 3.3 preference scores and the 26k tokens in both the arXiv v2 and ISMIR copies, per review-round5-C04 issue 14 (partial)
 - [X] T048 Record C04-R1.round5_review_response (finding, response, action, answer_type) for every round-5 issue touching R1 and the claim-level round5_review_response, add wording_log entries with previous text, append one search-log line for the local round-5 verification, and confirm R1 counts 7/2 with every link full_text, per FR-005/FR-008 and review-round5-C04 reasons (missing)
+
+## Phase 11: Convergence
+
+- [X] T049 Merge the doubled AudioBox-Aesthetics mention in the CoComposer (arxiv:2509.00132) C04-R1 contrary finding to 'on all four dimensions of the AudioBox-Aesthetics predictor (Tjandra et al. 2025) by 0.12-0.20 points over 20 prompts' after re-reading Sec 3, log previous wording, record C04-R1.round6_review_response and the claim-level round6_review_response (R6-5 lead action, openalex pending), and confirm R1 counts 7/2, per review-round6-C04 issue R6-3 and FR-005 (partial)
