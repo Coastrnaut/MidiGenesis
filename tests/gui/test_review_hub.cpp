@@ -82,7 +82,7 @@ struct PointerCounter : QObject {
 };
 
 QStringList reviewItems() {
-    QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+    QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
     if (!f.open(QIODevice::ReadOnly)) return {};
     const auto doc = QJsonDocument::fromJson(f.readAll());
     QStringList out;

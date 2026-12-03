@@ -55,7 +55,7 @@ QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size()
 struct CatalogueRule {
     QHash<QString, bool> simple;  // catalogue id -> shown at Simple (rule over the catalogue facts)
     bool load() {
-        QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+        QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
         if (!f.open(QIODevice::ReadOnly)) return false;
         for (const auto& v : QJsonDocument::fromJson(f.readAll()).object().value("items").toArray()) {
             const auto o = v.toObject();

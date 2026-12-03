@@ -194,7 +194,7 @@ struct RegisterRow {
 };
 
 QVector<RegisterRow> readRegister(QString* error) {
-    QFile f(QStringLiteral(MG_DOCS_DIR "/round3/evaluation/keyboard-journey.md"));
+    QFile f(QStringLiteral(MG_DOCS_DIR "/lab/engineering/rounds/round3/evaluation/keyboard-journey.md"));
     QVector<RegisterRow> rows;
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         *error = QStringLiteral("cannot read %1").arg(f.fileName());
