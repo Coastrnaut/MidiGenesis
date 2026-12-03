@@ -47,3 +47,8 @@ T003, T004 and T005 touch different sources and can run together.
 
 ## Implementation strategy
 MVP = US1 (verified merge, directness fix); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T016 Add to the Kumar and Sarmento C13-R2 link limitations and music_domain: the three corpora differ in texture and instrumentation (monophonic folk, solo piano, multi-track rock) as much as in genre, so it shows corpus dependence, not genre dependence as such; one per-corpus mean of one structure-metric family, no spread; countable for the reference-value clause only per review-round3-C13 Kumar link (partial)
+- [X] T017 Rewrite C13-R2.argument_note: drop "awaiting re-review"; state the texture/instrumentation confound and per-corpus-means limit for Kumar and Sarmento; keep the no-counterevidence statement and encoding concession per review-round3-C13 argument_notes C13-R2 (partial)
+- [X] T018 Add the round-3 count state (4 countable, 3 direct) and the C13 directness rule to C13-R2 note/directness_rule per review-round3-C13 reasons C13-R2 (partial)

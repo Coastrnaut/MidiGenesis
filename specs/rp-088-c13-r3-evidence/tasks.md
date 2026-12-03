@@ -48,3 +48,12 @@ T003, T004 and T005 touch different sources and can run together.
 
 ## Implementation strategy
 MVP = US1 (verified placements); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T017 Move Beirami et al. out of C13-R3.links (record in removed_links) into contrary as qualifier evidence beside Skalse (role "qualifier", both outside counted links); correct its finding (KL at most log n - (n-1)/n, an upper bound; win-rate vs KL tradeoff with the selection reward as objective; no proxy/target separation) per review-round3-C13 Beirami link and contrary_reviews Skalse (contradicts)
+- [X] T018 Delete the C13-R3 Sequence Tutor contrary entry (record in removed_contrary); its regularised result stays in the link's counterevidence field per review-round3-C13 contrary_reviews arxiv:1611.02796 (contradicts)
+- [X] T019 Update NotaGen contrary: directness direct; add omissions (no significance test for A/B votes; MuPT bar-alignment error 0.824 -> 4.676 while its CLaMP 2 proxy rose 0.515 -> 0.674, partial support for R3 inside the contrary work; CLaMP 2 may be unreliable for corrupted pieces); add OpenAlex ID if resolvable per review-round3-C13 contrary_reviews NotaGen (partial)
+- [X] T020 Make the Wu et al. 2026 finding precise: note-in-chord harmony 0.368 -> 0.484 while Vendi diversity fell 29.5 -> 21.0 (ground truth 27.9), GAPT 26.6 at 0.497; proxy up, unmeasured quality down; repetition penalty did not prevent collapse per review-round3-C13 Wu link (partial)
+- [X] T021 Rewrite Huang et al. 2025 best-of-N contrary bearing: contrary only to the finite-pool qualifier; supports the core of R3 (selection alone can exploit a proxy); indirect per review-round3-C13 contrary_reviews arxiv:2503.21878 (partial)
+- [X] T022 Rewrite C13-R3.argument_note: drop "awaiting re-review"; Wu wording (measured harmony kept/raised, Vendi 29.5 -> 21.0); replace "Skalse and Beirami bound the finite-pool risk" with Beirami bounds KL from base (not exploitation), Skalse shows only that unhackable pairs exist on finite policy sets, the exploitation bound is an inference combining Beirami with Gao's curves; NotaGen: no significance test, MuPT bar-alignment error rose ~5.7-fold; Sequence Tutor's regularised result as its own limit per review-round3-C13 argument_notes C13-R3 (partial)
+- [X] T023 Update C13-R3 note with the round-3 state (5 countable, 2 direct; Beirami and Skalse qualifier evidence outside counted links) and add the C13 directness rule per review-round3-C13 reasons C13-R3 (partial)
