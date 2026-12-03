@@ -1441,6 +1441,11 @@ if(Python3_FOUND)
     # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
     add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
     set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    # Fix after MG-180 (research mismatch item 4): the documented audit/wire-log field lists equal the code's lists.
+    add_test(NAME docs.audit_fields COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py")
+    set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
+    add_test(NAME docs.audit_fields_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py" --self-test)
+    set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu

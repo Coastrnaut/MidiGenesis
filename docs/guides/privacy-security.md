@@ -145,6 +145,22 @@ them or until the provider's own rules apply.
 - MidiGenesis never edits or deletes audit rows; deleting transcripts leaves them intact. This protects against
   mistakes in the app, not against someone editing the file directly.
 
+## Recorded fields
+
+The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
+and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
+fields written; `python -I scripts/audit_fields_doc_check.py` (CTest `docs.audit_fields`) fails when they differ from
+the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h`, and `core.provider_ops` and
+`test_real_validation_connect` check the lists against the JSON actually written.
+
+| List | Fields | Stored |
+|---|---|---|
+| `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. |
+| `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
+| `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
+| `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call. |
+| `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending` | Wire log result line, only when they apply: tool names (no arguments), the window task label, and for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status. |
+
 ## Threat model alignment
 
 The threats below are entries of the MG-144 register (`docs/security/threat-register.json`); every test named here is

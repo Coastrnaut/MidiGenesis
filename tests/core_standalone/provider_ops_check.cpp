@@ -2,9 +2,12 @@
 // budget/resilience/privacy/audit layers keep the MG-009 boundary (no Qt, no network). Scripted providers only:
 // protocol evidence, never a real model run. Each provider-operations feature appends a step here.
 #include "mg_test_main.h"
+#include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <set>
 #include <string>
+#include <thread>
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
@@ -119,6 +122,86 @@ int auditStep() {
     auto other = request();
     other.turns[0].text = "different";
     CHECK(ReplayProvider(back.value()).send(other).failure.code == "replay.diverged");
+    // A mismatched request is refused and no recorded answer is served; the record is not consumed, so the matching
+    // request is still answered afterwards.
+    {
+        ReplayProvider strict(back.value());
+        const auto refused = strict.send(other);
+        CHECK(!refused.ok && refused.text.empty() && refused.toolCalls.empty() && strict.served() == 0);
+        CHECK(refused.failure.message.find("request hash mismatch") != std::string::npos);
+        const auto served = strict.send(request());
+        CHECK(served.ok && served.text == "ok" && strict.served() == 1);
+    }
+    return 0;
+}
+
+// Fix (research audit gap 4): every record keeps the wall-clock latency of the provider call (steady clock, ms) and
+// the provider's own stop reason; both survive the JSON round trip; a format 1 audit (no latency) loads as unknown.
+struct SlowProvider : ModelProvider {
+    std::string name() const override { return "slow"; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+    StructuredResponse send(const StructuredRequest&) override {
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        auto r = ok();
+        r.stopReason = StopReason::MaxTokens;
+        r.stopReasonRaw = "max_tokens";
+        return r;
+    }
+};
+int auditLatencyStep() {
+    static_assert(kAuditFormatVersion == 2, "latency and raw stop reason are audit format 2");
+    SlowProvider slow;
+    SessionAudit audit;
+    RecordingProvider rec(slow, audit, true, PrivacyPolicy{});
+    CHECK(rec.send(request()).ok && audit.records.size() == 1);
+    const auto& r0 = audit.records[0];
+    CHECK(r0.latencyMs.has_value() && *r0.latencyMs >= 25 && *r0.latencyMs < 60000);
+    CHECK(r0.stopReason == "max_tokens" && r0.stopReasonRaw == "max_tokens");
+    const Json j = auditToJson(audit);
+    CHECK(j["version"].asInt() == 2);
+    CHECK(j["records"].asArray()[0]["latency_ms"].asInt() == *r0.latencyMs);
+    CHECK(j["records"].asArray()[0]["stop_reason_raw"].asString() == "max_tokens");
+    const auto back = auditFromJson(j);
+    CHECK(back.ok() && back.value().records[0].latencyMs == r0.latencyMs && back.value().records[0].stopReasonRaw == "max_tokens");
+    CHECK(auditToJson(back.value()).dump() == j.dump());
+    // Format 1 document (written before this fix): readable, latency unknown (not 0), raw stop reason unknown.
+    auto v1 = j.asObject();
+    v1["version"] = Json(1);
+    JsonArray recs;
+    for (const auto& r : j["records"].asArray()) {
+        auto o = r.asObject();
+        o.erase("latency_ms");
+        o.erase("stop_reason_raw");
+        recs.push_back(Json(o));
+    }
+    v1["records"] = Json(recs);
+    const auto old = auditFromJson(Json(v1));
+    CHECK(old.ok() && old.value().version == 1 && !old.value().records[0].latencyMs.has_value());
+    CHECK(old.value().records[0].stopReasonRaw.empty() && old.value().records[0].stopReason == "max_tokens");
+    CHECK(auditToJson(old.value()).dump().find("latency_ms") == std::string::npos);  // unknown is never written as 0
+    // Recorded fields (mismatch item 4): a record writes exactly kAuditRecordFields plus, only with the opt-in
+    // transcript, a "transcript" object with exactly kAuditTranscriptFields.
+    {
+        auto keys = [](const Json& o) {
+            std::set<std::string> k;
+            for (const auto& kv : o.asObject()) k.insert(kv.first);
+            return k;
+        };
+        std::set<std::string> recordFields(std::begin(kAuditRecordFields), std::end(kAuditRecordFields));
+        const std::set<std::string> transcriptFields(std::begin(kAuditTranscriptFields), std::end(kAuditTranscriptFields));
+        SessionAudit plain;
+        RecordingProvider noText(slow, plain, false, PrivacyPolicy{});
+        CHECK(noText.send(request()).ok);
+        CHECK(keys(auditToJson(plain)["records"].asArray()[0]) == recordFields);
+        recordFields.insert("transcript");
+        CHECK(keys(j["records"].asArray()[0]) == recordFields);
+        CHECK(keys(j["records"].asArray()[0]["transcript"]) == transcriptFields);
+    }
+    // A newer format is still refused.
+    auto newer = j.asObject();
+    newer["version"] = Json(kAuditFormatVersion + 1);
+    CHECK(auditFromJson(Json(newer)).error().code == "audit.version");
     return 0;
 }
 }  // namespace
@@ -128,6 +211,7 @@ MG_TEST_MAIN(provider_ops_check) {
     if (int rc = resilienceStep()) return rc;
     if (int rc = privacyStep()) return rc;
     if (int rc = auditStep()) return rc;
+    if (int rc = auditLatencyStep()) return rc;
     std::printf("provider_ops_check: OK\n");
     return 0;
 }
