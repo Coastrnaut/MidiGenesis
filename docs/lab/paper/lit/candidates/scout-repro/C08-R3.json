@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.1145/3273024.3273027",
+  "title": "Encoding Matters",
+  "authors": "Néstor Nápoles; Gabriel Vigliensoni; Ichiro Fujinaga",
+  "year": 2018,
+  "venue": "Proceedings of the 5th International Conference on Digital Libraries for Musicology (DLfM 2018), Paris, pp. 69-73",
+  "doi": "10.1145/3273024.3273027",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+  "version": "published (author copy)",
+  "access": "full_text",
+  "locator": "Sec. 3.2-3.3 (p. 71-72), Figs. 3-8",
+  "finding": "MusicXML files of the same movement exported from three notation programs differ in ways invisible in rendering: unclosed ties interpreted differently by parsers, incomplete or overrun measures, slurs used for ties, and repeated notes, trills and grace notes encoded differently.",
+  "entailment": "Qualifies the reason: MusicXML can carry notated structure, but whether a given file does so faithfully depends on the exporting software and encoder.",
+  "context": "One Beethoven string quartet movement (Op. 18 No. 1, mvt 1) in three human encodings (Finale, MuseScore, Sibelius) exported to MusicXML, each translated to MEI (Verovio 2.0.0) and Humdrum **kern (humlib musicxml2hum); note/rest onsets compared with music21/VIS.",
+  "limitations": "One movement, three encodings; MusicXML 2018-era exporters.",
+  "directness": "direct",
+  "counterevidence": "none found",
+  "cache_sha256": "51515783620a9609d21ee2f86ce03cc0f061a035f4d8e0740c4651ac0c731365",
+  "cache_file": "repro-napoles-encodingmatters-dlfm2018.pdf",
+  "source_url": "https://napulen.github.io/media/encoding_matters/napoles18encoding.pdf",
+  "verdict_proposed": "contrary/qualifier",
+  "revision": 3,
+  "scout": "repro"
+ }
+]

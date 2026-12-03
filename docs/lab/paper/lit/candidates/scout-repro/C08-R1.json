@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.1017/S1355771806001543",
+  "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
+  "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
+  "year": 2006,
+  "venue": "Organised Sound 11(3), pp. 229-242",
+  "doi": "10.1017/S1355771806001543",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://uhra.herts.ac.uk/id/eprint/453/",
+  "version": "published (repository copy)",
+  "access": "full_text",
+  "locator": "Sec. 2, p. 231",
+  "finding": "When the original program or computer is obsolete, stored sequencer and device data may only be loadable on a contemporaneous machine unless stored in a generic format such as a MIDI file.",
+  "entailment": "Practitioner evidence that standard MIDI files outlive proprietary formats and remain readable across tool generations, supporting MIDI as an interchange and preservation format.",
+  "context": "Survey of works with live electronics in a publisher archive (Faber Music) and detailed study of thirty Jonathan Harvey works; authors' re-realisation experience.",
+  "limitations": "One sentence-level observation within a case study; no systematic measurement of MIDI readability.",
+  "directness": "indirect",
+  "counterevidence": "none found",
+  "cache_sha256": "e6eb5a0186e1ad800a2f1f51a9ee557afacec3cf5754abf39af3159fe5c412fb",
+  "cache_file": "repro-timetorewire-os2006.pdf",
+  "source_url": "https://uhra.herts.ac.uk/id/eprint/453/1/900233.pdf",
+  "verdict_proposed": "include",
+  "revision": 3,
+  "scout": "repro"
+ }
+]
