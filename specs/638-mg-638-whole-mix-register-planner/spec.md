@@ -64,7 +64,9 @@ no approval invented).
   them `fixed: theme`.
 - Q: What happens when the plan cannot be compiled for one of the seeds? → A: The planner fails with
   `registers.compile` and the compile diagnostics; a candidate layout that fails to compile on any seed is discarded
-  (reported in the candidate list), never suggested.
+  (reported in the candidate list), never suggested. The planner compiles with the engines the plan names and without
+  the MG-636 per-section engine fallback: a section the named engine cannot write would be measured on a different
+  engine's notes, so a plan or candidate that only compiles through a fallback counts as a compile failure here.
 
 ## User Scenarios & Testing *(mandatory)*
 
