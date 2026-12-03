@@ -16,14 +16,14 @@ Format: `- [ ] T### [P] [US#] description path`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm RP-074..RP-077 tasks are complete (their quickstart Results exist) in specs/rp-074-c10-r1-evidence/quickstart.md .. specs/rp-077-c10-r4-evidence/quickstart.md
-- [ ] T002 [P] Read the final lit/C10.json: revised claim text, each reason's revised_text, argument_note, links (counted vs merged with "revision": 3, awaiting re-review) and contrary entries; list them in sk-c10/node-inputs.txt
-- [ ] T003 [P] Read the C10 rows of claim-evidence-matrix.csv (counted links, directness), the C10 entry of counterarguments.md, the X1-X7 Setup and results of experiments.md and the RQ10 arm status in preregistration.json; add them to sk-c10/node-inputs.txt
+- [X] T001 Confirm RP-074..RP-077 tasks are complete (their quickstart Results exist) in specs/rp-074-c10-r1-evidence/quickstart.md .. specs/rp-077-c10-r4-evidence/quickstart.md
+- [X] T002 [P] Read the final lit/C10.json: revised claim text, each reason's revised_text, argument_note, links (counted vs merged with "revision": 3, awaiting re-review) and contrary entries; list them in sk-c10/node-inputs.txt
+- [X] T003 [P] Read the C10 rows of claim-evidence-matrix.csv (counted links, directness), the C10 entry of counterarguments.md, the X1-X7 Setup and results of experiments.md and the RQ10 arm status in preregistration.json; add them to sk-c10/node-inputs.txt
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T004 Build the trace table (statement → source: matrix row, counterarguments.md entry, experiments.md result or merged link marked "provisional") with an empty statement column in sk-c10/c10-trace.md
-- [ ] T005 Pick the strongest counterargument by the rule "defeats the most reasons if true; ties go to the entry with direct LLM evidence" (default: disclosure is driven mainly by what is sent to the accepted provider, touching R1-R3) and record the choice in sk-c10/c10-trace.md
+- [X] T004 Build the trace table (statement → source: matrix row, counterarguments.md entry, experiments.md result or merged link marked "provisional") with an empty statement column in sk-c10/c10-trace.md
+- [X] T005 Pick the strongest counterargument by the rule "defeats the most reasons if true; ties go to the entry with direct LLM evidence" (default: disclosure is driven mainly by what is sent to the accepted provider, touching R1-R3) and record the choice in sk-c10/c10-trace.md
 
 ## Phase 3: User Story 1 - why C10 holds and how far (P1)
 
@@ -31,12 +31,12 @@ Goal: docs/lab/paper/argument-nodes/C10.md holds the six fields, traced, at most
 
 Independent test: quickstart.md steps 1-3.
 
-- [ ] T006 [US1] Draft **Final wording** from the revised claim in lit/C10.json (design rationale; parties other than the accepted provider; no guarantee) in sk-c10/c10-draft.md
-- [ ] T007 [US1] Draft **Warrant** as "C10, because R1-R4": request (R1), payload (R2), destination (R3) and retention (R4) together bound what leaves the machine and who keeps it, per research.md, in sk-c10/c10-draft.md
-- [ ] T008 [US1] Draft **Qualifiers**: no privacy guarantee claimed; after consent the accepted provider receives the plan (FR-012); no measured reduction in an offline-by-default LLM application; loopback-bound, access-controlled local serving only if RP-074 merged the exposed-server contrary evidence; weaker local models (PAPILLON quality concession), in sk-c10/c10-draft.md
-- [ ] T009 [US1] Draft **Counterargument** with the T005 choice: partly concede (the accepted provider still receives the plan) and partly rebut (R1-R4 still limit other parties, payload size, destinations and retention), each sentence traced, in sk-c10/c10-draft.md
-- [ ] T010 [US1] Draft **Experiments**: no X experiment measures disclosure (SC-004); the RQ10 network-boundary traffic-capture arm is deferred (FR-013); X1-X7 ran with no network and no provider and 1,096 logged CLI commands exited 0, cited only as feasibility of offline operation, in sk-c10/c10-draft.md
-- [ ] T011 [US1] Fill the trace table for every sentence of T006-T010; replace or mark "provisional" any sentence whose only support is a merged link awaiting re-review (FR-010); if an evidence feature dropped all its new candidates, rest the sentence on counted links only, in sk-c10/c10-trace.md
+- [X] T006 [US1] Draft **Final wording** from the revised claim in lit/C10.json (design rationale; parties other than the accepted provider; no guarantee) in sk-c10/c10-draft.md
+- [X] T007 [US1] Draft **Warrant** as "C10, because R1-R4": request (R1), payload (R2), destination (R3) and retention (R4) together bound what leaves the machine and who keeps it, per research.md, in sk-c10/c10-draft.md
+- [X] T008 [US1] Draft **Qualifiers**: no privacy guarantee claimed; after consent the accepted provider receives the plan (FR-012); no measured reduction in an offline-by-default LLM application; loopback-bound, access-controlled local serving only if RP-074 merged the exposed-server contrary evidence; weaker local models (PAPILLON quality concession), in sk-c10/c10-draft.md
+- [X] T009 [US1] Draft **Counterargument** with the T005 choice: partly concede (the accepted provider still receives the plan) and partly rebut (R1-R4 still limit other parties, payload size, destinations and retention), each sentence traced, in sk-c10/c10-draft.md
+- [X] T010 [US1] Draft **Experiments**: no X experiment measures disclosure (SC-004); the RQ10 network-boundary traffic-capture arm is deferred (FR-013); X1-X7 ran with no network and no provider and 1,096 logged CLI commands exited 0, cited only as feasibility of offline operation, in sk-c10/c10-draft.md
+- [X] T011 [US1] Fill the trace table for every sentence of T006-T010; replace or mark "provisional" any sentence whose only support is a merged link awaiting re-review (FR-010); if an evidence feature dropped all its new candidates, rest the sentence on counted links only, in sk-c10/c10-trace.md
 
 ## Phase 4: User Story 2 - edges consistent with the thesis (P2)
 
@@ -44,14 +44,14 @@ Goal: Edges name relation, justification and status.
 
 Independent test: SC-005; contract item on edges.
 
-- [ ] T012 [US2] Draft **Edges**: qualifies C04-C06 provider use (confirmed); depends on C11 provider-neutral layer (flagged for the lead); related to C12 bounded calls (flagged for the lead); qualifies C09 persistence for opt-in transcripts (flagged for the lead); one-clause justification each; check none is circular and each is consistent with argument-map.md "C10-C12 bound the cost of P3", in sk-c10/c10-draft.md
+- [X] T012 [US2] Draft **Edges**: qualifies C04-C06 provider use (confirmed); depends on C11 provider-neutral layer (flagged for the lead); related to C12 bounded calls (flagged for the lead); qualifies C09 persistence for opt-in transcripts (flagged for the lead); one-clause justification each; check none is circular and each is consistent with argument-map.md "C10-C12 bound the cost of P3", in sk-c10/c10-draft.md
 
 ## Phase 5: Polish
 
-- [ ] T013 Write the node with a `## C10` heading, the six bold-labelled fields in parent order and a source note (outside the word count) listing lit/C10.json, claim-evidence-matrix.csv, counterarguments.md, experiments.md and preregistration.json, to argument-nodes/C10.md
-- [ ] T014 Run quickstart.md step 1 (six True, at most 275 words); trim if over, in argument-nodes/C10.md
-- [ ] T015 Run quickstart.md steps 2-4 against sk-c10/c10-trace.md; fix any untraced statement (SC-002) in argument-nodes/C10.md
-- [ ] T016 Append Results (word count, fields present, untraced statements 0, provisional links used, edges confirmed vs flagged, strongest counterargument chosen) under a "Results" heading in specs/rp-127-c10-argument/quickstart.md
+- [X] T013 Write the node with a `## C10` heading, the six bold-labelled fields in parent order and a source note (outside the word count) listing lit/C10.json, claim-evidence-matrix.csv, counterarguments.md, experiments.md and preregistration.json, to argument-nodes/C10.md
+- [X] T014 Run quickstart.md step 1 (six True, at most 275 words); trim if over, in argument-nodes/C10.md
+- [X] T015 Run quickstart.md steps 2-4 against sk-c10/c10-trace.md; fix any untraced statement (SC-002) in argument-nodes/C10.md
+- [X] T016 Append Results (word count, fields present, untraced statements 0, provisional links used, edges confirmed vs flagged, strongest counterargument chosen) under a "Results" heading in specs/rp-127-c10-argument/quickstart.md
 
 ## Dependencies
 
@@ -67,3 +67,7 @@ Independent test: SC-005; contract item on edges.
 
 MVP: US1 (five traced fields). Then US2 (edges) and the node file. Stop at "implemented, awaiting the lead's
 adversarial check"; the lead merges the node into argument-map.md.
+
+## Phase 6: Convergence
+
+- [ ] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts)

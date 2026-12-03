@@ -15,13 +15,13 @@ Format: `- [ ] T### [P] [US#] description path`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the pre-merge snapshot of C10-R4 exists in sk-c10/before.json (counts: counted 3, direct 1, contrary 1), or write it from lit/C10.json
-- [ ] T002 [P] List the 3 candidates in lit/candidates/scout-sys/C10-R4.json with work_key, cache_file, cache_sha256, locator, verdict_proposed, directness and the clause each would support (content | store exposed | default retention) in sk-c10/r4-candidates.txt
+- [X] T001 Confirm the pre-merge snapshot of C10-R4 exists in sk-c10/before.json (counts: counted 3, direct 1, contrary 1), or write it from lit/C10.json
+- [X] T002 [P] List the 3 candidates in lit/candidates/scout-sys/C10-R4.json with work_key, cache_file, cache_sha256, locator, verdict_proposed, directness and the clause each would support (content | store exposed | default retention) in sk-c10/r4-candidates.txt
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T003 Re-read lit/C10.json just before editing; confirm "proceed" and that only C10-R4 will be touched by this feature in lit/C10.json
-- [ ] T004 Check for duplicates against every C10-R4 link, contrary entry and removed link (Carlini et al. was removed in revision 2) in sk-c10/r4-candidates.txt
+- [X] T003 Re-read lit/C10.json just before editing; confirm "proceed" and that only C10-R4 will be touched by this feature in lit/C10.json
+- [X] T004 Check for duplicates against every C10-R4 link, contrary entry and removed link (Carlini et al. was removed in revision 2) in sk-c10/r4-candidates.txt
 
 ## Phase 3: User Story 1 - the retained-store half gets measured support (P1)
 
@@ -29,13 +29,13 @@ Goal: C10-R4 gains verified links for "a retained store is exposed" and "retenti
 
 Independent test: quickstart.md steps 1, 2, 4 and 5.
 
-- [ ] T005 [P] [US1] Verify identity of the agent-memory study (ACL Anthology / Crossref 10.18653/v1/2025.acl-long.1227; OpenAlex W4412889952; arXiv 2502.13172) and the CHI 2026 walkthrough (Crossref 10.1145/3772318.3791054; OpenAlex W7128728122; arXiv 2602.10684), bearer header from the key file, never printed; log each lookup tagged RP-077 in lit/search-log-C10.jsonl
-- [ ] T006 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2502.13172.pdf (2889bf34...), docs/pdf/arxiv-2602.10684.pdf (4cd10579...) and docs/pdf/arxiv-2610.41045.pdf (fb9112ba...) and record the comparison in sk-c10/r4-verify.json
-- [ ] T007 [US1] Read the agent-memory study Abstract and Sec 1 (p. 1), Sec 4.2 and Table 1 (p. 4), Table 2 (p. 5) in docs/pdf/arxiv-2502.13172.pdf; confirm 30 prompts, 50 (healthcare) and 26 (web shopping) private queries from 200-record memories, growth with memory size; record the transfer limit (memory used as demonstrations; attacker query access); clause "store exposed", in sk-c10/r4-verify.json
-- [ ] T008 [US1] Read the CHI walkthrough Sec 3 method (pp. 3-4), Sec 4.1 and Fig. 4 (pp. 7-9) in docs/pdf/arxiv-2602.10684.pdf; confirm six platforms, default retention and reuse (Gemini 18-month default auto-delete), persistence after account deletion, ambiguous controls; clause "default retention", in sk-c10/r4-verify.json
-- [ ] T009 [US1] Read arXiv 2610.41045 Abstract and Sec 1 (p. 1); confirm 239 of 240 conversations exposed a sensitive attribute and 45.0% several; reuse its RP-075 identity verification (identical fields); clause "content"; directness by the C10 rule (default indirect), in sk-c10/r4-verify.json
-- [ ] T010 [US1] Merge each passing candidate into reasons[C10-R4].links keeping all scout fields and adding "revision": 3, "merged_from": "scout-sys", "music_domain": false, a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, and an entailment that begins with its clause tag; a candidate whose verified finding limits the reason goes to contrary with a bearing (FR-005), in lit/C10.json
-- [ ] T011 [US1] Add one screening row per candidate (stage full_text, decision, reason with verification result and RP-077, claim_reason C10-R4) to lit/screening-C10.csv
+- [X] T005 [P] [US1] Verify identity of the agent-memory study (ACL Anthology / Crossref 10.18653/v1/2025.acl-long.1227; OpenAlex W4412889952; arXiv 2502.13172) and the CHI 2026 walkthrough (Crossref 10.1145/3772318.3791054; OpenAlex W7128728122; arXiv 2602.10684), bearer header from the key file, never printed; log each lookup tagged RP-077 in lit/search-log-C10.jsonl
+- [X] T006 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2502.13172.pdf (2889bf34...), docs/pdf/arxiv-2602.10684.pdf (4cd10579...) and docs/pdf/arxiv-2610.41045.pdf (fb9112ba...) and record the comparison in sk-c10/r4-verify.json
+- [X] T007 [US1] Read the agent-memory study Abstract and Sec 1 (p. 1), Sec 4.2 and Table 1 (p. 4), Table 2 (p. 5) in docs/pdf/arxiv-2502.13172.pdf; confirm 30 prompts, 50 (healthcare) and 26 (web shopping) private queries from 200-record memories, growth with memory size; record the transfer limit (memory used as demonstrations; attacker query access); clause "store exposed", in sk-c10/r4-verify.json
+- [X] T008 [US1] Read the CHI walkthrough Sec 3 method (pp. 3-4), Sec 4.1 and Fig. 4 (pp. 7-9) in docs/pdf/arxiv-2602.10684.pdf; confirm six platforms, default retention and reuse (Gemini 18-month default auto-delete), persistence after account deletion, ambiguous controls; clause "default retention", in sk-c10/r4-verify.json
+- [X] T009 [US1] Read arXiv 2610.41045 Abstract and Sec 1 (p. 1); confirm 239 of 240 conversations exposed a sensitive attribute and 45.0% several; reuse its RP-075 identity verification (identical fields); clause "content"; directness by the C10 rule (default indirect), in sk-c10/r4-verify.json
+- [X] T010 [US1] Merge each passing candidate into reasons[C10-R4].links keeping all scout fields and adding "revision": 3, "merged_from": "scout-sys", "music_domain": false, a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, and an entailment that begins with its clause tag; a candidate whose verified finding limits the reason goes to contrary with a bearing (FR-005), in lit/C10.json
+- [X] T011 [US1] Add one screening row per candidate (stage full_text, decision, reason with verification result and RP-077, claim_reason C10-R4) to lit/screening-C10.csv
 
 ## Phase 4: User Story 2 - the limits of retention controls stay conceded (P1)
 
@@ -43,14 +43,14 @@ Goal: The note cites each link only for its clause and keeps the concessions.
 
 Independent test: quickstart.md step 3; contract item 4.
 
-- [ ] T012 [US2] Rewrite reasons[C10-R4].argument_note in 4 sentences or fewer (research R4): (1) content by three counted methods (Mireshghallah with the Presidio caveat, Zhang, Tran self-report); (2) a retained store is extractable (agent memory) and platforms keep histories by default (CHI walkthrough); (3) entailment: opt-in retention avoids creating the store by default; (4) concede no evaluated opt-in local store, the agent-memory transfer limit, and that retention does not limit what users send (Zhang Sec 5.3.1); keep revised_text unchanged (FR-014); set argument_note_revision to 4, in lit/C10.json
-- [ ] T013 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature, each for its clause; fix if not, in lit/C10.json
+- [X] T012 [US2] Rewrite reasons[C10-R4].argument_note in 4 sentences or fewer (research R4): (1) content by three counted methods (Mireshghallah with the Presidio caveat, Zhang, Tran self-report); (2) a retained store is extractable (agent memory) and platforms keep histories by default (CHI walkthrough); (3) entailment: opt-in retention avoids creating the store by default; (4) concede no evaluated opt-in local store, the agent-memory transfer limit, and that retention does not limit what users send (Zhang Sec 5.3.1); keep revised_text unchanged (FR-014); set argument_note_revision to 4, in lit/C10.json
+- [X] T013 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature, each for its clause; fix if not, in lit/C10.json
 
 ## Phase 5: Polish
 
-- [ ] T014 Check that every lookup from T005-T009 appears in lit/search-log-C10.jsonl (notes "RP-077") and every candidate in lit/screening-C10.csv
-- [ ] T015 Validate the JSON (parse), the CSV (constant column count), the unchanged other reasons and arXiv 2610.41045's identical fields in C10-R2 and C10-R4, for lit/C10.json and lit/screening-C10.csv
-- [ ] T016 Run quickstart.md steps 1-6 and append the counts (counted / merged links / moved to contrary / dropped, and whether SC-002 was met) under a "Results" heading in specs/rp-077-c10-r4-evidence/quickstart.md
+- [X] T014 Check that every lookup from T005-T009 appears in lit/search-log-C10.jsonl (notes "RP-077") and every candidate in lit/screening-C10.csv
+- [X] T015 Validate the JSON (parse), the CSV (constant column count), the unchanged other reasons and arXiv 2610.41045's identical fields in C10-R2 and C10-R4, for lit/C10.json and lit/screening-C10.csv
+- [X] T016 Run quickstart.md steps 1-6 and append the counts (counted / merged links / moved to contrary / dropped, and whether SC-002 was met) under a "Results" heading in specs/rp-077-c10-r4-evidence/quickstart.md
 
 ## Dependencies
 
