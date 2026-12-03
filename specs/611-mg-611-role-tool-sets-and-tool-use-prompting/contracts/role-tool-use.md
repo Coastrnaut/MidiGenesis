@@ -31,6 +31,16 @@ All schemas strict: every property required, `additionalProperties: false`. Resu
 `SessionConfig::tools` (`std::shared_ptr<const RoleToolPolicy>`; null = no tools). Tool proposals: author = role,
 summary `tool proposal: <reason>`, merged in the role's stage.
 
+## Privacy of tool traffic (privacy fix 2026-12-03, FR-015)
+`include/midigenesis/ai/privacy.h` (mg_core). `StructuredRequest::songTracks` (name, alias "<role> <n>"; never sent)
+is set by `ai::SongScopedProvider`, which the coordinator puts around the provider of every role step (and the
+critique iteration and the full-song windows put around theirs). `sanitizeRequest` (the chain's
+`PrivacyFilteredProvider`) replaces withheld names by aliases in the system prompt, turn text, tool inputs and tool
+results (JSON string values only, keys and structure kept), then redacts and caps tool results like turn text; the
+reply's text and tool inputs get the real names back. With `PrivacyPolicy::shareTrackNames` the names are sent after
+redaction and nothing is restored. `RedactionReport::trackNames` counts replacements. The MCP stdio tools and the
+workspace-binding role tools are unchanged: their results are filtered where they are sent to a provider.
+
 ## Errors
 `orch.songtool.input`, `orch.songtool.track`, `orch.songtool.range`, `orch.songtool.change`, `orch.songtool.locked`,
 `orch.songtool.no_plan`, `orch.songtool.answer` - returned as tool error results, never thrown.
