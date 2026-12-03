@@ -1,0 +1,70 @@
+# Tasks: Evidence C20-R4 (RP-117)
+
+**Input**: specs/rp-117-c20-r4-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/c20-r4-merge.md,
+quickstart.md)
+
+**Paths**: relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`. Scratch:
+`<scratch>/sk-c20/`.
+
+**Tests**: none requested (research feature). Validation follows quickstart.md.
+
+**Gate**: Phases 2+ start only after the lead's "proceed". No git writes. Edits to lit/C20.json are serialized with
+RP-114..RP-116.
+
+Format: `- [ ] T### [P] [US#] description path`.
+
+## Phase 1: Setup
+
+- [X] T001 Write a pre-merge snapshot of all four reasons and claim-level fields (C20-R4: counted 3 = Pineau direct, Raji, Raff; Simmhan partial; contrary Pineau Sec 2.4, Raff Sec 3.2) to sk-c20/before-rp117.json from lit/C20.json
+- [X] T002 [P] List the 4 candidates from lit/candidates/scout-repro/C20-R4.json with work_key, cache_file, cache_sha256, source_url, locator, directness in sk-c20/r4-candidates.txt
+
+## Phase 2: Foundational (blocking)
+
+- [X] T003 Confirm "proceed", re-read lit/C20.json, touch only the C20-R4 object in lit/C20.json
+- [X] T004 Duplicate check of the 4 candidates against every C20-R4 link and contrary entry in sk-c20/r4-candidates.txt
+
+## Phase 3: User Story 1 - C20-R4 gains checked music-computing support (P1)
+
+Goal: each candidate merged with an eligibility label, or dropped as opinion-only.
+
+Independent test: quickstart.md steps 1, 2, 4, 5.
+
+- [X] T005 [P] [US1] Verify identity via Crossref and OpenAlex for 10.1007/s10844-013-0249-4, 10.5334/tismir.4, 10.1038/s41597-025-04976-z, 10.1162/comj_a_00147 (bearer header, never printed, per-page at most 10); log lookups with notes "RP-117" in lit/search-log-C20.jsonl
+- [X] T006 [P] [US1] Recompute sha256 of docs/pdf/repro-urbano-evalmir-jiis2013.pdf, repro-six-replication-tismir2018.pdf, repro-annotated-corpus-scidata2025.pdf, repro-gesturefollowing-cmj2012.pdf; record results and copy type (author copy for Urbano and CMJ, with repository URL) in specs/rp-117-c20-r4-evidence/verification.md
+- [X] T007 [US1] Read Six et al. Sec. 1 (pp. 56-57) and Sec. 5 (pp. 64-65); record eligibility "tested" (replication), directness "direct", music_domain true, and the limit that values differed and some conditions could not be replicated, in specs/rp-117-c20-r4-evidence/verification.md
+- [X] T008 [US1] Read Urbano et al. Sec. 7 (author copy pp. 14-15) and Sec. 8 (p. 17); record eligibility "reasoned analysis" only if specific practices and their consequence for replication are named, else "opinion-only" (drop); directness "indirect", in specs/rp-117-c20-r4-evidence/verification.md
+- [X] T009 [US1] Read the corpus paper Background and Summary (pp. 2-3) and Methods (pp. 4, 8); record eligibility "design description" with what the recorded history lets a user trace, directness "indirect" (relabel from scout "direct"), in specs/rp-117-c20-r4-evidence/verification.md
+- [X] T010 [US1] Read the CMJ paper Conclusion (pp. 74-75 of the author copy, page mapping stated); record eligibility "observed case" only if it reports what after-the-fact documentation missed, else drop; directness "indirect", in specs/rp-117-c20-r4-evidence/verification.md
+- [X] T011 [US1] Merge passing candidates into reasons[C20-R4].links keeping all scout fields, adding "revision": 3, "merged_from": "scout-repro", "music_domain": true and a verification block {identity_source, identity_ok, sha256_ok, locator_read, eligibility, notes}; state "author copy" in version where applicable, in lit/C20.json
+- [X] T012 [US1] Add one screening row per candidate (7 columns; reason starting "RP-117:" with eligibility and outcome; claim_reason C20-R4) to lit/screening-C20.csv
+
+## Phase 4: User Story 2 - Directness is honest (P1)
+
+Independent test: spec SC-004; contract item 3.
+
+- [X] T013 [US2] Check that only entries with eligibility "tested" carry directness "direct"; log the corpus-paper relabel in verification.notes in lit/C20.json and in specs/rp-117-c20-r4-evidence/verification.md
+
+## Phase 5: User Story 3 - The argument note concedes the strongest counterevidence (P1)
+
+Independent test: quickstart.md step 3; contract item 4.
+
+- [X] T014 [US3] Rewrite reasons[C20-R4].argument_note in at most 4 sentences: Pineau (code used by reviewers), Raji (audit relies on recorded artifacts), Raff (documented settings associated with reproduction; correlational); Six et al. (provisional) as the music instance; concession: code release alone not significant (Raff, reproducer avoided code), author help mattered (Pineau Sec 2.4), and trails make derivation inspectable without guaranteeing equal values (Six et al.); create "argument_note_revision": 3, in lit/C20.json
+- [X] T015 [US3] Count sentences and check every named work is counted or merged by RP-117, in lit/C20.json
+
+## Phase 6: Polish
+
+- [X] T016 Check all lookups are in lit/search-log-C20.jsonl and all 4 candidates in lit/screening-C20.csv
+- [X] T017 Validate lit/C20.json parses, lit/screening-C20.csv has 7 columns per row, other reasons and claim fields equal sk-c20/before-rp117.json
+- [X] T018 Run quickstart.md steps 1-5 and append results ("counted 3 + merged pending M", music-domain links, dropped, stale ledger baseline 2 vs matrix 3) under "Results" in specs/rp-117-c20-r4-evidence/quickstart.md
+
+## Dependencies
+
+- Phase 1 → Phase 2 (proceed) → US1 → US2 → US3 → Polish. T007-T010 need T006; T011 needs T005-T010.
+
+## Parallel example
+
+- T002, T005 and T006 can run together; T007-T010 read different files and can run in parallel after T006.
+
+## Implementation strategy
+
+MVP: US1. Then US2 and US3. Stop at "implemented, awaiting re-review".
