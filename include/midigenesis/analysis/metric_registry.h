@@ -21,8 +21,10 @@ inline constexpr const char* kMetricSchemaVersion = "mg.metrics.v1";
 inline constexpr std::size_t kBaselineMetricCount = 39;
 
 // Descriptor: neutral measurement ("more of X", not better). Conformance: high values encode a
-// conventional stylistic preference (fit, smoothness, balance). Both are estimates, neither is taste.
-enum class MetricKind { Descriptor, Conformance };
+// conventional stylistic preference (fit, smoothness, balance). Guard (MG-623): a check against the plan or a
+// harmonic convention that flags a likely problem; a low value warns, a high value is not a quality score.
+// All three are estimates, none is taste.
+enum class MetricKind { Descriptor, Conformance, Guard };
 std::string kindName(MetricKind k);
 
 struct MetricSpec {
@@ -193,6 +195,36 @@ using NamedComposition = std::pair<std::string, Composition>;
 std::string baselineSnapshot(const std::vector<NamedComposition>& fixtures);
 // Line differences (CRLF tolerant); empty means identical. Each entry names fixture and metric.
 std::vector<std::string> diffSnapshots(const std::string& expected, const std::string& actual);
+
+// MG-623 song family (research EP-4): chorus hook recurrence and distinctiveness, melody-chord fit with the rules of the
+// research lab prototype docs/lab/songs/fit.py (style-aware through HarmonicSettings tensions, section-aware minimum),
+// section contrast over declared sections or 8-bar blocks with bar-based confidence, and the energy curve against the
+// plan's section ENERGY values. Descriptors and guards, never quality scores.
+// Per-track melody-chord fit of every non-empty track that is not Drums/Percussion and not on the percussion channel,
+// in score order. Chord at an onset: the last chord (by start, stable) with start <= t < start + duration; chord tones:
+// the chord's pitch classes plus (root + tension) mod 12 for each tension of `s`. Strong beat: tickInBar == 0, or
+// tickInBar == 2 * ppq when the note's bar has numerator 4. In-scale: key scale of the composition (fallback major).
+struct TrackChordFit {
+    std::string track;
+    std::string role;
+    std::size_t notes = 0;
+    double chordToneTime = 0.0;                  // duration on chord tones / total duration (0 when total is 0)
+    std::optional<double> strongBeatChordTones;  // chord-tone strong-beat notes / strong-beat notes; none without one
+    double inScaleTime = 0.0;                    // duration in scale / total duration (0 when total is 0)
+    int low = 0;
+    int high = 0;
+};
+std::vector<TrackChordFit> melodyChordFitByTrack(const Composition& c, const HarmonicSettings& s);
+// Segments of song.section_contrast: at least two declared sections (start-bar order), otherwise consecutive 8-bar
+// blocks from bar 0 to the bar of the last onset (a trailing partial block is kept when it has at least 4 bars).
+struct SongSegment {
+    std::string label;
+    int startBar = 0;
+    int bars = 0;
+    bool declared = false;
+};
+std::vector<SongSegment> songContrastSegments(const Composition& c);
+std::vector<MetricValue> computeSongDescriptors(const Composition& c);  // eight, registry order
 
 std::string registryJson();      // canonical machine-readable export (schema version, count, specs)
 std::string registryMarkdown();  // generated catalog report

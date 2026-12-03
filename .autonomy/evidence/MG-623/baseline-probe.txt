@@ -1,0 +1,8 @@
+source 49a3f60a7a10f323b54c39db3ecf9d12efd8b1bd
+wrote build/mg623-lab/probe.mid bars=160 tracks=7 notes=6986 seconds=300 engine=algorithmic
+== analyze probe.mid
+arrangement.section_contrast {'confidence': 0.0, 'explanation': 'unknown: fewer than two sections', 'unknown': True, 'value': 0.0}
+longform.energy_arc_fit {'confidence': 0.0, 'explanation': 'unknown: fewer than three sections', 'unknown': True, 'value': 0.0}
+== analyze probe.mgproj
+arrangement.section_contrast {'confidence': 1.0, 'explanation': 'section density coefficient of variation 0.77', 'unknown': False, 'value': 0.7769517018215549}
+longform.energy_arc_fit {'confidence': 1.0, 'explanation': 'energy/density correlation 0.957', 'unknown': False, 'value': 0.9788642453318888}
