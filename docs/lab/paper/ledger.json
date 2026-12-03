@@ -413,7 +413,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "round-4 review applied; new R3/R4 need red team and re-review"
+    "speckit": "C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
    },
    "spec": "specs/rp-038-c01-r1-evidence"
   },
@@ -441,7 +441,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "round-4 review applied; new R3/R4 need red team and re-review"
+    "speckit": "C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
    },
    "spec": "specs/rp-039-c01-r2-evidence"
   },
@@ -469,7 +469,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "round-4 review applied; new R3/R4 need red team and re-review"
+    "speckit": "C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
    },
    "spec": "specs/rp-040-c01-r3-evidence"
   },
@@ -497,7 +497,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "round-4 review applied; new R3/R4 need red team and re-review"
+    "speckit": "C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
    },
    "spec": "specs/rp-041-c01-r4-evidence"
   },
@@ -2642,7 +2642,7 @@
    ],
    "spec": "specs/rp-118-c01-argument",
    "progress": {
-    "speckit": "round-4 review applied; new R3/R4 need red team and re-review"
+    "speckit": "C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
    }
   },
   {
@@ -3876,6 +3876,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-102,RP-103,RP-104,RP-105,RP-134: implemented_awaiting_review - C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-038,RP-039,RP-040,RP-041,RP-118: implemented_awaiting_review - C01 round-5 review applied; R3 rescoped (4 new links await re-review); R3/R4 need blind red team"
   }
  ]
 }
