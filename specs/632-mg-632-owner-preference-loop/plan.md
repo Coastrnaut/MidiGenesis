@@ -97,7 +97,7 @@ reuses unchanged); orchestration layer for the workspace import (beside MG-504, 
 - Listening folder: `trialNNN_A<ext>`, `trialNNN_B<ext>` (NNN 3 digits), `sheet.csv`. No other file.
 - Key (`mg.listening.key/1` JSON, canonical dump): package id, seed, variants (id, clip as given), trials
   (trial, a, b, repeatOf), side counts, note "answer key: keep outside the listening folder".
-- Write order: validate all (key path outside folder by `weakly_canonical` + `lexically_relative`, no existing
+- Write order: validate all (key path outside folder: both absolute and `weakly_canonical`, compared element by element case-insensitively since Windows paths are (analysis U1); no existing
   `sheet.csv` or key, every clip a regular file 1..512 MiB) → create folder → copy clips (size verified) → key
   (atomic) → sheet (atomic, last; its presence marks a complete package).
 

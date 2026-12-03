@@ -9,7 +9,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Create the public headers with the contract API and empty implementations: include/midigenesis/analysis/preference_loop.h, src/analysis/preference_loop.cpp, include/midigenesis/orchestration/listening_import.h, src/orchestration/listening_import.cpp (stubs return `not_implemented` errors)
-- [ ] T002 [P] Create synthetic fixtures in tests/fixtures/listening_loop/: variants.json (4 variants `v1`..`v4`, tiny placeholder clips `clips/v1.mid`..`v4.mid` copied from an existing original test MIDI fixture), key.json (`mg.listening.key/1`, 6 pairs + 2 repeats), sheet-blank.csv, sheet-synthetic.csv (provenance `synthetic-test`, hand-written choices with exactly 1 of 2 repeats consistent), sheet-bad-provenance.csv, sheet-other-package.csv, and README.md stating the ratings are synthetic and are not listening
+- [ ] T002 [P] Create synthetic fixtures in tests/fixtures/listening_loop/: variants.json (4 variants `v1`..`v4`, tiny placeholder clips `clips/v1.mid`..`v4.mid` holding short original placeholder bytes written for this test (clips are copied, never parsed; no music, analysis C1)), key.json (`mg.listening.key/1`, 6 pairs + 2 repeats), sheet-blank.csv, sheet-synthetic.csv (provenance `synthetic-test`, hand-written choices with exactly 1 of 2 repeats consistent), sheet-bad-provenance.csv, sheet-other-package.csv, and README.md stating the ratings are synthetic and are not listening
 - [ ] T003 Register tests in tests/round5_listening.cmake (included once from tests/CMakeLists.txt) and the CLI source in src/CMakeLists.txt; dispatch `listen` in src/cli/main.cpp (one line each)
 
 ## Phase 2: Foundational (tests first)
@@ -23,7 +23,7 @@
 
 - [ ] T006 [US1] Implement `planListeningPackage` in src/analysis/preference_loop.cpp: validation ("2..32 variants", "ids 1..128 bytes of [A-Za-z0-9._:@-]", unique, pairs distinct/known/no self, "pairs + repeats at most 200", "repeats <= pairs"), Euler orientation (|A-B| <= 1), seeded repeat choice with swapped sides, seeded shuffle with no adjacent same pair and repeat gap >= 2 (2000 re-draws, constructive fallback, else `pref.loop.repeats`), package id `lp-` + FNV-1a 64 hex
 - [ ] T007 [US1] Implement `loopKeyJson`/`parseLoopKey` (`mg.listening.key/1`, canonical; `pref.loop.key`) and `blankSheetCsv` in src/analysis/preference_loop.cpp
-- [ ] T008 [US1] Implement `writeListeningPackage` (key-inside check with weakly_canonical + lexically_relative, existing sheet/key refusal, clip checks "regular file 1 byte..512 MiB", copy with size verification, atomic key then sheet) in src/analysis/preference_loop.cpp
+- [ ] T008 [US1] Implement `writeListeningPackage` (key-inside check: absolute + weakly_canonical, element-wise case-insensitive comparison, tested with a mixed-case path, existing sheet/key refusal, clip checks "regular file 1 byte..512 MiB", copy with size verification, atomic key then sheet) in src/analysis/preference_loop.cpp
 - [ ] T009 [US1] Implement `midigenesis listen package` in src/cli/listen_cli.cpp (VARIANTS.json, relative clips resolved against its folder, exit codes 0/2/3/4/5)
 
 ## Phase 4: User Story 2 - Ratings entered in the sheet update the ranking (P1)
