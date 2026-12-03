@@ -35,11 +35,16 @@ src/orchestration/prompt_kit.cpp, tests/tools/real_validation.cpp.
 Does not duplicate: R6-043 (adds the latency, cache and runtime fields to the audit; this block consumes them),
 R6-045 (worst-case plan precheck and cap-hit counters stay the gate; the forecast here is an expected-value estimate),
 R6-046/E13 (cap-hit and refusal census), R6-036 (seeded-fault set, reused for counterfactual critiques),
-R6-032 (mock provider). New files: src/ai/cost_model*.cpp, include/midigenesis/ai/cost_model*.h,
-src/orchestration/critique_check*.cpp, include/midigenesis/orchestration/critique_check*.h, src/cli/bench_cli.cpp,
-src/cli/cost_cli.cpp, src/cli/critique_check_cli.cpp, src/mcp/critique_check_tools.cpp, scripts/r6/bench/,
-tests/r6/bench/, tests/r6/critique/. CLI files are added to the midigenesis target in src/CMakeLists.txt and the
-R6-061 command table (not listed as owned files).
+R6-032 (mock provider), R6-108 (the single Round 5 cassette corpus, which R6-160 reads instead of re-mining).
+New files: src/ai/cost_model*.cpp, include/midigenesis/ai/cost_model*.h, src/orchestration/critique_check*.cpp,
+include/midigenesis/orchestration/critique_check*.h, src/cli/studio_bench.cpp, src/cli/studio_cost_*.cpp,
+src/cli/studio_critique_*.cpp, src/mcp/critique_check_tools.cpp (a read-only product MCP tool over mg_core, not a
+probe), scripts/r6/bench/, tests/r6/bench/, tests/r6/critique/. Review fixes: every CLI front end is a
+`midigenesis_ws studio <group> <verb>` command registered in the R6-061 table (finding 2), in a file named
+src/cli/studio_*.cpp that src/cli/studio_sources.cmake collects with no CMake edit (finding 3); verdicts travel in
+`result.outcome` under the one R6-061 exit-code table (finding 13); R6-158 is split into the statement splitter
+(R6-158) and the fact matcher (R6-210), and the E48 checker is validated on statements from a separate frozen template
+generator (R6-211), not on statements written by the checker author (findings 8 and 14).
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
@@ -85,13 +90,15 @@ th("T26", "C11-R3, C12-R1, C12-R2, C20-R4 (and manuscript limitation 13: no syst
    "is filed.")
 th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
    "Critique statements can be mapped to measured metric facts and locators; the independent critic mentions planted "
-   "faults and stops after the fix (E47); stored and mock LLM critiques carry a measured unsupported-statement rate and "
-   "findings are stable when local facts are unchanged (E48).",
+   "faults and stops after the fix (E47); the checker recovers the labels of statements from a separate frozen "
+   "generator, stored and mock LLM critiques carry a described unsupported-statement rate with its n, and findings are "
+   "stable when local facts are unchanged (E48).",
    "E47: recall below 0.5 for a covered fault class or post-fix persistence upper bound above 0.2; E48: checker "
-   "validation fails (recall of planted unsupported statements below 0.9 or false-flag upper bound above 0.05), or the "
-   "replay unsupported rate cannot be bounded below 0.5.",
+   "validation fails on the independently generated R6-211 set (recall of unsupported or contradicted statements below "
+   "0.9 or false-flag upper bound above 0.05).",
    "Random-locator baseline; flag-threshold ablation (0.10/0.15/0.25); guard-fact detector arm; faithful vs planted-"
-   "unsupported mock scripts with labels from construction; replay of stored Round 5 critiques.",
+   "unsupported mock scripts; a separate frozen statement generator (R6-211) for checker validation; stored Round 5 "
+   "critiques from the R6-108 corpus, described with their n.",
    OFF, "The paper says LLM critic roles add nothing claimed beyond deterministic analyzers, yet no check verifies that "
    "critique text matches measurements, and the deterministic critic misled on 2 of 4 songs in the MCP trial.",
    "Support: C04/C06 cite measured fault recall and an unsupported-statement rate with intervals. Null: rates reported "
@@ -101,8 +108,10 @@ th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
 # ---------------------------------------------------------------- Y performance and cost model
 F(151, "Headless performance benchmark suite for engines, analysis and the song pipeline", "Y",
   [R + "001", R + "004", R + "005", R + "061"], "T26", "build", "offline", [], [],
-  ["src/cli/bench_cli.cpp", "scripts/r6/bench/", "tests/r6/bench/"],
-  "Ship `midigenesis bench` (JSON out, stable exit codes 0 ok / 1 stage failed / 2 bad input, `--batch` file mode): "
+  ["src/cli/studio_bench.cpp", "scripts/r6/bench/", "tests/r6/bench/"],
+  "Ship `midigenesis_ws studio bench run` (studio envelope, JSON out, R6-061 exit-code table: a completed benchmark "
+  "exits 0 with `result.outcome` ok|stage_failed and the failed stage named, bad input exits 2 or 5; batch through "
+  "`studio run --script`): "
   "times each registered engine, `mgl compile`, `analyze --all`, the independent critic, SMF and MusicXML export and "
   "the offline full-song pipeline (brief, offline parser plan, compile, analyze, export) on deterministic synthetic "
   "songs over " + BENCH_GRID + "; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; "
@@ -119,12 +128,13 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
   "Synthetic songs generated by seed (20261203 family) at each grid cell, plus the 24 " + FIX + " for realism checks.",
   [("Why invocation-level repeats?", "Kalibera & Jones: variance arises between process runs, so 3 invocations x 10 "
     "iterations with 2 warm-ups; counts are configurable but recorded."),
-   ("Memory measurement?", "Peak working set via the Windows process API in the CLI layer only; mg_core stays free "
-    "of OS and Qt calls."),
+   ("Memory measurement?", "Peak working set via the Windows process API in the studio handler only; mg_core stays "
+    "free of OS and Qt calls."),
    ("GUI timings?", "Out of scope; the MG-551 studio gate (scripts/performance_gate.py) keeps GUI journeys."),
    ("Clock?", "std::chrono::steady_clock in the CLI; core functions are timed from outside, never instrumented with "
     "global state.")],
-  "Architecture: CLI driver (src/cli/bench_cli.cpp) calls mg_core entry points directly and serialises JSON; Python "
+  "Architecture: studio handler (src/cli/studio_bench.cpp in mg_studio_cli, Qt-free) calls mg_core entry points "
+  "directly and serialises JSON; peak working set read through the Windows process API in that handler only; Python "
   "under scripts/r6/bench/ (`python -I`) validates reports and aggregates; mg_core (Qt-free) is unchanged.")
 
 F(152, "Performance regression budgets in CI", "Y", [R + "151"], "T26", "build", "offline", [], [],
@@ -149,15 +159,15 @@ F(152, "Performance regression budgets in CI", "Y", [R + "151"], "T26", "build",
    ("Relation to MG-551?", "Separate manifest; the GUI gate is unchanged.")],
   "Script-only (`python -I`, standard library) plus ctest registration; no C++ change; Qt-free boundary untouched.")
 
-F(153, "Token and cost model with ledger import", "Y", [R + "001", R + "043"], "T26", "build", "offline",
+F(153, "Token and cost model with ledger import", "Y", [R + "001", R + "043", R + "061"], "T26", "build", "offline",
   ["C11-R3", "C12-R1"], [],
   ["src/ai/cost_model.cpp", "src/ai/cost_model_ledger.cpp", "include/midigenesis/ai/cost_model.h",
-   "src/cli/cost_cli.cpp", "tests/r6/bench/cost_model/"],
+   "src/cli/studio_cost_calibrate.cpp", "tests/r6/bench/cost_model/"],
   "A Qt-free cost model in src/ai: call classes keyed by provider, model, stage or role, tool use, effort and "
   "max_tokens; input tokens predicted from the request size with a calibrated tokens-per-character factor (instead "
   "of the pessimistic ceil(chars/2) bound, which stays the reservation rule); output tokens from per-class empirical "
   "quantiles truncated at max_tokens with a cap-hit probability; USD only from a user price table (no shipped prices; "
-  "unknown price means unknown, never zero); `midigenesis cost calibrate --ledger <jsonl>` imports spend-ledger "
+  "unknown price means unknown, never zero); `midigenesis_ws studio cost calibrate --ledger <jsonl>` imports spend-ledger "
   "dispatch/result pairs and audit exports (R6-043), excludes outcome-unknown sends as a counted category and writes "
   "a model file; request ids are hashed, no prompt text is read",
   ["core.r6_cost_model", "core.r6_cost_model_ledger_import", "cli.r6_cost_calibrate"],
@@ -176,12 +186,14 @@ F(153, "Token and cost model with ledger import", "Y", [R + "001", R + "043"], "
     "calls; the fallback is labelled in every prediction."),
    ("Does it change caps?", "No; reservation and caps keep the worst-case rule; R6-154 only suggests.")],
   "Architecture: mg_core src/ai (Qt-free, no network, no file watching) holds the model and importer; the CLI reads "
-  "files and prints JSON; the GUI cost panel is unchanged in this feature.")
+  "files and prints JSON (src/cli/studio_cost_calibrate.cpp, R6-061 table); the GUI cost panel is unchanged in this "
+  "feature.")
 
-F(154, "Run forecast before dispatch and cap suggestions", "Y", [R + "153", R + "061"], "T26", "build", "offline",
+F(154, "Run forecast before dispatch and cap suggestions", "Y", [R + "153", R + "155", R + "045", R + "047", R + "061"], "T26", "build", "offline",
   ["C12-R1", "C12-R2"], [],
-  ["src/ai/cost_model_forecast.cpp", "include/midigenesis/ai/cost_model_forecast.h", "tests/r6/bench/forecast/"],
-  "`midigenesis cost forecast --plan <run.json> --model <model.json> [--prices <file>]` and the same call before "
+  ["src/ai/cost_model_forecast.cpp", "include/midigenesis/ai/cost_model_forecast.h",
+   "src/cli/studio_cost_forecast.cpp", "tests/r6/bench/forecast/"],
+  "`midigenesis_ws studio cost forecast --plan <run.json> --model <model.json> [--prices <file>]` and the same call before "
   "consent in the studio flows: from the planned stages, roles, rounds, repair turns and max_tokens it predicts "
   "calls, tokens, USD and wall time as median and 80%/95% intervals (seeded Monte Carlo, 10,000 draws, seed "
   "20261203) next to the existing worst case; suggests a per-class max_tokens from the output distribution (p99 plus "
@@ -203,13 +215,14 @@ F(154, "Run forecast before dispatch and cap suggestions", "Y", [R + "153", R + 
   "mg_core src/ai (Qt-free) forecast functions; CLI JSON; the studio shows the forecast through the existing "
   "cost/token view as text only.")
 
-F(155, "Per-call latency model from audit and ledger records", "Y", [R + "043", R + "153"], "T26", "build", "offline",
-  ["C11-R3"], [],
-  ["src/ai/cost_model_latency.cpp", "include/midigenesis/ai/cost_model_latency.h", "tests/r6/bench/latency/"],
+F(155, "Per-call latency model from audit and ledger records", "Y", [R + "043", R + "153", R + "032", R + "061"], "T26", "build",
+  "offline", ["C11-R3"], [],
+  ["src/ai/cost_model_latency.cpp", "include/midigenesis/ai/cost_model_latency.h", "src/cli/studio_cost_latency.cpp",
+   "tests/r6/bench/latency/"],
   "Consume the per-call latency fields added by R6-043 (and wall_ms from the spend ledger) to report per-configuration "
   "latency quantiles and a per-class linear model latency = a + b x output tokens with bootstrap CI, labelled as "
   "provider-dependent observations with the stated configuration (provider, model, runtime, precision, hardware for "
-  "local arms); `midigenesis cost latency --audit <jsonl>` prints the table; feeds wall-time forecasts in R6-154",
+  "local arms); `midigenesis_ws studio cost latency --audit <jsonl>` prints the table; feeds wall-time forecasts in R6-154",
   ["core.r6_latency_model", "cli.r6_cost_latency"],
   "Latency table reproduces hand-computed quantiles and coefficients on fixtures; rows without a configuration field "
   "are labelled incomplete; mock-provider latency is labelled `mock` and never pooled with real records",
@@ -235,9 +248,9 @@ F(156, "E45 cost model calibration against the Round 5 ledger", "Y",
   [("New calls?", "None; observational only."),
    ("Split unit?", "Target (campaign) for leave-one-out; dispatch UTC for the time-ordered secondary."),
    ("Outcome-unknown sends?", "Excluded from accuracy, counted and listed in attempts.jsonl.")],
-  "Experiment via runner, calling only `midigenesis cost calibrate/forecast`.")
+  "Experiment via runner, calling only `midigenesis_ws studio cost calibrate|forecast|latency`.")
 
-F(157, "E46 performance scaling census", "Y", [R + "002", R + "152", R + "061"], "T26", "experiment", "offline",
+F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "152", R + "061"], "T26", "experiment", "offline",
   ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/round6/results/E-46/"],
   "Run E46: full-pipeline and per-stage scaling over " + BENCH_GRID + " on one pinned Release build and one stated "
   "host; optional second-host arm (not part of pass; needs owner hardware)",
@@ -247,48 +260,100 @@ F(157, "E46 performance scaling census", "Y", [R + "002", R + "152", R + "061"],
   [("Host?", "The engineering machine, metadata recorded; results are per host."),
    ("Load control?", "Runs refused when load is above 0.5 at start; logged as deviation if load rises mid-run."),
    ("Build?", "Release only, pinned by sha256 with compiler full version and flags (R6-003); Debug is never timed.")],
-  "Experiment via runner, calling only `midigenesis bench`.")
+  "Experiment via runner, calling only `midigenesis_ws studio bench run`.")
 
 # ---------------------------------------------------------------- Z critique faithfulness
-F(158, "Critique statement checker", "Z", [R + "001"], "T27", "build", "offline",
-  ["C04-R3", "C06-R4", "C05-R1"], [],
+F(211, "Frozen critique statement generator for checker validation", "Z", [R + "004", R + "069"], "T27",
+  "research-only", "offline", ["C04-R3", "C06-R4"], [],
+  ["scripts/r6/critique_statements/generate.py", "scripts/r6/critique_statements/templates.json",
+   "tests/r6/critique/validation_set/"],
+  "Added for review findings 8 and 14: a deterministic template generator, written and frozen before any checker "
+  "code exists (R6-158 and R6-210 depend on it) and by a different feature agent than the checker, writes the E48 "
+  "validation set from measured facts of the R6-004 songs (`midigenesis_ws studio analyze --all`): statements of six "
+  "construction classes (true with the stated precision, altered number, wrong bar, wrong direction, invented metric, "
+  "taste or advice) in several surface forms per class (sentence order, number format, metric alias, locator "
+  "phrasing, hedges), 600 statements (200 supported, 200 contradicted or unsupported, 200 not checkable), each with "
+  "its construction label; the template list is frozen with a sha256 manifest and the checker features may read the "
+  "output only through that manifest",
+  ["governance.r6_critique_validation_set"],
+  "Regeneration is byte-identical; every statement carries a construction label and its source fact; the manifest "
+  "hash is recorded before R6-158 starts; the generator imports nothing from the checker paths (checked)",
+  ["tests/r6/critique/validation_set/manifest.json", "tests/r6/critique/validation_set/README.md"],
+  "Behaviour: the critique checker is validated on statements whose labels come from a separate frozen generator, "
+  "not from the checker's author, so validation does not measure one author's agreement with itself (C04-R3, C06-R4). "
+  + B_FAITH,
+  "A label disagrees with the construction, regeneration differs, or the set changes after checker code exists.",
+  "Measured facts of the R6-004 songs; templates written for the project.",
+  [("Why a separate feature?", "So the agent that writes the checker never writes the statements it is scored on."),
+   ("Limits?", "Template statements are cleaner than free model prose; E48 therefore also reports the splitter's "
+    "recall on real stored text (R6-158) and treats stored critiques descriptively."),
+   ("Language?", "English; `python -I`, standard library only, explicit sys.path insert for scripts/r6/.")],
+  "Python standard library under scripts/r6/critique_statements/ with `python -I`; no C++ or CMake.")
+
+F(158, "Critique statement splitter with a recall test on real stored text", "Z", [R + "001", R + "108", R + "211"], "T27",
+  "build", "offline", ["C04-R3", "C06-R4", "C05-R1"], [],
   ["src/orchestration/critique_check.cpp", "include/midigenesis/orchestration/critique_check.h",
-   "tests/r6/critique/checker/"],
-  "Deterministic checker that splits critique text (independent-critic findings, provider commentary, S5a-style "
-  "findings with facts F1..Fn, MGL critic-diff `expected` claims, specialist critique turns) into atomic statements "
-  "by rules (numeric claim, metric or alias, locator: bar, section, track, note id; direction: too high/low, "
-  "rises/falls), maps each to a measured fact (CriticReport findings, guard facts, `analyze --all` values) and labels "
-  "it supported, contradicted (number outside its stated precision, wrong direction, wrong locator), unsupported (no "
-  "matching fact) or not checkable (taste, advice, listening claims); outputs a statement map with locators and the "
-  "fact each statement used",
-  ["core.r6_critique_check"],
-  "On a labelled fixture set built by construction (true, altered-number, wrong-bar, wrong-direction, invented-metric "
-  "and taste statements) the checker label equals the construction label for every item; numbers are compared at the "
-  "stated precision; output is byte-identical across runs",
-  ["tests/r6/critique/checker/labelled-fixtures.json", "core test logs"],
-  "Behaviour: every critique statement is tied to a measured fact and locator or flagged as unsupported (C04-R3, "
-  "C06-R4). " + NOCLAIM + " " + B_FAITH,
-  "A constructed contradicted or unsupported statement is labelled supported.",
-  "Statements written for the fixtures from measured facts of R6-004 songs, with labels from construction.",
-  [("LLM-based statement splitting?", "No; deterministic rules only, so the checker is not itself an unsound judge."),
-   ("Metric aliases?", "From the registry display names and the prompt-kit fact labels; unknown aliases mean "
-    "unsupported, never guessed."),
+   "tests/r6/critique/splitter/"],
+  "Split from the former single checker (review finding 14): a deterministic rule-based splitter that turns critique "
+  "text (independent-critic findings, provider commentary, S5a-style findings with facts F1..Fn, MGL critic-diff "
+  "`expected` claims, specialist critique turns) into atomic statements with their parts (numeric claim, metric or "
+  "alias, locator: bar, section, track, note id; direction: too high/low, rises/falls) and marks taste, advice and "
+  "listening claims as not checkable; it does not decide support (the fact matcher is R6-210). Its own recall test "
+  "runs on real stored text: the MG-642 S5a/S5b critiques and any MG-286/MG-375 commentary in the R6-108 corpus, "
+  "with reference statement boundaries and parts derived mechanically from the deterministic critic facts those "
+  "texts cite (fact ids F1..Fn and their metric, bar and value), not hand-labelled by the splitter's author",
+  ["core.r6_critique_splitter", "core.r6_critique_splitter_real_recall"],
+  "On the frozen R6-211 set the splitter recovers every statement with its parts; on the real stored text its "
+  "statement recall against the fact-derived references is reported with its n (small n stated, not padded); output "
+  "is byte-identical across runs",
+  ["tests/r6/critique/splitter/real-text-recall.json", "core test logs"],
+  "Behaviour: critique text is cut into checkable statements by fixed rules, and the cut is measured on real stored "
+  "prose as well as on templates (C04-R3, C06-R4). " + NOCLAIM + " " + B_FAITH,
+  "A statement of the frozen set is lost or merged, or the real-text recall is not reported.",
+  "R6-211 validation set (read through its manifest only); stored Round 5 critiques from the R6-108 corpus.",
+  [("LLM-based statement splitting?", "No; deterministic rules only, so the splitter is not itself an unsound judge."),
    ("Language?", "English critique text; other languages are reported as not checkable."),
-   ("Advice statements?", "Not checkable unless they state an expected measured value, which is then checked as a "
-    "prediction against the post-change facts when available.")],
+   ("Real-text references?", "Derived by a script from the fact ids each stored critique cites; statements without a "
+    "fact id are counted as `no reference` and reported, never labelled by hand.")],
   "mg_core src/orchestration (Qt-free), reusing analysis registry ids and the independent-critic finding schema.")
 
-F(159, "critique-check CLI, MCP tool and commentary guard", "Z", [R + "158", R + "061", R + "032"], "T27", "build",
-  "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
-  ["src/cli/critique_check_cli.cpp", "src/mcp/critique_check_tools.cpp", "src/orchestration/critique_check_guard.cpp"],
-  "`midigenesis critique-check --critique <json|txt> --facts <json> | --song <mgl>` (JSON out, exit 0 all supported "
-  "/ 3 unsupported or contradicted present / 2 bad input, batch mode) and read-only MCP `evaluate_critique_support`; "
-  "in the product, provider commentary and critic diffs are passed through the checker and contradicted or "
-  "unsupported statements are marked as such in the critique output (not silently removed), with counts in the "
-  "audit; listening claims stay rejected as today",
+F(210, "Critique fact matcher and support labeller", "Z", [R + "158", R + "211"], "T27", "build", "offline",
+  ["C04-R3", "C06-R4", "C05-R1"], [],
+  ["src/orchestration/critique_check_match.cpp", "include/midigenesis/orchestration/critique_check_match.h",
+   "tests/r6/critique/matcher/"],
+  "Split from R6-158 (review finding 14): maps each statement from the splitter to a measured fact (CriticReport "
+  "findings, guard facts, `studio analyze --all` values) and labels it supported, contradicted (number outside its "
+  "stated precision, wrong direction, wrong locator), unsupported (no matching fact) or not checkable; outputs a "
+  "statement map with locators and the fact each statement used",
+  ["core.r6_critique_match"],
+  "On the frozen R6-211 set (labels from the separate generator) the matcher's label equals the construction label for "
+  "every item, or each disagreement is listed (no tuning against the set after its first scored run); numbers are "
+  "compared at the stated precision; output is byte-identical across runs",
+  ["tests/r6/critique/matcher/validation-report.json", "core test logs"],
+  "Behaviour: every critique statement is tied to a measured fact and locator or flagged as unsupported or "
+  "contradicted (C04-R3, C06-R4). " + NOCLAIM + " " + B_FAITH,
+  "A constructed contradicted or unsupported statement is labelled supported.",
+  "R6-211 validation set; measured facts of R6-004 songs.",
+  [("Metric aliases?", "From the registry display names and the prompt-kit fact labels; unknown aliases mean "
+    "unsupported, never guessed."),
+   ("Advice statements?", "Not checkable unless they state an expected measured value, which is then checked as a "
+    "prediction against the post-change facts when available."),
+   ("Tuning on the validation set?", "Forbidden after the first scored run; the first run's report is kept.")],
+  "mg_core src/orchestration (Qt-free) next to the splitter.")
+
+F(159, "Critique-check studio command, MCP tool and commentary guard", "Z", [R + "158", R + "210", R + "209", R + "061", R + "032"],
+  "T27", "build", "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
+  ["src/cli/studio_critique_check.cpp", "src/mcp/critique_check_tools.cpp", "src/orchestration/critique_check_guard.cpp"],
+  "`midigenesis_ws studio critique check --critique <json|txt> --facts <json> | --song <mgl>` (studio envelope, JSON "
+  "out, R6-061 exit-code table: a completed check exits 0 with `result.outcome` all_supported|unsupported_present, bad "
+  "input exits 2, 3 or 4; batch through `studio run --script`) and the read-only product MCP tool "
+  "`evaluate_critique_support` (a thin serialiser over the mg_core guard, not probe code); in the product, provider "
+  "commentary and critic diffs are passed through the checker and contradicted or unsupported statements are marked "
+  "as such in the critique output (not silently removed), with counts in the audit; listening claims stay rejected as "
+  "today",
   ["cli.r6_critique_check", "mcp.r6_critique_check", "core.r6_commentary_guard"],
   "Planted contradicted statements in mock commentary are marked and counted; supported ones are unchanged; the "
-  "MCP tool is read-only and in no role's propose set without review; exit codes as stated",
+  "MCP tool is read-only and in no role's propose set without review; outcomes and exit codes follow the R6-061 table",
   ["cli.r6_critique_check golden JSON", "core test logs"],
   "Behaviour: people and agents see which critique statements the measurements back (C04-R3, C06-R1). " + B_FAITH,
   "A contradicted statement is shown unmarked, or a supported statement is altered.",
@@ -297,37 +362,44 @@ F(159, "critique-check CLI, MCP tool and commentary guard", "Z", [R + "158", R +
    ("Blocking?", "Never blocks a run; the mark and count are advisory."),
    ("Role tool sets?", "The MCP tool is available to Claude Code; adding it to in-app role subsets stays within the "
     "20-tool cap and is a separate decision.")],
-  "mg_core orchestration guard (Qt-free); CLI and mg_mcp wrappers only serialise.")
+  "mg_core orchestration guard (Qt-free); the studio handler (src/cli/studio_critique_check.cpp, studio_*.cpp "
+  "collection rule) and the mg_mcp wrapper only serialise.")
 
-F(160, "Replay corpus of stored Round 5 critiques", "Z", [R + "001"], "T27", "research-only", "offline",
-  ["C04-R3", "C06-R4"], [],
+F(160, "Stored Round 5 critique subset of the R6-108 corpus", "Z", [R + "001", R + "108"], "T27", "research-only",
+  "offline", ["C04-R3", "C06-R4"], [],
   ["tests/r6/critique/replay/"],
-  "Census every stored Round 5 critique text that has the fact list it was given: MG-642 stages S5a (critique) and "
-  "S5b (critic diff) with S4 guard facts, MG-375 result files and any other stored critique found by a documented "
-  "search; freeze each item with its facts, source path, sha256 and redaction note; no new provider call; no raw "
-  "transcript beyond what is already stored redacted",
+  "Select from the single Round 5 corpus built by R6-108 (its census and cassettes; review finding 4: no second "
+  "mining of the evidence) every stored critique text that has the fact list it was given: MG-642 stages S5a "
+  "(critique) and S5b (critic diff) with S4 guard facts, MG-375 result files and any other critique the census lists; "
+  "freeze each item with its facts, source path, sha256 and redaction note as a manifest that references the R6-108 "
+  "census rows; no new provider call; no raw transcript beyond what is already stored redacted",
   ["governance.r6_critique_replay_corpus"],
-  "Manifest lists every item with source path and sha256; search procedure and its negative results are recorded; "
-  "the item count is stated (small n is reported, not padded)",
+  "Manifest lists every item with its R6-108 census row, source path and sha256; census rows of critique type that "
+  "were not selected are listed with the reason; the item count is stated (small n is reported, not padded)",
   ["tests/r6/critique/replay/manifest.json", "tests/r6/critique/replay/README.md"],
-  "Behaviour: the replay arm of E48 uses a frozen, provenance-recorded corpus of real stored critiques at 0 USD.",
-  "An item lacks its fact list or source hash, or a new provider call is made.",
-  "Stored redacted Round 5 evidence only.",
-  [("Too few items?", "Report the count; E48 then treats the replay arm as descriptive."),
-   ("Credentials or request ids?", "Never copied; request ids hashed."),
-   ("Labels?", "None added by hand; the R6-158 checker labels statements at run time in E48.")],
+  "Behaviour: the stored-critique arm of E48 uses a frozen, provenance-recorded subset of real stored critiques at "
+  "0 USD, from the one Round 5 corpus.",
+  "An item lacks its fact list or source hash, an item is not in the R6-108 census, or a new provider call is made.",
+  "Stored redacted Round 5 evidence via the R6-108 census only.",
+  [("Too few items?", "Report the count; E48 treats this arm as descriptive in any case."),
+   ("Credentials or request ids?", "Never copied; request ids hashed (as in the R6-108 cassettes)."),
+   ("Labels?", "None added by hand; the checker labels statements at run time in E48.")],
   "Data and docs only; governance check with `python -I`; no C++.")
 
-F(161, "Counterfactual planted-fault critique harness", "Z", [R + "158", R + "036", R + "032", R + "004"], "T27",
-  "build", "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
-  ["src/orchestration/critique_check_counterfactual.cpp", "tests/r6/critique/counterfactual/"],
+F(161, "Counterfactual planted-fault critique harness", "Z",
+  [R + "210", R + "036", R + "032", R + "004", R + "018", R + "061", R + "209"], "T27", "build", "offline",
+  ["C04-R3", "C06-R4", "C06-R1"], [],
+  ["src/orchestration/critique_check_counterfactual.cpp", "src/cli/studio_critique_counterfactual.cpp",
+   "tests/r6/critique/counterfactual/"],
   "For each song and fault class (register collision, off-key notes, leap insertion lowering stepwise motion, density "
-  "spike, flattened velocity, bass on non-chord tones; reusing the R6-036 seeded-fault definitions), build the pair "
+  "spike, flattened velocity, bass on non-chord tones; reusing the R6-036 seeded-fault definitions, planted through "
+  "the one R6-018 planting library), build the pair "
   "(faulted, original), run the critic arms (independent critic at thresholds 0.10/0.15/0.25, guard-fact detector, "
   "mock commentary) on both, and score mention (expected metric family from a frozen mapping table and locator "
   "overlap within +/-1 bar and the right track) and persistence after the fix; a random-locator baseline is "
-  "computed by shuffling findings over bars",
-  ["core.r6_critique_counterfactual"],
+  "computed by shuffling findings over bars; reachable as `midigenesis_ws studio critique counterfactual` (R6-061 "
+  "table, verdicts in `result.outcome`)",
+  ["core.r6_critique_counterfactual", "cli.r6_critique_counterfactual"],
   "Harness scores a hand-built answer key exactly; the fault-to-metric mapping table is frozen before any run; mock "
   "arm runs at 0 USD with label `mock`",
   ["tests/r6/critique/counterfactual/answer-key.json", "core test logs"],
@@ -339,24 +411,27 @@ F(161, "Counterfactual planted-fault critique harness", "Z", [R + "158", R + "03
    ("Mention rule?", "Metric family and locator overlap; text-only mentions without a locator do not count."),
    ("Why include a guard-fact arm?", "The critic measures deviation from the song's own median; guard facts check "
     "brief bands, so the arms separate the two detector designs.")],
-  "mg_core orchestration (Qt-free) harness with fixtures under tests/r6/critique/.")
+  "mg_core orchestration (Qt-free) harness with fixtures under tests/r6/critique/; studio handler in "
+  "src/cli/studio_critique_counterfactual.cpp.")
 
-F(162, "Explanation consistency across seeds and repeats", "Z", [R + "158", R + "004"], "T27", "build", "offline",
-  ["C06-R4", "C04-R3"], [],
-  ["src/orchestration/critique_check_consistency.cpp", "tests/r6/critique/consistency/"],
+F(162, "Explanation consistency across seeds and repeats", "Z", [R + "210", R + "004", R + "061", R + "209"], "T27",
+  "build", "offline", ["C06-R4", "C04-R3"], [],
+  ["src/orchestration/critique_check_consistency.cpp", "src/cli/studio_critique_consistency.cpp",
+   "tests/r6/critique/consistency/"],
   "Measure (a) repeat identity: the same score and options give byte-identical findings and statement maps; (b) "
   "across seeds of the same plan: for each slice whose local metric value is unchanged between two seeds (within "
   "stated precision), whether its finding flips (flip-without-local-change rate, caused by the song-median "
   "normalisation in src/analysis/localization.cpp); (c) for mock commentary across mock seeds, whether the statement "
-  "map changes when the facts do not",
-  ["core.r6_critique_consistency"],
+  "map changes when the facts do not; reachable as `midigenesis_ws studio critique consistency` (R6-061 table)",
+  ["core.r6_critique_consistency", "cli.r6_critique_consistency"],
   "Repeat identity holds on fixtures; a constructed pair with an unchanged slice and a shifted song median produces "
   "the expected flip count; output deterministic",
   ["tests/r6/critique/consistency/fixtures.json", "core test logs"],
   "Behaviour: explanation stability is measured: findings should change only when the facts they cite change. "
   + B_CF,
   "The consistency measure disagrees with the constructed flip counts.",
-  "R6-004 songs compiled at 5 seeds; constructed median-shift pairs.",
+  "R6-004 songs compiled at 5 seeds; constructed median-shift pairs (studio handler in "
+  "src/cli/studio_critique_consistency.cpp).",
   [("Seeds?", "5 per song from the 20261203 family."),
    ("Is a flip a bug?", "Not by itself; it is reported as a property of the typicality design (C06-R4)."),
    ("Unchanged slice?", "Same bars and track with the local metric value equal at its stated precision.")],
@@ -373,20 +448,25 @@ F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R
   [("LLM critic arm?", "Mock only for pass; a live arm needs a new owner cap."),
    ("Threshold choice?", "0.15 shipped default is primary; 0.10 and 0.25 are ablations."),
    ("Fault-to-metric map?", "Frozen in tests/r6/e47/ with the entry; never edited after data are seen.")],
-  "Experiment via runner, calling only `midigenesis critique-check` and the harness CLI mode.")
+  "Experiment via runner, calling only `midigenesis_ws studio critique check|counterfactual`.")
 
 F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
-  [R + "002", R + "159", R + "160", R + "162", R + "032", R + "061"], "T27", "experiment", "offline",
+  [R + "002", R + "159", R + "160", R + "162", R + "211", R + "032", R + "061"], "T27", "experiment", "offline",
   ["C04-R3", "C05-R1", "C06-R4"], ["E48"], ["tests/r6/e48/", "docs/round6/results/E-48/"],
-  "Run E48: checker validation on labelled mock scripts, then the unsupported/contradicted statement rate on the "
-  "replay corpus and on mock commentary, plus the cross-seed flip-without-local-change rate of the critic",
+  "Run E48: checker validation on the frozen R6-211 statement set (labels from a separate generator), splitter recall "
+  "on real stored text, the descriptive unsupported/contradicted statement rate on the stored-critique subset (R6-160) "
+  "and on mock commentary, plus the cross-seed flip-without-local-change rate of the critic",
   ["research.r6_e48"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-48/result.md"], "See E48. " + B_FAITH, "See E48 null rule.",
-  "R6-160 replay corpus; R6-032 mock scripts with planted labels; R6-004 songs at 5 seeds.",
-  [("Gate on checker validity?", "Yes; the replay rate is interpreted only if the checker passes its validation."),
+  "R6-211 validation set; R6-160 stored-critique subset of the R6-108 corpus; R6-032 mock scripts; R6-004 songs at "
+  "5 seeds.",
+  [("Gate on checker validity?", "Yes; the stored-critique rate is described only if the checker passes its "
+    "validation on the R6-211 set."),
+   ("Stored critiques as the primary?", "No: the stored set is a few MG-642 findings, so that arm is descriptive "
+    "with its n; the primary is the checker validation on independently generated statements."),
    ("Unit of analysis?", "Statement, clustered by critique item in the bootstrap."),
    ("Not-checkable statements?", "Reported as their own share; excluded from the denominator of the primary rate.")],
-  "Experiment via runner, calling only `midigenesis critique-check`.")
+  "Experiment via runner, calling only `midigenesis_ws studio critique check|consistency`.")
 
 # ---------------------------------------------------------------- experiments
 X(45, "Cost and token model calibration against the Round 5 spend ledger",
@@ -442,7 +522,8 @@ X(47, "Critique counterfactual fault recall",
   "Planted-fault pairs (faulted vs original) with labels from construction. Arms: independent critic at the shipped "
   "threshold 0.15 (primary), thresholds 0.10/0.25 (ablation), guard-fact detector (brief bands), mock commentary "
   "carrying the findings (plumbing check). Baseline: random-locator critic (findings shuffled over bars, 1,000 "
-  "permutations). Replay arm not applicable (stored critiques have no counterfactual pair).",
+  "permutations). No replay stratum: the E33 census and the R6-108 corpus hold no counterfactual pairs for stored "
+  "critiques.",
   "24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; Wilson half-width about 0.14 per class at rate 0.5 "
   "(n=48), about 0.06 overall.",
   "Fault recall: share of faulted songs whose critique mentions the expected metric family at the planted locator, "
@@ -459,24 +540,35 @@ X(47, "Critique counterfactual fault recall",
   "The critic misses planted faults or keeps flagging fixed ones: C04-R3/C06-R4 are narrowed and the typicality "
   "design is named as the cause where the guard-fact arm succeeds.")
 
-X(48, "Unsupported-statement rate and explanation consistency of critiques",
-  "What share of stored and mock critique statements is not supported or contradicted by the measured facts they "
-  "cite, and do critic findings flip when their local facts do not change?",
+X(48, "Critique checker validity, stored-critique support and explanation consistency",
+  "Does the critique checker recover the construction labels of statements written by a separate frozen generator, "
+  "what share of stored and mock critique statements is unsupported or contradicted by the facts they cite "
+  "(described with its n), and do critic findings flip when their local facts do not change?",
   ["C04-R3", "C05-R1", "C06-R4"], [R + "164"],
-  "Stage 1 checker validation: mock scripts with planted supported, contradicted and unsupported statements (labels "
-  "from construction). Stage 2 arms: replay corpus of stored Round 5 critiques (R6-160) against the facts they were "
-  "given; faithful mock commentary; deterministic critic text (sanity, expected 100% supported). Secondary: critic "
-  "findings over 5 seeds per R6-004 song for the flip-without-local-change rate; repeat identity.",
-  "Validation: 600 labelled statements (200 per label). Replay: all stored items (count frozen at registration; if "
-  "fewer than 100 checkable statements the arm is descriptive). Consistency: 24 songs x 10 seed pairs.",
-  "Unsupported-or-contradicted statement rate in the replay arm, with cluster bootstrap 95% CI by critique item.",
-  "Checker recall of planted unsupported/contradicted statements and false-flag rate (Wilson); per-arm rates; "
-  "not-checkable share; flip-without-local-change rate; repeat identity count.",
-  "Stage 2 is interpreted only if stage 1 passes (recall >= 0.9 and false-flag upper Wilson bound <= 0.05). Rates with "
-  "Wilson intervals and cluster bootstrap (10,000, seed 20261203); arms described, not tested against each other.",
-  "Fixed sets; the replay count is frozen at registration.", "offline",
-  "Checker validation fails, or the replay unsupported-or-contradicted rate has a CI lower bound above 0.5.",
-  "C04/C05/C06 may cite the measured share of critique statements backed by facts and the stability of findings.",
-  "The paper reports the rate with its interval and says support of LLM critique text is not established at this n.",
-  "Stored critiques are mostly unsupported or findings flip without fact changes: C04-R3/C06-R4 narrowed; the "
-  "commentary guard is proposed as default.")
+  "Stage 1 checker validation: the frozen R6-211 statement set, written by a separate template generator committed "
+  "before any checker code (labels from construction, not from the checker author), plus the R6-158 splitter recall "
+  "on real stored text with fact-derived references. Stage 2 (descriptive): the stored-critique subset of the R6-108 "
+  "corpus (R6-160) against the facts it was given; faithful and planted mock commentary; deterministic critic text "
+  "(sanity, expected 100% supported). Secondary: critic findings over 5 seeds per R6-004 song for the "
+  "flip-without-local-change rate; repeat identity.",
+  "Validation: 600 labelled statements (200 supported, 200 contradicted or unsupported, 200 not checkable). Real-text "
+  "splitter recall: every stored critique statement with a fact reference (n frozen at registration). Stored "
+  "critiques: all items of the R6-160 subset (a few MG-642 S5a/S5b findings expected; n frozen at registration and "
+  "reported). Consistency: 24 songs x 10 seed pairs, unit = song.",
+  "Checker recall of contradicted-or-unsupported statements on the R6-211 set, with Wilson 95% interval (validated "
+  "jointly with the false-flag rate on supported statements).",
+  "False-flag rate on supported statements (Wilson); splitter recall on real stored text with its n; stored-critique "
+  "unsupported-or-contradicted rate with its n and interval (descriptive); per-arm rates; not-checkable share; "
+  "flip-without-local-change rate; repeat identity count.",
+  "Wilson intervals for the validation rates; stage 2 is described only if stage 1 passes (recall >= 0.9 and "
+  "false-flag upper Wilson bound <= 0.05); stored-critique and mock rates with Wilson intervals and cluster bootstrap "
+  "by critique item (10,000, seed 20261203), not tested against each other or against a threshold. Limits stated: "
+  "template statements are cleaner than free prose, and the stored set is too small for an inferential rate.",
+  "Fixed sets; the stored-critique count is frozen at registration.", "offline",
+  "Checker validation fails: recall below 0.9 or false-flag upper Wilson bound above 0.05 on the R6-211 set.",
+  "C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, "
+  "the described share of stored critique statements backed by facts (with n) and the stability of findings.",
+  "The paper reports the checker's validation and says the support of stored LLM critique text is described on a "
+  "small n, not established.",
+  "The checker fails validation, or stored critiques are mostly unsupported or findings flip without fact changes: "
+  "C04-R3/C06-R4 narrowed; the commentary guard is proposed as default.")

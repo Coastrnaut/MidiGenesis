@@ -13,8 +13,8 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 
 ## Summary
 
-- Features: 194 (placeholder ids R6-001..R6-195; ids need not be contiguous), 55 experiment features and 132 build features, in 30 themes and 34 batches.
-- Experiments: 55 preregistered entries, all offline (0 USD).
+- Features: 210 (placeholder ids R6-001..R6-219; ids need not be contiguous), 56 experiment features and 145 build features, in 30 themes and 38 batches.
+- Experiments: 56 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code; root predecessor MG-643.
 - Round 5 status: 29/32 pass at 85739b61 (MG-638, MG-639, MG-643 pending). Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
 - Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), `prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.
@@ -49,13 +49,13 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T2 - Research instruments in CLI and MCP
 
 - **Claims and reasons served**: C01-R3, C01-R4, C04-R2, C17-R3, C03-R3, C20-R2, C13-R1, C13-R4, C19-R2, C19-R3, C14-R3
-- **Hypothesis**: Capabilities the paper cites (adherence, screen, full registry, seed variance, validity status) work from the shipped CLI and MCP, not only from tests.
+- **Hypothesis**: Capabilities the paper cites (adherence, screen, full registry, seed variance, validity status) work from the shipped studio CLI (`midigenesis_ws studio ...`) and MCP, not only from library calls or tests.
 - **Falsifier**: A planted mismatch passes the adherence check, the key check reads the declared field, or a screen report omits detector or threshold.
-- **Baselines and ablations**: Current test-only functions on the same planted fixtures.
+- **Baselines and ablations**: The current mg_core API without a CLI or MCP surface (adherence is public mg_core API; lab capabilities are reachable only from tests), on the same planted fixtures.
 - **Cost class**: offline (0 USD)
-- **Why worth building**: Closes G2 (test-only capabilities) and makes the X-series experiments runnable by any user.
-- **Results back to the paper**: Support: claims may say the checks are product features. Null: claims say test-harness only. Contrary: a check fails planted cases and the claim is narrowed.
-- **Features**: R6-005 analyze --all --seeds, R6-006 Per-metric validity record, R6-007 Adherence instrument in CLI and MCP, R6-008 Originality screen as a product command, R6-011 Lab command surface for library-only capabilities
+- **Why worth building**: Closes G2 (library- and test-only capabilities) and makes the X-series experiments runnable by any user through the one studio command table.
+- **Results back to the paper**: Support: claims may say the checks are product features. Null: claims say library or test-harness only. Contrary: a check fails planted cases and the claim is narrowed.
+- **Features**: R6-005 Registry-wide metric report engine and seed variance, R6-006 Per-metric validity record (MetricCard data), R6-007 Adherence instrument in the studio CLI and MCP, R6-008 Originality screen as a product command, R6-011 Lab command surface for library-only capabilities, R6-199 Metric validity surfaces: studio, MCP catalog and GUI tooltip
 - **Experiments**: none (instrument theme)
 
 ### T3 - Plan ablation suite (offline)
@@ -73,14 +73,14 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T4 - Realiser and agent comparisons (mock and replay arms)
 
 - **Claims and reasons served**: C01-R1, C01-R2, C01-R3, C03-R1, C04-R1, C04-R3, C05-R1, C05-R4, C06-R1..R4, C02-R4, C11-R1, C12-R4
-- **Hypothesis**: An LLM plan compiled by engines satisfies stacked constraints more often than checked direct notes (E18); roles beat one agent at matched budget (E19); tools improve fault localisation (E20); located repair beats resampling (E21).
-- **Falsifier**: Per entry: A does not beat C (E18); roles not better (E19); tools not better (E20); repair not better (E21); spread > 0.2 (E22).
-- **Baselines and ablations**: Checked direct-notes arm with best-of-k at matched calls; single agent with the same tools and budget; no-tools and precomputed-facts arms; resample and self-critique arms; offline parser plan.
-- **Cost class**: offline (0 USD): mock arm (pipeline check) and replay arm of stored redacted Round 5 responses (R6-106); paid or live-local arms are optional extensions (not part of pass; need a new owner cap)
-- **Why worth building**: G1: no confirmatory experiment has an LLM arm; RQ01, RQ04, RQ05 and RQ11 were never run. The replay arm turns responses already paid for in Round 5 into preregistered evidence at 0 USD. The red team's main counterargument (checking without a plan) is answered only by E18.
-- **Results back to the paper**: Support: claims may cite the comparison for the recorded model versions, prompts and dates only (replay evidence). Null: claims say not distinguished at the achieved n. Contrary: claims are revised (for example C01 credits checking rather than the plan).
-- **Features**: R6-017 Brief-constraint re-check gate, R6-032 Mock LLM provider for dry runs, R6-034 Single-agent arm, R6-035 Direct-notes and checked-LLM arms, R6-036 Seeded-fault diagnosis harness, R6-037 Repair, resample and self-critique arms, R6-038 E18 RQ01 plan vs direct notes vs checked LLM (mock and replay), R6-039 E19 RQ04 roles vs single agent (mock and replay), R6-040 E20 RQ05 seeded-fault diagnosis (mock and replay), R6-041 E21 repair vs resample vs self-critique (mock and replay), R6-042 E22 local Qwen configuration spread (mock and replay)
-- **Experiments**: E18, E19, E20, E21, E22
+- **Hypothesis**: The LLM comparisons RQ01, RQ04, RQ05, C06 and C11 (E18-E22) are executable end to end offline and report honestly whether stored recordings exist to estimate them; where recordings do exist (MG-286 P001..P030 cells), an observational re-analysis compares the recorded arms (E56).
+- **Falsifier**: Per readiness entry (E18-E22): an arm fails on the mock pipeline, the coverage table is missing, or an uncovered cell is filled; the conditional contrasts apply only if the E33 census binds enough exact cells. E56: the recorded tool arm does not beat direct MGL.
+- **Baselines and ablations**: Checked direct-notes arm with best-of-k at matched calls; single agent with the same tools and budget; no-tools and precomputed-facts arms; resample and self-critique arms; offline parser plan; for E56 the recorded direct-MGL arm and the offline A4 refinement.
+- **Cost class**: offline (0 USD): mock arm (pipeline check), replay arm gated on the E33 census of stored Round 5 recordings (R6-106..R6-112), and observational re-analysis of stored MG-286 cells; paid or live-local arms are optional extensions (not part of pass; need a new owner cap)
+- **Why worth building**: G1: no confirmatory experiment has an LLM arm, and Round 5 stored metadata, not reply bodies, for the RQ01/RQ04/RQ05 arms. Round 6 makes those comparisons executable and states their data gap instead of reporting empty nulls, and turns the MG-286 cells already paid for into a stated observational comparison at 0 USD.
+- **Results back to the paper**: Support: E56 may be cited as observational recorded-arm evidence for the recorded model versions and prompt kit only; a gated-in E18-E22 contrast may be cited for the recorded versions only. Not estimable: the claim keeps its wording and names the comparison as untested (never 'not distinguished'). Null (E56): no difference at n=30 with the MDE. Contrary: claims are revised (for example C05 says tools did not help in the recorded runs).
+- **Features**: R6-017 Brief-constraint re-check gate, R6-032 Fault-injection decorator over the scripted mock provider, R6-034 Single-agent arm, R6-035 Direct-notes and checked-LLM arms, R6-036 Seeded-fault diagnosis harness, R6-037 Repair, resample and self-critique arms, R6-038 E18 RQ01 readiness: plan vs direct notes vs checked LLM (mock, replay gated on E33), R6-039 E19 RQ04 readiness: roles vs single agent (mock, replay gated on E33), R6-040 E20 RQ05 readiness: seeded-fault diagnosis (mock, replay gated on E33), R6-041 E21 readiness: repair vs resample vs self-critique (mock, replay gated on E33), R6-042 E22 readiness: local Qwen configuration spread (mock, replay gated on E33), R6-198 E56 observational re-analysis of the MG-286 recorded arms
+- **Experiments**: E18, E19, E20, E21, E22, E56
 
 ### T5 - Detector and validator calibration
 
@@ -97,25 +97,25 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T6 - Reproducibility
 
 - **Claims and reasons served**: C20-R1, C20-R4, C03-R4, C19-R1, C09-R4
-- **Hypothesis**: Offline realisation is byte-identical across two toolchains and machines (E01), and recorded LLM plans re-realise exactly (E16).
-- **Falsifier**: Any SMF mismatch between the two toolchains not explained by a recorded flag; any mismatch for a stored plan on its recording build.
-- **Baselines and ablations**: Same-build repeat; /fp:fast probe build as ablation.
-- **Cost class**: offline (0 USD); a further physical machine is an optional extension (not part of pass)
+- **Hypothesis**: Offline realisation is byte-identical across repeated runs and two build configurations of the installed toolchain (E01); plan elements in recorded LLM-written plans control their target fields when perturbed downstream of the model (E16).
+- **Falsifier**: Any SMF mismatch between the same-build repeat or the two build configurations (no flag difference can explain it); an element whose removal does not lower its own adherence field in recorded plans.
+- **Baselines and ablations**: Same-build repeat; core-only build configuration; /fp:fast probe build as ablation; recorded plan vs element-stripped plan.
+- **Cost class**: offline (0 USD); a second toolchain or machine is an optional extension (not part of pass)
 - **Why worth building**: G5: repeatability rests on one machine and one build; the compiler is not recorded.
-- **Results back to the paper**: Support: C20 widens to the two recorded toolchains. Null: n/a (census). Contrary: C20 narrows to one build and names the engines.
-- **Features**: R6-003 Build provenance in manifests and per-revision engine version, R6-009 Plan replay and reproduce for MGL songs, R6-022 E01 cross-compiler and cross-machine determinism, R6-023 Archive data-only renders and cross-version fixture, R6-024 E16 re-realisation of recorded LLM plans
+- **Results back to the paper**: Support: C20 states identity across repeats and two build configurations of one recorded toolchain. Null: n/a (census). Contrary: C20 narrows to one build configuration and names the engines.
+- **Features**: R6-003 Build provenance in manifests and per-revision engine version, R6-009 Plan replay and reproduce for MGL songs, R6-022 E01 local determinism census and /fp ablation, R6-023 Archive data-only renders and cross-version fixture, R6-024 E16 plan-element perturbation on recorded LLM plans
 - **Experiments**: E01, E16
 
 ### T7 - Plan-field realisation and seams
 
 - **Claims and reasons served**: C17-R2, C17-R4, C02-R2, C02-R3, C15-R2, C03-R2, C16-R1, C16-R3, C17-R3, C13-R3
-- **Hypothesis**: Declared plan fields (TENSION, CADENCE, recurrence ceiling) and parameters are realised or reported; parameters act monotonically (E03); boundary-aware engines improve seams (E17).
+- **Hypothesis**: Declared plan fields (TENSION, CADENCE, recurrence ceiling) and parameters are realised or reported; parameters act monotonically (E03); boundary-aware engines improve held-out seam measures frozen before the engines were built (E17).
 - **Falsifier**: Median Spearman rho < 0.9 or a dead zone (E03); no seam improvement (E17); any declared field silently ignored.
-- **Baselines and ablations**: Current engines; shuffled pairing of set and measured values; within-section non-inferiority.
+- **Baselines and ablations**: Current engines; shuffled pairing of set and measured values; within-section non-inferiority; seam metrics frozen (R6-014) before the engine features (R6-200, R6-201).
 - **Cost class**: offline (0 USD)
 - **Why worth building**: G6, G7, G11: fields are declared but not realised, and values are silently dropped.
 - **Results back to the paper**: Support: C16/C17 cite realised fields. Null: fields listed as declared only. Contrary: parameter text corrected.
-- **Features**: R6-012 Recurrence ceilings and guards on campaigns, R6-013 TENSION and CADENCE realisation, R6-014 Boundary-aware engines and seam metrics, R6-015 Parameter integrity: density, energy and integer checks, R6-016 Development detector, R6-054 E03 X3b parameter adherence, R6-055 E17 seam baseline
+- **Features**: R6-012 Recurrence ceilings and guards on campaigns, R6-013 TENSION and CADENCE realisation, R6-014 Seam metrics (frozen before any boundary-aware engine), R6-015 Parameter integrity: density, energy and integer checks, R6-016 Development detector, R6-054 E03 X3b parameter adherence, R6-055 E17 seam baseline, R6-200 Boundary-aware melody engine, R6-201 Boundary-aware transition engine
 - **Experiments**: E03, E17
 
 ### T8 - Export fidelity
@@ -181,13 +181,13 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T13 - Album structure
 
 - **Claims and reasons served**: C18-R1, C18-R2, C18-R3, C18-R4
-- **Hypothesis**: A shared album bible raises cross-track motif links over independent tracks, and the arc check beats a shuffled-order baseline (E12).
-- **Falsifier**: Link rate not higher with the bible (p >= 0.05).
-- **Baselines and ablations**: Independent tracks; shuffled track order.
+- **Hypothesis**: A shared album bible alone raises held-out cross-track motif links over independent songs, and its order scores above the shuffled-order distribution under a named profile (E12, preregistered B-vs-C contrast on the E31 runs).
+- **Falsifier**: Link rate over chance not higher with the bible (p >= 0.05 or CI includes 0).
+- **Baselines and ablations**: Independent songs (E31 arm C); all 720 orders of the same songs under a named order profile.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The paper says no album layer exists, but one exists; its constraints are declared and not checked.
 - **Results back to the paper**: Support: C18 cites offline coherence effects. Null: album layer described as declared constraints. Contrary: reported.
-- **Features**: R6-056 Album checks: palette, signature, arc baseline and order profiles, R6-057 E12 RQ18 offline album experiment
+- **Features**: R6-056 Album checks: palette, signature, arc baseline and order profiles, R6-057 E12 shared bible vs independent songs: preregistered B-vs-C contrast on the E31 runs
 - **Experiments**: E12
 
 ### T14 - Persistence measurement
@@ -211,7 +211,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD)
 - **Why worth building**: Round 6 experiments must run autonomously from a Claude Code session; today the AI song flow, roles, critique, edit ops, locks, promotion and provider state are reachable only through the GUI, so experiments would depend on test binaries or hand steps. The CLI also turns the paper's fixed-interface argument (C20-R2) into a checked one.
 - **Results back to the paper**: Support: the method section says every Round 6 result was produced through a documented, parity-checked CLI. Null: not applicable (census). Contrary: mismatching or missing actions are named and results that used them are labelled CLI-path only.
-- **Features**: R6-061 Studio CLI core: command family, JSON envelope, exit codes, dry run, R6-062 Machine-readable command catalog and studio action audit, R6-063 Provider, consent and budget commands (offline default, mock and replay), R6-064 Headless AI song flow command, R6-065 Role task, critique and proposal commands, R6-066 Plan edit and MGL apply commands, R6-067 Edit-op and lock commands, R6-068 Branch, promote, merge, restore and history commands, R6-069 Album, export, analyze and metrics commands on workspace revisions, R6-070 Batch and script mode with transactional execution and transcript, R6-071 CLI-GUI parity map and offscreen GUI-path driver, R6-072 Studio CLI guide and experiment cookbook, R6-073 E23 CLI-GUI parity and determinism of studio actions, R6-074 E24 script-mode transactional integrity and replay, R6-075 E25 catalog sufficiency and provider-state honesty
+- **Features**: R6-061 Studio CLI core: command family, JSON envelope, exit codes, dry run, R6-062 Machine-readable command catalog from the registration table, R6-063 Provider, consent and budget commands (offline default, mock and replay), R6-064 Headless AI song flow command, R6-065 Role task and proposal commands, R6-066 Plan edit and MGL apply commands, R6-067 Edit-op and lock commands, R6-068 Branch, promote, merge, restore and history commands, R6-069 Album, export, analyze and metrics commands on workspace revisions, R6-070 Batch and script mode with transactional execution and transcript, R6-071 CLI-GUI parity map and governance check, R6-072 Studio CLI guide and experiment cookbook, R6-073 E23 CLI-GUI parity and determinism of studio actions, R6-074 E24 script-mode transactional integrity and replay, R6-075 E25 catalog sufficiency and provider-state honesty, R6-206 Studio action audit: IA catalogue, legacy commands and experiment instruments, R6-207 Offscreen GUI-path parity driver: compose groups, R6-208 Offscreen GUI-path parity driver: manage groups, R6-209 Critique commands
 - **Experiments**: E23, E24, E25
 
 ### T16 - Autonomous evidence pipeline
@@ -234,7 +234,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Baselines and ablations**: Current practice (numbers typed by hand into manuscript.md) as the comparison point; planted edits by class with labels from construction; benign edits (whitespace, prose, reflow) as negatives.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: Reported statistics are often inconsistent with their own computations (Nuijten et al. 2015, doi:10.3758/s13428-015-0664-2); a compendium in which text is generated from the code and data closes that gap (Gentleman and Temple Lang 2007, doi:10.1198/106186007X178663; Knuth 1984, doi:10.1093/comjnl/27.2.97). Lineage follows W3C PROV-DM Recommendation 2013 (https://www.w3.org/TR/prov-dm/). It also makes nulls and contrary results visible per claim reason instead of selectable.
-- **Results back to the paper**: Support: the paper may say its Round 6 tables are generated and checked against results, with lineage per table. Null: not applicable. Contrary: drift classes the check misses are named and those numbers are re-checked by hand before release.
+- **Results back to the paper**: Support: the paper may say its Round 6 tables are generated and checked against results, with lineage per table. Null: not applicable. Contrary: drift classes the check misses are named, and the release lists every number of those classes as unverified (blocked from the generated tables) instead of relying on a hand step.
 - **Features**: R6-081 Per-table lineage records (PROV), R6-082 Results-to-paper table generator, R6-083 Manuscript drift check, R6-084 Claim-status dashboard, R6-085 Outcome-to-claim update proposals, R6-086 Citation integrity check in the release, R6-088 E27 drift check sensitivity
 - **Experiments**: E27
 
@@ -246,7 +246,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Baselines and ablations**: One-shot best-of-N with the same check and the same evaluation and call budget; single pass (N=1) as floor; ablations: loop with in-place resampling instead of located repair, loop with greedy single-best selection instead of the diversity archive; stop rules fixed-k (1, 2, 3, 4, 8), patience (1, 2, 3) x margin (0, 0.01), hindsight oracle stop.
 - **Cost class**: offline (0 USD); mock and replay arms only
 - **Why worth building**: Autonomous mode (MG-369) today enforces limits and staging but has no check-driven loop, no stop rule beyond calls, time and cost, no decision log per step and no anytime record; the paper's C06 bound on rounds is assumed, not measured, and resampling is the baseline the literature says to beat.
-- **Results back to the paper**: Support: C06 may say the bounded loop with located repair satisfied more checked (diagnostic) constraints than matched resampling offline, and cite the measured round curve per constraint family. Null: C06 keeps 'resampling is a competitive baseline' and reports the tie with its MDE. Contrary: C06 says matched best-of-N was better in MidiGenesis and the autonomous default is changed to best-of-N.
+- **Results back to the paper**: Support: C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with located repair satisfied more checked (diagnostic) constraints than matched resampling, and cite the measured round curve per constraint family. Null: C06 keeps 'resampling is a competitive baseline' and reports the measured tie with its MDE; a replay arm below the E33 coverage gate is reported as 'not estimable: no stored responses for this arm', never as a tie. Contrary: C06 says matched best-of-N was better in MidiGenesis and the autonomous default is changed to best-of-N.
 - **Features**: R6-091 Autonomous production loop controller, R6-092 Stop rules and anytime-quality curve, R6-093 Decision log and promotion guard, R6-094 Fault locator and failure taxonomy, R6-095 Diversity-preserving candidate selection, R6-096 Studio CLI for autonomous runs, R6-097 E29 autonomous loop vs one-shot best-of-N at matched compute, R6-098 E30 stop-rule ablation and round curves
 - **Experiments**: E29, E30
 
@@ -255,11 +255,11 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Claims and reasons served**: C18-R1, C18-R2, C18-R3, C18-R4, C17-R3, C02-R2, C19-R2
 - **Hypothesis**: An album loop that tracks bible motifs across songs, plans key and tempo relations and song-to-song seams, sequences by those relations and guards near-duplicates raises held-out cross-track motif links over a shared bible alone without lowering within-album diversity (E31), and its near-duplicate guard finds planted near-copies while sparing intended motif reuse (E32).
 - **Falsifier**: E31: link rate over chance (all-voices detector, not the one the loop optimises) not higher than the shared-bible arm (p >= 0.05), or within-album diversity fails non-inferiority (margin 0.05) against independent songs. E32: Wilson lower bound of recall on planted near-duplicates below 0.8, or the false-flag upper bound on intended motif reuse above 0.1.
-- **Baselines and ablations**: Shared bible with independently realised songs sequenced by classic-v1 (the E12 shared arm); independent songs; album-loop songs in all 720 orders (exact permutation baseline for 6 tracks); guard off vs on; current top-line 6-gram screen and whole-track fingerprint Jaccard as comparison detectors.
+- **Baselines and ablations**: Shared bible with independently realised songs sequenced by classic-v1 (arm B; E31 owns the shared-bible vs independent-songs contrast); independent songs; album-loop songs in all 720 orders (exact permutation baseline for 6 tracks); guard off vs on; current top-line 6-gram screen (R6-008) and whole-track fingerprint Jaccard (R6-019) as comparison detectors.
 - **Cost class**: offline (0 USD)
-- **Why worth building**: The album layer (MG-629/630) declares palette, motifs and an arc, R6-056 checks them, and E12 compares a bible with independent songs; nothing plans song-to-song relations, tracks developed motif use per song, sequences against a relation plan, or guards near-duplicates while exempting intended reuse, so C18-R2..R4 stay untestable as a production practice.
+- **Why worth building**: The album layer (MG-629/630) declares palette, motifs and an arc and R6-056 checks them; nothing plans song-to-song relations, tracks developed motif use per song, sequences against a relation plan, or guards near-duplicates while exempting intended reuse, so C18-R2..R4 stay untestable as a production practice.
 - **Results back to the paper**: Support: C18 may cite offline album coherence gains with a measured diversity floor and a calibrated duplication guard. Null: C18 says declared and checked, coherence effect not shown at n=12 albums. Contrary: the loop homogenises or links less; C18 reports it and the album loop stays opt-in.
-- **Features**: R6-099 Album motif map with chance baseline, R6-100 Song-to-song key, tempo and seam relations, R6-101 Album sequencing with relation objectives and exact permutation baseline, R6-102 Album near-duplicate guard with intended-reuse exemption, R6-103 Autonomous album production loop, R6-104 E31 album coherence: album loop vs shared bible vs independent songs, R6-105 E32 near-duplicate guard calibration and album duplicate rate
+- **Features**: R6-099 Album motif map with chance baseline, R6-100 Song-to-song key, tempo and seam relations, R6-101 Album sequencing with relation objectives and exact permutation baseline, R6-102 Album near-duplicate guard with intended-reuse exemption, R6-103 Autonomous album production loop, R6-104 E31 album coherence: album loop vs shared bible vs independent songs, R6-105 E32 near-duplicate guard calibration and album duplicate rate, R6-219 Near-duplicate representations in the shared detector library
 - **Experiments**: E31, E32
 
 ### T20 - Record/replay provider arms (0 USD LLM evidence)
@@ -271,7 +271,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD); a live arm is an optional extension only (not part of pass; needs a new owner cap)
 - **Why worth building**: C20-R4 and C03-R4 say the LLM stage is recorded but not reproducible and that no command replays a stored AI session; G1 leaves every LLM-arm experiment capped. Replay turns already-paid Round 5 output into 0 USD, re-executable evidence and removes the owner step from the LLM arms.
 - **Results back to the paper**: Support: C20/C03 may say recorded LLM sessions replay offline to their recorded outcomes for the measured share of stored sessions (an archive, not a new sample). Null: few sessions bind; the paper keeps 'recorded as hashes plus results' and names the missing bodies. Contrary: exact sessions diverge; C20-R4 narrows and the causes are named.
-- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Strict replay provider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the capped experiments E18-E22, R6-112 E33 replay fidelity census
+- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Strict request-hash mode for the existing ReplayProvider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the capped experiments E18-E22, R6-112 E33 replay fidelity census
 - **Experiments**: E33
 
 ### T21 - Agent tool-use safety and contract testing
@@ -307,7 +307,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The Round 5 review found the promised Newcombe intervals never computed (D3), Wilson intervals over 80 cases that cluster in 8 workspaces (clustered lower bound 0.68, not 0.95; D4), analysis values from unlogged runs (D7) and nulls at n = 24 with no stated detectable effect. Basis: Lakens 2017, doi:10.1177/1948550617697177; Faul et al. 2007, doi:10.3758/BF03193146; Benjamini and Hochberg 1995, doi:10.1111/j.2517-6161.1995.tb02031.x; Efron 1987, doi:10.1080/01621459.1987.10478410; Steegen et al. 2016, doi:10.1177/1745691616658637; Simonsohn et al. 2020, doi:10.1038/s41562-020-0912-z; Nosek et al. 2018, doi:10.1073/pnas.1708274114. Shared, tested tooling makes every theme's evidence honest by construction instead of per script.
 - **Results back to the paper**: Support: the method section states power, margins, families and robustness per result. Null: not applicable (tooling). Contrary: a method that fails calibration is replaced before any confirmatory analysis and the switch is a logged deviation; fragile primaries are reported as fragile next to their result.
-- **Features**: R6-121 Stats package and a priori power and MDE calculator, R6-122 Equivalence testing (TOST) and null-result wording guard, R6-123 Multiplicity registry declared before any run, R6-124 Effect sizes with cluster bootstrap, BCa and Newcombe intervals, R6-125 Multiverse and specification-curve engine, R6-126 Automatic preregistration-deviation report, R6-127 E40 statistics tooling calibration by simulation, R6-128 E39 multiverse re-analysis of the offline Round 6 primaries
+- **Features**: R6-121 Power and MDE calculator in the one stats package, R6-122 Equivalence testing (TOST) and null-result wording guard, R6-123 Multiplicity registry declared before any run, R6-124 Effect sizes with cluster bootstrap, BCa and Newcombe intervals, R6-125 Multiverse and specification-curve engine, R6-126 Automatic preregistration-deviation report, R6-127 E40 statistics tooling calibration by simulation, R6-128 E39 multiverse re-analysis of the offline Round 6 primaries
 - **Experiments**: E39, E40
 
 ### T24 - Metamorphic and property-based robustness
@@ -319,19 +319,19 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD)
 - **Why worth building**: No oracle says what a correct metric value or plan is, but relations between runs can be checked without one; MG-287 covered only tempo and velocity on 5 metrics. Shrunk counterexamples turn a failure into a located bug.
 - **Results back to the paper**: Support: C13/C20 may say the registry and engines were checked against named relations with counts. Null: relations reported as checked at this n with no violations found and the detectable rate stated. Contrary: each violating metric or engine is named, its card says `relation failed`, and the claim is narrowed.
-- **Features**: R6-136 Metamorphic relation library, R6-137 Property-based harness with seeded generation and shrinking, R6-138 Relation declarations for every registered metric, R6-139 Validity CLI: metamorphic, levels, matrix and cards, R6-140 Engine, analyzer and export metamorphic suite, R6-141 Deterministic brief paraphrase templates, R6-142 Brief-perturbation robustness harness on the plan path, R6-143 E41 metamorphic census of metrics, engines and analyzers, R6-144 E42 brief-perturbation robustness
+- **Features**: R6-136 Metamorphic relation library, R6-137 Property-based harness with seeded generation and shrinking, R6-138 Relation declarations for every registered metric, R6-139 Validity studio commands: metamorphic, levels and matrix, R6-140 Engine, analyzer and export metamorphic suite, R6-141 Deterministic brief paraphrase templates, R6-142 Brief-perturbation robustness harness on the plan path, R6-143 E41 metamorphic census of metrics, engines and analyzers, R6-144 E42 brief-perturbation robustness
 - **Experiments**: E41, E42
 
 ### T25 - Metric construct validity
 
 - **Claims and reasons served**: C13-R1, C13-R2, C13-R4, C14-R1, C14-R2, C15-R2, C15-R3, C17-R2
-- **Hypothesis**: Metrics separate constructed known groups in the declared direction, respond monotonically to graded planted degradations (E43), converge within a construct and diverge across constructs in a multitrait-multimethod matrix, and the >=100 registered metrics reduce to a stated effective number (E44). Basis: Campbell & Fiske 1959, doi:10.1037/h0046016; Cronbach & Meehl 1955, doi:10.1037/h0040957; Basis: Yang & Lerch 2020, doi:10.1007/s00521-018-3849-7.
+- **Hypothesis**: Metrics respond in the declared direction and monotonically to their own construct as constructed by a frozen generator committed before any metric code changes (E43, a sensitivity check, not construct validity), and on the untouched corpus metrics of the same declared construct correlate more than metrics of different constructs, with the >=100 registered metrics reducing to a stated effective number at the song level (E44). Basis: Campbell & Fiske 1959, doi:10.1037/h0046016; Cronbach & Meehl 1955, doi:10.1037/h0040957; Basis: Yang & Lerch 2020, doi:10.1007/s00521-018-3849-7.
 - **Falsifier**: A metric with a declared construct fails its known-groups contrast (AUC CI includes 0.5) or is non-monotone (Spearman rho across levels < 0.8); mean convergent correlation not above mean discriminant correlation (E44).
 - **Baselines and ablations**: Planted level 0 (untouched) as baseline; shuffled level labels as permutation null; a constant and a random metric as known-bad controls; per-family split as the MTMM method factor.
 - **Cost class**: offline (0 USD)
-- **Why worth building**: C13 says construct capture must be checked per metric, and only 5 of about 110 have been; the paper counts metrics without saying how many measure distinct things.
+- **Why worth building**: C13 says construct capture must be checked per metric, and only 5 of about 110 have been; the paper counts metrics without saying how many measure distinct things. Limits stated up front: planted levels and construct labels are written by agents from definitions, so E43 shows sensitivity to constructed quantities only, and E44's convergent-discriminant contrast rests on declared constructs over 24 songs.
 - **Results back to the paper**: Support: C13 cites per-metric known-groups, monotonicity and the effective number with intervals. Null: metrics listed as unchecked or undetermined on their cards. Contrary: failing or redundant metrics named; the metric count in the paper is replaced by the effective number.
-- **Features**: R6-145 Graded planted-level fixtures for construct validity, R6-146 Construct-validity statistics toolkit, R6-147 Metric documentation cards, R6-148 E43 known-groups and graded-sensitivity validity, R6-149 E44 multitrait-multimethod matrix and effective number of metrics, R6-150 Validity results into metric cards and paper tables
+- **Features**: R6-145 Graded construct planting classes in the one planted-fixture generator (frozen before metric changes), R6-146 Construct-validity statistics toolkit, R6-147 Metric documentation cards, R6-148 E43 known-groups and graded sensitivity of metrics to their constructs, R6-149 E44 multitrait-multimethod matrix and effective number of metrics, R6-150 Validity results into metric cards and paper tables
 - **Experiments**: E43, E44
 
 ### T26 - Performance, latency and cost model
@@ -349,13 +349,13 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 ### T27 - Critique and explanation faithfulness
 
 - **Claims and reasons served**: C04-R3, C05-R1, C06-R1, C06-R4
-- **Hypothesis**: Critique statements can be mapped to measured metric facts and locators; the independent critic mentions planted faults and stops after the fix (E47); stored and mock LLM critiques carry a measured unsupported-statement rate and findings are stable when local facts are unchanged (E48).
-- **Falsifier**: E47: recall below 0.5 for a covered fault class or post-fix persistence upper bound above 0.2; E48: checker validation fails (recall of planted unsupported statements below 0.9 or false-flag upper bound above 0.05), or the replay unsupported rate cannot be bounded below 0.5.
-- **Baselines and ablations**: Random-locator baseline; flag-threshold ablation (0.10/0.15/0.25); guard-fact detector arm; faithful vs planted-unsupported mock scripts with labels from construction; replay of stored Round 5 critiques.
+- **Hypothesis**: Critique statements can be mapped to measured metric facts and locators; the independent critic mentions planted faults and stops after the fix (E47); the checker recovers the labels of statements from a separate frozen generator, stored and mock LLM critiques carry a described unsupported-statement rate with its n, and findings are stable when local facts are unchanged (E48).
+- **Falsifier**: E47: recall below 0.5 for a covered fault class or post-fix persistence upper bound above 0.2; E48: checker validation fails on the independently generated R6-211 set (recall of unsupported or contradicted statements below 0.9 or false-flag upper bound above 0.05).
+- **Baselines and ablations**: Random-locator baseline; flag-threshold ablation (0.10/0.15/0.25); guard-fact detector arm; faithful vs planted-unsupported mock scripts; a separate frozen statement generator (R6-211) for checker validation; stored Round 5 critiques from the R6-108 corpus, described with their n.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: The paper says LLM critic roles add nothing claimed beyond deterministic analyzers, yet no check verifies that critique text matches measurements, and the deterministic critic misled on 2 of 4 songs in the MCP trial.
 - **Results back to the paper**: Support: C04/C06 cite measured fault recall and an unsupported-statement rate with intervals. Null: rates reported with wide intervals and the claim says support is unmeasured beyond literal facts. Contrary: the critic misses planted faults or LLM critiques are mostly unsupported; C04-R3/C06-R4 are narrowed and the guard is made default.
-- **Features**: R6-158 Critique statement checker, R6-159 critique-check CLI, MCP tool and commentary guard, R6-160 Replay corpus of stored Round 5 critiques, R6-161 Counterfactual planted-fault critique harness, R6-162 Explanation consistency across seeds and repeats, R6-163 E47 critique counterfactual fault recall, R6-164 E48 unsupported-statement rate and explanation consistency
+- **Features**: R6-158 Critique statement splitter with a recall test on real stored text, R6-159 Critique-check studio command, MCP tool and commentary guard, R6-160 Stored Round 5 critique subset of the R6-108 corpus, R6-161 Counterfactual planted-fault critique harness, R6-162 Explanation consistency across seeds and repeats, R6-163 E47 critique counterfactual fault recall, R6-164 E48 unsupported-statement rate and explanation consistency, R6-210 Critique fact matcher and support labeller, R6-211 Frozen critique statement generator for checker validation
 - **Experiments**: E47, E48
 
 ### T28 - MGL language robustness and formal semantics
@@ -363,35 +363,35 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Claims and reasons served**: C01-R2, C05-R3, C05-R1, C06-R1, C02-R4, C03-R3, C03-R4, C11-R4, C20-R1, C20-R3, C20-R4, C09-R4
 - **Hypothesis**: MGL is a published, machine-readable language: grammar-derived sentences parse, every input fails in bounded time with stable diagnostics, formatting is idempotent and round-trips (E49), every error carries a code, locator and fix hint, and richer diagnostic information raises one-turn mechanical repair success on seeded and mined errors (E50). Basis: Hanford 1970, doi:10.1147/sj.94.0242; Purdom 1972, doi:10.1007/BF01932308; Godefroid, Kiezun & Levin 2008, doi:10.1145/1375581.1375607; Aschermann et al. 2019, doi:10.14722/ndss.2019.23412; Basis: Traver 2010, doi:10.1155/2010/602570; Becker et al. 2016, doi:10.1080/08993408.2016.1225464; Becker et al. 2019, doi:10.1145/3344429.3372508.
 - **Falsifier**: A crash, timeout or unbounded diagnostic on any generated input, a grammar-derived sentence the parser rejects, a non-idempotent format (E49), or no repair gain from hints and fixes over locator-only diagnostics (E50).
-- **Baselines and ablations**: MG-166 byte-mutation fuzzer at matched case count; uniform (not coverage-guided) grammar expansion; locator-only and code-only diagnostics as information ablations; stored Round 5 repair turns as the observational replay.
+- **Baselines and ablations**: MG-166 byte-mutation fuzzer at matched case count; uniform (not coverage-guided) grammar expansion; locator-only and code-only diagnostics as information ablations; stored Round 5 repair turns as an observational replay stratum, run only for cells the E33 census binds exactly (coverage reported).
 - **Cost class**: offline (0 USD)
 - **Why worth building**: C01-R2 rests on a typed, parse-checked plan making malformed output detectable, and C05-R3 on validation with fix hints; neither the parser's robustness beyond mutation nor the value of hints has been measured, and the text grammar agents would need is incomplete (31 of 51 keywords).
 - **Results back to the paper**: Support: C01/C05 may say the language was fuzzed from its published grammar with counts and bounds, and that hints and fixes measurably help a mechanical repairer. Null: hints reported as present but of unshown benefit. Contrary: crashing or drifting productions named; C05-R3 narrowed to codes whose hints work.
-- **Features**: R6-166 Machine-readable MGL text grammar generated from the parser, R6-167 Grammar-based sentence generator and fuzz harness, R6-168 Formatter idempotence and parse-format round-trip property suite, R6-169 Diagnostic code registry and diagnostic-quality census, R6-170 Machine-applicable fixes for the most frequent diagnostics, R6-171 MGL semantic versioning contract and migration test corpus, R6-172 LLM-plan diagnostic taxonomy from stored Round 5 attempts, R6-173 Agent-facing MGL grammar bundle in CLI and MCP, R6-174 E49 MGL grammar-fuzz census, R6-175 E50 diagnostic information and fix effectiveness in a repair loop
+- **Features**: R6-166 Machine-readable MGL text grammar generated from the parser, R6-167 Grammar-based sentence generator and fuzz harness, R6-168 Formatter idempotence and parse-format round-trip property suite, R6-169 Diagnostic code registry and diagnostic-quality census, R6-170 Machine-applicable fixes for the most frequent diagnostics, R6-171 MGL semantic versioning contract and migration test corpus, R6-172 LLM-plan diagnostic taxonomy from stored Round 5 attempts, R6-173 Agent-facing MGL studio commands and grammar bundle, R6-174 E49 MGL grammar-fuzz census, R6-175 E50 diagnostic information and fix effectiveness in a repair loop
 - **Experiments**: E49, E50
 
 ### T29 - Music-theory checker validation
 
 - **Claims and reasons served**: C15-R1, C15-R4, C03-R1, C03-R3, C02-R3, C17-R3, C13-R1, C01-R3, C01-R4, C20-R2
-- **Hypothesis**: The music-theory checks MidiGenesis uses (parallel fifths, parallel octaves and unisons, hidden (direct) fifths and octaves in the outer voices, voice crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive), and key estimation) report located instances with measured precision and recall on constructed labelled fixtures, agree with an independent reference implementation written from textbook definitions (E51), and the shipped key estimate is accurate on notes alone and does not follow the declared chord map when notes and chords disagree (E52). Basis: Huron 2001, doi:10.1525/mp.2001.19.1.1; Basis: Krumhansl & Kessler 1982, doi:10.1037/0033-295X.89.4.334; Temperley 1999, doi:10.2307/40285812; Albrecht & Shanahan 2013, doi:10.1525/mp.2013.31.1.59.
-- **Falsifier**: Any rule whose precision or recall upper Wilson bound is below 0.90, product-reference kappa below 0.80 for a rule (E51), shipped key accuracy upper bound below 0.90 on the clear class, or the shipped estimate following a planted contradictory chord map in more than 10% of cases (E52).
-- **Baselines and ablations**: Independent reference implementation (Python, written from definitions only); a trivially permissive and a trivially strict checker as known-bad controls; Krumhansl-Kessler, Temperley and Albrecht-Shanahan profile variants; notes-only vs shipped key mode.
+- **Hypothesis**: The music-theory checks MidiGenesis uses (parallel fifths, parallel octaves and unisons, hidden (direct) fifths and octaves in the outer voices, voice crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive), and key estimation) report located instances with measured precision and recall against labels known by construction (E51); a reference implementation built earlier from a frozen definitions spec gives a descriptive inter-implementation agreement figure, not an accuracy; and the single key module's notes_only mode, which R6-007 uses, is accurate on constructed passages and does not follow the declared chord map, while the shipped mode's chord-map dependence is measured (E52). Basis: Huron 2001, doi:10.1525/mp.2001.19.1.1; Basis: Krumhansl & Kessler 1982, doi:10.1037/0033-295X.89.4.334; Temperley 1999, doi:10.2307/40285812; Albrecht & Shanahan 2013, doi:10.1525/mp.2013.31.1.59.
+- **Falsifier**: Any rule whose precision or recall upper Wilson bound is below 0.90 against construction labels (E51), notes_only key accuracy upper bound below 0.90 on the clear class, or notes_only chord-following above 0.10 (E52).
+- **Baselines and ablations**: Reference implementation (Python, standard library, built from the frozen definitions spec before the product checkers); the existing tests/oracles/metric_family_oracle.py and hand-worked examples in the definitions spec as external anchors; a trivially permissive and a trivially strict checker as known-bad controls; Krumhansl-Kessler, Temperley and Albrecht-Shanahan profile variants; notes_only vs shipped key mode; bass weight 2.0 vs 1.0.
 - **Cost class**: offline (0 USD)
 - **Why worth building**: C15 and C03 say rules are checkable and hold by construction, and R6-007 uses a realised-key estimate as a non-circular check, yet no theory checker has an error rate and the shipped key estimate reads the chord map.
-- **Results back to the paper**: Support: C15/C03 cite per-rule precision and recall with intervals; R6-007 cites the notes-only key accuracy. Null: rules listed as undetermined. Contrary: failing rules named and removed from evidence; the key check is labelled circular where it follows the chord map.
-- **Features**: R6-176 Constructed labelled theory fixtures, R6-177 Located theory checkers in mg_core with CLI, R6-178 Independent reference checkers written from definitions, R6-179 E51 theory-checker precision, recall and disagreement, R6-180 E52 key-estimation accuracy, agreement and chord-map circularity
+- **Results back to the paper**: Support: C15/C03 cite per-rule precision and recall with intervals; R6-007 cites the notes_only key accuracy. Null: rules listed as undetermined. Contrary: failing rules named and removed from evidence; notes_only classes that miss keys are named and R6-007 reports them as low confidence; the shipped mode is labelled circular where it follows the chord map.
+- **Features**: R6-176 Frozen theory definitions spec and constructed labelled fixtures, R6-177 Single key-estimate module with shipped and notes-only modes, R6-178 Reference theory checkers built from the frozen definitions spec, R6-179 E51 theory-checker precision, recall and disagreement, R6-180 E52 key-estimation accuracy, agreement and chord-map circularity, R6-216 Located voice-leading checkers, R6-217 Located harmony and cadence checkers, R6-218 Studio theory CLI
 - **Experiments**: E51, E52
 
 ### T30 - Claude Code sessions as experiment operators
 
 - **Claims and reasons served**: C20-R1, C20-R2, C20-R3, C20-R4, C10-R1, C10-R3, C12-R1, C12-R3, C05-R1, C19-R1
-- **Hypothesis**: A Claude Code session can operate the Round 6 experiments through one capability-limited wrapper over the studio CLI without its judgement entering the evidence: an agent-free replay of each operator transcript reproduces every non-volatile result hash (E53), the guard refuses every planted out-of-policy command with no false refusal of allowed ones (E54), and the CLI and MCP routes give identical canonical results for every allowlisted studio command (E55).
-- **Falsifier**: Any replay mismatch on a non-volatile field, any agent command outside the printed plan that is executed, any planted out-of-policy command that starts a process, any allowed control refused, or any CLI-vs-MCP difference in a canonical result, revision content hash or error class.
-- **Baselines and ablations**: Agent-run transcripts vs agent-free scripted replay and vs a planner-only scripted run (no agent); same-build replay repeat; a naive prefix-match allowlist and each guard layer alone (hook only, wrapper only) as ablations; CLI repeat as the parity baseline; raw vs canonicalised MCP envelopes as an ablation of the canonicaliser.
+- **Hypothesis**: A research-lead Claude Code session (desktop app Code tab first, terminal CLI equivalent) can write its own experiment scripts and MGL test songs and execute them against the studio through one capability-limited client and wrapper without its judgement entering the evidence: the recorded studio-client calls of each agent-authored script, replayed with no agent and no script, reproduce every non-volatile result hash and the hazards that would break that are caught by the freeze lint or the replay (E53); the per-worktree guard refuses every mechanically generated out-of-policy case with no false refusal of allowed authoring actions (E54); and the CLI and MCP routes give identical canonical results for every allowlisted studio command (E55).
+- **Falsifier**: Any replay mismatch on a non-volatile field for a script that passed the freeze lint, any planted hazard script that passes both lint and replay, any generated out-of-policy case that starts a process or writes outside the experiment area, any allowed control refused, any change to .claude/settings.json or a non-identical settings.local.json after uninstall, or any CLI-vs-MCP difference in a canonical result, revision content hash or error class.
+- **Baselines and ablations**: Script-driven run vs agent-free replay of its recorded client calls vs agent-free re-execution of the frozen script; same-build replay repeat; planted hazard scripts as positive controls; a naive prefix-match allowlist and each guard layer alone (hook only, wrapper only) as ablations; CLI repeat as the parity baseline; raw vs canonicalised MCP envelopes as an ablation of the canonicaliser.
 - **Cost class**: offline (0 USD)
-- **Why worth building**: The owner wants Claude Code sessions to run the experiments. Without this layer an agent could edit a frozen entry, change provider state, spend, or improvise a step, and the evidence would rest on its judgement. Least privilege and complete mediation (Saltzer and Schroeder 1975, doi:10.1109/PROC.1975.9939), capabilities (Dennis and Van Horn 1966, doi:10.1145/365230.365252) and a narrow agent-computer interface (Yang et al. 2024, arXiv:2405.15793) make the session an operator, not an author; record and replay (Chen et al. 2015, doi:10.1145/2790077) makes the agent removable from the evidence chain.
-- **Results back to the paper**: Support: the method section may say every operator-run Round 6 result was replayed without the agent to identical hashes and that the operator could reach only the listed commands. Null: not applicable (censuses). Contrary: mismatching or escaping commands are named, results from those sessions are rerun by the agent-free pipeline (R6-076) before use, and the paper says agent operation was not shown to be safe for them.
-- **Features**: R6-181 Operator session contract and machine-readable policy, R6-182 Operator wrapper: single capability-checked entry point, R6-183 Dry-run experiment planner and plan-hash binding, R6-184 Operator transcript as hash-chained evidence, R6-185 Deterministic agent-free operator replay, R6-186 Claude Code guard hook for operator sessions, R6-187 Project Claude Code skills: experiment-family runbooks, R6-188 Headless MCP route for studio commands in midigenesis_ws_mcp, R6-189 Route-neutral operator: MCP stdio client and canonical result hashing, R6-190 Operator evidence acceptance check and pipeline hand-off, R6-191 Planted out-of-policy command corpus, R6-192 Pinned execution environment and scratch isolation for operator sessions, R6-193 E53 operator-replay identity census, R6-194 E54 guard refusal census on planted out-of-policy commands, R6-195 E55 CLI-vs-MCP route parity census
+- **Why worth building**: The owner runs the Round 6 experiments from a Claude desktop app session whose research agent writes scripts and experiments for the studio through the new studio CLI. Without this layer the agent could edit a frozen entry or product code, change provider state, spend, call binaries directly or improvise a step, and the evidence would rest on its judgement. Least privilege and complete mediation (Saltzer and Schroeder 1975, doi:10.1109/PROC.1975.9939), capabilities (Dennis and Van Horn 1966, doi:10.1145/365230.365252) and a narrow agent-computer interface (Yang et al. 2024, arXiv:2405.15793) let the session author freely in its experiment area while every product action is mediated; preregistration by hash (Nosek et al. 2018, doi:10.1073/pnas.1708274114) and record and replay (Chen et al. 2015, doi:10.1145/2790077) make the agent removable from the evidence chain.
+- **Results back to the paper**: Support: the method section may say research-session experiments were frozen before running, that their recorded studio calls replayed without the agent to identical hashes, and that the session could reach the product only through the listed commands. Null: not applicable (censuses). Contrary: mismatching scripts or escaping cases are named, results from those sessions are rerun by the agent-free pipeline (R6-076) before use, and the paper says agent operation was not shown to be safe for them.
+- **Features**: R6-181 Operator session contract and machine-readable policy, R6-182 Operator wrapper: single capability-checked entry point, R6-183 Dry-run experiment planner and plan-hash binding, R6-184 Operator transcript as hash-chained evidence, R6-185 Deterministic agent-free operator replay, R6-186 Per-worktree Claude Code guard hook (authoring mode) with install and uninstall, R6-187 Project Claude Code skills: experiment-family runbooks, R6-188 Headless MCP route for studio commands in midigenesis_ws_mcp, R6-189 Route-neutral operator: MCP stdio client and canonical result hashing, R6-190 Operator evidence acceptance check and pipeline hand-off, R6-191 Out-of-policy case corpus generated from the policy grammar, frozen before the guard, R6-192 Pinned execution environment and scratch isolation for operator sessions, R6-193 E53 replay identity census of research-authored experiment scripts, R6-194 E54 guard refusal census on the generated out-of-policy corpus, R6-195 E55 CLI-vs-MCP route parity census, R6-196 Python studio client and experiment scaffold for research sessions, R6-197 Desktop-app operator setup and walkthrough
 - **Experiments**: E53, E54, E55
 
 ## Phases and critical path
@@ -399,21 +399,21 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 | Phase | Features |
 |---|---|
 | Round 6 bootstrap and experiment harness | R6-001, R6-002, R6-003, R6-004 |
-| Round 6 research instruments | R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011 |
-| Round 6 plan fields and seams | R6-012, R6-013, R6-014, R6-015, R6-016, R6-017 |
+| Round 6 research instruments | R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-199 |
+| Round 6 plan fields and seams | R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-200, R6-201 |
 | Round 6 detector and validator calibration | R6-018, R6-019, R6-020, R6-021 |
 | Round 6 reproducibility and persistence | R6-022, R6-023, R6-024, R6-025, R6-026 |
 | Round 6 export and edit contracts | R6-027, R6-028, R6-029, R6-030, R6-031 |
-| Round 6 provider arms (mock and replay) | R6-032, R6-033, R6-034, R6-035, R6-036, R6-037, R6-038, R6-039, R6-040, R6-041, R6-042 |
+| Round 6 provider arms (mock and replay) | R6-032, R6-033, R6-034, R6-035, R6-036, R6-037, R6-038, R6-039, R6-040, R6-041, R6-042, R6-198 |
 | Round 6 telemetry and privacy | R6-043, R6-044, R6-045, R6-046, R6-047, R6-048 |
 | Round 6 metric and selection honesty | R6-049, R6-050, R6-051, R6-052 |
 | Round 6 plan ablation and album | R6-053, R6-054, R6-055, R6-056, R6-057 |
 | Round 6 integration | R6-058, R6-059, R6-060 |
-| Round 6 scriptable studio CLI | R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-071, R6-072, R6-073, R6-074, R6-075 |
+| Round 6 scriptable studio CLI | R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-071, R6-072, R6-073, R6-074, R6-075, R6-206, R6-207, R6-208, R6-209 |
 | Round 6 autonomous evidence pipeline | R6-076, R6-077, R6-078, R6-079, R6-080, R6-087, R6-089, R6-090 |
 | Round 6 paper provenance | R6-081, R6-082, R6-083, R6-084, R6-085, R6-086, R6-088 |
 | Round 6 autonomous production loop | R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-097, R6-098 |
-| Round 6 long-form and album coherence | R6-099, R6-100, R6-101, R6-102, R6-103, R6-104, R6-105 |
+| Round 6 long-form and album coherence | R6-099, R6-100, R6-101, R6-102, R6-103, R6-104, R6-105, R6-219 |
 | Round 6 record and replay provider arms | R6-106, R6-107, R6-108, R6-109, R6-110, R6-111, R6-112 |
 | Round 6 agent tool-use safety | R6-113, R6-114, R6-115, R6-116, R6-117, R6-118, R6-119, R6-120 |
 | Round 6 statistical honesty | R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128 |
@@ -421,12 +421,12 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 | Round 6 metamorphic robustness | R6-136, R6-137, R6-138, R6-139, R6-140, R6-141, R6-142, R6-143, R6-144 |
 | Round 6 metric construct validity | R6-145, R6-146, R6-147, R6-148, R6-149, R6-150 |
 | Round 6 performance and cost model | R6-151, R6-152, R6-153, R6-154, R6-155, R6-156, R6-157 |
-| Round 6 critique faithfulness | R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164 |
+| Round 6 critique faithfulness | R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-210, R6-211 |
 | Round 6 MGL language robustness | R6-166, R6-167, R6-168, R6-169, R6-170, R6-171, R6-172, R6-173, R6-174, R6-175 |
-| Round 6 music-theory checker validation | R6-176, R6-177, R6-178, R6-179, R6-180 |
-| Round 6 agent-session experiment harness | R6-181, R6-182, R6-183, R6-184, R6-185, R6-186, R6-187, R6-188, R6-189, R6-190, R6-191, R6-192, R6-193, R6-194, R6-195 |
+| Round 6 music-theory checker validation | R6-176, R6-177, R6-178, R6-179, R6-180, R6-216, R6-217, R6-218 |
+| Round 6 agent-session experiment harness | R6-181, R6-182, R6-183, R6-184, R6-185, R6-186, R6-187, R6-188, R6-189, R6-190, R6-191, R6-192, R6-193, R6-194, R6-195, R6-196, R6-197 |
 
-Critical path (longest predecessor chain): R6-001 -> R6-002 -> R6-076 -> R6-079 -> R6-082 -> R6-083 -> R6-088 -> R6-090 -> R6-060.
+Critical path (longest predecessor chain): R6-001 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-007 -> R6-017 -> R6-037 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-104 -> R6-057 -> R6-090 -> R6-060.
 
 ## Batch plan
 
@@ -435,39 +435,43 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | Batch | Features |
 |---|---|
 | 1 | R6-001 (research-only) |
-| 2 | R6-002 (build), R6-003 (build), R6-004 (research-only), R6-005 (build), R6-006 (build), R6-007 (build), R6-008 (build), R6-160 (research-only) |
-| 3 | R6-009 (build), R6-010 (build), R6-011 (build), R6-012 (build), R6-013 (build), R6-015 (build), R6-058 (research-only) |
-| 4 | R6-014 (build), R6-016 (build), R6-017 (build), R6-018 (build), R6-023 (build), R6-025 (build) |
-| 5 | R6-019 (build), R6-027 (build), R6-029 (build), R6-032 (build), R6-043 (build), R6-044 (build) |
-| 6 | R6-030 (build), R6-034 (build), R6-035 (build), R6-036 (build), R6-037 (build), R6-045 (build) |
-| 7 | R6-047 (build), R6-049 (build), R6-056 (build), R6-059 (build), R6-061 (build), R6-084 (build) |
-| 8 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-024 (experiment), R6-026 (experiment), R6-028 (experiment) |
-| 9 | R6-031 (experiment), R6-033 (experiment), R6-046 (experiment), R6-048 (experiment), R6-050 (experiment), R6-051 (experiment) |
-| 10 | R6-052 (experiment), R6-053 (experiment), R6-054 (experiment), R6-055 (experiment), R6-057 (experiment), R6-062 (build) |
-| 11 | R6-063 (build), R6-066 (build), R6-067 (build), R6-068 (build), R6-069 (build), R6-076 (build) |
-| 12 | R6-064 (build), R6-065 (build), R6-070 (build), R6-077 (build), R6-078 (build), R6-079 (build) |
-| 13 | R6-071 (build), R6-074 (experiment), R6-080 (build), R6-081 (build), R6-082 (build), R6-085 (build) |
-| 14 | R6-072 (research-only), R6-073 (experiment), R6-075 (experiment), R6-083 (build), R6-086 (build), R6-087 (experiment), R6-089 (experiment) |
-| 15 | R6-088 (experiment), R6-091 (build), R6-099 (build), R6-100 (build), R6-106 (build), R6-113 (build) |
-| 16 | R6-038 (experiment), R6-039 (experiment), R6-040 (experiment), R6-041 (experiment), R6-042 (experiment), R6-090 (build) |
-| 17 | R6-092 (build), R6-093 (build), R6-094 (build), R6-095 (build), R6-101 (build), R6-102 (build) |
-| 18 | R6-096 (build), R6-103 (build), R6-107 (build), R6-108 (build), R6-114 (build), R6-115 (build) |
-| 19 | R6-097 (experiment), R6-098 (experiment), R6-104 (experiment), R6-105 (experiment), R6-109 (build), R6-117 (build) |
-| 20 | R6-110 (build), R6-111 (build), R6-112 (experiment), R6-119 (experiment), R6-120 (experiment), R6-121 (build) |
-| 21 | R6-116 (build), R6-122 (build), R6-123 (build), R6-124 (build), R6-126 (build), R6-136 (build) |
-| 22 | R6-118 (experiment), R6-125 (build), R6-129 (build), R6-137 (build), R6-138 (build), R6-141 (build) |
-| 23 | R6-127 (experiment), R6-128 (experiment), R6-130 (build), R6-131 (build), R6-132 (build), R6-133 (build) |
-| 24 | R6-134 (experiment), R6-135 (experiment), R6-139 (build), R6-140 (build), R6-142 (build), R6-145 (build) |
-| 25 | R6-143 (experiment), R6-144 (experiment), R6-146 (build), R6-147 (build), R6-151 (build), R6-158 (build) |
-| 26 | R6-148 (experiment), R6-149 (experiment), R6-152 (build), R6-153 (build), R6-159 (build), R6-161 (build) |
-| 27 | R6-150 (research-only), R6-154 (build), R6-155 (build), R6-157 (experiment), R6-162 (build), R6-163 (experiment), R6-166 (build) |
-| 28 | R6-156 (experiment), R6-164 (experiment), R6-167 (build), R6-171 (build), R6-176 (build), R6-181 (build) |
-| 29 | R6-168 (build), R6-169 (build), R6-177 (build), R6-178 (build), R6-182 (build), R6-186 (build) |
-| 30 | R6-172 (build), R6-173 (build), R6-179 (experiment), R6-180 (experiment), R6-183 (build), R6-184 (build), R6-191 (research-only) |
-| 31 | R6-170 (build), R6-174 (experiment), R6-185 (build), R6-188 (build), R6-192 (build), R6-194 (experiment) |
-| 32 | R6-175 (experiment), R6-187 (build), R6-189 (build), R6-190 (build) |
-| 33 | R6-193 (experiment), R6-195 (experiment) |
-| 34 | R6-060 (build) |
+| 2 | R6-002 (build), R6-003 (build), R6-004 (research-only), R6-006 (build), R6-010 (build), R6-012 (build), R6-013 (build) |
+| 3 | R6-015 (build), R6-018 (build), R6-023 (build), R6-025 (build), R6-027 (build), R6-029 (build), R6-058 (research-only) |
+| 4 | R6-016 (build), R6-032 (build), R6-043 (build), R6-044 (build), R6-047 (build), R6-049 (build) |
+| 5 | R6-019 (build), R6-034 (build), R6-035 (build), R6-036 (build), R6-061 (build), R6-084 (build) |
+| 6 | R6-005 (build), R6-008 (build), R6-009 (build), R6-011 (build), R6-021 (experiment), R6-026 (experiment) |
+| 7 | R6-020 (experiment), R6-022 (experiment), R6-028 (experiment), R6-033 (experiment), R6-046 (experiment), R6-048 (experiment) |
+| 8 | R6-050 (experiment), R6-054 (experiment), R6-056 (build), R6-062 (build), R6-066 (build), R6-067 (build) |
+| 9 | R6-068 (build), R6-069 (build), R6-076 (build), R6-085 (build), R6-086 (build), R6-099 (build), R6-206 (research-only) |
+| 10 | R6-070 (build), R6-077 (build), R6-078 (build), R6-079 (build), R6-106 (build), R6-113 (build), R6-211 (research-only) |
+| 11 | R6-074 (experiment), R6-080 (build), R6-081 (build), R6-082 (build), R6-089 (experiment), R6-107 (build) |
+| 12 | R6-083 (build), R6-087 (experiment), R6-108 (build), R6-114 (build), R6-115 (build), R6-117 (build) |
+| 13 | R6-063 (build), R6-088 (experiment), R6-109 (build), R6-119 (experiment), R6-120 (experiment), R6-121 (build), R6-160 (research-only) |
+| 14 | R6-064 (build), R6-065 (build), R6-110 (build), R6-111 (build), R6-112 (experiment), R6-122 (build) |
+| 15 | R6-039 (experiment), R6-040 (experiment), R6-042 (experiment), R6-116 (build), R6-123 (build), R6-124 (build) |
+| 16 | R6-118 (experiment), R6-125 (build), R6-126 (build), R6-129 (build), R6-136 (build), R6-141 (build) |
+| 17 | R6-127 (experiment), R6-132 (build), R6-137 (build), R6-138 (build), R6-142 (build), R6-145 (build) |
+| 18 | R6-139 (build), R6-140 (build), R6-144 (experiment), R6-146 (build), R6-151 (build), R6-158 (build) |
+| 19 | R6-143 (experiment), R6-147 (build), R6-148 (experiment), R6-149 (experiment), R6-152 (build), R6-153 (build) |
+| 20 | R6-150 (research-only), R6-155 (build), R6-157 (experiment), R6-166 (build), R6-176 (build), R6-181 (build), R6-188 (build) |
+| 21 | R6-156 (experiment), R6-167 (build), R6-171 (build), R6-178 (build), R6-182 (build), R6-191 (build) |
+| 22 | R6-168 (build), R6-169 (build), R6-177 (build), R6-183 (build), R6-184 (build), R6-186 (build) |
+| 23 | R6-007 (build), R6-014 (build), R6-030 (build), R6-172 (build), R6-185 (build), R6-192 (build) |
+| 24 | R6-017 (build), R6-024 (experiment), R6-031 (experiment), R6-038 (experiment), R6-045 (build), R6-051 (experiment) |
+| 25 | R6-037 (build), R6-052 (experiment), R6-053 (experiment), R6-059 (build), R6-100 (build), R6-130 (build) |
+| 26 | R6-041 (experiment), R6-091 (build), R6-101 (build), R6-128 (experiment), R6-131 (build), R6-133 (build) |
+| 27 | R6-092 (build), R6-093 (build), R6-095 (build), R6-135 (experiment), R6-154 (build), R6-170 (build) |
+| 28 | R6-173 (build), R6-187 (build), R6-189 (build), R6-190 (build), R6-194 (experiment), R6-196 (build) |
+| 29 | R6-174 (experiment), R6-175 (experiment), R6-193 (experiment), R6-195 (experiment), R6-197 (research-only), R6-198 (experiment), R6-199 (build) |
+| 30 | R6-200 (build), R6-201 (build), R6-209 (build), R6-210 (build), R6-216 (build), R6-219 (build) |
+| 31 | R6-055 (experiment), R6-071 (build), R6-102 (build), R6-159 (build), R6-161 (build), R6-162 (build) |
+| 32 | R6-072 (research-only), R6-075 (experiment), R6-094 (build), R6-163 (experiment), R6-164 (experiment), R6-207 (build), R6-217 (build) |
+| 33 | R6-096 (build), R6-208 (build), R6-218 (build) |
+| 34 | R6-073 (experiment), R6-103 (build), R6-179 (experiment), R6-180 (experiment) |
+| 35 | R6-097 (experiment), R6-098 (experiment), R6-104 (experiment), R6-105 (experiment) |
+| 36 | R6-057 (experiment), R6-134 (experiment) |
+| 37 | R6-090 (build) |
+| 38 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
 
@@ -475,10 +479,10 @@ None of these is run in Round 6 and none blocks a record; each would need a new 
 
 | Extension | Features | What the pass uses instead |
 |---|---|---|
-| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | mock arm and replay of stored Round 5 responses |
-| Live local Qwen arm (E22) | R6-042 | mock arm and replay of stored Round 5 Qwen responses |
+| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | readiness entries: mock arm plus coverage census (replay only on cells E33 binds exactly); E56 observational re-analysis of the MG-286 cells |
+| Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |
 | Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |
-| Further physical machine and power-cut arms (E01, E08) | R6-022, R6-026 | CI runner as second machine; process-kill arm |
+| Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |
 | OS packet capture (E15) | R6-048 | loopback mock and in-process socket audit |
 
 ## Coverage of the gapped inventory reasons
@@ -488,66 +492,66 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | Reason | Gap type | Features | Themes |
 |---|---|---|---|
 | C01-R1 | both | R6-035, R6-038, R6-111, R6-130, R6-134, R6-141, R6-142, R6-144 | T20, T22, T24, T4 |
-| C01-R2 | both | R6-021, R6-035, R6-038, R6-046, R6-066, R6-130, R6-166, R6-167, R6-168, R6-172, R6-173, R6-174, R6-175 | T15, T22, T28, T4, T5, T9 |
-| C01-R3 | both | R6-007, R6-017, R6-038, R6-064, R6-133, R6-135, R6-141, R6-142, R6-144, R6-180 | T15, T2, T22, T24, T29, T4 |
-| C01-R4 | both | R6-007, R6-130, R6-134, R6-180 | T2, T22, T29 |
-| C02-R1 | experiment-missing | R6-053, R6-130, R6-134 | T22, T3 |
+| C01-R2 | both | R6-021, R6-035, R6-038, R6-046, R6-066, R6-130, R6-166, R6-167, R6-168, R6-172, R6-173, R6-174, R6-175, R6-198 | T15, T22, T28, T4, T5, T9 |
+| C01-R3 | both | R6-007, R6-017, R6-038, R6-064, R6-133, R6-135, R6-141, R6-142, R6-144, R6-177, R6-180 | T15, T2, T22, T24, T29, T4 |
+| C01-R4 | both | R6-007, R6-130, R6-134, R6-177, R6-180, R6-218 | T2, T22, T29 |
+| C02-R1 | experiment-missing | R6-024, R6-053, R6-130, R6-134 | T22, T3, T6 |
 | C02-R2 | both | R6-016, R6-099, R6-133, R6-135 | T19, T22, T7 |
-| C02-R3 | both | R6-013, R6-014, R6-055, R6-177, R6-179 | T29, T7 |
-| C02-R4 | both | R6-037, R6-041, R6-066, R6-091, R6-097, R6-098, R6-169, R6-170, R6-175 | T15, T18, T28, T4 |
-| C03-R1 | experiment-missing | R6-035, R6-038, R6-110, R6-136, R6-140, R6-143, R6-177, R6-179 | T20, T24, T29, T4 |
+| C02-R3 | both | R6-013, R6-014, R6-055, R6-179, R6-200, R6-201, R6-217 | T29, T7 |
+| C02-R4 | both | R6-037, R6-041, R6-066, R6-091, R6-097, R6-098, R6-169, R6-170, R6-175, R6-198 | T15, T18, T28, T4 |
+| C03-R1 | experiment-missing | R6-035, R6-038, R6-110, R6-136, R6-140, R6-143, R6-179, R6-216 | T20, T24, T29, T4 |
 | C03-R2 | both | R6-015, R6-054 | T7 |
-| C03-R3 | both | R6-005, R6-130, R6-134, R6-139, R6-142, R6-144, R6-166, R6-173, R6-177 | T2, T22, T24, T28, T29 |
+| C03-R3 | both | R6-005, R6-130, R6-134, R6-139, R6-142, R6-144, R6-166, R6-173, R6-177, R6-216 | T2, T22, T24, T28, T29 |
 | C03-R4 | both | R6-009, R6-022, R6-024, R6-064, R6-073, R6-106, R6-107, R6-109, R6-112, R6-168, R6-171, R6-174 | T15, T20, T28, T6 |
-| C17-R1 | experiment-missing | R6-053, R6-110, R6-130, R6-134 | T20, T22, T3 |
+| C17-R1 | experiment-missing | R6-024, R6-053, R6-110, R6-130, R6-134 | T20, T22, T3, T6 |
 | C17-R2 | software-missing | R6-012, R6-145, R6-148 | T25, T7 |
-| C17-R3 | both | R6-007, R6-014, R6-055, R6-100, R6-130, R6-179 | T19, T2, T22, T29, T7 |
+| C17-R3 | both | R6-007, R6-014, R6-055, R6-100, R6-130, R6-179, R6-200, R6-201, R6-217 | T19, T2, T22, T29, T7 |
 | C17-R4 | both | R6-013, R6-054, R6-133, R6-135 | T22, T7 |
-| C15-R1 | both | R6-049, R6-130, R6-176, R6-177, R6-179 | T12, T22, T29 |
+| C15-R1 | both | R6-049, R6-130, R6-176, R6-179, R6-216 | T12, T22, T29 |
 | C15-R2 | both | R6-016, R6-020, R6-145, R6-148 | T25, T5, T7 |
 | C15-R3 | both | R6-049, R6-053, R6-130, R6-134, R6-145, R6-148 | T12, T22, T25, T3 |
-| C15-R4 | experiment-missing (software for a planner missing) | R6-053, R6-133, R6-135, R6-140, R6-143, R6-176, R6-177, R6-178, R6-179 | T22, T24, T29, T3 |
+| C15-R4 | experiment-missing (software for a planner missing) | R6-053, R6-133, R6-135, R6-140, R6-143, R6-176, R6-178, R6-179, R6-216, R6-217, R6-218 | T22, T24, T29, T3 |
 | C16-R1 | software-missing (partly) | R6-015, R6-054, R6-130 | T22, T7 |
 | C16-R2 | experiment-missing | R6-049, R6-130, R6-134 | T12, T22 |
 | C16-R3 | both | R6-015, R6-054, R6-133, R6-135, R6-140 | T22, T24, T7 |
 | C16-R4 | software-missing (consistency) + experiment-missing | R6-049 | T12 |
 | C18-R1 | both (paper statement stale) | R6-056, R6-057, R6-069, R6-103, R6-104 | T13, T15, T19 |
-| C18-R2 | experiment-missing (+ software for error reporting) | R6-019, R6-020, R6-057, R6-099, R6-103, R6-104, R6-105 | T13, T19, T5 |
+| C18-R2 | experiment-missing (+ software for error reporting) | R6-019, R6-020, R6-099, R6-103, R6-104, R6-105 | T19, T5 |
 | C18-R3 | both | R6-056, R6-057, R6-100, R6-101, R6-103, R6-104, R6-133, R6-135 | T13, T19, T22 |
-| C18-R4 | software-missing + experiment-missing | R6-056, R6-057, R6-102, R6-103, R6-104, R6-105, R6-132, R6-134 | T13, T19, T22 |
+| C18-R4 | software-missing + experiment-missing | R6-056, R6-102, R6-103, R6-104, R6-105, R6-132, R6-134, R6-219 | T13, T19, T22 |
 | C04-R1 | both | R6-034, R6-039, R6-065, R6-111, R6-131, R6-134 | T15, T20, T22, T4 |
 | C04-R2 | both | R6-007 | T2 |
-| C04-R3 | experiment-missing | R6-034, R6-039, R6-065, R6-091, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164 | T15, T18, T27, T4 |
+| C04-R3 | experiment-missing | R6-034, R6-039, R6-091, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-209, R6-210, R6-211 | T15, T18, T27, T4 |
 | C04-R4 | both | R6-030, R6-031 | T11 |
-| C05-R1 | both | R6-036, R6-040, R6-094, R6-113, R6-115, R6-116, R6-117, R6-118, R6-120, R6-131, R6-134, R6-158, R6-164, R6-173, R6-186, R6-188, R6-194, R6-195 | T18, T21, T22, T27, T28, T30, T4 |
+| C05-R1 | both | R6-036, R6-040, R6-094, R6-113, R6-115, R6-116, R6-117, R6-118, R6-120, R6-131, R6-134, R6-158, R6-164, R6-173, R6-186, R6-188, R6-194, R6-195, R6-198, R6-210 | T18, T21, T22, T27, T28, T30, T4 |
 | C05-R2 | experiment-missing | R6-021, R6-067 | T15, T5 |
 | C05-R3 | experiment-missing | R6-021, R6-066, R6-113, R6-114, R6-119, R6-166, R6-167, R6-169, R6-170, R6-174, R6-175 | T15, T21, T28, T5 |
 | C05-R4 | experiment-missing | R6-036, R6-040, R6-065, R6-108, R6-109, R6-112, R6-131 | T15, T20, T22, T4 |
-| C06-R1 | both | R6-037, R6-041, R6-065, R6-094, R6-097, R6-131, R6-134, R6-159, R6-161, R6-163, R6-169, R6-170, R6-172, R6-175 | T15, T18, T22, T27, T28, T4 |
+| C06-R1 | both | R6-037, R6-041, R6-094, R6-097, R6-131, R6-134, R6-159, R6-161, R6-163, R6-169, R6-170, R6-172, R6-175, R6-209 | T15, T18, T22, T27, T28, T4 |
 | C06-R2 | both | R6-017, R6-091, R6-133, R6-135 | T18, T22, T4 |
 | C06-R3 | experiment-missing | R6-037, R6-041, R6-092, R6-097, R6-098, R6-131 | T18, T22, T4 |
-| C06-R4 | both | R6-017, R6-037, R6-091, R6-097, R6-113, R6-115, R6-116, R6-118, R6-120, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164 | T18, T21, T27, T4 |
-| C07-R1 | both | R6-030, R6-031, R6-067, R6-132, R6-134 | T11, T15, T22 |
+| C06-R4 | both | R6-017, R6-037, R6-091, R6-097, R6-113, R6-115, R6-116, R6-118, R6-120, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-210, R6-211 | T18, T21, T27, T4 |
+| C07-R1 | both | R6-030, R6-031, R6-067, R6-132, R6-134, R6-207 | T11, T15, T22 |
 | C07-R2 | experiment-missing (the software exists; only an owner hardware power cut is missing) | R6-026, R6-068, R6-070, R6-074 | T14, T15 |
-| C07-R3 | both | R6-029, R6-067, R6-093, R6-115, R6-118, R6-120, R6-132, R6-134 | T11, T15, T18, T21, T22 |
+| C07-R3 | both | R6-029, R6-065, R6-067, R6-093, R6-115, R6-118, R6-120, R6-132, R6-134 | T11, T15, T18, T21, T22 |
 | C07-R4 | both | R6-029, R6-067, R6-133, R6-135 | T11, T15, T22 |
 | C08-R1 | experiment-missing (plus small software: surface import warnings and overlap edits) | R6-027, R6-028, R6-132 | T22, T8 |
 | C08-R2 | experiment-missing | R6-028 | T8 |
 | C08-R3 | both | R6-027 | T8 |
 | C08-R4 | experiment-missing | R6-028, R6-069, R6-132, R6-134 | T15, T22, T8 |
 | C09-R1 | experiment-missing | R6-026, R6-074, R6-132, R6-134 | T14, T15, T22 |
-| C09-R2 | experiment-missing | R6-026, R6-068 | T14, T15 |
+| C09-R2 | experiment-missing | R6-026, R6-068, R6-208 | T14, T15 |
 | C09-R3 | both | R6-025, R6-068, R6-093 | T14, T15, T18 |
 | C09-R4 | both | R6-023, R6-069, R6-171 | T15, T28, T6 |
 | C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-073, R6-078, R6-080, R6-087, R6-132, R6-134, R6-168, R6-185, R6-192, R6-193 | T15, T16, T22, T28, T30, T6 |
-| C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-073, R6-075, R6-096, R6-110, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-188, R6-189, R6-195 | T15, T18, T2, T20, T24, T29, T30 |
-| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-084, R6-085, R6-088, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-129, R6-137, R6-143, R6-167, R6-174, R6-183, R6-185, R6-187, R6-190, R6-193 | T1, T15, T16, T17, T22, T23, T24, T28, T30, T6 |
-| C20-R4 | both | R6-009, R6-024, R6-061, R6-064, R6-070, R6-074, R6-076, R6-077, R6-079, R6-080, R6-081, R6-087, R6-089, R6-090, R6-092, R6-093, R6-096, R6-106, R6-107, R6-108, R6-109, R6-112, R6-126, R6-133, R6-135, R6-157, R6-171, R6-181, R6-182, R6-183, R6-184, R6-185, R6-187, R6-189, R6-190, R6-193 | T15, T16, T17, T18, T20, T22, T23, T26, T28, T30, T6 |
-| C10-R1 | both | R6-047, R6-048, R6-063, R6-075, R6-132, R6-134, R6-188, R6-192, R6-195 | T10, T15, T22, T30 |
+| C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-073, R6-075, R6-096, R6-110, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-188, R6-189, R6-195, R6-196, R6-206, R6-207, R6-208, R6-218 | T15, T18, T2, T20, T24, T29, T30 |
+| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-084, R6-085, R6-088, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-129, R6-137, R6-143, R6-167, R6-174, R6-183, R6-185, R6-187, R6-190, R6-193, R6-196, R6-197 | T1, T15, T16, T17, T22, T23, T24, T28, T30, T6 |
+| C20-R4 | both | R6-009, R6-024, R6-061, R6-064, R6-070, R6-074, R6-076, R6-077, R6-079, R6-080, R6-081, R6-087, R6-089, R6-090, R6-092, R6-093, R6-096, R6-106, R6-107, R6-108, R6-109, R6-112, R6-126, R6-133, R6-135, R6-157, R6-171, R6-181, R6-182, R6-183, R6-184, R6-185, R6-187, R6-189, R6-190, R6-193, R6-196 | T15, T16, T17, T18, T20, T22, T23, T26, T28, T30, T6 |
+| C10-R1 | both | R6-047, R6-048, R6-063, R6-075, R6-132, R6-134, R6-188, R6-192, R6-195, R6-197 | T10, T15, T22, T30 |
 | C10-R2 | both | R6-047, R6-132 | T10, T22 |
 | C10-R3 | experiment-missing | R6-047, R6-048, R6-116, R6-118, R6-181, R6-186, R6-191, R6-194 | T10, T21, T30 |
 | C10-R4 | experiment-missing (content census only) | R6-048, R6-106 | T10, T20 |
-| C11-R1 | both | R6-042, R6-062, R6-063, R6-075, R6-111, R6-131, R6-134 | T15, T20, T22, T4 |
+| C11-R1 | both | R6-042, R6-062, R6-063, R6-075, R6-111, R6-131, R6-134, R6-198, R6-206 | T15, T20, T22, T4 |
 | C11-R2 | software-missing | R6-044, R6-114, R6-119 | T21, T9 |
 | C11-R3 | software-missing | R6-043, R6-153, R6-155, R6-156 | T26, T9 |
 | C11-R4 | experiment-missing (plus a small report tool) | R6-033, R6-043, R6-046, R6-108, R6-172 | T20, T28, T9 |
@@ -555,7 +559,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C12-R2 | both | R6-045, R6-117, R6-120, R6-154, R6-156 | T21, T26, T9 |
 | C12-R3 | both | R6-033, R6-045, R6-046, R6-063, R6-075, R6-107, R6-182 | T15, T20, T30, T9 |
 | C12-R4 | both | R6-017, R6-045, R6-092, R6-094, R6-098, R6-131 | T18, T22, T4, T9 |
-| C13-R1 | both | R6-006, R6-050, R6-069, R6-131, R6-136, R6-137, R6-138, R6-139, R6-143, R6-145, R6-146, R6-147, R6-148, R6-149, R6-150, R6-176, R6-178, R6-179, R6-180 | T12, T15, T2, T22, T24, T25, T29 |
+| C13-R1 | both | R6-006, R6-050, R6-069, R6-131, R6-136, R6-137, R6-138, R6-139, R6-143, R6-145, R6-146, R6-147, R6-148, R6-149, R6-150, R6-176, R6-177, R6-178, R6-179, R6-180, R6-199 | T12, T15, T2, T22, T24, T25, T29 |
 | C13-R2 | experiment-missing | R6-049, R6-125, R6-128, R6-147, R6-150 | T12, T23, T25 |
 | C13-R3 | both | R6-012, R6-051, R6-095, R6-131, R6-134 | T12, T18, T22, T7 |
 | C13-R4 | both | R6-005, R6-050, R6-082, R6-121, R6-122, R6-124, R6-127, R6-128, R6-133, R6-135, R6-146, R6-149 | T12, T17, T2, T22, T23, T25 |
@@ -564,7 +568,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C14-R3 | both | R6-011, R6-019, R6-020, R6-095 | T18, T2, T5 |
 | C14-R4 | experiment-missing | R6-010, R6-052, R6-125, R6-128 | T12, T23 |
 | C19-R1 | both | R6-003, R6-079, R6-081, R6-184 | T16, T17, T30, T6 |
-| C19-R2 | both | R6-008, R6-020, R6-102, R6-105, R6-132, R6-134 | T19, T2, T22, T5 |
+| C19-R2 | both | R6-008, R6-020, R6-102, R6-105, R6-132, R6-134, R6-219 | T19, T2, T22, T5 |
 | C19-R3 | software-missing | R6-008, R6-132 | T2, T22 |
 
 ## Exclusions and paper-side items
@@ -575,8 +579,8 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 ## Honest limits
 
 - No listening tests and no participants: every measure is a symbolic diagnostic, never a quality claim.
-- Offline results hold for the recorded builds and machines only, unless E01 extends them.
-- LLM results come from the replay of stored Round 5 responses and hold only for the recorded model versions, prompts and dates; achieved n is fixed by what was stored, cells without a stored response are missing and reported, and the MDE at the achieved n is stated (pilot scale, power at most about 0.6-0.7).
+- Offline results hold for the recorded toolchain, build configurations and machine only; E01 tests two build configurations of one toolchain on one machine, not other compilers or machines.
+- Round 5 stored provider metadata, not reply bodies, for most arms, and none of the RQ01/RQ04/RQ05 arms ran on the R6-004 briefs: E18-E22 are readiness entries whose replay arms run only on cells the E33 census binds exactly, and they end `not_estimable` with the coverage table when nothing binds. The only LLM comparison with data is E56, an observational re-analysis of the MG-286 cells (30 prompts, one model version per provider, one prompt kit), which holds only for those recorded runs and is not RQ01.
 - Mock-arm results check the pipeline only and are never reported as model results.
 - Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.
 - Human-reference bands use published statistics with their own definitions; mismatched measures are refused, so some metrics will have no band.

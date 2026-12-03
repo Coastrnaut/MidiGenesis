@@ -68,3 +68,6 @@ endpoint, DataCite fallback, DOI-only GET with a generic client name; OpenAlex n
   extending the range to all themes in the map.
 
 Status: implemented, awaiting research-lead review; backlog until the owner starts Round 6.
+
+## Independent review round (2026-12-03)
+An independent read-only review of the 194-feature plan (15 ranked findings: replay arms without stored data, two CLI tables, link-rule breaks, duplicated providers/stats/key/detectors, tautological operator experiments, predecessor gaps, circular measures, hidden non-autonomy, inflated n, duplicate experiments, exit-code conflicts, oversized features, wrong paths) was applied in full: E18-E22 became readiness entries gated on the E33 replay census, new E56/R6-198 re-analyses the recorded MG-286 arms, splits R6-199..201, R6-206..211, R6-216..219, A9 retargeted to the desktop-app research session (R6-196, R6-197). Result: 210 features, 56 experiments, 38 batches, validator 0 errors.
