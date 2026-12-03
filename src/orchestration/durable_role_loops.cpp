@@ -1,0 +1,132 @@
+// Resumable role tool loops (MG-611 follow-up). See include/midigenesis/orchestration/durable_role_loops.h.
+#include "midigenesis/orchestration/durable_role_loops.h"
+
+#include <algorithm>
+#include <map>
+#include <mutex>
+#include <utility>
+
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/song_tools.h"
+
+namespace mg::orch {
+
+namespace {
+
+ai::ToolLoopResult loopFailure(const std::string& code, const std::string& message) {
+    ai::ToolLoopResult r;
+    r.ok = false;
+    r.failure = ai::makeFailure(code == "toolloop.decision_needed" ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest, code, message);
+    return r;
+}
+
+}  // namespace
+
+LoopTaskResolver sessionRoleTask(ws::SessionId session) {
+    return [session](ws::WorkspaceStore& store, std::string_view role) -> std::optional<ws::TaskId> {
+        auto view = SessionService(store).load(session);
+        if (!view.ok()) return std::nullopt;
+        for (const auto& t : view.value().tasks)
+            if (t.assignment.role == role || t.record.role == role) return t.record.id;
+        return std::nullopt;
+    };
+}
+
+bool validRoleLoopRunId(std::string_view runId) {
+    return !runId.empty() && runId.size() <= kMaxRoleLoopRunIdBytes &&
+           std::all_of(runId.begin(), runId.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
+}
+
+std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation) {
+    std::string r;
+    for (char c : role) {
+        const char l = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+        r.push_back(((l >= 'a' && l <= 'z') || (l >= '0' && l <= '9') || l == '_') ? l : '_');
+    }
+    if (r.empty()) r = "role";
+    std::string tail = "-" + std::to_string(std::max(1, attempt));
+    if (generation > 1) tail += "-g" + std::to_string(generation);
+    const std::size_t room = ws::kMaxLoopIdBytes - std::min(ws::kMaxLoopIdBytes, runId.size() + 1 + tail.size());
+    if (r.size() > room) r.resize(room);
+    return std::string(runId) + "-" + r + tail;
+}
+
+ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
+    struct Counters {
+        std::mutex mutex;
+        std::map<std::string, int, std::less<>> byRole;
+    };
+    auto counters = std::make_shared<Counters>();
+    if (!cfg.recompute) {
+        const std::string propose = songToolProviderName(kSessionProposeTool);
+        cfg.recompute = [propose](std::string_view tool) { return tool == propose; };
+    }
+    auto shared = std::make_shared<const DurableRoleLoopConfig>(std::move(cfg));
+    return [shared, counters](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+                              const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) -> ai::ToolLoopResult {
+        int attempt = 0;
+        {
+            std::lock_guard<std::mutex> lock(counters->mutex);
+            attempt = ++counters->byRole[std::string(role)];
+        }
+        const DurableRoleLoopConfig& c = *shared;
+        auto inMemory = [&] { return ai::runToolLoop(provider, req, tools, opts); };
+        if (!c.openStore || !c.taskFor || !validRoleLoopRunId(c.runId)) return inMemory();
+        auto opened = c.openStore();  // this loop's thread gets its own connection
+        if (!opened.ok() || !opened.value()) return inMemory();
+        ws::WorkspaceStore& store = *opened.value();
+        const auto task = c.taskFor(store, role);
+        if (!task) return inMemory();
+        ws::DurableLoopOptions o;
+        o.loop = opts;
+        // Every composer tool keeps its effects in this run's memory (reads over an immutable snapshot; the propose tool
+        // stages into this run's role session), so a started tool without a saved result may run again on resume.
+        o.rerunSafe = [](std::string_view) { return true; };
+        o.recompute = c.recompute;
+        o.maxSends = std::clamp(opts.maxIterations, 1, 32);  // earlier runs' sends count against the role's call budget
+        o.recordLimit = c.recordLimit;
+        for (int generation = 1; generation <= kMaxRoleLoopGenerations; ++generation) {
+            const std::string id = roleLoopId(c.runId, role, attempt, generation);
+            auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
+            if (r.ok()) {
+                if (c.observe) c.observe(role, id, r.value());
+                return r.value().result;
+            }
+            if (r.error().code != "ws.toolloop.changed") return loopFailure(r.error().code, r.error().message);
+            // The request changed since this id was recorded (the song or plan changed): a later generation starts
+            // fresh, unless the old loop still waits for the person's decision about a lost answer.
+            auto info = ws::loopStatus(store, *task, id);
+            if (!info.ok()) return loopFailure(info.error().code, info.error().message);
+            if (info.value().status == ws::LoopStatus::DecisionNeeded)
+                return loopFailure("toolloop.decision_needed", "loop '" + id + "' waits for your decision about a turn whose answer was lost; nothing was sent");
+        }
+        return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
+    };
+}
+
+Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId) {
+    using R = Result<std::vector<ws::LoopInfo>>;
+    if (!validRoleLoopRunId(runId)) return R::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
+    auto all = ws::openLoops(store);
+    if (!all.ok()) return all.error();
+    const std::string prefix = std::string(runId) + "-";
+    std::vector<ws::LoopInfo> out;
+    for (auto& l : all.value()) {
+        if (l.loop.rfind(prefix, 0) != 0) continue;
+        // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work.
+        std::string next = l.loop + "-g2";
+        if (const auto g = l.loop.rfind("-g"); g != std::string::npos && g + 2 < l.loop.size() &&
+                                              std::all_of(l.loop.begin() + static_cast<std::ptrdiff_t>(g + 2), l.loop.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            next = l.loop.substr(0, g) + "-g" + std::to_string(std::stoi(l.loop.substr(g + 2)) + 1);
+        if (next.size() <= ws::kMaxLoopIdBytes) {
+            auto later = ws::loopStatus(store, l.task, next);
+            if (!later.ok()) return later.error();
+            if (later.value().status != ws::LoopStatus::NotStarted) continue;
+        }
+        out.push_back(l);
+    }
+    return R(std::move(out));
+}
+
+}  // namespace mg::orch

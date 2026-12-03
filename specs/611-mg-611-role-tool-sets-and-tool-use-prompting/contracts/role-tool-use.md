@@ -34,3 +34,25 @@ summary `tool proposal: <reason>`, merged in the role's stage.
 ## Errors
 `orch.songtool.input`, `orch.songtool.track`, `orch.songtool.range`, `orch.songtool.change`, `orch.songtool.locked`,
 `orch.songtool.no_plan`, `orch.songtool.answer` - returned as tool error results, never thrown.
+
+## Resumable loops (follow-up 2026-12-02)
+`include/midigenesis/orchestration/durable_role_loops.h` (mg_core, no Qt, no network).
+- `durableRoleLoopRunner(DurableRoleLoopConfig)` is the `RoleToolPolicy::runner` of a durable composer run. Loop id
+  `<run>-<role>-<attempt>` (run id 1..16 of `[a-z0-9]`, kept with the run; attempt = the role's loop count in the
+  run), recorded through `ws::runDurableToolLoop` on the task returned by `taskFor` (default `sessionRoleTask`); no
+  store or no task: in memory, as before.
+- Running the same run again (the person's Resume, never automatic) replays saved answers and tool results; the
+  propose tool is recomputed (`DurableLoopOptions::recompute`) so its proposal is staged once in the resumed run; the
+  loop continues at the first turn without a saved answer. A turn with an unknown outcome is not sent:
+  `toolloop.decision_needed` until `ws::resolveUnknownTurn` (person only; billable retry needs the acknowledgement).
+- Budget: `DurableLoopOptions::maxSends = loop iterations`, counting every recorded send of every run; a spent budget
+  refuses the next turn before sending (`budget.calls`, unsent, loop stays resumable). `askProvider` counts replayed
+  turns (and their reported usage) against the session's call and token budgets.
+- A changed request under a stable id (`ws.toolloop.changed`) starts generation `-g<k>` (k <= 4) fresh, unless the old
+  loop waits for a decision (`toolloop.decision_needed`, nothing sent). `openRunLoops(store, run)` lists the run's
+  unfinished loops, superseded generations excluded.
+- Studio: `ComposerSessionService` keeps the draft `composer.resume` (`mg.composer.resume/1`: run, session, plan text,
+  start parameters, base token, state running|interrupted|done; no provider, consent or credential data), offers
+  `resumeInfo()` / `resumeRun()` and the Session tab button `sessionResumeRun` ("Resume interrupted run"); lost-answer
+  turns are decided first through the loop decision prompter (Retry may charge again / Abandon / Cancel). Resume is
+  refused when the song changed since the run started.

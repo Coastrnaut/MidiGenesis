@@ -28,6 +28,7 @@
 
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/coordinator.h"
@@ -98,6 +99,39 @@ public:
     void setDurableLoopSession(std::optional<ws::SessionId> s) { durableSession_ = std::move(s); }
     // MG-611: the tool policy of the current session (null: no tools).
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy() const { return toolPolicy_; }
+
+    // MG-611 follow-up (2026-12-02): resumable runs. A run whose role tool loops are recorded durably keeps a resume
+    // record in the workspace drafts (key "composer.resume": run id, durable session, plan text and start parameters;
+    // no provider, consent or credential data). Every loop of the run has a stable id per (run, role, attempt)
+    // (orch::durableRoleLoopRunner). After an interruption (studio closed or crashed, cancel, lost connection) nothing
+    // is sent until the person chooses Resume: the same run starts again over the same records, saved turns are
+    // replayed, the propose tool's staging is recomputed (each proposal once, stored candidates reused) and only the
+    // remaining turns are sent; replayed turns count against the session's provider-call budget. A turn whose answer
+    // was lost is never re-sent on its own: the person decides it first (retry, which may charge again, or abandon).
+    struct LoopDecision {
+        QString loop, role;
+        int turn = 0;
+        ws::TaskId task;
+    };
+    struct ResumeInfo {
+        bool available = false;
+        QString runId, state;  // state: running (the studio closed during the run) | interrupted | done
+        int openLoops = 0;
+        std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
+        QString reason;                       // why resuming is not offered
+    };
+    ResumeInfo resumeInfo() const;
+    enum class LoopChoice { Retry, Abandon, Cancel };
+    using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
+    // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
+    // turn may already have been charged). Without a prompter such a run is not resumed.
+    void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
+    bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
+    // The person's Resume action. `provider` as in startFromPlanText (null: the provider supplier with consent).
+    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
+    void setDurableLoopTaskResolver(orch::LoopTaskResolver f) { loopTaskResolver_ = std::move(f); }
+    QString runId() const { return QString::fromStdString(runId_); }
     bool hasReplacePrompter() const { return static_cast<bool>(replacePrompter_); }
 
     bool startFromBrief(const StartParams& p);
@@ -174,6 +208,20 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
+    // MG-611 follow-up: resumable runs.
+    struct ResumeRecord {
+        std::string run, session, plan, origin, state, baseToken;
+        StartParams params;
+    };
+    std::string runId_;
+    bool resuming_ = false;
+    std::optional<ResumeRecord> resume_;
+    LoopDecisionPrompter loopPrompter_;
+    orch::LoopTaskResolver loopTaskResolver_;
+    QString planText_;  // the plan text of the current run (startFromPlanText)
+    void loadResumeRecord();
+    void saveResumeRecord();
+    void settleResumeRecord();  // after a run: done, or interrupted while loops are open
 
     bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
     void chooseProvider(orch::SessionConfig& cfg);
@@ -208,6 +256,7 @@ public:
     bool startFromBrief();
     bool startFromPlan();
     void cancel() { svc_->cancel(); }
+    bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
     bool approveRow(int row) { return svc_->approveRow(row); }
     bool rejectRow(int row) { return svc_->rejectRow(row); }
     bool isRunning() const { return svc_->isRunning(); }
@@ -230,6 +279,7 @@ public:
     QPushButton* cancelButton() const { return cancel_; }
     QPushButton* approveButton() const { return approve_; }
     QPushButton* rejectButton() const { return reject_; }
+    QPushButton* resumeButton() const { return resume_; }  // MG-611 follow-up
     QTableWidget* proposalsTable() const { return proposals_; }
     QTableWidget* findingsTable() const { return findings_; }
     QPlainTextEdit* logView() const { return log_; }
@@ -248,6 +298,7 @@ private:
     QCheckBox* useProvider_;
     QCheckBox* useTools_;  // MG-611
     QPushButton *startBrief_, *startPlan_, *cancel_, *approve_, *reject_;
+    QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;
     QLabel *budget_, *plan_, *statusLabel_;

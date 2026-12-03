@@ -129,8 +129,8 @@ bool AiSongFlow::begin() {
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
-            setStatus(tr("Step 4 of 5: the plan is approved and its session started. Start the generation again from the "
-                         "composer Session tab if it was interrupted."));
+            setStatus(tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
+                         "choose Resume interrupted run in the composer Session tab (answered turns are not sent again)."));
             break;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));

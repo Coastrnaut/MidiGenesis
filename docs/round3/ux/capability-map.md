@@ -875,6 +875,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionProposals` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
 | `sessionProviderCalls` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionReject` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
+| `sessionResumeRun` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | MG-611 follow-up: the person resumes an interrupted AI run from its saved records; answered turns are not sent again; lost answers are decided first |
 | `sessionSeed` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionStartBrief` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionStartPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |

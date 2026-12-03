@@ -1,0 +1,91 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a174e60d56d86a5de/build/windows-msvc
+      Start  736: cli.campaign_clean
+      Start  403: test_composer_resume_run
+      Start    8: core.role_tool_use
+      Start    9: core.role_tool_loop_resume
+      Start    7: core.role_tools
+      Start   19: core.role_toolsets_doc
+ 1/43 Test  #736: cli.campaign_clean ...................   Passed    0.10 sec
+      Start  737: cli.campaign_interrupted
+ 2/43 Test    #8: core.role_tool_use ...................   Passed    0.15 sec
+ 3/43 Test    #9: core.role_tool_loop_resume ...........   Passed    0.14 sec
+      Start   30: core.composer_workbench_standalone
+      Start   52: core.durable_critique_standalone
+ 4/43 Test    #7: core.role_tools ......................   Passed    0.75 sec
+ 5/43 Test  #403: test_composer_resume_run .............   Passed    0.80 sec
+      Start   56: core.resume_routing_standalone
+      Start  115: core.pause_resume
+ 6/43 Test  #737: cli.campaign_interrupted .............   Passed    0.78 sec
+ 7/43 Test   #19: core.role_toolsets_doc ...............   Passed    0.82 sec
+ 8/43 Test   #30: core.composer_workbench_standalone ...   Passed    0.59 sec
+      Start  142: test_composer_workbench_core
+      Start  195: test_mcp_role_tools
+      Start  252: test_orch_lead_composer
+ 9/43 Test   #56: core.resume_routing_standalone .......   Passed    0.27 sec
+10/43 Test  #142: test_composer_workbench_core .........   Passed    0.16 sec
+      Start  263: test_pause_resume
+      Start  297: test_tool_loop
+11/43 Test  #115: core.pause_resume ....................   Passed    0.32 sec
+12/43 Test  #195: test_mcp_role_tools ..................   Passed    0.21 sec
+      Start  355: test_workspace_crash
+      Start  359: test_resume_routing_sqlite
+13/43 Test  #263: test_pause_resume ....................   Passed    0.30 sec
+14/43 Test  #297: test_tool_loop .......................   Passed    0.24 sec
+15/43 Test  #252: test_orch_lead_composer ..............   Passed    0.36 sec
+      Start  366: test_pause_resume_sqlite
+      Start  404: test_composer_role_tools
+      Start  405: test_composer_session
+16/43 Test  #366: test_pause_resume_sqlite .............   Passed    0.22 sec
+      Start  677: docs.guide_ai_composer
+17/43 Test  #404: test_composer_role_tools .............   Passed    0.53 sec
+      Start  738: cli.campaign_resume
+18/43 Test  #738: cli.campaign_resume ..................   Passed    0.03 sec
+      Start  739: cli.campaign_resume_missing
+19/43 Test  #739: cli.campaign_resume_missing ..........   Passed    0.01 sec
+      Start  992: core.composer_access
+20/43 Test  #992: core.composer_access .................   Passed    0.04 sec
+      Start 1011: perf.startup_resume_checker
+21/43 Test  #355: test_workspace_crash .................   Passed    0.97 sec
+      Start 1012: perf.startup_resume_record
+22/43 Test  #359: test_resume_routing_sqlite ...........   Passed    0.87 sec
+      Start 1029: core.composer_brief
+23/43 Test #1011: perf.startup_resume_checker ..........   Passed    0.19 sec
+      Start 1030: core.composer_quickstart
+24/43 Test #1012: perf.startup_resume_record ...........   Passed    0.21 sec
+      Start 1031: core.composer_templates
+25/43 Test #1029: core.composer_brief ..................   Passed    0.21 sec
+      Start 1032: core.composer_history
+26/43 Test #1030: core.composer_quickstart .............   Passed    0.22 sec
+      Start 1033: core.composer_plan_card
+27/43 Test #1031: core.composer_templates ..............   Passed    0.23 sec
+      Start 1036: core.ai_song_flow
+28/43 Test #1032: core.composer_history ................   Passed    0.20 sec
+29/43 Test #1033: core.composer_plan_card ..............   Passed    0.12 sec
+30/43 Test #1036: core.ai_song_flow ....................   Passed    0.05 sec
+31/43 Test  #405: test_composer_session ................   Passed    1.41 sec
+32/43 Test   #52: core.durable_critique_standalone .....   Passed    3.30 sec
+33/43 Test  #677: docs.guide_ai_composer ...............   Passed    2.79 sec
+      Start  387: test_ai_song_flow
+34/43 Test  #387: test_ai_song_flow ....................   Passed    1.24 sec
+      Start  401: test_composer_accessibility
+35/43 Test  #401: test_composer_accessibility ..........   Passed    0.66 sec
+      Start  402: test_composer_journey
+36/43 Test  #402: test_composer_journey ................   Passed    3.55 sec
+      Start  406: test_composer_workbench
+37/43 Test  #406: test_composer_workbench ..............   Passed    1.02 sec
+      Start  953: test_crash_before_dispatch
+38/43 Test  #953: test_crash_before_dispatch ...........   Passed    1.01 sec
+      Start  954: test_crash_after_dispatch
+39/43 Test  #954: test_crash_after_dispatch ............   Passed    0.83 sec
+      Start  955: test_crash_after_candidate
+40/43 Test  #955: test_crash_after_candidate ...........   Passed    2.80 sec
+      Start  956: test_crash_during_approval
+41/43 Test  #956: test_crash_during_approval ...........   Passed   29.18 sec
+      Start  957: test_crash_during_manual_edit
+42/43 Test  #957: test_crash_during_manual_edit ........   Passed   13.44 sec
+      Start 1013: perf.startup_resume_smoke
+43/43 Test #1013: perf.startup_resume_smoke ............   Passed    6.87 sec
+
+100% tests passed out of 43
+
+Total Test time (real) =  65.73 sec
