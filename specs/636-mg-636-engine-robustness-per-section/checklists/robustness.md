@@ -21,13 +21,13 @@ done. `/speckit-implement` reads this state but never changes the markers. Depth
 - [x] CHK007 - Is "short section" defined by measurement (minimum bars) rather than by a fixed number? [Clarity, Spec §FR-008]
 - [x] CHK008 - Is the probe context (key, tempo, metre, progression, seed, parameters) stated precisely enough to reproduce the limits? [Clarity, Spec §Assumptions]
 - [x] CHK009 - Is the severity of the announcement fixed (warning) and its effect on exit codes stated? [Clarity, Spec §Clarifications]
-- [ ] CHK010 - Is the fallback chain's selection rule stated (measured 1 bar, smallest span) rather than left to judgement? [Clarity, Spec §FR-011]
+- [x] CHK010 - Is the fallback chain's selection rule stated (measured 1 bar, smallest span) rather than left to judgement? [Clarity, Spec §FR-011]
 
 ## Requirement Consistency
 
 - [x] CHK011 - Is the byte-identity requirement consistent with the fallback running only on the failing path (no pre-emptive skipping)? [Consistency, Spec §FR-005, §Non-Goals]
 - [x] CHK012 - Is the provenance rule consistent: the track keeps the requested engine while the source map names the fallback? [Consistency, Spec §FR-012]
-- [ ] CHK013 - Are the announcement wordings consistent between the MGL warning and the song-engine report? [Consistency, Spec §FR-002, §FR-004]
+- [x] CHK013 - Are the announcement wordings consistent between the MGL warning and the song-engine report? [Consistency, Spec §FR-002, §FR-004]
 
 ## Acceptance Criteria Quality
 
@@ -57,7 +57,7 @@ done. `/speckit-implement` reads this state but never changes the markers. Depth
 - [x] CHK028 - Is keyboard access addressed (no new UI; warnings appear in the existing keyboard-accessible diagnostics surfaces)? [Gap]
 - [x] CHK029 - Are the measurement-time budgets quantified for the whole catalogue and for one engine? [Clarity, Spec §NFR-002]
 - [x] CHK030 - Is the limitation that limits are measured in one context documented so they are not read as guarantees? [Assumption, Spec §Assumptions]
-- [ ] CHK031 - Are evidence expectations (red-phase log, targeted and regression logs under .autonomy/evidence/MG-636/) stated? [Traceability, Plan §Constitution Check]
+- [x] CHK031 - Are evidence expectations (red-phase log, targeted and regression logs under .autonomy/evidence/MG-636/) stated? [Traceability, Plan §Constitution Check]
 
 ## Notes
 
