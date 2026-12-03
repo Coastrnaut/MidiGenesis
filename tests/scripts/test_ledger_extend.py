@@ -146,7 +146,7 @@ class ExtendCliTest(unittest.TestCase):
         self.assertFalse(self.ledger.with_suffix(".json.tmp").exists())
 
     def test_unsupported_round(self):
-        r = run(self.ledger, "extend", "--round", "5")
+        r = run(self.ledger, "extend", "--round", "6")  # MG-612: rounds 4 and 5 are supported
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_manifest_check_and_write(self):
@@ -295,8 +295,8 @@ class ValidatorScopeTest(unittest.TestCase):
 
     def test_declared_beyond_plan(self):
         d = copy.deepcopy(self.post)
-        d["round4"]["new_count"] = 40
-        self.assertIn("declares 621", "\n".join(self.errors(d)))
+        d["round4"]["new_count"] = 70  # MG-612: the plan now defines MG-001..MG-643
+        self.assertIn("declares 651", "\n".join(self.errors(d)))
 
     def test_round4_record_predecessor_drift(self):
         d = copy.deepcopy(self.post)
@@ -387,14 +387,15 @@ class ReportsTest(unittest.TestCase):
             r = rec.run()
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-581")
-            self.assertEqual(r["planned"]["ids"], "MG-582..MG-611")  # MG-611 owner amendment is planned too
-            self.assertEqual(r["planned"]["count"], 30)
+            # MG-611 owner amendment and, since MG-612, the Round 5 plan entries are planned too
+            self.assertEqual(r["planned"]["ids"], "MG-582..MG-643")
+            self.assertEqual(r["planned"]["count"], 62)
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["scope"]["last"], "MG-610")
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 29])
-            self.assertEqual(r["rounds"][3]["plan"], "autocreator.md")
+            self.assertEqual(r["rounds"][3]["plan"], "docs/archive/autocreator-round4.md")  # MG-612
             self.assertEqual(r["rounds"][2]["plan"], "docs/archive/autocreator-round3.md")
             # until the lead regenerates the evidence index, only the 29 new IDs are missing from it
             other = [e for e in r["errors"] if not (e["rule"] == "R11" and e["id"] in R4_IDS)]
