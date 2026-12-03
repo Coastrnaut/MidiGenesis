@@ -2,7 +2,7 @@
 // Steps: legacy golden digests (guards off reproduces the pre-feature evolve.search/rank/refine responses), the
 // versioned guard table and its sources, the region measure oracle against the melody metrics, synthetic guard
 // fixtures (trill rejected, stepwise ceiling is an alarm only, sweep rejected), song guards and the guarded ranking,
-// the MCP tools with guards on/off and require_gate on the lofi_rain_study corpus song, a reduced cookbook lead sweep
+// the MCP tools with guards on/off and require_gate on the pre-repair lofi_rain_study copy (MG-616 pin; the repaired corpus song passes the gate), a reduced cookbook lead sweep
 // and the design note table. No provider, no network.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -417,7 +417,7 @@ void stepSearchGuards() {
 }
 
 void stepLofi() {
-    const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/mgl/corpus/songs/lofi_rain_study.mgl");
+    const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/round5/pre-repair/lofi_rain_study.mgl");
     check(!lofi.empty(), "lofi_rain_study fixture readable");
     mgtest::McpWorkspaceFixture f({{"lofi.mgl", lofi}});
     const auto o = f.open("lofi.mgl");
@@ -502,7 +502,7 @@ void stepLofi() {
 }
 
 void stepRankAndRefine() {
-    const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/mgl/corpus/songs/lofi_rain_study.mgl");
+    const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/round5/pre-repair/lofi_rain_study.mgl");
     mgtest::McpWorkspaceFixture f({{"lofi.mgl", lofi}, {"duo.mgl", kDuo}});
     const auto o = f.open("lofi.mgl");
     Json ra = target(o);

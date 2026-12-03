@@ -61,7 +61,7 @@ contracts/corpus-gate-test.md, quickstart)
 - [x] T025 Qt-free core: `cmake --preset windows-msvc-core`, `cmake --build --preset windows-msvc-core-release -j 16`, `ctest --preset windows-msvc-core-release -R "mgl" -j 16` (55/55; `test_mgl_corpus` is QtTest and runs in the Release suite only); log ctest-core.log
 - [x] T026 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 16` (repo hygiene, docs); log ctest-governance.log (98/103 pass; the 5 failures are ledger-count tests broken on main d967bd4b by the Round 5 ledger extension and read no file of this branch)
 - [x] T027 Grep for any other reader of corpus songs (tests/docs/examples) and confirm no stale expectation (e.g. docs quoting corpus engines)
-- [ ] T028 Commit scoped changes on feat/mg-616-corpus-repair; merge main again before the final commit and rerun T024 targets
+- [x] T028 Commit scoped changes on feat/mg-616-corpus-repair; merge main again before the final commit and rerun T024 targets
 
 ## Dependencies
 
@@ -84,4 +84,5 @@ is outside this feature and not claimed.
 - [x] T030 [US2] Give every melodic engine track of the nine songs and ex11 a REGISTER so `mgl validate --lint` reports no register/band finding (tests/fixtures/mgl/corpus/songs/*.mgl, exercises/ex11_walking_bass.mgl); tune with .autonomy/evidence/MG-616/collsweep.py so no song's collisions rise more than 0.05 (FR-011)
 - [x] T031 [US3] Re-pin the 10 changed plans in tests/fixtures/mgl/corpus/corpus.json (previous hash stays the main original) and regenerate .autonomy/evidence/MG-616/hash-changes.md, after.json, before-after.md, lint-before.txt, lint-after.txt
 - [x] T032 Replace the "MG-616 pending" corpus baseline in tests/core_standalone/mgl_lint_check.cpp with assertions: repaired plans have no error and only `lint.theme.*` findings, with exact per-plan counts (pop 3, cinematic 7, folk 4, lofi 5, others 0)
-- [ ] T033 Rebuild Release and core-release; rerun core.mgl_lint, test_mgl_corpus, mgl/cli corpus tests; log ctest-release-final.log and ctest-core-final.log
+- [x] T033 Rebuild Release and core-release; rerun core.mgl_lint, test_mgl_corpus, mgl/cli corpus tests; log ctest-release-final.log and ctest-core-final.log
+- [x] T034 [US3] Merge main (MG-622 melody guards): its `core.melody_guards` check needs a gate-failing song and read the corpus lofi song, which now passes. Pin the unchanged pre-repair lofi copy in tests/fixtures/round5/pre-repair/ (`pre_repair.json` entry with `negative_oracle` `hard_gate`; pop keeps `lead_span`), point tests/core_standalone/melody_guards_check.cpp at it, and rerun Release (84/84, ctest-release-post-mg622.log) and core-release (63/63, ctest-core-final.log)
