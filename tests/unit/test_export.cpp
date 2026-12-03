@@ -48,11 +48,9 @@ private slots:
         QCOMPARE(QString::fromStdString(unapproved.backend->name()), QString(audio::kInstrumentSetId));
         auto bad = parseSoundFontManifest(R"({"soundfonts":[{"name":"x","approved":true}]})");
         QVERIFY(!bad.ok());  // approved without license/approver refused
-        QFile f(QString(MG_FIXTURE_DIR) + "/../../models/manifests/soundfonts.json");
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        auto shipped = parseSoundFontManifest(f.readAll().toStdString());
-        QVERIFY(shipped.ok());
-        QVERIFY(shipped.value().empty());  // nothing bundled
+        auto empty = parseSoundFontManifest(R"({"schema":"midigenesis.soundfont-manifest","soundfonts":[]})");
+        QVERIFY(empty.ok());
+        QVERIFY(empty.value().empty());  // nothing bundled
     }
     void wavRenderVerified() {
         auto c = gen::composeSong(req()).value();

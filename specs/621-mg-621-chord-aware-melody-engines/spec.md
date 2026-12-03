@@ -368,6 +368,11 @@ request they produce; compile a hand-written plan without the parameter and comp
   every note inside the register; the shift with the most strong-beat chord tones (notes inside the section only) wins,
   exact over scale-step on equal counts, then the smaller shift, then downwards.
 - **FR-017**: A fragment MUST NOT take the same pitches as the fragment before it (the next best shift is used).
+  "Before it" means the previous fragment of the same sentence (the second continuation fragment against the first,
+  the cadential fragment against the second); the first fragment of a sentence has no predecessor. "The same pitches"
+  means the same pitch sequence note for note after the fragment is cut at its end, so fragments with different note
+  counts never count as the same. When every allowed shift would repeat the predecessor, the fragment keeps its
+  unshifted pitches (as built; a literal repeat is then possible).
 - **FR-018**: The other phrase_* structures and every other engine keep their MG-621 D8 behaviour; with `chord_snap = 0`
   every output is byte-identical (FR-003). Random draws stay aligned: every sentence still draws its three materials.
 
@@ -416,7 +421,10 @@ request they produce; compile a hand-written plan without the parameter and comp
 ### Key Entities
 
 - **Parameter declaration**: name, bounds, default, description and whether it takes whole numbers.
-- **Strong beat**: the first beat of a bar, plus beat 3 in 4/4 and beat 4 in 6/x.
+- **Strong beat**: the first beat of a bar, plus beat 3 in 4/4 and beat 4 in 6/x, counted only for notes that start
+  exactly on that beat. The snap (FR-002, FR-016) and the DENSITY note (FR-006) use this one definition. The acceptance
+  measurement (`docs/lab/songs/fit.py`, SC-001, SC-006) counts beat 1 and beat 3 in 4/4 but not beat 4 in 6/x; the four
+  lab songs are in 3/4 and 4/4, where both definitions select the same beats.
 - **Density mode**: gaps (0) or sustain (1) for a thinned track cell.
 
 ## Success Criteria *(mandatory)*

@@ -1,0 +1,259 @@
+{
+ "reviewer": "independent-review-round5-C11",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C11 (RP-078..RP-081, RP-128), commit 8b760a01 (applied review-round4-C11 and answered red team RP-148, lit/redteam-C11.json): the nine revision-3 contrary merges (Reddy 2026 under R1, R2 and R4; Zhang et al. CCS 2026; Cai et al. moved R1 -> R2; Rajesh et al. 2025; Li et al. ICML 2024; Fraile Navarro et al. 2026; Who&When), the JSONSchemaBench finding extension, the Tam et al. 'proposed partial', the Lumer and Gu caveats, the four revised_texts and argument_notes, revised_claim, counterargument, argument-nodes/C11.md and its edges. File name sorts after review-round4-C11.json (glob order in tools/integrate.py), so its verdicts override earlier ones for the same reason+work_key. Links not listed here keep their round-4 (or earlier) verdicts.",
+ "method": "Identity: Crossref for 10.21203/rs.3.rs-9776212/v1 (posted-content, Reddy, 2026-05-22), 10.1145/3830454.3846660 (CCS 2026 pp. 4432-4446, 6 authors), 10.18653/2026.findings-emnlp.1963 (Findings EMNLP 2026 pp. 41857-41885, 5 authors; the v1-prefixed form does not resolve, the recorded form is correct) and 10.18653/2026.findings-emnlp.363 (CoIn). OpenAlex with bearer header (work-id lookups): W7162104115, W7165658646, W7105244203, W4392340571, W7162761146, W4416117489 all match title, author count and year; OpenAlex search then returned 429 (daily budget), but a DOI singleton lookup resolved Who&When as W6948524426 (11 authors, 2025, ICML + arXiv), contradicting the record's 'not in OpenAlex'; DataCite 10.48550/arXiv.2505.00212 (11 creators, 2025, v3) also confirmed. sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for rs-9776212-v1, arxiv-2603.01919, arxiv-2511.05502, arxiv-2402.18158, acl-2026.findings-emnlp.1963, arxiv-2505.00212, arxiv-2504.04715, arxiv-2408.02442, arxiv-2501.10868, arxiv-2601.06007, arxiv-2502.07776, arxiv-2510.11977, arxiv-2610.33949: all 13 match the records. Text extracted with pdftotext -layout and read by the reviewer: Reddy Abstract, Sec 1, Sec 4.1-4.5, Sec 5.3, Sec 6; Zhang Abstract, Sec 1; Cai Abstract, Sec 4.1 Table 2, Sec 4.1.5 Fig. 3; Rajesh Abstract, setup, results pp. 2-4, Table 1, limitations; Li Abstract, Sec 1 key findings, Sec 3; Fraile Navarro Abstract, Sec 1-3.1; Who&When Abstract, Sec 1; JSONSchemaBench Definitions 5.1-5.3, Sec 5.1-5.2; Tam Sec 5.3, Table 3. Counts below are what tools/integrate.py yields with this file (simulated). Directness for C11 = mechanism tested in LLM agents or applications (provider APIs or local runtimes).",
+ "links": [
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2501.10868",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (prior rounds; sha256 0c540f59... recomputed, matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (one word)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: Definitions 5.1-5.3 (p. 7), Sec 5.1 setup, Sec 5.2 Compliance Rate paragraph (p. 8) read",
+   "notes": "The RP-148 extension is accurate: declared coverage is defined as an upper bound of empirical coverage, and Outlines' lower compliance is attributed to generation timeouts. Fix: the paper says 'primarily due to timeouts', the record says 'partly through'. Scope note for the record: the declared-vs-empirical gap is shown for open engines (relevant to the local LM Studio arm); closed-source engines had low coverage but very high compliance, so for the remote arm the finding is 'fewer features', not 'accepted but broken'. Empirical coverage is measured with one small model (Llama-3.2-1B-Instruct, greedy, one run)."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (prior rounds; arXiv 2408.02442 v3 sha256 172930a8... recomputed, matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: Sec 5.3 and Table 3 caption read",
+   "notes": "Agree with the RP-148 'proposed partial', and this review makes it effective: the record carried only verdict_proposed, which tools/integrate.py ignores, so until now the round-3 'supports' still counted Tam under R4. Sec 5.3: parse-error rates near zero for Gemini 1.5 Flash and GPT-3.5 Turbo, 0.148% vs a 38.15-point gap for LLaMA-3-8B Last Letter JSON, so the format penalty is not a parse-error effect; parse errors, where present, were fixed by a reformatting step. It shows parse errors are a separable category, but says nothing about infrastructure or transport failures (the reason's main clause), and its main result is the model-dependent format penalty that the reason now concedes. Keep as the source of 'parse errors are separable and small; the format penalty is a model difference'. R4 drops to 3 countable."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (Crossref posted-content 2026-05-22, 1 author; OpenAlex W7162104115; sha256 4352910d... matches)",
+   "locator_checked": "yes (Abstract; Sec 4.1-4.3, pp. 6-8; Sec 5.3)",
+   "accurate": "partly",
+   "notes": "Correct: 3,564 temperature-0 completions, 22 cells, 0% inter-provider exact agreement on creative prompts, 67-100% intra-provider exact repeat. Two problems. (1) The record says 'semantic agreement on code 30-70%'. The paper is internally inconsistent: the Abstract calls 30-70% semantic agreement, but Sec 4.2 reports code 30-70% as exact-match agreement, and Sec 4.1 reports that every cell passed at least 92% of code test cases (18 of 22 at 100%) and at least 75% of factual prompts. State the inconsistency. (2) Omitted counter-qualifier: the author says the creative divergence 'is not a model-quality finding' (outputs coherent for all providers), and semantic-match determinism exceeds 95% in most cells (Sec 4.3: non-determinism 'mostly format-level'). The bearing 'a difference measured through a common contract bundles model, precision, engine and nondeterminism' holds for surface form; for task outcomes the paper shows small differences. Add to the record: 'divergence is mostly in surface form; task correctness was similar across cells; via OpenRouter (Sec 5.3 lists this dependency)'. Directness direct is fine (provider endpoints)."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (as above)",
+   "locator_checked": "yes (Sec 4.4, pp. 8-9)",
+   "accurate": "yes",
+   "notes": "Sec 4.4 confirmed: GPT-OSS-20B, DeepInfra and Novita returned 100% empty visible content on short-output prompts with finish_reason 'length' and normal token counts; SiliconFlow 0% empty; 'silent at the cost layer'; no documented warning found. Add two scope facts: the prompts had max_tokens 30-200 (the reasoning channel consumed the budget), and the calls went through OpenRouter's OpenAI-compatible API, so it is one model, two providers, one snapshot, an existence example and not a rate. The bearing 'only validating the output catches it' is right but incomplete: finish_reason 'length' with nonzero completion tokens and empty content is itself an API-level signal a check can key on."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (as above)",
+   "locator_checked": "yes (Sec 4.4)",
+   "accurate": "partly (finding yes; bearing no)",
+   "notes": "Bearing is wrong in one step. It says a scheme keyed on HTTP status or parse errors 'books it as a task failure'. An empty response fails MGL parsing, so a parse-keyed scheme books it as a parse/format failure, i.e. it attributes a serving fault to the model's format adherence. 'No transport signature' is true only at the HTTP level; finish_reason 'length' is returned. Proposed bearing: 'A serving fault returned as HTTP success with empty visible content and finish_reason length would be booked as a model format failure unless empty or truncated output with nonzero completion tokens is classified as a provider failure.' Same Sec 4.4 observation as the R2 entry: one observation used twice (see over-weighting verdict)."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "doi:10.1145/3830454.3846660",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (Crossref: Proceedings of ACM CCS 2026, pp. 4432-4446, 6 authors, 2026-11-14; OpenAlex W7165658646; arXiv 2603.01919 v3 of 21 Sep 2026 read; sha256 29049a7a... matches)",
+   "locator_checked": "yes (Abstract p. 1; Sec 1)",
+   "accurate": "yes",
+   "notes": "17 shadow APIs in 187 papers, three audited in depth, divergence up to 47.21%, identity verification failures in 45.83% of fingerprint tests (24 endpoints) all confirmed. The authors hedge: fingerprint evidence 'consistent with' deceptive claims in a subset of endpoints. Scope in the entailment (third-party compatible endpoints, not vendor APIs) is correct and matches MidiGenesis' approved compatible endpoints. Record fix: add pages 4432-4446. Directness direct agreed."
+  },
+  {
+   "reason": "C11-R2",
+   "work_key": "arxiv:2504.04715",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (OpenAlex W4416117489, 4 authors, 2025, arXiv; sha256 0397bc30... matches)",
+   "locator_checked": "yes (Sec 4.1 Table 2; Sec 4.1.5 Fig. 3)",
+   "accurate": "yes",
+   "notes": "Move from R1 to R2 is right (it bears on declaration-based checks). Table 2 accuracies 48.7-51.7 (near chance) and Fig. 3 greedy agreement across provider APIs for Gemma-2-9B below 5% confirmed. Locator should read 'Sec 4.1.5, Fig. 3'. Stale fields: target_reason still 'C11-R1' and also_bears_on 'C11-R2'; set target_reason to C11-R2. Note for R1/claim: Fig. 3 is independent evidence (with Gao et al.) that the same weights diverge across provider stacks, so the claim does not need to rest on Reddy for that point. The same section notes quantized substitutes perform nearly indistinguishably, which cuts both ways (hard to detect, but also small in task terms)."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2511.05502",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (OpenAlex W7105244203, 8 authors, 2025, arXiv; sha256 7139eb28... matches)",
+   "locator_checked": "yes (Abstract; setup p. 2; results pp. 2-3; Table 1)",
+   "accurate": "numbers yes; bearing overstated",
+   "notes": "MLX ~230, MLC-LLM ~190, llama.cpp ~150 (short context only), Ollama 20-40, PyTorch MPS 7-9 tok/s, N = 10 trials, Mac Studio M2 Ultra, Qwen-2.5-Coder 3B primary plus 7B confirmed. But the runtimes run different weight formats (MLX mixed 3/4/6/8-bit, MLC AWQ/GPTQ/FP16, llama.cpp/Ollama GGUF, MPS FP16/bf16 'frequently failing on 3B+ models' at a 4 GB tensor cap), and the paper does not hold the format fixed in the ranking; its own ablation shows AWQ 4-bit 210 vs FP16 190 tok/s on MLC. So 'local latency depends mainly on the runtime' and the counterargument's '25-30x by runtime alone' overstate: the spread is runtime plus weight format, and the 7-9 tok/s end is a backend near its memory limit. Throughput, not task quality, is measured; LM Studio not tested; preprint from one company with no peer review. Proposed bearing: 'Local speed differs by up to about 30x across runtimes that also differ in weight format on one machine, so a local latency record describes a runtime, format and hardware configuration, not the model or locality.'"
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2402.18158",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (OpenAlex W4392340571, 9 authors, ICML; PDF header Proceedings of the 41st ICML; sha256 158aadce... matches)",
+   "locator_checked": "yes (Abstract; Sec 1 key findings; Sec 3)",
+   "accurate": "partly (incomplete)",
+   "notes": "11 families, 125M-180B, W4/W4A8/KV4 negligible on basic NLP tasks, W3/KV3 degrade, smaller more sensitive: confirmed. Missing qualifier from the same key-findings list: for emergent abilities W4 suffices only at >= 13B (W8 below), for trustworthiness only at >= 7B, and dialogue needs W8. The R3 argument_note's 'local quality depends on weight precision (Li et al.)' reads stronger than the paper: for models of 13B or more at 4 bits, the paper says the loss is mostly negligible. Proposed note wording: 'local quality is close to full precision at 4 bits for larger models but drops below 4 bits and for small models (Li et al.)'. 'mixed' bearing and indirect directness are right."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "doi:10.18653/2026.findings-emnlp.1963",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (Crossref: Findings of EMNLP 2026 pp. 41857-41885, 5 authors; OpenAlex W7162761146; sha256 46ddca11... matches)",
+   "locator_checked": "yes (Abstract; Sec 1; Sec 3.1)",
+   "accurate": "finding yes; bearing and directness overstated",
+   "notes": "Finding confirmed (scaffold features over 91% of unsigned attribution in both Gemma models; sign of the multiple-choice effect depends on the model: helps at 12B and Qwen3-8B, hurts at 4B). Its outcome is triage accuracy under multiple-choice vs free text with 60 vignettes, not format adherence or parse failures. So 'a format-failure category is partly a model property' stretches it; it supports 'the sign of a format's effect on accuracy depends on the model' (the same point as Tam). Directness should be indirect under the C11 rule (mechanistic study of three local open models on clinical multiple choice, no API or application pipeline). Contrary, so counts are unaffected."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "arxiv:2505.00212",
+   "reviewer": "independent-review-round5-C11",
+   "identity": "ok (DataCite 10.48550/arXiv.2505.00212, 11 creators, 2025, v3; OpenAlex W6948524426 via DOI lookup, 11 authors, locations ICML + arXiv; PDF header Proceedings of the 42nd ICML, PMLR 267; sha256 1d8b7889... matches)",
+   "locator_checked": "yes (Abstract; Sec 1)",
+   "accurate": "finding yes; identity field wrong",
+   "notes": "127 multi-agent systems, best method 53.5% agent-level and 14.2% step-level accuracy, some methods below random: confirmed. Record fixes: fill openalex W6948524426 and remove 'not in OpenAlex' / 'not resolved in OpenAlex' from verified.identity and limitations. Bearing is weak, as the record says: Who&When attributes decisive reasoning errors to agents and steps; it has no infrastructure or format category. Directness should be indirect for R4's three-way split. It supports only 'attribution beyond obvious transport errors is approximate', which is how the R4 note uses it."
+  }
+ ],
+ "reddy_overweighting": {
+  "verdict": "moderate over-reliance in the claim and node wording; no effect on counts",
+  "reasoning": "Reddy (single-author, non-peer-reviewed Research Square preprint, one May 2026 snapshot via OpenRouter) appears as contrary under R1, R2 and R4, in the counterargument field, in revised_claim ('the same weights diverge across serving stacks') and in the node's strongest counterargument. Contraries never count, and each use is a concession that narrows, so the counts are not inflated. But: (a) R2 and R4 cite the same Sec 4.4 observation (one model, two providers, short max_tokens), which is one existence example, not two findings; it should be stated once in the paper and framed as 'one documented case'. (b) For the claim-level divergence point the record already holds stronger, independent sources: Gao et al. (counted R2 link; served distributions differ from reference weights) and Cai et al. Fig. 3 (greedy agreement across provider APIs below 5%); both should lead, with Reddy as a third, preprint source. (c) Reddy's own data qualify the concession: divergence is mostly surface form, and task correctness was similar across cells (Sec 4.1, 4.3); the claim and node should say 'mostly in surface form'. (d) A peer-reviewed, open-access journal version exists for the red team's local-serving lead Yang 2026, 'Reproducible LLM-based measurement depends on the serving stack' (Finance Research Letters, doi:10.1016/j.frl.2026.110909, OpenAlex W7222906163, OA hybrid CC BY-NC); the worker logged only the SSRN copy as unreadable. A scripted fetch of the ScienceDirect PDF returned an HTML page, so the lead should read it in a browser; if it holds up, it is the better source for 'identical weights diverge across local machines'."
+ },
+ "reasons": [
+  {
+   "id": "C11-R1",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "HELM (direct), HAL (direct), Biderman et al. (indirect), OLMES (indirect); Kapoor et al. 2024 and Zhu et al. partial. Unchanged by this commit. Contraries: Sclar, Tam, Mizrahi, OLMES, Reddy (new; accuracy fixes above)."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "JSONSchemaBench, Chen et al., Gao et al., Verma (all direct); Tran and Kiela partial. Contraries: Gao (as qualifier), ToolBeHonest, Cai (moved in), Reddy, Zhang et al. CCS 2026."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "FrugalGPT (direct), Kapoor et al. 2024 (direct), Hybrid LLM (indirect), Lumer et al. (direct, preprint); Gu et al. partial (qualifier). Latency still rests on one preprint for the trade-off and remote-only evidence for cache state; local latency enters only as a contrary (Rajesh, preprint)."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "StableToolBench, Chen et al., HAL (all direct). Tam et al. now partial (was counted via the round-3 'supports'; RP-148's proposal had no effect in integrate.py until this file). Gate still ok (>= 2)."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is stale for C11 (pre-round-3: R1 3/3, R2 3/1, R3 3/2, R4 3/1 in its direct column). Simulating tools/integrate.py with this file gives R1 4/2, R2 4/4, R3 4/3, R4 3/3. Every revision>=3 link (OLMES, HAL x2, Zhu et al., Gao et al., Verma, Lumer, Gu) has source_url and cache_sha256, so none is dropped by the provenance check; all revision-3 contrary entries also carry source_url and cache_sha256. The lead must re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C11-R1",
+   "verdict": "follows; red-team finding answered",
+   "comment": "'so they are not confounded with the provider' is gone; now 'so that results compare stated configurations'; the serving-stack strand is conceded (Reddy, Atil, Gao). Fix: 'the same open weights give different outputs across serving stacks and repeated runs (Reddy, preprint; Atil et al.)' should add 'mostly in surface form' and lead with Gao et al. and Cai et al. Fig. 3. Optional: name repeated runs alongside spreads over wordings (the red team's must-answer)."
+  },
+  {
+   "reason": "C11-R2",
+   "verdict": "follows; red-team must-answer fully met",
+   "comment": "Concedes reduce-not-prevent, names empty-billed-success (Reddy), substitution (Cai), third-party identity failures (Zhang, scoped), and says what MGL validation catches (empty, truncated, invalid) and does not (substitution). Fix: write 'empty output with finish_reason length billed as success (one documented case; Reddy, preprint)'."
+  },
+  {
+   "reason": "C11-R3",
+   "verdict": "follows for cost and remote latency; two concessions overstated",
+   "comment": "Round-4 latency sentence adopted; the red team's 'per call' overstatement is fixed honestly ('per-call records are the design choice that lets it be summed per task'). Overstated: (1) 'local latency depends mainly on the runtime (7-9 to about 230 tok/s ...; Rajesh)': runtime is confounded with weight format and MPS ran near its memory limit; write 'local speed differs up to about 30x across runtimes and weight formats on one machine (Rajesh et al., preprint)'. (2) 'local quality on weight precision (Li et al.)': write 'local quality is close to full precision at 4 bits for larger models but drops below 4 bits and for small models (Li et al.)'."
+  },
+  {
+   "reason": "C11-R4",
+   "verdict": "follows; Tam handled correctly; two wording fixes",
+   "comment": "Chen double use resolved (one reading, reported both ways); Tam stated as partial; HAL 'encountered' and 'reports' applied. Fixes: (1) Fraile Navarro shows that the sign of a format's effect on accuracy depends on the model, not 'format adherence'; write 'the sign of a format's effect depends on the model (Tam et al.; Fraile Navarro et al.)'. (2) 'empty responses returned as success carry no transport signature' -> 'carry no HTTP error, only finish_reason length (Reddy, preprint), and would otherwise be booked as model format failures'."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "none present",
+   "comment": "No C11 reason carries a no_direct_search string. The search log has lookup lines for every new merge (OpenAlex W-ids, DataCite for Who&When, local pdftotext reads) and worker notes for the unmerged leads (Bansal: same point as HAL finding 7, acceptable; SSRN leads Yang, Vahidi, Economic Integrity). The Who&When line's 'not in OpenAlex' is wrong (W6948524426 resolves by DOI)."
+  }
+ ],
+ "round4_fix_audit": [
+  {"fix": "HAL R1 verified.locator_read; hurdles 8-9 on p. 21; finding 7 cost side (20 of 24)", "applied": "yes"},
+  {"fix": "Verma 'alone' restored; matched subset Table A1 noted", "applied": "yes"},
+  {"fix": "Lumer: TTFT 6-31% (Table 1) vs 13-31% (Abstract) stated; scope limits (within-model cache strategies, no quality, one benchmark, n = 40 unpaired, industry preprint, load is authors' attribution)", "applied": "yes (finding and limitations)"},
+  {"fix": "Lumer and Gu openalex filled", "applied": "yes (W7123254368, W4407425893)"},
+  {"fix": "Gu partial, qualifier only; entailment narrowed", "applied": "yes"},
+  {"fix": "HAL R4 limitations: 'encountered'; hurdle 5 an experience report; barrier rubric broader than transport", "applied": "yes"},
+  {"fix": "CoIn limitations reworded (argued, not shown)", "applied": "yes"},
+  {"fix": "Cai bearing 'not verifiable from text outputs'", "applied": "yes (and moved to R2 per RP-148)"},
+  {"fix": "R3 note: Lumer/Gu latency sentence; load not observable; interleaved repeated runs", "applied": "yes (verbatim)"},
+  {"fix": "R4 note: 'encountered', 'reports'", "applied": "yes"},
+  {"fix": "Kapoor et al. 2024 naming", "applied": "yes (R3 note, node)"},
+  {"fix": "Node: Lumer in Warrant R3, HAL in Warrant R4, qualifier on latency, C12 edge status, open items", "applied": "yes; C12 edge now 'supports C12 (shared caps)', proposed, matching C12.md 'depends on C11 (shared caps)'"},
+  {"fix": "revised_claim: CoIn-to-budget non sequitur; 'load' not observable", "applied": "yes (budget guide attributed to Tran and Kiela; latency 'recorded with the stated configuration and reported cache counts and kept descriptive')"},
+  {"fix": "R3 revised_text (cheapest configuration not always fastest, one preprint)", "applied": "yes"},
+  {"fix": "Optional: counterargument field adds latency confound (Gu; Lumer)", "applied": "no (optional; the field now names the stack/runtime confound instead)"}
+ ],
+ "redteam_audit": [
+  {"finding": "R1 overstated 'not confounded with the provider'", "answered": "yes"},
+  {"finding": "R1 missed Reddy; serving-stack strand under-represented", "answered": "yes, with accuracy fixes (surface-form qualifier, abstract vs Sec 4.2 inconsistency)"},
+  {"finding": "R1 Bansal et al.", "answered": "yes (logged as same point as HAL finding 7)"},
+  {"finding": "R1 Yang 2026 lead", "answered": "partly: logged as an unreadable SSRN lead, but an OA peer-reviewed journal version exists (doi:10.1016/j.frl.2026.110909); still open"},
+  {"finding": "R2 JSONSchemaBench cherry-picking", "answered": "yes ('primarily' wording fix)"},
+  {"finding": "R2 missed Reddy Sec 4.4, Zhang 2026, move Cai", "answered": "yes"},
+  {"finding": "R2 Zhang/Reddy scope (third-party, open-weight hosts)", "answered": "yes (Zhang entailment; Reddy limitations)"},
+  {"finding": "R2/R4 Chen double use", "answered": "yes (one reading, reported both ways)"},
+  {"finding": "R3 overstated 'per-call records are needed'", "answered": "yes"},
+  {"finding": "R3 missed Rajesh and Li; latency evidence remote-only", "answered": "yes, but both concessions overstated (see contrary_reviews)"},
+  {"finding": "R3 SSRN leads Vahidi, Economic Integrity", "answered": "logged as leads only (bot check); acceptable"},
+  {"finding": "R3 proposed wording: tokens normalised per task, hidden-token counts labelled as provider statements", "answered": "yes in revised_claim and the R3 note; not in R3 revised_text (acceptable)"},
+  {"finding": "R4 Tam overstated", "answered": "only on paper until this review: verdict_proposed is ignored by integrate.py; now partial here"},
+  {"finding": "R4 Fraile Navarro, Reddy, Who&When", "answered": "yes, with bearing fixes (Fraile: accuracy effect not adherence; Reddy: parse-keyed schemes misbook as format failure)"},
+  {"finding": "Claim verdict narrow; strongest counterargument (locality confounded with model identity)", "answered": "yes: conceded in revised_claim, counterargument and node"}
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C11.md",
+  "word_count": "about 265-271 words in the six fields depending on whether the bold labels count; within 275. The edits below are word-neutral (63 -> 63 and 34 -> 34 words).",
+  "experiments_match": "yes: no X experiment includes a provider; X1 72 of 72 and 60 of 60 (experiments.md); RQ11 blocked; P1a exploratory",
+  "follows_from_counted_links": "yes for the Warrant (R1 HELM, HAL, OLMES; R2 JSONSchemaBench, Chen, Gao; R3 FrugalGPT, Kapoor 2024, Lumer; R4 StableToolBench, HAL, all counted). Qualifiers cite Gu (partial), which round 4 allowed.",
+  "issues": [
+   "Strongest counterargument still says '(Reddy; Rajesh; preprints pending re-review)'. Replace the field with: 'the arms differ below the layer in model, precision, runtime, hardware and serving stack; the same weights diverge across stacks, mostly in surface form (Gao; Cai; Reddy, preprint), and local speed varies with runtime and weight format (Rajesh, preprint). **Response:** conceded: results compare configurations, not locality, which needs the same open weights run locally and hosted; remote identity is auditable only statistically (Gao).'",
+   "Qualifier 'latency depends on runtime, precision and cache state (Gu et al.)' attributes runtime and precision to Gu, which shows only cache state. Replace with 'latency depends on runtime and cache state (Rajesh; Gu et al.) and stays descriptive' (precision is covered by the Claim's stated configuration).",
+   "Open items: update after this review: Tam partial is now effective (R4 3 countable); Reddy, Zhang, Cai, Rajesh, Li, Fraile Navarro and Who&When re-reviewed (accuracy fixes listed in review-round5-C11.json); Yang 2026 has an OA journal version to read."
+  ],
+  "counterargument": "Honest and strong: the red team's locality-confounded-with-identity argument is conceded, not rebutted, and the claim is narrowed to stated configurations. Overstates the case slightly: no qualifier that the cross-stack divergence is mostly surface-level.",
+  "edges": {
+   "C10_C11": "justified and reciprocated (C10.md: 'C11 (bounds remote calls; no cycle)')",
+   "C20_C11": "reciprocated (C20.md: 'supports C11-R1, qualifies C11', proposed)",
+   "C11_C12": "now consistent: C12.md 'depends on C11 (shared caps)', all proposed",
+   "C11_C04": "proposed; C04.md does not list C11 (unreciprocated; C04 names C12 for budget reservation). Either add it to C04.md or drop it; matched budgets is C12's mechanism more than C11's",
+   "C13_C11": "proposed; C13.md lists only C05, C06, C14, C19 (unreciprocated)"
+  }
+ },
+ "claim_wording": {
+  "claim": "C11",
+  "revised_claim_issue": "Narrowing to stated configurations follows from the counted links plus the conceded contraries and is the right response to RP-148. One fix: 'the same weights diverge across serving stacks' should read 'the same weights diverge across serving stacks, mostly in surface form' and is better anchored on Gao et al. and Cai et al. than on Reddy. 'latency depends on the local runtime and precision' is supported for runtime plus weight format by one preprint (Rajesh) only; acceptable as a qualifier.",
+  "counterargument_field_fix": "'local throughput varies about 25-30x by runtime alone (Rajesh et al. 2025, preprint)' -> 'local throughput varies up to about 30x across runtimes that also differ in weight format on one machine (Rajesh et al. 2025, preprint)'. Also 'the same open weights diverge across serving stacks (Reddy 2026, preprint)' -> '... mostly in surface form (Gao et al.; Cai et al.; Reddy 2026, preprint)'.",
+  "r4_revised_text": "Acceptable. Optionally: 'empty or truncated responses returned as success (finish_reason length) are classified as provider failures, not format failures'."
+ },
+ "missed_contrary": [
+  {
+   "claim": "C11",
+   "reason": "C11-R1",
+   "work_key": "doi:10.1016/j.frl.2026.110909",
+   "title": "Reproducible LLM-based measurement depends on the serving stack (Yang 2026, Finance Research Letters; SSRN 10.2139/ssrn.7083993)",
+   "note": "Not new (red-team lead) but mislogged as unreadable: OpenAlex W7222906163 lists an OA publisher PDF (hybrid, CC BY-NC). Peer-reviewed and directly about local serving (red team: identical weights on two computers agreed on 92.2% of cases). Read it in a browser before the paper cites Reddy alone for local-side divergence."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C11",
+   "comment": "Round 5: all nine RP-148 merges verified (identity, sha256, locators); Tam partial now effective, so R4 is 3/3; counts R1 4/2, R2 4/4, R3 4/3, R4 3/3 (matrix stale). Fixes: Reddy R1 entry (Abstract says 30-70% code is semantic, Sec 4.2 says exact; Sec 4.1 code pass >= 92% in all cells; divergence mostly surface form); Reddy R4 bearing (parse-keyed schemes misbook it as format failure; finish_reason length is a signal); Rajesh bearing and counterargument ('runtime alone' -> runtime and weight format); Li qualifier (W4 fine at >= 13B); Fraile Navarro bearing (accuracy effect, not adherence) and directness indirect; Who&When openalex W6948524426 and directness indirect; Cai target_reason and locator; Zhang pages; JSONSchemaBench 'primarily'; node counterargument ('pending re-review' removed, Gao and Cai lead, surface-form qualifier) and latency qualifier citation; C04 and C13 edges unreciprocated; Yang 2026 OA journal version to read."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 1,
+  "partial": 1,
+  "contrary_entries_reviewed": 9,
+  "directness_changed": [
+   "C11-R4 Fraile Navarro et al. (contrary) direct -> indirect (proposed)",
+   "C11-R4 Who&When (contrary) direct -> indirect (proposed)"
+  ]
+ }
+}

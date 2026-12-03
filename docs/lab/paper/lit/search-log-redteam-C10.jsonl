@@ -1,0 +1,123 @@
+{"ts": "2026-12-03T15:21:40+00:00", "rp": "RP-147", "reason": "R1", "source": "openalex", "query": "mobile apps send data despite opt-out privacy settings measurement [page 1]", "hits": null, "screened": 0, "note": "HTTP 429: OpenAlex key daily budget exhausted (Retry-After ~31170 s); switched to Crossref rows 20 + DataCite arXiv for all preregistered queries"}
+{"ts": "2026-12-03T15:21:41+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "mobile apps send data despite opt-out privacy settings measurement", "hits": 145902, "screened": 20}
+{"ts": "2026-12-03T15:21:42+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "mobile apps send data despite opt-out privacy settings measurement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:43+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "privacy labels inaccurate data collection app store analysis", "hits": 10127884, "screened": 20}
+{"ts": "2026-12-03T15:21:44+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "privacy labels inaccurate data collection app store analysis", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:47+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "third-party library tracking telemetry desktop software measurement", "hits": 2580998, "screened": 20}
+{"ts": "2026-12-03T15:21:48+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "third-party library tracking telemetry desktop software measurement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:49+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "exposed self-hosted large language model servers internet scan", "hits": 7144047, "screened": 20}
+{"ts": "2026-12-03T15:21:50+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "exposed self-hosted large language model servers internet scan", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:51+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "on-device machine learning model privacy leakage extraction", "hits": 7001106, "screened": 20}
+{"ts": "2026-12-03T15:21:52+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "on-device machine learning model privacy leakage extraction", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:55+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "local large language model versus cloud privacy utility trade-off", "hits": 260736, "screened": 20}
+{"ts": "2026-12-03T15:21:56+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "local large language model versus cloud privacy utility trade-off", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:57+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "edge computing privacy limitations survey", "hits": 2517324, "screened": 20}
+{"ts": "2026-12-03T15:21:58+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "edge computing privacy limitations survey", "hits": 9, "screened": 9}
+{"ts": "2026-12-03T15:21:59+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "offline mode applications network traffic analysis", "hits": 10941914, "screened": 20}
+{"ts": "2026-12-03T15:22:01+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "offline mode applications network traffic analysis", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:01+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref", "query": "client-side processing privacy failure null result", "hits": 2582376, "screened": 20}
+{"ts": "2026-12-03T15:22:02+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-arxiv", "query": "client-side processing privacy failure null result", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:04+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "large language models infer personal attributes from text", "hits": 12932138, "screened": 20}
+{"ts": "2026-12-03T15:22:07+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "large language models infer personal attributes from text", "hits": 8, "screened": 8}
+{"ts": "2026-12-03T15:22:08+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "data minimization principle machine learning privacy", "hits": 6430904, "screened": 20}
+{"ts": "2026-12-03T15:22:09+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "data minimization principle machine learning privacy", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:22:11+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "PII redaction sanitization failure re-identification text", "hits": 2038576, "screened": 20}
+{"ts": "2026-12-03T15:22:12+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "PII redaction sanitization failure re-identification text", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:13+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "text anonymization evaluation residual disclosure risk", "hits": 4376581, "screened": 20}
+{"ts": "2026-12-03T15:22:14+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "text anonymization evaluation residual disclosure risk", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:15+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "privacy-preserving prompts LLM sanitization utility loss", "hits": 844509, "screened": 20}
+{"ts": "2026-12-03T15:22:17+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "privacy-preserving prompts LLM sanitization utility loss", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:18+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "metadata leakage encrypted traffic inference", "hits": 421092, "screened": 20}
+{"ts": "2026-12-03T15:22:19+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "metadata leakage encrypted traffic inference", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:21+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "operationalizing data minimization GDPR limitations", "hits": 3357438, "screened": 20}
+{"ts": "2026-12-03T15:22:23+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "operationalizing data minimization GDPR limitations", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:24+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "user prompts personal information disclosure chatbot conversations", "hits": 4371579, "screened": 20}
+{"ts": "2026-12-03T15:22:25+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "user prompts personal information disclosure chatbot conversations", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:28+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref", "query": "data minimization replication empirical evaluation", "hits": 5744200, "screened": 20}
+{"ts": "2026-12-03T15:22:29+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-arxiv", "query": "data minimization replication empirical evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:30+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "content security policy whitelist bypass large-scale study", "hits": 10703786, "screened": 20}
+{"ts": "2026-12-03T15:22:31+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "content security policy whitelist bypass large-scale study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:33+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "prompt injection data exfiltration LLM agents", "hits": 3888049, "screened": 20}
+{"ts": "2026-12-03T15:22:34+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "prompt injection data exfiltration LLM agents", "hits": 19, "screened": 10}
+{"ts": "2026-12-03T15:22:35+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "prompt injection defenses adaptive attacks evaluation", "hits": 3040919, "screened": 20}
+{"ts": "2026-12-03T15:22:37+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "prompt injection defenses adaptive attacks evaluation", "hits": 19, "screened": 10}
+{"ts": "2026-12-03T15:22:38+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "egress filtering evasion DNS covert channel exfiltration", "hits": 502333, "screened": 20}
+{"ts": "2026-12-03T15:22:39+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "egress filtering evasion DNS covert channel exfiltration", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:40+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "open redirect vulnerabilities measurement", "hits": 2132649, "screened": 20}
+{"ts": "2026-12-03T15:22:41+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "open redirect vulnerabilities measurement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:42+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "information flow control LLM agents security policy", "hits": 9889047, "screened": 20}
+{"ts": "2026-12-03T15:22:44+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "information flow control LLM agents security policy", "hits": 8, "screened": 8}
+{"ts": "2026-12-03T15:22:44+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "allowlist security effectiveness limitations", "hits": 1408486, "screened": 20}
+{"ts": "2026-12-03T15:22:46+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "allowlist security effectiveness limitations", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:46+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "LLM-integrated application security survey", "hits": 4075944, "screened": 20}
+{"ts": "2026-12-03T15:22:48+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "LLM-integrated application security survey", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:22:51+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref", "query": "sandboxing LLM tools network isolation failure", "hits": 2615023, "screened": 20}
+{"ts": "2026-12-03T15:22:53+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-arxiv", "query": "sandboxing LLM tools network isolation failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:53+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "privacy paradox control more disclosure experiment", "hits": 3941561, "screened": 20}
+{"ts": "2026-12-03T15:22:55+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "privacy paradox control more disclosure experiment", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:56+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "cookie consent dark patterns measurement compliance", "hits": 1737389, "screened": 20}
+{"ts": "2026-12-03T15:22:57+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "cookie consent dark patterns measurement compliance", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:22:58+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "secure deletion flash storage data remanence", "hits": 3885304, "screened": 20}
+{"ts": "2026-12-03T15:23:01+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "secure deletion flash storage data remanence", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:02+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "default settings opt-in opt-out privacy behaviour", "hits": 1392775, "screened": 20}
+{"ts": "2026-12-03T15:23:05+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "default settings opt-in opt-out privacy behaviour", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:06+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "chatbot conversation logs privacy retention users", "hits": 474378, "screened": 20}
+{"ts": "2026-12-03T15:23:08+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "chatbot conversation logs privacy retention users", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:09+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "logging audit trails LLM agents accountability", "hits": 590324, "screened": 20}
+{"ts": "2026-12-03T15:23:10+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "logging audit trails LLM agents accountability", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:13+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "right to be forgotten deletion compliance study", "hits": 7271769, "screened": 20}
+{"ts": "2026-12-03T15:23:14+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "right to be forgotten deletion compliance study", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:23:15+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "users sharing sensitive information with conversational agents", "hits": 4606630, "screened": 20}
+{"ts": "2026-12-03T15:23:16+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "users sharing sensitive information with conversational agents", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:23:17+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref", "query": "data retention policies effectiveness null result", "hits": 4197917, "screened": 20}
+{"ts": "2026-12-03T15:23:18+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-arxiv", "query": "data retention policies effectiveness null result", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:19+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "notice and consent privacy failure empirical", "hits": 1175017, "screened": 20}
+{"ts": "2026-12-03T15:23:21+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "notice and consent privacy failure empirical", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:21+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "privacy paradox meta-analysis", "hits": 6990594, "screened": 20}
+{"ts": "2026-12-03T15:23:22+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "privacy paradox meta-analysis", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:24+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "privacy by design effectiveness evaluation", "hits": 5314060, "screened": 20}
+{"ts": "2026-12-03T15:23:25+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "privacy by design effectiveness evaluation", "hits": 38, "screened": 10}
+{"ts": "2026-12-03T15:23:26+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "privacy settings false sense of security users", "hits": 1350320, "screened": 20}
+{"ts": "2026-12-03T15:23:27+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "privacy settings false sense of security users", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:23:28+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "LLM chatbot users privacy concerns disclosure study", "hits": 7134683, "screened": 20}
+{"ts": "2026-12-03T15:23:29+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "LLM chatbot users privacy concerns disclosure study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:23:29+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "consent fatigue privacy decisions", "hits": 570531, "screened": 20}
+{"ts": "2026-12-03T15:23:31+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "consent fatigue privacy decisions", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:23:32+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "privacy-enhancing technology adoption limitations survey", "hits": 8242463, "screened": 20}
+{"ts": "2026-12-03T15:23:33+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "privacy-enhancing technology adoption limitations survey", "hits": 2, "screened": 2}
+{"ts": "2026-12-03T15:23:34+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref", "query": "network disclosure reduction measurement application privacy", "hits": 4756759, "screened": 20}
+{"ts": "2026-12-03T15:23:35+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-arxiv", "query": "network disclosure reduction measurement application privacy", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:27:57+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref-title", "query": "Goodbye Tracking? Impact of iOS App Tracking Transparency and Privacy Labels", "hits": 2455939, "screened": 3}
+{"ts": "2026-12-03T15:27:58+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-title", "query": "Goodbye Tracking? Impact of iOS App Tracking Transparency and Privacy Labels", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:27:59+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref-title", "query": "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy", "hits": 106270, "screened": 3}
+{"ts": "2026-12-03T15:28:03+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-title", "query": "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:28:04+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref-title", "query": "Misplaced Confidences: Privacy and the Control Paradox", "hits": 3117942, "screened": 3}
+{"ts": "2026-12-03T15:28:05+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-title", "query": "Misplaced Confidences: Privacy and the Control Paradox", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:28:06+00:00", "rp": "RP-147", "reason": "R2", "source": "crossref-title", "query": "The Data Minimization Principle in Machine Learning", "hits": 6146928, "screened": 3}
+{"ts": "2026-12-03T15:28:16+00:00", "rp": "RP-147", "reason": "R2", "source": "datacite-title", "query": "The Data Minimization Principle in Machine Learning", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:28:19+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref-title", "query": "A False Sense of Privacy: Evaluating Textual Data Sanitization and Privacy Protection", "hits": 4221216, "screened": 3}
+{"ts": "2026-12-03T15:28:20+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-title", "query": "A False Sense of Privacy: Evaluating Textual Data Sanitization and Privacy Protection", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:28:20+00:00", "rp": "RP-147", "reason": "claim", "source": "crossref-title", "query": "The Importance of Being Earnest: Shedding Light on Johnny's (False) Sense of Privacy", "hits": 1633976, "screened": 3}
+{"ts": "2026-12-03T15:28:21+00:00", "rp": "RP-147", "reason": "claim", "source": "datacite-title", "query": "The Importance of Being Earnest: Shedding Light on Johnny's (False) Sense of Privacy", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:28:22+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref-title", "query": "A Critical Evaluation of Defenses against Prompt Injection Attacks", "hits": 4159825, "screened": 3}
+{"ts": "2026-12-03T15:28:23+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-title", "query": "A Critical Evaluation of Defenses against Prompt Injection Attacks", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:28:23+00:00", "rp": "RP-147", "reason": "R3", "source": "crossref-title", "query": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents", "hits": 109911, "screened": 3}
+{"ts": "2026-12-03T15:28:24+00:00", "rp": "RP-147", "reason": "R3", "source": "datacite-title", "query": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:28:25+00:00", "rp": "RP-147", "reason": "R1", "source": "crossref-title", "query": "Are iPhones Really Better for Privacy? Comparative Study of iOS and Android Apps", "hits": 7947215, "screened": 3}
+{"ts": "2026-12-03T15:28:26+00:00", "rp": "RP-147", "reason": "R1", "source": "datacite-title", "query": "Are iPhones Really Better for Privacy? Comparative Study of iOS and Android Apps", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:28:26+00:00", "rp": "RP-147", "reason": "R4", "source": "crossref-title", "query": "Dark and Bright Patterns in Cookie Consent Requests", "hits": 761438, "screened": 3}
+{"ts": "2026-12-03T15:29:58+00:00", "rp": "RP-147", "reason": "R4", "source": "datacite-title", "query": "Dark and Bright Patterns in Cookie Consent Requests", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:41:38+00:00", "rp": "RP-147", "reason": "R1", "source": "openalex-id", "query": "doi:10.1145/3531146.3533116", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:38+00:00", "rp": "RP-147", "reason": "R1", "source": "openalex-id", "query": "doi:10.2478/popets-2022-0033", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:38+00:00", "rp": "RP-147", "reason": "R3", "source": "openalex-id", "query": "doi:10.1145/2976749.2978363", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:38+00:00", "rp": "RP-147", "reason": "R3", "source": "openalex-id", "query": "doi:10.18653/v1/2025.findings-naacl.395", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R3", "source": "openalex-id", "query": "doi:10.48550/arxiv.2503.18813", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2310.07298", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R2", "source": "openalex-id", "query": "doi:10.1145/3715275.3732195", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R2", "source": "openalex-id", "query": "doi:10.1109/satml68715.2026.00065", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R4", "source": "openalex-id", "query": "doi:10.33621/jdsr.v3i1.54", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:39+00:00", "rp": "RP-147", "reason": "R4", "source": "openalex-id", "query": "doi:10.48550/arxiv.2510.27275", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:40+00:00", "rp": "RP-147", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2504.21035", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:40+00:00", "rp": "RP-147", "reason": "R2", "source": "openalex-id", "query": "doi:10.48550/arxiv.2405.19471", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:40+00:00", "rp": "RP-147", "reason": "R1", "source": "openalex-id", "query": "doi:10.48550/arxiv.2109.13722", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:41:40+00:00", "rp": "RP-147", "reason": "R3", "source": "openalex-id", "query": "doi:10.48550/arxiv.2503.00061", "hits": 1, "screened": 1}

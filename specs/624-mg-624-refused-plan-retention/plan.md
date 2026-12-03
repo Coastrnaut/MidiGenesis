@@ -87,6 +87,11 @@ tests/gui/test_refused_plan_view.cpp, tests/round5_refused_plan.cmake
 **Structure Decision**: existing layout; shared-file edits kept minimal (one include line in tests/CMakeLists.txt, gui
 source list if not globbed).
 
+**Divergence note**: predecessor MG-623 is not a code dependency (it was not recorded when this feature was built).
+MG-614 (specialist roles) also edits `src/gui/ai_song_flow.cpp` and `tests/CMakeLists.txt`; MG-614 merged first, and
+MG-624 adds the refused-plan view (`refusedAttempt`, `checkRepair`, `saveRepair`, the "Show refused plan" button) and one
+test include without changing MG-614's specialist staging.
+
 ## Complexity Tracking
 
 None.

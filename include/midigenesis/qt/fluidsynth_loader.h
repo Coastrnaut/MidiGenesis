@@ -47,7 +47,7 @@ struct AudioBackendSettings {
     void save(QSettings& s) const;
 };
 
-// Per-user approval manifest (same schema as models/manifests/soundfonts.json).
+// Per-user approval manifest (schema midigenesis.soundfont-manifest; no SoundFont manifest is shipped).
 QString defaultUserSoundFontManifest();
 // Adds (or keeps) an approved entry for the SoundFont fingerprint. License and approver are required
 // (soundfont.bad_entry otherwise). Only ever called on an explicit user action.

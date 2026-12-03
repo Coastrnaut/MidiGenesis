@@ -28,6 +28,14 @@ mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
 
+# MG-637: Qt-free plan directive realization (ENERGY TO, VARIATION, DEVELOPMENT realized; VOICING/CADENCE and no-effect
+# cases warn in compile, preview and lint; locks; byte identity); every preset including the core-only one.
+mg_test_program(mg_core_tests mgl_directives_check core_standalone/mgl_directives_check.cpp)
+target_link_libraries(mgl_directives_check PRIVATE mg_core)
+mg_apply_flags(mgl_directives_check)
+add_test(NAME core.mgl_directives COMMAND mg_core_tests mgl_directives_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_directives PROPERTIES PASS_REGULAR_EXPRESSION "mgl_directives_check: OK")
+
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
 mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
@@ -35,6 +43,14 @@ target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
 mg_apply_flags(chord_aware_engines_check)
 add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
 set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+
+# MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
+mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
+target_link_libraries(engine_robustness_check PRIVATE mg_core)
+mg_apply_flags(engine_robustness_check)
+add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
+
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
 target_link_libraries(album_check PRIVATE mg_core)
@@ -942,6 +958,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
+    target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
+    set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
@@ -1111,15 +1130,14 @@ if(MIDIGENESIS_BUILD_QT)
         # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
         # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
         add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
-                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan"
-                 --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan")
         set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     if(Python3_EXECUTABLE)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
         add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
-                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory)
         set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
@@ -1348,7 +1366,7 @@ if(Python3_FOUND)
     add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
     set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
-    set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go); release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go). release: HOLD \\(OD-4\\)" TIMEOUT 300)
     # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
     # checkpoint current)
     add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
@@ -1384,7 +1402,7 @@ if(Python3_FOUND)
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
         --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:mg_core_tests> --program metric_tool
         ${_mg_docs_ws_args})
-    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
+    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
@@ -1486,6 +1504,9 @@ set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
 add_test(NAME catalog.discovery_lab_negative COMMAND mg_core_tests lab_tool selftest)
 set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
+# MG-636: measured engine limits page (min section bars, min register span) must match a fresh measurement.
+add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
@@ -1590,7 +1611,7 @@ set_tests_properties(cli.aliases_resolve_boom_bap PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME cli.aliases_resolve_pop COMMAND midigenesis aliases --resolve "pop")
 set_tests_properties(cli.aliases_resolve_pop PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"pop\"")
 add_test(NAME cli.aliases_resolve_fallback COMMAND midigenesis aliases --resolve "a song about the sea")
-set_tests_properties(cli.aliases_resolve_fallback PROPERTIES PASS_REGULAR_EXPRESSION "\"fallback\": true.*no genre word in the prompt matched a preset; using the default preset progressive_trance")
+set_tests_properties(cli.aliases_resolve_fallback PROPERTIES PASS_REGULAR_EXPRESSION "\"announcement\": \"no genre word in the prompt matched a preset. using the default preset progressive_trance.*\"fallback\": true")
 add_test(NAME cli.aliases_resolve_mixed COMMAND midigenesis aliases --resolve "jazz and rock fusion")
 set_tests_properties(cli.aliases_resolve_mixed PROPERTIES PASS_REGULAR_EXPRESSION "\"matched\": \"jazz\".*\"preset\": \"jazz\"")
 add_test(NAME cli.aliases_resolve_mixed_announced COMMAND midigenesis aliases --resolve "jazz and rock fusion")
@@ -1598,7 +1619,7 @@ set_tests_properties(cli.aliases_resolve_mixed_announced PROPERTIES PASS_REGULAR
 add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
 set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
 add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")
-set_tests_properties(cli.prompt_preset_fallback PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance")
+set_tests_properties(cli.prompt_preset_fallback PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset. using the default preset progressive_trance")
 add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "lofi hip hop" --preset jazz --seed 1 --out "${MG_CLI_OUT}/prompt_override.mid")
 set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
@@ -1618,6 +1639,8 @@ set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cl
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
+add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
@@ -1665,6 +1688,9 @@ mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_
 mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
 mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
 mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
+# MG-637: no-effect directives warn in `mgl validate` (exit 0) and in `mgl validate --lint` (lint.directive.no_effect).
+mg_mgl_cli(directive_no_effect 0 "mgl|validate|${MG_MGL_FX}/directives/no_effect.mgl" "-DREGEX=warning mgl.compile.no_effect: harmony main: VOICING has no effect")
+mg_mgl_cli(directive_no_effect_lint 0 "mgl|validate|${MG_MGL_FX}/directives/no_effect.mgl|--lint" "-DREGEX=warning lint.directive.no_effect: harmony main: CADENCE")
 mg_mgl_cli(validate_parse_error 4 "mgl|validate|${MG_MGL_FX}/cli/parse_error.mgl" "-DREGEX=mgl.parse.")
 mg_mgl_cli(validate_semantic_error 5 "mgl|validate|${MG_MGL_FX}/cli/semantic_error.mgl" "-DREGEX=mgl.sem.unknown_engine")
 mg_mgl_cli(validate_missing_file 3 "mgl|validate|${MG_MGL_OUT}/does-not-exist.mgl")
@@ -1997,9 +2023,18 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
 
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
+# Round 5 provider batch campaigns (MG-633): Qt-free check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
 
 # Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/lab_bin.cmake")  # B5 research binary drop (governance.lab_bin_drop)
+# Round 5 song and album guide (MG-640): checked against the live catalogues of the built tools.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
+# Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
+# Round 5 integration and reconciliation (MG-643): handoff checker and the reconciliation's Round 5 summary tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

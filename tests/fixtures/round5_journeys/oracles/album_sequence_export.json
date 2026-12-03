@@ -1,0 +1,274 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "album_sequence_export",
+  "mock": true,
+  "regenerate": "mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "album_sequencing",
+    "lint",
+    "compile",
+    "metrics",
+    "export"
+  ],
+  "steps": [
+    {
+      "actor": "person-simulated",
+      "n": 1,
+      "name": "album_committed",
+      "obs": {
+        "number": 1,
+        "tracks": 4
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 2,
+      "name": "lint_first-light",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "0e3be3d914c42f9a73cd16994cd1b9e3fd0e9266bc2b26c1b853fdabd2bcbb65",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 3,
+      "name": "add_track_first-light",
+      "obs": {
+        "album_revision": 2,
+        "branch_name": "album-first-light"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 4,
+      "name": "lint_ignition",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 5,
+      "name": "add_track_ignition",
+      "obs": {
+        "album_revision": 3,
+        "branch_name": "album-ignition"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 6,
+      "name": "lint_squall-line",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "d8813bd8a865262599f46fb1b7daed3d91d7c96ee3089452b3a23644291c2522",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 7,
+      "name": "add_track_squall-line",
+      "obs": {
+        "album_revision": 4,
+        "branch_name": "album-squall-line"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 8,
+      "name": "lint_long-watch",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "4aee8172ab55bce9e08b555441767951dd00fc7c8aadeb72b05de904f40ce712",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 9,
+      "name": "add_track_long-watch",
+      "obs": {
+        "album_revision": 5,
+        "branch_name": "album-long-watch"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 10,
+      "name": "sequence_preview",
+      "obs": {
+        "method": "exhaustive",
+        "order": [
+          "ignition",
+          "long-watch",
+          "squall-line",
+          "first-light"
+        ],
+        "unchanged": true
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 11,
+      "name": "stale_apply_refused",
+      "obs": {
+        "code": "ws.album.stale",
+        "unchanged": true
+      },
+      "stage": "album_sequencing",
+      "status": "refused",
+      "surface": "album"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 12,
+      "name": "sequence_applied",
+      "obs": {
+        "album_revision": 6
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 13,
+      "name": "arc_check",
+      "obs": {
+        "energy": [
+          0.7276,
+          0.4444,
+          0.7101,
+          0.4652
+        ],
+        "findings": 0,
+        "slots": [
+          "opener",
+          "down",
+          "up",
+          "closer"
+        ],
+        "template": "classic-v1",
+        "violations": 0
+      },
+      "stage": "album_sequencing",
+      "status": "pass",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 14,
+      "name": "album_metrics",
+      "obs": {
+        "curves": {
+          "density": [
+            22.6261,
+            12.8473,
+            22.4212,
+            11.2408
+          ],
+          "energy": [
+            0.7276,
+            0.4444,
+            0.7101,
+            0.4652
+          ],
+          "plan_energy": [
+            0.8208,
+            0.4647,
+            0.7792,
+            0.5167
+          ],
+          "tempo": [
+            116.0,
+            92.0,
+            124.0,
+            84.0
+          ]
+        },
+        "motifs": {
+          "BEACON": {
+            "recurring": true,
+            "tracks_with": 3
+          },
+          "TIDE": {
+            "recurring": true,
+            "tracks_with": 4
+          }
+        }
+      },
+      "stage": "metrics",
+      "status": "ok",
+      "surface": "album"
+    },
+    {
+      "actor": "system",
+      "n": 15,
+      "name": "album_export",
+      "obs": {
+        "files": {
+          "01-ignition.mgl": "484086175c2d6c6c76351b88c1c6efc9cdc317547b5a0ab4c7c7c7e0965cd161",
+          "01-ignition.mid": "670d1f01c52189a7b49bcae92b64cb7ef496f77049f81962512e40b4f52b5253",
+          "02-long-watch.mgl": "d6c7ede4111b8c6865299891fb27fb34395d9be91d8f6e9ea43dfc1abffc7bf7",
+          "02-long-watch.mid": "706b88121f7c623ae5a9e29e050302f02d8ecd67f9d49336578201a1ef6188b0",
+          "03-squall-line.mgl": "d011fc74d036dbc4afba1a89be7e672c35b8761ed18e2a7d9c707a4128b8890c",
+          "03-squall-line.mid": "831906813e69c974d15868cb2bc977f0dd6e6b52df6f3d69b6c1ec5403f5de94",
+          "04-first-light.mgl": "b37656de436a414ec7c52ae9f0b5287470af54b33375be86d641cf8590aa7a8a",
+          "04-first-light.mid": "0ace4b8b9c73a53346ca78559f513f2dd5124719d7902542e1dbea6f8aaf8487",
+          "manifest.json": "(contains workspace ids; checked, not recorded)"
+        },
+        "manifest_hashes_match": true,
+        "manifest_schema": "mg.album.export/1"
+      },
+      "stage": "export",
+      "status": "ok",
+      "surface": "album"
+    }
+  ],
+  "story": "US2",
+  "title": "Album: person saves the album, four linted tracks added, sequenced (stale apply refused), checked, measured, exported"
+}

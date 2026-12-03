@@ -1,0 +1,88 @@
+# Tasks: Argument node C03 (RP-120)
+
+**Input**: Design documents from `specs/rp-120-c03-argument/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/node.md, quickstart.md; RP-046..RP-049 implemented
+**Tests**: none requested; validation by quickstart.md.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm RP-046..RP-049 tasks T010/T011/T011/T015 are done and `docs/lab/paper/lit/C03.json` parses
+- [X] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
+
+## Phase 2: Foundational
+
+- [X] T003 Collect inputs into scratchpad notes `sk-c03/node-inputs.md`: final links and argument notes of C03-R1..R4 (marking revision 3 ones unreviewed), the C03 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X3 of `docs/lab/paper/experiments.md`, pillar P1 and dependency bullets of `docs/lab/paper/argument-map.md`
+
+## Phase 3: User Story 1 - Six-field node (P1)
+
+**Goal**: complete node file. **Independent test**: quickstart steps 1-3.
+
+- [X] T004 [US1] Write `docs/lab/paper/argument-nodes/C03.md` heading `## C03` with **Final wording** (narrowed: no better-music or measured-complementarity claim)
+- [X] T005 [US1] Add **Warrant** (how R1-R4 jointly entail the claim, citing only C03 links) and **Qualifiers** (affect/tension-only parameter evidence, review-level and small comparisons for R3, non-music seed evidence for R4, quality below professional composers)
+- [X] T006 [US1] Add **Counterargument** (counterarguments.md C03 plus Yeh et al. if merged) with **Response** labelled concession (quality) and rebuttal (scope: control and checkability)
+- [X] T007 [US1] Add **Experiments**: X1 (72/72 and 60/60 byte-identical; one machine, fixed build) and X3 (density rho 0.88-0.89 in 6 of 6; energy weak and thresholded), each with direction for | against | limit
+
+## Phase 4: User Story 2 - Edges (P2)
+
+- [X] T008 [US2] Add **Edges** in `docs/lab/paper/argument-nodes/C03.md`: C01, C02, C17 (pillar P1), C15/C16/C18 (P1 -> P2), C20 (depends-on for reproducibility), C13 (qualifies); each with relation and a short justification; note any correction to argument-map.md's provisional dependencies
+
+## Phase 5: Polish
+
+- [X] T009 Run quickstart.md steps 1-4 (word count <= 275, six fields, citations traceable, no edits to argument-map.md, counterarguments.md, manuscript.md)
+- [X] T010 Record outcome for the Phase B report; node status "drafted", awaiting the lead's adversarial check
+
+## Dependencies
+
+RP-046..RP-049 → T001-T003 → T004-T007 → T008 → T009-T010.
+
+## Implementation strategy
+
+Single pass after the evidence features; MVP = US1 (six fields), US2 adds the edges.
+
+## Phase 6: Convergence
+
+- [ ] T011 Lead adversarial check of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
+- [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
+- [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
+- [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
+
+## Phase 7: Convergence
+
+- [X] T015 Replace the Yeh-based Counterargument in `docs/lab/paper/argument-nodes/C03.md` with Fernandez and Vico 2013, DeepBach on Ebcioglu, and unmeasured complementarity with LLMs per review-round3-C03.json node_review (contradicts)
+- [X] T016 Soften the R4 Warrant (recorded seed necessary, not sufficient; repeatability from X1) and add to Experiments: 3 distinct outputs per brief for seeds 1-3, density truncation caveat (integer 1-4, post hoc rho 0.97-0.98), energy does not control velocity per review-round3-C03.json node_review (partial)
+- [X] T017 Replace "unreviewed" markers with review outcomes (Collins and Hsu-Greer not cited, Braga as baseline-free closest work with author-chosen pieces) and mark "realises an LLM's plan" as argued, not tested, in Final wording; keep <= 275 words per review-round3-C03.json node_review (partial)
+
+## Phase 8: Convergence
+
+- [X] T018 Answer the claim verdict "narrow": adopt or adapt proposed_claim_wording as revised_claim, log it in wording_log and add a claim-level `redteam_response` per redteam-C03.json (RP-140) claim_verdict (missing)
+- [X] T019 Verify and merge ChatMusician (doi:10.18653/v1/2024.findings-acl.373) as a claim-level contrary entry, revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T020 Verify and merge MIDI-LLM (arXiv 2511.03942) as a claim-level contrary entry per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T021 Verify and merge ComposerX (arXiv 2404.18081) as a claim-level contrary entry per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T022 Verify and merge Zhou et al. 2024 (arXiv 2407.21531) as a claim-level contrary entry (mixed) per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T023 Answer the strongest counterargument in counterargument and in the node's Counterargument field per redteam-C03.json (RP-140) strongest_counterargument (missing)
+- [X] T024 Align docs/lab/paper/argument-nodes/C03.md with the reconciled claim and reasons and add each reason's red-team answer, staying within 275 words per redteam-C03.json (RP-140) verdicts (missing)
+
+## Phase 9: Convergence
+
+- [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T026 Mark the reproducibility clause of revised_claim "by design; measured for this engine in X1" (reviewer proposed_revised_claim) and log it in wording_log per review-round4-C03.json claim_wording and lead decision 3 (partial)
+- [X] T027 Fix MIDI-LLM: 14.8% is pooled over all three systems; one user-study baseline is MIDI-LLM with text controls stripped, so 13.0% vs 7-8% measures text control plus adaptation per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T028 Fix ComposerX in both directions: training-free pipeline tied MuseCoco and beat text2music on prompt match (Sec 3.3), and wrote notes outside instrument ranges despite directives (Sec 4); use both in counterargument and redteam_response ("mostly" specialized training) per review-round4-C03.json contrary_reviews and redteam_response_review[claim] (contradicts)
+- [X] T029 Fix Zhou et al. 2024: GPT-4 25.6/36.7 are taken from ChatMusician (Table 2 caption), the AB-form failure is one illustrative example per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T030 Align the ChatMusician work_key with C01 (acl:2024.findings-acl.373); record published versions (rule-guided diffusion ICML 2024 PMLR 235; ComposerX and Zhou ISMIR 2024); add music_domain to claim_contrary per review-round4-C03.json consistency_notes (partial)
+- [X] T031 Rewrite docs/lab/paper/argument-nodes/C03.md from the reviewer's proposed_node adjusted to the new R3, <= 275 words per review-round4-C03.json node_review (contradicts)
+
+## Phase 11: Convergence
+
+- [X] T032 Verify Text2Score (arXiv 2605.13431) with full text, screen it in screening-C03.csv and add it to closest_work and claim_contrary (LLM plan + trained realiser beat the LLM-only ComposerX pipeline) per review-round5-C03.json missed_contrary[claim 2605.13431] (missing)
+- [X] T033 Rewrite argument-nodes/C03.md: R3 warrant per proposed_warrant_r3 (at most 0.089; checks also serve LLMs), qualifier that R3's direct link is also its main contrary, counterargument response with the training-free comparison (reranking 0.637 untrained vs RL training) and naming Text2Score; keep <=275 words per review-round5-C03.json node_review (partial)
+- [X] T034 Name Text2Score in gaps and counterargument, narrow the revised_claim's open question to training-free realisers, and record claim-level redteam_response items per review-round5-C03.json claim_wording and missed_contrary (partial)
+- [X] T035 Relabel the ComposerX claim_contrary entry as published at ISMIR 2024 (read as arXiv copy) per review-round5-C03.json contrary_reviews[claim doi:10.48550/arxiv.2404.18081] (partial)
+- [X] T036 Simulate integrate.py counting on C03.json and confirm R1 3/0, R2 4/4, R3 3/1, R4 6/0 and that every link keeps source_url and access full_text; leave the integrate.py run to the lead per review-round5-C03.json matrix_check (missing)
+
+## Phase 12: Convergence
+
+- [ ] T037 Lead: independent re-review of the round-5 claim-level changes (Text2Score in closest_work and claim_contrary, revision 3; narrowed revised_claim; gaps, counterargument, CL-01..CL-03; ComposerX ISMIR label) and the rewritten node C03.md (272 words), then rerun integrate.py (matrix stale) per review-round5-C03.json (missing; owned by the lead)

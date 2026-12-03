@@ -1,0 +1,299 @@
+{
+ "reviewer": "independent-review-round4-C10",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C10 (RP-074..RP-077, RP-127) after commit 8ec3dcd0 (reconciliation of red team RP-147): every entry with merged_from 'redteam-RP-147' (Kollnig et al. FAccT 2022 and PoPETs 2022 under R1 contrary; Ganesh et al. FAccT 2025 and Xin et al. SaTML 2026 under R2 contrary, Xin labelled indirect against the red team's direct; Zhan et al. Findings of NAACL 2025 as an R3 supporting link; Weichselbaum et al. CCS 2016 under R3 contrary; Grassl et al. JDSR 2021 and Grosse and Ebert 2025 under R4 contrary); the CaMeL Sec 7 side-channel addition to the R3 contrary entry; Brandimarte et al. 2013 not merged ('no open-access copy'); the three code facts cited for must_answer; all 40 redteam_response items against lit/redteam-C10.json; answer_type codes against C04, C13 and C14; the 'why?'/'because' tests of the four narrowed revised_text; revised_claim; the four argument_notes (rev 6); argument-nodes/C10.md. Also re-confirms LLM-Redactor (C10-R1), whose round-3 finding fix was applied but never re-reviewed, so integrate.py still did not count it although RT1-07 and the R1 note say it counts. File name sorts after review-round3-C10.json, so its verdicts override earlier ones per reason and work_key; links not listed keep their earlier verdicts.",
+ "method": "Identity: OpenAlex called once with the bearer header (batch DOI filter) and refused with HTTP 429 (daily budget), so no OpenAlex call was repeated and no keyless call was made. Crossref (User-Agent MidiGenesis-research/0.1) for 10.1145/3531146.3533116 (FAccT 2022 pp. 508-520, 5 authors), 10.2478/popets-2022-0033 (PoPETs 2022 pp. 6-24, 5), 10.1145/3715275.3732195 (FAccT 2025 pp. 3075-3093, 4), 10.1109/satml68715.2026.00065 (SaTML 2026 pp. 1072-1106, 9), 10.18653/v1/2025.findings-naacl.395 (pp. 7101-7117, 4), 10.1145/2976749.2978363 (CCS 2016 pp. 1376-1387, 4), 10.33621/jdsr.v3i1.54 (JDSR 3(1) pp. 1-38, 4); DataCite for 10.48550/arxiv.2510.27275 (2 creators, 2025). Titles, author counts, first authors and years match the records. sha256 of every docs/pdf copy recomputed: the eight merges, CaMeL (arxiv-2503.18813, c3719f6c...) and LLM-Redactor (arxiv-2604.12064, 36bff4c9...) all match their records. Text extracted with pdftotext -layout; every locator below read by the reviewer. Code facts read (read-only) in the research worktree; the files checked are identical to origin/main. Brandimarte et al.: Crossref identity checked and an author-hosted copy fetched to the scratch directory only (not added to docs/pdf). C10 directness = mechanism tested in LLM agents or applications. The OpenAlex IDs of the merged entries (the records carry none; redteam-C10.json lists W4223563577, W3204827057, W4411549886, W4417173002, W4411119880, W2510134782, W3126156492, W4415917294) remain unverified by this review.",
+ "links": [
+  {
+   "reason": "C10-R1",
+   "work_key": "arxiv:2604.12064",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (round 3: DataCite 10.48550/arxiv.2604.12064 and OpenAlex W7154474825, five authors; sha256 36bff4c9... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: Sec 4 (3B triage model via Ollama), Tables 4-6 (PDF pp. 7-8), Sec 7.2-7.3, Sec 8.1 re-read",
+   "notes": "Re-review of the applied round-3 finding fix. Table 4: B (NER) exact leak on WL1 .070; Table 5: B (NER) combined .153 on WL1 and .950 on WL3, B+C .941 on WL3, A+B+C .436 on WL3; Table 6: 54.0% of WL3 and 38.0% of WL4 requests routed locally. The finding now matches the paper, so the link becomes countable. Round 3 left finding_accurate 'partly', which integrate.py does not count, so RT1-07's 'review-round3-C10.json counts it as direct' and the R1 note's 'now countable direct' were not true until this review. Limits stand: synthetic templated workloads, preprint, zero leak of locally answered requests by construction, Sec 8.1 (0.5%) vs Table 5 (43.6%) conflict."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref 10.18653/v1/2025.findings-naacl.395: Findings of NAACL 2025 pp. 7101-7117, Zhan, Fang, Panchal, Kang; arXiv 2503.00061 v2 PDF sha256 567035ce... matches; OpenAlex not verified, 429)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: Abstract, Sec 1 (p. 2), Sec 3 and Table 1, Sec 5 setup (direct-harm and data-stealing attacks), App. B (AgentDojo, Table 6) read",
+   "notes": "Supports ONLY the exposure premise of R3 ('exfiltration paths that LLM-integrated applications otherwise expose'): InjecAgent data-stealing attacks (extract user data, then send it to the attacker through a tool) succeeded at over 50% against all eight model-level defenses. The record's entailment ('so deterministic limits ... carry the protection the reason relies on') is an argument by elimination that the paper neither makes nor tests. Rewrite: 'shows that LLM agents keep exposing data-stealing (exfiltration) paths under eight model-level defenses once attacks adapt; it does not test allowlists or data-flow policies.' Add to limitations: the adaptive attacks are white-box optimisations on two open 7-8B agents (Vicuna-7B, Llama3-8B), and on 16 AgentDojo cases they were less effective than on InjecAgent (App. B). Countable under links; the count does not depend on the entailment wording, but the wording must be fixed before the node cites it."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3531146.3533116",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref FAccT 2022 pp. 508-520, 5 authors; arXiv 2204.03556 v4 sha256 6f756a65... matches)",
+   "locator_checked": "yes (Abstract p. 1; Sec 4.3.1 and 4.3.2 on PDF p. 6)",
+   "accurate": "yes",
+   "directness": "indirect (agree: mobile apps, not LLM applications)",
+   "notes": "1,759 app pairs; 26.0% of pre-ATT apps shared the IDFA, none after (Sec 4.3.2); Crashlytics integrated in exactly 734 apps (43.6%) before and after, Facebook SDK 523 (31.1%); average tracking domains contacted before any user interaction 4.0 before, 4.7 after (Sec 4.3.1). The record's PDF p. 6 is correct (the red team's 'p. 5' was not). Bearing ('needs a traffic measurement') follows. The rise from 4.0 to 4.7 is partly Firebase restructuring, as the authors note, so cite it as 'pre-consent tracker contacts remained common', not as an ATT-caused increase."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.2478/popets-2022-0033",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref PoPETs 2022(2) pp. 6-24, 5 authors; arXiv 2109.13722 v4 sha256 aa984f54... matches)",
+   "locator_checked": "yes (Abstract p. 1; Sec 1 p. 2: 12k apps per platform)",
+   "accurate": "yes, one nuance",
+   "directness": "indirect (agree)",
+   "notes": "Abstract: tracking and identifier sharing widespread on both platforms; the list of 'widespread potential violations' includes third-party tracking without user consent. Say 'potential violations' or 'tracking before consent' rather than presenting the consent finding as adjudicated. Bearing follows; the limitation that MidiGenesis embeds no ad or tracking SDK is right and should stay."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3715275.3732195",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref FAccT 2025 pp. 3075-3093, 4 authors; arXiv 2405.19471 v1 sha256 2982ee56... matches)",
+   "locator_checked": "yes (Sec 2.1 p. 3; Sec 3 reconstruction-risk definition p. 4; Sec 4.2 p. 6; Sec 4.3 p. 7; Sec 5.1 and Fig. 4 p. 8)",
+   "accurate": "partly",
+   "directness": "indirect (agree)",
+   "notes": "Numbers right: 18.75% (6.25%) of the bank dataset kept at a 2% (5%) accuracy drop (p. 6); five evolutionary runs at 75% sparsity overlapped at most 25.51% (p. 7); 'does not equate to enhanced privacy' (p. 7). Two fixes. (1) The minimization is individualized: values are removed per record (Sec 4.3: no single feature is consistently favoured), and reconstruction is by imputation from dataset statistics in a breach model where the adversary holds the minimized dataset (Sec 3; Sec 5.1: risks remain significant). So the bearing's 'omitted features were reconstructed from retained correlated ones' and the R2 note's 'omitting whole features does not prevent reconstruction' overstate it: no content class was omitted across all records. What it supports is 'values removed per record can be reconstructed from correlations and population statistics', not 'whole-class omission fails'. (2) The paper says different minimizations 'may pose varying privacy risks'; the finding's 'so they carry different privacy risk' should say 'may'. The reconstruction result is in Sec 5.1 and Fig. 4 (p. 8), which the locator omits."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1109/satml68715.2026.00065",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref SaTML 2026 pp. 1072-1106, 9 authors; arXiv 2504.21035 v4 sha256 79ed4301... matches)",
+   "locator_checked": "yes (Abstract p. 1; contributions p. 2; results p. 6; auxiliary-information baseline paragraph p. 16)",
+   "accurate": "yes",
+   "directness": "indirect, but the stated reason is wrong",
+   "notes": "74% of MedQA information still inferable after Azure PII removal (Abstract; p. 2; p. 6: semantic distance 0.26); DP synthesis reduced risk at a utility cost. Across datasets, sanitized data leaked 45-74% versus 20-35% from auxiliary data alone (p. 16); cite the range, and 'barely bounds' in the bearing is too strong for one tool. Directness: indirect is defensible because the tested mechanism is dataset sanitization before release, not an LLM application's outbound request; but the limitations text ('not an LLM application') is inaccurate: one evaluation dataset is WildChat (real ChatGPT conversations), LLM-based anonymizers are among the sanitizers and the evaluation uses LLaMA 3.1 8B. Rewrite: 'indirect: dataset release rather than an LLM request, although tested on WildChat chat logs with LLM-based sanitizers'. Contrary entries do not count, so the label changes no count."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1145/2976749.2978363",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref CCS 2016 pp. 1376-1387, 4 authors; author PDF sha256 cc8c0a62... matches)",
+   "locator_checked": "yes (Abstract p. 1; Sec 3.4.1 p. 7; Table 2 p. 8; Sec 3.4.5)",
+   "accurate": "partly: right numbers, wrong one used for the proviso",
+   "directness": "indirect (agree)",
+   "notes": "All four numbers appear in the paper, but 94.68% is the share of XSS-protection policies that are bypassable for ANY reason, and 87.63% of those policies used 'unsafe-inline' (Sec 3.4.1, Table 2). The host-allowlist failure the R3 proviso describes is 14 of the 15 most whitelisted script hosts with unsafe endpoints and 75.81% of distinct policies whose whitelist contained such a host (Abstract; Table 2). Among 'strict' policies without unsafe-inline, 41.65% were bypassable through a whitelisted domain (Table 2). R3 revised_text, the argument_note and the node's open items cite 94.68% for the relay condition: replace with 14 of 15 hosts and 75.81%. The limitations field's 'two-host allowlist (one first-party API host plus loopback)' is inaccurate for MidiGenesis: users can add HTTPS hosts and approve private-network profiles (src/qt/netpolicy.cpp evaluateEndpoint); say 'one built-in host plus any the user adds, plus loopback'."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2503.18813",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (prior rounds; sha256 c3719f6c... matches)",
+   "locator_checked": "yes (Sec 7 'Side Channels Can Be a Problem', PDF pp. 19-21; Figs. 14-16)",
+   "accurate": "partly: the side-channel addition overstates Sec 7",
+   "directness": "direct (as round 3)",
+   "notes": "Sec 7 gives three side-channel examples, but CaMeL's STRICT mode prevents the indirect-dependency (external image fetch) attack (pp. 19-20) and mitigates the one-bit exception channel for exceptions raised through the quarantined LLM (pp. 20-21; exceptions caused through tool data may remain), and the timing example cannot run in the current interpreter because the time module is absent (p. 21). The authors do not exclude other side channels and say they undermine strong guarantees 'to a degree'. 'Three side channels that can still leak private data' (finding) and 'data-flow policies also leak through side channels within allowed flows' (bearing, argument_note) overstate this; the red team's wording had the same error. Proposed finding tail: 'Sec 7 shows side channels (indirect dependency, one-bit exceptions, timing) that can leak private data past data-flow policies; STRICT mode blocks the first and mitigates the second, the timing example is unavailable in the interpreter, and the authors do not exclude others.'"
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.33621/jdsr.v3i1.54",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (Crossref JDSR 3(1) pp. 1-38, 4 authors; PDF sha256 fbc7f2e5... matches)",
+   "locator_checked": "yes (Abstract p. 1; Sec 2.2.1 pp. 12-13; Sec 3.2.1 p. 20)",
+   "accurate": "yes; add the Experiment 2 locator and effect size",
+   "directness": "indirect (agree)",
+   "notes": "93.8% agree decisions (p. 12), 4.0% changed behaviour (p. 13), N=228 and N=255; about 40% did not read the text at all (40.3% and 40.0%). The default effect is in Experiment 2, Sec 3.2.1 (p. 20): a preselected 'Do Not Agree' about doubled the odds of declining (OR 0.47), obstruction about 2.5; in Experiment 1 the dark default had no measurable effect because nearly everyone agreed anyway. Add Sec 3.2.1 p. 20 to the locator. 'Defaults strongly steer such choices' (R4 revised_text) overstates an odds ratio of about 2 in one experiment; say 'defaults steered choices (odds of the preselected option about doubled in one experiment)'."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "arxiv:2510.27275",
+   "reviewer": "independent-review-round4-C10",
+   "identity": "ok (DataCite 10.48550/arxiv.2510.27275, Grosse and Ebert, 2025; arXiv v2 PDF sha256 84e2ab18... matches; preprint)",
+   "locator_checked": "yes (Abstract p. 1; Sec V.C p. 7; Sec V.C.2-3 and Table V p. 8)",
+   "accurate": "yes",
+   "directness": "direct (agree; consistent with Tran et al.)",
+   "notes": "51.1% at work and 48.7% in leisure reported not sharing sensitive data or editing inputs (p. 7); 76.5% unsure whether they could opt out of training use, 14.1% knew (p. 8). Also p. 8: for most data types over 75% never shared them at work, but location and time were shared more often (only 50% never). Bearing follows; 'self-reports vary' in R4 is the right concession."
+  }
+ ],
+ "unmerged_lead_review": {
+  "work_key": "doi:10.1177/1948550612455931",
+  "title": "Misplaced Confidences: Privacy and the Control Paradox",
+  "verdict": "the stated reason for not merging is false",
+  "comment": "Crossref: Brandimarte, Acquisti, Loewenstein, Social Psychological and Personality Science 4(3) 340-347 (online 2012). An author-hosted copy of the published article is served at https://www.cmu.edu/dietrich/sds/docs/loewenstein/MisplacedConfidence.pdf (HTTP 200, application/pdf; fetched to the scratch directory only, sha256 2b0a0adf...; title, authors, DOI and journal header match). So 'no open-access copy was verified' (RT4-06, screening row) is wrong. The abstract states the tested hypothesis (more perceived control over release of personal information increases willingness to disclose sensitive information), and Study 3 gave participants more control over publication. Bearing (indirect, student survey, not LLM): a visible privacy or transcript control may raise what people choose to send to the provider, which default-off local retention does not bound. The lead should read the results, cache the copy in docs/pdf and merge it as an indirect contrary item under C10-R4 (or at claim level), or record a substantive reason not to."
+ },
+ "code_fact_checks": [
+  {
+   "fact": "redirect refusal in src/qt/llm.cpp",
+   "verdict": "verified",
+   "comment": "guardedPostJson sets QNetworkRequest::ManualRedirectPolicy with the comment 'MG-139 FR-007: redirects are never followed' (line 68), and transportFailure turns any HTTP 3xx into PolicyRefused 'net.redirect' ('redirect refused; redirects are never followed', lines 145-147). The quote in RT3-03 is exact."
+  },
+  {
+   "fact": "allowlist api.anthropic.com:443 in src/qt/netpolicy.cpp",
+   "verdict": "verified, with scope",
+   "comment": "knownProviderEntries() holds one built-in entry {api.anthropic.com, 443, 'Anthropic API (official)'} (line 80). evaluateEndpoint refuses everything in offline mode, admits loopback, approved private-network profiles (exact address and port), and in approved-remote mode only HTTPS to an exactly allowlisted host and port; resolved addresses are re-checked (checkResolvedAddresses). The user-stored allowlist can hold further hosts. RT3-03's 'with user-added hosts possible' is accurate; the Weichselbaum limitations field ('two-host allowlist') is not."
+  },
+  {
+   "fact": "transcript checkbox off by default in src/gui/transcript_controls.cpp",
+   "verdict": "verified",
+   "comment": "The 'Keep encrypted transcripts' QCheckBox description reads 'Off by default' (line 50); its state is loaded from the store (refresh(), line 157); the store default is enabled=false (TranscriptSettings in include/midigenesis/workspace/transcripts.h, TranscriptSettingsRecord in store.h; TranscriptVault::settings returns the default when no record exists), and saving is refused when disabled ('ws.transcript.disabled', src/workspace/transcripts.cpp). No other GUI file asks the person to turn transcripts on. RT4-02 is accurate; the setting is per project."
+  },
+  {
+   "fact": "RT1-02: 'No traffic capture or no-egress test of an offline MidiGenesis run exists'",
+   "verdict": "inaccurate (found while checking; not one of the cited code facts)",
+   "comment": "tests/gui/test_provider_studio.cpp (MG-292) is a tested in-process no-egress check: offlineIsTheDefaultAndStartupIsSilent and noNetworkInAnyModeIdleOrWhileEditing require that the transport-attempt, host-lookup and network-object counters (include/midigenesis/qt/transport_counters.h) do not change during startup, idle and settings edits, and onlyTheTransportCreatesNetworkObjects scans src/ so that QNetworkAccessManager, QTcpSocket and QUdpSocket appear only in qt/llm.cpp and QHostInfo only in qt/netpolicy.cpp. It is not a traffic capture: it does not observe a full offline generation run, Qt or OS components, or third-party libraries, and a repository test is not literature. RT1-02 should say 'partly verified in process (MG-292 counters and source scan); no traffic capture'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "countable_links": 6,
+   "direct_links": 3,
+   "comment": "Kleppmann, Spiekermann and Cranor, Hoepman (indirect), PAPILLON (direct), PoPETs GPT data flows (direct) plus LLM-Redactor (direct; countable by this review; was 5/2). Passes 'why?' only for the generation-path half: the architectural links give the rationale, the measured links are hybrid or remote. Kollnig a/b correctly bound the whole-application half."
+  },
+  {
+   "id": "C10-R2",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Unchanged by this review: Hoepman, Staab, Zhang et al., Ngong (direct), IMC GPT Actions (direct), Wang et al. (indirect); Rescriber partial. Zhang et al. is labelled direct in C10.json (round-3 relabel) but integrate.py takes independent-review-2's 'indirect'; the lead should settle it (would be 6/3). Passes 'why?' for the narrowed volume-and-categories reading."
+  },
+  {
+   "id": "C10-R3",
+   "countable_links": 8,
+   "direct_links": 6,
+   "comment": "Saltzer and Schroeder, Greshake (indirect), CaMeL, Progent, Silent Egress, AgentDojo, IsolateGPT (direct) plus Zhan et al. (direct, exposure premise only; was 7/5). Only Silent Egress tests a destination allowlist (one 7B ablation); the others are tool or app isolation by analogy, as the note concedes."
+  },
+  {
+   "id": "C10-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged by this review: Mireshghallah and Zhang et al. (indirect per their counting reviewers, direct in C10.json; would be 4/4 if the lead settles them as direct), Tran et al. and the ACL 2025 memory study (direct); CHI 2026 walkthrough and Wang et al. partial."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is stale for C10: it lists 4/4/4/3 counted links (no round-3 merges, no LLM-Redactor, PoPETs, IMC, Silent Egress, AgentDojo, IsolateGPT or ACL rows). Simulating integrate.py on the current C10.json and reviews gives R1 5/2, R2 6/2, R3 7/5, R4 4/2 (countable/direct) before this file and R1 6/3, R2 6/2, R3 8/6, R4 4/2 with it. Regenerate after the lead's edits.",
+ "argument_notes": [
+  {
+   "reason": "C10-R1",
+   "verdict": "follows; one overconcession",
+   "comment": "Rationale and measured links are kept apart honestly; LLM-Redactor numbers match Tables 4-6 and now count; Kollnig a/b are accurate. Fix: 'MidiGenesis's whole-process egress is unmeasured' should add that in-process counters (MG-292 tests) show no transport attempt, host lookup or network object at startup, idle and settings edits, so what is unmeasured is a traffic capture of a generation run and of components outside the guarded transport. Drop '(pending re-review)' for Kollnig."
+  },
+  {
+   "reason": "C10-R2",
+   "verdict": "partly follows; one misattribution",
+   "comment": "'omitting whole features does not prevent reconstruction from correlated retained ones (Ganesh et al.)' misdescribes Ganesh: values were removed per record and reconstructed by imputation from dataset statistics in a breach setting. Write: 'values removed per record were still reconstructable from correlations and dataset statistics (Ganesh et al.), so omission limits what is sent, not what can be inferred'. Cite Xin as 45-74% across datasets (74% for one commercial tool). Otherwise the concessions answer RT2-01..10 and the conclusion (volume and categories, not learnable content) follows."
+  },
+  {
+   "reason": "C10-R3",
+   "verdict": "partly follows; two number or scope errors",
+   "comment": "(1) '94.68% of script-limiting CSP policies ineffective' is not the host-relay failure rate; use 14 of 15 hosts and 75.81% (Weichselbaum, Abstract and Table 2). (2) 'data-flow policies leak through side channels (CaMeL Sec 7)' should be 'remain exposed to side channels, which CaMeL's STRICT mode blocks or mitigates in two of its three examples'. (3) Zhan: add 'white-box attacks on two open 7-8B agents'; it shows that exposure persists, not that allowlists work. The redirect fact is verified. The conclusion (narrows destinations, not what reaches the accepted provider) follows."
+  },
+  {
+   "reason": "C10-R4",
+   "verdict": "follows; one unanswered counterpoint",
+   "comment": "Survey contrast (Tran vs Grosse and Ebert), the memory-attack caveat and the checkbox-not-prompt answer are accurate, and the code supports them. 'defaults steer choices' is the right strength here (keep 'strongly' out of revised_text). Missing: the control-paradox counterpoint (Brandimarte et al.), which has an author-hosted copy; perceived control could increase what people send to the provider. Drop '(pending re-review)' for Grassl and for Grosse and Ebert."
+  }
+ ],
+ "redteam_response_review": {
+  "count": "40 = R1 9 (RT1-01..09) + R2 10 + R3 10 + R4 11; covers every audit item, opposing_argument and verdict, must_answer and base_rate_comment in lit/redteam-C10.json (R4 must_answer split into RT4-02/03; R3's 'stands provided the base rate is cited' is RT3-02). Claim-level items (claim_verdict, strongest_counterargument, proposed_claim_wording) have no redteam_response entries; they are answered only through counterargument, revised_claim and wording_log (RP-127). C04 recorded them as CL-01..03; add CL entries for C10 for traceability.",
+  "answered": "31 answered adequately (merges verified above; PAPILLON 'hybrid' in limitations; PoPETs and IMC limitations name the third-party mechanism; Ngong qualifier and Mireshghallah caveat in revised_text; redirect, allowlist and checkbox code facts verified).",
+  "partly_answered": [
+   {
+    "id": "RT1-02",
+    "why": "Says no no-egress test exists; the MG-292 counter tests and source scan are a partial in-process check. Answer should be 'partly verified in process, no traffic capture'."
+   },
+   {
+    "id": "RT1-06",
+    "why": "Limitations say PAPILLON is hybrid, but the node Warrant still cites 'PAPILLON, hybrid, 7.5%' for 'the offline generation path sends nothing to a remote operator', which a hybrid pipeline cannot show."
+   },
+   {
+    "id": "RT1-07",
+    "why": "The answer says review-round3-C10.json counts LLM-Redactor; it did not (finding_accurate 'partly'). It counts only from this review."
+   },
+   {
+    "id": "RT2-02",
+    "why": "The concession is made, but it attributes 'reconstruction after omitting whole features' to Ganesh, who removed values per record."
+   },
+   {
+    "id": "RT3-01",
+    "why": "Proviso added, but with the wrong base rate (94.68% includes unsafe-inline policies); use 14 of 15 hosts and 75.81%."
+   },
+   {
+    "id": "RT3-02",
+    "why": "Same number error in revised_text, argument_note and the node's open items."
+   },
+   {
+    "id": "RT3-05",
+    "why": "Sec 7 added, but 'three side channels that can still leak' omits that STRICT mode blocks or mitigates two of them."
+   },
+   {
+    "id": "RT4-01",
+    "why": "revised_text says defaults 'strongly' steer choices; Grassl shows odds about doubled in one experiment and no default effect in the other."
+   },
+   {
+    "id": "RT4-06",
+    "why": "Not answered: the 'no open-access copy' reason is false (author-hosted copy at cmu.edu). Verify and merge, or give a substantive reason."
+   }
+  ],
+  "answer_type_consistency": "Across C04, C13, C14 and C10 the codes read as a = rebutted by evidence or already answered (no change), b = narrowed or reworded, c = conceded or accepted (including verified merges), d = dropped or replaced. C10 follows this for merges (c), narrowing (b) and concessions (c). Inconsistencies: RT1-07 ('fixed in the round-3 pass') is a here, but C14 codes the same situation ('already corrected in round 3') as b; RT4-06 (lead not merged) is c here, but C14 RT3-10 codes unverified leads not merged as b, and neither is a concession; RT3-07 (missed supportive work merged as a link) is a, which fits 'evidence'. No code is documented anywhere in the repository; suggest a written legend in the reconcile brief and recode RT1-07 as b and RT4-06 per its new answer."
+ },
+ "because_tests": {
+  "verdict": "All four narrowed reasons pass 'why?' with counted links, and the revised_claim passes 'because' with each reason.",
+  "comment": "R1: 'boundaries can reduce disclosure, because the offline generation path issues no provider request' holds by construction; the counted links give the rationale and hybrid measurements, not a measurement of the path. R2: 'because sending fewer content categories reduces what a recipient receives' passes; the inference concession is a qualifier, correctly placed. R3: passes for destinations, with the relay proviso and the corrected base rate. R4: 'because default-off retention avoids creating a store of text that general chatbot transcripts show is often sensitive' passes; the transfer to composition transcripts is stated as unmeasured. The revised_claim keeps the thesis as its head and the concessions as qualifiers."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "none present",
+   "comment": "No C10 reason carries a no_direct_search string. The four new search-log lines are singleton Crossref/DataCite identity lookups and a cache re-read, labelled as verification rather than search, and they record the OpenAlex budget fallback."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C10.md",
+  "word_count": "272 words in the six fields (Claim to Edges), within 275; any addition must be offset.",
+  "experiments_match": "yes: 1,096 logged commands, all exit 0 (experiments.md line 29); no network and no provider for any X experiment (line 26); RQ10 deferred (line 20).",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Warrant R1 'the offline generation path sends nothing to a remote operator (Kleppmann et al.; PAPILLON, hybrid, 7.5%)': PAPILLON cannot support 'sends nothing'. Say 'issues no provider request by construction (rationale: Kleppmann et al.; Spiekermann and Cranor); measured hybrid pipelines leak less when work stays local (PAPILLON; LLM-Redactor, 43.6% vs 94%)'.",
+   "Response to the strongest counterargument, 'no observation shows the boundaries behave as designed', is too strong: the MG-292 counter tests observe no network activity at startup, idle and settings edits, and the redirect and allowlist refusals are code facts. Say 'no traffic capture shows it; in-process counters cover startup and idle only'.",
+   "Qualifiers: the red-team contrary items are now reviewed, so replace '(pending re-review)' and fold in 'removed values stay reconstructable (Ganesh; Xin, 45-74%)' and 'most deployed web script allowlists contained a bypassable host (Weichselbaum: 14 of 15 hosts; 75.81%)'. The open items' '94.68%' must not be carried into the fields.",
+   "Warrant R3 could name Silent Egress as the only destination-allowlist test; CaMeL and Progent are tool-time policies.",
+   "Edges: 'qualifies C04-C06 (confirmed)' is not reciprocated in C04.md, C05.md or C06.md; argument-map.md ('C10-C12 bound the cost of P3') supports the direction, so 'confirmed' rests on the map only. C12.md lists 'depends on C10 (consent pipeline)', consistent with 'flagged'; C11.md reciprocates."
+  ],
+  "word_budget_note": "The R1 warrant rewrite and the counterargument fix add about 15 words; dropping 'Request, payload and destination bound what leaves the machine; retention bounds what is kept on it.' (16 words) keeps the fields under 275."
+ },
+ "claim_wording": {
+  "claim": "C10",
+  "revised_claim_issue": "Faithful to the red team's proposed wording plus the non-provider clause, and it passes 'because'. One factual correction: 'whose effect on MidiGenesis traffic is unmeasured' is right for traffic but should not read as 'nothing observed'.",
+  "proposed_revised_claim_sentence_2": "This is a design rationale whose effect on MidiGenesis traffic has not been captured (the RQ10 traffic capture is deferred; in-process tests observe no network activity at startup and idle only); minimization does not bound what can be inferred from what is sent; it gives no privacy guarantee; and after consent the plan goes to the accepted provider under that provider's retention, so the boundaries reduce disclosure chiefly to non-provider parties and on declined or offline runs.",
+  "r2_revised_text": "keep; fix the Ganesh attribution in the argument_note as above.",
+  "r3_revised_text": "Because default-deny (allowlisted) destinations and data-flow policies block exfiltration paths that LLM-integrated applications otherwise expose, provided that no allowlisted host relays, redirects or serves attacker-controlled content, a condition that failed for most deployed web script allowlists (Weichselbaum et al.: 14 of the 15 most allowlisted hosts had bypass endpoints; 75.81% of distinct policies allowlisted one); they do not limit what reaches the accepted provider.",
+  "r4_revised_text": "replace 'defaults strongly steer such choices (Grassl et al.)' with 'defaults steered such choices (Grassl et al.: odds of choosing the preselected option about doubled in one experiment)'."
+ },
+ "missed_contrary": [
+  {
+   "claim": "C10",
+   "reason": "C10-R4",
+   "work_key": "doi:10.1177/1948550612455931",
+   "note": "Brandimarte, Acquisti and Loewenstein 2013, control paradox: more perceived control over release increased disclosure of sensitive information; an author-hosted copy exists (cmu.edu). Not merged by RP-077 on a false 'no open-access copy' ground."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C10",
+   "comment": "Round 4 (post red team RP-147): eight merged entries verified (Crossref/DataCite identity, all sha256 match, locators read; OpenAlex 429, IDs unverified). Countable after this review R1-R4 6, 6, 8, 4 (direct 3, 2, 6, 2); LLM-Redactor (R1) and Zhan et al. (R3, exposure premise only) now count. Code facts verified (redirect refusal; api.anthropic.com:443 built-in entry plus user-added hosts; transcript keeping off by default at store level). Fix before closure: Weichselbaum's 94.68% used for the host-relay proviso (use 14 of 15 hosts, 75.81%); CaMeL Sec 7 overstated (STRICT mode blocks or mitigates two of three channels); Ganesh misdescribed as whole-feature omission; Grassl 'strongly'; RT1-02 and the node ignore the MG-292 in-process no-egress tests; PAPILLON still the R1 warrant for 'sends nothing'; Brandimarte not merged on a false no-open-access ground; no claim-level CL responses; answer_type codes inconsistent across claims (RT1-07, RT4-06); Zhang and Mireshghallah directness conflict between record and counting reviewer."
+  }
+ ],
+ "access_note": "OpenAlex: one bearer-header call, HTTP 429 (budget exhausted); no retry and no keyless call. Crossref (7 DOIs) and DataCite (1 DOI) with User-Agent MidiGenesis-research/0.1, no personal data. One author-hosted PDF (Brandimarte et al., cmu.edu) fetched to the scratch directory only.",
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 2,
+  "contrary_entries_reviewed": 8,
+  "contrary_accurate": 5,
+  "contrary_partly_or_fix": 3,
+  "redteam_responses_checked": 40,
+  "redteam_responses_partly_answered": 9,
+  "code_facts_checked": 4,
+  "directness_changed": [],
+  "count_changes": [
+   "C10-R1 LLM-Redactor now countable (5->6, direct 2->3)",
+   "C10-R3 Zhan et al. countable (7->8, direct 5->6)"
+  ]
+ }
+}

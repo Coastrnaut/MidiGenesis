@@ -1,0 +1,263 @@
+{
+ "reviewer": "independent-review-round3-C17",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C17 (RP-102..RP-105, RP-134), commit db848973: every scout merge (StructureNet, NotaGen contrary; Van Balen 2013, Agres 2016, Kaneshiro 2017; Tan 2022, Temperley 2011, Dai 2021, Nobile 2022, Dahale 2022, de Clercq contrary; MusIAC), the directness relabels, the R1 no_direct_search trail, all four argument_notes and argument-nodes/C17.md. Revision-3 entries carried over from round 2 (de Berardinis, Huron, Pati, Ebrahimzadeh link and contrary) were unchanged in this commit except de Berardinis's directness and are not re-reviewed here. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (6 DOIs), DataCite (5 Zenodo DOIs incl. both Dai 2021 records and the Tan ISMIR record), Zenodo records API (Dai 2021 community membership; Dahale ISMIR record), HAL API (Agres) and OpenAlex with bearer header (12 work IDs plus 3 DOI lookups). Every cached PDF in docs/pdf re-hashed: all 12 sha256 values match the records. Text extracted with pdftotext (raw and -layout); every locator and every number in the findings read by the reviewer. Directness for C17 = measured on symbolic music or music generation (as instructed); RP-104 D2 also applied for R3. Counts checked against claim-evidence-matrix.csv (generated before this commit).",
+ "links": [
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.5281/zenodo.1492519",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (DataCite: 10.5281/zenodo.1492519, version of concept 1492518, ISMIR community, 8 creators Medeot..Webster, 2018; OpenAlex W2902052009, 8 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/ismir2018-medeot-structurenet.pdf sha256 7f399df5... matches; Sec 5.1 (p.5), Sec 5.3 and Table 1 (p.5), Sec 5.4, Figs 2 and 4 (p.6) read",
+   "notes": "Table 1: KL divergence to the data is lower with StructureNet for every repeat statistic (e.g. Repeat Count, all types, 0.0083 vs 0.0483), over 10 sets of 450 melodies from 10 StructureNet initialisations; Fig. 4 shows less 'free music' with StructureNet. Direct under the C17 definition (measured on symbolic music generation). Scope limit the record must keep: the lookback set is {0.5..16} crotchets, so the longest induced repeat distance is 4 bars of 4/4 inside a 16-bar folk tune. It supports 'a local note-level model under-produces repetition and an added structure layer restores it'; it does not show coordination between distant sections. No significance test; no listening test. Countable for the phrase-scale clause only, which is how the argument_note words it."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.1415623",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (DataCite: Van Balen, Burgoyne, Wiering, Veltkamp, 2013; OpenAlex W1500744329, UvA-DARE)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (minor: the model is fitted on 6462 of the 7762 sections after outlier removal, Sec 2.3)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/ismir2013-vanbalen-chorus-features.pdf sha256 84df6a74... matches; Sec 2.1 (p.3), Sec 3-3.2 and Table 1 (pp.5-6; locator says p.6 only), Sec 4-5 (p.7) read",
+   "notes": "Not countable. The paper deliberately excludes repetition and has no perception data: it shows chorus-labelled Billboard sections are louder, sharper, rougher (audio descriptors), and that a repetition-free 1-NN classifier beats chance (F 0.52 vs 0.36) but trails repetition-based methods. That bears on acoustic prominence of choruses, not on either premise of R2 (repetition share; recognisability) and not on perceptual salience, which the argument_note implies. Independence: different data from Van Balen et al. 2015 (Billboard here vs Hooked data there) but the same first author, group and hook research programme; the record's limitation 'same Hooked! research programme' is wrong about the data (this paper does not use Hooked!). It can be cited as context ('choruses are also acoustically marked'), not as a second independent support for R2."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "hal:hal-01798672",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (HAL API: COMM, ICMPC 2016, Agres, Bigo, Herremans, Conklin; OpenAlex W2589014638 lists Agres, Herremans, Bigo, Conklin plus a spurious conference 'author')",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: omits the only significant main effect, which runs the other way (more unique chords in the second 8 bars gave higher enjoyment, F = 4.24, p < 0.01, Sec II.E); 'most of the highest-rated patterns were the most repetitive' is the authors' discussion, not a test",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/agres2016-trance-repetition.pdf sha256 e7e6d65a... matches; Sec II.B-F and Fig. 2 (PDF pp.2-4 of the HAL file) read",
+   "notes": "Not countable for R2. Enjoyment of 30-s, 16-bar chord-loop stimuli (20 listeners) is neither recognisability nor anchoring, and the significant results are an interaction (full repeat or none liked; partial repeat disliked) plus a main effect favouring less repetition. Its correct use is the one the argument_note already makes: counterevidence that more repetition is not uniformly better. Fix the finding to state the chord-diversity main effect and the interaction; add that the 100-loop corpus was built for the study and the in-corpus preference is post hoc (t = 2.36). Locator page numbers should use the HAL PDF pagination (pp.2-4) or the proceedings pages 280-282."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.3389/fpsyg.2017.00416",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: Frontiers in Psychology 8, 2017, Kaneshiro, Ruan, Baker, Berger; OpenAlex W2600458274)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/kaneshiro2017-fpsyg-shazam.pdf sha256 47081fa0... matches; Sec 2.2 and Table 1 (pp.3-4), Sec 2.3.3 (p.5), Sec 3.3 (p.6), Fig. 5 (p.10) read",
+   "notes": "Numbers and the Fig. 4 -> Fig. 5 correction are right (188,271,243 queries, song 15 omitted; vocal-onset effect more consistent than chorus-onset; random windows peak near the 50th percentile). Not countable for R2: the analysis is exploratory (median and quartile percentile slopes, no inferential test, first 1M queries per song) and time-locks only to the FIRST chorus onset, i.e. before any recurrence, so it measures salience of section onsets, not of repeated material. It shows listeners act at structurally marked moments; it says nothing about repetition share or recognisability of repeated sections."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2210.02829",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (OpenAlex W4303647705, arXiv 2210.02829, Tan, Su, Yang; DataCite 10.5281/zenodo.7316792 is the ISMIR 2022 record; the read arXiv PDF carries the ISMIR 2022 licence footer)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, after one required correction: the quoted MOS 3.42 vs 2.97 and 2.64 (real 3.66) is the 'Overall' (liking) score; the 'connect the contexts fluently' question is melodic fluency, M = 3.46 vs 2.96 and 2.60 (real 3.77), Table 3",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2210.02829.pdf sha256 4442f25c... matches; Sec 4 test-set construction (p.5), Sec 5 and Table 2 (p.5), Sec 6, Table 3 and Fig. 7 (pp.5-6) read",
+   "notes": "Direct by both the C17 definition and RP-104 D2 (two-sided generation tested for fit on symbolic output). Test cases (156) are 4-bar phrases that share a label with one neighbour and differ from the other (AA'B / ABB'), so one side of each gap is a section-label change: closer to a seam than Pati et al. Limits to add: no significance test; each rater heard 3 of 15 sets; the structural context is supplied from ground-truth labels. Bibliographic fix: the published version exists (ISMIR 2022, doi:10.5281/zenodo.7316792); per WORKER-BRIEF prefer it (rekey or at least set venue and version), and drop 'published venue not verified here'."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.30535/mto.17.1.8",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: Music Theory Online 17(1), 2011, Temperley; OpenAlex W1555860499)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (context field needs correcting: the 118/200, 32% and 18.5% figures are Temperley's own judgements only, para 3.4, not two annotators combined; and the definition is the end of the vocal line of the verse-chorus unit, usually but not always the chorus)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/mto-temperley2011-cadential-iv.pdf sha256 087c4786... matches; paras 2.4-2.8 (pp.3-4), 3.1-3.4 and Table 4 (pp.4-5) read",
+   "notes": "Indirect is right under D2 (an analytical corpus count, not a check on generated output). Supports the second clause of R3 (real songs mark section ends with a checkable harmonic convention, V-I or IV-I at the end of the VCU vocal line, in 59% of the RS 200), with the record's own 41% caveat. Note for the argument_note: the convention sits at chorus/VCU ENDS, not at 'chorus arrivals' (that is Nobile). Rock canon heavily weighted to the 1960s (para 3.1)."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (DataCite: 10.5281/zenodo.5574609 and 10.5281/zenodo.5625667 both resolve to this title and the 4 authors, 2021; Zenodo API: both are ISMIR 2021 conference-paper records with the same file 000017.pdf; 5625667 is the one in the ISMIR community (created 2021-10-30), 5574609 is a separate earlier upload outside it; OpenAlex W3196954682 is the arXiv version)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2109.00663.pdf sha256 22730e83... matches the C01 record; Sec 4.2 (header p.4, figures p.5) read: section-end tonic 86.57% data vs 87.63% generated, phrase-end 49.01% vs 48.28%",
+   "notes": "Direct (a boundary convention checked on generated symbolic output). Limits: aggregate rate match, not a per-seam check; final melody note only (a tonal, not harmonic, convention, while R3's text says 'harmonic'); major-mode POP909 subset; same lab and data as Dai et al. 2020, so not independent. Work key: keeping doi:10.5281/zenodo.5574609 is acceptable for cross-claim de-duplication with C01/C02, but the ISMIR proceedings record is 10.5281/zenodo.5625667; recommend the bibliography cite 5625667 (or the arXiv ID) and record 5574609 as alias, changed in one pass across C01, C02 and C17 so the key never splits."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.30535/mto.28.3.8",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: Music Theory Online 28(3), 2022, Nobile; OpenAlex W4392836381)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/mto-nobile2022-teleology.pdf sha256 e62c9079... matches; paras 0.1, 1.1-1.2 (pp.1-3), 2.1 (p.4), 3.12 (p.10), note 8 (p.19) read",
+   "notes": "Supports weakly and only as analytical evidence: a prototype T-PD-D-T trajectory with a cadential tonic at the chorus downbeat in pre-1991 verse-prechorus-chorus songs, synthesised from prior scholarship (largely Nobile 2020 and Summach 2011), with no count of its own; post-1991 the harmony may be only tonic/non-tonic (para 3.12). Correct as recorded. Its weight is low; it should not be presented as a corpus statistic."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2209.00291",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (OpenAlex W4294530677, arXiv; the read PDF carries the ISMIR 2022 (Bengaluru) licence footer and Zenodo holds the proceedings record doi:10.5281/zenodo.7316646, so 'arXiv preprint' is outdated)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the paper never measures that the seq2seq model omitted fills 'at section boundaries'; improvisation locations are novelty-function peaks (any fill or improvisation, including sparse passages), and the section-transition role of fills is asserted only in the introduction",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2209.00291.pdf sha256 f5d5decb... matches; Sec 1 (p.1), Sec 3 data (p.2), Sec 4.3-4.4 and Table 1 (pp.4-5), Sec 4.5 and Sec 5 incl. listener comments (pp.5-6) read",
+   "notes": "Not countable. Two-sided infilling of detected bars exists (11-bar context, 5 each side; location model 79% validation F1), but fit is checked only by onset and instrument-count distributions and free comments from three musicians; no test at section seams. Directness: indirect under D2 (no seam fit test), though by domain it is symbolic generation. If kept, rewrite the finding as 'improvisation bars located by a novelty-trained model were infilled from both sides', and record the ISMIR 2022 version."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1007/978-3-031-03789-4_22",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: LNCS (EvoMUSART 2022) pp.341-356, Guo, Simpson, Kiefer, Magnusson, Herremans; OpenAlex W4225570023 re-queried and matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2202.05528.pdf sha256 7ccef1b5... matches; Sec 3.1 (pp.4-5), Sec 5.1 and Table 2 (p.10), Sec 5.2 (pp.10-12), Figs 6-7 (pp.13-14), Sec 6 (p.12) read",
+   "notes": "Directness decision (MusIAC direct in C01-R4, indirect here): direct is right in both places. The definition is about where the mechanism is tested (symbolic music generation), and MusIAC tests per-bar tension tokens in a symbolic generator; the weakness of the evidence belongs in the verdict, not in the directness label. Verdict partial for C17-R4: tension adherence is never measured. Sec 5.1 compares infills with all control tokens vs none against the original music (tokens computed from the original, a template effect), and tension steering is one worked example (Fig. 7, 'Imagine'). 'Separate from density' is a property of the token layout (design), not a finding. Herremans group, so even if counted it would add no independence to MorpheuS and Guo et al. 2020. The record's limitation text is accurate; set directness to direct for consistency with C01."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.24963/ijcai.2025/1134",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: IJCAI-25 pp.10207-10215, 10 authors Wang..Sun; OpenAlex W4414359717)",
+   "locator_checked": "yes (docs/pdf/arxiv-2502.18008.pdf sha256 b10f17fd... matches; Sec 4.1 (p.6), Sec 4.3 and Fig. 4 (p.7), Sec 5 (p.7) read)",
+   "accurate": "yes for the numbers; bearing overstated",
+   "notes": "41.7 / 8.3 / 50.0 vs ground truth, MuPT 26.8 and MET 23.8 against their own ground-truth pairings, 92 participants, at least 35 valid responses per group: correct. 'Ahead of two baselines' means a higher vote share against ground truth in separate tests, not a head-to-head. Bearing overstated: humans still won every comparison, no significance test is reported, structural coherence is one unweighted criterion among five (never scored separately), the material is classical scores conditioned on period/composer/instrumentation, and orchestral output still lags (Sec 5). Reword the bearing to 'a scaled end-to-end model without a section plan won 41.7% of A/B votes against human scores (50.0% for humans), with coherence not scored separately', and replace 'nears human preference' / 'near-human preference' in the node and argument_note. Directness for a contrary entry does not affect counts; by the C17 definition it would be direct."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.30535/mto.23.3.4",
+   "reviewer": "independent-review-round3-C17",
+   "identity": "ok (Crossref: Music Theory Online 23(3), 2017, de Clercq; OpenAlex W2757114578)",
+   "locator_checked": "yes (docs/pdf/mto-declercq2017-ambiguity.pdf sha256 81b5b9cd... matches; paras 1.2-1.5 (pp.1-2) and note 5 (p.15) read)",
+   "accurate": "yes",
+   "notes": "Both figures are cited, as the record says: 77% is Smith's (2014) median boundary f-measure 0.769 with a 3-second window over 492 doubly annotated recordings from a stylistically diverse corpus (note 5), not pop/rock only; 67% is de Clercq's label agreement with Temperley at any moment. Bearing slightly strong: de Clercq also says analysts rarely 'wildly disagree'; about three in four boundaries agree. Fair as a limit on seam checks; not a refutation."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C17-R1",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Jazz Transformer, Theme Transformer, Dai et al. 2022 (counted, indirect per matrix) plus StructureNet (supports, direct, phrase-scale only). De Berardinis et al. partial (round 2, unchanged). Definition conflict: under the C17 definition stated for this review (measured on symbolic music or music generation) the Jazz Transformer, Theme Transformer and Dai et al. 2022 each measure symbolic generated output and would be direct (R1 4 countable / 4 direct). The commit moved Jazz and Theme from direct to indirect citing the matrix (review-4 labels, made under the older mechanism wording); that change runs against the stated definition. Lead must pick one definition and restate all three in a review file."
+  },
+  {
+   "id": "C17-R2",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Unchanged at Dai et al. 2020 (direct) and Van Balen et al. 2015 (indirect). All three merges are partial: Van Balen 2013 (acoustic chorus features, repetition excluded, same group), Agres et al. 2016 (enjoyment, significant main effect favours less repetition; finding partly inaccurate), Kaneshiro et al. 2017 (exploratory, first-chorus onset only). Huron partial (round 2). R2 stays below the 3-link target; no gain from this round."
+  },
+  {
+   "id": "C17-R3",
+   "countable_links": 7,
+   "direct_links": 3,
+   "comment": "Chang (indirect per matrix), Dai 2020 Sec 5 (indirect), Pati (direct) plus Tan et al. 2022 (direct, after the MOS correction), Dai et al. 2021 (direct; same lab as Dai 2020), Temperley 2011 (indirect), Nobile 2022 (indirect, analytical). Dahale et al. partial. Under the stated C17 definition Chang (symbolic infilling, listener fit test) and Dai 2020 (symbolic corpus measurement) would also be direct (7 / 5). Inconsistency inside C17.json: Dai 2020 is labelled direct in R2 and indirect in R3 for the same kind of corpus measurement."
+  },
+  {
+   "id": "C17-R4",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "MorpheuS (direct), Guo et al. 2020 (indirect per matrix; direct by the stated definition), Ebrahimzadeh et al. (direct). MusIAC partial (direct label, no tension-adherence measurement). Two of three counted links are from the Herremans group."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C17-R1",
+   "verdict": "mostly follows; one sentence contradicts a counted contrary, NotaGen overstated",
+   "comment": "Support half is right; keep StructureNet's phrase scale explicit and add '(repeat distances up to 4 bars)'. The closing clause 'the reason rests on full-song spans, where the gap persists' is contradicted by the round-2 contrary entry for Museformer, which reached full-song length with the best listener structure scores. Replace with: 'the gap is measured in Jazz Transformer, Music Transformer and other sequence models; Museformer narrows it at full-song length with structure-related attention to selected earlier bars, which is itself a built-in structural prior rather than a section plan.' Replace 'near-human preference' for NotaGen with the 41.7 vs 50.0 vote share, coherence not scored separately. Drop '(pending re-review)' for StructureNet and NotaGen."
+  },
+  {
+   "reason": "C17-R2",
+   "verdict": "does not follow as written",
+   "comment": "The note uses Van Balen 2013 and Kaneshiro et al. as support for 'perceptually salient'; both are partial (acoustic descriptors with no perception data; exploratory first-chorus onset analysis). With counted links only, the note may say: repeated sections dominate POP909 songs (Dai 2020) and repetition-related features predict how recognisable a section is (Van Balen 2015). Move Van Balen 2013 and Kaneshiro to context. Agres concession is good, but state it correctly: the significant main effect favoured more chord diversity, and partial repetition was liked least. Keep the honest closing sentence (no study shows hooks anchor generation or brief adherence)."
+  },
+  {
+   "reason": "C17-R3",
+   "verdict": "follows after two factual fixes",
+   "comment": "(1) Tan et al.: the fluency MOS is 3.46 vs 2.96 and 2.60 (Table 3, M); 3.42 is overall liking. (2) 'Temperley and Nobile document rock and pop cadence conventions at chorus arrivals' is wrong for Temperley: his sectional cadence is at the END of the verse-chorus unit's vocal line; Nobile's is the tonic arrival at the chorus downbeat. Say 'at chorus ends (Temperley) and chorus arrivals (Nobile)'. Also say Dai 2021 checks a melodic tonic, not a harmonic convention. Concessions (Pati null listener result, 41% without sectional cadence, post-1991 texture, de Clercq ambiguity) are honest; add that Tan et al. report no significance test. Drop 'pending re-review' markers."
+  },
+  {
+   "reason": "C17-R4",
+   "verdict": "follows; one fix",
+   "comment": "The counted three entail the narrowed reason, and the concessions (density 0.88 to 0.62; 0.85 at 8 vs 0.62 at 16 bars; FaderNets entanglement; one-group dependence) are the strongest counterevidence. MusIAC is partial: present it as 'exposes tension as a separate per-bar token (design), shown in one example', not as evidence that tension 'can steer' a generator, and do not count it."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C17-R1",
+   "verdict": "trail adequate; string will be stale",
+   "comment": "9 RP-102 queries are logged (search-log-C17.jsonl lines 20-28: 6 OpenAlex incl. a cites:W4294534055 step from Dai et al. 2022, 3 Crossref), meeting the 6-query / 2-source rule; screening rows 29-35 match. Two issues: (a) with StructureNet now counted as direct, 'no counted direct link' is no longer true, and under the stated C17 definition the Jazz Transformer, Theme Transformer and Dai 2022 are direct as well; rewrite the string to say what was not found (no study of section-level coordination by an LLM-authored or explicit full-song plan). (b) TOMI (arXiv 2506.23094) and M6(GPT)3 were screened at title/abstract level only and deferred; the 'none found' closure for LLM full-song plans stays provisional until someone reads them in full (both look open access). Hand to RP-154 or the lead explicitly."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C17.md",
+  "word_count": "270 words in the six fields with labels (heading, Open items and Check excluded, as RP-134 FR-006 specifies): within the 275 hard limit, above the ~250 target. Whole file 402 words.",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Claim (final): 'targets ... that local generation does not reliably produce' is supported only for recurrence (R1). No counted link shows local generation fails at boundary cadences or tension (Dai 2021 shows a structure-conditioned generator reproducing section-end tonic rates; Ebrahimzadeh's no-control baseline is weak on tension, but that is a control result). Narrow to 'recurrence that local generation does not reliably produce, plus boundary and tension targets that can be checked'. 'Section order' has no counted link of its own. Also align with lit/C17.json revised_claim, which differs (it says 'plausible route' and names trained hierarchical systems).",
+   "Qualifiers: 'R1 has no counted direct link' becomes false once StructureNet counts (and is definition-dependent, see reasons). 'Two-sided inpainting not preferred by listeners' is true for Pati et al. only; Chang et al. and Tan et al. (two-sided) were rated above baselines, so say 'Pati et al.'s'. Remove '(pending re-review)' markers; mark Van Balen 2013, Kaneshiro, Agres, Dahale and MusIAC as not counted.",
+   "Counterargument: 'NotaGen nears human preference' overstates (41.7 vs 50.0 vote share against human scores, coherence not scored separately, classical scores, no significance test). Museformer is described fairly as unplanned at full-song length, but the response should add that Museformer's coarse/fine attention to selected earlier bars is an engineered structural prior, which partly concedes that explicit structure information helps. The rebuttal for general-purpose LLMs ('a plan states targets checkable outside the model') is argued, not evidenced; label it as argued.",
+   "Experiments: X2 numbers match experiments.md (tempo/key/metre 24/24 per arm at ceiling; 77.8 s for 180 s) but 'duration unscored' holds for the structured arm only; the prose arm's duration was scored within ±10% in 72/72. X3 'energy weak' and X6 'motif_recurrence fell in 24/24 shuffles' and X1 72/72, 60/60 match.",
+   "Edges: 'supported by C02 (shares Dai et al. 2022, Museformer, Yin et al.)' and 'C03 (MorpheuS shared)' give shared sources as the justification. Shared evidence is a non-independence warning, not a support relation; justify each edge by the logical relation (C02: hierarchical/typed plans; C03: engines realise section targets) and list the shared works as a dependence caveat.",
+   "Open items: the stale ledger baselines are listed for the lead, correctly (RP-104 baseline 2/0 vs matrix 3/1; RP-105 2/1 vs matrix 3/2)."
+  ],
+  "experiments_use": "Correct and honestly framed as nearby, not as section-plan tests, apart from the X2 duration wording above.",
+  "verdict": "acceptable after the Claim narrowing, the NotaGen wording, the R1 'gap persists' fix carried from the note, and the edge justifications"
+ },
+ "claim_wording": {
+  "claim": "C17",
+  "node_claim_proposal": "Explicit section plans give checkable full-song targets (recurrence, boundary cadences, per-section tonal tension); local generators measurably under-produce long-range recurrence, and an added structure layer restores it at phrase scale. Whether LLM-authored section plans improve brief adherence is untested.",
+  "r2_revised_text": "Keep; the '(perceptual and correlational evidence only)' qualifier is now essential because this round added no countable support.",
+  "r3_revised_text": "Change 'checkable harmonic conventions' to 'checkable tonal and harmonic conventions' (Dai 2021 is a melodic tonic rate).",
+  "r4_revised_text": "Acceptable."
+ },
+ "ledger_baselines": {
+  "note": "Reported only; ledger not edited.",
+  "RP-104": "ledger baseline {verified 2, direct 0}; claim-evidence-matrix.csv C17-R3 has 3 counted (Chang, Dai 2020, Pati), 1 direct (Pati). After this review: 7 countable, 3 direct (matrix labels).",
+  "RP-105": "ledger baseline {verified 2, direct 1}; matrix C17-R4 has 3 counted (MorpheuS, Guo, Ebrahimzadeh), 2 direct. After this review: unchanged 3 / 2 (MusIAC partial). The RP-105 ledger title still quotes the superseded R4 text ('rhythm and length are held fixed').",
+  "RP-102": "ledger baseline 3/0 matches the matrix; after this review 4 / 1.",
+  "RP-103": "ledger baseline 2/1 matches the matrix; after this review unchanged 2 / 1."
+ },
+ "claims": [
+  {
+   "id": "C17",
+   "comment": "Round 3: R1 gains StructureNet (direct, phrase-scale); R2 gains nothing countable (3 partial merges); R3 gains Tan, Dai 2021, Temperley, Nobile (Dahale partial); R4 unchanged (MusIAC partial, direct label). The directness definition used for C17 must be settled: under 'measured on symbolic music or music generation' the commit's direct-to-indirect relabels (Jazz Transformer, Theme Transformer, Chang) are wrong. R1 note and node must drop 'the gap persists' at full-song spans (Museformer) and 'near-human' for NotaGen."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 10,
+  "supports": 5,
+  "partial": 5,
+  "contrary_entries_reviewed": 2,
+  "directness_changed": [
+   "C17-R4 MusIAC indirect -> direct (consistent with C01-R4; verdict partial)"
+  ],
+  "directness_flagged_not_changed": [
+   "C17-R1 Jazz Transformer, Theme Transformer, Dai 2022: direct under the stated C17 definition (commit set or kept indirect)",
+   "C17-R3 Chang et al.: direct under the stated definition (commit set indirect)",
+   "C17-R3 Dai 2020: indirect here but direct in C17-R2 (same kind of evidence)",
+   "C17-R4 Guo et al. 2020: direct under the stated definition"
+  ]
+ }
+}

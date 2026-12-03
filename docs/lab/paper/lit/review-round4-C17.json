@@ -1,0 +1,324 @@
+{
+ "reviewer": "independent-review-round4-C17",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of C17 (RP-102..RP-105, RP-134), commit 55363d0c answering red team RP-154: every revision-3 merge (TOMI, ChatMusician, Suri, Deng 2022, Museformer R1 numbers and R2 App. C, Music Transformer listening test, Holtzman 2020, Li 2023, McFee 2017, TenseMusic, MuseMorphose, Guo 2020 counterevidence, Ebrahimzadeh numbers), the claim revision, directness/music_domain fields, leads, red-team answers, provenance, the argument_notes and argument-nodes/C17.md. Sorts after review-round3-C17.json, so its entries override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (10 DOIs) and OpenAlex with the bearer header (10 works); arXiv API for M6(GPT)3. All cached PDFs re-hashed; text extracted with pdftotext -layout; every number and locator above read by the reviewer. Directness rule as adopted by the lead after review-round3-C17: direct = measured on symbolic music or symbolic music generation.",
+ "links": [
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.5281/zenodo.4245389",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-C01-C02-C03-C17 (verdict supports); not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-C01-C02-C03-C17 (verdict supports))",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Directness restated only, so integrate.py matches the C17 rule the lead adopted after review-round3-C17 (measured on symbolic generated output). Earlier review files still say indirect; without this entry the matrix reports R1 direct 1, not the node's 4."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-C01-C02-C03-C17 (verdict supports); not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-C01-C02-C03-C17 (verdict supports))",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Directness restated only (C17 rule). Verdict unchanged."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2209.00182",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-rereview-C01-C02-C03-C17 (verdict supports); not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-rereview-C01-C02-C03-C17 (verdict supports))",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Directness restated only (C17 rule). Verdict unchanged."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2108.05064",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-C01-C02-C03-C17 (verdict supports); not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-C01-C02-C03-C17 (verdict supports))",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Directness restated only (C17 rule; two-sided generation measured on symbolic output, phrase scale)."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2010.07518",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-rereview-C01-C02-C03-C17 (verdict supports); not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-rereview-C01-C02-C03-C17 (verdict supports))",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Directness restated only (symbolic corpus measurement, consistent with C17-R2). Inconsistency left to the lead: Temperley 2011 (doi:10.30535/mto.17.1.8) is also a count over a transcribed symbolic corpus and stays indirect; under the rule as written it would be direct (R3 7/6). Either relabel Temperley or tighten the rule to 'generated output or a machine-readable symbolic corpus'."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2010.06230",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-C01-C02-C03-C17: arXiv 2010.06230, 5 authors, 2020)",
+   "locator_checked": "yes (docs/pdf/arxiv-2010.06230.pdf sha256 e79e1b92... matches; Sec 2 PDF p.2 and Sec 4.3 with Fig. 2 PDF p.6 read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Round-4 counterevidence extension checked: Sec 2 reports, second-hand (Verstraelen 2019), that a generated tension profile worked worse than the template; Sec 4.3 says the cloud-diameter direction changes melody rhythm more than tensile strain. Also in Sec 4.3: changing cloud diameter tends to change tensile strain, so the two tension measures are not independent of each other either. 4-bar fragments, no listener test. Directness restated (C17 rule)."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2511.19342",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (carried forward from review-round2; arXiv 2511.19342)",
+   "locator_checked": "yes (docs/pdf/arxiv-2511.19342.pdf sha256 7fbad0c4... matches; Sec 5.1 Tables 1-2 read)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Numbers in the narrowed R4 text confirmed: tension correlation 0.50 (Dual Beam 1, 8 bars, full test set) and 0.42 at 16 bars (200 random samples); baseline 0.16, token only 0.18; note-density adherence 0.88 -> 0.62 with the token, 0.85 at 8 bars and 0.62 at 16 bars with beam search. 0.50 is a moderate correlation; no significance test is reported despite 'significantly'."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2022.emnlp-main.815",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: Proc. EMNLP 2022 pp.11887-11912, Deng, Kuleshov, Rush; OpenAlex W4385573857)",
+   "locator_checked": "yes (docs/pdf/acl-2022.emnlp-main.815.pdf sha256 45d4cfcd... matches; Sec 1 p.11887, Sec 4 and Table 2 p.11890-11891, Table 5 read)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Finding accurate (ARXIV: Latent PPL 6.72 with titles vs 9.52 without, word PPL 13.94 vs 14.13; titles also help on WIKI-SHORT, so not a context-window artefact). Table 5 adds that scaling GPT-2 S to XL improved PPL but not Latent PPL, which supports R1's 'scale alone did not fix it' by analogy. Verdict partial records the lead's decision that a text analogue is not counted for a music reason; it is also dropped by integrate.py because it has no source_url (add https://aclanthology.org/2022.emnlp-main.815.pdf for hygiene)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2506.23094",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (arXiv 2506.23094v1, He, Xia, Wang; DataCite 10.48550/arXiv.2506.23094 via OpenAlex W4416510452, 2025, 3 authors; PDF footer: Proc. 26th ISMIR, CC BY 4.0)",
+   "locator_checked": "yes (docs/pdf/arxiv-2506.23094.pdf sha256 5ad51e57... matches; Sec 4.2 PDF p.4, Table 2 and Fig. 3 p.5, Sec 4.3-4.4 pp.5-6 read)",
+   "accurate": "numbers yes; arm labels and causal reading overstated",
+   "notes": "Table 2 numbers correct: Standalone LLM ILS 0.16/0.10/0.09 (SD 0.11/0.12/0.16), Random 0.16/0.22/0.48, TOMI 0.28/0.36/1.14; 32 pieces per method; 73 survey responses. Corrections: (1) every arm, including MusicGen and the Random filler, was conditioned on the same user-given section sequence, so TOMI never compares plan vs no plan, and the sequence is not LLM-authored. (2) The Standalone LLM is not a 'plan-only' arm: it is GPT-4o writing positioned clip descriptions without composition links. (3) It equals Random on ILS-MERT and is below it on Mel and waveform, so 'matched' (node) is wrong; say 'at or below'. (4) The Random filler has composition links but no LLM and stays well below TOMI, so the gain needs LLM plus reuse links together, not reuse links alone. (5) Standalone LLM had better FAD than Random (5.84 vs 6.92). (6) SDs are as large as the differences and no test is reported. 'ILS rewards the same-label similarity the schema imposes' is a fair inference from the metric definition (Eq. 1-3), not a statement of the paper. Direct (music generation). Keep as contrary/mixed."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: Findings of ACL 2024, 32 authors, Yuan et al.; OpenAlex W4402670276)",
+   "locator_checked": "yes, page wrong (docs/pdf/arxiv-2402.16153.pdf sha256 af3e134c... matches; Sec 5.2.2, Table 5, Fig. 6 are on arXiv v1 PDF p.8, not p.6)",
+   "accurate": "yes, with one over-attribution",
+   "notes": "76.0 / 70.2 / 32.2% repeat-sign rates and 76% preference over GPT-4 (Wilcoxon p = 2.7e-6, N = 80 per row) confirmed. The authors explain ABC's compression ratio by repeat signs; they do not attribute the models' repetition to the encoding in so many words. Repeat-sign presence is a phrase-level proxy, not section coordination. Fix the locator page."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-emnlp.94",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: Findings of EMNLP 2024 pp.1722-1753, Pham, Sun, Iyyer; OpenAlex W4404783495)",
+   "locator_checked": "yes, pages off (docs/pdf/acl-2024.findings-emnlp.94.pdf sha256 abe24a92... matches; Sec 4 text p.1728, Tables 4-5 and Sec 5.1 p.1729, App. F.3.2 p.1748)",
+   "accurate": "numbers yes; entailment overreaches",
+   "notes": "39% (GPT-4o) and 24% (Claude-3.5-Sonnet) agreement with the human majority on 30 Suri-SFT texts; 67-68% satisfied, 16-17% partial, 16% unmet of 321 constraints: correct. Two limits the record should carry: the human annotators themselves had low Krippendorff alpha ('little to no agreement', App. F.3.2), so long-form adherence is hard to judge for humans too; and the authors attribute the missed final constraints to truncated gold training texts, so 'late constraints are dropped (which motivates coordination)' is not the paper's reading. Use only for 'LLM-judged long-form adherence is unreliable'. Fix locator to pp.1728-1729."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2210.10349",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (DataCite 10.48550/arXiv.2210.10349 via OpenAlex W7133227705, 9 authors, NeurIPS 2022)",
+   "locator_checked": "yes (docs/pdf/arxiv-2210.10349.pdf v2 sha256 e2d7292d... matches; Sec 3.3 p.5, Sec 4.1-4.2, Tables 1-3 pp.7-8 read)",
+   "accurate": "partly: p-values misattached; bar list incomplete",
+   "notes": "Long-term structure 6.72 +/- 2.74 vs 5.30-6.26 (SD 2.54-2.78) and 10 listeners correct. But the Wilcoxon p-values 0.0003-0.0424 (Table 3) test the OVERALL scores, not long-term structure; the record and the R1 note place them after the structure numbers. Write 'overall-score Wilcoxon p 0.0003-0.0424'. The default structure-related bars are eight (1st, 2nd, 4th, 8th, 12th, 16th, 24th, 32nd), not four; write 'e.g.' or list all. The 6.72 vs 6.26 gap is well inside one SD."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:1809.04281",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (docs/pdf/arxiv-1809.04281.pdf sha256 8e72d2b3... matches; App. B.1-B.2, Tables 5-6 p.12 read)",
+   "accurate": "yes",
+   "notes": "Aggregate Mann-Whitney p = 0.020 vs real music (Bonferroni threshold 0.01/6), 512-event continuations, 'about 10-15 s' and the authors' caveat confirmed. Add for balance: relative attention was not significantly better than the LSTM (p = 0.018), and the authors write that real music is still better, attributing non-significance to short samples."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:2210.10349",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (as above)",
+   "locator_checked": "yes, page off (App. C begins p.18; the 'annoying' sentence is on PDF p.19)",
+   "accurate": "sentence yes; bearing overstated",
+   "notes": "The appendix remark exists: Transformer-XL generated many repetitions and scorers 'sometimes' found them annoying and gave lower musicality. It is the authors' anecdote, not a measurement: Transformer-XL's mean musicality (6.10) is not below the less repetitive Music Transformer (6.00) or Linear Transformer (6.06), and its long-term structure score (6.26) is second-best. So 'excess repetition lowered listener musicality' and 'listeners penalise excess repetition' overstate it. Bearing to use: 'the authors report scorers sometimes found an over-repetitive model annoying; the measured scores do not show a penalty'. It still motivates an upper bound as a design caution."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:1904.09751",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (arXiv 1904.09751v2, 5 authors, ICLR 2020 header; DataCite via OpenAlex W2938704169)",
+   "locator_checked": "yes (docs/pdf/arxiv-1904.09751.pdf sha256 f0749cc4... matches; Table 1 p.7)",
+   "accurate": "yes; bearing overgeneralised",
+   "notes": "73.66% greedy, 28.94% beam b=16, 0.28% human confirmed. Same table: pure sampling 0.22%, stochastic beam 0.32%. Repetition loops are a failure of maximisation decoding, not of autoregressive generation as such; rewrite 'repetition is a default failure mode of autoregressive generators' as '... under greedy or beam decoding'. Text, indirect."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.52202/075280-3187",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: Advances in NeurIPS 36, 2023, 8 authors, Li et al.; OpenAlex W7133219057)",
+   "locator_checked": "yes (docs/pdf/arxiv-2310.10226.pdf sha256 d6db8d89... matches; Sec 3 findings and Fig. 2 on PDF p.4)",
+   "accurate": "yes; bearing extrapolated",
+   "notes": "'Amplify the repetition in data by more than 10 times' and OPT-66B still repetitive confirmed; Fig. 2 uses greedy search, and the authors note degeneration is rare in instruction-tuned LLMs such as ChatGPT. 'Music corpora are highly repetitive, so generators trained on them are expected to over-repeat' is the reviewer's extrapolation with no music experiment; say so."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.3389/fpsyg.2017.01337",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: Frontiers in Psychology 8:1337, 2017, McFee, Nieto, Farbood, Bello; OpenAlex W2739226128)",
+   "locator_checked": "yes (docs/pdf/mcfee2017-hierarchical-annotations.pdf sha256 6438798d... matches; Abstract p.1, Sec 2.1-2.2 p.3, Sec 7 p.15)",
+   "accurate": "yes",
+   "notes": "Quote and the 'match the distribution of agreement' recommendation confirmed; SALAMI 884 doubly annotated tracks. Add: SALAMI mixes jazz, blues, classical, pop/rock and world music, and SPAM's 50 tracks were sampled for algorithmic difficulty (45 'particularly challenging'), so disagreement there is not a pop-song base rate. No single agreement percentage is given; do not attach one."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.31234/osf.io/xck3w",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: posted-content, PsyArXiv 2022-11-25, Barchet, Rimmele, Pelofi; OpenAlex W4391022185 lists year 2024)",
+   "locator_checked": "yes (docs/pdf/barchet2022-tensemusic.pdf sha256 ae52d8b6... matches; Model validation p.12, Final model configuration p.15, Discussion)",
+   "accurate": "yes; record field 'version' wrong",
+   "notes": "0.59 and 0.61 cross-validated, loudness highest weight, pitch, roughness and tonal tension medium, 3-7 s attention and 3-20 s memory windows confirmed. The Discussion goes further: the predictive power of tonal tension was small. But tempo got a small weight and onset frequency a small negative one, so the R4 revised_text 'depend largely on loudness, density and tempo' is not supported by this source: say 'loudness (with roughness and pitch height)'. Tonal tension was estimated from automatic audio transcription, which may understate it. 'version' is 'published' but this is a preprint; set 'preprint'."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/taslp.2023.3270726",
+   "reviewer": "independent-review-round4-C17",
+   "identity": "ok (Crossref: IEEE/ACM TASLP 2023, Wu and Yang; OpenAlex W4377719641)",
+   "locator_checked": "yes (docs/pdf/arxiv-2105.04090.pdf sha256 661d09bb... matches; Sec V-C, Table II, Fig. 5 on PDF p.12)",
+   "accurate": "numbers yes; 'only with a specific architecture' overstated",
+   "notes": ".950/.885 and leakage .023/.016, AE objective .181/.154, RNN baselines leaking about .15-.25 (Table II .134/.239), attributes correlated about .3 'by nature': confirmed. But the VAE-objective (.038/.003) and pre-attention (.035/.044) variants also held leakage low; what failed was the unconstrained AE objective. Better bearing: 'learned per-bar controls can be nearly independent with a suitable training objective, against a natural correlation of about .3'. It concerns rhythmic intensity and polyphony, not tension or length, and learned realisers, not a deterministic compiler, so it is mixed rather than contrary for R4."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C17-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Jazz Transformer, Theme Transformer, Dai et al. 2022, StructureNet (all direct under the C17 rule once this file restates the first three; before this file integrate.py gave 4/1). De Berardinis partial; Deng 2022 partial (text analogue, and no source_url). Contrary set now honest in kind but three entries need fixes (TOMI arm labels and 'matched', Museformer p-values on overall scores, Suri entailment)."
+  },
+  {
+   "id": "C17-R2",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Dai 2020 (direct), Van Balen 2015 (indirect). Unchanged; meets the 2-link minimum of the worker brief and the integrate.py gate, below the lead's 3-link target. Keeping it at 2 is honest and better than replacing it: the red team's verdict was concede, the narrowed text claims only 'recurrence is a measurable target', and two counted links carry that. A replacement reason written to reach 3 would be padding. But the upper-bound half rests only on contrary or uncounted material (Museformer App. C anecdote, Agres partial, two text papers), so state it as a design caution, not as a finding: 'listeners penalise excess repetition' must go."
+  },
+  {
+   "id": "C17-R3",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Chang, Dai 2020, Pati, Tan, Dai 2021 direct; Temperley, Nobile indirect (7/6 if Temperley is relabelled under the rule as written). Dai 2020 and Dai 2021 share POP909 and one lab, so effectively 6 independent sources. McFee contrary accurate."
+  },
+  {
+   "id": "C17-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "MorpheuS, Guo 2020, Ebrahimzadeh (Guo restated direct here; before this file integrate.py gave 3/2). Two of three from the Herremans group. MusIAC partial. TenseMusic and MuseMorphose contrary accurate on numbers, bearings need narrowing."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C17-R1",
+   "verdict": "mostly follows; three factual fixes",
+   "comment": "(1) Rename TOMI's arm: 'the LLM arm without reuse links' not 'the plan-only arm'; every arm (including MusicGen and Random) had the same user-given section sequence, so TOMI does not test plans. (2) 'the gain came from reuse links' -> 'the gain needed both the LLM and reuse links (the random filler with links also stayed below TOMI)'. (3) Museformer: the p-values are on overall scores. Drop all '(pending re-review)' markers. The support half (drift in 2018-2021 generators; StructureNet at phrase scale) follows from counted links."
+  },
+  {
+   "reason": "C17-R2",
+   "verdict": "does not fully follow; one overstated concession source",
+   "comment": "The support sentence is right. The concession 'listeners found excess repetition in generated full-length music annoying (Museformer)' overstates an appendix anecdote that the scores do not show; 'generators already over-repeat (73.66% under greedy decoding; tenfold amplification)' must say 'text generators under greedy or beam decoding'. Proposed: 'More repetition is not shown to be better: Agres et al. found partial repetition liked least and a main effect favouring chord diversity, the Museformer authors report scorers sometimes found an over-repetitive model annoying, and text generators loop under greedy decoding; so a recurrence target should have an upper bound (a design caution, not a measured result).'"
+  },
+  {
+   "reason": "C17-R3",
+   "verdict": "follows",
+   "comment": "Follows from counted links and answers the red team's must_answer (conformance, not quality). Add that SPAM was sampled for difficult tracks, and drop '(pending re-review)' for McFee."
+  },
+  {
+   "reason": "C17-R4",
+   "verdict": "mostly follows; two fixes",
+   "comment": "'MuseMorphose needed a specific architecture' -> 'needed a suitable training objective (the unconstrained variant lost control)'. TenseMusic supports 'loudness dominates' only; it does not support density or tempo (small weights), so fix the revised_text clause 'loudness, density and tempo'. 'generated tension profiles worked worse than templates' is second-hand (Verstraelen 2019 via Guo); mark it so."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C17-R1",
+   "verdict": "stale; must be rewritten",
+   "comment": "Still says TOMI and M6(GPT)3 were screened at title/abstract and handed to RP-154. TOMI is now read and merged. M6(GPT)3 is open access (arXiv 2409.12638, an LLM generating multi-minute MIDI) and was never read: 'not readable' is not the reason, so the 'none found' closure for LLM full-song planning stays provisional until it is read. Red-team queries are logged in search-log-redteam-C17.jsonl (not in search-log-C17.jsonl); cite that file in the string."
+  }
+ ],
+ "leads_review": {
+  "Duane 2016 (doi:10.1525/mp.2016.34.2.152)": "identity ok (Crossref: Music Perception 34(2), 2016, Duane); abstract only; correctly kept out of counts and contrary.",
+  "Chmiel and Schubert 2017 (doi:10.1177/0305735617697507)": "identity ok (Crossref: Psychology of Music, 2017); abstract only; correctly kept out. The red team's '50 of 57 studies' is not in the C17 record; keep it that way unless read.",
+  "Guo and Herremans 2025 (doi:10.1109/access.2025.3554648)": "identity ok (Crossref): exact title 'An Exploration of Controllability in Symbolic Music Infilling', IEEE Access 2025, 2 authors. The C17 lead entry uses a paraphrase as title; record the exact one. IEEE Access is a gold open-access journal, so a lawful copy should be obtainable without the bot-check (e.g. a Crossref full-text link or an author copy); R3 should not be called closed until it is read.",
+  "M6(GPT)3": "arXiv 2409.12638 (open access). Not a valid 'not read' lead on access grounds; read it."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C17.md",
+  "word_count": "272 words in the six fields (within 275)",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Counterargument: 'the plan-only arm matched random schema filling on ILS' is wrong twice: the arm is the LLM without reuse links (all arms had the section sequence) and it was at or below Random (0.16 = 0.16; 0.10 < 0.22; 0.09 < 0.48), not matched. Proposed: 'in TOMI every arm had the same given section sequence; the LLM without reuse links scored at or below random schema filling on ILS (...), and the gain needed the LLM plus reuse links'.",
+   "Remove '(pending re-review)' for TOMI and Suri.",
+   "Suri: add 'humans also agreed poorly' or keep the clause as 'LLM judges agreed with humans 24-39%' only; do not imply humans are a reliable reference.",
+   "Qualifiers: R2 'conceded, one pop corpus, two counted links' is right; add 'upper bound is a design caution' if words allow.",
+   "Claim (final) does not name length although R4 is 'tonal tension and duration' fields; either restore 'per-section length' or drop duration from R4.",
+   "Open items: counts now match integrate.py only with this review file; the red-team merges are now reviewed (TOMI, ChatMusician, Suri, Museformer x2, Holtzman, Li, McFee, TenseMusic, MuseMorphose; Deng partial). M6(GPT)3 is open access, not merely unread."
+  ],
+  "experiments_use": "X2, X3 and X6 descriptions match experiments.md (X2 ceiling on tempo/key/metre, duration scored for the prose arm only; X3 energy weak; X6 motif_recurrence fell in 24/24 shuffles).",
+  "edges": "Plausible; shared-source caveat present.",
+  "verdict": "acceptable after the TOMI counterargument fix"
+ },
+ "claim_wording": {
+  "claim": "C17",
+  "section_order_and_lengths": "Dropping 'section order' is justified (no counted link). Dropping 'lengths' is not consistent: R4's narrowed text names tonal tension AND duration as separate fields, and its counted links hold section length fixed while targeting tension. Restore 'per-section length and tonal tension', or remove duration from R4.",
+  "grammar": "'... but structure-aware architectures and representations with explicit repeats or reuse links also do' has no object; write '... can also supply it without a section plan'.",
+  "tomi_clause": "'both LLM arms were given the section plan and the gain came from reuse links' -> 'every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links'.",
+  "proposed_revised_claim": "Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures and representations with explicit repeats or reuse links can also supply it without a plan. Whether LLM-authored section plans improve brief adherence or the music is untested: the one LLM full-song study gave every arm the same section sequence, and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself.",
+  "r2_revised_text": "Replace 'more repetition is not better (listeners penalise excess repetition, and generators already over-repeat)' with 'more repetition is not shown to be better (partial repetition was liked least in one study; one report of over-repetition judged annoying; text generators loop under greedy decoding)'.",
+  "r4_revised_text": "Replace 'depend largely on loudness, density and tempo' with 'depend largely on loudness (one audio model; tonal tension had a small weight)'."
+ },
+ "redteam_answers": {
+  "verdict": "answered, with residue",
+  "comment": "Every finding in redteam-C17.json has a redteam_response entry (R1 11, R2 10, R3 8, R4 8, claim 4) and the four must_answer items are conceded in text. Residue: (a) TOMI is answered with a mislabelled arm and 'matched'; (b) R2's must_answer is answered by a wording requirement (upper bound) whose evidence is an anecdote plus text papers; (c) the red team's 'Fig. 4' TOMI locator became 'Fig. 3' (Fig. 3 is right for ILS); (d) the directness_disputes finding was answered by filling worker fields that integrate.py ignores when an earlier review states directness, which this file now fixes; (e) M6(GPT)3 is still unread although open access."
+ },
+ "provenance": {
+  "revision_ge_3_links": "All revision-3 links in R1-R4 have source_url and cache_sha256 except Deng 2022 (no source_url), which integrate.py drops; that is harmless only because it is not meant to count. Contrary entries are not provenance-gated.",
+  "verdict_proposed": "No verdict_proposed field exists in lit/C17.json; verdict changes in this round are recorded in this file only (Deng 2022 partial; directness restatements).",
+  "sha256": "All 13 cached PDFs re-hashed in C:/GIT/MidiGenesis/docs/pdf; every value matches the record.",
+  "matrix": "claim-evidence-matrix.csv is stale (generated before round-3 merges: it lists 13 C17 rows and old labels). Rerun integrate.py; with this file the C17 counts become R1 4/4, R2 2/1, R3 7/5, R4 3/3."
+ },
+ "claims": [
+  {
+   "id": "C17",
+   "comment": "Round 4: counts R1 4/4, R2 2/1 (honest, keep), R3 7/5, R4 3/3 once integrate.py reads this file. TOMI must be described as 'every arm had the section sequence; LLM without reuse links at or below random', not 'plan-only arm matched'. R2 upper bound is a design caution. Restore length in the claim or drop it from R4. M6(GPT)3 is open access and unread."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 8,
+  "supports": 7,
+  "partial": 1,
+  "contrary_entries_reviewed": 11,
+  "directness_changed": [
+   "C17-R1 Jazz Transformer indirect -> direct",
+   "C17-R1 Theme Transformer indirect -> direct",
+   "C17-R1 Dai 2022 indirect -> direct",
+   "C17-R3 Chang 2021 indirect -> direct",
+   "C17-R3 Dai 2020 indirect -> direct",
+   "C17-R4 Guo 2020 indirect -> direct"
+  ],
+  "verdict_changed": [
+   "C17-R1 Deng 2022: none -> partial (text analogue, not counted)"
+  ]
+ }
+}

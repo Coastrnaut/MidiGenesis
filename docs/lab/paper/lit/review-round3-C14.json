@@ -1,0 +1,359 @@
+{
+ "reviewer": "independent-review-round3-C14",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C14 (RP-090..RP-093, RP-131) as merged in commit 5f59fa6a: every revision-3 link and contrary entry (MetaCompose, Wu et al. 2026, Caccia et al., Cideron et al., Chen and Li, Emmerich and Deutz, Xin et al., Golovin and Zhang, QDAIF, Jonsson et al., Kulesza and Taskar, Neumann et al., Gelbart et al., Bussemaker et al., Shadbahr et al., the X7 contrary entry), the R3/R4 no_direct_search strings and their query trails, all four argument_note fields, argument-nodes/C14.md, and directness restatements for Jaques, Akhter, Freitas (R2), Kapoor and QDAIF under the C14 rule below. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (8 DOIs: 10.1007/s10710-017-9307-y, 10.1145/3514233, 10.1007/s11047-018-9685-y, 10.52202/068431-0988, 10.1561/2200000044, 10.1145/3321707.3321796, 10.2514/6.2024-4401, 10.1038/s43856-023-00356-z), DataCite (10.48550/arXiv.2511.17879, .1811.02549, .2006.04655) and the arXiv API (13 IDs incl. versions, journal_ref and comments). OpenAlex was NOT used: its daily budget was exhausted today; OpenAlex IDs recorded by the worker were not re-resolved and no funds were added. Every docs/pdf copy's sha256 recomputed (19 files, all match the recorded cache_sha256). Text extracted with pdftotext -layout and every locator read by the reviewer. Three Crossref queries from the R3/R4 trails re-run (results consistent with the log). Directness rule for C14 (stated): a link is direct if the study tests the reason's own mechanism (R1 objective conflict; R2 set versus single weighted point; R3 per-region or diversity-aware selection; R4 explicit treatment of unknown values) either in music generation or on outputs or configurations of an LLM or other learned generative model; tutorials, theory and non-generative domains are indirect. This replaces the round-2 'music generation only' rule; where it changes a label the entry says so.",
+ "links": [
+  {
+   "reason": "C14-R1",
+   "work_key": "doi:10.1007/s10710-017-9307-y",
+   "identity": "ok (Crossref: Genetic Programming and Evolvable Machines 18(4):433-465, 2017, Scirea, Togelius, Eklund, Risi)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: author manuscript scirea2017-metacompose-gpem.pdf, sha256 e37c4e28... matches; Sec 3.1 (ms p. 7), Sec 5.2 objectives (ms pp. 13-14), Sec 8.5 and Table 3 read",
+   "notes": "Accurate as narrowed: Sec 3.1 calls objectives 'partially conflicting' as the general MOO definition, and Sec 5.2 says the three melody objectives 'will generally not all be satisfied' by the nature of MOO. No correlation, front shape or weighted comparison; the ablation (Sec 8.5) compares evolved vs random melodies, not Pareto vs a single score. Unlike Freitas and Guimaraes, no mechanism for the conflict is even argued. Direct by the C14 rule (music generation) but it asserts rather than shows the mechanism, hence partial."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2511.17879",
+   "identity": "ok (DataCite 10.48550/arXiv.2511.17879, nine authors match; arXiv v4 header 'Published as a conference paper at ICLR 2026')",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: the baseline is not 'a harmonic-coherence reward alone' but a KL-regularized coherence objective with an entropy term (Eq. 4; ReaLchords and the 'w/o Adv.' ablation); diversity fell, e.g. Vendi 29.49 (online MLE) to 20.97 (ReaLchords) on the test set and 16.40 to 8.42 out of distribution (Table 1)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2511.17879.pdf sha256 e31316d3... matches; Sec 1, Fig. 1-2, Sec 3 Eq. 4, Sec 5, Tables 1-2 (p. 15) read",
+   "notes": "Same structure as Cideron et al. (round-2 partial): per-sample coherence against a set-level diversity (Vendi over generations) across training methods, i.e. a reward-hacking trade-off between generator settings, not a conflict between per-candidate objectives among ranked candidates. GAPT still has lower test-set diversity than online MLE (26.6 vs 29.5), so the paper places it on an empirical front rather than removing the trade-off. Not independent of Jaques et al. 2017 (Natasha Jaques co-author; the KL anchor follows Jaques et al.)."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:1811.02549",
+   "identity": "ok (DataCite 10.48550/arXiv.1811.02549; arXiv v6 journal_ref ICLR 2020; six authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1811.02549.pdf sha256 a61c1385... matches; Abstract, Sec 1, Fig. 1, Sec 3 and Table 1 read",
+   "notes": "Accurate, but Fig. 1 left and right are simulated illustrations; the measured result is that MLE dominates GANs across the temperature curve. The worker itself narrowed it to a set-level trade-off across sampling settings 'like Cideron et al.', which is why Cideron is partial; the same applies here. Text, temperature knob, no candidate selection."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2410.06084",
+   "identity": "ok (arXiv API v1, eight authors match; ICLR 2025 per worker's OpenAlex W4403344572, not re-resolved today)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2410.06084.pdf sha256 dfc055e0... matches; Abstract, Sec 1, Fig. 1 right re-read",
+   "notes": "Round-2 verdict confirmed: set-level trade-off among generator settings, front movable by the method."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:1611.02796",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-1611.02796.pdf sha256 d9412917... matches; Sec 5.1, Fig. 2 discussion and Table 1 re-read",
+   "notes": "Directness restated as direct under the C14 rule: the conflict between two per-melody objectives (data log-likelihood and music-theory reward) is measured on music generator outputs (log p falls as adherence rises; G-learning trades slightly lower reward for higher log p). It is a trade-off across training variants, not candidate selection; the lead may keep 'indirect' under a stricter 'selection among candidates' reading. Verdict unchanged."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2405.01480",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2405.01480.pdf sha256 383a4252... matches; Sec 2.2 'Weighted sum method' and Fig. 2 re-read",
+   "notes": "Directness restated: indirect. A tutorial stating the convexity result with PINN and fairness examples; it neither tests music generation nor selects among generative-model outputs. Overrides the round-1 'direct' label so integrate.py picks it up. Verdict unchanged."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.5281/zenodo.849964",
+   "identity": "ok (prior rounds; DataCite)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: freitas2011.pdf sha256 10f5d8d2... matches; Sec 3.4 (p. 4) and Sec 4 re-read",
+   "notes": "Directness restated as direct under the C14 rule for the first conjunct only: a multiobjective harmonizer returns a set of trade-off harmonies (final fronts average 21.08 individuals) that the user chooses from while listening, i.e. nondominated selection tested in music generation. No weighted-sum comparison, so it does not bear on the second conjunct. Verdict unchanged."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2407.01502.pdf sha256 1681013e... matches; Sec 2.2 and Fig. 1 re-read",
+   "notes": "Directness restated as direct under the C14 rule: selection among LLM agent configurations on a cost-accuracy front, where accuracy-only ranking hides cheaper agents of similar accuracy. Not music. Verdict unchanged (first conjunct only, as the note says)."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.1145/3514233",
+   "identity": "ok (Crossref: ACM TOSEM 32(1):1-40, 2023, Tao Chen, Miqing Li; arXiv 2202.03728 v1 comment confirms TOSEM acceptance)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: 'up to 77%' is the NSGA-II win rate on the 540 two-objective cases (421/540; 377 significant, 70%), not on all 604; MOEA/D won 65%. Pareto search was judged by the weighted score itself (Sec 5.2.1)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2202.03728.pdf sha256 2818a450... matches; Abstract, Sec 1 RQ1-RQ3, Sec 5.2.2 and Fig. 4 read",
+   "notes": "Shows Pareto search finds better solutions under the given weights (search quality, helped by kept diversity), not that a nondominated set retains trade-offs a weighting discards. That is a different proposition from R2; the worker's own narrowing says as much. Context for the X7 discussion, not R2 support."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.1007/s11047-018-9685-y",
+   "identity": "ok (Crossref: Natural Computing 17(3):585-609, 2018, Emmerich and Deutz)",
+   "locator_checked": "yes (locator correction: the non-convex statement is Sec 4.1, Proposition 9 and Fig. 2, article p. 591 = PDF p. 7; Fig. 3 is the Chebyshev scalarization)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: emmerich2018-natcomp.pdf sha256 7d167a4c... matches; Sec 4.1 linear and Chebychev scalarization, Prop. 9, Figs. 2-3 read",
+   "notes": "Countable for the second conjunct (a linear weighted sum cannot reach non-convex Pareto points and tends to extremal solutions; Chebychev can). It corroborates the same theorem as Akhter et al., so it adds a second scholarly source, not an independent empirical finding. Fix the 'locator' field to the corrected value."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2310.13032",
+   "identity": "ok (arXiv API v4, ten authors match; ICLR 2024 per worker's OpenAlex W4387891162, not re-resolved today)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2310.13032.pdf sha256 c7f46dcd... matches; Sec 4.2, Fig. 3 and Table 1 (human QD 0.772 vs 0.767; quality 3.900 vs 4.133) re-read",
+   "notes": "Directness restated as direct under the C14 rule (MAP-Elites selection over LLM-generated creative text), resolving the worker 'direct' vs round-2 'indirect' mismatch; round-2's 'indirect' rested on a music-only rule. Not music. Caveats stand: AI-judged QD is measured in the feature space QDAIF optimises; the human QD score only ties the fixed few-shot baseline; shares Clune and Stanley with Mouret and Clune and Pugh et al. (at most two independent sources in R3)."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2606.09780",
+   "identity": "ok (arXiv API v1, four authors match; comment says extended version of an earlier conference paper)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2606.09780.pdf sha256 146c5e0e... matches; Sec 3.1.2 and Sec 3.5 re-read",
+   "notes": "Round-2 verdict confirmed (no diversity comparison with a non-QD search; coverage largely by construction). Kept indirect under the C14 rule: evolved CPPN/DSP sound synthesis, neither music composition nor a learned generative model's outputs; the worker's 'direct' label should be changed."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.1561/2200000044",
+   "identity": "ok (Crossref: Foundations and Trends in Machine Learning 5(2-3):123-286, 2012, Kulesza and Taskar; arXiv 1207.6083 v4 journal_ref matches)",
+   "locator_checked": "yes (experiment is Sec 4.2.1, Table 4, PDF p. 56)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1207.6083.pdf sha256 b71738b8... matches; Sec 1, Fig. 2, Sec 4.2.1 and Table 4 read",
+   "notes": "Table 4: lr+mmr 37.58, lr+dpp 37.96 vs 'begin' (lead sentences) 32.08 ROUGE-1F. 'Begin' is not a quality-only top-k selector and lr+dpp vs dpp-greedy isolates learning, not diversity, so no comparison isolates redundancy suppression. The formal repulsion property holds by construction but concerns penalizing similarity to chosen items, not keeping one elite per region as R3's revised_text states. Countable only if R3 is reworded to cover redundancy-penalized selection, and even then as formal, not empirical, support."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.1145/3321707.3321796",
+   "identity": "ok (Crossref: GECCO 2019 pp. 837-845, Neumann, Gao, Wagner, Neumann; arXiv 1811.06804 v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1811.06804.pdf sha256 e489fec5... matches; Abstract, Sec 2, Tables 2-3 read",
+   "notes": "Compares diversity-optimizing EAs (hypervolume, IGD, discrepancy) with each other; no quality-only baseline, and the spread is the quantity being optimized. Same defect that made Jonsson et al. partial in round 2; counting it would be inconsistent. TSP instances and images, not music."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "arxiv:1403.5607",
+   "identity": "ok (arXiv API v1, 2014-03-22, three authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-1403.5607.pdf sha256 081d31c2... matches; Sec 4.2 (LDA, worst-value substitution) and Sec 4.3 (MNIST divergence, 90% error) re-read",
+   "notes": "Round-2 verdict confirmed with its caveat (method vs baseline; acquisition also changes)."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.2514/6.2024-4401",
+   "identity": "ok (Crossref: AIAA AVIATION Forum and Ascend 2024, paper 4401, Bussemaker, Saves, Bartoli, Lefebvre, Nagel; arXiv 2504.08721 v1 journal_ref matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one fix: only one of the 18 test problems is multi-objective (MO/H/HC Rosenbrock, Table 2), so 'including multi-objective ones' should read 'including one multi-objective problem'",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2504.08721.pdf sha256 7d0335f3... matches; Sec III (rejection, replacement, prediction), Tables 2-5 read",
+   "notes": "Table 4 (relative to rejection, averaged over test problems): replacement and prediction cut HV regret by 9-44% and changed fail rates and run times; prediction with RFC ranked best most often (Table 5). Supports 'the treatment of failed evaluations changes what the optimizer finds'. Engineering design, solver failures, not music metrics."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1038/s43856-023-00356-z",
+   "identity": "ok (Crossref: Communications Medicine 3:139, 2023, Shadbahr et al.; arXiv 2206.08478 v1 is the preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: omits the paper's main contrary result. ANOVA (p. 7) shows 'a minimal dependence of the downstream classification performance on the imputation method chosen'; the intro (p. 2) notes poorly imputed data can still give satisfactory performance. What changed was feature-importance interpretation, and test missingness rate dominated performance",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: shadbahr2023-commmed.pdf sha256 eeb48e70... matches; Abstract, pp. 1-2, ANOVA section and Fig. 4 discussion (p. 7) read",
+   "notes": "The worker read only pp. 1-2 and recorded counterevidence 'none found', but p. 2 already states the satisfactory-performance result. Supports only 'imputation can distort model interpretation'; on results it is partly contrary. Record the minimal-effect finding in counterevidence and add it as an R4 contrary entry."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2410.06084",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Fig. 1 right re-read; some diversity-rewarded models beat CFG on both axes."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "paper X7 (repository experiment, not literature)",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "Numbers match experiments.md X7 (median |rho| <= 0.22; chord-tone vs groove median rho -0.22, post hoc 95% -0.29 to -0.13; median 8 of 10 nondominated, range 5-10). 'Weak conflict' fits only that one pair; for the other pairs the correlations are near zero. Say 'nearly unrelated, one pair weakly negative'."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/068431-0988",
+   "identity": "ok (Crossref: NeurIPS 35, pp. 13597-13609, 2022; five authors, Crossref order Xin, Ghorbani, Gilmer, Garg, Firat; arXiv 2209.11379 v1)",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Sec 2 informal theorem: in the convex case properly chosen scalarization cannot be outperformed and a weight sweep explores the front. The narrowed bearing (a sweep, not one fixed weighting) is correct. Training-time loss weighting, not selection."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "url:proceedings.mlr.press/v119/zhang20i.html",
+   "identity": "ok (DataCite 10.48550/arXiv.2006.04655; arXiv v2 comment 'ICML 2020'; PMLR v119 PDF read)",
+   "finding_accurate": "yes",
+   "bearing_ok": "partly",
+   "notes": "Abstract and Sec 1 confirmed. Missing nuance: the objective is the hypervolume of the whole set of chosen inputs, so the method still returns and scores a set; it shows randomized scalarizations can drive search to the full front, not that a single score can replace retaining a set. That weakens it as contrary to R2 and fits the concession wording."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2606.09780",
+   "finding_accurate": "yes",
+   "bearing_ok": "yes",
+   "notes": "Caveat (1/6 of the iterations; authors call the result unexpected) is now in the bearing."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C14",
+   "reason": "C14-R4",
+   "work_key": "doi:10.1038/s43856-023-00356-z",
+   "locator": "p. 2 (intro summary of results) and p. 7 (ANOVA for downstream classification performance)",
+   "finding": "Across six datasets the imputation method had minimal effect on downstream classifier performance; test missingness rate dominated, and classifiers trained on poorly imputed data could still perform satisfactorily, though their feature importances became misleading.",
+   "bearing": "How unknown values are filled need not change aggregate results; the documented harm is to interpretation. R4 should rest its 'changes results' clause on Gelbart et al. and Bussemaker et al., and the no_direct_search 'no contrary study' line should cite this result."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Freitas and Guimaraes (indirect: conflict constructed) and Jaques et al. (direct under the C14 rule: conflict measured on music generator outputs; was indirect). MetaCompose, Wu et al., Caccia et al. and Cideron et al. are partial: MetaCompose asserts the conflict; the other three show set-level quality-diversity trade-offs between generator settings. If the lead keeps Jaques indirect: 2 countable, 0 direct."
+  },
+  {
+   "id": "C14-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Akhter et al. (now indirect: tutorial), Freitas and Guimaraes (now direct, first conjunct only), Kapoor et al. (now direct: LLM agent selection, first conjunct only), Emmerich and Deutz (new, indirect; same theorem as Akhter). Chen and Li partial (search quality under the weights, not retention). Under a music-only rule: 4 countable, 1 direct (Freitas). The second conjunct rests on two tutorials stating one theorem."
+  },
+  {
+   "id": "C14-R3",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Mouret and Clune, Pugh et al. (indirect, definitional) and QDAIF (direct under the C14 rule; LLM creative text). At most two independent sources (Clune, Stanley overlap). Kulesza and Taskar, Neumann et al. and Jonsson et al. partial. No music test."
+  },
+  {
+   "id": "C14-R4",
+   "countable_links": 4,
+   "direct_links": 0,
+   "comment": "Le Digabel and Wild, Sterne et al., Gelbart et al. (prior) plus Bussemaker et al. (new; one multi-objective problem). Shadbahr et al. partial and partly contrary on results. Nothing in music or in generative-model selection."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (rows 190-202) predates the merge: it has no rows for the 11 links merged in 5f59fa6a, and its counted values are R1 2, R2 3, R3 3, R4 3 with direct R1 0, R2 1 (Akhter), R3 0, R4 0. After this review and an integrate.py run they should read R1 2/1, R2 4/2, R3 3/1, R4 4/0 (countable/direct). The current matrix is consistent with the earlier reviews but stale relative to C14.json; re-run tools/integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C14-R1",
+   "verdict": "support half follows; two partial links overstated; X7 wording inconsistent with the claim and R1 text",
+   "comment": "Freitas and Jaques carry the reason, as stated. Wu et al.'s baseline is KL-regularized coherence plus entropy, not 'a coherence-only reward', and its diversity is set-level, so it belongs with Cideron and Caccia. MetaCompose is partial (asserted conflict). Replacement for the middle sentence: 'MetaCompose (partial) treats three melody objectives as conflicting and keeps a Pareto front, but asserts the conflict from the general definition rather than measuring it; Wu et al. (partial; Jaques is a co-author of both) found that a KL-regularized coherence reward cut chord diversity (Vendi 29.5 to 21.0 on the test set), and Caccia et al. and Cideron et al. (both partial) likewise show set-level quality-diversity trade-offs between generator settings, not conflicts between per-candidate objectives.' Replacement for the X7 sentence: 'The paper's own X7 is counterevidence, not a link: within a brief the five MidiGenesis objectives were nearly unrelated (median |rho| <= 0.22), the strongest pair, chord-tone ratio against groove consistency, only weakly negative (median rho -0.22, post hoc 95% -0.29 to -0.13), and a median 8 of 10 candidates were nondominated, as expected with five weakly related objectives on a pool of ten.' The concessions (Akhter joint optimum; Wu combined reward) are fair."
+  },
+  {
+   "reason": "C14-R2",
+   "verdict": "follows from Akhter, Freitas, Kapoor and Emmerich; Chen and Li misused; one nuance on Golovin and Zhang",
+   "comment": "Replace '(Emmerich and Deutz, unreviewed, state the same result)' with '(Emmerich and Deutz state the same theorem, Proposition 9 and Fig. 2, and show that Chebyshev scalarization reaches those points)'. Replace the Chen and Li clause with 'Chen and Li (partial; software engineering) found Pareto search better than its best weighted counterpart, judged by the weighted score itself, in 77% of 540 two-objective cases (70% significant), which concerns search quality, not trade-off retention.' Drop 'unreviewed' for Xin et al. and Golovin and Zhang, and add to the Golovin concession 'though their method still returns the set of evaluated points scored by hypervolume'. In the X7 sentence replace 'near-zero correlations (median |rho| <= 0.22, read as neither conflict nor agreement)' with 'nearly unrelated objectives (median |rho| <= 0.22; strongest pair weakly negative)'. The strongest counterevidence (weight sweeps, scalarization families) is answered by scope ('one fixed weighting'), which is honest."
+  },
+  {
+   "reason": "C14-R3",
+   "verdict": "partly follows; Kulesza and Neumann presented as support; QDAIF label stale",
+   "comment": "Replace 'QDAIF (creative text, indirect)' with 'QDAIF (LLM creative text; direct under the C14 rule, not music)'. Replace the Kulesza/Neumann sentence with 'Kulesza and Taskar (partial) give the formal case for penalizing similarity to items already chosen, but their summarization test has no quality-only top-k baseline, and Neumann et al. (partial) spread acceptable solutions across a feature space without a quality-only baseline; neither is counted.' Then begin the entailment with 'Mouret and Clune, Pugh et al. and QDAIF jointly entail ...'. The 'at most two independent sources' concession and the measure-validity concession are correct."
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "does not fully follow: Shadbahr misread, Bussemaker slightly overstated, 'no contrary study' wrong",
+   "comment": "Replace the Bussemaker clause with 'Bussemaker et al. found that rejecting, replacing or predicting failed evaluations changed hypervolume regret by up to 44% across 18 test problems (one multi-objective)'. Replace the Shadbahr clause with 'whereas Shadbahr et al. (partial) found the imputation method had minimal effect on classifier performance, though models trained on poorly imputed data gave misleading feature importances'. Replace the last sentence's ending with 'and a logged search found no direct study; the one partly contrary result is Shadbahr et al.'s minimal performance effect.' 'Together they entail ...' then rests on Le Digabel and Wild, Sterne et al., Gelbart et al. and Bussemaker et al."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C14-R3",
+   "verdict": "adequate for music; needs one clause",
+   "comment": "9 counted queries in search-log-C14.jsonl (lines 10-18; OpenAlex 6, Crossref 3) plus the two full-text exclusions (line 19); 'Crossref novelty search music composition' re-run, no relevant hit, consistent with the log. Under the C14 rule QDAIF is a direct non-music link, so append: '; one LLM creative-text study (QDAIF) is direct under the C14 rule'. No LLM-specific diversity-selection query is logged; add one if the lead wants the closure to cover LLM outputs."
+  },
+  {
+   "reason": "C14-R4",
+   "verdict": "trail adequate; conclusion inaccurate",
+   "comment": "8 counted queries (Crossref 6, Europe PMC 2; 3 aimed at the opposite result); OpenAlex refusals and the DBLP bot check are logged and not counted. Two Crossref queries re-run, results consistent. Crossref keyword search is low-recall and OpenAlex was unavailable, so 'none found' is weak evidence of absence. 'No contrary study' is wrong: a merged link (Shadbahr et al.) reports minimal performance dependence on the imputation method. Replacement ending: '... found no direct study; the only contrary result found is in a merged link (Shadbahr et al.: imputation method had minimal effect on classifier performance); OpenAlex (daily budget exhausted) and DBLP (bot check) were not counted; trail in search-log-C14.jsonl.'"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C14.md",
+  "word_count": "274 (wc -w), within 275",
+  "follows_from_counted_links": "no, in four places",
+  "issues": [
+   "Warrant cites partial links as support: MetaCompose and Wu et al. (R1), Chen and Li (R2), Kulesza and Taskar and Neumann et al. (R3). Remove them. Emmerich and Deutz is now countable: drop '(unreviewed)'. R4 may add Bussemaker et al.",
+   "Proposed Warrant: 'Objectives can conflict in music (R1: Freitas and Guimaraes; Jaques et al.); a nondominated set keeps alternatives one weighting misses (R2: Akhter et al.; Emmerich and Deutz; Freitas and Guimaraes; Kapoor et al.); diversity-aware selection keeps them distinct (R3: Mouret and Clune; Pugh et al.; QDAIF); unknown values need explicit handling, since handling changes results (R4: Le Digabel and Wild; Sterne et al.; Gelbart et al.; Bussemaker et al.).'",
+   "Qualifiers 'R2-R4 evidence is outside music' is wrong for R2: Freitas and Guimaraes (music) is counted for R2's first conjunct. Proposed: 'Few objectives (Allmendinger et al.); one fixed weighting only; music evidence is one measured trade-off (Jaques et al.), one constructed conflict and one harmonizer returning a set (Freitas and Guimaraes); the weighted-sum, R3 and R4 evidence is outside music; R3 rests on at most two independent counted sources; no music study compares both rankings.'",
+   "Experiments: 'near-zero correlations ... neither conflict nor agreement' ignores the one pair whose post hoc interval excludes zero. Proposed: 'nearly unrelated objectives (median |rho| <= 0.22; chord-tone vs groove weakly negative, median rho -0.22)'. All other X7 numbers match experiments.md (median 8 of 10, range 5-10; 0.68 vs 0.70, P = 0.15; weights never varied).",
+   "Counterargument: drop '(unreviewed)' after Xin et al. and Golovin and Zhang (both reviewed here, accurate). Handled honestly: concedes many objectives, measure validity and weight sweeps; rebuts on scope. The strongest counterargument (a weight sweep or Chebyshev family recovers the front) is named.",
+   "Edges: 'ranks C05's metrics' is not justified; C05 is about executable tools reducing unsupported diagnoses, and C14's objectives are C13's diagnostics. 'P5 with C19' omits C10-C13. Proposed: 'Depends on C13 (objectives are diagnostics); qualifies how C06's resampled or revised candidates are selected; in P5 with C10-C13 and C19.'"
+  ],
+  "verdict": "acceptable after the Warrant, Qualifiers, X7 wording and Edges fixes"
+ },
+ "claim_wording": {
+  "claim": "C14",
+  "revised_claim_current_issue": "The final clause 'so the objectives conflict only weakly and dominance discriminated little' draws the conflict conclusion from the 0.68 vs 0.70 endpoint, which bears on discrimination, not conflict; and 'conflict only weakly' overstates what near-zero correlations show for four of five pairs.",
+  "proposed_revised_claim_last_sentence": "The paper's own X7 found this condition unmet for its five objectives: within a brief they were nearly unrelated (median |rho| <= 0.22; the strongest pair, chord-tone ratio against groove consistency, weakly negative at median rho -0.22), a median 8 of 10 candidates were nondominated, and 0.68 of nondominated candidates fell outside the composite's top three against 0.70 for a random ranking, so dominance discriminated little and X7 shows neither a loss from the composite nor a gain from Pareto retention.",
+  "r1_revised_text_proposed": "Because musically relevant objectives can conflict (constructed for harmonization objectives by Freitas and Guimaraes; measured between data likelihood and a music-theory reward by Jaques et al.); in the paper's own X7 the five MidiGenesis objectives were nearly unrelated on real candidates (median |rho| <= 0.22), with at most a weak conflict between chord-tone ratio and groove consistency (median rho -0.22).",
+  "gaps_proposed": "NSGA-II (Deb et al. 2002), Das and Dennis 1997, Ishibuchi et al. 2008 and Purshouse and Fleming 2007 not read in lawful full text; MetaCompose (Scirea et al. 2017) is now read from the author manuscript and is partial for C14-R1 (conflict asserted, not measured). No study compares Pareto vs scalar ranking for symbolic music candidates. The paper's own X7 found the five MidiGenesis objectives nearly unrelated on real candidates (median |rho| <= 0.22; one pair weakly negative) and a median 8 of 10 candidates nondominated; the composite kept nondominated candidates in its top three at the random-ranking rate (0.68 vs 0.70), which shows neither what a single score discards nor that Pareto retention improves music. Many-objective degradation is cited to Allmendinger et al. 2022 (read), not Akhter et al. C14-R4: Shadbahr et al. found minimal effect of the imputation method on classifier performance, so the 'handling changes results' clause rests on optimization studies (Gelbart et al., Bussemaker et al.).",
+  "gaps_current_issue": "Lists MetaCompose as not read (stale), says the objectives 'conflict only weakly' (overstated), and says X7 'shows what a single score discards', which contradicts experiments.md ('the 0.68 endpoint does not show that the scalar discards trade-offs').",
+  "worker_field_fixes": [
+   "C14-R2 Akhter et al. directness: direct -> indirect (tutorial, not music or generative selection).",
+   "C14-R3 Jonsson et al. directness: direct -> indirect (evolved sound synthesis).",
+   "C14-R1 Wu et al. finding: replace 'Optimizing a harmonic-coherence reward alone' with 'Optimizing a KL-regularized harmonic-coherence reward'.",
+   "C14-R2 Chen and Li finding: replace 'Across 604 comparisons ... up to 77% of cases' with 'In 540 two-objective cases on 30 systems (of 604 cases on 38), NSGA-II-based Pareto search beat its best weighted-sum counterpart, judged by the weighted score, in 77% (70% significant)'.",
+   "C14-R2 Emmerich and Deutz locator: 'Sec 4.1, Proposition 9 and Fig. 2 (article p. 591, PDF p. 7); Fig. 3 (Chebychev)'.",
+   "C14-R4 Bussemaker et al. finding: 'including multi-objective ones' -> 'including one multi-objective problem'.",
+   "C14-R4 Shadbahr et al. counterevidence: 'none found' -> 'Same work: the imputation method had minimal effect on downstream classifier performance (ANOVA, p. 7); interpretation, not accuracy, was compromised.'",
+   "C14-R1 Wu et al.: keep the independence note (Jaques co-author of both); the R1 count is unaffected because Wu is not counted."
+  ]
+ },
+ "claims": [
+  {
+   "id": "C14",
+   "comment": "Round 3: of 11 newly merged links only Emmerich and Deutz (R2) and Bussemaker et al. (R4) become countable; MetaCompose, Wu, Caccia, Chen and Li, Kulesza and Taskar, Neumann and Shadbahr are partial. Shadbahr et al. is partly contrary to R4 and its counterevidence field is wrong. Directness restated under the stated C14 rule (music generation or LLM/generative selection): Jaques, Freitas (R2), Kapoor and QDAIF direct; Akhter indirect. Revised_claim, R1 revised_text and gaps should replace 'conflict only weakly' with 'nearly unrelated, one pair weakly negative'; gaps must drop 'MetaCompose not read' and the 'shows what a single score discards' sentence. The node must drop the partial links from its Warrant and fix 'R2-R4 outside music' and the C05 edge. OpenAlex not used today (budget exhausted); identities from Crossref, DataCite and arXiv."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 18,
+  "supports": 8,
+  "partial": 10,
+  "rejected": 0,
+  "contrary_entries_reviewed": 5,
+  "missed_contrary": 1,
+  "newly_countable": ["C14-R2 Emmerich and Deutz", "C14-R4 Bussemaker et al."],
+  "directness_changed": [
+   "C14-R1 Jaques et al. indirect -> direct (C14 rule)",
+   "C14-R2 Akhter et al. direct -> indirect",
+   "C14-R2 Freitas and Guimaraes indirect -> direct (C14 rule, first conjunct)",
+   "C14-R2 Kapoor et al. indirect -> direct (C14 rule, LLM selection)",
+   "C14-R3 QDAIF indirect -> direct (C14 rule, LLM creative text)"
+  ]
+ }
+}

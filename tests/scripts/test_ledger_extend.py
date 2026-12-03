@@ -53,6 +53,12 @@ def head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+def assert_head_or_ancestor(tc, rev: str) -> None:
+    tc.assertRegex(rev, r"^[0-9a-f]{40}$")
+    r = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", rev, "HEAD"], capture_output=True)
+    tc.assertEqual(r.returncode, 0, f"{rev} is not HEAD or an ancestor of HEAD")
+
+
 def run(ledger: Path, *args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, MG_LEDGER_PATH=str(ledger))
     return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, env=env, capture_output=True,
@@ -112,7 +118,9 @@ class ExtendCliTest(unittest.TestCase):
             self.assertEqual(b["predecessors"], [a["id"]])
         r4 = d["round4"]
         self.assertEqual((r4["baseline_count"], r4["new_count"]), (581, 29))
-        self.assertEqual(r4["baseline_revision"], head())
+        # HEAD may move while the suite runs (other sessions commit to the shared checkout): the baseline must be
+        # the HEAD captured at extend time, i.e. a full commit id that is HEAD or one of its ancestors.
+        assert_head_or_ancestor(self, r4["baseline_revision"])
         self.assertEqual(r4["historical_plan"], "docs/archive/autocreator-round3.md")
         self.assertEqual(r4["append_manifest"], "docs/round4/ledger-append.json")
         digest = hashlib.sha256(canon(self.pre["features"]).encode("utf-8")).hexdigest()

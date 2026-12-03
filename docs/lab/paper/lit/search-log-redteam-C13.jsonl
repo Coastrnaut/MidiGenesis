@@ -1,0 +1,92 @@
+{"ts": "2026-12-03T15:35:51Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "objective evaluation symbolic music generation correlation human ratings", "hits": 7182790, "screened": 20}
+{"ts": "2026-12-03T15:35:52Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "objective evaluation symbolic music generation correlation human ratings", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:53Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "Frechet music distance symbolic evaluation", "hits": 2889339, "screened": 20}
+{"ts": "2026-12-03T15:35:54Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "Frechet music distance symbolic evaluation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:35:55Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "learned evaluation metric music generation human preference", "hits": 6808530, "screened": 20}
+{"ts": "2026-12-03T15:35:56Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "learned evaluation metric music generation human preference", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:35:57Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "music generation evaluation metrics validity failure", "hits": 4120080, "screened": 20}
+{"ts": "2026-12-03T15:35:59Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "music generation evaluation metrics validity failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:00Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "automatic metrics do not correlate human judgment generation", "hits": 6519949, "screened": 20}
+{"ts": "2026-12-03T15:36:01Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "automatic metrics do not correlate human judgment generation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:02Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "survey evaluation of music generation systems", "hits": 8585932, "screened": 20}
+{"ts": "2026-12-03T15:36:04Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "survey evaluation of music generation systems", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:05Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "objective metrics predict listening test results music", "hits": 2487747, "screened": 20}
+{"ts": "2026-12-03T15:36:06Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "objective metrics predict listening test results music", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:07Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "meta-evaluation automatic metrics human judgement natural language generation", "hits": 13197324, "screened": 20}
+{"ts": "2026-12-03T15:36:08Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "meta-evaluation automatic metrics human judgement natural language generation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:09Z", "rp": "RP-150", "reason": "R1", "source": "crossref", "query": "construct validity evaluation metrics machine learning", "hits": 5410062, "screened": 20}
+{"ts": "2026-12-03T15:36:10Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "construct validity evaluation metrics machine learning", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:11Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "symbolic music dataset genre statistics comparison", "hits": 2726082, "screened": 20}
+{"ts": "2026-12-03T15:36:12Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "symbolic music dataset genre statistics comparison", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:14Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "music tokenization comparison REMI evaluation metrics", "hits": 3783268, "screened": 20}
+{"ts": "2026-12-03T15:36:15Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "music tokenization comparison REMI evaluation metrics", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:17Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "cross-dataset generalization music generation evaluation", "hits": 4900672, "screened": 20}
+{"ts": "2026-12-03T15:36:18Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "cross-dataset generalization music generation evaluation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:19Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "genre differences pitch class histogram rhythm statistics corpus", "hits": 1658135, "screened": 20}
+{"ts": "2026-12-03T15:36:22Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "genre differences pitch class histogram rhythm statistics corpus", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:23Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "domain shift music evaluation metric robustness", "hits": 3245452, "screened": 20}
+{"ts": "2026-12-03T15:36:25Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "domain shift music evaluation metric robustness", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:27Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "symbolic music representation affects generation quality", "hits": 3243942, "screened": 20}
+{"ts": "2026-12-03T15:36:28Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "symbolic music representation affects generation quality", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:29Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "reference set choice Frechet distance bias", "hits": 1375650, "screened": 20}
+{"ts": "2026-12-03T15:36:30Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "reference set choice Frechet distance bias", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:31Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "corpus study style differences melodic statistics", "hits": 7731973, "screened": 20}
+{"ts": "2026-12-03T15:36:33Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "corpus study style differences melodic statistics", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:34Z", "rp": "RP-150", "reason": "R2", "source": "crossref", "query": "normalization of evaluation metrics across datasets music", "hits": 3759259, "screened": 20}
+{"ts": "2026-12-03T15:36:35Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "normalization of evaluation metrics across datasets music", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:36Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "reward model overoptimization scaling laws", "hits": 3448308, "screened": 20}
+{"ts": "2026-12-03T15:36:37Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reward model overoptimization scaling laws", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:36:38Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "reinforcement learning music generation music theory rewards", "hits": 6025255, "screened": 20}
+{"ts": "2026-12-03T15:36:39Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reinforcement learning music generation music theory rewards", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:40Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "RLHF music generation human preference improvement", "hits": 4986466, "screened": 20}
+{"ts": "2026-12-03T15:36:41Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "RLHF music generation human preference improvement", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:43Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "reward hacking language models survey", "hits": 3299561, "screened": 20}
+{"ts": "2026-12-03T15:36:45Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reward hacking language models survey", "hits": 13, "screened": 13}
+{"ts": "2026-12-03T15:36:45Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "Goodhart law machine learning metric optimization", "hits": 5857881, "screened": 20}
+{"ts": "2026-12-03T15:36:47Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "Goodhart law machine learning metric optimization", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:36:48Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "best-of-n sampling reward model overoptimization", "hits": 3644790, "screened": 20}
+{"ts": "2026-12-03T15:36:49Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "best-of-n sampling reward model overoptimization", "hits": 3, "screened": 3}
+{"ts": "2026-12-03T15:36:50Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "direct preference optimization symbolic music", "hits": 2156984, "screened": 20}
+{"ts": "2026-12-03T15:36:51Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "direct preference optimization symbolic music", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:52Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "reward guided music generation evaluation listening test", "hits": 4450042, "screened": 20}
+{"ts": "2026-12-03T15:36:53Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reward guided music generation evaluation listening test", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:54Z", "rp": "RP-150", "reason": "R3", "source": "crossref", "query": "metric gaming benchmark overfitting failure", "hits": 721520, "screened": 20}
+{"ts": "2026-12-03T15:36:55Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "metric gaming benchmark overfitting failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:56Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "statistical significance music information retrieval evaluation", "hits": 7069158, "screened": 20}
+{"ts": "2026-12-03T15:36:58Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "statistical significance music information retrieval evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:36:58Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "bootstrap confidence intervals evaluation metrics generative models", "hits": 3581858, "screened": 20}
+{"ts": "2026-12-03T15:36:59Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "bootstrap confidence intervals evaluation metrics generative models", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:37:00Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "sample size bias Frechet inception distance", "hits": 1008768, "screened": 20}
+{"ts": "2026-12-03T15:37:02Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "sample size bias Frechet inception distance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:37:03Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "evaluation reliability ranking stability resampling", "hits": 3193215, "screened": 20}
+{"ts": "2026-12-03T15:37:05Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "evaluation reliability ranking stability resampling", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:37:06Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "missing data imputation effect on conclusions", "hits": 6602891, "screened": 20}
+{"ts": "2026-12-03T15:37:08Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "missing data imputation effect on conclusions", "hits": 4, "screened": 4}
+{"ts": "2026-12-03T15:37:09Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "uncertainty reporting machine learning evaluation reproducibility", "hits": 5570729, "screened": 20}
+{"ts": "2026-12-03T15:37:12Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "uncertainty reporting machine learning evaluation reproducibility", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:37:13Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "variance of evaluation results random seeds deep learning", "hits": 6525491, "screened": 20}
+{"ts": "2026-12-03T15:37:15Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "variance of evaluation results random seeds deep learning", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:37:16Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "listening test reliability music generation evaluation", "hits": 4500047, "screened": 20}
+{"ts": "2026-12-03T15:37:17Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "listening test reliability music generation evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:37:18Z", "rp": "RP-150", "reason": "R4", "source": "crossref", "query": "null results evaluation metrics robustness generation", "hits": 3917960, "screened": 20}
+{"ts": "2026-12-03T15:37:19Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "null results evaluation metrics robustness generation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:42:34Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "symbolic music evaluation", "hits": 94, "screened": 22, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:42:49Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "music generation evaluation", "hits": 265, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:02Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "music generation human evaluation", "hits": 79, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:07Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "Frechet music distance", "hits": 20, "screened": 20, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:11Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "evaluation metrics correlation human ratings music", "hits": 3, "screened": 3, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:15Z", "rp": "RP-150", "reason": "R1", "source": "datacite", "query": "automatic music evaluation", "hits": 118, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:18Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "symbolic music tokenization", "hits": 20, "screened": 20, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:20Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "symbolic music dataset", "hits": 135, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:24Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "music generation genre", "hits": 92, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:25Z", "rp": "RP-150", "reason": "R2", "source": "datacite", "query": "music corpus statistics", "hits": 7, "screened": 7, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:27Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "music reinforcement learning", "hits": 79, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:29Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "music preference optimization", "hits": 25, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:31Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reward hacking", "hits": 756, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:33Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "reward overoptimization", "hits": 45, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:36Z", "rp": "RP-150", "reason": "R3", "source": "datacite", "query": "music reward model", "hits": 40, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:38Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "Frechet distance bias", "hits": 14, "screened": 14, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:40Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "evaluation variance random seeds", "hits": 18, "screened": 18, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:45Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "music generation listening test", "hits": 25, "screened": 25, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:43:47Z", "rp": "RP-150", "reason": "R4", "source": "datacite", "query": "confidence intervals evaluation generative models", "hits": 10, "screened": 10, "supplementary": "post hoc, not preregistered"}
+{"ts": "2026-12-03T15:33:30Z", "rp": "RP-150", "reason": "R1", "source": "openalex", "query": "objective evaluation symbolic music generation correlation human ratings", "hits": null, "screened": 0, "note": "HTTP 429 daily_budget on first OpenAlex search call (logged after the fact); no OpenAlex search ran; see spec source deviation"}

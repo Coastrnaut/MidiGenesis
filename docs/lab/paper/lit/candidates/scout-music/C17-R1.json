@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.5281/zenodo.1492519",
+  "title": "StructureNet: Inducing Structure in Generated Melodies",
+  "authors": "Gabriele Medeot; Srikanth Cherla; Katerina Kosta; Matt McVicar; Samer Abdallah; Marco Selvi; Ed Newton-Rex; Kevin Webster",
+  "year": 2018,
+  "venue": "Proceedings of the 19th International Society for Music Information Retrieval Conference (ISMIR 2018)",
+  "doi": "10.5281/zenodo.1492519",
+  "arxiv": "",
+  "openalex": "W2902052009",
+  "url": "https://doi.org/10.5281/zenodo.1492519",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 5.3-5.4, Table 1, Figs. 2 and 4, PDF p.5-6",
+  "finding": "An LSTM melody model on its own produced more non-repeating material and repeat statistics further from the training data (higher KL divergence) than the same model steered by a separate structure network that predicts duration/interval repeats and their lookback distances.",
+  "entailment": "A local note-level generator under-produces repetition, and an explicit structure layer coordinating repeats restores it, matching the reason.",
+  "context": "Monophonic melodies; 10 sets of 450 generated melodies per condition.",
+  "limitations": "Melody only, 16 bars, lookbacks up to 16 crotchets (not section-scale); statistical match, no listening test.",
+  "directness": "direct",
+  "counterevidence": "none found",
+  "cache_sha256": "7f399df50033a1db78d5d401f2cf171b6fc272e07cc2d47078e370c73ba57a07",
+  "cache_file": "ismir2018-medeot-structurenet.pdf",
+  "source_url": "https://ismir2018.ircam.fr/doc/pdfs/126_Paper.pdf",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

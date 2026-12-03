@@ -1,0 +1,25 @@
+# MG-637 score hash changes (compiled MIDI SHA-256, score_hashes.py; corpus manifest seeds, else CLI default seed)
+# before: slot build of 0df9be84 (main + MG-636) ; after: MG-637 working tree
+# 119 plans hashed (17 negative fixtures do not compile in either); 111 unchanged, 8 changed:
+< tests/fixtures/mgl/arrangement/five_minute.mgl 43d9d8feaa067bf9563c7c9c820ec068273aded593801904ebdd09e3870ebd8f
+> tests/fixtures/mgl/arrangement/five_minute.mgl e0a5f19802797e213ab3f5dd2f4e780f6107396fc7e49ba7de6138512d132241
+< tests/fixtures/mgl/compile/reference.mgl dbefdf400bccf7426751d5285fa9d2c3f96e2db64ab477d65557ee0a9908d9cb
+> tests/fixtures/mgl/compile/reference.mgl 703d4da09058af5aa5a531bcc6c323fcdd7b16a0015d12a16b7f948fd9d8b1ca
+< tests/fixtures/mgl/format/reference_plan.canonical.mgl 5ccfe61ff30fb590c24c53c67626be94567a47232990903f82df71b49f76bf7d
+< tests/fixtures/mgl/format/reference_plan.loose.mgl 5ccfe61ff30fb590c24c53c67626be94567a47232990903f82df71b49f76bf7d
+> tests/fixtures/mgl/format/reference_plan.canonical.mgl aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424
+> tests/fixtures/mgl/format/reference_plan.loose.mgl aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424
+< tests/fixtures/mgl/lex/reference_plan.mgl 17364b02df27754dd486c7cd92429b42db34a5ff55b174a1f6969a645a1b6bd2
+> tests/fixtures/mgl/lex/reference_plan.mgl 8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a
+< tests/fixtures/mgl/text/reference_plan.mgl 17364b02df27754dd486c7cd92429b42db34a5ff55b174a1f6969a645a1b6bd2
+< tests/fixtures/mgl/text/time_and_groups.mgl d09963ee080f012129f2b0e3a2329b7aa2fd98dedf4f4f5c0af1777f791898b6
+> tests/fixtures/mgl/text/reference_plan.mgl 8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a
+> tests/fixtures/mgl/text/time_and_groups.mgl 219581daf7cddf99775f9b344cbb4938186029cfc0f84b5199ab7a46f366e9e0
+< examples/example_arrangement_overrides.mgl d72fbc053714b9a629fda92e59d0ca1cdcf9e8876d99a181fcf81788b0ee3c96
+> examples/example_arrangement_overrides.mgl 38dee4d0180473c8e9f5c56a98274bbd6541b1158a9cc4c0e1e67a2e26a8cdc0
+# reasons:
+# five_minute.mgl: ENERGY 0.2 TO 0.4 / 0.4 TO 0.9 / 0.5 TO 0.1 (velocity ramps) and IN CHORUS_B VARIATION 0.4
+# compile/reference.mgl, format/reference_plan.*, lex/reference_plan.mgl, text/reference_plan.mgl: DEVELOPMENT SEQUENTIAL and VARIATION 0.35
+# text/time_and_groups.mgl: DEVELOPMENT RETROGRADE_INVERSION and VARIATION 0.1
+# model example arrangement_overrides: ENERGY 0.2 TO 0.5
+# Every corpus song and exercise, the album fixtures, docs/samples and all other examples: unchanged.

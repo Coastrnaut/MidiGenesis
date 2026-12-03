@@ -166,10 +166,12 @@ table and the curves and changes nothing in the workspace.
 
 - **SC-001**: On the fixture EP, both bible motifs are reported as recurring; BEACON is found in tracks 1, 3 and 4 and
   TIDE in all 4 tracks, with the forms stated in the plans (BEACON inversion in tracks 1 and 3, BEACON scaled rhythm in
-  track 4, TIDE scaled rhythm in track 2).
+  track 4, TIDE scaled rhythm in track 2); track numbers are the fixture file numbers, and the per-motif, per-track
+  oracle (expected forms, rhythm labels and tags) is the motif oracle table in research.md.
 - **SC-002**: The plan-energy and tempo curves of the fixture EP equal the hand-computed values to 1e-6; on a synthetic
   album with known notes, the density and combined-energy curves equal hand-computed values to 1e-6, and the
-  differences, directions, peak, trough and range match.
+  differences, directions, peak, trough and range match (hand values, formulas and tolerances written out in
+  research.md, "Hand-computed oracle" sections).
 - **SC-003**: On a synthetic line with known motif placements, hit counts per form and rhythm label equal the hand
   count exactly, and a line without the motif yields zero hits.
 - **SC-004**: Measuring the 4-track fixture EP completes in well under one second on the build host.

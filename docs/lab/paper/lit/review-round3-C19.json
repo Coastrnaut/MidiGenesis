@@ -1,0 +1,369 @@
+{
+ "reviewer": "independent-review-round3-C19",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C19 (RP-110..RP-113, RP-136): every revision-3 link and contrary entry in lit/C19.json after commit 3b9977f7 (answer to red team RP-156), including the earlier scout merges still marked awaiting re-review (Souza, Morreale, Deng, Flexer, Daikoku, Stober and Dornis, Bandy and Vincent, O'Toole and Horvat, Zioga, Albury, Pichot), the red-team merges (Li, Cooper, Basu, Yuan, Barron-Cedeno, Batlle-Roca, Stalnaker, Lee, Liang, Miles, Song), the disputed directness labels (Foscarin, Ritchie, Deng, Madison and Schiolde, O'Toole and Horvat), the R2 Velardo et al. link (red-team overstated item), the R1 no_direct_search trail, the four argument_notes, the redteam_response items and argument-nodes/C19.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (19 DOIs) and DataCite (7 arXiv/Zenodo DOIs); OpenAlex keyed ID lookup (bearer header) returned HTTP 429, so OpenAlex IDs in the records are unverified by this reviewer. sha256 recomputed for all 25 cached files in C:/GIT/MidiGenesis/docs/pdf: every one equals the record. Text extracted with pdftotext -layout (PDFs) and by reading word/document.xml as text (Pichot docx; nothing executed). Every locator below read by the reviewer. Directness under the C19 rule recorded in specs/rp-110..113 spec.md clarifications: direct = the mechanism is measured on music (audio or symbolic). Source checked in the worktree for the licence claim: src/analysis/analysis.cpp:615-640, include/midigenesis/analysis/analysis.h:77-86, src/analysis/diversity.cpp:40-42 and 96-104, src/evolution/diversity_search.cpp:219, src/workspace/archive.cpp:50-83 and 225, src/export/package.cpp:47-50. Node word count by the quickstart rule (python -I, heading and Check excluded): 270.",
+ "links": [
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: DLfM 2019 pp. 58-64, Foscarin, Jacquemard, Fournier-S'niehotta)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: Sec 4 says OMR evaluation 'was not possible for many scores' because of malformed XML, so 'showed fine differences ... on 21 Rameau overtures' overstates how many were compared",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: foscarin2019-hal-02267454.pdf sha256 b17cf901... matches; Sec 1, Sec 3.4 and Sec 4 (p. 7) read",
+   "notes": "Directness restated as indirect so integrate.py picks up the relabel (the round-2 review label 'direct' still drives the matrix). Under the C19 rule the measured mechanism is a score diff, not provenance tracing; qualitative evaluation only. Stays partial and uncounted."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1002/cpe.6544",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: CCPE vol. 34, online 2021-08-22, 13 authors, Souza ... Netto)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2010.00330.pdf sha256 f147a3e9... matches; Abstract, Sec 2 (forward/backward queries, p. 6) and Sec 5 (393 nodes, 946 GPUs; 0.67% overhead in the stress test) read",
+   "notes": "Supports the narrowed R1 (recorded lineage can be queried backward from a trained model to its datasets and raw files). Evaluated by the system's authors on their own case; scientific ML, not music. The argument_note undersells it as 'only' an overhead result; its relevant finding is the backward/forward lineage queries."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "arxiv:2510.08062",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2510.08062: Morreale, Hutiri, Serra, Xiang, Mitsufuji, 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2510.08062.pdf sha256 f1a7c372... matches; Abstract, Sec 2 (p. 2, 'similarity does not imply causation'), Sec 3 read",
+   "notes": "Not countable. A position paper with no measurement; it proposes inference-time attribution rather than showing that recorded provenance traces anything. The argument_note itself says it 'limits R2 more than it supports R1', and the redteam_response accepts that, so keeping verdict_proposed 'supports' is inconsistent with the worker's own answer. Keep as context or move to C19-R2 contrary."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2312.06646",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2312.06646: Deng, Jiang, Zhang, Zhang, Lakkaraju, Gao, Donahue, Ma, 2023; v5 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: Table 2 (MERT 0.016, CLAP 0.014, PMI 0.068) and the 15-student IRB study are right; 'caught the most influential training samples' is Result 2 for the computational metrics (Fig. 4); the listening study (Result 3, Fig. 5) shows only a similar trend to MERT",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2312.06646.pdf sha256 d5911ab8... matches; Sec 4.3.1-4.3.4 (pp. 12-14) and App. D read",
+   "notes": "Not countable as support. Directness direct under the C19 rule (similarity measured on symbolic music). Its headline is that similarity fails to predict causal attribution (Result 1) and misses 'hidden influencers'; the supportive arm (agreement on the very top-influence samples) is narrow and computational. The argument_note now places Deng in the 'Against that' half, so counting it as a supporting link contradicts the note. Move to contrary or keep as uncounted partial."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/comj_a_00359",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: velardo2016.pdf sha256 46e39307... matches; plagiarism-as-application sentence (p. 70) and ground-truth passages (pp. 79-80) re-read",
+   "notes": "Downgraded from supports (independent-review-5). The red team called it overstated and the worker accepted, keeping it 'as counted context only'. A counted link must answer 'why believe R2?'; one survey sentence naming plagiarism detection as an application does not, and the argument_note uses Velardo only for the missing ground truth, i.e. as contrary. Not countable for the narrowed R2."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.5334/tismir.258",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: TISMIR 9:606-624, 2026, Stober, Dornis)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: tismir258-copyright.pdf sha256 031ce5af... matches; end of Sec 3.3.3 and opening of Sec 4 (p. 617) read",
+   "notes": "Not countable. A legal argument that transparency is an 'indispensable first step' (necessity), not evidence that a licence record documents origin or terms (sufficiency or accuracy). The argument_note already says 'neither measures whether metadata documents origins'; that admission makes it non-supporting for the reason as worded."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "arxiv:2105.05241",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2105.05241: Bandy, Vincent, 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2105.05241.pdf sha256 7f8c4367... matches; Abstract, Sec 4.2 (7,185 unique of 11,038; copyright notices restricting redistribution) and Sec 4.3 read",
+   "notes": "Supports only the first clause of the conceded R3, read as 'documentation produced by a checked audit records origin and restrictions'; it is retrospective, not 'at the point of use', and its main finding is that the original release failed to document them. Text corpus, one dataset."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1007/s11023-007-9066-2",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: ritchie2007.pdf sha256 e98f5d30... matches (prior reading of 'Essential Properties' and Criteria 1-8 stands)",
+   "notes": "Directness restated: indirect (conceptual criteria, nothing measured on music; C19 rule). Overrides independent-review-5 'direct' so integrate.py picks up the relabel already made in lit/C19.json. Verdict unchanged."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fnins.2017.00147",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Frontiers in Neuroscience 11, 2017-03-31, Madison, Schiolde)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: madison2017-fnins-2017-00147.pdf sha256 28740632... matches; Results F(3,42) = 12.35 and the 4-of-15 non-significant decline re-read",
+   "notes": "Directness kept direct: the C19 rule (spec clarification in rp-110 and rp-112: measured on music, audio or symbolic) covers it; the red team applied a symbolic-only convention. Caveat for the wording: 'novelty' here is unfamiliarity through repetition, not novelty against a reference set."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1140/epjds/s13688-023-00377-7",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: EPJ Data Science 12, 2023-02-10, O'Toole, Horvat)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: epjds2023-novelty.pdf sha256 f2bdd22d... matches; Sec 6 Results, Fig. 5 and Table 3 (pp. 13-14) read",
+   "notes": "Probability of reaching the top 85th/90th/95th percentile of weeks on chart rises with MIR and lyric novelty (relative to genre and year) to a peak just below the population mean, then falls. Direct under the C19 rule (audio features measured on music). The KDE 'relative probability' is a smoothed derived quantity the authors say is not absolute; chart run is a success proxy, not merit."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1038/s41598-024-70027-z",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Scientific Reports 14, 2024-08-16, Zioga, Harrison, Pearce, Bhattacharya, Di Bernardi Luft)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: scirep2024-liking-creativity.pdf sha256 1e3934d5... matches; Abstract and Results (quadratic F(1,39) = 21.967 vs linear F(1,39) = 6.660) read",
+   "notes": "Note-level pleasantness vs IDyOM probability in an artificial grammar, 40 non-musicians. Direct (symbolic note probabilities, listener ratings). Novelty is model unexpectedness, not dissimilarity from a reference corpus."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fpsyg.2023.1175682",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Frontiers in Psychology 14, 2023-11-15, Albury, Bianco, Gold, Penhune)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: fpsyg2023-liking-predictability.pdf sha256 cb20ba6c... matches; Abstract, Results and Fig. 4 (quadratic better than linear; Alone vs Combined context shift) read",
+   "notes": "Rated, not computed, predictability; online samples. Direct under the C19 rule."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.31234/osf.io/wtd8n",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: published 10.1080/10400419.2021.1997176, Creativity Research Journal 34:2-13, online 2021-11-08; preprint 10.31234/osf.io/wtd8n, 2020; same six authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: psyarxiv-wtd8n.docx sha256 ae3ce16c... matches; read as text only (document.xml): Abstract ('largely independent'), the factor-analysis review, 'Independence of Novelty and Value: Implications' and the explained-variance passage (Acar et al.: novelty 79%, other criteria including value 3%)",
+   "notes": "Verdict supports, but integrate.py will NOT count it: the record has revision 3 and no source_url or cache_source_url, so provenance_ok is false. Fix: add cache_source_url (the OSF download URL of the docx actually cached). Also set version to 'accepted manuscript (PsyArXiv)', not 'published'. Everyday products and ideas, review by proponents of a novelty-only definition."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-emnlp.775",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Findings of EMNLP 2025 pp. 14367-14382, Li, Zhao, Li, Sun)",
+   "locator_checked": "yes (ax-2409.19998.pdf sha256 deb69953... matches; Abstract and Table 2 read)",
+   "accurate": "yes",
+   "notes": "At 8% (20:230) influence-function accuracy 0.1/0.3/7.3 and 21.2/21.2/10.0 by model block; RepSim 97.7 and 96.0. The cached copy is arXiv v2 (Dec 2024), not the EMNLP version, so 'version: published' should read 'arXiv v2 read; published version not compared'. The rotated model labels in Table 2 make the Mistral/Llama assignment of the two blocks uncertain; the 0.1-21.2% range is unaffected. Indirect (text LLMs). No source_url recorded."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.48550/arxiv.2505.12546",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite: Cooper, Lemley, Casasola, Ahmed, Gokaslan, Cyphert, De Sa, Ho, Liang, 2025)",
+   "locator_checked": "yes (ax-2505.12546.pdf v6 sha256 b3d359e2... matches; Abstract and Sec 1 read)",
+   "accurate": "yes",
+   "notes": "200 books, 14 open-weight LLMs, over 3000 experiments; 'memorization varies both by model and book'; most models do not memorise most books. Mixed bearing correctly stated. Indirect. No source_url recorded."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.48550/arxiv.2006.14651",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite: Basu, Pope, Feizi, 2020; PDF header: ICLR 2021)",
+   "locator_checked": "yes (ax-2006.14651.pdf sha256 c03ced98... matches; Abstract, Sec 1 contributions, Sec 5 width paragraph read)",
+   "accurate": "yes",
+   "notes": "Spearman 0.82 to 0.56 as width rises 8 to 50 (Sec 5). Image classifiers; Epifano et al. contest not read by anyone. Indirect. No source_url recorded."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 4, p. 7)",
+   "accurate": "yes",
+   "notes": "Malformed OMR XML prevented comparison for many scores. The bearing ('provenance should be recorded at edit time') is the worker's inference, not the paper's claim; acceptable as bearing."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.5334/tismir.151",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: TISMIR 6, 2023-10-05, Yuan, Cronin, Mullensiefen, Fujii, Savage; pp. 117-134 per the PDF)",
+   "locator_checked": "yes (tismir-151-yuan2023.pdf sha256 d5699fd4... matches; Abstract, Sec 5.1.1 and the 30/40 and 27/40 sentences read)",
+   "accurate": "yes",
+   "notes": "AUC 0.73; optimal cutoff 44.6% (sensitivity 0.78, specificity 0.73) classified 30/40 (75%); 22/40 no-infringement; Musly 27/40; full-audio listeners up to 83%. Direct. 'The largest independent symbolic test' (revised_text, argument_note, node) is an unverified superlative: Malandrino et al. used 50 held-out cases, though by the method's authors. Write 'an independent test'. No source_url recorded."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/coli_a_00153",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Computational Linguistics 39(4):917-947, 2013, Barron-Cedeno, Vila, Marti, Rosso)",
+   "locator_checked": "yes (acl-J13-4005.pdf sha256 16e4cb14... matches; p. 937 best recall about 0.70; footnote at p. 939 read)",
+   "accurate": "yes, with a caveat",
+   "notes": "The 0.66 vs 0.48 recall compares the same detector across two PAN competitions with different corpora (artificial-only vs with simulated paraphrase cases), so it is confounded by corpus; 'fell ... once paraphrases entered' should say 'across two competitions, the second adding paraphrased cases'. Indirect (text). No source_url recorded."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.48550/arxiv.2407.14364",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite: Batlle-Roca, Liao, Serra, Mitsufuji, Gomez, 2024)",
+   "locator_checked": "yes (ax-2407.14364.pdf sha256 0fcf8241... matches; Abstract, Sec 4.1-4.2, Sec 6.1 read)",
+   "accurate": "yes",
+   "notes": "Exact replication detected from 10% (sometimes 5%); FAD-CLAP fails; perturbations (pitch shift, reverb) left to future work. Direct (audio music). No source_url recorded."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.5281/zenodo.1416969",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (DataCite: Flexer 2014)",
+   "locator_checked": "yes (zenodo-1416970-flexer14.pdf sha256 5ecdcd59... matches; Abstract, Sec 4.1 Table 2, Sec 4.2 read)",
+   "accurate": "yes",
+   "notes": "6.54 is the average upper-bound inter-rater FINE grade, reached by algorithms in 2009. Direct (audio). Source URL present."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.31234/osf.io/76fmq",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: PsyArXiv 2020-07-13, 8 authors; Crossref spells 'Shimozono' and orders Sanne third, the PDF spells 'Shimizono'; the record follows the PDF)",
+   "locator_checked": "yes (osf-76fmq-v5.pdf sha256 1e1b6dc0... matches; Sec 4.1, Fig. 2, Sec 4.2 read)",
+   "accurate": "yes",
+   "notes": "62 raters, 30 songs; automated-human correlations weak (r < .2). Direct (audio). Preprint."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1145/3776739",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: TOSEM 35:1-49, 2026, Stalnaker ... Poshyvanyk)",
+   "locator_checked": "yes (ax-2502.04484.pdf sha256 654b669d... matches; 37.8%/27.6% machine-readable licences; 15.4% declare a base model; 9.9% declare a dataset)",
+   "accurate": "yes",
+   "notes": "Indirect. No source_url recorded."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aaai.v40i45.41225",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: AAAI-26 40(45):38808-38816, Lee, Hong, Jiang, Plotnik, Agnew, Morgenstern)",
+   "locator_checked": "yes (ax-2511.08637.pdf sha256 162bdfd6... matches; Abstract and Sec 1 read)",
+   "accurate": "yes",
+   "notes": "At least 122M samples with copyright indications; 60% of top-50-domain samples from sites whose ToS forbid scraping; 9-13% watermarked. Indirect. No source_url recorded."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1038/s42256-024-00857-z",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Nature Machine Intelligence 6:744-753, 2024, Liang ... Zou)",
+   "locator_checked": "yes (ax-2402.05160.pdf sha256 e7a5f40a... matches; Results: 32,111 of 74,970 = 44.2%; Training section 74.3%; training-data theme 32.7%)",
+   "accurate": "yes",
+   "notes": "Indirect. No source_url recorded."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: AIES 8(1):26-40, 2025)",
+   "locator_checked": "yes (prior round; sha256 fa0e2b3a... matches)",
+   "accurate": "yes",
+   "notes": "Correctly placed in contrary as well as links (the same study counted once, as a link)."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fnhum.2017.00263",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Frontiers in Human Neuroscience 11, 2017-05-18, Miles, Rosen, Grzywacz)",
+   "locator_checked": "yes (fnhum-2017-00263.pdf sha256 6fc04d1f... matches; Results: Q1 5.31 vs Q4 4.84 bits, t = 2.48, df = 299, p < 0.01)",
+   "accurate": "yes, with a caveat",
+   "notes": "The overall effect is small (Cohen's d = 0.289, not stated in the record); d = 0.96 is the positive chorus-to-chorus surprise difference, not 'surprise contrasts between sections' generally. Direct (chord data). No source_url recorded."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fpsyg.2021.694927",
+   "reviewer": "independent-review-round3-C19",
+   "identity": "ok (Crossref: Frontiers in Psychology 12, 2021-07-23, Song, Kwak, Kim)",
+   "locator_checked": "yes (fpsyg-2021-694927.pdf sha256 c64a3ea7... matches; F(2,40) = 8.02; F(1,20) = 10.80; r = 0.46 and r = -0.53 read)",
+   "accurate": "yes",
+   "notes": "Indirect (paintings). No source_url recorded."
+  }
+ ],
+ "reasons": [
+  {"id": "C19-R1", "countable_links": 3, "direct_links": 0, "comment": "Miles 2007 and Missier 2016 (prior) plus Souza et al. (supports, indirect). Morreale et al. partial (position paper, the note concedes it bears on R2). Foscarin et al. partial, directness restated indirect. The narrowed R1 ('provenance traces the transformations the system records') passes the why test only as feasibility: the literature shows recorded lineage can be queried and differenced; that MidiGenesis records plan, engine version, seed and validated edits rests on X1/X4 and the code, not on literature. The reason is close to definitional; see wording proposal."},
+  {"id": "C19-R2", "countable_links": 2, "direct_links": 2, "comment": "Yin 2022 and Malandrino 2022 only. Deng et al. partial (headline contrary; note treats it as counterevidence). Velardo et al. downgraded to partial (the 'counted context only' answer to the red team is not an answer: a context link does not answer why). Gate still passes at 2."},
+  {"id": "C19-R3", "countable_links": 4, "direct_links": 1, "comment": "Longpre 2024, Gebru 2021 (prior), Agnew 2025 (prior, direct) and Bandy and Vincent (supports, indirect). Stober and Dornis partial (necessity argument, nothing measured). All four counted links support only a narrow first clause: a checked audit or a proposed datasheet records origin and terms; every one is retrospective or a proposal, so 'at the point of use' is unsupported. The operative MidiGenesis clause rests on the code, not on these links, and the code shows something different from what R3 says (see claims)."},
+  {"id": "C19-R4", "countable_links": 6, "direct_links": 4, "comment": "Ritchie (indirect, restated), Peeperkorn (indirect), Madison and Schiolde, O'Toole and Horvat, Zioga et al., Albury et al. (all direct under the C19 rule). Pichot et al. would be a 7th (supports, indirect) but is uncounted for missing source_url. Cite at most three in the node."}
+ ],
+ "argument_notes": [
+  {"reason": "C19-R1", "verdict": "follows from counted links, with two fixes", "comment": "Honest about indirectness and the LLM gap; the Li et al. numbers are right. Fix: (1) Souza et al. is cited only for overhead, but its relevant finding is backward lineage queries; (2) drop 'awaiting re-review' markers for Souza, Morreale, Li, Cooper (now reviewed; Morreale partial). The concession sentence ('the only control on LLM-imported material is similarity screening (R2)') is accurate and should stay. Answers the strongest counterevidence."},
+  {"reason": "C19-R2", "verdict": "mostly follows; one overclaim and two count inconsistencies", "comment": "Leads with Yin and Malandrino (counted) and gives the Yuan bound and the Deng headline; answers the red team substantively. Fix: 'the largest independent symbolic test' -> 'an independent symbolic test'; Barron-Cedeno's drop is across two competitions with different corpora; Deng and Velardo are used as counterevidence while sitting as supporting links (now partial). Also say what the shipped screen compares: 6-grams of pitch interval and duration-ratio class on each pitched track's top line (src/analysis/analysis.cpp:598-640), so transposed and uniformly time-scaled copies are caught by design while re-rhythmed, ornamented, re-harmonised or inner-voice borrowings are not compared. That makes 'transformed borrowings can pass unflagged' specific."},
+  {"reason": "C19-R3", "verdict": "honest about the literature; the MidiGenesis sentence is inaccurate", "comment": "The concession to the audits is fair and the numbers match (Longpre, Stalnaker, Liang, Lee). But 'MidiGenesis stores a user-declared reference and licence with no verification step, so the field documents an assertion' does not match the code: (a) references carry a provenance label, not a licence field; ReferenceCorpus::add accepts only 'original' or 'approved:*' (analysis.cpp:615-619) and then discards the label (Fingerprint keeps only grams and source; analysis.h:78-84), and analyzeBatchDiversity accepts only 'original', 'project:fixture:*' or 'project:output:*' and does not store it either (diversity.cpp:40-42, 101-103); so the declaration is a format gate, not a record. (b) No shipped GUI/CLI/MCP path calls screenOriginality (callers are tests only), and the only product caller of analyzeBatchDiversity passes an empty reference list (evolution/diversity_search.cpp:219). (c) The licence fields that are stored are archive asset licence statements (free text, 1-300 characters, one line; archive.cpp:50-53, 225) and SoundFont entries (licence non-empty and not 'unknown', plus sha256 and approver; package.cpp:47-50): user or developer declarations checked only for form. Rewrite the sentence accordingly. Stober and Dornis is now partial, not merged support."},
+  {"reason": "C19-R4", "verdict": "follows from counted links; scope correct", "comment": "Separates 'not merit' (R4) from 'not originality' (R2), as the red team required. Fix: Pichot et al. is not counted (no source_url) until the provenance field is added; either add it or stop leaning on it in the first sentence. Miles et al.'s overall effect is small (d = 0.29); say so if the number is used."}
+ ],
+ "no_direct_search_review": [
+  {"reason": "C19-R1", "verdict": "adequate but shallow; string slightly off", "comment": "search-log-C19.jsonl rows 19-25: 5 Crossref direct-link queries and 2 DataCite queries, each examining the top 10; row 18 is a published-twin check for Morreale, not a direct-link search, so '6 Crossref' counts it. Top-10 screening of million-hit Crossref result lists is shallow; the red team's 9 preregistered R1 queries (including 'music version tracking provenance score editing') also found no direct study, which corroborates the conclusion. RP-110 T019 (OpenAlex repeat) remains open; OpenAlex returned HTTP 429 again in this review. Suggested string: 'R1 has no direct support: RP-110 (2026-12-03) ran 5 Crossref and 2 DataCite queries (top 10 each) and red team RP-156 ran 9 more; none found a study measuring provenance tracing on music; OpenAlex repeat pending (T019).'"}
+ ],
+ "redteam_answer_review": {
+  "answered": "All RP-156 items for R1-R4 and the four claim-level items have a response and an action.",
+  "not_really_answered": [
+   "R1 overstated_links Morreale: accepted in words, but the link kept verdict_proposed 'supports'; resolved by this review's partial verdict.",
+   "R2 cherry_picking Deng: the note was reordered, but the link stays a supporting link with 'supports'; resolved by partial here; better moved to contrary.",
+   "R2 overstated_links Velardo: 'kept as counted context only' is not an answer; resolved by partial here.",
+   "R3 must_answer 'say what, if anything, verifies them': answered 'nothing', which is right, but the description of what is recorded is wrong (see argument_notes C19-R3): no reference licence field exists and the provenance label is not persisted.",
+   "R4 directness Ritchie: relabelled in lit/C19.json, but the matrix still showed 'direct' because the earlier review label overrides; resolved by the restatement here."
+  ],
+  "rebuttals_upheld": ["R4 directness of Madison and Schiolde and O'Toole and Horvat: the C19 rule (audio or symbolic) is recorded in the rp-110 and rp-112 spec clarifications; direct is correct under it. Agnew et al. direct is likewise correct."]
+ },
+ "provenance_check": {
+  "links_revision_3_missing_source": ["doi:10.31234/osf.io/wtd8n (Pichot et al., C19-R4): no source_url or cache_source_url, so it cannot count."],
+  "links_revision_3_ok": "Foscarin, Souza, Morreale, Deng, Agnew, Stober and Dornis, Bandy and Vincent, Madison and Schiolde, O'Toole and Horvat, Zioga, Albury: source_url or cache_source_url plus cache_sha256 present; all hashes recomputed equal.",
+  "contrary_revision_3_missing_source": "Li, Cooper, Basu, Yuan, Barron-Cedeno, Batlle-Roca, Stalnaker, Lee, Liang, Miles, Song have cache_sha256 but no source_url (contrary entries do not count, but add the URLs for the provenance record); the Foscarin and Agnew contrary entries duplicate their links and carry neither."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C19.md",
+  "word_count": "270 by the rp-136 quickstart rule (limit 275); plain wc gives 294 including heading and markup",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Warrant: 'a licence record documents only the user's declaration (R3, conceded: Longpre et al.)' mis-cites Longpre, whose finding is that aggregator licence metadata is missing or wrong; it says nothing about MidiGenesis records. And per the code the reference declaration is a format gate that is not stored (see argument_notes C19-R3). Suggested: 'licence and provenance labels are user declarations checked only for form (R3, conceded; audits find published licence metadata mostly missing or wrong: Longpre et al.)'.",
+   "Qualifiers: 'the largest symbolic test' is an unverified superlative; write 'an independent symbolic test'. Drop 'pending re-review' after Yuan, Li and Cooper (reviewed here, accurate).",
+   "Response: 'a near-literal screen reported with references, detector and threshold' describes reporting the code does not do: OriginalityReport holds matches (source, track, overlap), maxOverlap, flagged and a disclaimer, but not the threshold or detector (analysis.h:84). Either say the paper will report them, or 'should be reported with'.",
+   "Qualifiers should add that the reference screen is a library function not exposed in the shipped GUI/CLI/MCP (tests only), and that it compares only each track's top line; otherwise 'similarity flags near-literal overlap with stated references' reads as a product capability that users can run.",
+   "Experiments: X1 72/72 and 60/60 and X4 80/80 per class match experiments.md. Add 'offline path, fixed build and seed, one machine' to X1 and note that X4's invalid class counts 56 out-of-range exit-4 cases as refusals. Neither tests the screen; RQ19 deferred is stated correctly.",
+   "Edges: C09 dependency and C13 relation are consistent with argument-map.md (P5 qualifies everything); C18 and C20 marked proposed, acceptable."
+  ],
+  "counterargument": "Handled honestly: the LLM-import route is conceded and the claim is cut to an auditable process record plus a near-literal screen. The concession should also say that, in the shipped product, no user-facing path runs the reference screen, so the 'screen' half is a design capability.",
+  "verdict": "acceptable after the warrant R3 citation fix, the 'reported with ... threshold' fix and the superlative fix"
+ },
+ "claim_wording": {
+  "claim": "C19",
+  "revised_claim_current_issue": "'licence fields record an unverified user declaration' is inaccurate for references: there is no reference licence field; the provenance label is a format gate that is not stored. 'flag near-literal overlap with those references' is a library capability with no shipped user path.",
+  "proposed_revised_claim": "Provenance records make the deterministic part of a composition process auditable (plan, engine version, seed, validated edits), and a library similarity screen against an approved reference set can flag near-literal overlap of a track's top line with those references at an unmeasured error rate; neither traces material a language model imports from its training data, reference and licence labels are user declarations checked only for form, and none of this proves originality, lawful use or quality.",
+  "reason_wording": {
+   "C19-R1": "Because recorded provenance lets the recorded steps be queried and differenced (plan text, engine version, seed, validated edits); it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover.",
+   "C19-R2": "Because similarity against a stated reference set flags near-literal overlap with those references at an error rate unmeasured for the MidiGenesis screen (an independent symbolic test matched 30/40 court outcomes at a cutoff fitted on the same cases); borrowings that are re-rhythmed, re-harmonised or outside the reference set can pass unflagged.",
+   "C19-R3": "Because licence documentation records declared origin and terms only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form, so they document a declaration, not where the material came from."
+  }
+ },
+ "claims": [
+  {"id": "C19", "comment": "Round 3 re-review: counts R1 3/0, R2 2/2, R3 4/1, R4 6/4 (Pichot would add 1 indirect once source_url is added). Morreale, Deng, Velardo, Stober and Dornis partial; Foscarin partial and indirect; Ritchie indirect. The licence concession is right in spirit but misdescribes the code: no reference licence field exists, the provenance label is a format gate that is not stored, and the reference screen has no shipped user path. Node acceptable after the R3 citation, reporting and superlative fixes."}
+ ],
+ "totals": {
+  "links_reviewed": 13,
+  "supports": 8,
+  "partial": 5,
+  "contrary_entries_reviewed": 15,
+  "directness_changed": ["C19-R1 Foscarin direct -> indirect (restated)", "C19-R4 Ritchie direct -> indirect (restated)"],
+  "verdict_changed": ["C19-R2 Velardo supports -> partial", "C19-R2 Deng proposed supports -> partial", "C19-R1 Morreale proposed supports -> partial", "C19-R3 Stober and Dornis proposed supports -> partial"],
+  "not_counted_for_provenance": ["C19-R4 Pichot et al. (no source_url)"]
+ }
+}

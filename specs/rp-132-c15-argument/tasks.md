@@ -1,0 +1,72 @@
+# Tasks: Argument node C15 (RP-132)
+
+**Input**: specs/rp-132-c15-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c15-node.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" and after RP-094..RP-097 are implemented.
+Paths are relative to `docs/lab/paper/` unless they start with `specs/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+
+## Phase 1: Setup
+- [X] T001 Confirm RP-094..RP-097 report "implemented, awaiting re-review" and re-read lit/C15.json (revised_claim, reason texts, argument notes) as the node's input snapshot
+
+## Phase 2: Foundational
+- [X] T002 [P] Extract the counted C15 links from claim-evidence-matrix.csv (rows with claim C15 and counted True) into the trace basis in specs/rp-132-c15-argument/trace.md
+- [X] T003 [P] Read the C15 entry of counterarguments.md, the X1-X7 results in experiments.md (X6 table rows for harmony.chord_tone_ratio, melody.motif_recurrence, melody.phrase_development; X7 objective correlations) and the edge lines of argument-nodes/C01.md and argument-nodes/C03.md
+- [X] T004 [P] Read the current claim text of lit/C13.json, lit/C14.json and lit/C17.json to decide the C13, C14 and C17 edges
+
+## Phase 3: User Story 1 - A reader sees why C15 holds and how far (P1)
+Goal: argument-nodes/C15.md with final wording, warrant, qualifiers and experiments, all traced.
+Independent test: quickstart.md steps 1-4 and 6.
+- [X] T005 [US1] Write "Final wording" in argument-nodes/C15.md: no more than the revised claim (controllable and checkable measures; checkable separation and crossing; no "better music", no "fewer collisions")
+- [X] T006 [US1] Write "Warrant" in argument-nodes/C15.md in "C15, because R1..R4" form: R1-R3 carry the melody-measure clause (Yeh, Choi, Dai; Theme Transformer, MeloForm, SIARCT-CFP; Dai, Jazz Transformer, MeloForm), R4 the register clause (DeepBach, Fischer, McAdams); counted links only
+- [X] T007 [US1] Write "Qualifiers" in argument-nodes/C15.md: human-referenced target ranges, not maxima; Western symbolic corpora; R4 perception orchestral, one lab (until re-review); no evidence that range bounds reduce collisions; cited listening results concern their own systems
+- [X] T008 [US1] Write "Experiments" in argument-nodes/C15.md: X6 for measurability (chord-tone ratio 24/24, motif recurrence 24/24, phrase development 19/24 lower under pitch shuffle; invariant to tempo, velocity, transposition; construct checks only); X7 touching (chord-tone ratio one of five objectives, near-zero pairwise correlation); X1-X5 not bearing (X1 C01/C03/C20, X2 C01/C17, X3 C03/C16, X4 C07, X5 C08); no experiment varies an explicit chord or motif plan
+
+## Phase 4: User Story 2 - The counterargument is answered or conceded (P1)
+Independent test: the node names circularity, concedes control-not-merit and rebuts only in scope.
+- [X] T009 [US2] Write "Counterargument" in argument-nodes/C15.md: the counterarguments.md C15 entry (circularity; good melodies depart from chords and literal repetition); concession (gains show control, not merit; Yeh conservative fit, MuseGAN overshoot, Theme Transformer recurrence without development); rebuttal by scope (the claim is controllability and checkability with target ranges)
+
+## Phase 5: User Story 3 - Edges are explicit and non-circular (P2)
+Independent test: each edge has relation and one-line justification; P1 → P2 confirmed or revised.
+- [X] T010 [US3] Write "Edges" in argument-nodes/C15.md: depends on C01 and C03 (consistent with their nodes' "supports C15"; P1 → P2 confirmed or revised), qualified by C13; C17 and C14 confirmed or dropped against T004 with a reason; relations limited to supports / depends on / qualifies; no circular support
+- [X] T011 [US3] Add "Open items" (outside the six fields): links merged in RP-094..RP-097 pending re-review; C15-R3 revised_text "tend to lack" wording; and "Check: pending (lead adversarial check)" in argument-nodes/C15.md
+
+## Phase 6: Polish
+- [X] T012 Fill specs/rp-132-c15-argument/trace.md with one row per factual statement in the node (statement, source_type matrix|counterargument|experiment, source_ref); 0 untraced rows
+- [X] T013 Count words of the six field bodies (labels, Open items and Check excluded): <= 250, hard limit 275; trim if needed
+- [X] T014 Run quickstart.md steps 1-7; confirm argument-map.md, .specify/feature.json and git state are untouched; status for the lead: "node written, awaiting adversarial check"
+
+## Dependencies
+T001 → T002..T004 (parallel) → T005..T008 → T009 → T010 → T011 → T012 → T013 → T014.
+US2 and US3 depend on US1's wording; the whole feature depends on RP-094..RP-097.
+
+## Parallel opportunities
+- T002, T003, T004 read different files and can run together.
+
+## Implementation strategy
+MVP = US1 (wording, warrant, qualifiers, experiments). Then US2 counterargument, US3 edges, then trace and word
+count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/trace.md; no git writes.
+
+## Phase 7: Convergence
+- [X] T015 Update the Warrant in argument-nodes/C15.md: R1 Yeh, Choi, Dai, MPB, NCT (chord-relative measures computed on generated and real symbolic melodies); R3 Dai, MeloForm, Jazz Transformer, Richards; R2 and R4 unchanged per FR-004/FR-012 and review-round3-C15 node_review (partial)
+- [X] T016 Update the Counterargument: concede that chord-tone ratio is a proxy for analysed chord-relative status (NCT about 11% non-chord tones, MPB about one fifth inflections and MAI 0.58-0.74, Reed's stratified rock melodies) and that meeting a repetition target is not merit (MeloForm POP909_lm: 100% control, poorer listening); keep "(pending red team RP-152)" per FR-006 (partial)
+- [X] T017 Update Qualifiers: add Brazilian popular (MPB) and film themes; R3 scope "the generator measured among counted links" instead of "one generator family"; R4 one-lab perception (Bogaard partial, register only) per FR-001 (partial)
+- [X] T018 Update Edges: C01 and C13 edges marked "proposed" (C01.md now lists "supports C15 ... (proposed)"; C13.md does not reciprocate); C03 and C17 confirmed; C02 "to confirm" per FR-007 (contradicts)
+- [X] T019 Move Open items and Check out of the node into specs/rp-132-c15-argument/trace.md (status: red team RP-152 pending), keep the whole node file <= 275 words, and update trace.md rows for the new statements per FR-002/FR-004 (partial)
+
+## Phase 8: Convergence
+- [X] T020 Restore in the Experiments field of argument-nodes/C15.md that X7 touches but does not bear on improvement and that X1-X5 (determinism, adherence, parameters, edits, roundtrip) do not bear, keeping the whole file <= 275 words per FR-011 (partial)
+
+## Phase 9: Convergence
+- [X] T021 Adopt the red team's proposed claim wording adapted as C15 revised_claim, update the claim counterargument and add a claim-level redteam_response (strongest_counterargument, claim_verdict) in lit/C15.json with a wording_log entry per RP-132 acceptance and RP-152 (missing)
+- [X] T022 Rewrite argument-nodes/C15.md: final wording (guards, not quality scores), warrant per narrowed R1-R4, qualifiers (single-timbre, short-span parity, self-calibrated bands), counterargument = RP-152 strongest counterargument with the honest answer, experiments, edges; <= 275 words per FR-001/FR-006 (partial)
+- [X] T023 Update specs/rp-132-c15-argument/trace.md with rows for new node statements and the open items (merges awaiting re-review, DeepBach directness, bands to be set) per FR-004 (partial)
+
+## Phase 10: Convergence
+- [X] T024 Apply review-round4-C15 claim_wording to C15 revised_claim in lit/C15.json: drop "and attention"; DeepChoir clause "pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported)"; restate the claim counterargument (slight, untested, one study; a survey asserts (Ji); Yin 30 s, string quartet); add claim-level redteam_response item and a wording_log entry per RP-132 acceptance (contradicts)
+- [X] T025 Rewrite argument-nodes/C15.md per review-round4 node_review: Qualifiers "timbre also matters" (no attention); Counterargument qualifies DeepChoir (slight drop, untested, one study), Ji "a survey asserts", Yin "30 s, string quartet", replaces "Merges pending re-review" with the outcome (DeepChoir, Wang, Yin verified; Chen and Popescu partial, not counted); Experiments notes X6 checks exact recurrence only; whole node <= 275 words per FR-001/FR-006 (contradicts)
+- [X] T026 Update specs/rp-132-c15-argument/trace.md rows 32-38 (pending -> verified round 4, with corrected wording) and the open items (re-review done; remaining: bands, plan-referenced verification, unread leads; Huron 1989 sought, no OA) per FR-004 (partial)
+
+## Phase 11: Convergence
+- [X] T027 Replace the band comparison in the claim-level redteam_response.strongest_counterargument.response with review-round5-C15 proposed_r1_band_response, give that response answer_type "c", add claim_level CL-02 and a wording_log entry, per review-round5 redteam_response_review (contradicts)
+- [X] T028 Edit argument-nodes/C15.md: drop the bookkeeping sentence "Re-review: ..." (kept in trace.md); replace "so they confirm plan execution only" with "so checks show consistency with the engine's own output, not human practice"; if words allow, qualify the detection-error qualifier for MG-630 exact-form search; whole file <= 275 words, per review-round5 node_review (contradicts)
+- [X] T029 Add round-5 rows to specs/rp-132-c15-argument/trace.md (band response, node wording, re-review outcome moved from the node) per FR-004 (partial)

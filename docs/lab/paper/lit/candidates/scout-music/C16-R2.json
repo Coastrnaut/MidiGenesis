@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.1007/978-3-031-03789-4_12",
+  "title": "Conditional Drums Generation Using Compound Word Representations",
+  "authors": "Dimos Makris; Guo Zixun; Maximos Kaliakatsos-Papakostas; Dorien Herremans",
+  "year": 2022,
+  "venue": "Artificial Intelligence in Music, Sound, Art and Design (EvoMUSART 2022), LNCS",
+  "doi": "10.1007/978-3-031-03789-4_12",
+  "arxiv": "2202.04464",
+  "openalex": "W4225759400",
+  "url": "https://arxiv.org/abs/2202.04464",
+  "version": "preprint",
+  "access": "full_text",
+  "locator": "Sec 3 (encoder words with onsets), PDF p.5; Sec 5 metrics (groove consistency including conditional tracks), PDF p.9; Tables 3-4, PDF p.11-13",
+  "finding": "A symbolic drum generator conditioned on the bass and guitar tracks came closest to ground truth on all high-level rhythm features, including syncopation and a groove-consistency measure that includes the conditioning tracks; 41 listeners rated its grooviness with the given accompaniment 3.31 vs 3.01 for a baseline and 3.17 for the real drums.",
+  "entailment": "Fills the gap stated in the reason: symbolic evidence that conditioning one part on the others yields measured and perceived rhythmic fit between parts.",
+  "context": "Rock/metal subset of Lakh MIDI; BiLSTM encoder plus transformer decoder; online listening test (615 votes).",
+  "limitations": "Groove consistency mixes within-track and cross-track similarity; preprint read; learned model rather than rule-based role rhythms.",
+  "directness": "direct",
+  "counterevidence": "none found",
+  "cache_sha256": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
+  "cache_file": "arxiv-2202.04464.pdf",
+  "source_url": "https://arxiv.org/pdf/2202.04464",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

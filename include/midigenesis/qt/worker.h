@@ -1,7 +1,7 @@
 #pragma once
 // Isolated optional model/worker protocol (MG-068) and rights-gated neural adapters (MG-070..MG-074).
 // Workers are separate processes speaking JSON lines over stdin/stdout. They are never linked into the core
-// and never started unless an approved manifest entry and a user-configured command exist.
+// and never started without a user-configured command.
 #include <QJsonObject>
 #include <QProcess>
 #include <QString>
@@ -48,19 +48,5 @@ private:
     int cancelAfterMs_ = -1;
     Result<QJsonObject> readMessage(int timeoutMs, int expectId);
 };
-
-// Model manifest access (MG-117, MG-138). Specialized neural music adapters were removed in round 2; only
-// general-purpose LLM entries are supported. Manifests are license records only: nothing is downloaded.
-struct ManifestDecision { bool approved = false; QString reason; };
-ManifestDecision checkManifest(const QString& manifestDir, const QString& entryName);
-
-struct ManifestEntry {
-    QString name, kind, file;
-    bool approved = false;   // approval.status == "approved" with a named approver
-    bool supported = false;  // kind is supported by the current product (general-purpose LLM only)
-    QString reason;          // approval reason or why the kind is unsupported
-};
-std::vector<ManifestEntry> listManifestEntries(const QString& manifestDir);
-bool isSupportedModelKind(const QString& kind);
 
 }  // namespace mg::qt

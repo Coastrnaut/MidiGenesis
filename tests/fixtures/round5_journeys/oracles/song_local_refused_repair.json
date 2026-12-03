@@ -1,0 +1,91 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "song_local_refused_repair",
+  "mock": true,
+  "regenerate": "mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "brief_to_plan",
+    "lint",
+    "compile"
+  ],
+  "steps": [
+    {
+      "actor": "mock-model",
+      "n": 1,
+      "name": "plan_attempt",
+      "obs": {
+        "attempts": 2,
+        "code": "lint.range.role_gate",
+        "kept_text_sha256": "a74ff921d8f0c8e204637ff59bcce7f55e1d30bf6eea2bf33a4de0ec18a0c241",
+        "plan_source": "model reply from a scripted mock (not a real model)",
+        "reason_codes": [
+          "lint.range.role_gate"
+        ],
+        "repair_turns": 1,
+        "requests": 2
+      },
+      "provider": {
+        "kind": "local-compatible",
+        "mock": true,
+        "name": "mock-local-qwen"
+      },
+      "stage": "brief_to_plan",
+      "status": "refused",
+      "surface": "planner"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 2,
+      "name": "person_repair",
+      "obs": {
+        "mgl_sha256": "f7d333f1e1aad3ba492605da1a9286ea4d6d0aa2b407de315238e662df44b0f2",
+        "person_repaired": true,
+        "requests_after_repair": 2
+      },
+      "stage": "brief_to_plan",
+      "status": "proposed",
+      "surface": "planner"
+    },
+    {
+      "actor": "system",
+      "n": 3,
+      "name": "lint_plan",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "f7d333f1e1aad3ba492605da1a9286ea4d6d0aa2b407de315238e662df44b0f2",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 4,
+      "name": "open_session",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 5,
+      "name": "compile_session_candidate",
+      "obs": {
+        "notes": 317,
+        "revision": "r1-4595894bfab95294d2e9d474150ac3d0d1a2a8b63fc7651b43d77f0a51dbb189",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    }
+  ],
+  "story": "US4",
+  "title": "Mocked local model: two invalid replies refused with the text kept, repaired by the person offline"
+}

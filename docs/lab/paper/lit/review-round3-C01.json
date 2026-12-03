@@ -1,0 +1,114 @@
+{
+ "reviewer": "independent-review-round3-C01",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 8ce325d7: the five revision-3 merges (NotaGen and Grammar-Aligned Decoding as contrary entries on R1 and R2; Music Atelier on R3; Composer's Assistant and MusIAC on R4), the Yuan et al. directness relabel, the RP-040 query trail, all four argument_note fields and argument-nodes/C01.md, including its edges and word count. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (4 DOIs), DataCite (zenodo 10265291, IsVersionOf concept 10265290) and OpenAlex with bearer header (6 IDs: W4414359717, W4415798509, W7213429028, W4318752072, W6930077522, W4225570023). Every cached PDF's sha256 recomputed in docs/pdf and matched the record (all five). Text extracted with pdftotext -layout and per page; every locator read by the reviewer. Directness for C01 = measured on symbolic music or music generation. X numbers checked against experiments.md Sec 3 (X1, X2). Counts checked against claim-evidence-matrix.csv.",
+ "links": [
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.24963/ijcai.2026/614",
+   "reviewer": "independent-review-round3-C01",
+   "identity": "ok (Crossref: IJCAI-26 pp.5513-5521, Hu, Liu, Zhang, Fontaine, Chen; OpenAlex W7213429028)",
+   "locator_checked": "yes (Sec 4.3 Insight 5 on PDF p.7, Table 4 and Fig. 3 on p.6 confirmed; Sec 4.1 setup is on PDF p.4, not p.5 as recorded; fix the locator)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: ijcai2026-music-atelier.pdf sha256 d103542f... matches; Sec 4.1, Table 4, Sec 4.3 Insights 1-5 read",
+   "notes": "Insight 5: 11 regenerations from an identical intent and identical reasoning trace; three-voice texture realised consistently, two stylistic ideas in only 9% and 18% of samples (1/11 and 2/11). Table 4 I-A 16.8-50.3% across 15 LLMs is accurate but bears on plan-to-artifact fidelity, not run-to-run variation; the entailment should not lean on it for R3. Countable only for the clause 'LLM outputs vary across runs in practice' in symbolic music. It does NOT support the parenthetical 'even at temperature 0 and fixed seed': no temperature, top-p, seed or model is stated for the example, so the variation may simply be sampling at default temperature. Its most apt point for C01 is that the LLM realisation varies even with the plan (reasoning trace) held fixed, which is exactly the stage a seeded compiler replaces. Weak: one worked example, n = 11, idea-level coding, unnamed model."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.5281/zenodo.10265291",
+   "reviewer": "independent-review-round3-C01",
+   "identity": "ok (DataCite: Zenodo record 10265291, IsVersionOf concept 10265290, Malandro, ISMIR 2023; OpenAlex W6930077522 (Zenodo) and W4318752072 (arXiv 2301.12525))",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2301.12525.pdf (v2, 14 Jul 2023, carries the ISMIR 2023 CC-BY attribution, so effectively the camera-ready) sha256 aaeef272... matches; Sec 1, Sec 6 and Table 1, Sec 7 and Table 2 read",
+   "notes": "Sec 6: significant differences vs MMM in all 18 rows, ours better in 16 of 18 (Wilcoxon signed rank, Holm-Bonferroni, p < 0.01); MMM better only on pitch-class-histogram entropy for track infilling. Sec 7: 25 participants, nine examples, real music ranked first, ours over MMM p = 0.0239; expert comment that melodies lacked drive to a cadence. Sec 1 states the mechanism (regenerate chosen track-measures, keep the rest as context). Direct by the C01 definition (measured on symbolic music), but what is measured is infill quality; preservation of the kept material is by construction and never measured, as the record says."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.1007/978-3-031-03789-4_22",
+   "reviewer": "independent-review-round3-C01",
+   "identity": "ok (Crossref: LNCS, EvoMUSART 2022, pp.341-356, Guo, Simpson, Kiefer, Magnusson, Herremans; OpenAlex W4225570023)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2202.05528.pdf (v1) sha256 7ccef1b5... matches; Sec 5 intro, Sec 5.1 and Table 2, Sec 5.2 and Figs 5-7, Sec 6 read",
+   "notes": "Sec 5.1: 1,000 random test songs, one random track or bar masked; with control tokens every Table 2 value except the bass pitch-number std (0.76 -> 0.78) moves closer to the original. Add to limitations: no significance test or confidence interval is reported; controllability (Sec 5.2) is one worked example ('Imagine'); the authors say a listening test is future work (Sec 6). The record already notes that control tokens are computed from the original (template effect). Countable for the mechanism (track/bar regenerated with the rest held as context, repeatable re-infilling, Sec 5.2), not for any measured preservation."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.24963/ijcai.2025/1134",
+   "reviewer": "independent-review-round3-C01",
+   "identity": "ok (Crossref: IJCAI 2025 pp.10207-10215, 10 authors match; OpenAlex W4414359717)",
+   "locator_checked": "yes (arxiv-2502.18008.pdf sha256 b10f17fd... matches; Sec 1, Sec 3.3 fine-tuning, Sec 4.1, Sec 4.2 Table 2, Sec 4.3 Fig. 4, Sec 5 read)",
+   "accurate": "numbers yes; bearing no (mechanism misdescribed)",
+   "music_domain": true,
+   "directness": "direct (measured on symbolic music); the record's 'indirect' should be restated",
+   "notes": "Numbers correct: K=3 LA 93.0/94.6, BAE 0.176; sheet-GT 96.1/95.5; Fig. 4 41.7/8.3/50.0. Three errors in the bearing, entailment and argument note: (1) 'with no explicit attribute or plan layer' is wrong. Sec 1 and Sec 3.3: every fine-tuning piece is prefixed with an explicit 'period-composer-instrumentation' prompt and generation is conditioned on it; the model also writes an ABC tune header (metre, tempo, key) before the body. NotaGen is an attribute-conditioned model, and LA measures exactly whether those explicit labels are followed, so it CONFIRMS R1's first half (explicit attributes act as followed targets). What it lacks is a separate plan-then-compile stage and a general-purpose LLM. (2) 'near-corpus attribute adherence': sheet-GT LA is the period/instrumentation classifier's accuracy on held-out real scores, a ceiling for the classifier, not the corpus's 'adherence'; say 'close to the classifier ceiling on real scores'. (3) 'near-parity musicality': human pieces were still preferred (50.0 vs 41.7%), with 'at least 35 valid responses' per group (Fig. 4 percentages imply about 36) and no significance test; the authors write that human compositions 'consistently outperformed' all models. Corrected bearing: a domain-trained, single-stage model conditioned on coarse explicit labels follows them closely and has the best musicality of three trained systems against human scores; this bears on the claim-level counterargument (adherence from domain training, not planning), with Text2midi, and on the comparative half of R1 only by showing that the attribute-layer advantage is demonstrated against prompted general LLMs, not against trained models. It is not contrary to 'explicit attributes give checkable targets'. Move it next to Text2midi in the claim-level counterargument; keep it listed as contrary only for the 'versus direct generation' comparison."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.52202/079017-0774",
+   "reviewer": "independent-review-round3-C01",
+   "identity": "ok (Crossref: NeurIPS 37 pp.24547-24568, Park, Wang, Berg-Kirkpatrick, Polikarpova, D'Antoni; OpenAlex W4415798509)",
+   "locator_checked": "yes (arxiv-2405.21047.pdf sha256 a5cb8a14... matches; Abstract, Sec 1, Sec 4 Results, Figs 5-7, Discussion and Limitations read)",
+   "accurate": "yes",
+   "music_domain": false,
+   "directness": "indirect",
+   "notes": "Sums of squared expectation differences 2.259/1.852 (GCD) vs 1.242/0.802 (ASAp) for SLIA/INV-BV4 correct; Fig. 5c GCD lower KL on one benchmark correct; correctness mixed (ASAp 38% more often correct overall by geomean, 73% less often on SLIA benchmarks both solve) and the authors say ASAp 'has no strong effect on solving downstream tasks'. The corrected finding is fair. Sec 1 also states that rejection sampling is unbiased but inefficient, which supports the design rebuttal only for pure reject-and-resample. Caveat for the rebuttal and the R2 argument note: if MidiGenesis repairs invalid MGL or re-prompts with error feedback rather than resampling blindly, that also changes the output distribution; the claim 'validating after generation avoids the distortion' holds only for blind resampling. State which the product does, or weaken to 'avoids token-masking distortion'."
+  }
+ ],
+ "reasons": [
+  {"id": "C01-R1", "countable_links": 3, "direct_links": 1, "comment": "MuseCoco (direct), FIGARO and Dai et al. 2021 (indirect as labelled in the matrix). No change this round. Consistency flag: FIGARO and Dai are measured on symbolic music, so under the stated C01 definition they would be direct (3 direct); their 'indirect' label reflects a stricter test (no comparison with direct LLM output). The lead must state which definition C01 uses and apply it to all links. NotaGen is a contrary entry, not counted, and is misdescribed (see contrary_reviews)."},
+  {"id": "C01-R2", "countable_links": 3, "direct_links": 1, "comment": "ChatMusician (direct), Synchromesh and PICARD (indirect). Unchanged. GAD is a valid contrary (indirect, music_domain false)."},
+  {"id": "C01-R3", "countable_links": 4, "direct_links": 1, "comment": "Atil, Ouyang, Yuan (indirect; Yuan's relabel to indirect is correct under the C01 definition, text reasoning and code, and matches review-round2) plus Music Atelier (direct, new). Music Atelier counts only for 'outputs vary across runs in practice', not for 'even at temperature 0 and fixed seed'. Matrix today: 3 countable, 0 direct; after integration 4 and 1."},
+  {"id": "C01-R4", "countable_links": 6, "direct_links": 3, "comment": "DeepBach, AMT, MMM (indirect), Music SketchNet (direct, round-2), Composer's Assistant and MusIAC (direct, new). Matrix today: 4 countable, 1 direct; after integration 6 and 3. Consistency flag: AMT (Sec 3.5 human evaluation) is also measured on symbolic music; under the stated definition only DeepBach and MMM, whose cited locators describe the mechanism without measuring an outcome, are clearly indirect. In every R4 study, preservation of unaffected material is by construction and never measured."}
+ ],
+ "argument_notes": [
+  {"reason": "C01-R1", "verdict": "support half follows; NotaGen concession misdescribed", "comment": "The MuseCoco/FIGARO/Dai half is correct. Replace 'NotaGen ... reaches near-corpus period and instrumentation label accuracy with no attribute layer, so a music-trained model does not need explicit attributes' with: 'NotaGen, a domain-trained model conditioned on explicit period, composer and instrumentation labels, follows them closely (93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling), so a trained single-stage model can adhere to coarse attributes without a plan-then-compile pipeline.' Drop 'awaiting re-review'. The restriction to general-purpose LLMs and fine-grained attributes then answers it fairly."},
+  {"reason": "C01-R2", "verdict": "follows; one overstatement in the design rebuttal", "comment": "Counted-link statements and numbers (94.6%, 65.4%, 99.6%) are correct, and the concession that the musical half rests on ChatMusician alone is honest. 'Validating after generation ... avoids the distortion only at the price of rejections and retries' is true only for blind reject-and-resample (GAD Sec 1); repair or feedback re-prompting also reshapes the distribution. Reword: 'validating after generation avoids token-masking distortion; blind resampling keeps the model's distribution at the cost of retries, while repair or feedback re-prompting does not.' Drop 'awaiting re-review'."},
+  {"reason": "C01-R3", "verdict": "follows; tighten the Music Atelier clause", "comment": "Accurate. Add that Music Atelier's settings are unknown, so it supports variation in practice but not variation at temperature 0; and use its strongest point: realisation varied even with the reasoning (plan) held fixed. The strongest counterevidence (FP32 makes local greedy inference near-deterministic) is answered by conceding controllability for local models; fine. Drop 'awaiting re-review'. Note that the R3 reason text still says 'even at temperature 0 and fixed seed' while its only music link is silent on settings; the outside-music links carry that parenthetical."},
+  {"reason": "C01-R4", "verdict": "follows; honest", "comment": "Numbers correct (16 of 18; listeners preferred real music; expert 'directionless' comment). Add 'no significance test' for MusIAC and 'controls computed from the original' as the reason its infills move closer to it. The concession that preservation is by construction and never measured is the right answer to the absent counterevidence. Drop 'awaiting re-review'."}
+ ],
+ "no_direct_search_review": [
+  {"reason": "C01-R3", "verdict": "adequate (trail, no string)", "comment": "C01.json has no no_direct_search fields at all. The RP-040 trail (8 logged queries across OpenAlex and Crossref, including a cites: forward chain from Atil et al.) is in search-log-C01.jsonl and screening-C01.csv records two title exclusions; it found Music Atelier, so no no_direct_search string is needed for R3."},
+  {"reason": "C01-R4", "verdict": "missing trail", "comment": "The R4 note asserts 'No study was found that measures preservation of unaffected material', but search-log-C01.jsonl has no query on preservation, locality or unchanged-context measurement (only one line mentions infilling candidates, the arXiv ID batch). Either log a short trail and add a no_direct_search string for R4, or reword to 'none of the counted studies measures it'."}
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C01.md",
+  "word_count": "pass: the six field bodies are 244 words without the bold field labels, 257 with them; the 316 from wc includes the heading, Open items and Check lines, which FR-002 excludes. Within the 250 target and the 275 hard limit.",
+  "follows_from_counted_links": "yes for the current matrix; parts go stale once this review is integrated",
+  "x_numbers": "match experiments.md: X1 72/72 and 60/60 byte-identical; X2 tempo/key/metre tie at ceiling, genre 24/24 vs 6/24 post hoc, offline parser, no LLM.",
+  "issues": [
+   "Qualifier 'counted R3 links are outside music' becomes false when Music Atelier counts. Replace with: 'R3's one music link is a single 11-run example with unstated sampling settings'.",
+   "Counterargument should add NotaGen correctly described (attribute-conditioned, domain-trained, single-stage; close to the classifier ceiling on coarse labels; human scores still preferred) next to Text2midi. Do not describe it as having no attribute layer.",
+   "The R2 cost concession should add Grammar-Aligned Decoding (decoding-time grammar constraints distort the distribution; correctness effect mixed) beside Tam et al.",
+   "Claim clause (b) 'A seeded compiler keeps a fixed plan's realisation repeatable' rests on X1, not literature; the qualifier 'no published compiler test' covers it, but say '(X1)' in the clause.",
+   "Final claim vs lit/C01.json revised_claim: the JSON still says R3 and R4 'do not bear on adherence ... should move to such a claim', while the node keeps one claim with two clauses (lead decision 2026-12-03). Align revised_claim with the node.",
+   "Open items list is stale after this review (all five merges reviewed); remove it or record the verdicts.",
+   "Edge 'supports C15-C18 (confirmed ...)': 'confirmed' has no stated source; argument-map.md puts C17 in the same pillar (P1) as C01, and C03's node calls C17 'same pillar'. Say 'supports C15, C16, C18; same pillar as C17' or give the confirmation source."
+  ],
+  "edge_c01_c02": "C01's 'C02 sibling, no edge' is the better-supported reading; C02's 'depends on C01 (the typed plan holds the hierarchy)' should change. C02's counted evidence is about trained hierarchical generators (its own qualifier: 'trained models only'), none of which uses a typed LLM plan, so C02's truth does not rest on C01's evidence or conclusion; and C01's clauses do not use C02. That MGL plans carry the hierarchy in this system is a design fact, not an inferential dependency. Recommend both nodes say: 'C01 and C02: same pillar (P1), no inferential edge; in MidiGenesis the typed plan carries the hierarchy (design).'"
+ },
+ "claim_wording": {
+  "claim": "C01",
+  "revised_claim_current_issue": "revised_claim (lit/C01.json) contradicts the node's two-clause final claim and does not mention NotaGen or GAD; its counterargument field also omits both.",
+  "proposed_r1_contrary_bearing": "A domain-trained single-stage model conditioned on explicit coarse labels (period, composer, instrumentation) follows them close to the classifier ceiling, so the attribute-layer advantage is shown only against prompted general LLMs, not against trained models.",
+  "proposed_r3_revised_text": "Because LLM outputs vary across runs in practice, in symbolic music even with the reasoning held fixed and, for hosted text and code tasks, even at temperature 0 and fixed seed; that a seeded compiler keeps the realisation of a given plan repeatable is a design property tested in X1, not a literature finding.",
+  "proposed_node_qualifier": "general-purpose LLMs; symbolic output; one comparison (MuseCoco, 21 prompts, GPT-4 web UI); no published compiler test; R3's music link is one 11-run example with unstated settings; X1: one build, input, seed, machine."
+ },
+ "claims": [
+  {"id": "C01", "comment": "Round 3: Music Atelier (R3), Composer's Assistant and MusIAC (R4) count; NotaGen's contrary bearing is misdescribed (it is attribute-conditioned) and belongs with Text2midi in the claim-level counterargument; GAD is a valid R2 contrary but the post-generation-validation rebuttal holds only for blind resampling. Add music_domain to the revision-3 entries (NotaGen true, GAD false, Music Atelier true, Composer's Assistant true, MusIAC true, Yuan false). Fix Music Atelier's Sec 4.1 page (p.4). Align revised_claim with the node; C02 should drop its 'depends on C01' edge."}
+ ],
+ "totals": {"links_reviewed": 3, "supports": 3, "partial": 0, "contrary_entries_reviewed": 2, "directness_changed": ["C01-R1 NotaGen contrary: indirect -> direct (measured on symbolic music; contrary entries are not counted)"], "directness_confirmed": ["C01-R3 Yuan et al. indirect (relabel agreed)", "C01-R3 Music Atelier direct", "C01-R4 Composer's Assistant direct", "C01-R4 MusIAC direct", "C01-R2 GAD contrary indirect"]}
+}

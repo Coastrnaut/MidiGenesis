@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 
 namespace mg::gen {
@@ -54,7 +55,10 @@ struct ComposeRequest {
 
 struct ComposeReport {
     std::vector<std::string> notes;          // human-readable decisions
-    std::map<std::string, std::string> engines;  // track name -> strategy id
+    std::map<std::string, std::string> engines;  // track name -> strategy id (the requested engine)
+    // MG-636: sections written by a fallback engine (or left silent) because the requested engine failed there.
+    struct Fallback { std::string track, section; EngineFallback detail; };
+    std::vector<Fallback> fallbacks;
 };
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report = nullptr);

@@ -1,0 +1,272 @@
+{
+ "reviewer": "independent-review-round4-C18",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of commit 027a7709 for C18 (RP-106..RP-109, RP-135): the nine revision-3 contrary merges from red team RP-155 (Siedenburg and Mullensiefen 2017; Ren et al. 2017; Wang et al. 2025; Zamani et al. 2019; Kamehkhosh et al. 2019; Flexer 2014; Flexer and Lallai 2019; Daikoku et al. 2020; Tevet and Berant 2021), the rewritten Savage and Atkinson finding, Baker partial, Choi et al. published version, the Sturm direct and Batlle-Roca and Neto 2024 indirect relabels, application of review-round3-C18, the red-team answers, reason why-tests, provenance of revision>=3 links, and argument-nodes/C18.md. Sorts after review-round3-*, so its entries override earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (6 DOIs incl. published Zamani 10.1145/3344257), DataCite (5 Zenodo/arXiv DOIs) and OpenAlex with bearer header (10 IDs resolved; later search calls returned 429 daily_budget, so the R3 no-direct spot check used Crossref). Every cited PDF in C:/GIT/MidiGenesis/docs/pdf rehashed with sha256sum: all 13 contrary/link files and the 6 other revision-3 link files match their records (Neto 2024 ax-2408.04383.pdf 319472bc... also matches). Text via pdftotext -layout (Ren Table 1 also -raw); every locator read by the reviewer. Counts recomputed in memory with tools/integrate.py logic (no files written): before this review R1 5/3, R2 3/1, R3 4/1, R4 5/5, which contradict the C18.json notes (R2 4/2, R3 4/0, R4 5/4) because the older review labels override the lead's relabels and Savage's round-3 'partly' blocked counting; this review's link entries fix that.",
+ "links": [
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.5281/zenodo.1417134",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (DataCite 10.5281/zenodo.1417134 HasVersion 1417135, Savage and Atkinson 2015; OpenAlex W2407295718 recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: savage2015-ismir-tunefamily.pdf sha256 3b079a10... recomputed, matches; Abstract p. 162, Sec 4.2 p. 166 (r = .83, J = 1 and .64), Sec 4.3 p. 167 (26/26 nearest neighbour, 22/26 significance criterion, family 2 split, false-positive rate somewhat high) re-read",
+   "notes": "Rewritten finding now matches the source and carries the in-sample caveat; countable. This entry overrides the round-3 'partly' (which kept it uncounted in integrate.py). Direct only in the symbolic-detection sense: oral-transmission variants, not planned cross-track reuse (limitations say so). Minor: 'false positives somewhat high' sits in Sec 4.3/5 on p. 167; locator acceptable."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1080/09298215.2024.2423610",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (prior rounds; arXiv 2408.04383 cache ax-2408.04383.pdf sha256 319472bc... recomputed, matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: Sec 6 (t(19) = 5.012, d = 1.79) and Sec 7 (17% vs 9% random) re-read",
+   "notes": "Directness restated as indirect under the C18 rule (audio descriptors; R3 is not an audio reason) so integrate.py picks up the lead's relabel; review-5 still said direct, so the matrix showed R3 1 direct. Entailment 'can be encoded as constraints' overstates: the study measures regularities, it does not encode constraints; reword to 'can be measured against random orders'."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "arxiv:2407.14364",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (prior rounds; ISMIR 2024 footer in arXiv v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: batlleroca2024-2407.14364v1.pdf sha256 972c0678... recomputed, matches",
+   "notes": "Relabel to indirect accepted (audio, exact copies only; R4 not an audio reason). Restated here because the round-2 re-review label 'direct' otherwise overrides the C18.json relabel in integrate.py (matrix currently shows R4 5/5)."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.5920/jcms.950",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref 10.5920/jcms.950, JCMS 5(1), 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (finding field accurate; the argument_note and node overstate detection, see notes)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: jcms2021-sturm-ai-challenge.pdf sha256 4393d206... recomputed; Sec 2.2, Table 2 caption, Sec 4.1 (3745), Sec 4.2 (tools; four Brosna whole-step, mode-change copies) re-read",
+   "notes": "Direct relabel accepted (generated symbolic tunes). The record's finding is acceptable, but the argument_note's 'catching seven copies, four transposed by a whole step with a change of mode' is wrong in effect: of the four whole-step mode-changed Brosna copies, 3745 (Jolly Joker) was detected by no judge (Sec 4.1) and 98 only in the third stage after rating (Table 2 caption); only 4589 and 6951 were caught at screening. So transformed copies largely evaded tool-assisted expert screening: stronger evidence for the limit, weaker for 'screens catch transposed copies'. Countable: the finding field is accurate; fix the argument_note and node wording."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C18-R1",
+   "work_key": "doi:10.3389/fpsyg.2017.00639",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref: Frontiers in Psychology 8:639, 2017-04-26, Siedenburg; Mullensiefen; OpenAlex W2609421907)",
+   "locator_checked": "yes (siedenburg2017-fpsyg-timbre-similarity.pdf sha256 5314e45e... matches; Abstract, Sec 4.1 Table 1, Sec 4.2 Table 2, Sec 4.3, Sec 5 read)",
+   "accurate": "partly",
+   "notes": "Numbers right (137,339 online, 648 lab; sparse TT+MFCC N4 R2 0.29 train, 0.14 novel; up to 0.52 with genre and date). Fixes: (1) locator section numbers are wrong: Tables 1-2 and genre/date are Sec 4.1-4.3, discussion Sec 5 (record says Sec 3.1-3.3, Sec 4). (2) clips were jazz, rock, pop and hip-hop, not '16 short pop clips'. (3) 'explain only about 15% of listeners' judgements' should read 'about 14-16% of the variance in similarity sortings'. (4) Bearing is valid but indirect and bounded: 0.4-0.8 s clips across four genres, where genre explains most variance; it shows timbre descriptors poorly predict perceived similarity of short clips, not anything about album-length listening. Valid contrary for R1's perception gap."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.5281/zenodo.1417105",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (DataCite 10.5281/zenodo.1417105, Ren; Koops; Volk; Swierstra, ISMIR 2017; OpenAlex W2769788077)",
+   "locator_checked": "yes (zenodo-1417105.pdf sha256 8e4c7c82... matches; Abstract, Sec 3.1-3.4, Tables 1-2, Fig. 6, Sec 4 read)",
+   "accurate": "no (range misreported)",
+   "notes": "Table 1 (Sec 3.2, not Sec 4) lists ten MIREX algorithms with boundary F1 0.149-0.815, not 'about 0.15 to 0.48': SIACFP reached F1 0.815 (P .819, R .82) and was 'overall the best'; the mean 0.355 includes it. The red team's '0.15-0.48' omitted the best algorithm and the maintainer copied it. Also omitted: on MTC-ANN (folk tune families, patterns shared across songs in one family) F1 was 0.26-0.61 (Table 2), the setting closest to R2. Data: three MIREX pieces only, quarter-note boundary tolerance. Corrected finding: 'Ten pattern-discovery algorithms produced orders of magnitude more patterns than annotators and disagreed with each other; on three MIREX pieces boundary F1 ranged 0.15-0.82 (one algorithm far ahead), on 360 folk songs in 26 tune families 0.26-0.61, and fusion did not beat the best single algorithm (PPA F1 0.360 and 0.534).' Bearing stays valid but weaker: error is large and algorithm-dependent, not uniformly low."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.5334/tismir.250",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref: TISMIR 8(1):353-371, 2025-09-18, Wang; Kuo; Su; OpenAlex W4414334851)",
+   "locator_checked": "yes (wang2025-tismir-motif-discovery.pdf sha256 654b585c... matches; Sec 5.3 Table 4, Sec 5.4 Table 5, Sec 5.5 Table 6 read)",
+   "accurate": "partly",
+   "notes": "F1 0.676/0.372/0.276 and oracle 0.789/0.468/0.400 correct (BPS-Motif, CSA + MidiBERT with MI). But '13,365.5 motifs per piece' is SIATEC only, under oracle motif-note identification; the compact CSA algorithm used by the best system returned 27.3 against 8.2 annotated (JKU-PDD: 15.6-43.2 vs 4.6), and the authors note precision was not much affected by SIATEC's extra outputs. So 'plain repeated-pattern discovery returned 13,365.5' and the argument_note's 'thousands of candidates per piece' overstate over-generation; write 'SIATEC returned about 13,000 candidates per movement, compact CSA about 27, against 8.2 annotated'. Single composer (Beethoven), within-piece. Valid but mixed contrary."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.48550/arxiv.1810.01520",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (DataCite arXiv DOI; published version Crossref 10.1145/3344257, ACM TIST 10(5), 2019; OpenAlex W2974397365). Record should carry the published DOI 10.1145/3344257 (keep work_key).",
+   "locator_checked": "yes (arxiv-1810.01520.pdf sha256 f3398ea3... matches; Abstract, Sec 1, Sec 3 result bullets, Sec 7 read)",
+   "accurate": "partly (numbers right; bearing misreads the seed result)",
+   "notes": "113 teams, 1,228 runs, R-precision 0.2241, MF/neighbourhood/learning-to-rank ensembles: correct. But the authors explain the random-vs-first-seed result by adjacent tracks sharing genre, artist and album, i.e. local similarity between neighbours, which is itself an order regularity (redundant neighbours), not evidence that 'order adds little signal'. And R-precision is order-invariant, so the challenge could not reward order at all (the limitation the record states). Corrected bearing: 'The winning systems ignored order, but the benchmark metric was order-invariant, so it does not test order; the seed result suggests neighbouring tracks are similar, not that order is uninformative.' Weak contrary at most; remove 'sequential seeds helped less than random ones' from the R3 argument_note as a contrary point. The intro sentence citing Tintarev et al. (little evidence order matters to users) is second-hand."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1007/s11257-019-09237-4",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref: UMUAI 30(2):285-322, online 2019-05-22, Kamehkhosh; Bonnin; Jannach; OpenAlex W2945438668)",
+   "locator_checked": "yes (kamehkhosh2019-umuai-playlist-creation.pdf sha256 ee14739d... matches; Sec 5 RQ4 and Table 4 p. 310, Sec 6 read)",
+   "accurate": "yes",
+   "notes": "Borda values and ranks correct; one third reordered tracks (p. 310) and the authors read order as important for that third. Locator fix: there is no Sec 7; the reordering remark is in Sec 5 (RQ4) p. 310 and repeated in Sec 6. Valid, mixed contrary (stated importance, mostly students)."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.5281/zenodo.1416970",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (DataCite 10.5281/zenodo.1416970, Flexer, ISMIR 2014; OpenAlex W2293132876)",
+   "locator_checked": "yes (zenodo-1416970-flexer14.pdf sha256 5ecdcd59... matches; Abstract, Sec 4.1 Table 1, Sec 4.2 Fig. 2 and Table 3 read)",
+   "accurate": "yes",
+   "notes": "r 0.37-0.43 (AMS 2006) and upper bound reached in 2009 correct. Bearing overreaches: it concerns general 'sounds similar' judgements of audio, not near-duplicate or copy detection, so it caps the validity of a diversity/redundancy reading of a screen, not of Choi-style duplicate detection against known versions. Reword bearing accordingly. Valid contrary."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.5281/zenodo.3527852",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (DataCite 10.5281/zenodo.3527852, IsPartOf ISMIR community, Flexer; Lallai 2019; OpenAlex W2989673982)",
+   "locator_checked": "yes (zenodo-3527852.pdf sha256 20c938a4... matches; Sec 4, Tables 1-4 read)",
+   "accurate": "yes",
+   "notes": "Inter-rater 0.73/0.75 (MIREX 0.40), intra-rater 0.80, genre a major factor: correct. Locator nit: intra-rater is Table 4, not Tables 1-3. Pilot (six raters, 75 pairs). Valid, mixed contrary."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.31234/osf.io/76fmq",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref posted-content 2020-07-13; OpenAlex W3160765307). Author list order and one surname differ from Crossref (Crossref: Daikoku, Ding, Sanne, Benetos, Wood, Shimozono, Fujii, Savage; PDF spells Shimizono); record the Crossref order.",
+   "locator_checked": "yes (daikoku2020-psyarxiv-similarity-agreement.pdf sha256 1e1b6dc0... matches; Abstract, Sec 4.1 Fig. 2, Sec 4.2, Sec 5-6 read)",
+   "accurate": "partly (scope dropped)",
+   "notes": "62 participants, 30 songs, human-automated r < .2 correct. But 'human methods agreed moderately' should give the number (mean pairwise kappa .29, 'fair'), and the study is cross-cultural (30 traditional songs from Lomax's Cantometrics tape, two audio algorithms, one Musly-type timbral); the authors limit the conclusion to global samples and cite substantial human-automated agreement for mood in pop music. Bearing and argument_note must keep that scope: 'in a cross-cultural sample of 30 traditional songs, two audio similarity algorithms correlated with human ratings below r .2'. Valid but narrower contrary."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.18653/v1/2021.eacl-main.25",
+   "reviewer": "independent-review-round4-C18",
+   "identity": "ok (Crossref: EACL 2021 pp. 326-346, Tevet; Berant; OpenAlex W3015962271)",
+   "locator_checked": "yes (tevet2021-eacl-diversity-eval.pdf sha256 6c0818ed... matches; Sec 6.4 conTest, Table 4 read)",
+   "accurate": "yes",
+   "notes": "Values correct (distinct-n 0.57/0.34/0.33; sent-BERT up to 0.77; absHDS 0.85/0.63/0.78). Locator fix: conTest results are Sec 6.4 (Sec 5 is the diversity-to-similarity reduction). Text, by analogy; it bears on certifying diversity, which revised R4 already disclaims, so it adds little. Valid but marginal contrary."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C18-R1",
+   "countable_links": 5,
+   "direct_links": 3,
+   "comment": "Unchanged: Kell and Tzanetakis, Flexer 2007 (indirect), Mandel, Nasrullah, Flexer and Schnitzer 2009 (direct only under the R1-audio rule). For the claim (a MIDI plan) 0 direct. Why test: the revised text ends by conceding the palette constraint is 'not an empirically grounded coherence device', so 'claim, because R1' is half a counter-reason. It passes only in the claim's own narrow sense ('a measurable counterpart exists in real collections'). Fix: move the concession to argument_note/qualifier and keep the reason text to the measurable property; or, if a symbolic counterpart (instrument-program consistency within albums/artists in symbolic corpora) can be found, replace R1. If neither, the claim stands on 3 real reasons with R1 as a motivating qualifier (3-5 is within the bounds)."
+  },
+  {
+   "id": "C18-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Meredith (indirect), Krause (indirect), Janssen (direct), Savage and Atkinson (direct, now countable via this review). Baker partial (qualifier). Passes why: a plan-level check compares tracks against a known source motif, which is closer to the known-tune-family setting (Janssen, Savage) than to open discovery; Ren and Wang bear on open discovery and false positives. Ren contrary misreported (F1 up to 0.815), Wang over-generation overstated."
+  },
+  {
+   "id": "C18-R3",
+   "countable_links": 4,
+   "direct_links": 0,
+   "comment": "Neto 2024 (relabelled indirect via this review), Bittner, Neto 2025, Schweiger: all indirect. No direct study; my 2 Crossref spot queries found none either (OpenAlex budget exhausted, 429). Passes why narrowly: it supports 'order properties can be measured against shuffle baselines', not that any order target matters. Zamani bearing must be corrected (order-invariant metric; seed result implies neighbour similarity), which weakens one of the five contraries."
+  },
+  {
+   "id": "C18-R4",
+   "countable_links": 5,
+   "direct_links": 4,
+   "comment": "Yin, SSIMuse, Choi, Sturm (direct), Batlle-Roca (indirect via this review). Passes why for the narrowed text. Sturm argument_note overstates detection of transposed copies (3745 caught by no judge, 98 only after rating)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C18-R1",
+   "verdict": "follows; one figure loose",
+   "comment": "Names Flexer 2007 and 2009 separately (round-3 fix applied). Change 'explain only about 15% of listeners' similarity judgements on new clips' to 'about 14-16% of the variance in similarity sortings of sub-second clips'. Drop 'pending re-review' for Siedenburg (now reviewed: valid, partly accurate)."
+  },
+  {
+   "reason": "C18-R2",
+   "verdict": "follows; contrary numbers overstated",
+   "comment": "Round-3 fixes applied (Savage wording, Baker as qualifier, no album-level study). Replace 'thousands of candidates per piece against about eight annotated' with 'one algorithm (SIATEC) about 13,000 candidates per movement, the compact one about 27, against about eight annotated'; add that Ren et al.'s algorithms ranged F1 0.15-0.82 on MIREX and 0.26-0.61 inside folk tune families, so error is large and algorithm-dependent rather than uniformly low. Add that a plan-level checker compares against a known source motif, which matches the known-family setting better than open discovery; its false-positive rate on independent tracks stays unmeasured (honest answer to the red team's must_answer)."
+  },
+  {
+   "reason": "C18-R3",
+   "verdict": "follows; one contrary misread",
+   "comment": "Round-3 fixes applied (Schweiger main result and shuffle caveat, Neto 2025 effect .018, Vall's limit, 0 direct stated). Replace 'order-agnostic methods won the largest playlist benchmark and sequential seeds helped less than random ones (Zamani et al.)' with 'the largest playlist benchmark used an order-invariant metric, so its order-agnostic winners do not test order (Zamani et al.)'. Drop 'pending re-review'."
+  },
+  {
+   "reason": "C18-R4",
+   "verdict": "partly follows; Sturm overstated, Daikoku unscoped",
+   "comment": "Replace 'catching seven copies, four transposed by a whole step with a change of mode' with 'seven copies were found, but of four whole-step, mode-changed copies one was caught by no judge and one only after rating'. Scope Daikoku: 'in a cross-cultural sample of 30 traditional songs, two audio algorithms correlated with human ratings below r .2'. Flexer 2014 concerns general similarity, not copy detection: present it as a limit on reading a passing screen as diversity. Drop 'all merged pending re-review'."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C18-R3",
+   "verdict": "adequate",
+   "comment": "9 log lines (search-log-C18.jsonl lines 29-37): 3 OpenAlex 429, 3 Crossref (60 screened), 3 DataCite (39). 99 records, so 'about 95' should read 99. Reviewer spot check: 2 further Crossref queries ('album track order generated music symbolic', 'automatic album sequencing music tracks order'), 30 records, none symbolic or generation track-order. 'None found' stands."
+  }
+ ],
+ "redteam_answer_review": {
+  "verdict": "all findings answered, mostly by concession; two answers rest on red-team numbers that are wrong",
+  "items": [
+   "R1 must_answer, cherry-picking (Flexer 2007/2009 entailments) and directness dispute: answered (entailments reworded, 0 direct for the MIDI claim stated). Remaining issue: status 'conceded ...' is not a schema status and integrate.py will still print R1 as OK with 5 verified; set status 'narrowed' and say in the reason note that R1 is a motivating counterpart only.",
+   "R2 must_answer (false-positive rate): conceded as unmeasured; acceptable. But the answer imports the red team's Ren 'F1 0.15-0.48' (actual 0.15-0.82) and Wang 'thousands of candidates' (SIATEC only; CSA 27.3) without checking; correct both. Meredith and Baker entailments reworded; Savage in-sample stated; paywalled perception leads recorded in gaps.",
+   "R3 must_answer (does a listener notice order?): conceded ('nothing shows a listener would notice them'); acceptable. Zamani is answered as if it opposed order; on reading it is a weak contrary (order-invariant metric). Neto 2024 'most album orders not predicted' now in limitations. Tang and Chiu 2026 recorded as unread.",
+   "R4 must_answer (threshold calibration vs intended reuse): conceded ('cannot tell intended reuse from redundancy'); acceptable. Yin limitations, Choi and Sturm entailments, Batlle-Roca relabel all applied. Flexer and Grill 2016 recorded as unread.",
+   "Claim-level: claim narrowed to an unimplemented design, 'retaining diversity' dropped, RQ19 deferred corrected: answered. Blindness lapse disclosed (CL-04): acceptable as recorded."
+  ]
+ },
+ "round3_application_review": {
+  "applied": [
+   "Savage finding and locator",
+   "Baker partial as qualifier",
+   "Schweiger main result and shuffle caveat",
+   "Neto 2025 effect size",
+   "Vall bearing (two readings)",
+   "Choi published DOI, locator and cache",
+   "Sturm stage-3 note and both judge counts",
+   "R4 text to similarity screening",
+   "R3 text",
+   "R1 note names Flexer years",
+   "node: Neto 2025 not cited for transitions, 'pending Vall' dropped, album plan unimplemented, RQ19 deferred, diversity dropped, 'similarity-based duplication thresholds'"
+  ],
+  "not_applied_or_incomplete": [
+   "Directness relabels of Neto 2024 and Batlle-Roca were written only into C18.json; integrate.py takes review directness first, so they did not reach the matrix (fixed by this review's link entries).",
+   "Savage remained uncounted because round-3 recorded finding_accurate 'partly' (fixed by this review's entry).",
+   "Edges to C15 and C13 still unreciprocated (C15.md and C13.md contain no C18 edge); marked proposed, which is honest but unresolved.",
+   "claim-evidence-matrix.csv is stale (13 C18 rows; Flexer-Schnitzer, Savage, Baker, Schweiger, Choi, Sturm missing): rerun tools/integrate.py after this review."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "ok for links, one contrary gap",
+  "comment": "All 9 revision>=3 links have source_url (or cache_source_url) and cache_sha256, and every hash matches docs/pdf. Choi source_url 'https://zenodo.org/records/17811316 (file 000005.pdf)' carries a parenthetical; use 'https://zenodo.org/records/17811316/files/000005.pdf'. The revision-3 contrary entry zenodo:1415721 (Kim et al.) has no source_url or cache_sha256 field (hash only inside the locator text; cached file is kim2006-album-effect-zenodo1415722.pdf, a version DOI different from the work_key); add both. R1 round-1 links lack music_domain."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C18.md",
+  "word_count": "275 by wc -w including the heading, 265 without: at the limit, passes.",
+  "follows_from_counted_links": "yes after this review (Savage counted); mostly in wording",
+  "experiments": "X6 (motif_recurrence invariant, lower after shuffle in 24/24, experiments.md line 110) and RQ18 blocked / RQ19 deferred (preregistration.json) match.",
+  "issues": [
+   "Warrant R2 attributes 'near annotator level only inside known tune families' to Janssen, Savage, Meredith and Krause; only Janssen measures annotator level, and Krause is opera audio. Write '(Janssen; Savage; weaker: Meredith; Krause on opera audio)'.",
+   "Warrant R3 lists Bittner among 'regularities against shuffles'; Bittner shows a checkable transition objective, not a regularity against shuffles.",
+   "Warrant R4 'screens catch near-verbatim copies' is right for Yin, Choi and Batlle-Roca; Sturm shows transformed copies mostly evaded expert screening. Say so in Qualifiers.",
+   "Qualifiers: 'Daikoku 2020, pending re-review' is stale; scope it to a cross-cultural sample of traditional songs.",
+   "Edges: C01 enables C18, C03 and C17 support C18, C16 calls C18 a sibling, C19 relates to C18 (proposed): consistent. 'related to C15' and 'qualified by C13' are not reciprocated in C15.md or C13.md; keep 'proposed' until the lead adds them or drop them.",
+   "Counterargument honest and conceded; R1's concession should be stated as 'R1 motivates, does not support, a palette constraint'."
+  ]
+ },
+ "claims": [
+  {
+   "id": "C18",
+   "comment": "Round 4: nine red-team contraries verified (identity, hashes, locators). Ren et al. finding wrong (F1 up to 0.815), Zamani bearing misread, Siedenburg locators and clip genres wrong, Wang over-generation and Daikoku scope overstated, Kamehkhosh and Tevet locators off; Flexer 2014, Flexer-Lallai accurate. Savage now countable; Neto 2024 and Batlle-Roca restated indirect so the matrix matches the lead's rule. Counts R1 5/3 (0 direct for the MIDI claim), R2 4/2, R3 4/0, R4 5/4. R1 fails the why test as a support and should be rewritten as a measurable counterpart or demoted; Sturm detection of transposed copies overstated in the argument note."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 4,
+  "supports": 4,
+  "partial": 0,
+  "contrary_entries_reviewed": 9,
+  "contrary_accurate": {
+   "yes": 4,
+   "partly": 4,
+   "no": 1
+  },
+  "directness_changed": [
+   "C18-R3 Neto et al. 2024 direct -> indirect (restated for integrate.py)",
+   "C18-R4 Batlle-Roca et al. direct -> indirect (restated for integrate.py)"
+  ],
+  "finding_corrections_required": [
+   "C18-R2 contrary Ren et al. 2017 (F1 range)",
+   "C18-R3 contrary Zamani et al. bearing",
+   "C18-R1 contrary Siedenburg locators and genres",
+   "C18-R2 contrary Wang et al. candidate counts",
+   "C18-R4 contrary Daikoku scope",
+   "C18-R4 argument_note Sturm detection"
+  ]
+ }
+}
