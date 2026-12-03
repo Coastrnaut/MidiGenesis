@@ -1,0 +1,7 @@
+# MG-613 red phase 2026-12-03T00:02:44-05:00 rev 37ce0575
+$ python -I scripts/round5_research_check.py
+ERROR cannot read input: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-7\\docs\\round5\\research\\song-craft-register.md'
+exit=2
+$ python -I scripts/round5_research_check.py --self-test
+ERROR cannot read input: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-7\\docs\\round5\\research\\song-craft-register.md'
+exit=2
