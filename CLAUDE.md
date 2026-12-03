@@ -116,7 +116,10 @@ Generic requirements.md items: product-facing names (CLI commands, MCP tools, di
 constitution-mandated constraints (Qt-free core, `python -I`) are not implementation details; internal function or
 class names in a spec are.
 
-## Research lead (owner, 2026-12-02)
+## Research lead (owner, 2026-12-02; this section is owned by the research session)
+- Section ownership (owner, 2026-12-03): CLAUDE.md serves both sessions. The research session edits only this
+  section; engineering edits every other section. Each change is a small commit touching CLAUDE.md alone, reaching
+  main between gates. A change needed in the other side's section goes to that session as a message.
 - A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)
   uses MidiGenesis to make strong songs and albums as MIDI. It develops strategies and plans for engineering to
   implement, including the full-song and album production strategy with Claude and Qwen.
@@ -128,6 +131,10 @@ class names in a spec are.
   provider budget without a new owner-approved cap, and leaves in-flight engineering files and LM Studio runs alone.
 - Blind A/B listening: randomized order, answer key kept outside the listening folder, metrics treated as guards
   rather than quality judgements.
+- Keep research agent slots full (owner, 2026-12-03): run every independent research ledger feature in parallel
+  (one agent per claim, disjoint files), refill at every agent notification, and never sit idle while
+  `docs/lab/paper/ledger.json` has open features. Doc-only research agents are not bound by the engineering
+  build-slot cap.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
