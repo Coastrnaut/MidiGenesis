@@ -12,3 +12,4 @@ aaai:AAAI88-009,An Analysis of Time-Dependent Planning,1988,full_text,include,An
 doi:10.52202/085713-4082,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,Termination failure modes,C12-R4
 arxiv:2406.18665,RouteLLM,2024,title,exclude,"Cost routing, does not address reservation or caps",C12-R1
 title:Demers-Keshav-Shenker-1989-fair-queueing,Analysis and simulation of a fair queueing algorithm,1989,title,exclude,Full text not retrieved; Sheng et al. cover fair queueing for LLMs,C12-R2
+arxiv:2401.00588,Fairness in Serving Large Language Models (OSDI 2024),2024,full_text,include,revision 2: published venue recorded,C12-R2

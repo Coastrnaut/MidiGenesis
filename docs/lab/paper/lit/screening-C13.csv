@@ -10,3 +10,7 @@ arxiv:1611.02796,Sequence Tutor,2017,full_text,include,Rule-only RL departs from
 arxiv:2108.13264,Deep RL at the Edge of the Statistical Precipice,2021,full_text,include,Point estimates mislead,C13-R4
 doi:10.1136/bmj.b2393,Multiple imputation for missing data: potential and pitfalls,2009,full_text,include,Complete-case bias; MAR untestable,C13-R4;C14-R4
 title:Sturm-2014-MIR-horse,A simple method to determine if a MIR system is a horse,2014,title,exclude,No lawful full text located in time,C13-R1
+arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,contrary: metrics consistent with listening test,C13-R1 (contrary)
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,exclude,revision 2: encoding effect mediated by trained models; why test fails,C13-R2
+doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,exclude,revision 2: finite policy sets result contrary to transfer; moved to contrary,C13-R3
+doi:10.21437/Interspeech.2019-2219,Frechet Audio Distance,2019,title,exclude,"audio, not read; lead only",C13-R1

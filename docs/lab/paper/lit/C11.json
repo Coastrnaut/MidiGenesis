@@ -1,7 +1,7 @@
 {
  "claim": "C11",
  "claim_text": "A provider-neutral layer enables scoped local-versus-remote comparison.",
- "revised_claim": "A provider-neutral layer with a common task contract, per-provider capability checks, cost/latency logging and separated failure categories makes local-versus-remote comparisons more interpretable, but the common prompt and format can themselves favour some models, provider-reported usage can be unreliable, and conclusions stay scoped to pinned model versions.",
+ "revised_claim": "Design rationale, not an empirical finding: no study found evaluates a provider-neutral layer itself. The cited work motivates its parts: a common task contract, per-provider capability checks, cost/latency logging and separated failure categories should make local-versus-remote comparisons more interpretable, but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable), provider-reported usage can be unreliable, token counts are not comparable across tokenizers, and conclusions stay scoped to pinned model versions.",
  "reasons": [
   {
    "id": "C11-R1",
@@ -43,13 +43,15 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Sec 3.1, Table 1",
-     "finding": "Two common prompt styles changed scores by over 20 points for some models and changed which style was best per model; independent implementations of the same benchmark reorder models.",
+     "finding": "Two common prompt styles changed scores by over 20 points for some models (e.g. Mixtral on ARC 56.7 vs 81.3) and changed which style was best per model (Sec 3, Table 1). The paper also reports, citing Fourrier et al. (not peer-reviewed), that independent implementations of the same benchmark reorder models; that part is secondary.",
      "entailment": "Integration details are a confound that a shared contract must fix.",
      "context": "ARC and MMLU across open LMs.",
      "limitations": "Preprint.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e"
+     "cache_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
+     "revision": 2,
+     "change": "reordering claim attributed as a secondary report (reviewer)"
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -64,13 +66,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 6 (root causes 1-2)",
-     "finding": "Non-standard, re-implemented evaluation scripts and modified benchmark subsets made agent results incomparable across developers.",
+     "finding": "Non-standard, re-implemented evaluation scripts and modified benchmark subsets (e.g. HumanEval problems removed or tests added by different agent papers) leave open the possibility that agent results are incomparable across developers.",
      "entailment": "Common harnesses reduce integration confounds for agentic systems.",
      "context": "HumanEval and other agent benchmarks reviewed by the authors.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Full text read is arXiv v1 (2024); the TMLR 2025 version cited by OpenAlex was not read and may renumber sections.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a"
+     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+     "revision": 2,
+     "change": "phrased as a risk; version caveat added (reviewer)"
     }
    ],
    "contrary": [
@@ -83,10 +87,18 @@
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "locator": "Table 1",
      "finding": "The same schema constraint degraded some models much more than others.",
      "bearing": "A shared format contract affects providers unequally."
+    },
+    {
+     "work_key": "doi:10.1162/tacl_a_00681",
+     "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)",
+     "locator": "Abstract; Sec 1 and Fig. 1; Sec 4 (Kendall W ranking agreement); arXiv v3 read",
+     "finding": "Across 6.5M instances, 20 LLMs and 39 tasks, semantically equivalent instruction paraphrases changed both absolute scores and model rankings; the authors argue that little can be concluded from single-instruction evaluation.",
+     "bearing": "One common task contract is itself a confound; local-versus-remote comparisons should vary the prompt wording rather than rely on a single template.",
+     "revision": 2
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment."
@@ -131,20 +143,22 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Appendix G",
-     "finding": "A provider's thinking-budget parameter acted as a guide rather than a cap and its reported thinking-token counts were up to 4.7x the visible content, so requested budgets were not reliably enforced.",
-     "entailment": "Requested controls may be silently unsupported or differently implemented, motivating explicit checks.",
+     "finding": "The authors note, citing provider documentation, that one provider's thinking budget is a guide rather than a hard cap, and report API thought-token counts up to 4.7x the visible thought text, which that provider returns as summaries.",
+     "entailment": "Shows that a budget control and its accounting can differ from what a caller assumes, which motivates per-provider checks; it does not show that budgets were unenforced.",
      "context": "Gemini 2.5 API, multi-hop QA.",
-     "limitations": "One provider; preprint.",
-     "directness": "direct",
+     "limitations": "One provider; single 2026 preprint; the ratio compares reported tokens with summarised text, so it does not measure enforcement.",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "75753e5c9cbbd0f35a805d7aa998c3712525ee72d64d6c64da3ba5dcf288e993"
+     "cache_sha256": "75753e5c9cbbd0f35a805d7aa998c3712525ee72d64d6c64da3ba5dcf288e993",
+     "revision": 2,
+     "change": "softened per reviewer: \"guide rather than a cap\" is quoted provider documentation, and the 4.7x ratio compares reported tokens with summarised visible text"
     },
     {
      "work_key": "doi:10.1162/99608f92.5317da47",
      "title": "How is ChatGPT's behavior changing over time?",
      "authors": "Lingjiao Chen; Matei Zaharia; James Zou",
      "year": 2024,
-     "venue": "Harvard Data Science Review (2024)",
+     "venue": "Harvard Data Science Review 6(2) (2024)",
      "doi": "10.1162/99608f92.5317da47",
      "arxiv": "2307.09009",
      "openalex": "W4392681182",
@@ -152,13 +166,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.5 (code generation formatting), Fig. 9",
-     "finding": "Between March and June 2023 versions, GPT-4's directly executable code fell from over 50% to 10% because responses added markdown fences despite instructions.",
+     "finding": "Between the March and June 2023 versions, GPT-4's directly executable code fell from 52.0% to 10.0%, because responses added markdown fences despite instructions (Sec 3.5, Fig. 9).",
      "entailment": "Behaviour of the same named service changed across versions, so capability assumptions need per-version checks.",
      "context": "GPT-3.5 and GPT-4 API snapshots on LeetCode and other tasks.",
-     "limitations": "Drift study of one vendor.",
+     "limitations": "Drift study of one vendor; shows behaviour drift rather than feature support, so it supports only the pinned-version clause.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f"
+     "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+     "revision": 2,
+     "change": "volume/issue added and figure stated exactly (reviewer)"
     }
    ],
    "contrary": [],
@@ -186,10 +202,12 @@
      "finding": "API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched GPT-4 accuracy with 50-98% lower cost.",
      "entailment": "Only recorded per-query cost exposes these tradeoffs between providers.",
      "context": "12 LLM APIs from 5 providers on classification/QA datasets.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Full text read is arXiv v1; the TMLR version cited by OpenAlex was not read and may renumber tables.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473"
+     "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
+     "revision": 2,
+     "change": "version caveat added (reviewer)"
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -207,10 +225,12 @@
      "finding": "Agents with substantially similar HumanEval accuracy differed in cost by almost two orders of magnitude, yet cost was not reported by the papers; simple baselines were on the accuracy-cost Pareto frontier.",
      "entailment": "Recording cost alongside accuracy changes which system looks best.",
      "context": "Code and QA agents with GPT-3.5/GPT-4.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Full text read is arXiv v1; the TMLR version cited by OpenAlex was not read and may renumber tables.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a"
+     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+     "revision": 2,
+     "change": "version caveat added (reviewer)"
     },
     {
      "work_key": "arxiv:2404.14618",
@@ -229,9 +249,11 @@
      "entailment": "Local-versus-remote tradeoffs depend on measured quality gaps and costs.",
      "context": "Instruction-following queries routed between Llama-2, GPT-3.5-turbo and FLAN-T5 pairs.",
      "limitations": "Router study; quality via BART score.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb"
+     "cache_sha256": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): \"cost\" is the share of queries sent to the large model, not recorded money or latency"
     }
    ],
    "contrary": [
@@ -248,6 +270,14 @@
      "locator": "Sec 4.9.2",
      "finding": "Per-request runtime differs with providers' hardware, software and contention, so HELM reports denoised and idealized runtimes.",
      "bearing": "Raw latency records conflate serving infrastructure with the model."
+    },
+    {
+     "work_key": "doi:10.52202/075280-1608",
+     "title": "Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)",
+     "locator": "Abstract; Sec 4; Sec 5.1 Cost; arXiv 2305.15425 read",
+     "finding": "The same text translated into different languages can differ up to 15-fold in token length for a tokenizer, the size of these premiums differs between tokenizers, and per-token pricing turns them into cost differences.",
+     "bearing": "Token counts and per-token cost records are not comparable across providers or local models with different tokenizers; normalise usage per task, not per token.",
+     "revision": 2
     }
    ],
    "note": ""
@@ -284,7 +314,7 @@
      "title": "How is ChatGPT's behavior changing over time?",
      "authors": "Lingjiao Chen; Matei Zaharia; James Zou",
      "year": 2024,
-     "venue": "Harvard Data Science Review (2024)",
+     "venue": "Harvard Data Science Review 6(2) (2024)",
      "doi": "10.1162/99608f92.5317da47",
      "arxiv": "2307.09009",
      "openalex": "W4392681182",
@@ -292,17 +322,19 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.5, Table 4",
-     "finding": "Most of GPT-4's June drop in directly executable code came from added markdown formatting; after stripping non-code text pass rates rose from 52% to 70%.",
+     "finding": "GPT-4 June 2023 produced only 10% directly executable code versus 52% for March, but after stripping non-code text June rose to 70% while March stayed at 52% (Table 4); the apparent regression was mostly a formatting failure.",
      "entailment": "Separating format failures from task failures reverses the conclusion about capability.",
      "context": "LeetCode easy problems.",
      "limitations": "One vendor.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f"
+     "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+     "revision": 2,
+     "change": "numbers corrected (reviewer): 52% is the March figure; June went from 10% to 70% after stripping"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "authors": "Zhi Rui Tam; Cheng-Kuang Wu; Yi-Lin Tsai; Chieh-Yen Lin; Hung-yi Lee; Yun-Nung Chen",
      "year": 2024,
      "venue": "Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236",
@@ -316,10 +348,12 @@
      "finding": "Parsing errors were near zero for several models and did not explain format-related accuracy gaps; where present they were fixed by a reformatting step.",
      "entailment": "Distinguishing parse/format errors from reasoning errors is necessary to attribute differences correctly.",
      "context": "GSM8K, Last Letter, classification tasks; GPT-3.5, Claude 3 Haiku, Gemini 1.5 Flash, LLaMA-3-8B.",
-     "limitations": "Text tasks.",
+     "limitations": "Text tasks. Full text read is arXiv 2408.02442 v3 (arXiv title differs); locators not re-checked in the proceedings version. Non-peer-reviewed industry rebuttals attribute the format effects to prompt and parsing choices, so the effect sizes are contested.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75"
+     "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75",
+     "revision": 2,
+     "change": "published EMNLP Industry title recorded (reviewer); locators checked against arXiv 2408.02442 v3, not the proceedings PDF"
     }
    ],
    "contrary": [
@@ -341,7 +375,7 @@
    "note": "Narrowed from \"transport vs composition\" to infrastructure/format vs task failures."
   }
  ],
- "counterargument": "Differences between a local and a remote model under one layer may reflect the layer's prompt/format choices, unequal feature support, provider accounting and run-to-run nondeterminism rather than model capability (Sclar et al. 2024; Tam et al. 2024; Tran and Kiela 2026 App. G; Atil et al.), and provider models drift over time (Chen et al. 2024).",
+ "counterargument": "Differences between a local and a remote model under one layer may reflect the layer's prompt/format choices, unequal feature support, provider accounting and run-to-run nondeterminism rather than model capability (Sclar et al. 2024; Tam et al. 2024; Tran and Kiela 2026 App. G; Atil et al.), and provider models drift over time (Chen et al. 2024). A single prompt template is itself a treatment (Mizrahi et al. TACL 2024), and token-based usage is tokenizer-dependent (Petrov et al. NeurIPS 2023).",
  "closest_work": [
   {
    "work_key": "arxiv:2509.00132",
@@ -352,5 +386,5 @@
    "how_it_compares": "Standardized multi-provider evaluation with efficiency metrics; not agentic or music-specific."
   }
  ],
- "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed."
+ "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts."
 }

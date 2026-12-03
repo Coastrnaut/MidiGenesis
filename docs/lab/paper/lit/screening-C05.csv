@@ -13,3 +13,10 @@ arxiv:2505.00212,Which Agent Causes Task Failures and When? On Automated Failure
 doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance,2024,full_text,include,contrary: format restrictions hurt reasoning,C05-R2 (contrary)
 arxiv:2402.17785,ByteComposer: a Human-like Melody Composition Method based on Language Model Agent,2024,full_text,include,closest work: music toolbox checks,closest_work
 arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,title,exclude,uses test/environment feedback; covered by Self-Debugging and Kamoi survey,C05-R3
+arxiv:2310.06770,SWE-bench: Can Language Models Resolve Real-World GitHub Issues?,2024,full_text,include,patch vs whole-file generation (Sec 5),C05-R2
+arxiv:2609.05779,Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generation for Flutter/Dart Code Models,2026,full_text,include,contrary: whole-file beats diff except local edits,C05-R2 (contrary)
+arxiv:2407.01489,Agentless: Demystifying LLM-based Software Engineering Agents,2024,full_text,exclude,asserts Search/Replace format is more reliable without a measured comparison,C05-R2
+doi:10.18653/2026.findings-emnlp.485,SWE-Edit: Rethinking Code Editing for Efficient SWE-Agent,2026,abstract,exclude,mixed: find-replace vs whole-file is a cost/reliability trade-off; only first pages obtained,C05-R2
+arxiv:2610.21073,Skip the Compressor: Coding Agents Fix More Issues When They Pick Whole Files,2026,abstract,exclude,"context selection, not edit format",C05-R2
+arxiv:2402.01030,Executable Code Actions Elicit Better LLM Agents,2024,full_text,exclude,revision 2: reviewer weak for narrowed reason; kept as contrary,C05-R2
+arxiv:2501.10868,JSONSchemaBench,2025,full_text,exclude,"revision 2: schema validity only, topical",C05-R2

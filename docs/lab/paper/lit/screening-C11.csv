@@ -15,3 +15,5 @@ arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_t
 arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,full_text,include,closest work: cross-provider music system,closest_work
 W7238670041,The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,2025,title,exclude,no open full text located in this session,C11-R2
 arxiv:2607.13080,Inference Economics of Enterprise Coding Agents: A Case Study of Cloud vs. On-Premise LLMs,2026,title,exclude,not read; flagged as lead for local-vs-cloud cost,C11-R3
+doi:10.1162/tacl_a_00681,State of What Art? A Call for Multi-Prompt LLM Evaluation,2024,full_text,include,contrary: single template brittle,C11-R1 (contrary)
+doi:10.52202/075280-1608,Language Model Tokenizers Introduce Unfairness Between Languages,2023,full_text,include,contrary: token counts tokenizer-dependent,C11-R3 (contrary)

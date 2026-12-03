@@ -1,13 +1,13 @@
 {
  "claim": "C14",
  "claim_text": "Pareto search can retain distinct tradeoffs better than an unqualified single score.",
- "revised_claim": "When objectives genuinely conflict and are few, Pareto (nondominated) search with diversity maintenance can retain distinct tradeoffs that a fixed weighted single score discards; with many objectives or non-conflicting objectives the advantage shrinks.",
+ "revised_claim": "When objectives genuinely conflict and are few, Pareto (nondominated) search with diversity maintenance can retain distinct tradeoffs that a fixed weighted-sum score discards. With many objectives most candidates become mutually nondominated (Allmendinger et al. 2022: about half of all solutions are Pareto optimal at 7 objectives on NK landscapes), so dominance alone stops discriminating; with non-conflicting objectives Pareto retention adds little; and other single-score scalarizations (e.g. Chebyshev, epsilon-constraint) can reach non-convex points, so 'single score' here means a weighted sum.",
  "reasons": [
   {
    "id": "C14-R1",
    "text": "Because objectives can conflict.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because musically relevant objectives can conflict (shown for constructed harmonization objectives and for likelihood versus music-theory rewards); whether MidiGenesis-style metrics conflict on real candidates is untested.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "doi:10.5281/zenodo.849964",
@@ -25,10 +25,12 @@
      "finding": "Defines simplicity and dissonance objectives for melody harmonization and states that some objectives are very contradictory depending on user preference, so including dissonant notes necessarily rewards one function and penalizes the other.",
      "entailment": "Music-domain example of conflicting objectives in evolutionary composition.",
      "context": "Multiobjective GA for chord changes under a given melody (SMC 2011).",
-     "limitations": "Small demonstration study without listening tests.",
-     "directness": "direct",
+     "limitations": "The conflict is constructed by design (one objective rewards the dissonance the other penalises), so it illustrates existence rather than showing that general music metrics conflict; small demonstration with a 12-participant survey (Sec 4).",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72"
+     "cache_sha256": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+     "revision": 2,
+     "change": "relabelled indirect and limitation corrected (reviewer): the conflict is built in by design, and the paper does report a 12-participant survey (Sec 4)"
     },
     {
      "work_key": "arxiv:1611.02796",
@@ -50,27 +52,6 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0"
-    },
-    {
-     "work_key": "arxiv:2407.01502",
-     "title": "AI Agents That Matter",
-     "authors": "Sayash Kapoor; Benedikt Stroebl; Zachary S. Siegel; Nitya Nadgir; Arvind Narayanan",
-     "year": 2024,
-     "venue": "arXiv preprint v1 (OpenAlex lists Transactions on Machine Learning Research 2025; that version not read)",
-     "doi": "",
-     "arxiv": "2407.01502",
-     "openalex": "W4400337927",
-     "url": "https://arxiv.org/abs/2407.01502",
-     "version": "preprint",
-     "access": "full_text",
-     "locator": "Sec 2.2 and Fig. 1 (pp. 3-4); Sec 3",
-     "finding": "Accuracy and inference cost of agents trade off; plotting both as a Pareto frontier shows simple baselines dominate costly agents and enables joint optimization.",
-     "entailment": "Evidence that quality and resource objectives conflict in LLM systems and are better shown as a frontier than a single accuracy number.",
-     "context": "LLM coding and QA agents.",
-     "limitations": "Not music; preprint v1 read.",
-     "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a"
     }
    ],
    "contrary": [
@@ -80,14 +61,31 @@
      "locator": "Sec 4.2",
      "finding": "If objectives have a joint minimizer the Pareto front is a single point and MOO adds nothing.",
      "bearing": "Conflict must be checked per objective pair; many MidiGenesis metrics may not conflict."
+    },
+    {
+     "work_key": "arxiv:2407.01502",
+     "title": "AI Agents That Matter",
+     "locator": "Sec 2.2, Fig. 1; footnote 2",
+     "finding": "Simple baselines dominated costly state-of-the-art agents on accuracy and cost, and the plotted frontier is a convex hull.",
+     "bearing": "Objectives that look competing often fail to conflict in practice; conflict must be checked on real candidates.",
+     "revision": 2
     }
    ],
-   "note": ""
+   "note": "Revision 2: narrowed (reviewer: Kapoor weak; music evidence is constructed or across training methods). Original reason: 'Because objectives can conflict.'",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2407.01502",
+     "title": "AI Agents That Matter",
+     "locator": "Sec 2.2 and Fig. 1 (pp. 3-4); Sec 3",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: the headline finding is that simple baselines dominate costly agents (little genuine conflict) and the frontier is convexified; moved to contrary."
+    }
+   ]
   },
   {
    "id": "C14-R2",
    "text": "Because nondominated selection retains alternatives.",
-   "revised_text": "Because nondominated selection returns a set of tradeoff alternatives, whereas a weighted-sum score returns one point per weighting and cannot reach non-convex parts of the Pareto front.",
+   "revised_text": "Because nondominated selection returns a set of tradeoff alternatives, whereas a weighted-sum score returns one point per weighting and cannot reach non-convex parts of the Pareto front (other scalarizations can).",
    "status": "narrowed",
    "links": [
     {
@@ -128,9 +126,11 @@
      "entailment": "Shows nondominated search delivering a set of alternatives for later human choice in music.",
      "context": "Melody harmonization GA (SMC 2011).",
      "limitations": "No comparison against a scalarised GA.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72"
+     "cache_sha256": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer)"
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -157,13 +157,29 @@
    "contrary": [
     {
      "work_key": "arxiv:2405.01480",
-     "title": "Common pitfalls...",
-     "locator": "Sec 1 (p. 3), Table 1",
-     "finding": "Evolutionary MOO scales poorly as dimensions grow.",
-     "bearing": "With ~110 metrics as objectives, nearly everything is nondominated; objectives must be few or aggregated."
+     "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
+     "locator": "Sec 2.4 \"Brief overview of alternative methods\"",
+     "finding": "Lists scalarizations designed to overcome the weighted sum's non-convex limitation, including the epsilon-constraint, reference point and Chebyshev methods.",
+     "bearing": "A single score need not be a weighted sum; some scalarizations can reach non-convex Pareto points, so the comparison holds only against weighted sums.",
+     "revision": 2
+    },
+    {
+     "work_key": "doi:10.1016/j.cor.2022.105857",
+     "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization (Allmendinger, Jaszkiewicz, Liefooghe, Tammer; Computers & Operations Research 145:105857, 2022)",
+     "locator": "Sec 3.1 Fig. 1; Sec 3.2 Eq. (1), Figs. 4-5; Sec 5 Conclusions (arXiv 2106.03275 v1 read, cache sha256 cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311)",
+     "finding": "On multi-objective NK landscapes the share of Pareto-optimal solutions grows from under 5% with 2 objectives to about 50% with 7 and over 99% with 20; in random populations of 10, more than 90% are nondominated with 6 or more objectives, so dominance loses selection pressure.",
+     "bearing": "With many metric objectives nearly every candidate is retained, so Pareto retention degenerates unless objectives are few, aggregated or paired with a strong diversity/preference method.",
+     "revision": 2
     }
    ],
-   "note": "Narrowed to the weighted-sum comparison; Das and Dennis 1997 (the classic proof) not accessible in full text, logged as abstract-level lead only."
+   "note": "Narrowed to the weighted-sum comparison; Das and Dennis 1997 (the classic proof) not accessible in full text, logged as abstract-level lead only. Revision 2: Akhter many-objective contrary removed (misread); Allmendinger et al. 2022 added for many-objective degradation and Akhter Sec 2.4 for non-weighted-sum scalarizations. Ishibuchi et al. 2008 and Purshouse and Fleming 2007 not read (no lawful full text found).",
+   "removed_contrary": [
+    {
+     "work_key": "arxiv:2405.01480",
+     "revision": 2,
+     "change": "removed: reviewer found that \"scale poorly with higher dimensions\" refers to decision/parameter dimensions, not the number of objectives"
+    }
+   ]
   },
   {
    "id": "C14-R3",
@@ -278,7 +294,7 @@
    "note": "Two works; Forrester et al. 2006 'Optimization with missing data' identified but repository PDF did not download."
   }
  ],
- "counterargument": "A carefully chosen weighted or lexicographic score with stated weights may be adequate and more interpretable; with many objectives Pareto sets become too large to inspect, and diversity filters depend on unvalidated similarity measures.",
+ "counterargument": "A carefully chosen weighted or lexicographic score with stated weights may be adequate and more interpretable, and Chebyshev or epsilon-constraint scalarizations reach non-convex points with a single score. With ~100 metrics almost every candidate is nondominated (Allmendinger et al. 2022), so Pareto retention degenerates unless objectives are few; and diversity filters depend on unvalidated similarity measures.",
  "closest_work": [
   {
    "work_key": "doi:10.5281/zenodo.849964",
@@ -289,5 +305,5 @@
    "how_it_compares": "Illumination over a feature grid; MidiGenesis uses nondominated ranking plus similarity filtering rather than a fixed grid."
   }
  ],
- "gaps": "NSGA-II (Deb et al. 2002), Das and Dennis 1997 and Scirea et al. MetaCompose not read in lawful full text; no study compares Pareto vs scalar ranking for symbolic music candidates; many-objective degradation (Ishibuchi et al.) only via Akhter et al."
+ "gaps": "NSGA-II (Deb et al. 2002), Das and Dennis 1997, Scirea et al. MetaCompose, Ishibuchi et al. 2008 and Purshouse and Fleming 2007 not read in lawful full text; no study compares Pareto vs scalar ranking for symbolic music candidates; no evidence that MidiGenesis metrics conflict on real candidates. Many-objective degradation now cited to Allmendinger et al. 2022 (read), not Akhter et al."
 }

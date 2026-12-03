@@ -67,10 +67,12 @@
      "finding": "When a small token budget is stated in the prompt, LLMs often ignore it and the real token use can exceed that of larger budgets (token elasticity).",
      "entailment": "A model asked to stay within a budget does not reliably do so, so a caller-side cap and accounting before dispatch is needed.",
      "context": "Math reasoning benchmarks with GPT-4o-mini and others.",
-     "limitations": "Concerns chain-of-thought length, not billing caps; arXiv v6 read.",
+     "limitations": "Concerns chain-of-thought length, not billing caps; arXiv v6 read. Concerns budgets stated in the prompt; the provider max_tokens parameter does bound output per call, which weakens \"not reliably bounded\" for single calls (it does not bound input size or number of calls).",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf"
+     "cache_sha256": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
+     "revision": 2,
+     "change": "limitation added (reviewer): the API max_tokens parameter does bound output per call"
     }
    ],
    "contrary": [
@@ -82,7 +84,7 @@
      "bearing": "Cost control can come from model selection rather than reservation; reservation is one of several mechanisms."
     }
    ],
-   "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed."
+   "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output."
   },
   {
    "id": "C12-R2",
@@ -95,21 +97,23 @@
      "title": "Fairness in Serving Large Language Models",
      "authors": "Ying Sheng; Shiyi Cao; Dacheng Li; Banghua Zhu; Zhuohan Li; Danyang Zhuo; Joseph E. Gonzalez; Ion Stoica",
      "year": 2024,
-     "venue": "arXiv preprint v2 (OpenAlex W4390529219 lists arXiv; proceedings version not verified)",
+     "venue": "18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 2024), pp. 965-988",
      "doi": "",
      "arxiv": "2401.00588",
      "openalex": "W4390529219",
      "url": "https://arxiv.org/abs/2401.00588",
-     "version": "preprint",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 1 (p. 1); Sec 3; Sec 5.2, Fig. 9 isolation experiment (p. 11)",
      "finding": "With first-come-first-served LLM serving, one client sending disproportionate requests degrades service for all others; the proposed Virtual Token Counter kept a well-behaved client's response time roughly unchanged while an ill-behaved client ramped past half of capacity.",
-     "entailment": "Direct evidence that per-client accounting of LLM tokens prevents one consumer from starving others.",
+     "entailment": "By transfer from server-side GPU scheduling: per-client token accounting insulated a well-behaved client from an ill-behaved one.",
      "context": "Multi-tenant LLM serving (S-LoRA based), synthetic and real traces.",
-     "limitations": "Server-side GPU scheduling, not a client application budget split across agent roles; preprint read.",
+     "limitations": "Server-side GPU scheduling, not a client application budget split across agent roles; arXiv preprint v2 read, not the OSDI proceedings PDF.",
      "directness": "indirect",
      "counterevidence": "Shows hard per-client request-per-minute limits under-utilize resources when few clients are active (Sec 2.2, p. 3).",
-     "cache_sha256": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da"
+     "cache_sha256": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da",
+     "revision": 2,
+     "change": "published OSDI 2024 version recorded (USENIX page found by web search; preprint v2 read); entailment no longer says direct"
     },
     {
      "work_key": "openalex:W2111087562",
@@ -166,10 +170,12 @@
      "finding": "The RPC design guarantees exactly-once execution only when the call returns; on an exception the procedure was invoked once or not at all and the caller is not told which; call identifiers let the callee discard retransmitted duplicates.",
      "entailment": "Establishes that uncertain failures leave execution status unknown and that duplicate suppression needs recorded identifiers, motivating no-automatic-resend.",
      "context": "Cedar RPC package at Xerox PARC.",
-     "limitations": "LLM provider APIs may not deduplicate requests as RPC callees do; MidiGenesis cannot rely on callee-side tables.",
-     "directness": "direct",
+     "limitations": "LLM provider APIs may not deduplicate requests as RPC callees do; MidiGenesis cannot rely on callee-side tables. The paper's remedy is callee-side duplicate elimination, not refusing to resend.",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "20982d07692fd62d199e2b3357f4578250c1e05808512966a3fce2a959eed8a1"
+     "cache_sha256": "20982d07692fd62d199e2b3357f4578250c1e05808512966a3fce2a959eed8a1",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): RPC transferred to HTTP LLM APIs; its own remedy is callee-side deduplication"
     },
     {
      "work_key": "doi:10.1145/568522.568525",
@@ -206,12 +212,14 @@
      "access": "full_text",
      "locator": "Sec 1 (p. 1), footnote 1",
      "finding": "Failure detection triggers retries and resends, which produce duplicate requests; correctness under retry requires idempotent services, and conservative failure detection itself causes duplicated computation.",
-     "entailment": "Shows that retry after failure duplicates work unless the operation is idempotent; LLM generation calls are billed per call and not idempotent, so resend must not be automatic.",
+     "entailment": "Retries after failure detection produce duplicate requests; if a remote LLM call is not idempotent (our premise, not the paper's finding), duplicates mean duplicate billable work.",
      "context": "Formal language and idempotence monad for cloud workflows (Azure).",
      "limitations": "Its own remedy is idempotent retry, an alternative design to refusing resend.",
      "directness": "indirect",
      "counterevidence": "Argues retry plus idempotence gives fault tolerance \"for free\", i.e. resend can be safe when operations are idempotent.",
-     "cache_sha256": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b"
+     "cache_sha256": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b",
+     "revision": 2,
+     "change": "entailment clarified (reviewer): \"LLM calls are not idempotent\" is our premise, not the paper's finding"
     }
    ],
    "contrary": [
@@ -307,7 +315,7 @@
    "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications."
   }
  ],
- "counterargument": "Predictability may come mostly from provider-side limits (max_tokens, rate limits) and from choosing cheaper models (FrugalGPT), not from client-side reservation; strict caps and no-resend can also reduce completion and availability, so predictability is bought with lower throughput.",
+ "counterargument": "Predictability may come mostly from provider-side limits (max_tokens, rate limits) and from choosing cheaper models (FrugalGPT), not from client-side reservation; strict caps and no-resend can also reduce completion and availability, so predictability is bought with lower throughput. Ramalingam and Vaswani (POPL 2013) show that idempotent retry gives fault tolerance without coordination; refusing automatic resend is one design choice, trading availability for spend safety, not the only safe one.",
  "closest_work": [
   {
    "work_key": "arxiv:2305.05176",
