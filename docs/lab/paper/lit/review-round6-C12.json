@@ -1,0 +1,427 @@
+{
+ "reviewer": "independent-review-round6-C12",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C12 (RP-082..RP-085, RP-129; red team RP-149). It covers everything changed in lit/C12.json and argument-nodes/C12.md since review-round5-C12.json was committed (de93ca54): commit a43012f3 (round-5 fixes) and the C12 part of 1d809e76 (code alignment at origin/main 753a1b38). In scope: R1 revised_text; the contrary entries arxiv:2611.26172, 2607.05316 (entailment, round5_fix) and 2604.05164 (finding caveat); the verdict_proposed relabels of links arxiv:2610.15884, url:...huang-lexiang, doi:10.1007/978-3-032-37682-4_29 (cache arxiv-2603.03116) and of the contrary cross-listings arxiv:2609.29095 and 2608.02645; argument_notes R1, R3, R4 (revision 8); the new redteam_response items for TALE (R1) and MAST (R4); the four no_direct_search strings; counterargument, gaps and wording_log; the code-alignment sentences in the R3 note, the R3 must_answer response and gaps; and the node. The file name sorts after review-round5-C12.json, so its link verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity: OpenAlex answered this round (bearer header only; HTTP 200 for all calls). Every recorded W-id of a changed entry resolves to the recorded DOI and title: W7237195458 (2611.26172), W7153279935 (2604.07931), W7167622760 (2607.05316), W7151810064 (2604.05164), W7214317934 (2609.29095), W7221791355 (2610.15884), W7172533695 (2608.02645), W7196981818 (10.52202/085713-4082). OpenAlex also resolves the two contrary entries that had no W-id: doi:10.1145/3676151.3719372 is W4410049399, and arxiv:2512.16959 is W7126208952, which maps to its ICICyTA DOI 10.1109/icicyta68677.2025.11362635. DataCite confirms the eight arXiv DOIs (titles and years). Crossref confirms 10.52202/085713-4082 (NeurIPS 38, Cemri) and 10.1007/978-3-032-37682-4_29 (LNCS, Cao, Driouich, Thomas). The cached arxiv-2603.03116.pdf carries the preprint title 'Beyond Task Completion: Revealing Corrupt Success...' by the same three authors; it is the same work. sha256 recomputed for the nine cited docs/pdf files and 2503.13657.pdf; all equal cache_sha256. Full text read by the reviewer: 2611.26172 Sec 2.3, Fig. 4 and caption, App. Table 7 (matched total caps) and Tables 8 and 10; 2604.07931 Sec 3.1-3.2 and Table 1; 2503.13657 Fig. 1 and caption, Sec 4 FC1 (p. 7) and FC3 (p. 8). Code: every code fact checked read-only with git show origin/main:<path> (origin/main a3408665): src/workspace/retry_policy.cpp, include/midigenesis/workspace/retry_policy.h, src/ai/resilience.cpp, src/ai/budget.cpp, src/ai/structured.cpp, include/midigenesis/ai/structured.h, src/ai/ai.cpp, src/ai/keyfile.cpp, include/midigenesis/ai/keyfile.h, src/qt/provider_factory.cpp, include/midigenesis/qt/provider_factory.h, src/gui/mainwindow.cpp, src/gui/queue_controls_panel.cpp, src/orchestration/agent_filters.cpp, src/orchestration/ai_activity.cpp; callers found with git grep on origin/main. Red-team answers were checked by script against every evidence, audit, negation and must_answer item of lit/redteam-C12.json (the only redteam-C12*.json file). Counts simulated read-only with tools/integrate.py load_reviews/countable, with this file included.",
+ "links": [
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.52202/085713-4082",
+   "reviewer": "independent-review-round6-C12",
+   "identity": "ok (OpenAlex W7196981818 -> 10.52202/085713-4082, 2025; Crossref: 'Why Do Multi-Agent LLM Systems Fail?', Advances in Neural Information Processing Systems 38, first author Cemri; PDF arXiv 2503.13657, NeurIPS 2025 Datasets and Benchmarks)",
+   "locator_checked": "yes (Fig. 1 and caption, p. 2; Sec 4 'The Multi-Agent System Failure Taxonomy', FC1 p. 7, FC3 p. 8)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/2503.13657.pdf (and arxiv-2503.13657.pdf) sha256 1b9e317a... matches",
+   "notes": "Re-checked because argument_note revision 8 now cites its numbers. FM-1.5 'not recognizing task completion' is 12.4% and FM-3.1 premature termination is 6.20%. Step repetition is 15.7% and no or incomplete verification 8.20%. These are prevalences over 1642 annotated traces. The categories sum to 100%, so 'of annotated multi-agent failures' is a fair reading. 12.4% is among the four largest of 14 modes. It supports 'frequent'; 'commonest' rests on False Success, not on MAST. Multi-agent frameworks, not single API calls: indirect, as before."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2610.15884",
+   "reviewer": "independent-review-round6-C12",
+   "identity": "ok (OpenAlex W7221791355 -> 10.48550/arxiv.2610.15884; DataCite title 'RetryBench: Separating Retry Permission from Recovery Outcomes in GPT Tool Use', 2026)",
+   "locator_checked": "not re-read (only verdict_proposed changed, to 'partial', matching the round-3 verdict)",
+   "finding_accurate": "not re-assessed",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2610.15884.pdf sha256 f93ed601... matches",
+   "notes": "The record no longer contradicts itself: verdict_proposed and review_status both say partial. Not counted, as in rounds 3-5."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang",
+   "reviewer": "independent-review-round6-C12",
+   "identity": "ok (round 3; USENIX OSDI 2022 PDF)",
+   "locator_checked": "not re-read (only verdict_proposed changed, to 'partial')",
+   "finding_accurate": "not re-assessed",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/usenix-osdi22-huang-metastable.pdf sha256 9d1b8fad... matches",
+   "notes": "Relabel applied; still not counted."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.1007/978-3-032-37682-4_29",
+   "reviewer": "independent-review-round6-C12",
+   "identity": "ok (Crossref: 'The Illusion of Success: Procedure-Aware Evaluation is Critical for LLM Agents', LNCS, Cao, Driouich, Thomas; DataCite 10.48550/arxiv.2603.03116, same three authors; the cached PDF is the preprint titled 'Beyond Task Completion: Revealing Corrupt Success in LLM Agents through Procedure-Aware Evaluation')",
+   "locator_checked": "not re-read (only verdict_proposed changed, to 'partial')",
+   "finding_accurate": "not re-assessed",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2603.03116.pdf sha256 40f99138... matches",
+   "notes": "Relabel applied; still not counted. Informational: the record's title is the published title and the cache is the preprint title. Note this in the entry if the bibliography prints the preprint."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2611.26172",
+   "identity": "ok (OpenAlex W7237195458; DataCite; PDF 2611.26172v1)",
+   "sha256": "match (01804e20...)",
+   "locator_checked": "yes (Sec 2.3 text and Fig. 4; App. Table 7 matched-cap comparison; Table 8; App. B pointer in Sec 2.3)",
+   "accurate": "partly: the round-5 fix mixes two baselines",
+   "directness": "direct (agree)",
+   "round5_fix_applied": "yes, with a numeric error",
+   "notes": "The entailment now reads '+8.9 pp from 1.11%', and redteam_response R1 item 0 says the same. That pairs two baselines. The +8.9 pp of Fig. 4 compares answer forcing with ordinary decoding at the same total cap of 4,216 tokens: 0.56% vs 9.44% (App. Table 7; the appendix text gives 0.6% vs 9.4%). The 1.11% is ordinary decoding at an evaluation budget of exactly 4k (Table 8). Write 'AIME at a 4.2k total cap: 0.56% to 9.44% (+8.9 pp), still far below 78.33% at 64K'. Second issue: 'recovers only part' holds for AIME but understates GPQA. There, forcing at a 4.1k cap reaches 60.27% (from 4.04%) against 78.28% for ordinary decoding at 64K (Table 7). That is about three quarters of the gap. Write 'recovers little on AIME and most on GPQA' or give both endpoints. The App. B sentence is correct: Sec 2.3 itself says prompt-stated budgets are largely ignored by untrained models."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2607.05316",
+   "identity": "ok (OpenAlex W7167622760; DataCite; PDF 2607.05316v2)",
+   "sha256": "match (2ebf04e0...)",
+   "locator_checked": "yes (round 5: Abstract, Sec 1, Sec 3, App. B.1); new cross-reference 2604.07931 Sec 3.2 read this round",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "round5_fix_applied": "yes",
+   "notes": "'cites earlier scheduling work that predicted length with nonlinear methods' matches the paper. 2604.07931 Sec 3.2 'Output Length Prediction Evaluation' opens by evaluating prompt-only output length prediction (Table 1, prompt-only results). The cross-citation is correct."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2604.05164",
+   "identity": "ok (OpenAlex W7151810064; DataCite)",
+   "sha256": "match (44811d7c...)",
+   "locator_checked": "yes (round 5; the new sentence restates numbers verified there)",
+   "accurate": "yes",
+   "directness": "direct (agree; per-turn, not per-role)",
+   "round5_fix_applied": "yes",
+   "notes": "The Terminal-Bench caveat (38.8% vs 38.9%, 'about equal') is correct."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2609.29095",
+   "identity": "ok (OpenAlex W7214317934; DataCite)",
+   "sha256": "match (e3bad2ca...)",
+   "locator_checked": "not re-read (label change only)",
+   "accurate": "yes (round 3)",
+   "directness": "direct (agree)",
+   "round5_fix_applied": "yes (verdict_proposed 'contrary (concession)')",
+   "notes": "Label only."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2608.02645",
+   "identity": "ok (OpenAlex W7172533695; DataCite)",
+   "sha256": "match (dee29b02...)",
+   "locator_checked": "not re-read (label change only)",
+   "accurate": "yes (round 3)",
+   "directness": "direct (agree)",
+   "round5_fix_applied": "yes (verdict_proposed 'contrary (concession)')",
+   "notes": "Label only."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/3676151.3719372",
+   "identity": "ok (OpenAlex W4410049399 -> 10.1145/3676151.3719372, 2025, title matches; Crossref round 5)",
+   "sha256": "match (round 5)",
+   "locator_checked": "not re-read (unchanged)",
+   "accurate": "yes (round 5)",
+   "directness": "indirect (agree)",
+   "round5_fix_applied": "n/a",
+   "notes": "Add openalex_id W4410049399 to the record; it had none."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2512.16959",
+   "identity": "ok (OpenAlex W7126208952, which maps to DOI 10.1109/icicyta68677.2025.11362635, title matches)",
+   "sha256": "match (round 5)",
+   "locator_checked": "not re-read (unchanged)",
+   "accurate": "yes (round 5)",
+   "directness": "indirect (agree)",
+   "round5_fix_applied": "n/a",
+   "notes": "Add openalex_id W7126208952 if the record lacks it."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C12-R1",
+   "countable_links": 10,
+   "direct_links": 5,
+   "comment": "Unchanged; this file records no R1 link verdict. Two of the five direct links are adversarial maxima. The typical-case direct links are L1 and Reasoning on a Budget."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 6,
+   "direct_links": 4,
+   "comment": "Unchanged. All four direct links are direct for the mechanism only."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Unchanged. RetryBench and Metastable Failures are partial (re-recorded here) and not counted."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Unchanged. Cemri is re-verified as supports/indirect with the numbers now cited. Illusion of Success is partial and not counted."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv now matches: R1 10/5, R2 6/4, R3 6/2, R4 7/5 counted/direct. Simulating tools/integrate.py with this file included gives the same counts, because every verdict recorded here equals the earlier effective verdict. Every reason has at least 2 counted links (minimum 6).",
+ "verdict_proposed_audit": {
+  "stale_upgrades": "fixed: RetryBench, Metastable and Illusion of Success now say 'partial'.",
+  "contrary_labels": "fixed: the 2609.29095 and 2608.02645 cross-listings say 'contrary (concession)'.",
+  "downgrades_only_in_verdict_proposed": "none"
+ },
+ "code_alignment": [
+  {
+   "statement": "R3 argument_note and gaps: the durable retry policy classifies HTTP 500, 502 and 503 as transient and allows two automatic retries (retry_policy.cpp:60-63 and :94, retry_policy.h:45)",
+   "verdict": "true; one path wrong",
+   "evidence": "src/workspace/retry_policy.cpp:60 is the comment 'Server errors 500/502/503 unless the provider said not to retry'. Lines 61-63 classify ServerError with status 0/500/502/503 as Transient only if f.retryable. Line 94 grants RetryNow while attemptNumber < automaticAttempts. kDefaultAutomaticAttempts = 3, 'one try plus two automatic retries', is at include/midigenesis/workspace/retry_policy.h:45, not src/workspace/retry_policy.h, which does not exist. Timeouts, 504, network errors and cut streams are Ambiguous -> AskPerson (retry_policy.cpp:72-76, :95). So even this policy never resends an uncertain call automatically. Add 'unless the provider marked it not retryable' and the include/ path."
+  },
+  {
+   "statement": "runWithRetryPolicy is called only from tests",
+   "verdict": "true",
+   "evidence": "Its only definition is src/workspace/retry_policy.cpp:424. git grep on origin/main finds calls only in tests/core_standalone/retry_policy_check.cpp, retry_policy_scenario.h, resume_routing_scenario.h and tests/qt/test_provider_factory.cpp:501. The RetryOwner::DurablePolicy chain option is never set in src/ (default Pipeline; include/midigenesis/qt/provider_factory.h:75; provider_factory.cpp:289-293 only reads it)."
+  },
+  {
+   "statement": "on the shipped paths, automatic resend of billed remote calls after a provider failure is limited to rate-limit refusals (at most 5)",
+   "verdict": "false as worded (new finding)",
+   "evidence": "With a key file, the shipped 'Plan with Claude and compose' chain (src/gui/mainwindow.cpp:1342 o.accounts = pool; also src/gui/provider_studio.cpp:590) includes AccountFailoverProvider (src/qt/provider_factory.cpp:258). Its send loop (src/ai/keyfile.cpp:373-392, 'continue' at :392) resends the same request automatically to the next key-file account after an authentication or permission failure (401/403). That is at most pool size - 1 extra sends, each with a notice. Usage limits are not switched (keyfile.cpp:406-418). A 401/403 is a known refusal, not an uncertain outcome, so at-most-once and the node's 'shipped paths never auto-resend uncertain calls' survive. The sentence 'limited to rate-limit refusals' does not."
+  },
+  {
+   "statement": "structured repair re-ask (structured.cpp:334-396, maxAttempts default 2, clamped 1-4)",
+   "verdict": "true",
+   "evidence": "src/ai/structured.cpp:334 clamps opts.maxAttempts to 1..4. include/midigenesis/ai/structured.h:53 sets 'int maxAttempts = 2; // total sends'. The loop at :353 repairs only received replies (schema, parse, semantic, isolated response.malformed_json, :364). Provider failures are never repaired (:365-368)."
+  },
+  {
+   "statement": "local plan-and-compose resends once after any provider error or invalid plan (mainwindow.cpp:1412)",
+   "verdict": "true; line drift",
+   "evidence": "src/gui/mainwindow.cpp:1410 (not 1412; also 1410 at 753a1b38) calls ai::planWithFallback(&provider, p, 2, seed, &rep). In src/ai/ai.cpp requestPlan, a provider error 'continue's and an unparseable plan re-asks with a hint, so there is one resend at most."
+  },
+  {
+   "statement": "UI and orchestration texts, rate-limit bound",
+   "verdict": "true",
+   "evidence": "src/gui/queue_controls_panel.cpp:26 and :49; src/orchestration/agent_filters.cpp:72; src/orchestration/ai_activity.cpp:49; src/ai/budget.cpp:98 (0..5) and :330 (rateLimitOnlyPolicy unless a policy is set); src/ai/resilience.cpp:32-45 (retryOn = RateLimited; maxRetries 0..5). The only setRetryPolicy call in src is provider_factory.cpp:293, which disables retries for DurablePolicy chains."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C12-R1",
+   "verdict": "follows; two number fixes",
+   "comment": "The attribution fix (How Much is Left? for white-box probes; Robust Length Prediction Sec 3.2 for prompt-only predictors) is correct. 'recovers only part (AIME 4K +8.9 pp, far below the 64K accuracy; GPQA 4K +56.2 pp)' is literally true. But GPQA recovers about three quarters of its gap, so 'only' overstates the concession for GPQA. See wording_proposals W1b."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "unchanged; follows",
+   "comment": "No change since round 5."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "follows; one code sentence false, one path wrong",
+   "comment": "The literature part is unchanged and follows from counted links. The code-alignment parenthesis is true and correctly scoped to tests, but cites retry_policy.h:45 without its include/ path. The surrounding sentence ('on the shipped paths, automatic resend ... after a provider failure is limited to rate-limit refusals') omits the key-file account failover after 401/403 (src/ai/keyfile.cpp:373-392). See W2."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "follows; grammar",
+   "comment": "The 12.4% and 6.2% figures are verified (MAST Fig. 1, Sec 4). The sentence chains three clauses with 'and' ('... failures and AgentBench finds ... and False Success finds ...'). Use semicolons. No content issue."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C12-R1",
+   "verdict": "adequate",
+   "comment": "Red-team trail file now named; 9 queries / 194 screened match base_rate and 18 logged calls."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "adequate",
+   "comment": "Trail named; 157 screened, 18 logged calls."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "adequate",
+   "comment": "Trail named; 163 screened, 22 logged calls (9 + 2 supplementary queries)."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "adequate",
+   "comment": "Round-5 wording adopted: 9 queries, 168 screened (base_rate R4), 18 logged calls. The indirect alert-fatigue/automation-bias opposition is named, as 'screened, not read'."
+  }
+ ],
+ "round5_fix_audit": [
+  {
+   "fix": "Budget Internalization entailment: 'recovers only part' with AIME baseline; App. B",
+   "applied": "yes, but the baseline 1.11% is the wrong one for +8.9 pp (0.56% at matched 4,216-token cap); GPQA recovers most"
+  },
+  {
+   "fix": "How Much is Left? entailment: nonlinear methods; prompt-only predictors cited to 2604.07931 Sec 3.2",
+   "applied": "yes (verified)"
+  },
+  {
+   "fix": "TAB Terminal-Bench caveat",
+   "applied": "yes"
+  },
+  {
+   "fix": "verdict_proposed relabels (3 partial, 2 concession)",
+   "applied": "yes"
+  },
+  {
+   "fix": "R1 revised_text forcing wording",
+   "applied": "yes (verbatim round-5 proposal)"
+  },
+  {
+   "fix": "R1 argument_note attribution",
+   "applied": "yes"
+  },
+  {
+   "fix": "R3 note: 'or invalid plan'; structured repair re-ask",
+   "applied": "yes; but see code_alignment (key-file failover)"
+  },
+  {
+   "fix": "R4 note cites 12.4%",
+   "applied": "yes"
+  },
+  {
+   "fix": "TALE and MAST red-team evidence answered item by item",
+   "applied": "yes (R1 item 11, R4 item 10, type c)"
+  },
+  {
+   "fix": "stale 'awaiting re-review' strings",
+   "applied": "yes (0 left)"
+  },
+  {
+   "fix": "red-team trail file named in no_direct_search",
+   "applied": "yes (all four)"
+  },
+  {
+   "fix": "R4 no_direct_search and gaps name indirect opposition",
+   "applied": "yes"
+  },
+  {
+   "fix": "counterargument forcing wording",
+   "applied": "yes"
+  },
+  {
+   "fix": "node: counterargument, Edges, Check",
+   "applied": "yes; 1d809e76 later dropped 'at the cap' from the node counterargument (harmless)"
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "reason": "all",
+   "verdict": "every finding answered",
+   "comment": "Checked against lit/redteam-C12.json, the only red-team file for C12. Every evidence item has a response: R1 TALE, 2611.26172, 2604.07931, 2507.02076 and 2607.05316; R2 TAB, plus FairServe and Token Latency Fairness in item 7; R3 Chu and Resilient Microservices; R4 ECT, MAST, Groot and Chhikara. Every audit sub-item is answered, as are every must_answer, verdict/proposed_wording and the R4 negation. CL-01..03 answer the claim verdict, strongest counterargument and wording. All items carry valid answer_type codes: R1 12, R2 8, R3 8, R4 11, CL 3."
+  },
+  {
+   "reason": "C12-R1",
+   "verdict": "one numeric error",
+   "comment": "Item 0 response: '+8.9 pp AIME from 1.11%' has the same baseline mix-up as the entailment. Use 0.56% to 9.44% at the 4,216-token total cap."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "one locator drift; one scope gap",
+   "comment": "Item 7 (must_answer) cites mainwindow.cpp:1412; the call is at :1410 on origin/main and at 753a1b38. Its sentence 'For billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals' needs the same key-file failover exception as the note. Its final sentence ('No automatic resend exists for billed calls with an uncertain outcome') is true."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C12.md",
+  "word_count": "261 words in the six fields with bold labels (252 without), counted as in round 5; within 275",
+  "experiments_match": "yes: experiments.md says 'no network and no provider for any X experiment' (line 26); X4 80/80 per class; §4 1.21 USD for both Claude songs (line 186); Qwen reasoning 94% of output (line 184). 1d809e76 dropped 'concurrency untested' from X4. That is acceptable because X4 is labelled substrate only, but it was an honest qualifier.",
+  "follows_from_counted_links": "yes. The new R3 Warrant clause is a code fact and is true: the shipped paths never auto-resend uncertain calls (Ambiguous -> AskPerson even in the tests-only policy; key failover and structured repair follow known outcomes).",
+  "issues": [
+   "Warrant R3 '(a tests-only policy retries 5xx twice)': the policy retries only 500/502/503 marked retryable; 504 is Ambiguous and never retried. Write 'retries HTTP 500/502/503 twice'. Same word count.",
+   "Counterargument 'forcing an answer recovered only part': true for AIME, understated for GPQA (60% at 4K forced vs 78% at 64K). Write 'forcing an answer recovered little on AIME, most on GPQA' (+3 words, about 264).",
+   "Edges: C04 'qualified by C12' and C10 'qualifies ... C12' are reciprocated. C11 'supports C12' is compatible with 'depends on C11'. C05, C06 and C09 are marked unreciprocated. OK.",
+   "Check line: set 'round-6 re-review applied' after the fixes."
+  ],
+  "counterargument": "Honest; conceded; the response follows."
+ },
+ "claim_wording": {
+  "claim": "C12",
+  "revised_claim_verdict": "acceptable, unchanged",
+  "r1_revised_text": "acceptable (round-5 wording). 'charged up to the cap' is stated as fact here, while the Budget Internalization entry labels billing as inference. For paid APIs it rests on provider pricing documentation (excluded as a source). Acceptable as a design statement."
+ },
+ "wording_proposals": [
+  {
+   "id": "W1",
+   "field": "lit/C12.json reasons[C12-R1].contrary[arxiv:2611.26172].entailment",
+   "from": "forcing an answer at the cap recovers only part of the loss (AIME 4K +8.9 pp from 1.11%, still far below 78.33% at 64K; GPQA 4K +56.2 pp)",
+   "to": "forcing an answer at the cap recovers part of the loss, little on AIME and most on GPQA (at about a 4.2k total cap: AIME 0.56% to 9.44%, against 78.33% at 64K; GPQA 4.04% to 60.27%, against 78.28% at 64K; App. Table 7)"
+  },
+  {
+   "id": "W1b",
+   "field": "lit/C12.json reasons[C12-R1].argument_note",
+   "from": "and forcing an answer at the cap recovers only part (AIME 4K +8.9 pp, far below the 64K accuracy; GPQA 4K +56.2 pp; Budget Internalization)",
+   "to": "and forcing an answer at the cap recovers little on AIME (+8.9 pp at 4K, far below the 64K accuracy) and most on GPQA (+56.2 pp, 60% against 78% at 64K; Budget Internalization)"
+  },
+  {
+   "id": "W1c",
+   "field": "lit/C12.json reasons[C12-R1].redteam_response[0].response",
+   "from": "(+8.9 pp AIME from 1.11%, far below 78.33% at 64K; +56.2 pp GPQA at 4K; round-5 correction)",
+   "to": "(+8.9 pp AIME, 0.56% to 9.44% at a 4,216-token total cap, far below 78.33% at 64K; +56.2 pp GPQA at 4K, 60.27% against 78.28% at 64K; round-6 correction)"
+  },
+  {
+   "id": "W1d",
+   "field": "lit/C12.json counterargument and argument-nodes/C12.md Strongest counterargument",
+   "from": "with forcing an answer at the cap recovering only part / and forcing an answer recovered only part",
+   "to": "with forcing an answer at the cap recovering little on AIME and most on GPQA / and forcing an answer recovered little on AIME, most on GPQA"
+  },
+  {
+   "id": "W2",
+   "field": "lit/C12.json reasons[C12-R3].argument_note",
+   "from": "on the shipped paths, automatic resend of billed remote calls after a provider failure is limited to rate-limit refusals (at most 5) (a durable retry policy in the workspace library classifies HTTP 500, 502 and 503 as transient and allows two automatic retries, src/workspace/retry_policy.cpp:60-63 and :94, retry_policy.h:45, but its runner runWithRetryPolicy is called only from tests)",
+   "to": "on the shipped paths, automatic resend of billed remote calls after a provider failure follows only known refusals: rate-limit refusals (at most 5) and, with a key file, a rejected key (401/403), resent once to each remaining account with a notice (src/ai/keyfile.cpp:373-392); a durable retry policy in the workspace library classifies retryable HTTP 500, 502 and 503 as transient and allows two automatic retries (src/workspace/retry_policy.cpp:60-63 and :94; include/midigenesis/workspace/retry_policy.h:45), but its runner runWithRetryPolicy is called only from tests, and even it never resends after a timeout, 504 or network error"
+  },
+  {
+   "id": "W2b",
+   "field": "lit/C12.json reasons[C12-R3].redteam_response[7].response",
+   "from": "For billed remote calls, automatic resend after a provider failure is limited to rate-limit refusals, bounded 0-5 (src/ai/resilience.cpp, src/ai/budget.cpp), ... (src/gui/mainwindow.cpp:1412 planWithFallback",
+   "to": "For billed remote calls, automatic resend after a provider failure follows only known refusals: rate-limit refusals, bounded 0-5 (src/ai/resilience.cpp, src/ai/budget.cpp), and with a key file a rejected key (401/403), resent to the next account (src/ai/keyfile.cpp:373-392), ... (src/gui/mainwindow.cpp:1410 planWithFallback"
+  },
+  {
+   "id": "W2c",
+   "field": "lit/C12.json gaps (code-alignment sentence)",
+   "from": "the workspace library's durable retry policy would retry HTTP 500/502/503 twice automatically (src/workspace/retry_policy.cpp:60-63, :94)",
+   "to": "the workspace library's durable retry policy would retry retryable HTTP 500/502/503 twice automatically (src/workspace/retry_policy.cpp:60-63, :94; include/midigenesis/workspace/retry_policy.h:45)"
+  },
+  {
+   "id": "W3",
+   "field": "argument-nodes/C12.md Warrant R3",
+   "from": "(a tests-only policy retries 5xx twice)",
+   "to": "(a tests-only policy retries HTTP 500/502/503 twice)"
+  },
+  {
+   "id": "W4",
+   "field": "lit/C12.json reasons[C12-R4].argument_note",
+   "from": "of annotated multi-agent failures and AgentBench finds such endings frequent and False Success finds",
+   "to": "of annotated multi-agent failures; AgentBench finds such endings frequent; and False Success finds"
+  },
+  {
+   "id": "W5",
+   "field": "lit/C12.json reasons[C12-R3].contrary[doi:10.1145/3676151.3719372] and [arxiv:2512.16959]",
+   "from": "(no openalex_id)",
+   "to": "openalex_id W4410049399 and W7126208952 respectively (verified this round)"
+  },
+  {
+   "id": "W6",
+   "field": "argument-nodes/C12.md Check",
+   "from": "round-5 re-review applied",
+   "to": "round-6 re-review applied"
+  }
+ ],
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C12",
+   "comment": "Round 6: counts unchanged and the matrix is current (R1 10/5, R2 6/4, R3 6/2, R4 7/5). OpenAlex identity is now confirmed for all eight W-ids of changed entries, plus new W-ids for Chu and Resilient Microservices. sha256 matches. Every red-team finding is answered with a valid answer_type. The round-5 fixes are applied. Remaining fixes: (1) Budget Internalization '+8.9 pp from 1.11%' pairs two baselines (0.56% at the matched 4,216-token cap), and 'recovers only part' understates GPQA (60% vs 78%); the same wording sits in the entailment, the R1 note, R1 redteam_response[0], the counterargument and the node. (2) The R3 note and R3 must_answer response say shipped automatic resend after a provider failure is limited to rate-limit refusals, but key-file failover resends after 401/403 (src/ai/keyfile.cpp:373-392). Both are known refusals, so at-most-once holds. (3) The retry_policy.h path is include/midigenesis/workspace/; 'retryable' qualifier; node '5xx' -> 500/502/503. (4) mainwindow.cpp:1412 -> :1410. (5) R4 note grammar. Closure: C12 can close after fixes (1)-(4) are applied verbatim (W1-W3, W6; W4 and W5 optional). No new red team is needed: no reason was replaced or materially reworded."
+  }
+ ],
+ "closure_verdict": {
+  "can_close": "yes, after W1-W1d, W2-W2c, W3 and W6 are applied (wording/locator fixes; no count changes); W4, W5 optional",
+  "new_red_team_needed": "no: no reason was replaced or materially reworded; the code-alignment sentence narrows R3 without changing its premise",
+  "needs_another_review": "no, if the proposals are applied verbatim; the lead can verify them by diff"
+ },
+ "totals": {
+  "links_reviewed": 4,
+  "links_counted_changed": 0,
+  "contrary_entries_reviewed": 7,
+  "contrary_accurate": 6,
+  "contrary_partly": 1,
+  "code_statements_checked": 6,
+  "code_statements_false": 1,
+  "directness_changed": [],
+  "verdicts_recorded": 4
+ }
+}

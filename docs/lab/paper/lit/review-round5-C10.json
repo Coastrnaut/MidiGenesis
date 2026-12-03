@@ -1,0 +1,301 @@
+{
+ "reviewer": "independent-review-round5-C10",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C10 (RP-074..RP-077, RP-127) covering every change to lit/C10.json and argument-nodes/C10.md since review-round4-C10.json was committed (d90b8a14): the round-4 fix commit 430171fe (Kollnig 2022a/2022b findings; Ganesh, Xin, Zhan, CaMeL, Weichselbaum, Grassl corrections; Zhang and Mireshghallah directness; Brandimarte et al. 2013 merged as R4 contrary, revision 3, merged_from redteam-RP-147; RT1-02/06/07, RT2-02, RT3-01/02/05/06/07/10, RT4-01/06 reworked; claim-level CL-01..03; revised_claim, R1/R3/R4 revised_text; node rewrite) and the code-alignment edits of 1d809e76 (R1 and R2 argument_note, gaps, node qualifiers). File name sorts after review-round4-C10.json, so its entries override earlier ones per reason and work_key; links not listed keep their earlier verdicts.",
+ "method": "Identity: OpenAlex called once with the bearer header (batch DOI filter for the eight red-team merges) and refused with HTTP 429; no retry and no keyless call. Crossref (User-Agent MidiGenesis-research/0.1) re-checked all seven DOIs plus 10.1177/1948550612455931 (Social Psychological and Personality Science 4(3) 340-347, three authors, online 2012-08-09, print 2013-05); DataCite 10.48550/arxiv.2510.27275 (2 creators). sha256 of every docs/pdf copy recomputed: brandimarte2013-control-paradox.pdf 2b0a0adf..., arxiv-2405.19471 2982ee56..., arxiv-2504.21035 79ed4301..., arxiv-2503.00061 567035ce..., arxiv-2503.18813 c3719f6c..., weichselbaum2016-csp-is-dead cc8c0a62..., grassl2021-dark-bright-cookie fbc7f2e5..., arxiv-2204.03556 6f756a65...: all equal their records. Brandimarte read in full (pdftotext -layout); Ganesh Sec 4.3, 5.1 and Fig. 4, Xin pp. 2, 6, 11, Weichselbaum Table 2 and Sec 3.4.5, Grassl Sec 2.2.1 and 3.2.1, CaMeL Sec 7, Zhan Abstract/Sec 1/App. B and Kollnig 2022a Sec 4.3.1 re-read; page numbers taken from form-feed counts and printed folios. Code facts read with git show origin/main (a3408665); the cited files are identical in the research worktree. Counting simulated with the integrate.py rules (countable(), provenance rule) over lit/review-*.json plus this file.",
+ "links": [
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref 10.18653/v1/2025.findings-naacl.395, Findings of NAACL 2025 pp. 7101-7117, 4 authors, first Zhan; sha256 567035ce... matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: Abstract, Sec 1, Sec 3/Table 1, Sec 5 setup, App. B/Table 6 re-read",
+   "notes": "Re-review of the round-4 rewording. Eight defenses, adaptive attacks above 50% success (Abstract; Sec 1), Vicuna-7B and Llama3-8B agents, data-stealing attacks among the InjecAgent cases, weaker on 16 AgentDojo cases (App. B). The entailment now claims only the exposure premise and says the paper does not test allowlists or data-flow policies. Counts for the exposure premise only; unchanged count (R3 8/6)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1177/1948550612455931",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref: title 'Misplaced Confidences', SPPS 4(3) 340-347, Brandimarte, Acquisti, Loewenstein; DOI and journal header printed on the PDF match. OpenAlex W2143953012 not re-verified: 429)",
+   "sha256": "ok (2b0a0adf... = record; 287,265 bytes)",
+   "locator_checked": "yes (Abstract p. 340; Study 1 Results p. 342; Study 3 Design pp. 344, Results pp. 344-345, Fig. 3 p. 345; Discussion p. 345)",
+   "accurate": "yes",
+   "directness": "indirect (agree: student survey disclosure, not LLM use)",
+   "verdict": "contrary",
+   "notes": "Study 1: 67 vs 65 participants (N=132), intrusive-question response 80.8% (certain publication) vs 61.5% (uncertain), t(130)=4.16 (p. 342). Study 3: N=134, four conditions; with the publication-permission box unchecked by default, all participants in both explicit aggregate-control conditions checked it and all in the demographic condition granted all three demographic items (p. 344); main effect F(3,130)=33.53. Finding, entailment, limitations and bearing follow. Two cautions for use: per-condition N in Study 3 is not reported, and the 'publication' was of anonymous answers in a research bulletin (identifiability only in the demographic condition), so 'nearly everyone switches on a default-off box' (R4 note) is the right strength; do not generalise it to local transcript stores without saying indirect. Clears the 'awaiting re-review' status; contrary entries do not count, so no count changes."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3715275.3732195",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref FAccT 2025 pp. 3075-3093, 4 authors)",
+   "sha256": "ok",
+   "locator_checked": "yes, one page error",
+   "accurate": "partly (one omission)",
+   "directness": "indirect (agree)",
+   "verdict": "contrary",
+   "notes": "Round-4 corrections applied correctly: individualized per-record removal (Sec 4.3: no single feature is consistently favoured), reconstruction by imputation from dataset statistics, 'may pose varying privacy risks', 25.51% (text p. 7). Remaining: (1) the finding says 're-identification and reconstruction risks remaining significant'; the paper says reconstruction risk remains significant even at the highest minimization (Sec 5.1), feature selection fails to reduce re-identification risk, and the Fig. 4 caption says the overall trends show privacy improves with minimization but not in line with dataset size. The omitted half (risk does fall) bears on R2's 'limits what is sent' and should be stated. (2) The run-overlap matrix is Fig. 3(c) on PDF p. 6, the 25.51% text on p. 7; the locator gives p. 7 for both."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1109/satml68715.2026.00065",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref SaTML 2026 pp. 1072-1106, 9 authors)",
+   "sha256": "ok",
+   "locator_checked": "yes, page error",
+   "accurate": "yes, one qualifier missing",
+   "directness": "indirect (agree; limitations wording now accurate)",
+   "verdict": "contrary",
+   "notes": "The 45-74% vs 20-35% auxiliary-baseline paragraph is on PDF p. 11 of the cached arXiv copy (pdftotext -f 11 -l 11; p. 16 is Appendix A, Limitations), not p. 16; the round-4 review introduced the wrong page and the record, RT2-04 and the search log copied it. The paper says non-DP methods leak 45-74% when the attacker holds auxiliary information and the sanitized data; add 'non-DP' to the finding and to the R2 argument_note ('45-74% ... after non-DP sanitization'). 74% MedQA (Abstract; p. 2; p. 6, semantic distance 0.26) confirmed."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1145/2976749.2978363",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref CCS 2016 pp. 1376-1387, 4 authors)",
+   "sha256": "ok",
+   "locator_checked": "yes (Abstract p. 1; Sec 3.4.1 p. 7; Table 2 and Sec 3.4.5 p. 8)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "verdict": "contrary",
+   "notes": "Table 2: unique CSPs 26,011, unsafe domain in whitelist 19,719 (75.81%); XSS policies 94.68% trivially bypassable, 87.63% unsafe-inline; strict policies 1,015 of 2,437 (41.65%) with an unsafe whitelisted domain. 14 of 15 domains and 1,680,867 hosts in the Abstract. The proviso figures and the limitations (one built-in host plus user-added hosts) are now correct."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2503.18813",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (unchanged)",
+   "sha256": "ok (c3719f6c...)",
+   "locator_checked": "yes (Sec 7 p. 19; Figs. 14-16 pp. 19-21)",
+   "accurate": "yes",
+   "directness": "direct (contrary entry; agree)",
+   "verdict": "contrary",
+   "notes": "STRICT mode stops the indirect-dependency example (p. 19-20), mitigates the one-bit exception channel for Q-LLM-raised exceptions with tool-data exceptions possibly remaining (pp. 20-21), timing example not runnable (no time module, p. 21), 'to a degree' (p. 19). Round-4 fix accurate."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.33621/jdsr.v3i1.54",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref JDSR 3(1) 1-38, 4 authors)",
+   "sha256": "ok",
+   "locator_checked": "yes, minor page extent",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "verdict": "contrary",
+   "notes": "93.8% agree (p. 12), 4.0% changed (p. 13), Experiment 1 default OR 1.64 with a credible interval spanning zero ('no substantial effect') on p. 14; Experiment 2 default OR 0.47 (odds of declining about doubled) and obstruction OR 0.38 (about 2.5-fold) on p. 20, Sec 3.2.1 beginning p. 19. Locator should read 'Sec 2.2.1 (pp. 12-14); Sec 3.2.1 (pp. 19-20)'. Finding accurate."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3531146.3533116",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref FAccT 2022 pp. 508-520)",
+   "sha256": "ok (6f756a65...)",
+   "locator_checked": "yes (Sec 4.3.1-4.3.2, PDF p. 6)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "verdict": "contrary",
+   "notes": "Reworded finding matches: 4.0 before and 4.7 after, Crashlytics 734 (43.6%) both versions, Firebase restructuring of Crashlytics noted by the authors (PDF p. 6)."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.2478/popets-2022-0033",
+   "reviewer": "independent-review-round5-C10",
+   "identity": "ok (Crossref PoPETs 2022 pp. 6-24)",
+   "sha256": "ok (unchanged)",
+   "locator_checked": "yes (Abstract)",
+   "accurate": "yes",
+   "directness": "indirect (agree)",
+   "verdict": "contrary",
+   "notes": "'potential violations' wording applied as asked."
+  }
+ ],
+ "code_fact_checks": [
+  {
+   "fact": "sanitizeRequest redacts and caps system and turn text and redacts tool descriptions, not tool-result content (R2 argument_note; gaps)",
+   "verdict": "verified, but incomplete in a way that matters",
+   "comment": "origin/main src/ai/privacy.cpp:250-258: req.system = capText(redactText(...)) (253), each turn's text redacted and capped (254), tool descriptions redacted (255); ToolResult.content (include/midigenesis/ai/provider.h:47-51, carried in ChatTurn.toolResults, line 56) is untouched. Tool results are only length-clipped (src/ai/toolloop.cpp:183, clipUtf8 to maxResultChars) and scanned for raw media (src/ai/context_scope.cpp:298-306, called from privacy.cpp:262). Missing consequence: every in-app role tool set includes song.summary (src/orchestration/role_tools.cpp:35-68), whose result lists each track's name (src/orchestration/song_tools.cpp:118-131, 506), and song.notes returns the track name too (song_tools.cpp:194). The prompt withholds track names by default (shareTrackNames=false, include/midigenesis/ai/privacy.h:20; privacy.cpp:235 names tracks '<role> <n>'), and the privacy summary tells the person 'Not sent: track names' (src/ai/privacy_summary.cpp:40). So when a role task runs the tool loop, a withheld content category (user track names, unredacted) reaches the provider. The paper's 'hold for prompts and turns only' is true but should name this case; it is also an engineering proposal (research does not implement)."
+  },
+  {
+   "fact": "nothing checks that the local model server binds to loopback (R1 argument_note; gaps; node 'unchecked')",
+   "verdict": "verified (by absence)",
+   "comment": "No bind/listen-address or 0.0.0.0 check anywhere in origin/main src/ or include/ (git grep). What is enforced is the client side: src/qt/netpolicy.cpp:30-33 (isLoopbackHost), :112 (loopback endpoint accepted), :121 (local-only mode refuses non-loopback, non-approved endpoints), :147-151 (a loopback name must resolve to a loopback address). Optional precision: 'MidiGenesis connects only to loopback or approved local endpoints but does not check how the server is bound'."
+  },
+  {
+   "fact": "MG-292 in-process no-egress tests (R1 revised_text, RT1-02, counterargument, CL-02, revised_claim, node)",
+   "verdict": "verified; scope stated inconsistently",
+   "comment": "tests/gui/test_provider_studio.cpp: offlineIsTheDefaultAndStartupIsSilent 143-159 (counters unchanged after a 1.2 s idle, line 155; no QNetworkAccessManager), noNetworkInAnyModeIdleOrWhileEditing 161-185 (all five mode switches with price, budget, retention, sharing and key edits, 250 ms each, line 181), configuredProviderWithGrantStaysSilentAtStartup 187-209 (persistent grant, 1.2 s idle, mock server 0 connections), onlyTheTransportCreatesNetworkObjects 211-227 (source scan of src/), claudeDeclinedConsentSendsNothing 229-252 and localDeclinedConsentSendsNothing 254-269. Counters: include/midigenesis/qt/transport_counters.h:10-14 (attempts, hostLookups, networkObjects). So 'startup, idle, settings edits and declined consent' (R1 revised_text, RT1-02, counterargument, CL-02) is right; revised_claim says 'startup and idle only' and the node 'startup, idle and declined consent only': make them agree. Also say 'short idle (about 1 s)': a periodic contact with a longer period would not be observed."
+  },
+  {
+   "fact": "redirect refusal, built-in allowlist entry, transcript checkbox off by default (RT3-03, RT4-02)",
+   "verdict": "re-verified on origin/main",
+   "comment": "src/qt/llm.cpp:68 (ManualRedirectPolicy, 'redirects are never followed') and :147 (3xx refused); src/qt/netpolicy.cpp:80 ({api.anthropic.com, 443}); src/gui/transcript_controls.cpp:50 ('Off by default')."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "countable_links": 6,
+   "direct_links": 3,
+   "comment": "Kleppmann, Spiekermann and Cranor, Hoepman (indirect), PAPILLON, PoPETs GPT data flows, LLM-Redactor (direct). Unchanged. Passes 'why?' for the generation-path half; Kollnig a/b and MG-292 scope bound the whole-application half honestly."
+  },
+  {
+   "id": "C10-R2",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Hoepman, Staab, Zhang (indirect, settled), Wang 2026 (indirect), Ngong, IMC (direct); Rescriber partial, not counted. Unchanged. The code sentence must name the tool-result path for track names (issue 1); otherwise 'fewer content categories sent' overstates what MidiGenesis does on tool-using role tasks."
+  },
+  {
+   "id": "C10-R3",
+   "countable_links": 8,
+   "direct_links": 6,
+   "comment": "Saltzer and Schroeder, Greshake (indirect), CaMeL, Progent, Silent Egress, AgentDojo, IsolateGPT, Zhan (direct; exposure premise only). Unchanged."
+  },
+  {
+   "id": "C10-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Mireshghallah, Zhang (indirect, settled), Tran, ACL 2025 memory extraction (direct); CHI 2026 and Wang 2026 partial. Unchanged; still the thinnest reason. Brandimarte (contrary) verified."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (regenerated in 02433925) matches the simulation: R1 6/3, R2 6/2, R3 8/6, R4 4/2 with and without this file. Every reason has at least 2 counted links (gate ok).",
+ "argument_notes": [
+  {
+   "reason": "C10-R1",
+   "verdict": "follows",
+   "comment": "Round-4 fixes applied: MG-292 in-process checks named, Kollnig nuance, no 'pending'. The appended code fact (no loopback-bind check) is true. Optional: add that the client side is enforced (netpolicy.cpp:112, 147-151)."
+  },
+  {
+   "reason": "C10-R2",
+   "verdict": "follows; one code consequence missing, one qualifier",
+   "comment": "The code sentence (privacy.cpp:250-258) is accurate but stops short: song.summary and song.notes return raw track names, a category the prompt withholds by default and the privacy summary says is not sent. Add it (wording_proposals). Xin: say 'after non-DP sanitization'. Ganesh: 'reconstructable' is fair; the note need not change if the finding adds 'risk fell but not in proportion'."
+  },
+  {
+   "reason": "C10-R3",
+   "verdict": "follows",
+   "comment": "Weichselbaum figures, CaMeL STRICT scope and Zhan's exposure-only role all correct."
+  },
+  {
+   "reason": "C10-R4",
+   "verdict": "follows; stale tag",
+   "comment": "Grassl strength correct. Drop 'pending re-review' after Brandimarte (cleared here). The Brandimarte clause is at the right strength ('nearly everyone', students, indirect)."
+  }
+ ],
+ "redteam_response_review": {
+  "count": "43 = R1 9 + R2 10 + R3 10 + R4 11 + claim-level CL-01..03; every finding, opposing_argument/verdict, must_answer, base_rate, evidence item and the three claim-level items of lit/redteam-C10.json has an entry; per-reason proposed_wording is answered through RTx-01 and revised_text; all three R1-R4 evidence works and every red-team evidence DOI are in C10.json. All 43 carry answer_type (a 2, b 18, c 23).",
+  "answered": "41 adequately, including the round-4 rework (RT1-02 now accurately 'partly verified in process', RT1-06/07, RT2-02, RT3-01/02/05, RT4-01/06, CL-01..03).",
+  "partly_answered": [
+   {
+    "id": "RT4-02",
+    "why": "Coded a (rebuttal with verified counter-evidence), but the same answer cites Brandimarte Study 3, where every participant given explicit control checked a default-off box, and concedes that whether people turn transcripts on is unmeasured. That is a narrowed answer: recode b."
+   },
+   {
+    "id": "RT2-04",
+    "why": "Cites 'PDF pp. 2, 6 and 16'; the 45-74% paragraph is on p. 11."
+   }
+  ],
+  "stale_strings": "'awaiting re-review' remains in RT1-03, RT1-04, RT2-03, RT3-04, RT4-04, RT4-05 and RT4-06 answers (all reviewed in round 4, Brandimarte here)."
+ },
+ "because_tests": {
+  "verdict": "All four reasons pass 'why?' with counted links and the revised_claim passes 'because' with each.",
+  "comment": "Unchanged from round 4. R2 passes for prompts and turns; for tool-using role tasks the 'fewer content categories' premise is weakened by the track-name path until it is stated (issue 1)."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "none present",
+   "comment": "No C10 reason carries no_direct_search; the new search-log lines are labelled verification (round-4 pass) and record the OpenAlex 429. The RP-075 log line repeats Xin 'p. 16' (fix with issue 2)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C10.md",
+  "word_count": "275 words from the Claim line to the end of Edges counted with wc -w including the bold labels (260 without labels); at the limit, so every addition must be offset.",
+  "experiments_match": "yes: 1,096 logged commands, all exit 0 (experiments.md line 29); RQ10 deferred (line 20).",
+  "follows_from_counted_links": "yes, with code-fact qualifiers",
+  "issues": [
+   "Strongest counterargument response: 'in-process counters (MG-292) cover startup, idle and declined consent only' omits settings edits and disagrees with revised_claim ('startup and idle only') and R1 revised_text/counterargument (all four). Use one list everywhere.",
+   "Qualifiers: 'tool results unredacted' is too terse to be checkable; say 'tool results unredacted (track names reach the provider via song.summary)'.",
+   "Qualifiers and Open items: drop 'pending re-review' for Brandimarte (cleared by this review).",
+   "Edges: C12 now reciprocates ('qualified by C10 (consent)', C12.md lines 20-21), so 'flagged' applies to C09 only."
+  ],
+  "word_budget_note": "Offsets: 'Not captured by traffic capture (RQ10 deferred)' -> 'No traffic capture (RQ10 deferred)' saves 2; 'perceived control can raise disclosure (Brandimarte et al., pending re-review)' -> '... (Brandimarte et al.)' saves 2; Edges 'C12 and C09 (flagged)' -> 'C12; C09 (flagged)' saves 1. The qualifier addition costs about 6."
+ },
+ "wording_proposals": [
+  {
+   "field": "C10.reasons[C10-R2].argument_note (last sentence)",
+   "proposed": "In MidiGenesis, request sanitisation redacts and caps the system text and each turn's text and redacts tool descriptions, but tool results are only clipped and checked for raw media (src/ai/privacy.cpp:250-258; src/ai/toolloop.cpp:183), and the song.summary and song.notes tools every role may call return track names unredacted (src/orchestration/song_tools.cpp:118-131, 194), although the prompt withholds them by default; statements about the content categories withheld therefore hold for prompts and turns, not for tool-using role tasks."
+  },
+  {
+   "field": "C10.gaps (code-alignment sentence)",
+   "proposed": "Code alignment (2026-12-03, origin/main): sanitizeRequest redacts and caps system and turn text and redacts tool descriptions but leaves tool-result content unredacted (src/ai/privacy.cpp:250-258; ToolResult.content, include/midigenesis/ai/provider.h:47-51); song.summary and song.notes results carry raw track names (src/orchestration/song_tools.cpp:118-131, 194; offered to every role, src/orchestration/role_tools.cpp:35-68), which the prompt withholds by default (privacy.h:20) and the privacy summary lists as not sent (src/ai/privacy_summary.cpp:40); nothing checks that the local server binds to loopback (the client accepts only loopback or approved endpoints, src/qt/netpolicy.cpp:112, 147-151)."
+  },
+  {
+   "field": "C10.revised_claim (sentence 2, parenthesis)",
+   "proposed": "(the RQ10 traffic capture is deferred; in-process tests observe no network activity at startup, during a short idle, during settings edits and after declined consent only)"
+  },
+  {
+   "field": "argument-nodes/C10.md Strongest counterargument, Response",
+   "proposed": "conceded: no traffic capture; in-process counters (MG-292) cover startup, short idle, settings edits and declined consent only."
+  },
+  {
+   "field": "argument-nodes/C10.md Qualifiers",
+   "proposed": "... servers loopback-only (POMACS; unchecked); tool results unredacted (track names via song.summary); perceived control can raise disclosure (Brandimarte et al.)."
+  },
+  {
+   "field": "C10.reasons[C10-R2].contrary[doi:10.1145/3715275.3732195].finding (tail) and locator",
+   "proposed": "finding: '... removed values could be reconstructed by imputation from correlations and dataset statistics; risk fell with minimization but not in proportion to dataset size, reconstruction risk stayed significant even at the highest minimization and feature selection did not reduce re-identification risk (Sec 5.1, Fig. 4), and equally compliant runs at 75% sparsity overlapped by at most 25.51%, so different minimizations may pose different privacy risks.' locator: '... Sec 4.2 (p. 6); Sec 4.3, Fig. 3(c) (pp. 6-7); Sec 5.1 and Fig. 4 (p. 8)'"
+  },
+  {
+   "field": "C10.reasons[C10-R2].contrary[doi:10.1109/satml68715.2026.00065].locator, finding; RT2-04 answer; search-log RP-075 round-4 line (append a correction line, do not edit history)",
+   "proposed": "locator: 'Abstract (p. 1); contributions (p. 2); results (p. 6); auxiliary-information baseline paragraph (PDF p. 11)'. finding: '... across datasets non-DP sanitization methods leaked 45-74% of the original information to an attacker holding auxiliary data, versus 20-35% from auxiliary data alone (p. 11) ...'. R2 argument_note: 'Xin et al.: 45-74% of information still inferable after non-DP sanitization'."
+  },
+  {
+   "field": "C10.reasons[C10-R4].contrary[doi:10.33621/jdsr.v3i1.54].locator",
+   "proposed": "Abstract (p. 1); Sec 2.2.1 Main Analyses (pp. 12-14); Sec 3.2.1 Main Analyses, Experiment 2 (pp. 19-20)"
+  },
+  {
+   "field": "C10.reasons[C10-R4].argument_note; contrary[doi:10.1177/1948550612455931].review_status; RT1-03, RT1-04, RT2-03, RT3-04, RT4-04, RT4-05, RT4-06 answers",
+   "proposed": "remove 'pending re-review' / 'awaiting re-review'; review_status: 'reviewed: contrary, accurate, indirect (independent-review-round5-C10, 2026-12-03; Study 1 80.8% vs 61.5%, Study 3 all explicit-aggregate participants checked the default-off box)'; answers: 'reviewed in round 4 (review-round4-C10.json)' (RT4-06: 'round 5')."
+  },
+  {
+   "field": "C10.reasons[C10-R4].redteam_response RT4-02.answer_type",
+   "proposed": "b"
+  },
+  {
+   "field": "argument-nodes/C10.md Edges",
+   "proposed": "qualifies C04-C06 (argument-map P5; unreciprocated, flagged), C11 (bounds remote calls), C12 (consent; reciprocated); C09 (flagged)."
+  }
+ ],
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C10",
+   "comment": "Round 5 (post round-4 fixes and 1d809e76 code alignment): Brandimarte et al. 2013 verified (Crossref, sha256, full text; accurate, indirect contrary); round-4 corrections to Kollnig a/b, Ganesh, Xin, Zhan, CaMeL, Weichselbaum and Grassl verified; Crossref re-check of all merged DOIs ok; OpenAlex 429 (IDs still unverified). Counts unchanged R1-R4 6/3, 6/2, 8/6, 4/2, matching the regenerated matrix. Code facts true on origin/main, but the tool-result statement misses that song.summary/song.notes send raw track names, a category the prompt withholds by default. Fixes before closure: (1) name the track-name tool-result path in R2 note, gaps and node; (2) Xin p. 16 -> p. 11 and 'non-DP'; (3) Ganesh finding omits that risk fell; (4) one MG-292 scope list (startup, short idle, settings edits, declined consent) in revised_claim and node; (5) stale 'awaiting/pending re-review' strings. Minor: Grassl page extents, RT4-02 recode b, C12 edge reciprocated. No count change; no new red team needed."
+  }
+ ],
+ "closure": {
+  "verdict": "C10 can close after fixes 1-5 (wording, locator and status fixes only; no count changes; node offsets keep it at or under 275 words).",
+  "new_red_team_needed": false,
+  "why": "No reason was replaced or materially reworded since red team RP-147: the round-4 revised_text changes corrected numbers and scope per review, and fix 1 adds a code-fact qualifier to R2's note, not a new reason.",
+  "engineering_proposal": "For the engineering session (research does not implement): tool results reach the provider without redaction, and song.summary/song.notes carry raw track names even when shareTrackNames is off (privacy_summary.cpp:40 says 'Not sent: track names'). Proposal: apply the PrivacyPolicy to tool results (or emit '<role> <n>' names in song tools when shareTrackNames is off), with a test that a role tool loop with default policy sends no user track name."
+ },
+ "access_note": "OpenAlex: one bearer-header call, HTTP 429; no retry and no keyless call. Crossref (8 DOIs) and DataCite (1 DOI) with User-Agent MidiGenesis-research/0.1, no personal data. No new downloads; all PDFs read from docs/pdf.",
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "contrary_entries_reviewed": 8,
+  "contrary_accurate": 6,
+  "contrary_partly_or_fix": 2,
+  "redteam_responses_checked": 43,
+  "redteam_responses_partly_answered": 2,
+  "code_facts_checked": 4,
+  "directness_changed": [],
+  "count_changes": []
+ }
+}

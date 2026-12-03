@@ -93,3 +93,7 @@ MVP = US1 (the multi-objective link). US2 closes direct and contrary searches; U
 - [X] T036 Replace C14-R4 `revised_text` with the review's r4_revised_text_proposed per review-round5-C14.json claim_wording (partial)
 - [X] T037 Add "complete-case analysis was the most biased method at n = 200" to the Stavseth parenthesis in C14-R4 `argument_note` (partly supports the Sterne clause); <= 4 sentences; bump revision per FR-007 (partial)
 - [X] T038 Add the complete-case n = 200 result to RT4-03 and to the Stavseth row in `docs/lab/paper/lit/screening-C14.csv` per review-round5-C14.json redteam_answers_review and screening_review (partial)
+
+## Phase 11: Convergence
+
+- [X] T039 C14-R4 `argument_note`: add the code fact that MidiGenesis treats unknowns explicitly in dominance (incomparable, include/midigenesis/analysis/ranking.h:29-31,41; ranking.cpp:44) but orders each front by a score averaged over known objectives only (ranking.cpp:86-96), an available-case treatment whose effect is untested; verify at origin/main; <= 4 sentences; bump revision; wording_log per FR-008 and review-round6-C14.json r4_argument_note_sentence_proposed (partial)

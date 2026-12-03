@@ -76,3 +76,7 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 
 ## Phase 10: Convergence
 - [X] T036 R2 revised_text: replace "which only validating each output can catch" with "which validating each output (or flagging finish_reason length with empty content) catches", per review-round6 claim_wording r2_revised_text (contradicts)
+
+## Phase 11: Convergence
+- [X] T037 Replace "pinned version" with "model version" in the Chen et al. limitations and the Gao et al. and Verma entailments of C11-R2, with wording_log entries, per lit/review-round7-C11.json issue 2 (contradicts)
+- [X] T038 C11-R2 revised_text and argument_note: checks are made against provider-listed and documented capabilities and backed by output validation; empirical probes would add evidence but the build runs none (src/ai/provider.cpp:184-187; src/ai/claude_connect.cpp:175; src/ai/model_parameters.cpp:94-123), per review-round7 issue 4 (contradicts)

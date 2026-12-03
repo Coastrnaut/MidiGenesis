@@ -75,3 +75,6 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 ## Phase 10: Convergence
 - [X] T033 R1 note: "the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured, except one empty-output case (Reddy, preprint), and repeated runs vary in accuracy by up to 15% (Atil et al.)"; mention Cai's "largely consistent" local cross-framework finding, per lit/review-round6-C11.json argument_notes (contradicts)
 - [X] T034 Reddy R1 finding: add "except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case)"; Yang response notes the journal version also returned a bot page; set Zhu et al. verdict_proposed partial, per review-round6 claim_wording and verdict_proposed_check (partial)
+
+## Phase 11: Convergence
+- [X] T035 Reddy 2026 C11-R1 finding: report the Sec 4.1 correctness counts as the author's (all 22 cells at least 75% factual, 18 of 22 arithmetic, every cell at least 92% code) and state that they do not reconcile with Sec 4.4 (two GPT-OSS-20B cells returned empty content on factual and arithmetic prompts); add a wording_log entry with the previous wording, per lit/review-round7-C11.json issue 1 (contradicts)

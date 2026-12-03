@@ -1,0 +1,382 @@
+{
+ "reviewer": "independent-review-round8-C16",
+ "date": "2026-12-03",
+ "scope": "Round-8 narrow confirmation review of C16 (RP-098..RP-101, RP-133) after commit df6e4176, which applied review-round7-C16.json: the Salem et al. 2025 Table 1 significance reading (contrary finding, bearing, R2 argument_note, R2 redteam items), the gaps sentence and base_rate rebuttal (MuseGAN, Salem anchors), the revised_claim head, Salem clause, Makris 'overlapping intervals' and tempo exception path, R2 revised_text head, R4 revised_text, argument_note and must_answer item against origin/main code, the COCOLA published DOI and 'FAD (CLAP)', the Makris 2022 Rhythm/Pitch Correctness limitations, review_status fields, and argument-nodes/C16.md (word budget, Claim, Open items). Sorts after review-round7-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
+ "method": "git show df6e4176 for lit/C16.json and argument-nodes/C16.md (diff read in full). Salem et al. 2025: docs/pdf/arxiv-2511.08755.pdf sha256 d634bfbf... recomputed (matches); p. 4 extracted with pdftohtml -xml; bold cells identified by font id 2 (NimbusRomNo9L-Medi) vs id 0 (Regu) on the rows labelled 'Unique PC Ratio' (top=328) and 'PCS' (top=344); Sec 3 Results and Sec 4 Conclusions read in pdftotext -layout. COCOLA: docs/pdf/arxiv-2404.16969.pdf sha256 b3b961cb... (matches); Table III and Sec V-B/V-C read; Crossref 10.1109/ICASSP49660.2025.10888146 queried (title, ICASSP 2025, pp. 1-5, 7 authors match); OpenAlex W4408345573 queried with the bearer key header (HTTP 200; doi field = 10.1109/icassp49660.2025.10888146). Makris 2022: docs/pdf/arxiv-2202.04464.pdf sha256 e89b8a4f... (matches); Table 4 cell positions by pdftohtml -xml of p. 13. JukeDrummer docs/pdf/arxiv-2210.06007.pdf Table 1 and Sec 7, BandCondiNet docs/pdf/arxiv-2407.10462.pdf Table 4 re-read for the gaps sentence. Code: origin/main 753a1b38; git diff 9f61236b..origin/main is empty for src/orchestration/genre_specialist.cpp, src/ai/ai.cpp and src/generators/song.cpp; lines 50-75, 178-203, 325-345, 460-465, 495-548 of genre_specialist.cpp, 102-107 of song.cpp and 343-348 of ai.cpp read. Node words counted by whitespace split of the six field bodies (labels and **Response:** excluded). Counts simulated with integrate.py's load_reviews/countable rules and the revision>=3 provenance gate, including this file; integrate.py itself was not run (no files written). No git writes.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (Crossref ACM MM 2020; prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1007/s00521-018-3708-6",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2604.19532",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1145/3394171.3413721",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2603.01101",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1109/waspaa.2019.8937261",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1007/978-3-031-03789-4_12",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Table 4 re-read by this reviewer: pdftohtml -xml cell positions of p. 13, sha256 e89b8a4f... matches cache_sha256)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated: supports, direct. df6e4176 added to limitations the two Correctness ratings where generated drums were rated below real: Rhythm 3.56 vs 3.59 and Pitch 3.39 vs 3.42 (Table 4, Ours vs Real rows by cell position): exact. Grooviness 3.31 (0.15) vs CNSL-Seq 3.01 (0.15) and Real 3.17 (0.16) unchanged and exact; 3.31-0.15 = 3.01+0.15 = 3.16, so the intervals touch as stated."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2407.10462",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (OpenAlex W4415445931 and Crossref 10.1016/j.eswa.2025.130059 in round 6; arXiv v2 re-downloaded this round, hash-identical)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "arxiv:1905.06118",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.3389/fdigh.2018.00025",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-165",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3389/fdigh.2017.00020",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3758/s13423-016-1093-7",
+   "reviewer": "independent-review-round8-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes (no change in df6e4176)",
+   "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
+  }
+ ],
+ "fix_verification": [
+  {
+   "round7_fix": 1,
+   "item": "Salem Table 1 significance reading",
+   "applied": "yes",
+   "verified": "Bold (font id 2) on the Unique PC Ratio row only for No Chord 0.853, Chord Ind. 0.836 and Mel-1st 0.839; Bass-1st 0.840, Co-Gen 0.864 and GT 0.820 regular. PCS row: only Chord Ind. 0.360 bold. Sec 4 names Chord Bass-1st the best-performing model. The new finding, bearing ('including the best overall, Bass-1st'), R2 argument_note ('(Bass-1st, Co-Gen)'), redteam_response items 12 and 35 and the counterargument ('fail to separate unconditioned output from real music') are all exact; PCS comparison correctly marked as means with no test between models. No new error."
+  },
+  {
+   "round7_fix": 2,
+   "item": "gaps sentence and base_rate rebuttal",
+   "applied": "yes, as proposed by round 7",
+   "verified": "MuseGAN (real and shuffled TD) and Salem (ground truth) correctly named as symbolic contrary works with anchors; APA and COCOLA as audio with random and real anchors and listeners (COCOLA Table III has Random and Ground Truth rows; Sec V-C MOS with 41 participants). base_rate item rebutted with answer_type 'a' (partly accepted, partly rebutted; acceptable). NEW ERROR (inherited from the round-7 proposal, which this reviewer withdraws): the gaps clause 'No counted link reports a shuffled-pairing or real-music reference for its cross-part metric' is false for the real-music half: Makris 2022 (counted, direct) rated real drums on Grooviness with the same listeners (Real 3.17 (0.16), Table 4; the preceding gaps sentence itself says Makris 'put generated drums above real ones'), and JukeDrummer (counted, indirect) includes 'Real data (not vocoded)' as a high anchor in its listener MOS, including rhythmic consistency with the input (Rm/d 4.39 vs 3.27 for the best model, Table 1; Sec 7 'to set a high anchor'). The shuffled-pairing half is true, and no counted objective cross-part metric (PopMAG and BandCondiNet chord accuracy, JukeDrummer beat F1) is reported for real music (BandCondiNet Table 4 has no reference row; JukeDrummer's F1 uses the human drums as the reference). See wording_proposals.gaps_anchor_sentence_r8."
+  },
+  {
+   "round7_fix": 3,
+   "item": "revised_claim head, Salem clause, Makris qualifier, tempo exception",
+   "applied": "yes",
+   "verified": "Head now names agreement with a shared condition, alignment with a reference part and listener ratings of fit, which is what the counted links compute; Salem clause 'fail to separate unconditioned output from real music' exact; 'with overlapping intervals' correct for Naturalness, Grooviness and Coherence (Ours vs Real intervals overlap on all three); tempo clause adds the exception path and 'a staged proposal, not applied', both matching the code. Also added to R2 revised_text. No new error."
+  },
+  {
+   "round7_fix": 4,
+   "item": "R4 argument_note, revised_text and must_answer item",
+   "applied": "yes",
+   "verified": "Duplicated tempo sentence removed; line ranges genre_specialist.cpp:56-71 and 497-545, ai.cpp:345-347 exact at origin/main (unchanged since 9f61236b); exception path 181-200 (intentExceptions: hard tempo constraint outside [tempoMin-0.01, tempoMax+0.01] becomes an exception) and 327-343 (status 'excepted' with reason, request exceptions included) exact; clamp at 497-545 only when status is 'missed' and tempo is requested, dry-run, dropped if notes change or range not reached, else a PlanRevision candidate: 'staged plan-revision candidate, not applied' is accurate. song.cpp:105 and ai.cpp:345-347 (0.9 x min, 1.1 x max, 'explicit choice kept') exact."
+  },
+  {
+   "round7_fix": 5,
+   "item": "R2 revised_text head and revised_claim head narrowed to what counted links compute",
+   "applied": "yes",
+   "verified": "Exact wording of round-7 proposals; the cherry_picking item is thereby answered in the headline."
+  },
+  {
+   "round7_fix": 6,
+   "item": "COCOLA DOI and 'FAD (CLAP)'",
+   "applied": "yes",
+   "verified": "doi 10.1109/ICASSP49660.2025.10888146 confirmed by Crossref (ICASSP 2025, pp. 1-5) and OpenAlex W4408345573; arXiv DOI kept as doi_arxiv; work_key stays arxiv:2404.16969 (contrary, not counted; harmless). New precision 'with EnCodec embeddings Diff-A-Riff, not Random, scored best on MoisesDB' verified (FAD EnCodec 12.16 vs Random 19.37, lower is better). Note for completeness (no change required): FAD VGGish also favoured Random on MoisesDB (0.38), and on MUSDB18-HQ Random had the lowest FAD on all three embeddings; 'FAD (CLAP) favoured random stem pairings' is accurate but conservative."
+  },
+  {
+   "round7_fix": 7,
+   "item": "Makris 2022 Rhythm/Pitch Correctness limitations",
+   "applied": "yes",
+   "verified": "3.56 vs 3.59 and 3.39 vs 3.42 exact by cell position (Ours and Real rows, p. 13)."
+  },
+  {
+   "round7_fix": 8,
+   "item": "review_status fields and node Open items",
+   "applied": "yes",
+   "verified": "11 entries 'reviewed (review rounds 4-5)', 5 R2 contrary entries 'reviewed (review-round7-C16)', BandCondiNet 'reviewed (review-round6-C16 ...)'; no 'awaiting' string left in C16.json or the node; node Open items say 'merged and reviewed in round 7'. Corresponding redteam_response action strings updated."
+  },
+  {
+   "round7_fix": 9,
+   "item": "node Claim tempo parenthesis",
+   "applied": "yes",
+   "verified": "'(soft in generation; genre specialist checks tempo hard, exceptions honoured)'; the two words were found by deleting 'standard' in the Warrant (R3) and 'true' ('trivially true' -> 'trivial') in the counterargument; neither changes meaning ('standard' was not established by counted links, so its removal is an improvement). Node at 275 words (Claim 81, Warrant 36, Qualifiers 26, Counterargument 83, Experiments 31, Edges 18)."
+  },
+  {
+   "round7_fix": 10,
+   "item": "re-run tools/integrate.py",
+   "applied": "yes (uncommitted)",
+   "verified": "claim-evidence-matrix.csv was regenerated in the worktree at 13:14:34 (uncommitted at review time): every C16 row names independent-review-round7-C16 and arxiv:2407.10462 (BandCondiNet) is counted True; 18 C16 rows counted. integrate.py must be re-run once more after this file and the gaps fix, then feature_evidence and owner-review per runbook, and committed."
+  }
+ ],
+ "new_issues": [
+  "1 (blocking, small): gaps clause 'No counted link reports a shuffled-pairing or real-music reference for its cross-part metric' is false for real-music references (Makris 2022 Real row in Table 4; JukeDrummer 'Real data' MOS anchor, Table 1 and Sec 7). Origin: round-7 wording proposal (this reviewer's predecessor), copied verbatim. Fix with wording_proposals.gaps_anchor_sentence_r8.",
+  "2 (minor, non-blocking): claim-level redteam_response CL-06 still says Salem's PCS 'did move with chord conditioning' without 'means; no test between models', unlike the corrected R2 items. Optional fix: wording_proposals.cl06."
+ ],
+ "reasons": [
+  {
+   "id": "C16-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Unchanged in df6e4176."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "PopMAG (direct), JukeDrummer (indirect, audio), Makris 2022 (direct; limitations now include the two Correctness ratings below real, verified), BandCondiNet (direct). SyncTrack and Lattner-Grachten partial, not counted. Head of revised_text now matches what the counted links compute."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged ('standard' dropped from the node Warrant only)."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "6 links in 5 independent lines; only tempo wording changed, now exact against origin/main."
+  }
+ ],
+ "matrix_check": "Simulated with integrate.py load_reviews/countable and the provenance gate including this file: R1 4/4, R2 4/3, R3 4/2, R4 6/2; 18 counted, 11 direct; every reason >= 2 (gate ok). Matches the node Open items and the worktree matrix regenerated at 13:14:34 (reviewer column will read round8 after the next run).",
+ "code_check": {
+  "commit": "origin/main 753a1b38 (no diff to 9f61236b in the three files)",
+  "verdict": "C16.json (revised_claim, R4 revised_text, argument_note, must_answer item) and the node Open items now match the code exactly, including the exception path and the staged clamp."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C16.md",
+  "word_count": "275 (limit 275)",
+  "follows_from_counted_links": "yes",
+  "experiments": "X3 numbers match experiments.md (rho 0.88-0.89; post hoc 0.97-0.98; levels 0.4 and 0.6 identical; mean velocity rho >= 0.8 in 0 of 6).",
+  "counterargument": "handled honestly; unchanged in substance.",
+  "edges": "unchanged (C03 reciprocated; C01, C13, C15, C18 proposed).",
+  "issues": "none in the six fields. The node does not repeat the faulty gaps clause."
+ },
+ "wording_proposals": {
+  "gaps_anchor_sentence_r8": "'No counted link reports a shuffled-pairing or real-music reference for its cross-part metric; screened works that do are' -> 'No counted link reports a shuffled-pairing reference for its cross-part metric, and none reports its objective cross-part metric for real music; only the listener ratings of Makris 2022 and JukeDrummer include real drums as an anchor. Screened works that report shuffled or real anchors are' (rest of the sentence unchanged).",
+  "cl06": "CL-06 response: 'Salem et al.'s other melody-bass measure (PCS) did move with chord conditioning' -> 'Salem et al.'s other melody-bass measure (PCS) rose with chord conditioning (means; no test between models)'.",
+  "base_rate_optional": "The base_rate rebuttal may add: 'and among counted links Makris 2022 and JukeDrummer rate real drums alongside generated ones (listener anchors only).'"
+ },
+ "closure": {
+  "decision": "close after one wording fix",
+  "reasoning": "Every round-7 fix (1-9) is applied correctly and verified against the PDFs and origin/main code; all RP-153 and RP-153-R2 red-team items and all review findings have answers; the node follows from the counted links (18 counted, 11 direct; every reason >= 2). One new factual error (the gaps anchor clause, from the round-7 proposal) must be corrected, and integrate.py (already re-run once in the worktree, uncommitted) must be re-run after this file and the fix, with feature_evidence and owner-review, then committed. These are mechanical; no further independent review round is needed if the lead applies gaps_anchor_sentence_r8 verbatim (and optionally cl06)."
+ },
+ "integrate_py_note": "integrate.py ignores fix_verification, new_issues, code_check and node_review; it takes verdict and directness from the latest review per reason+work_key. This file restates all 20 C16 links and sorts after review-round7-C16.json, so its labels apply.",
+ "claims": [
+  {
+   "id": "C16",
+   "comment": "Round 8 (narrow confirmation of df6e4176): all nine round-7 content fixes applied and verified (Salem bold cells by font, COCOLA DOI by Crossref and OpenAlex, Makris Table 4 by cell position, tempo exception path and staged clamp at origin/main). One new error inherited from the round-7 proposal: the gaps field says no counted link reports a real-music reference, but Makris 2022 and JukeDrummer rate real drums in their listening tests; fix with wording_proposals.gaps_anchor_sentence_r8. Counts unchanged: R1 4/4, R2 4/3, R3 4/2, R4 6/2 (18 counted, 11 direct). Matrix regenerated in the worktree (uncommitted) and consistent; re-run after the gaps fix. C16 can close after the gaps fix and the re-run."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 20,
+  "supports": 18,
+  "partial": 2,
+  "directness_changed": [],
+  "directness_restated": "all 20 links",
+  "countable_added": [],
+  "countable_removed": [],
+  "round7_fixes_applied": "10 of 10 (fix 10 in the worktree, uncommitted)",
+  "new_errors_found": 1,
+  "minor_residuals": 1
+ }
+}

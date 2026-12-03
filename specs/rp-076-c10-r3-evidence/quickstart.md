@@ -72,3 +72,5 @@ Run 2026-12-03 (RP-076 implement):
 - CaMeL Sec 7: STRICT mode blocks the indirect-dependency channel and mitigates the exception channel; timing example
   unavailable in the interpreter; RT3-05 recoded b.
 - argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-076 (round 4).
+- Round 5 (review-round5-C10.json): Zhan, Weichselbaum and CaMeL Sec 7 re-checked accurate; RT3-04 stale status
+  removed; counts unchanged 8 countable, 6 direct.

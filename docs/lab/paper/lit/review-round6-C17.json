@@ -1,0 +1,607 @@
+{
+ "reviewer": "independent-review-round6-C17",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C17 (RP-102..RP-105, RP-134; red team RP-154) covering everything changed in lit/C17.json and argument-nodes/C17.md since review-round5-C17.json was committed (5ae543f3): commit 945c5f95 (round-5 fixes: M6(GPT)3 finding/entailment/limitations/counterevidence/openalex, TOMI evaluation-only sequence and indirect directness, Temperley note 5, Guo and Herremans locator and attribution, Guo and Herremans R4 balancing half, source_url on nine contrary entries and cache_sha256 on the Ebrahimzadeh contrary copy, revised_claim, counterargument, closest_work, gaps, CL-04, the R1 must_answer TOMI response, notes and argument_notes) and commit 1d809e76 (code alignment against origin/main 753a1b38: R4 argument_note TENSION/CADENCE sentence, gaps adherence/TENSION sentence, node qualifier). Records a verdict and directness for every C17 link (carried forward where untouched). Sorts after review-round5-C17.json.",
+ "method": "git diff 5ae543f3 HEAD on C17.json and the node, read in full. OpenAlex W4414140891 re-queried with the bearer header only (HTTP 200; no 429; no keyless call). sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for 13 cached files (M6(GPT)3 v3, TOMI, Temperley 2011, Guo and Herremans 2025, Ebrahimzadeh, ChatMusician, Suri, Museformer, Holtzman, Li, MuseMorphose, TenseMusic, McFee): all equal the recorded values. Full text (pdftotext -layout extractions from rounds 3 and 5) re-read for M6(GPT)3 Sec 7.2 and Tables 5-6, TOMI Sec 3.2, Temperley note 5 and para 3.4, Guo and Herremans Sec V-B.2-3 and the Table 3-8 captions with page footers. Code statements checked with git show at origin/main a3408665 and at 753a1b38 (identical line numbers at both). Node words counted as in round 5 (whitespace split of the six fields including bold labels). Counts simulated with tools/integrate.py's load_reviews and countable, this file included, plus the provenance and access gates as in round 5.",
+ "links": [
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.5281/zenodo.4245389",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2209.00182",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.1109/taslp.2022.3178203",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "partly (carried forward) (carried forward)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.5281/zenodo.1492519",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2022.emnlp-main.815",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.1109/icmew68306.2025.11152218",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (OpenAlex W4414140891 re-queried this round with the bearer header, HTTP 200: DOI 10.1109/icmew68306.2025.11152218, exact title, 2025; Crossref and arXiv 2409.12638v3 carried forward from review-round5-C17)",
+   "locator_checked": "yes (docs/pdf/arxiv-2409.12638v3.pdf sha256 5f603d13... matches; Sec 7.2 and Tables 5-6, PDF pp.7-8, re-read this round)",
+   "finding_accurate": "yes (round-5 fixes applied: 3.29 +/- 0.09 vs MMT 3.20 +/- 0.09 overlap; ComposerX 2.97 +/- 0.10 does not; Table 6 CIs overlap on all five aspects, e.g. structure 3.61 +/- 0.41 vs 4.09 +/- 0.26; no test reported)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Round-5 corrections verified against Tables 5-6. The rebuilt Table 5 rows reproduce the printed averages when the dangling 2.94 +/- 0.23 is ComposerX's emotional-conveyance value (3.07+2.90+3.04+2.94+2.87 = 14.82, mean 2.96 against a printed 2.97), consistent with the limitations field and with the authors' 'outperformed ... in 4 out of 5 criteria'. Entailment, limitations and counterevidence now say no plan ablation, quality vs the unplanned MMT on curated best outputs only, and the MIDICaps reference advantage is marked as reviewer background. openalex filled (W4414140891). Verdict partial, direct, not counted; unchanged."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:2010.07518",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.1415037",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.7916/cm.v0i96.5312",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.1415623",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "hal:hal-01798672",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "partly (carried forward) (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.3389/fpsyg.2017.00416",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2108.05064",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2010.07518",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:1907.01164",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2210.02829",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.30535/mto.17.1.8",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round3-C17: Crossref MTO 17(1), 2011, Temperley; OpenAlex W1555860499)",
+   "locator_checked": "yes (docs/pdf/mto-temperley2011-cadential-iv.pdf sha256 087c4786... matches; note 5 and para 3.4 re-read this round)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "New text checked: note 5 says the two analysts agreed on 87% of songs on whether a cadence was present and, if so, the pre-tonic root, and that disagreements were usually over the VCU, where its vocal ended, or whether the move to I was close enough. The finding's 'of what type' is a fair paraphrase of 'what the pre-tonic root was'; 'mostly over the verse-chorus unit and where its vocal line ends' omits the third reason (closeness of the move to I) - acceptable, optional fix. Directness indirect (analyst judgements) kept; counted, weak; R3 7 / 5 unchanged."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.30535/mto.28.3.8",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2209.00291",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "partly (carried forward) (carried forward)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness indirect) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.1109/access.2025.3554648",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17: Crossref IEEE Access 13 pp.54873-54891; OpenAlex W4408859749)",
+   "locator_checked": "yes (docs/pdf/ieee-access-2025.3554648-guo-herremans.pdf sha256 c15959e6... matches; corrected locator checked: Sec V-B text pp.54881-54882, Tables 3-4 on p.54883)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Round-5 fixes applied: Tables 3-4 now on p.54883 (the p.54882 footer precedes their captions; p.54883 footer follows); limitations now say the Herremans group is shared with Guo 2020 and MorpheuS, and Ebrahimzadeh, Bernardes and Stober are independent. Verdict partial, direct, not counted; unchanged."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2010.06230",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2511.19342",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict supports, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1007/978-3-031-03789-4_22",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward from review-round5-C17; not re-resolved this round)",
+   "locator_checked": "yes (carried forward from review-round5-C17)",
+   "finding_accurate": "yes (carried forward)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Carried forward from review-round5-C17 (verdict partial, directness direct) so that every C17 link has a round-6 verdict and directness; the entry was not changed by commits 945c5f95 or 1d809e76."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2506.23094",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (carried forward: arXiv 2506.23094v1, ISMIR 2025 footer)",
+   "locator_checked": "yes (docs/pdf/arxiv-2506.23094.pdf sha256 5ad51e57... matches; Sec 3.2 and Table 2 re-read)",
+   "accurate": "yes; directness indirect is right under the strict C17 rule",
+   "notes": "Sec 3.2 confirmed: the ICL prompt 'guides the LLM from planning the overall song structure', and custom song structures can be given; so 'user-given section sequence for all arms in the evaluation only' is exact. ILS uses MERT, Mel-spectrogram and waveform embeddings and FAD uses VGGish and CLAP (Table 2 header and Sec 4.3), so indirect is the right label; contrary entry, no count effect. source_url https://arxiv.org/pdf/2506.23094 matches the work_key."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (arXiv 2402.16153 is ChatMusician)",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/arxiv-2402.16153.pdf af3e134c... matches."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-emnlp.94",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (ACL Anthology 2024.findings-emnlp.94 is Suri)",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/acl-2024.findings-emnlp.94.pdf abe24a92... matches."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:2210.10349",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/arxiv-2210.10349.pdf e2d7292d... matches."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:1904.09751",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/arxiv-1904.09751.pdf f0749cc4... matches."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.52202/075280-3187",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (arXiv 2310.10226 is 'Repetition In Repetition Out')",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/arxiv-2310.10226.pdf d6db8d89... matches."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "doi:10.3389/fpsyg.2017.01337",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "Landing-page source_url plus source_url_note added; docs/pdf/mcfee2017-hierarchical-annotations.pdf sha256 6438798d... matches the record. Contrary entry, no provenance gate."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2511.19342",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (same work as the counted R4 link)",
+   "locator_checked": "not re-read (only source_url and cache_sha256 added)",
+   "accurate": "yes",
+   "notes": "Contrary copy now carries source_url https://arxiv.org/pdf/2511.19342 and cache_sha256 7fbad0c4..., which equals docs/pdf/arxiv-2511.19342.pdf and the R4 link's hash. Round-5 provenance hygiene item closed."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.31234/osf.io/xck3w",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "OSF landing page plus source_url_note; docs/pdf/barchet2022-tensemusic.pdf sha256 ae52d8b6... matches the record."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/taslp.2023.3270726",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (arXiv 2105.04090 is MuseMorphose)",
+   "locator_checked": "not re-read (only source_url changed)",
+   "accurate": "yes",
+   "notes": "source_url added in 945c5f95; checked that the URL names the same work as the work_key and that the cached PDF hash equals the recorded cache_sha256 (sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf). docs/pdf/arxiv-2105.04090.pdf 661d09bb... matches."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/access.2025.3554648",
+   "reviewer": "independent-review-round6-C17",
+   "identity": "ok (as the R3 link)",
+   "locator_checked": "yes (Sec V-B.3 text pp.54882-54883 and the Table 5-8 captions re-read; Tables 5-8 are on p.54884, which the new locator does not give)",
+   "accurate": "yes; balance fix applied",
+   "notes": "Sec V-B.3 'Full Condition': adding bar-level textures significantly improves track-level texture controllability when each bar's texture is set similar to the track-level texture. The record's 'set consistent with the track-level texture' is a fair paraphrase ('similar to' is the paper's word). The partial condition lowers controllability for the freed texture; the record does not need it for R4. Occupation/polyphony r about 0.069 and -0.005 confirmed. Mixed stance right. Minor: add p.54884 to 'Sec V-B.3 and Tables 5-8'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C17-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Jazz Transformer, Theme Transformer, Dai et al. 2022, StructureNet (direct, C17 rule). M6(GPT)3, de Berardinis and Deng 2022 partial, not counted. Unchanged."
+  },
+  {
+   "id": "C17-R2",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Dai 2020 (direct), Van Balen 2015 (indirect). At the integrate.py minimum of 2; below the 3-link target, stated as such. Only contrary source_urls changed."
+  },
+  {
+   "id": "C17-R3",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Chang, Dai 2020, Pati, Tan, Dai 2021 direct; Temperley and Nobile indirect. Guo and Herremans 2025 and Dahale partial. Dai 2020/2021 share POP909 and one lab. Unchanged."
+  },
+  {
+   "id": "C17-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "MorpheuS, Guo 2020, Ebrahimzadeh (two of three from the Herremans group). MusIAC partial. Unchanged; the new code-alignment sentence does not affect counts."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C17-R1",
+   "verdict": "follows",
+   "comment": "M6(GPT)3 clause now reads 'has no plan ablation (it beat the unplanned MMT only on curated best outputs, CIs overlapping)' with no pending marker; matches Table 5 (3.29 +/- 0.09 vs 3.20 +/- 0.09). 'beat' is a point-estimate word; 'scored above' would be more exact (optional). Support half follows from the four counted links."
+  },
+  {
+   "reason": "C17-R2",
+   "verdict": "follows",
+   "comment": "Unchanged since round 5."
+  },
+  {
+   "reason": "C17-R3",
+   "verdict": "follows",
+   "comment": "Pending marker dropped; 'Temperley and de Clercq: 87% agreement on sectional cadences' matches note 5. Optional: if the CADENCE code fact is moved here from R4 (fix 2), it belongs after the conformance sentence, as a code fact."
+  },
+  {
+   "reason": "C17-R4",
+   "verdict": "follows for the literature; the appended code-alignment sentence needs three fixes",
+   "comment": "Literature part: the Guo and Herremans balancing half is accurate (Sec V-B.2 r about 0.069 and -0.005; Sec V-B.3 full condition). Code part (from 1d809e76): (a) 'MG-637, merged, not yet gated' is stale: origin/main a3408665 records MG-637 state pass (batch gate 20261203T181655Z, source_revision ce8d55a2); (b) 'the MGL compiler reports it as lossy, src/mgl/compiler.cpp:693' is true only for the compose-request projection (toComposeRequest, compiler.cpp:672-693, diagnostic mgl.compile.request_lossy); the direct compile stores TENSION on the section (src/mgl/arrangement.cpp:332; coverage.cpp:61 'stored on the composition section'), and no generator reads it (only writers: lead_composer.cpp:644, rhythm_arrangement.cpp:602, arrange/templates.cpp:426); (c) CADENCE is not 'a no-effect warning only': the warning itself says it 'is checked against the chords but does not change the notes' (src/mgl/directives.cpp:258-266) and cadence goals are validated (mgl.harm.cadence_mismatch, coverage.cpp:70); and it concerns boundary conventions (R3), not tonal tension and length (R4). A code fact is not a counted link; as a scope sentence about MidiGenesis it is acceptable if labelled as such."
+  }
+ ],
+ "code_alignment": [
+  {
+   "field": "C17-R4.argument_note",
+   "statement": "section TENSION field is stored and measured (tension.curve_correlation)",
+   "verdict": "correct",
+   "evidence": "origin/main src/mgl/arrangement.cpp:332 (sec.tension = s.tension.value_or(0.5)); src/analysis/metric_tension.cpp:118 (tension.curve_correlation), :162 (planned.push_back(s.tension))"
+  },
+  {
+   "field": "C17-R4.argument_note",
+   "statement": "realised by no engine",
+   "verdict": "correct",
+   "evidence": "git grep at origin/main: section tension is only written in src/orchestration/lead_composer.cpp:644, src/generators/rhythm_arrangement.cpp:602, src/arrange/templates.cpp:426 and read by analysis, export, GUI and MCP inspection code; no generator reads it"
+  },
+  {
+   "field": "C17-R4.argument_note; C17.gaps",
+   "statement": "the MGL compiler reports it as lossy, src/mgl/compiler.cpp:693",
+   "verdict": "correct line, imprecise scope",
+   "evidence": "origin/main src/mgl/compiler.cpp:693 is inside toComposeRequest (starts :672; code mgl.compile.request_lossy, message '... cannot be expressed by the compose request'); the direct MGL compile keeps the field (arrangement.cpp:332)"
+  },
+  {
+   "field": "C17-R4.argument_note",
+   "statement": "CADENCE gets a no-effect warning only (MG-637, merged, not yet gated)",
+   "verdict": "stale and imprecise",
+   "evidence": "origin/main src/mgl/directives.cpp:258 ('VOICING and CADENCE are never generated'), :266 (warning 'CADENCE is checked against the chords but does not change the notes'); src/mgl/compiler.cpp:147-148 (MG-637 comment); src/mgl/coverage.cpp:70 (cadence goals validated, mgl.harm.cadence_mismatch); .autonomy/ledger.json at origin/main a3408665: MG-637 state pass, source_revision ce8d55a2"
+  },
+  {
+   "field": "C17.gaps",
+   "statement": "promptAdherence (src/analysis/analysis.cpp:562) and evaluateStructureAdherence (src/analysis/structure_adherence.cpp:76) have no caller in src/ (test tools only)",
+   "verdict": "correct",
+   "evidence": "git grep at origin/main: outside the definitions and include/midigenesis/analysis/*.h the only callers are tests/tools/hybrid_run_lib.cpp:172,178, tests/tools/metric_tool.cpp:276 and tests/unit/*"
+  },
+  {
+   "field": "C17.gaps",
+   "statement": "key item compares the requested key with the composition's declared key, the estimate shown but not scored (analysis.cpp:569-571)",
+   "verdict": "correct",
+   "evidence": "origin/main src/analysis/analysis.cpp:569-571 (actual string includes '(estimated ...)'; pass test uses c.key only)"
+  },
+  {
+   "field": "C17.gaps",
+   "statement": "an accepted LLM plan's TEMPO and METER replace the brief's without comparison (src/orchestration/llm_song_plan.cpp:414-421)",
+   "verdict": "correct",
+   "evidence": "origin/main src/orchestration/llm_song_plan.cpp:414-421 overwrite d.brief.tempoBpm and the meter; no comparison in the function (the key is only filled when the brief key is empty, :413)"
+  },
+  {
+   "field": "argument-nodes/C17.md Qualifiers",
+   "statement": "no engine realises our TENSION",
+   "verdict": "correct",
+   "evidence": "as above"
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C17-R1",
+   "verdict": "adequate",
+   "comment": "'on brief adherence' added as proposed in round 5; M6(GPT)3 described as having no plan ablation with MMT the only unplanned comparison (quality, curated outputs). Exact."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C17.md",
+  "word_count": "272 words in the six fields including bold labels (262 without labels), same method as round 5 (which gave 269 for the previous node); within 275",
+  "follows_from_counted_links": "yes; the added qualifier '(no engine realises our TENSION)' is a code fact about MidiGenesis, verified at origin/main",
+  "issues": [
+   "Open items and Check line: refer to review-round6-C17 once this file is merged (minor)."
+  ],
+  "experiments": "X2, X3, X6 statements unchanged and still match experiments.md (1d809e76 changed only the RQ18 blocked-arm row).",
+  "counterargument": "Answered honestly: TOMI, Museformer and M6(GPT)3 conceded; 'no plan ablation' matches the paper.",
+  "verdict": "acceptable as is"
+ },
+ "claim_wording": {
+  "claim": "C17",
+  "revised_claim": "M6 clause correct ('has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs').",
+  "counterargument_field": "correct",
+  "closest_work": "correct (CIs overlap; quality vs unplanned MMT on curated outputs; no plan ablation)",
+  "gaps": "TOMI correction and M6 wording correct; the code-alignment sentence needs fix 3 (compose-request scope of compiler.cpp:693).",
+  "CL-04": "correct; the R1 must_answer TOMI response now uses the round-4 reading."
+ },
+ "redteam_answers": {
+  "verdict": "answered",
+  "comment": "redteam-C17.json is the only C17 red-team file. All 41 redteam_response items (claim 4: CL-01..CL-04; R1 11, R2 10, R3 8, R4 8) carry answer_type b or c with a substantive answer; the round-5 residue (stale TOMI must_answer response, M6 'only human reference songs') is fixed. None unanswered or badly answered."
+ },
+ "provenance": {
+  "revision_ge_3_links": "Unchanged: every revision-3 link has source_url, cache_sha256 and access full_text; integrate.py provenance gate passes.",
+  "contrary_hygiene": "Round-5 item closed: all ten revision-3 contrary entries now have source_url (McFee and TenseMusic landing pages with a source_url_note) and the Ebrahimzadeh contrary copy has cache_sha256; hashes match the cache.",
+  "matrix": "claim-evidence-matrix.csv carries review-round5 rows with R1 4/4, R2 2/1, R3 7/5, R4 3/3; this file changes no verdict or directness, so a rerun changes only the reviewer column."
+ },
+ "fixes_needed": [
+  "1. C17.reasons[C17-R4].argument_note, last sentence: replace '(MG-637, merged, not yet gated)' - stale at origin/main a3408665 (MG-637 pass).",
+  "2. Same sentence: CADENCE is checked against the written chords but changes no notes (directives.cpp:258-266; validated via mgl.harm.cadence_mismatch) and belongs to R3 (boundary conventions), not R4. Move it to C17.reasons[C17-R3].argument_note or C17.gaps.",
+  "3. C17.reasons[C17-R4].argument_note and C17.gaps: 'the MGL compiler reports it as lossy (src/mgl/compiler.cpp:693)' -> say the compose-request projection reports it (toComposeRequest); the direct compile stores it (src/mgl/arrangement.cpp:332).",
+  "4. Minor: C17.reasons[C17-R4].contrary[doi:10.1109/access.2025.3554648].locator add 'p.54884' after 'Tables 5-8'; optional 'set consistent with' -> 'set similar to' (the paper's word) in finding, bearing, entailment and the R4 argument_note.",
+  "5. Minor: argument-nodes/C17.md Open items and Check line -> review-round6-C17; C17.reasons[*].note append a Round 6 line; wording_log entry for fixes 1-3.",
+  "6. Optional: Temperley finding 'disagreements were mostly over the verse-chorus unit and where its vocal line ends' -> add 'or whether the move to I was close enough'; R1 argument_note 'beat' -> 'scored above'."
+ ],
+ "wording_proposals": [
+  {
+   "field": "C17.reasons[C17-R4].argument_note (replace the last sentence)",
+   "text": "In MidiGenesis (code fact, origin/main a3408665) the section TENSION field is stored and measured (tension.curve_correlation) but no engine reads it, and the compose-request projection reports it as lossy (src/mgl/compiler.cpp:693), so tension as a control is untested."
+  },
+  {
+   "field": "C17.reasons[C17-R3].argument_note (append)",
+   "text": "In MidiGenesis a CADENCE goal is checked against the written chords but changes no notes (src/mgl/directives.cpp:258-266; MG-637, passed), which is conformance checking, not realisation."
+  },
+  {
+   "field": "C17.gaps (code-alignment sentence, last clause)",
+   "text": "TENSION is read by no engine (the compose-request projection reports it as lossy, compiler.cpp:693; the direct compile only stores it, src/mgl/arrangement.cpp:332)."
+  },
+  {
+   "field": "C17.reasons[C17-R4].contrary[guo-herremans].locator",
+   "text": "Sec V-B (pp.54881-54882); Tables 3-4 (p.54883); Sec V-B.3 (pp.54882-54883) and Tables 5-8 (p.54884)"
+  },
+  {
+   "field": "argument-nodes/C17.md Open items, first bullet",
+   "text": "Counts (C17 directness rule, with review-round6-C17.json): R1 4 counted / 4 direct; R2 2 / 1; R3 7 / 5; R4 3 / 3."
+  }
+ ],
+ "redteam_needed": {
+  "needed": false,
+  "scope": "C17-R1..R4 and claim",
+  "why": "No reason was replaced or materially reworded since red team RP-154 and review rounds 4-5; the round-5 fixes are wording corrections, and the code-alignment sentence narrows scope (it states an untested control) rather than adding support."
+ },
+ "claims": [
+  {
+   "id": "C17",
+   "comment": "Round 6: counts R1 4/4, R2 2/1, R3 7/5, R4 3/3 (unchanged). Every round-5 fix applied and verified against the PDFs (M6(GPT)3 Tables 5-6, TOMI Sec 3.2, Temperley note 5, Guo and Herremans pp.54883-54884); 13 cache hashes match; OpenAlex W4414140891 verified with the bearer key. Code-alignment statements verified at origin/main a3408665: adherence-check and LLM-plan statements correct; R4 TENSION/CADENCE sentence has one stale status (MG-637 now passed), an imprecise compiler.cpp:693 scope and a CADENCE fact placed under R4. Node 272 words, acceptable. Closable once fixes 1-3 are applied; the lead can confirm by diff without another review round; no new red team needed."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 26,
+  "links_read_this_round": 3,
+  "supports": 16,
+  "partial": 10,
+  "contrary_entries_reviewed": 11,
+  "code_statements_checked": 8,
+  "directness_changed": [
+   "C17-R1 contrary TOMI direct -> indirect (record change confirmed; no count effect)"
+  ],
+  "verdict_changed": []
+ }
+}

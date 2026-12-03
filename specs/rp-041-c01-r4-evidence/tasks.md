@@ -79,3 +79,40 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T033 Rewrite C01-R4 revised_text and argument_note per the review's proposed R4 text: state attribute-extractor error, describe X2 as a tie at ceiling with no LLM (no system evidence of an advantage), compiler "designed to" not achieved; note MusicRLVR still falls to 0.419 at four constraints per review-round4 argument_notes C01-R4 and claim_wording (partial)
 - [X] T034 Run and log a contrary/no-direct search of at least 6 queries for the new R4 and write the C01-R4 `no_direct_search` string (narrow gap: no study compares a deterministic compiler with a learned attribute-conditioned realiser on the same brief) per review-round4 no_direct_search_review (missing)
 - [X] T035 Record Tan et al.'s published ISMIR 2022 version (Zenodo 10.5281/zenodo.7316792) in the displaced C07 block and log "RP-041 round4" per review-round4 contrary_reviews and FR-007 (partial)
+
+## Phase 10: Convergence
+
+- [X] T036 State the learned-realiser gap per encoded field in C01-R4 revised_text and argument_note: key 57.42% but tempo 92.71% and time signature 99.14% (MuseCoco Table 13), chords 40.63% base and 65.27-78.33% after targeted training (MuseBarControl Table 1); large for key and chords, small for tempo and metre per review-round5 links C01-R4, reason_tests C01-R4 and claim_wording (contradicts)
+- [X] T037 Add the MuseBarControl base 40.63% to its finding and fix its author string ("Haiming Xu") per review-round5 links C01-R4 (partial)
+- [X] T038 Remove the R1 text copied into the MuseCoco R4 limitations (21 prompts, ambiguity, unmatched arms) and temper "Table 12 puts the text-to-attribute stage near 100%" with Table 6 (75.88-78.11% on 17 musician-written texts) per review-round5 links C01-R4 and missed_support (contradicts)
+- [X] T039 Replace "left to the LLM"/"LLM-dependent" with "not controlled by code alone" in the twelve-tone R4 link, revised_text and argument_note, and state that the near-ceiling Table 6 properties are enforced by the harness's own repair (row projection) and measured by its own checkers, so near-ceiling there is close to true by design per review-round5 links C01-R4 and reason_tests (contradicts)
+- [X] T040 Fix the 0.797 vs 0.419 conflation in the R4 contrary entry and argument_note ("0.797 on Mixed; over all items 0.992 at one constraint and 0.419 at four (Fig. 1)") and add source_url and cache_sha256 to that revision-3 contrary entry; say the extractor-error point is unmeasured per review-round5 contrary_reviews C01-R4 and argument_notes C01-R4 (contradicts)
+- [X] T041 Add round-5 redteam_response items for R4, keep the "needs a blind red team" open item, log "RP-041 round5" per review-round5 redteam_needed and FR-007 (partial)
+
+## Phase 11: Convergence
+
+- [X] T042 Rerun the C01-R4 contrary/no-direct trail on the arXiv API (OpenAlex if the budget allows), log and screen the results, and update the R4 no_direct_search string per review-round5 no_direct_search_review C01-R4 and fixes_needed (missing)
+
+## Phase 12: Convergence
+
+- [X] T043 Narrow C01-R4 (red-team verdict narrow) to a realiser- and measurement-specific profile: limit the large key gap to MuseCoco (rule-judged major/minor), state that general LLMs writing notes miss metre and length more than key, and that a compiler removes the gap by construction mainly for metre, length and bar-level chords; update revised_text, status, note, argument_note, open_items per redteam-C01-R3R4 R4 proposed_wording and review-round6 fixes_needed (contradicts)
+- [X] T044 Merge MusicConstraintBench Table 23 (p.25; zero-shot key 0.719-0.767, meter <=0.378, length <=0.281, structure <=0.150; MusicRLVR key 0.735, meter 0.820) as a direct R4 link (revision 3, merged_from "redteam-RP-138") per FR-001/FR-003 (missing)
+- [X] T045 Merge the verified R4 contrary works (Text2midi 2412.16526 TB 21.71/TBT 54.63/CK 13.70; Text2Score Table 2 end-to-end key 25.42-56.65% and fine-grained plans; SCG 2402.14285 chord mismatch 0.273; Anticipation-RNN 1709.06404 10000/10000; Mustango Table 2; key-verifier agreement 0.890/0.750) with source_url, cache_sha256 and review_status per FR-002/FR-003 (partial)
+- [X] T046 Add the MuseCoco construct caveat (Tables 9-10 p.14: key major/minor by rules, tempo and time signature read from MIDI header, tempo in 3 bins) to the R4 MuseCoco link and answer why header tempo counts as small when independent tempo-bin matches are 21-41% per FR-004 (partial)
+- [X] T047 Rename `answer` to `answer_type` in the R4 redteam_response and add a/b/c/d answers for every redteam-C01-R3R4 R4 audit item, verdict and must_answer per FR-008 (partial)
+
+## Phase 13: Convergence
+
+- [X] T048 Check the DOIs of the round-6 red-team entries (R4 links and contrary, and the shared R3 entries) against DataCite or doi.org (OpenAlex refuses with 429; never keyless) and record the result in each entry's verified.identity per FR-010 (partial)
+
+## Phase 14: Convergence
+
+- [X] T049 Correct MuseBarControl in the R4 link (finding, entailment, bearing) and R4 revised_text/note/argument_note: MuseCoco cannot take bar-level chords (40.63% is musicality), bar-level training reaches 65.27-78.33%; drop chords as a general-LLM field; add correction notes to text_round5 per review-round7 and FR-005 (contradicts)
+- [X] T050 Reword the 0.378 explanation as a scope error (paper's Sec 5.6 bound over all zero-shot models, set by ChatMusician-7B; general LLMs at most 0.248, MiniMax-M3) in R4-R6-02, the R4 note and the MusicConstraintBench link limitations; add that gate-rejected outputs fail every family (p.24) per FR-002 (contradicts)
+- [X] T051 Replace the stale MuseCoco R4 context and add Bar 71.80% and Time 65.82%; set Mustango's R4 contrary directness indirect and doi to the NAACL DOI; make Anticipation-RNN's doi field match its work_key per FR-004/FR-010 (partial)
+
+## Phase 15: Convergence
+
+- [X] T052 Add the meter-family header check (M: header plus every bar's duration, App. C; gate rejections count as failures) to the MusicConstraintBench R4 limitations; write MuseBarControl "chord accuracy 65.27-78.33%" and de-duplicate its bearing; add the Mustango predictor note to the R4 contrary per review-round8-C01 and FR-005 (partial)
+- [X] T053 Add code alignment (mismatch item 11, verified at main 753a1b38) to the R4 argument_note and gaps: promptAdherence and evaluateStructureAdherence reachable only from test tools; the key item scores the declared key, not the estimate; an accepted LLM plan's TEMPO/METER replace the brief's unchecked per FR-005 (missing)
+- [X] T054 Clear review_status "awaiting re-review" on the R4 revision-3 entries reviewed in review-round7/round8-C01 and add R4-R8-* redteam_response items per FR-008 (partial)

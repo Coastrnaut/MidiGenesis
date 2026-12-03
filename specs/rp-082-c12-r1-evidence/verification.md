@@ -90,3 +90,28 @@ awaiting re-review (links 11, contrary 7). `argument_note_revision` 6, 4 sentenc
 
 Never-break-counting check (integrate.py rule: revision >= 3 needs source_url and cache_sha256; all need access full_text):
 0 failures across C12. Counts: **counted 10, 5 direct** (two direct links are adversarial maxima).
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+- `revised_text`: round-5 reviewer wording ("leaves calls cut off and charged up to the cap, without an answer unless one
+  is forced at the cap"); wording_log entry.
+- Budget Internalization entailment: forcing recovers only part (AIME 4K +8.9 pp from 1.11%, far below 78.33% at 64K;
+  GPQA 4K +56.2 pp); prompt-stated budgets largely ignored (App. B).
+- 2607.05316: "nonlinear methods" as the paper says; prompt-only predictors cited to Robust Length Prediction Sec 3.2;
+  argument_note revision 8 uses the reviewer's attribution.
+- redteam_response: TALE (Han et al.) answered item by item (c); stale "awaiting re-review" actions on items 0, 9, 10
+  updated; `no_direct_search` names search-log-redteam-C12.jsonl. One search-log line appended.
+
+Counts (reviewer simulation): C12-R1 counted 10, direct 5; unchanged.
+- Round-5 converge follow-up: redteam_response items 0 and 10 corrected to the same readings.
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+- docs/pdf/2611.26172.pdf sha256 01804e20... re-computed (match); App. Table 7 read (pdftotext): AIME base / forcing
+  0.56% / 9.44% at a 4,216-token total cap; GPQA 4.04% / 60.27% at 4,112; GPQA base 78.28% at 64K (65,552).
+- Budget Internalization entailment (W1), C12-R1 argument_note revision 9 (W1b), redteam_response[0] (W1c, plus the
+  lead clause "recovers part of the loss, little on AIME and most on GPQA" for consistency) replaced verbatim;
+  locator adds App. Table 7; `round6_fix` recorded; wording_log entries with previous wording.
+- Never-break-counting check: every counted C12-R1 link keeps `access` "full_text"; three revision<3 links
+  (2305.05176, 2407.01502, TALE) carry no `source_url` (pre-existing; they count via the revision<3 rule).
+- Counts (integrate.py simulation with review-round6-C12): C12-R1 counted 10, direct 5; unchanged.

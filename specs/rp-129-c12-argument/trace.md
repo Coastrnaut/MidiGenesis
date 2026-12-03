@@ -100,3 +100,36 @@ C12.json: `counterargument` aligned ("unless an answer was forced", "at the medi
 Words 275 (<= 275). Checklist `checklists/argument.md` stays open for the reviewer.
 
 **Status: round-4 re-review applied.**
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+| Node field | Change | Source |
+|---|---|---|
+| Counterargument | "hard caps cut off 95-100% of a 4B reasoner's AIME calls at 2k-8k tokens, and forcing an answer at the cap recovered only part (Budget Internalization)"; response shortened, same meaning | review-round5-C12 node_review |
+| Edges | qualifies C04; C05, C06 marked unreciprocated; depends on C09 (unreciprocated) and C11; qualified by C10 (matches C10's "qualifies C12"); "All proposed" dropped for length | review-round5-C12 node_review; argument-nodes C04, C05, C06, C09, C10, C11 read |
+| Qualifiers, Experiments, Claim | trimmed for length only | - |
+| Check | round-5 re-review applied | - |
+
+C12.json: `counterargument` carries the same forcing fix; `wording_log` entry. Words 275 (`wc -w`, <= 275).
+
+**Status: round-5 re-review applied.**
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant R3 | shipped paths never auto-resend uncertain calls; a tests-only library policy retries 5xx twice | lit/C12.json C12-R3 argument_note and gaps (code alignment 2026-12-03; src/workspace/retry_policy.cpp:60-63, :94; runWithRetryPolicy called only from tests) |
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant R3 | a tests-only policy retries HTTP 500/502/503 twice (was "5xx") | lit/C12.json gaps (W2c); src/workspace/retry_policy.cpp:60-63, :94 at origin/main a3408665 |
+| Counterargument | forcing an answer recovered little on AIME, most on GPQA (was "only part") | lit/C12.json counterargument (W1d); Budget Internalization App. Table 7 |
+| Check | round-6 re-review applied | - |
+
+C12.json: `counterargument` carries the same fix (wording_log); claim-level `redteam_response` CL-04 (c) answers the
+round-6 findings (1)-(5). Words: 260 in the six fields with bold labels, 251 without (whitespace split, heading and
+Check line excluded); <= 275. Counts R1 10/5, R2 6/4, R3 6/2, R4 7/5 (unchanged).
+
+**Status: round-6 re-review applied.**

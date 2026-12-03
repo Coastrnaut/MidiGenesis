@@ -64,3 +64,16 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 - [X] T026 Rewrite the node: drop the ten-candidate/1.4-nat premise (one ranking of ten moves at most about 1.4 nats, but evolutionary search iterates selection, so exploitation is a live risk); keep Radzikowski out of the warrant until re-reviewed; MuQ-Eval as a learned per-sample evaluator; "none was found"; "several music studies report listener gains"; "gaps of a few percent"; <= 275 words per review-round4-C13 node_review (contradicts)
 - [X] T027 Update lit/C13.json revised_claim and counterargument (Lehmkuhl: FMD exact, KLD/OA close; Grotschla: every FAD variant in the listeners' direction over 7,800 preferences; iterated search wording) and gaps; add a claim-level redteam_response with CL-01.. items for verdict, strongest_counterargument and proposed wording; wording_log entry per review-round4-C13 claim_wording and reconcile-brief answer codes (contradicts)
 - [X] T028 Append a round-4 section to trace.md and run the links source_url/access/cache_sha256 check per reconcile-brief "Never break counting" (partial)
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 13, 17, 2026-12-03)
+
+**Goal**: paper text for C13 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T029 Verify the code facts of paper-code-mismatches item(s) 13, 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/evolution/campaign.cpp:160-164 (unguarded composite), MG-622 guards in src/mcp/evolution_tools.cpp only, src/cli/main.cpp:204-235 (CLI analyze subset), src/analysis/ranking.cpp unknown policy; MG-622 pending in the engineering ledger
+- [X] T030 Correct `docs/lab/paper/lit/C13.json` to match the code, neutrally and without product promises: C13-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T031 Correct `docs/lab/paper/argument-nodes/C13.md`: Qualifiers: MG-622 guards cover MCP evolve tools only; CLI campaign unguarded (six fields <= 275); shorten fields, never drop them
+- [X] T032 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C13.json` parses
+
+## Phase 11: Convergence
+
+- [X] T033 Add a row to `trace.md` for the code-alignment C13 node change: Qualifiers clause (MG-622 guards cover MCP evolve tools only; CLI campaign unguarded), sourced to lit/C13.json gaps and C13-R3 argument_note (src/evolution/campaign.cpp:160-164), so every node sentence stays traced per quickstart trace audit (partial)

@@ -34,15 +34,14 @@ $ midigenesis generate --preset cool_jazz --form a1:8,a2:8 --seed 302 --title "C
 wrote cool_jazz_sketch.mid bars=16 tracks=4 notes=559 seconds=32 engine=algorithmic
 ```
 
-The canon starts from a plan. `mgl validate` checks it, `mgl compile` turns it into notes and reports, as a note on
-stderr, that the authentic cadence in the harmony is checked rather than generated:
+The canon starts from a plan. `mgl validate` checks it, `mgl compile` turns it into notes. The harmony ends on V-I,
+so the cadence is written in the chords themselves:
 
 ```console mg-verify
 $ midigenesis mgl validate samples/morning_canon.mgl
 ok samples/morning_canon.mgl warnings=0 notes=0
 $ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out morning_canon.mid
 wrote morning_canon.mid tracks=4 notes=144 bars=8 seed=303
-samples/morning_canon.mgl: 7:1: note mgl.compile.unrealized: harmony main: cadence goals are validated, not generated
 $ midigenesis validate morning_canon.mid
 tracks=4 ppq=480
 ```

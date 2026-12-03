@@ -102,3 +102,14 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     composite with random weightings of five other objectives, so it does not measure dependence on the composite's
     own weights. The 0.68 endpoint has a random-ranking expectation of 0.70. Reference values are in
     `posthoc_x7_null.py`.
+17. **RQ18 blocking reason superseded (no procedure change).** `preregistration.json` gives RQ18's blocking reason as
+    "no album layer in product". That held for the pinned build 6e97dd06. Since then an album layer (`midigenesis_ws
+    album`, MG-629/630) was merged on `main`; it is not yet gated and has not been evaluated. RQ18 has not been run; its
+    offline arm no longer needs a product change. The frozen preregistration is left as written.
+    *Note 2026-12-03 (later):* "not yet gated" is superseded: MG-629/630 are pass at the batch gate on main a3408665,
+    2026-12-03 (28 of 32 Round 5 features pass; MG-638, MG-639, MG-642, MG-643 not). Passing a gate is not an
+    evaluation; the album layer is still not evaluated and RQ18 is still not run.
+18. **Compiler version not recorded.** `preregistration.json` promised the compiler version in the artifact manifest,
+    but `artifact-manifest.json` records only "MSVC (CMake CXX compiler id MSVC)". CI builds with Visual Studio 2022
+    and local builds with Visual Studio 2026; both run the same pinned-hash tests, and this implicit cross-compiler
+    agreement (valid for green runs only) is not reported as a result.

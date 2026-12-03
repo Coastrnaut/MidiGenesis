@@ -1,0 +1,471 @@
+{
+ "reviewer": "independent-review-round7-C16",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of C16 (RP-098..RP-101, RP-133) after commit 30778e50, which answered review-round6-C16.json and the supplementary blind red team redteam-C16-R2.json (redteam-RP-153-R2): the five merged R2 contrary entries (Salem et al. 2025, COCOLA, Jacoby-Polak-London 2021, APA, Kader-Karmaker 2025); the Makris 2022 Table 4 additions; the BandCondiNet locator/finding/entailment/limitations/source_url changes; the PopMAG and JukeDrummer entailment relabels; the new C16-R2 revised_text, note and argument_note; the new revised_claim; gaps and counterargument; the 25 R2 redteam_response items and CL-04..CL-07 against redteam-C16-R2.json; the tempo-range correction in R4 revised_text, argument_note and redteam item 9 against main 9f61236b source; argument-nodes/C16.md; screening and search-log additions; per-reason counts. Sorts after review-round6-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
+ "method": "git show 30778e50 for C16.json, node, screening, search log and specs research.md. Identity: OpenAlex works W4416235016, W4408345573, W3192385750, W6947885727, W4416681998 queried by this reviewer with the bearer key header (all HTTP 200, no 429); Crossref for 10.1098/rstb.2020.0331 and 10.1109/icassp49660.2025.10888146; DataCite for the four arXiv DOIs. sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf for the five new files plus BandCondiNet, Makris 2022 and MuseGAN; every versioned source_url (four arXiv PDFs, BandCondiNet v2, Europe PMC XML) re-downloaded to the scratch dir and hash-identical. Text by pdftotext -layout and -raw, and pdftohtml -xml for the Salem Table 1 bold cells; Europe PMC XML read with tags stripped. Code: git show 9f61236b:src/orchestration/genre_specialist.cpp (lines 53-71, 181-200, 327-343, 462, 484-545), src/generators/song.cpp (95-110), src/ai/ai.cpp (343-347). Node words counted by whitespace split of the six field bodies (labels and **Response:** excluded). Counts simulated with integrate.py's load_reviews/countable rules and the revision>=3 provenance gate, including this file (no files written by integrate.py). Directness: umbrella definition, specs/rp-001-evidence-round2/spec.md.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (Crossref ACM MM 2020; prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (cache hash checked in round 6; no change)",
+   "notes": "Restated from round 6 so integrate.py keeps the label; no content change in 30778e50."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1007/s00521-018-3708-6",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2604.19532",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1145/3394171.3413721",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; only the entailment changed in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Entailment relabelled part-to-condition (each generated track against the conditioning chords, not a relation between generated parts); accurate and answers redteam-C16-R2 overstated_links item 1. Direct under the umbrella definition for a computable, responsive part-to-condition metric (symbolic), not for coordination."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; only the entailment changed)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Entailment now 'part-to-reference, used as a proxy for the input; audio, not a relation measured between generated parts': accurate. Indirect (audio)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2603.01101",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated: partial, not counted. Its ground-truth CBS 0.5740 is now cited in the R2 argument_note as a partial link; correctly kept out of revised_text."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1109/waspaa.2019.8937261",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated: partial, not counted."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1007/978-3-031-03789-4_12",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Table 4 re-read this round in pdftotext -raw: Real 3.13 (0.17) / 3.17 (0.16) / 3.32 (0.12), Ours 3.34 (0.14) / 3.31 (0.15) / 3.39 (0.11) for Naturalness / Grooviness / Coherence; Table 3 groove consistency 1.36 (1.69); Sec 6.1 spread caveat)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2202.04464.pdf sha256 e89b8a4f... recomputed, matches",
+   "notes": "The new limitations and counterevidence sentences (generated drums rated above real on Naturalness 3.34 vs 3.13, Grooviness 3.31 vs 3.17, Coherence 3.39 vs 3.32; intervals overlap) are exact. For balance, the same table puts generated drums slightly below real on Rhythm Correctness (3.56 vs 3.59) and Pitch Correctness (3.39 vs 3.42); add to limitations. Stays counted as a listener rating that responds to the generator, not as evidence of better fit; direct (symbolic)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2407.10462",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W4415445931 and Crossref 10.1016/j.eswa.2025.130059 in round 6; arXiv v2 re-downloaded this round, hash-identical)",
+   "locator_checked": "yes (read this round: Sec 3.1.1 and Eq. 1 chord types per beat in every non-drum track's features; Sec 3.2.3 CTT; Sec 4.1 maximum of four tracks; Sec 5.1 500 reference-cover pairs and CA definition 'to some degree'; Table 6 CA 0.4946/0.4844 and 0.4024/0.3855; Sec 5.1.2 CA degrades significantly; Table 6 caption one-tailed t-test)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2407.10462.pdf sha256 383528ab... recomputed; https://arxiv.org/pdf/2407.10462v2 re-downloaded, identical",
+   "notes": "All round-6 fixes applied exactly: locator Sec 5.1 plus Sec 3.1.1/Eq. 1, 3.2.3, 4.1; finding, entailment and limitations name condition adherence, no spread, no correction across 8 metrics x 3 ablations, no shuffled baseline; source_url pinned to v2; venue year note; review_status reviewed. Counted, direct, narrowly (responsiveness of a part-to-condition metric)."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "arxiv:1905.06118",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.3389/fdigh.2018.00025",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no content change."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6; no link content change (only revised_text and argument_note changed in 30778e50)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-165",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Restated from round 6 (tempo half only)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3389/fdigh.2017.00020",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3758/s13423-016-1093-7",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (prior rounds; record content unchanged in 30778e50)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "Restated from round 6."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2511.08755",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W4416235016 by bearer key: title, Salem/Shokri/Devaney, 2025; DataCite 10.48550/arxiv.2511.08755 matches; venue line on p. 2 'NeurIPS 2025 Workshop: AI for Music')",
+   "sha256": "match (d634bfbf..., recomputed; https://arxiv.org/pdf/2511.08755v1 re-downloaded, identical)",
+   "locator_checked": "yes (Sec 2.3 metric list: Unique PC Ratio and PCS calculated between the melody and bass lines; Table 1 in pdftotext -raw; Sec 3 Results; bold cells read from font names in pdftohtml -xml of p. 4)",
+   "accurate": "partly",
+   "directness": "direct",
+   "notes": "Numbers exact (Unique PC Ratio No Chord 0.853, conditioned 0.836-0.864, GT 0.820; PCS 0.248, 0.261-0.360, GT 0.402; N=164; Wilcoxon, alpha 0.008). One error: 'as for the chord-conditioned models (0.836-0.864)' is wrong. Bold cells (not significantly different from GT; font NimbusRomNo9L-Medi) are only No Chord 0.853, Chord Ind. 0.836 and Mel-1st 0.839; Bass-1st 0.840 and Co-Gen 0.864 are regular weight, i.e. significantly different from GT. For PCS only Chord Ind. (0.360) is bold. So the metric did not separate No Chord from GT while it did separate the best chord-conditioned model (Bass-1st) from GT: this strengthens the contrary point, and the finding must say so. 'PCS did move with chord conditioning' compares means; the paper tests each model against GT only, not models against each other: add 'means; no test between models'. The red team's text ('chord conditioning moved within-part metrics instead') missed PCS; the worker's correction is right."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2404.16969",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W4408345573: ICASSP 2025, published DOI 10.1109/icassp49660.2025.10888146; Crossref confirms ICASSP 2025 pp. 1-5; DataCite 10.48550/arxiv.2404.16969, arXiv year 2024)",
+   "sha256": "match (b3b961cb..., recomputed; v4 re-downloaded, identical)",
+   "locator_checked": "yes (Table III both test sets; Sec V-B 'FAD tends to favor the Random baseline'; Sec V-C 41 participants, r = 0.54, p < 0.01)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Numbers exact: FAD CLAP Random 0.072 (MoisesDB) and 0.087 (MUSDB18-HQ) lowest; COCOLA GMSDI 45.29 < Random 50.53 < GT 57.70 on MoisesDB; GMSDI 53.51 > Random 49.49 on MUSDB18-HQ (stated in limitations). Precision: FAD EnCodec on MoisesDB was lower for Diff-A-Riff (12.16) than Random (19.37), so 'FAD favoured random pairings' holds for CLAP and VGGish, not every embedding; the finding already says FAD (CLAP), but the argument_note and revised_claim counterargument say plain 'FAD'. Record the published DOI 10.1109/ICASSP49660.2025.10888146 (the doi field holds the arXiv DOI). The red team's 'Sec IV-B' was correctly fixed to Sec V-B. Indirect (audio)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1098/rstb.2020.0331",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W3192385750; Crossref: Phil. Trans. R. Soc. B 376(1835), article 20200331, 2021)",
+   "sha256": "match (d1ef8f2e..., recomputed; Europe PMC fullTextXML re-downloaded, identical)",
+   "locator_checked": "yes (abstract: 72 recordings, four trios, roles switched, role the main factor; Table 1: 17.0, 15.6, 18.0, 24.4, 28.0, 29.1, 35.2 ms and Rasch 30-50 ms; variance sentence: Role 56% (SD) and 57.2% (mean))",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Exact. The bearing goes one step beyond the paper (that a rule engine aligns by construction is a MidiGenesis design fact, not a finding of this paper); it is labelled bearing, which is acceptable. Now the verified source for the related doi:10.2307/843786 point. Indirect (performance timing, audio-derived onsets)."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2503.06346",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W6947885727; DataCite 10.48550/arxiv.2503.06346; no published version in OpenAlex)",
+   "sha256": "match (8d9b074a..., recomputed; v2 re-downloaded, identical)",
+   "locator_checked": "yes (Abstract; Sec III-E2 Real/Random/Generated, 875 ratings of 100 segments; Sec IV Fig. 2d-f TRUE and SUBS as upper and lower extremes, inter-collection scores generally lower; Sec VI anchors sentence)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Exact. Agreement with listeners is a replicated trend (Fig. 2f), not a correlation: stated in limitations. Method model; it does not oppose the narrowed R2, it sets the bar the counted links do not meet."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2509.00051",
+   "reviewer": "independent-review-round7-C16",
+   "identity": "ok (OpenAlex W4416681998; DataCite 10.48550/arxiv.2509.00051)",
+   "sha256": "match (d6925938..., recomputed; v1 re-downloaded, identical)",
+   "locator_checked": "yes (Sec 4.1 'Lack of Interpretation' citing Yuan et al. 2025; 'Limitations of Symbolic Music Evaluation'; Sec 4.3 summary)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Exact, and correctly flagged as second-hand (Yuan et al. 2025). Base rate only."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C16-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Unchanged in 30778e50."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "PopMAG (direct, part-to-condition), JukeDrummer (indirect, audio, part-to-reference), Makris 2022 (direct, listener rating; now records generated-above-real ratings), BandCondiNet (direct, part-to-condition ablation, small, no spread). SyncTrack and Lattner-Grachten partial. No count change. None of the four counted links computes a relation between two generated parts; the reason's opening clause ('relations between parts can be computed on generated output') therefore rests only on uncounted works (MuseGAN TD and Salem melody-bass metrics, contrary; SyncTrack, partial). See wording_proposals.r2_revised_text_head."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Links unchanged; 6 links in 5 independent lines. Only the tempo sentences changed (see code_check)."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv in the worktree is stale: it still names independent-review-round5-C16 for every C16 row and shows BandCondiNet (arxiv:2407.10462) with no reviewer, counted False, and its old locator 'CA definition in Sec 4'. integrate.py has not been re-run since review-round6-C16.json. Simulated with integrate.py rules including this file: R1 4/4, R2 4/3, R3 4/2, R4 6/2; 18 counted, 11 direct (same as round 6). The node's Open items (18, 11 direct; R2 4 (3)) are correct for that state. Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C16-R1",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  },
+  {
+   "reason": "C16-R2",
+   "verdict": "follows from counted links; answers the strongest counterevidence; two precision fixes",
+   "comment": "Opens with the red team's central point (no counted link is part-to-part) and labels each counted measure. Every number checked: PopMAG 0.647 vs 0.181, more than 20 times the spread; BandCondiNet 0.495->0.484 and 0.402->0.386 with 'which are also its chord condition', no spread, no correction; JukeDrummer 0.11->0.34; Makris 2022 touching intervals and above-real ratings (Table 4 verified); MuseGAN composer and hybrid TD below the real value (Table 2: comp. 1.37/0.95/0.98/0.91, hybrid 1.34/0.85/0.85/0.83 vs train 1.57/1.10/1.02/1.04, verified); Salem N=164; COCOLA FAD and GMSDI below random (MoisesDB); Jacoby 15.6-50 ms; SyncTrack 0.57 flagged partial. Answers MuseGAN, Salem, COCOLA, MMT, Makris 2019, Lattner-Grachten, 843786 (now with Jacoby) and the rule-engine construction point. Fixes: (1) Salem: say the Unique PC Ratio did not separate unconditioned output from ground truth while it did separate two chord-conditioned models (Bass-1st, Co-Gen) from it, which strengthens the point; (2) write 'FAD (CLAP) favoured random stem pairings', not plain 'FAD'. Note that the note's own MuseGAN sentence (real vs randomly re-paired) shows a symbolic shuffled reference exists, which contradicts the gaps field (fixes_needed 2). At 493 words the note is long but not padded."
+  },
+  {
+   "reason": "C16-R3",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  },
+  {
+   "reason": "C16-R4",
+   "verdict": "follows; tempo correction right in substance; three code-fact precision fixes",
+   "comment": "The new sentence ('defaults reported as fidelity, soft in song generation and the AI layer but a hard met/missed check with a clamping proposal in the genre specialist') matches the code, but (1) it duplicates the later 'Tolerance depends on the component ...' sentence: keep one; (2) the later sentence still cites 'genre_specialist.cpp:55-70, 495-510' and 'ai.cpp:345' while revised_text, wording_log and the node cite 495-545 and 345-347; the clamp code is lines 497-545 (495 is the out-of-scope drop for other targets) and the tempo check 56-71; (3) all tempo statements omit that a hard user tempo constraint (intentExceptions, 181-200) or a request exception marks the tempo target 'excepted' (327-343), which suppresses the clamp candidate (484-487; 501 requires status 'missed'), and that the clamp is a staged plan-revision candidate (ChangeKind::PlanRevision), not an automatic change. 'Hard check' is therefore 'hard unless excepted, with a proposed (not applied) clamp'."
+  }
+ ],
+ "code_check": {
+  "commit": "9f61236b (main)",
+  "verdict": "text now matches the code in substance; line ranges and the exception path need precision",
+  "items": [
+   "genre_specialist.cpp 56-71 (coreTargets tempo block): status 'met' only if every tempo is within [tempoMin - 0.01, tempoMax + 0.01], else 'missed'. Matches 'met or missed at 0.01 BPM tolerance'. Cited 55-70 is off by one: acceptable.",
+   "genre_specialist.cpp 181-200 (intentExceptions): a hard user tempo outside the range becomes an explicit exception record; 327-343 then set the target status to 'excepted' with a stated reason. Not mentioned in C16.json or the node; only in specs/rp-101 research.md.",
+   "genre_specialist.cpp 497-545: if the tempo target is 'missed' (not 'excepted') and tempo is requested (462), it builds a plan revision with std::clamp into [tempoMin, tempoMax], dry-runs it, drops it if notes would change or the range is not reached, else stages a PlanRevision candidate. Matches 'proposes clamping into it'; cited 495-545 starts two lines early; the R4 argument_note's 495-510 is inconsistent.",
+   "genre_specialist.cpp 355: summary says targets are 'catalog conventions, not quality': consistent with 'reported as fidelity, not quality'.",
+   "song.cpp 105: a tempo outside the preset range adds the note 'tempo outside the preset's typical range (allowed)'. Matches. Line 104 rejects tempo outside 40..200 BPM (a global limit, not genre-relative): not contradicted by the text.",
+   "ai.cpp 345-347: conflict 'tempo ... is unusual for <genre> (...); explicit choice kept' only below 0.9 x tempoMin or above 1.1 x tempoMax. Matches 'a warning only beyond +-10%'."
+  ]
+ },
+ "why_because_review": {
+  "reason": "C16-R2",
+  "verdict": "passes, narrowly; the opening clause is wider than what the counted links show",
+  "comment": "R2 now says cross-part metrics are computable and responsive but not shown valid; the claim says the attributes are 'settable and measurable'. As a 'because' for measurability it holds. But its first clause, 'relations between parts can be computed on generated output', is shown only by uncounted works (MuseGAN TD and Salem's melody-bass metrics are contrary entries; SyncTrack is partial), while the counted links compute part-to-condition agreement, part-to-reference alignment or a listener rating. The red team's cherry_picking item 1 is conceded in the body but the headline keeps the broader wording. Proposed head: wording_proposals.r2_revised_text_head. revised_claim sentence 2 has the same headline."
+ },
+ "redteam_response_check": {
+  "coverage": "redteam-C16-R2.json has 25 reason-level findings: 9 evidence items, 5 missed_contrary, 3 cherry_picking, 2 overstated_links, 2 directness_disputes, base_rate_comment, verdict, proposed_wording, must_answer. C16-R2 redteam_response has exactly 25 items with round 'redteam-RP-153-R2', one per finding (answer_type c 23, b 2). The four claim-level fields (claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording) are answered by CL-04..CL-07 (c, c, c, b). No finding is left unanswered.",
+  "really_answered": [
+   "MuseGAN overshoot: answered and verified (Table 2 composer and hybrid below train TD).",
+   "Salem: answered as b (narrowed) with a correct precision the red team missed (PCS is a between-part measure and did move). But the response, like the contrary finding, misreads which conditioned models are indistinguishable on Unique PC Ratio (see contrary_reviews).",
+   "COCOLA, APA, Kader-Karmaker, Jacoby: answered and merged; verified.",
+   "SyncTrack: answered; kept partial; consistent.",
+   "Makris 2022 above-real ratings and groove-consistency spread (1.36, sd 1.69; Sec 6.1 caveat): answered and verified.",
+   "Dahale et al. 2022: answered as consistent with the gap; not merged; acceptable (it supports the gap, it does not oppose the narrowed reason).",
+   "cherry_picking 1 (no counted link part-to-part): conceded in the body of revised_text, the argument_note, the claim and the node; the headline wording stays broader (see why_because_review).",
+   "cherry_picking 2 (proviso met by no counted symbolic link): conceded; restated as a MidiGenesis reporting requirement. Accurate.",
+   "overstated_links 2 (BandCondiNet 'part-to-reference'): answered as b and relabelled part-to-condition; both labels are true (the reference chords are the condition); acceptable.",
+   "base_rate_comment: accepted including the red team's claim that only APA, COCOLA and SyncTrack (audio) test a cross-part metric against random or human anchors. That is wrong for the record: MuseGAN (symbolic, already a contrary entry) reports training data and randomly re-paired training data for TD, and Salem et al. (symbolic) test melody-bass metrics against held-out ground truth. The response should correct it rather than accept it; the gaps field repeats the error (fixes_needed 2).",
+   "must_answer: answered directly ('It does not, and R2 no longer says so') with all five points; matches revised_text and argument_note.",
+   "CL-04..CL-07: applied in revised_claim (construction concession extended to cross-part alignment; labels; responsiveness not validity; per-metric references). The adopted 'some move past human values or do not move at all' overstates Salem (see claim_wording)."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "pass",
+  "comment": "All five new contrary entries carry source_url (versioned arXiv or Europe PMC), cache_file, cache_sha256 (matches docs/pdf and the re-download), access full_text, openalex id, merged_from and revision 3. BandCondiNet source_url pinned to v2 (hash-identical). Search log: two new schema-conformant lines (OpenAlex identity; arXiv and Europe PMC downloads). Screening: five include rows plus the updated BandCondiNet row. After this review set review_status of the five to reviewed (round 7). Stale status: the 11 round-5-reviewed red-team contrary entries in R1-R4 still say 'awaiting re-review'; update them to reviewed (round 5), consistent with the node."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C16 reason carries no_direct_search. The onset-alignment gap stays a 'no study found' statement; none of the five merged works closes it (Salem harmonic; COCOLA and APA audio; Jacoby performance; Kader survey)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C16.md",
+  "word_count": "275 words in the six field bodies (whitespace split, labels and **Response:** excluded); limit 275; 0 words of slack. Matches specs/rp-133 research.md.",
+  "follows_from_counted_links": "yes",
+  "issues": [
+   "Claim: 'cross-part metrics respond to setup (chord-condition adherence; audio beat alignment; one symbolic fit rating), none part-to-part, unvalidated without shuffled and real references' is exactly what the counted R2 links show. Accepted.",
+   "Claim: 'by construction in a deterministic engine, where cross-part alignment is rule conformance, not coordination' answers CL-05 and the red team's strongest counterargument. Accepted.",
+   "Claim: '(soft in generation; genre specialist checks tempo hard)' is right in substance but omits that a hard user tempo or a stated exception is honoured ('excepted') and that the clamp is only proposed. Word-neutral fix: 'genre specialist flags tempo misses' (same count), or trim 2 words elsewhere for 'checks tempo hard, exceptions honoured'.",
+   "Warrant R2 'cross-part metrics are computable and responsive' follows from counted links if read as part-to-condition, part-to-reference or rating metrics; acceptable within the budget.",
+   "Experiments: X3 numbers match experiments.md (density rho 0.88-0.89, post hoc 0.97-0.98; mean velocity rho >= 0.8 in 0 of 6; levels 0.4 and 0.6 identical output).",
+   "Open items: 'Supplementary red team ... 5 contrary entries merged awaiting re-review' becomes stale with this file: write 'reviewed in round 7'. Line ranges 'genre_specialist.cpp:55-70, 495-545' acceptable (56-71 and 497-545 exact).",
+   "Counterargument handled honestly; the Response is unchanged in substance (trimmed for budget). Edges unchanged (C03 reciprocated; C01, C13, C15, C18 proposed)."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C16",
+  "revised_claim_verdict": "acceptable with three precision fixes",
+  "issues": [
+   "'some move past human values or do not move at all': 'do not move at all' overstates Salem et al. (Unique PC Ratio means 0.853 unconditioned vs 0.836-0.864 conditioned; it failed to separate unconditioned output from ground truth). Replace with 'or fail to separate unconditioned output from real music'.",
+   "'one listener rating of rhythmic fit ... and generated drums rated above real ones': add 'with overlapping intervals' (Table 4) so the reader does not read a significant above-real effect.",
+   "Tempo sentence: add 'unless a hard user tempo or a stated exception applies' after the hard-range clause; 'proposes clamping' is right (a staged plan revision, not applied).",
+   "Length 283 words; the claim now carries much of the argument. Not a rule violation; the node Claim is the bounded form.",
+   "The head 'relations between parts are computable on generated output' has the same issue as R2 (why_because_review)."
+  ]
+ },
+ "wording_proposals": {
+  "salem_finding": "Five Transformer variants for melody and bass in the TAVERN Classical style (N=164 held-out phrases; Wilcoxon signed-rank vs ground truth, alpha 0.008): the No Chord model was the most different from ground truth, yet its melody-bass Unique PC Ratio (0.853) was not significantly different from ground truth (0.820), as for Chord Ind. (0.836) and Mel-1st (0.839), while Bass-1st (0.840) and Co-Gen (0.864) did differ significantly; the other melody-bass measure, PCS, rose with chord conditioning (means: No Chord 0.248; conditioned 0.261-0.360; ground truth 0.402; only Chord Ind. not significantly different from ground truth; no test between models).",
+  "r2_revised_text_head": "Because a generated part's agreement with a shared condition, its alignment with a reference part and listeners' ratings of its fit to the other parts can be computed on generated output, but a metric that moves with the generation setup is responsive, not shown valid.",
+  "r2_revised_text_makris": "'while rating its drums above the real ones' -> 'while rating its drums above the real ones, with overlapping intervals'",
+  "revised_claim_head": "'relations between parts are computable on generated output' -> 'cross-part measures (agreement with a shared condition, alignment with a reference part, listener ratings of fit) are computable on generated output'",
+  "revised_claim_salem": "'some move past human values or do not move at all' -> 'some move past human values or fail to separate unconditioned output from real music'",
+  "revised_claim_tempo": "'but the genre specialist checks tempo as a hard range (met or missed at 0.01 BPM tolerance) and proposes clamping into it' -> 'but the genre specialist checks tempo as a hard range (met or missed at 0.01 BPM tolerance) unless a hard user tempo or a stated exception applies, and proposes clamping into it'",
+  "r4_argument_note": "Replace 'Ranges are therefore defaults reported as fidelity, soft in song generation and the AI layer but a hard met/missed check with a clamping proposal in the genre specialist;' with 'Ranges are therefore defaults reported as fidelity;' and in the later sentence write '(genre_specialist.cpp:56-71, 497-545; a hard user tempo or a stated exception is honoured instead, 181-200 and 327-343)' and 'ai.cpp:345-347'.",
+  "gaps_anchor_sentence": "'No counted symbolic link reports a shuffled-pairing or real-music reference for its cross-part metric; the only screened works that do are audio (APA, COCOLA; SyncTrack partial).' -> 'No counted link reports a shuffled-pairing or real-music reference for its cross-part metric; screened works that do are MuseGAN (real and shuffled pairings, symbolic) and Salem et al. 2025 (ground truth, symbolic), both contrary, and APA and COCOLA (random and real anchors with listeners, audio); SyncTrack partial.'",
+  "makris_limitations_add": "On Rhythm and Pitch Correctness the generated drums were rated slightly below the real ones (3.56 vs 3.59; 3.39 vs 3.42; Table 4).",
+  "cocola_doi": "doi 10.1109/ICASSP49660.2025.10888146 (ICASSP 2025, pp. 1-5); keep the arXiv DOI as doi_arxiv."
+ },
+ "fixes_needed": [
+  "1. Salem et al. 2025 contrary finding (and the R2 redteam_response Salem item and argument_note): 'as for the chord-conditioned models (0.836-0.864)' is wrong; only Chord Ind. and Mel-1st are not significantly different from ground truth; Bass-1st and Co-Gen differ (bold cells, Table 1). Use wording_proposals.salem_finding.",
+  "2. gaps field and base_rate redteam_response: 'the only screened works that do [report a shuffled-pairing or real-music reference] are audio' is false: MuseGAN (symbolic, contrary) reports real and shuffled TD, and Salem et al. (symbolic, contrary) test against ground truth; R2 revised_text itself cites the MuseGAN shuffle. Use wording_proposals.gaps_anchor_sentence and correct the base_rate response instead of accepting the red team's count.",
+  "3. revised_claim: 'or do not move at all' overstates Salem; the Makris above-real rating needs 'with overlapping intervals'; the tempo sentence omits the exception path (wording_proposals.revised_claim_*). Same Makris qualifier in R2 revised_text.",
+  "4. R4 argument_note: duplicated tempo sentence; 'genre_specialist.cpp:55-70, 495-510' and 'ai.cpp:345' inconsistent with 495-545 and 345-347 elsewhere; exception path omitted (wording_proposals.r4_argument_note). R4 revised_text and redteam item 9 should add 'unless a hard user tempo or a stated exception applies'.",
+  "5. R2 revised_text head and revised_claim head: 'relations between parts can be computed on generated output' is shown only by uncounted works; narrow it to what the counted links compute (wording_proposals.r2_revised_text_head, revised_claim_head). Recommended: it is the red team's cherry_picking item 1 carried into the headline.",
+  "6. COCOLA: record the published DOI 10.1109/ICASSP49660.2025.10888146; in the R2 argument_note and counterargument write 'FAD (CLAP)'.",
+  "7. Makris 2022 limitations: add the two Correctness ratings where generated was below real (balance).",
+  "8. Set review_status of the five merged R2 contrary entries to 'reviewed (review-round7-C16)'; update the 11 round-5-reviewed contrary entries still marked 'awaiting re-review'; node Open items: '5 contrary entries merged and reviewed in round 7'.",
+  "9. Node Claim '(soft in generation; genre specialist checks tempo hard)' omits the exception path; word-neutral 'flags tempo misses', or trim 2 words elsewhere for 'checks tempo hard, exceptions honoured'. The node is at exactly 275 words.",
+  "10. Re-run tools/integrate.py: claim-evidence-matrix.csv still shows round-5 reviewers and BandCondiNet uncounted."
+ ],
+ "integrate_py_note": "integrate.py ignores contrary_reviews, redteam_response, code_check and directness_note; it takes verdict and directness from the latest review per reason+work_key. This file restates all 20 C16 links and sorts after review-round6-C16.json, so its labels apply. verdict_proposed in C16.json is ignored.",
+ "claims": [
+  {
+   "id": "C16",
+   "comment": "Round 7: the supplementary R2 red team (narrow) is answered item by item (25 reason-level plus CL-04..07). R2 is now honestly narrowed to computable, responsive cross-part metrics that must be reported against shuffled-pairing and real-music references, with every counted measure labelled part-to-condition, part-to-reference or rating, and rule-engine alignment conceded as conformance. Five contrary works verified (identity OpenAlex plus Crossref/DataCite; sha256 and re-downloads identical; passages read): four exact, Salem partly wrong on which conditioned models match ground truth. BandCondiNet and Makris 2022 Table 4 changes verified. The tempo correction matches main 9f61236b in substance; line ranges and the exception path need precision. Counts unchanged: R1 4/4, R2 4/3, R3 4/2, R4 6/2 (18 counted, 11 direct). Residual: the headline 'relations between parts are computable' is wider than the counted links; the gaps field wrongly says only audio works use shuffled or real anchors (MuseGAN and Salem are symbolic)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 20,
+  "supports": 18,
+  "partial": 2,
+  "contrary_entries_reviewed": 5,
+  "contrary_accurate": 4,
+  "contrary_partly_accurate": 1,
+  "directness_changed": [],
+  "directness_restated": "all 20 links",
+  "countable_added": [],
+  "countable_removed": [],
+  "missed_works": 0,
+  "numeric_errors_found": 1,
+  "locator_errors_found": 0,
+  "code_fact_precision_issues": 3
+ }
+}

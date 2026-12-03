@@ -1,0 +1,1 @@
+{"candidates":["claude/s1","qwen/s1"],"confidence":"high","decisive_fact":"Stepwise ratio 0.130 vs 0.789: W3's near-zero stepwise motion contradicts the brief's 'singable hook' requirement.","invalid_code":"","order":"a_first","pick":"b","picked_first_shown":false,"reply_hash":"9d96f6b9d50fa7a4a71b3000cfb1448cad01ded3a5b693a0a3533dd49d7e1f91","usable":true}

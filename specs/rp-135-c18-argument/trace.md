@@ -103,3 +103,36 @@ Counting-field check (T026): C18.json parses; 19 links, all `access == "full_tex
 
 Word count after revision: 274 (wc -w, heading included). Counted links (integrate.py logic run on a scratch copy): R1 5/3, R2 4/2, R3 4/0, R4 5/4.
 Counting-field check: all 9 revision-3 links have source_url, access full_text and cache_sha256. 10 older links (revision < 3) have `url`, access full_text and cache_sha256 but no `source_url`; integrate.py counts them (provenance rule applies to revision >= 3 only). Reported to the lead, not changed.
+
+## Round 5 revision (review-round5-C18, 2026-12-03)
+
+| Node sentence (changed) | Source |
+|---|---|
+| Warrant R1 without Flexer 2007 | review-round5 links ismir:2007-341 partial (artist effect only, no album analysis) |
+| Warrant R4 names SSIMuse | counted direct link arxiv:2509.13658 |
+| Qualifier: R1 shows checkability against a baseline, not a palette effect | C18-R1 revised_text and argument_note (per-song album precision 13.86% vs artist 8.14%, Flexer and Schnitzer) |
+| Qualifier: transformed copies caught only inconsistently, even by experts (Sturm) | Sturm Table 2 (pdftotext -raw, re-read): 3745 flagged by judge A; 4589 A, D; 6951 A, B, C; 98 only in stage 3; Sec 4.1 prose conflicts (recorded as source_inconsistency) |
+| Counterargument cites "(RP-155)" | shortened from "(red team RP-155)" for the word limit |
+
+Word count: 275 (wc -w, heading included). Counted links (integrate.py on a scratch copy): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry url, full_text and sha256 and are counted.
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Claim | 'an unimplemented MidiGenesis design' removed | lit/C18.json revised_claim (code alignment 2026-12-03) |
+| Qualifiers | album layer merged, not gated; measures motif recurrence, checks one fixed arc only | lit/C18.json revised_claim and gaps (src/composer/album.cpp:254, :266-284; src/composer/album_metrics.cpp; src/cli_ws/ws_cli.cpp:994-1001) |
+| Response | C18 untested, not a supported capability | lit/C18.json counterargument |
+| Experiments | RQ18 runnable offline, not run | lit/C18.json revised_claim and gaps; manuscript.md Table 7 |
+
+## Round 6 revision (review-round6-C18, 2026-12-03)
+
+Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code facts re-read at origin/main a3408665.
+
+| Field | Statement | Source |
+|---|---|---|
+| Qualifiers | album-layer sentence '(merged, not gated) ... one fixed arc only' removed; 'found' and 'traditional songs' dropped for length | review-round6-C18 issues 1-3 |
+| Response | C18 untested; the unevaluated album layer checks motif recurrence, one arc, tempo and keys, not palette or near-duplicates | lit/C18.json revised_claim and gaps; album.cpp:167, 597-697 (six order rules), 666-675 tempo_in_band, 677-690 key_in_set, 266-284 palette/signature form-only; diversity.h:70-88 (MG-270 not wired to albums); .autonomy/ledger.json MG-629/630 pass |
+| Experiments | RQ18 offline arms runnable, not run; '(within pieces)' dropped | handoff.md:57-58; experiments.md:110 (X6 24/24) |
+
+Word count: 275 (wc -w, heading included). Counted links (integrate.py load_reviews/countable in memory, this round's review included): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry access full_text and sha256. quality_gate scan: 0 wording hits.

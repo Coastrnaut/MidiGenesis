@@ -22,7 +22,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.1 and Table 1 (PDF pp.3-4); Sec 5.3 'Objective evaluation' and Table 2 (PDF p.8); Sec 5.3 whole-song survey and Fig. 3 (PDF pp.8-9)",
-     "finding": "A four-level language with a top 'Form' level (keys and phrase labels such as verse/chorus) conditions cascaded generation; the model significantly outperformed phrase-level baselines on an inter-phrase latent similarity metric for chord and accompaniment, indicating preserved whole-song structure. In a double-blind whole-song survey (57 participants; 32-measure pieces; 3 selected samples per model), the model was rated significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).",
+     "finding": "A four-level language with a top 'Form' level (keys and phrase labels such as verse/chorus) conditions cascaded generation; the model significantly outperformed phrase-level baselines on an inter-phrase latent similarity metric for chord and accompaniment, indicating preserved whole-song structure. In a double-blind whole-song survey (57 participants; 32-measure pieces; 3 selected samples per model), the authors report the model significantly outperformed the phrase-labelled baselines on the structural criteria (Boundary Clarity, Phrase Similarity), especially in accompaniment generation (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).",
      "entailment": "Making form an explicit top layer let the generator realize section-level repetition and contrast measurably better.",
      "context": "Pop lead sheet + accompaniment generation (POP909), 128 generated songs.",
      "limitations": "Diffusion models trained on POP909; ILS is the authors' own metric; melody-level ILS advantage not claimed in the same sentence. Both phrase-level baselines are also given phrase labels ('+ ph.l.'), so the comparison isolates the cascaded multi-level hierarchy rather than the presence of explicit form labels. Form is given (author-specified in the evaluations: four pre-defined phrase types, and a specified intro/verse/chorus/outro form in the survey); training Forms come from POP909 phrase labels and the model has its own Form-generation stage. Both baselines also receive the phrase labels, so the result shows fidelity to a given form, not that a form plan beats no plan. The whole-song survey rated only 3 author-selected samples per model.",
@@ -31,7 +31,7 @@
      "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
      "revision": 2,
      "change": "caveat added (baselines also get phrase labels); relabelled indirect per review",
-     "lead_fix": "directness per music-claim rule (lead, round 3); RP-139 copied-form limitation withdrawn as false and replaced by the given-form limitation, 57-participant survey added, per review-round4-C02"
+     "lead_fix": "directness per music-claim rule (lead, round 3); RP-139 copied-form limitation withdrawn as false and replaced by the given-form limitation, 57-participant survey added, per review-round4-C02; survey sentence reworded to the authors' claim (W5, Sec 5.3 re-read) per review-round5-C02"
     },
     {
      "work_key": "doi:10.1109/icassp43922.2022.9747802",
@@ -51,11 +51,11 @@
      "context": "Pop melody generation; transformer structure and melody networks; 10 motifs, 80 samples rated.",
      "limitations": "Arxiv copy read (ICASSP version identity via Crossref); structure is a bar-relation graph, not section labels; trained models; small listening test; the comparison with CP-Transformer also changes the architecture; table cells were read from a two-column text extraction.",
      "directness": "direct",
-     "counterevidence": "Large remaining gap to human melodies (about 4.5 for structure). In the same listening test PopMNet, itself a two-network hierarchical system, scored 2.31 on structure with its own generated graph and 2.54 with a real-song graph, against 2.41 for the unconditioned CP-Transformer (Table 3); Holm-corrected tests are reported only for MELONS against the others, so the PopMNet gaps are not shown to be differences. MELONS with its own generated graph (3.53) did not differ significantly from MELONS with real-song graphs (3.60) (Sec 4.2).",
+     "counterevidence": "Large remaining gap to human melodies (about 4.5 for structure). In the same listening test PopMNet, itself a two-network hierarchical system, scored 2.31 on structure with its own generated graph and 2.54 with a real-song graph, against 2.41 for the unconditioned CP-Transformer (Table 3); Holm-corrected tests are reported for MELONS against the others and for generated vs real graphs (not significant, which covers PopMNet 2.31 vs 2.54); no PopMNet vs CP-Transformer test is reported, so that gap is not shown to be a difference. MELONS with its own generated graph (3.53) did not differ significantly from MELONS with real-song graphs (3.60) (Sec 4.2).",
      "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
      "revision": 2,
      "change": "new supporting link for narrowed C02-R1",
-     "lead_fix": "directness per music-claim rule (lead, round 3); PopMNet 2.31 vs 2.41 added per redteam-C02 (RP-139), verified in Table 3 of the arXiv v3 PDF; PopMNet-R 2.54, no test, PopMNet hierarchical and generated vs real graph n.s. added per review-round4-C02 (verified Table 3 and Sec 4.2)"
+     "lead_fix": "directness per music-claim rule (lead, round 3); PopMNet 2.31 vs 2.41 added per redteam-C02 (RP-139), verified in Table 3 of the arXiv v3 PDF; PopMNet-R 2.54, no test, PopMNet hierarchical and generated vs real graph n.s. added per review-round4-C02 (verified Table 3 and Sec 4.2); test-reporting sentence corrected (W6, Sec 4.2 re-read: generated vs real graphs n.s.; CP-Transformer lowest overall) per review-round5-C02"
     },
     {
      "work_key": "doi:10.1109/icassp49357.2023.10095098",
@@ -220,7 +220,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Wang et al. (form and reduced lead-sheet layers above the realisation) measure better whole-song structure for cascaded than phrase-labelled flat generation and report significantly better rated boundary clarity and phrase similarity in a 57-participant whole-song survey (3 selected samples per model); MELONS pairs a bar-level structure graph, generated by its own structure network, with a hierarchical melody generator and is rated above a flat baseline; and Compose & Embellish (a generated whole-song lead sheet, then the performance) is rated above a flat end-to-end model by 15 listeners on full songs. So three studies associate a whole-song upper layer with better structure in trained generators. Partly answered: labels given to a flat generator did not help (Jazz Transformer, Museformer extensions), and Compose & Embellish's own ablation kept most of its gain without phrase tokens, so the evidence credits the learned hierarchy, often melody and harmony, not form labels. Conceded: PopMNet, itself hierarchical, scored 2.31 with its own graph and 2.54 with a real-song graph against 2.41 for an unconditioned baseline (no test reported), so not every upper layer helps; Wang shows fidelity to a given form against baselines that also receive the labels; the structure indicators are not perceptually validated (Kader & Karmaker; Bhandari & Colton, both reviews); explicit hierarchy added to a strong baseline did not help (Schön & Tompits); no study is replicated; engine content must also respond to position (Dai, Yu and Dannenberg 2022), which no study checks for a plan-plus-engines system; and no study tests an LLM-written form plan. Also conceded: Compose & Embellish's structureness indicator rewards naive repetition so its listener ratings carry the result, and CAST (partial) reports lower reference-SSM error with an underspecified protocol.",
+   "argument_note": "Wang et al. (form and reduced lead-sheet layers above the realisation) measure better whole-song structure for cascaded than phrase-labelled flat generation and report significantly better rated boundary clarity and phrase similarity in a 57-participant whole-song survey (3 selected samples per model); MELONS pairs a bar-level structure graph, generated by its own structure network, with a hierarchical melody generator and is rated above a flat baseline; and Compose & Embellish (a generated whole-song lead sheet, then the performance) is rated above a flat end-to-end model by 15 listeners on full songs. So three studies associate a whole-song upper layer with better structure in trained generators. Partly answered: labels given to a flat generator did not help (Jazz Transformer, Museformer extensions), and Compose & Embellish's own ablation kept most of its gain without phrase tokens, so the evidence credits the learned hierarchy, often melody and harmony, not form labels. Conceded: PopMNet, itself hierarchical, scored 2.31 with its own graph and 2.54 with a real-song graph against 2.41 for an unconditioned baseline (no PopMNet vs baseline test reported; generated vs real graphs not significant), so not every upper layer helps; Wang shows fidelity to a given form against baselines that also receive the labels; the structure indicators are not perceptually validated (Kader & Karmaker; Bhandari & Colton, both reviews); explicit hierarchy added to a strong baseline did not help (Schön & Tompits); no study is replicated; engine content must also respond to position (Dai, Yu and Dannenberg 2022), which no study checks for a plan-plus-engines system; and no study tests an LLM-written form plan. Also conceded: Compose & Embellish's structureness indicator rewards naive repetition so its listener ratings carry the result, and CAST (partial) reports lower reference-SSM error with an underspecified protocol.",
    "no_direct_search": "RP-042 (2026-12-03): one counted direct link (Compose & Embellish, lead-sheet layer, one flat baseline); no direct study found with a form-plan-only upper layer or more than one flat baseline after 4 earlier plus 6 new queries; CAST partial (objective reference-matching only); trail tagged RP-042.",
    "redteam_response": {
     "rp": "RP-139",
@@ -236,7 +236,7 @@
       "id": "R1-F1",
       "finding": "Verdict narrow; proposed wording",
       "answer": "b",
-      "response": "Adapted the proposed wording into revised_text (trained generators; lead sheet or copied structure; one or two flat baselines per study; one 15-listener whole-song study; Schön & Tompits; unvalidated indicators; no LLM-written form plan), keeping the PopMNet concession."
+      "response": "Adapted the proposed wording into revised_text (trained generators; generated lead sheet, generated structure graph or given form; one or two flat baselines per study; two listening studies; Schön & Tompits; unvalidated indicators; no LLM-written form plan), keeping the PopMNet concession."
      },
      {
       "id": "R1-F2",
@@ -260,7 +260,7 @@
       "id": "R1-F5",
       "finding": "Cherry-picking: Compose & Embellish is a lead-sheet layer, one baseline, SI rewards repetition",
       "answer": "b",
-      "response": "Already conceded in round 3 (qualifier and limitations); revised_text now says \"usually a generated lead sheet\" and \"one 15-listener whole-song study\", and the claim no longer reads as form plans."
+      "response": "Already conceded in round 3 (qualifier and limitations); revised_text now names the upper layer as a generated lead sheet, generated structure graph or given form and reports two listening studies (15 listeners; 57 participants on 3 selected samples), and the claim no longer reads as form plans."
      },
      {
       "id": "R1-F6",
@@ -272,7 +272,7 @@
       "id": "R1-F7",
       "finding": "Overstated: MELONS while PopMNet structure-conditioned arm scored 2.31 vs 2.41",
       "answer": "b",
-      "response": "Verified in MELONS Table 3 and Sec 4.2: PopMNet 2.31 (own graph) and PopMNet-R 2.54 (real-song graph) against CP-Transformer 2.41, with Holm-corrected tests reported only for MELONS against the others, so no PopMNet difference is shown; PopMNet is a two-network hierarchical system, not a flat generator given graphs. Counterevidence, revised_text and note corrected; support credited to MELONS's learned graph realiser."
+      "response": "Verified in MELONS Table 3 and Sec 4.2: PopMNet 2.31 (own graph) and PopMNet-R 2.54 (real-song graph) against CP-Transformer 2.41, with Holm-corrected tests reported for MELONS against the others and for generated vs real graphs (not significant, covering PopMNet 2.31 vs 2.54) but no PopMNet vs CP-Transformer test, so no PopMNet difference is shown; PopMNet is a two-network hierarchical system, not a flat generator given graphs. Counterevidence, revised_text and note corrected; support credited to MELONS's learned graph realiser."
      },
      {
       "id": "R1-F8",
@@ -304,7 +304,33 @@
      "answer": "c",
      "response": "They need not, and C02 no longer says they do. R1 is now scoped to trained generators, the indicators are conceded as unvalidated, and the claim states that no study tests LLM-written form plans. C02 is used in the paper as background for why a hierarchy is worth representing, not as evidence that MidiGenesis plans improve structure; that would need an experiment comparing plan-driven with flat generation, which none of X1-X6 is."
     }
-   }
+   },
+   "review_response": [
+    {
+     "review": "review-round5-C02",
+     "id": "W5",
+     "finding": "Wang 2024 survey sentence slightly more specific than the text",
+     "answer_type": "c",
+     "response": "Accepted; Fig. 3 bars are not readable and the authors' sentence is general.",
+     "action": "finding reworded to the authors' claim"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W6",
+     "finding": "MELONS 'tests reported only for MELONS' wrong; generated vs real graphs reported n.s.; no PopMNet vs CP-Transformer test",
+     "answer_type": "c",
+     "response": "Accepted after re-reading Sec 4.2 (generated vs real 'not significant'; CP-Transformer lowest).",
+     "action": "counterevidence, argument_note and R1-F7 corrected"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W9",
+     "finding": "redteam_response R1-F1 and R1-F5 stale",
+     "answer_type": "c",
+     "response": "Accepted.",
+     "action": "both responses quote the current revised_text"
+    }
+   ]
   },
   {
    "id": "C02-R2",
@@ -530,10 +556,10 @@
      "cache_sha256": "1e3190cedec44d3a77941f0023d06425feeb78d05ff4f2de17d9dd991386d80f",
      "identity_note": "DataCite 10.48550/arxiv.2407.21531 (Zhou et al., 2024; comment: accepted by ISMIR 2024); arXiv PDF read",
      "locator": "Sec 1, Fig. 1 discussion (PDF p.2); Sec 4.2 and Table 4 (PDF pp.4-5)",
-     "finding": "In one illustrative instruction (Fig. 1) with a form (AB) and a motif, Gemma-7B-it replicated the motif and added nothing, GPT-4 repeated the given condition, and Qwen-7B-chat and Llama-7B-chat kept the motif but missed form AB and bar lengths; across outputs, copying of the prompt's motifs occurred occasionally (Sec 4.2), and human condition-adherence ratings for this task were middling (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9; Table 4).",
+     "finding": "In one illustrative instruction (Fig. 1) with a form (AB) and a motif, Gemma-7B-it replicated the motif and added nothing, GPT-4 repeated the given condition, and Qwen-7B-chat and Llama-7B-chat kept the motif but missed form AB and bar lengths; across outputs, copying of the prompt's motifs occurred occasionally (Sec 4.2), and human condition-adherence ratings for this task were middling on a 10-point scale (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9; Table 4).",
      "bearing": "Opposes R2 for LLM realisation, indirectly: generalist LLMs given a motif sometimes copied it rather than developing it, and adhered only partly to form conditions; the LLMs wrote ABC themselves, unlike MidiGenesis's deterministic operations.",
      "limitations": "2024 models; the LLM writes ABC itself, whereas MidiGenesis applies named development operations deterministically; few details of the human rating sample.",
-     "lead_fix": "overgeneralisation fixed per review-round4-C02 (one illustrative case; 'occasionally')"
+     "lead_fix": "overgeneralisation fixed per review-round4-C02 (one illustrative case; 'occasionally'); 10-point scale stated (W12, Table 3 instruction-following tops at 10.0) per review-round5-C02"
     },
     {
      "access": "full_text",
@@ -657,12 +683,22 @@
      "answer": "c",
      "response": "Only Yin-Yang (22 listeners, 4 samples per model, folk melodies): named operations gave higher rated structure and motif similarity than motif-prompted transformers. That is one small study, so R2 now claims only countable recurrence by construction and states that perceived development is barely tested."
     }
-   }
+   },
+   "review_response": [
+    {
+     "review": "review-round5-C02",
+     "id": "W12",
+     "finding": "Zhou condition-adherence ratings are on a 10-point scale; authors' overall reading of copying is stronger than 'sometimes'",
+     "answer_type": "b",
+     "response": "Scale stated; 'occasionally' kept as the authors' word for motif copying (reviewer: conservative but not wrong).",
+     "action": "finding adds 'on a 10-point scale'"
+    }
+   ]
   },
   {
    "id": "C02-R3",
    "text": "Because harmony and meter timelines synchronize boundaries.",
-   "revised_text": "Because in real songs phrase and section boundaries are marked by long notes (corroborated in folk melodies) and, in pop, by cadential harmony; one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases), and one generator given an explicit timeline of boundary positions marked boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.",
+   "revised_text": "Because in real songs phrase and section boundaries are marked by long notes (corroborated in folk melodies) and, in pop, by cadential harmony; one VAE generator, whose fixed-length outputs were treated as phrases, placed the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% in real phrases), and one generator given an explicit timeline of boundary positions let listeners locate phrase boundaries at the designated positions, and end pieces with rated closure, more often than its ablations, though listeners still identified them less often than in real songs.",
    "status": "narrowed",
    "links": [
     {
@@ -702,13 +738,13 @@
      "revision": 2,
      "locator": "Sec 3.3-3.4 (PHRASE and BAR COUNTDOWN events); Sec 4.2-4.5, Tables 2-3 (pp.128-130)",
      "finding": "Adding a per-bar countdown to the designated phrase end (and a phrase event) let a Transformer place phrase boundaries where the user specified: listeners located them far above chance (0.130) and significantly better than ablations lacking either event, and pieces ended naturally at the designated length (closure about 3.0-3.3 of 4, vs 1.29 for cut-off pieces).",
-     "entailment": "An explicit metrical timeline relative to designated boundaries lets a generator mark boundaries and closure where the form needs them.",
+     "entailment": "An explicit metrical timeline relative to designated boundaries lets a generator produce boundaries and closure that listeners hear where the form needs them (judged by listeners only; no objective marking measure).",
      "context": "Pop piano (POP909) with REMI and CP representations; Mechanical Turk listeners screened by qualification tests.",
      "limitations": "Trained generator; boundary placement judged by listeners (no objective metric available, as the authors note); meter/position only, no harmony frame; table values read from a two-column text extraction.",
      "directness": "direct",
      "counterevidence": "Boundary detection stayed significantly below the real POP909 pieces; repeated labels did not yield repeated phrases (Sec 4.6).",
      "change": "new generation-side counterfactual evidence (ablation of explicit position events)",
-     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "lead_fix": "directness per music-claim rule (lead, round 3); entailment limited to listener-judged boundaries and closure (W4; Sec 4.3 and Table 2 re-read: no objective evaluation, no tonic or note-length measure) per review-round5-C02",
      "music_domain": true
     },
     {
@@ -859,7 +895,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Dai et al. (2020) measure that real pop-song boundaries carry cadential harmony and long notes. Beyond pop, van Kranenburg finds long notes followed by shorter ones dominate learned boundary rules in Dutch folk melodies (rhythm beats pitch in folk and chorale melodies), and listeners hear phrase closure through cadence category (Sears et al. 2014, indirect); Sears et al. 2017 (context) find cadential endings predictable for some voices and categories only. So clause (a) holds for long notes across corpora and for cadential harmony in pop. Clause (b) rests on Dai, Yu and Dannenberg (2022) alone: one contrastive VAE without position information, whose fixed-length 4- and 8-bar outputs were treated as phrases, put the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% at real phrase ends); it measured the melodic tonic, not cadential harmony or long notes. Clause (c) rests on Naruse et al. (2022) alone: explicit boundary-position events restore marking at the designated positions more often than ablations. Conceded: clauses (b) and (c) are unreplicated and both use POP909, the two Dai studies share a lab and corpus, rests also mark folk boundaries, listeners still identified generated boundaries less often than real ones, and harmony-frame causation remains untested.",
+   "argument_note": "Dai et al. (2020) measure that real pop-song boundaries carry cadential harmony and long notes. Beyond pop, van Kranenburg finds long notes followed by shorter ones dominate learned boundary rules in Dutch folk melodies (rhythm beats pitch in folk and chorale melodies), and listeners hear phrase closure through cadence category (Sears et al. 2014, indirect); Sears et al. 2017 (context) find cadential endings predictable for some voices and categories only. So clause (a) holds for long notes across corpora and for cadential harmony in pop. Clause (b) rests on Dai, Yu and Dannenberg (2022) alone: one contrastive VAE without position information, whose fixed-length 4- and 8-bar outputs were treated as phrases, put the melodic tonic at phrase ends no more often than elsewhere (20-21% vs 35% at real phrase ends); it measured the melodic tonic, not cadential harmony or long notes. Clause (c) rests on Naruse et al. (2022) alone: explicit boundary-position events let listeners locate boundaries at the designated positions more often than ablations and gave endings rated as closed (3.00-3.28 of 4 vs 1.29 for cut-off pieces); it measured no tonic or note lengths. Conceded: clauses (b) and (c) are unreplicated and both use POP909, the two Dai studies share a lab and corpus, rests also mark folk boundaries, listeners still identified generated boundaries less often than real ones, and harmony-frame causation remains untested.",
    "redteam_response": {
     "rp": "RP-139",
     "verdict": "stands",
@@ -886,7 +922,7 @@
       "id": "R3-F3",
       "finding": "Clause (c) rests on one study; boundary annotation not standardised (Bhandari & Colton)",
       "answer": "c",
-      "response": "Conceded in the argument_note: clauses (b) and (c) are unreplicated and both use POP909."
+      "response": "Conceded in the argument_note: clauses (b) and (c) are unreplicated and both use POP909. Round 5: clause (c) now states what Naruse measured (listener-located boundaries and rated closure), not a tonic or long-note marking."
      },
      {
       "id": "R3-F4",
@@ -904,9 +940,43 @@
     "must_answer": {
      "question": "Clauses (b) and (c) each rest on one study. Is there a replication with another generator or corpus, and does the effect hold beyond pop?",
      "answer": "c",
-     "response": "No replication was found by RP-044 or by the red team. Clause (a) holds beyond pop for long notes (van Kranenburg: Dutch folk; rhythm beats pitch in folk and chorale melodies) but cadential harmony is shown only in pop; clauses (b) and (c) are single POP909 studies, stated as such."
+     "response": "No replication was found by RP-044 or by the red team. Clause (a) holds beyond pop for long notes (van Kranenburg: Dutch folk; rhythm beats pitch in folk and chorale melodies) but cadential harmony is shown only in pop; clauses (b) and (c) are single POP909 studies, stated as such. Round 5: clause (c) rests on listener judgements only (Naruse had no objective boundary or closure measure)."
     }
-   }
+   },
+   "review_response": [
+    {
+     "review": "review-round5-C02",
+     "id": "W1",
+     "finding": "clause (c) attributes a tonic and long-note measure to Naruse that it never made",
+     "answer_type": "c",
+     "response": "Accepted; Sec 4.3 re-read: no objective evaluation, only listener boundary detection (Test 1) and closure ratings (Test 2).",
+     "action": "revised_text clause (c) reworded verbatim"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W2",
+     "finding": "argument_note clause (c) ambiguous",
+     "answer_type": "c",
+     "response": "Accepted; closure 3.00 (REMI) and 3.28 (CP) vs 1.29 for POP909cut verified in Table 2.",
+     "action": "argument_note reworded verbatim"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W4",
+     "finding": "Naruse entailment overstated marking",
+     "answer_type": "c",
+     "response": "Accepted (optional).",
+     "action": "entailment says listener-judged only"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "R3-F3, R3 must_answer",
+     "finding": "answered in form but rests on misstated clause (c)",
+     "answer_type": "c",
+     "response": "Clause (c) corrected; the single-study concession stands.",
+     "action": "round-5 sentence appended to both responses"
+    }
+   ]
   },
   {
    "id": "C02-R4",
@@ -1003,12 +1073,13 @@
      "context": "40 controlled twelve-tone tasks; DeepSeek V4 Pro/Flash, GPT-5 Nano and Qwen3 235B via one API, 3 seeds; ablations and Self-Refine on Qwen3 235B; 5-expert blind comparison.",
      "limitations": "Recent preprint; scores rather than plans; twelve-tone rules are crisp and formal, unlike most song-plan checks; costly (about 638 LLM calls and 823k tokens per run on Qwen3 235B); expert agreement low.",
      "directness": "direct",
+     "music_domain": true,
      "counterevidence": "Same work: even with the verifier, 51.9% of runs ended in abstention and repair did not raise the narrow candidate check, so external checking improves delivery but does not guarantee valid output.",
      "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
      "source_url": "https://arxiv.org/pdf/2607.11334",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
-     "lead_fix": "entailment narrowed (harness vs Self-Refine confounded with call count; repair did not raise the independent check), per review-round2-C01-C02-C03-C17.json"
+     "lead_fix": "entailment narrowed (harness vs Self-Refine confounded with call count; repair did not raise the independent check), per review-round2-C01-C02-C03-C17.json; music_domain true (W11; twelve-tone scores) per review-round5-C02"
     },
     {
      "work_key": "arxiv:2310.08118",
@@ -1152,6 +1223,7 @@
      "finding": "Removing repair lowered process acceptance by 0.192 but the independent collision and serialisation check changed by +0.050 [0.000, 0.100].",
      "bearing": "The verifier's repair feedback raised acceptance without raising independently checked validity, which limits the 'feedback improves the plans' half of the reason.",
      "revision": 3,
+     "music_domain": true,
      "source": "review-round2-C01-C02-C03-C17.json"
     },
     {
@@ -1194,11 +1266,11 @@
      "cache_file": "arxiv-2402.08115.pdf",
      "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
      "identity_note": "DataCite 10.48550/arxiv.2402.08115 (Stechly, Valmeekam, Kambhampati, 2024); arXiv PDF read",
-     "locator": "Table 1 (PDF p.7); Sec 4 (15-round timeout); Sec 5.2 critique consideration (PDF pp.8-9)",
-     "finding": "With GPT-4 on 100 instances per domain and 15 feedback rounds, the call-matched control is resampling with the sound verifier at k=15: feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%) and Blocksworld (binary 60%, first error 87%, all errors 83% vs 68%), resampling matched or beat feedback in Graph Coloring (40% vs 34-38%), and Mystery Blocksworld tied (9% vs 6-10%); with more calls (k=25) resampling reached 42%, 44%, 72% and 14%. LLM self-critique lowered accuracy in 3 of 4 domains (Game of 24 5% to 3%, Graph Coloring 16% to 2%, Mystery Blocksworld 4% to 0%) and raised only Blocksworld (40% to 55%).",
-     "bearing": "Partly opposes attributing R4's gain to feedback content: a sound acceptance test plus retries carries much of it, though at matched calls detailed feedback still won in Game of 24 and Blocksworld; it also shows GPT-4 self-critique mostly hurting.",
+     "locator": "Table 1 (PDF p.7); Sec 5 (15-round timeout, PDF pp.7-8); Sec 5.2 critique consideration (PDF pp.8-9)",
+     "finding": "With GPT-4 on 100 instances per domain and 15 feedback rounds, the call-matched control is resampling with the sound verifier at k=15: feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%), and detailed feedback beat it in Blocksworld (first error 87%, all errors 83% vs 68%; binary 60% did not), resampling matched or beat feedback in Graph Coloring (40% vs 34-38%), and Mystery Blocksworld tied (9% vs 6-10%); with more calls (k=25) resampling reached 42%, 44%, 72% and 14%. LLM self-critique lowered accuracy in 3 of 4 domains (Game of 24 5% to 3%, Graph Coloring 16% to 2%, Mystery Blocksworld 4% to 0%) and raised only Blocksworld (40% to 55%).",
+     "bearing": "Partly opposes attributing R4's gain to feedback content: a sound acceptance test plus retries carries much of it, though at matched calls feedback still won in Game of 24 and detailed error feedback (not binary) in Blocksworld; it also shows GPT-4 self-critique mostly hurting.",
      "limitations": "Not music; GPT-4 only; same group as four other R4 links; the Blocksworld result partly supports detailed feedback.",
-     "lead_fix": "call-matched k=15 framing and self-critique 3-of-4 per review-round4-C02"
+     "lead_fix": "call-matched k=15 framing and self-critique 3-of-4 per review-round4-C02; Blocksworld binary 60% < resampling 68% and timeout locator Sec 5 (W7, Table 1 and Sec 5 re-read) per review-round5-C02"
     },
     {
      "access": "full_text",
@@ -1244,15 +1316,15 @@
      "cache_file": "arxiv-2606.14574.pdf",
      "cache_sha256": "cbd78ac15c756af1798fb3cb333d062262db2f9bc55f962e4aed344bd26a1aa0",
      "identity_note": "DataCite 10.48550/arxiv.2606.14574 (Lu, Zhang, Zhang, 2026; comment: accepted at COLM 2026); arXiv v2 PDF read",
-     "locator": "Abstract (PDF p.1); Sec 4.3 mitigation methods (PDF p.6); Sec 5.1 with Table 3 and Fig. 4 (PDF p.9); Sec 5.5 and Table 5 (PDF p.10)",
+     "locator": "Abstract (PDF p.1); Sec 4.3 mitigation methods (PDF p.6); Table 3 (PDF p.7); Sec 5.4 and Fig. 4 (PDF p.9); Sec 5.5 and Table 5 (PDF p.10)",
      "finding": "In a symbolic kitchen world model, frontier LLMs produced at most 17% error-free plans and up to 56% contained latent failures that do not halt execution. Open-loop LLM self-verification helped frontier models: a checklist-based Self-Refine pass cut total failures by over 40% for GPT-5.4 and Claude Opus 4.6 (marginal or negative for weaker models), and counterfactual foresight (the model predicts state changes step by step, self-checks and revises, with no environment access) cut latent failures by 69-72%. Interactive methods with executor feedback (ReAct, Inner Monologue) nearly eliminated immediate failures but increased latent failures compared with the vanilla planner (GPT-5.4, Table 5).",
      "bearing": "Opposes R4's comparative half for 2026 frontier models: structured self-checking beat execution-feedback loops on latent failures. It also supports 'a validator detects only the errors it encodes': execution feedback gave no signal for latent failures.",
      "limitations": "Household planning benchmark; supports external world-model validation in principle; not music.",
-     "lead_fix": "mechanism and bearing rewritten per review-round4-C02 and lead decision 4 (verified Sec 4.3, 5.1, 5.5, Table 5)"
+     "lead_fix": "mechanism and bearing rewritten per review-round4-C02 and lead decision 4 (verified Sec 4.3, 5.1, 5.5, Table 5); locator Sec 5.4 (W10, re-read) per review-round5-C02"
     }
    ],
    "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans.",
-   "argument_note": "Outside music, Valmeekam et al. and Huang et al. show that GPT-4-era LLM plans and answers contain errors that self-critique fixes less reliably than a sound check, and three merged studies that share a group with Valmeekam et al. (four of the six non-music links come from one group, and Kamoi et al. partly restate Huang et al.) add that a GPT-4 verifier accepted 38 of 45 invalid plans while backprompting by the sound validator VAL raised plan validity from 40% to 88%, that rule-based critics raised travel-plan pass rates from 4.4% to 20.6% (GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection; the critics are the benchmark's own checks), and that VAL-checked planning reached 48%/33% success against 15%/0%. In music, StruSpec (counted, direct preprint) finds that only 16% of 4,000 LLM-written music programs met every stated constraint although 81% compiled, and that localized verifier counterexamples raised verified repair by 11-15 points over generic verifier messages (no self-check arm), while Dai et al. (2026, partial) report 13.3% full rule compliance for raw LLM twelve-tone scores. So a sound validator used as an acceptance test with retries raises the share of plans meeting its rules. Conceded: the comparative half holds for GPT-4-era studies only. In SIMMER, 2026 frontier models' structured self-checks (Self-Refine: over 40% fewer failures; counterfactual foresight: 69-72% fewer latent failures) beat execution-feedback loops, which increased latent failures; GPT-4 self-critique did fix some errors (Blocksworld 40% to 55%) though it lowered accuracy in 3 of 4 Stechly domains, and self-feedback works on easily verifiable omissions (Self-Refine 2023, Kamoi). At the call-matched k=15, feedback beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring, and oracle-selected best-of-N beat feedback at equal budget on 10 hard coding problems (Banayeeanzade et al.), so much of the gain is the acceptance test plus retries. A validator detects only the errors it encodes (SIMMER). Guan et al.'s factual corrections came from human experts; no music study compares a validator with self-critique or with budget-matched resampling; and in an LLM DJ-planning loop an external checker repaired rare audible errors without raising rated quality, a ceiling case where 98% of plans already rendered (DJustify).",
+   "argument_note": "Outside music, Valmeekam et al. and Huang et al. show that GPT-4-era LLM plans and answers contain errors that self-critique fixes less reliably than a sound check, and three merged studies that share a group with Valmeekam et al. (four of the six non-music links come from one group, and Kamoi et al. partly restate Huang et al.) add that a GPT-4 verifier accepted 38 of 45 invalid plans while backprompting by the sound validator VAL raised plan validity from 40% to 88%, that rule-based critics raised travel-plan pass rates from 4.4% to 20.6% (GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection; the critics are the benchmark's own checks), and that VAL-checked planning reached 48%/33% success against 15%/0%. In music, StruSpec (counted, direct preprint) finds that only 16% of 4,000 LLM-written music programs met every stated constraint although 81% compiled, and that localized verifier counterexamples raised verified repair by 11-15 points over generic verifier messages (no self-check arm), while Dai et al. (2026, partial) report 13.3% full rule compliance for raw LLM twelve-tone scores. So a sound validator used as an acceptance test with retries raises the share of plans meeting its rules. Conceded: the comparative half holds for GPT-4-era studies only. In SIMMER, 2026 frontier models' structured self-checks (Self-Refine: over 40% fewer failures; counterfactual foresight: 69-72% fewer latent failures) beat execution-feedback loops on latent and total failures (those loops nearly eliminated immediate failures but increased latent ones); GPT-4 self-critique did fix some errors (Blocksworld 40% to 55%) though it lowered accuracy in 3 of 4 Stechly domains, and self-feedback works on easily verifiable omissions (Self-Refine 2023, Kamoi). At the call-matched k=15, feedback beat resampling with the same verifier in Game of 24 and, with detailed error feedback only, in Blocksworld, but not in Graph Coloring, and oracle-selected best-of-N beat feedback at equal budget on 10 hard coding problems (Banayeeanzade et al.), so much of the gain is the acceptance test plus retries. A validator detects only the errors it encodes (SIMMER). Guan et al.'s factual corrections came from human experts; no music study compares a validator with self-critique or with budget-matched resampling; and in an LLM DJ-planning loop an external checker repaired rare audible errors without raising rated quality, a ceiling case where 98% of plans already rendered (DJustify).",
    "no_direct_search": "RP-045 (2026-12-03): one counted direct music link (StruSpec: localized vs generic verifier feedback, no self-check arm); Dai 2026 partial (harness confounded with call count); DJustify contrary; no music study compares an external validator with self-critique or with budget-matched resampling after earlier queries, 4 RP-045 verifier queries and 5 round-4 reviewer resampling queries (3 Crossref, 2 arXiv); trail tagged RP-045.",
    "redteam_response": {
     "rp": "RP-139",
@@ -1268,19 +1340,19 @@
       "id": "R4-F1",
       "finding": "Verdict concede; proposed wording",
       "answer": "b",
-      "response": "Reworded R4 to the proposed wording: validator more reliable than self-critique; self-critique fixes some errors; gain largely acceptance plus retries; validator detects only what it encodes."
+      "response": "Reworded (round 4): a validator as an acceptance test with retries raises the share of plans meeting its rules; the self-critique comparison is scoped to GPT-4-era studies, with 2026 frontier self-checks conceded; a validator detects only what it encodes."
      },
      {
       "id": "R4-F2",
       "finding": "Cherry-picking: self-critique raised valid plans 40% to 55% in Valmeekam-Marquez 2023",
       "answer": "c",
-      "response": "Conceded in revised_text and argument_note (\"does not catch it itself\" removed)."
+      "response": "Conceded in argument_note (Blocksworld 40% to 55%) (\"does not catch it itself\" removed)."
      },
      {
       "id": "R4-F3",
       "finding": "Missed contrary: Stechly et al. 2025 (resampling with a sound verifier matches feedback)",
       "answer": "c",
-      "response": "Verified (Table 1, PDF p.7; 15-round timeout, Sec 4) and merged as R4 contrary. Corrected in round 4: k=15 is the call-matched control; there feedback beat resampling in Game of 24 (36-38% vs 28%) and Blocksworld, resampling matched or beat it in Graph Coloring, and Mystery Blocksworld tied; resampling matched Game of 24 only at k=25. GPT-4 self-critique lowered accuracy in 3 of 4 domains."
+      "response": "Verified (Table 1, PDF p.7; 15-round timeout, Sec 5, PDF pp.7-8) and merged as R4 contrary. Corrected in round 4: k=15 is the call-matched control; there feedback beat resampling in Game of 24 (36-38% vs 28%) and, with detailed error feedback only, in Blocksworld (83-87% vs 68%; binary 60% did not), resampling matched or beat it in Graph Coloring, and Mystery Blocksworld tied; resampling matched Game of 24 only at k=25. GPT-4 self-critique lowered accuracy in 3 of 4 domains."
      },
      {
       "id": "R4-F4",
@@ -1304,7 +1376,7 @@
       "id": "R4-F7",
       "finding": "Overstated: Gundawar compares GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection",
       "answer": "b",
-      "response": "Already in its limitations and the note (round 3). Round 4: this restates the round-3 concession; adding Stechly (same group) does not diversify the cluster, which stays conceded."
+      "response": "Already in its limitations and the note (round 3)."
      },
      {
       "id": "R4-F8",
@@ -1316,7 +1388,7 @@
       "id": "R4-F9",
       "finding": "Self-Refine: self-feedback fixes omission-type errors (GPT-4 keyword coverage 15 to 45)",
       "answer": "c",
-      "response": "Already an R4 contrary entry; revised_text concedes self-critique does well on easily checked omissions."
+      "response": "Already an R4 contrary entry; the concession is in argument_note ('self-feedback works on easily verifiable omissions (Self-Refine 2023, Kamoi)')."
      },
      {
       "id": "R4-F10",
@@ -1328,9 +1400,51 @@
     "must_answer": {
      "question": "Does validator feedback beat budget-matched resampling with the same validator, and which plan omissions fall outside what the lint encodes?",
      "answer": "c",
-     "response": "Not shown in music. At the call-matched k=15, Stechly et al. find feedback content beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring; Banayeeanzade et al. find oracle-selected best-of-N wins at equal budget on 10 hard coding problems only. No music study runs the control (5 round-4 reviewer queries found none). Omissions outside the lint are undetected by definition (SIMMER: execution checks gave no signal for latent failures). R4 claims only acceptance against encoded rules; the budget-matched control in music is an open item for the project's experiments."
+     "response": "Not shown in music. At the call-matched k=15, Stechly et al. find feedback content beat resampling with the same verifier in Game of 24 and, with detailed error feedback only, in Blocksworld, but not in Graph Coloring; Banayeeanzade et al. find oracle-selected best-of-N wins at equal budget on 10 hard coding problems only. No music study runs the control (5 round-4 reviewer queries found none). Omissions outside the lint are undetected by definition (SIMMER: execution checks gave no signal for latent failures). R4 claims only acceptance against encoded rules; the budget-matched control in music is an open item for the project's experiments."
     }
-   }
+   },
+   "review_response": [
+    {
+     "review": "review-round5-C02",
+     "id": "W7",
+     "finding": "Stechly Blocksworld: binary feedback 60% was below resampling 68%; timeout is Sec 5",
+     "answer_type": "c",
+     "response": "Accepted after re-reading Table 1 and Sec 5 (PDF pp.7-8).",
+     "action": "finding, bearing, locator, argument_note, R4-F3 and must_answer corrected; node line fixed"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W8",
+     "finding": "SIMMER precision: self-checks beat execution feedback on latent and total failures",
+     "answer_type": "c",
+     "response": "Accepted (optional).",
+     "action": "argument_note reworded"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W10",
+     "finding": "SIMMER locator names Sec 5.1",
+     "answer_type": "c",
+     "response": "Accepted; mitigation effects are in Sec 5.4 / Fig. 4.",
+     "action": "locator corrected"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W11",
+     "finding": "Dai et al. 2026 music_domain null",
+     "answer_type": "c",
+     "response": "Accepted; twelve-tone scores are music.",
+     "action": "music_domain true on the link and contrary record"
+    },
+    {
+     "review": "review-round5-C02",
+     "id": "W9",
+     "finding": "redteam_response R4-F1, R4-F2, R4-F9 stale; R4-F7 carries a copied sentence",
+     "answer_type": "c",
+     "response": "Accepted.",
+     "action": "responses point to the current revised_text and argument_note; copied sentence deleted"
+    }
+   ]
   }
  ],
  "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned. The Jazz Transformer's own Table 2 shows structure events did not raise long-term structureness, and Museformer improves long-term structure with an attention prior instead of a plan.",
@@ -1352,7 +1466,8 @@
   "2026-12-03 lead pass: C02-R1 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
   "2026-12-03 lead pass: C02-R2 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
   "2026-12-03 red-team reconciliation (RP-139, redteam-C02.json): revised_claim adapted from proposed_claim_wording (claim verdict narrow); C02-R1 revised_text adapted from the red-team proposed_wording (narrow); C02-R2 reworded to the proposed wording (concede: recurrence by construction, development barely tested); C02-R3 clause (a) cadential harmony limited to pop and clause (b) narrowed to one VAE generator (lead rule); C02-R4 reworded to the proposed wording (concede: acceptance test plus retries, validator detects only encoded errors); all four reasons kept (lead rule 1); status narrowed",
-  "2026-12-03 round-4 review (review-round4-C02.json): revised_claim upper layer reworded to 'lead sheet, structure graph or given form', 'most hierarchies are taken from real songs' replaced (MELONS and Compose & Embellish generate their own; Wang's evaluation forms are author-specified), frontier self-check clause added; C02-R1 PopMNet 2.31/2.54 vs 2.41 (no test) and two whole-song listening studies; C02-R2 rewritten per reason_tests ('sometimes copied'); C02-R3 clause (b) states the measured melodic tonic; C02-R4 rewritten per reason_tests (acceptance test with retries; GPT-4-era scope; 2026 frontier self-checks; encoded errors only). Correction to the RP-139 entry: the Wang 'copied form' point was not verified and is withdrawn."
+  "2026-12-03 round-4 review (review-round4-C02.json): revised_claim upper layer reworded to 'lead sheet, structure graph or given form', 'most hierarchies are taken from real songs' replaced (MELONS and Compose & Embellish generate their own; Wang's evaluation forms are author-specified), frontier self-check clause added; C02-R1 PopMNet 2.31/2.54 vs 2.41 (no test) and two whole-song listening studies; C02-R2 rewritten per reason_tests ('sometimes copied'); C02-R3 clause (b) states the measured melodic tonic; C02-R4 rewritten per reason_tests (acceptance test with retries; GPT-4-era scope; 2026 frontier self-checks; encoded errors only). Correction to the RP-139 entry: the Wang 'copied form' point was not verified and is withdrawn.",
+  "2026-12-03 round-5 review (review-round5-C02.json): C02-R1 Wang 2024.finding: previous \"the model was rated significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).\"; C02-R1 MELONS.counterevidence: previous \"Holm-corrected tests are reported only for MELONS against the others, so the PopMNet gaps are not shown to be differences.\"; C02-R1.argument_note: previous \"against 2.41 for an unconditioned baseline (no test reported), so not every upper layer helps\"; C02-R1 redteam_response R1-F1.response: previous \"(trained generators; lead sheet or copied structure; one or two flat baselines per study; one 15-listener whole-song study; Schön & Tompits; unvalidated indicators; no LLM-written form plan)\"; C02-R1 redteam_response R1-F5.response: previous \"revised_text now says \"usually a generated lead sheet\" and \"one 15-listener whole-song study\"\"; C02-R1 redteam_response R1-F7.response: previous \"with Holm-corrected tests reported only for MELONS against the others, so no PopMNet difference is shown;\"; C02-R2 Zhou 2024.finding: previous \"were middling (GPT-4 6.3,\"; C02-R3.revised_text: previous \"and one generator given an explicit timeline of boundary positions marked boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.\"; C02-R3.argument_note: previous \"explicit boundary-position events restore marking at the designated positions more often than ablations.\"; C02-R3 Naruse 2022.entailment: previous \"lets a generator mark boundaries and closure where the form needs them.\"; C02-R3 redteam_response R3-F3.response: appended round-5 sentence (previous text kept); C02-R3 redteam_response must_answer.response: appended round-5 sentence (previous text kept); C02-R4 Stechly 2024.finding: previous \"feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%) and Blocksworld (binary 60%, first error 87%, all errors 83% vs 68%)\"; C02-R4 Stechly 2024.bearing: previous \"detailed feedback still won in Game of 24 and Blocksworld\"; C02-R4 Stechly 2024.locator: previous \"Sec 4 (15-round timeout)\"; C02-R4 SIMMER.locator: previous \"Sec 5.1 with Table 3 and Fig. 4 (PDF p.9)\"; C02-R4 Dai 2026 (links).music_domain: previous null; C02-R4 Dai 2026 (contrary).music_domain: previous null; C02-R4.argument_note: previous \"beat execution-feedback loops, which increased latent failures;\"; C02-R4.argument_note: previous \"feedback beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\"; C02-R4 redteam_response R4-F1.response: previous \"Reworded R4 to the proposed wording: validator more reliable than self-critique; self-critique fixes some errors; gain largely acceptance plus retries; validator detects only what it encodes.\"; C02-R4 redteam_response R4-F2.response: previous \"Conceded in revised_text and argument_note\"; C02-R4 redteam_response R4-F3.response: previous \"15-round timeout, Sec 4)\"; C02-R4 redteam_response R4-F3.response: previous \"there feedback beat resampling in Game of 24 (36-38% vs 28%) and Blocksworld,\"; C02-R4 redteam_response R4-F7.response: previous \" Round 4: this restates the round-3 concession; adding Stechly (same group) does not diversify the cluster, which stays conceded.\"; C02-R4 redteam_response R4-F9.response: previous \"revised_text concedes self-critique does well on easily checked omissions.\"; C02-R4 redteam_response must_answer.response: previous \"find feedback content beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\""
  ],
  "redteam_response": {
   "rp": "RP-139",
@@ -1395,5 +1510,31 @@
     "response": "Conceded: R2 claims recurrence 'by construction', and the node's Experiments field labels X6 'metric check, not C02 evidence' (round 4)."
    }
   ]
- }
+ },
+ "review_response": [
+  {
+   "review": "review-round5-C02",
+   "id": "node W3",
+   "finding": "node R3 warrant says the explicit timeline restored a closing tonic",
+   "answer_type": "c",
+   "response": "Accepted.",
+   "action": "warrant reworded verbatim (274 words)"
+  },
+  {
+   "review": "review-round5-C02",
+   "id": "node R4 red-team line",
+   "finding": "feedback won in Blocksworld only with detailed feedback",
+   "answer_type": "c",
+   "response": "Accepted.",
+   "action": "line reworded (outside the six fields)"
+  },
+  {
+   "review": "review-round5-C02",
+   "id": "edges (issue 8)",
+   "finding": "C15/C13/C03/C01 edge pairs asymmetric",
+   "answer_type": "c",
+   "response": "Left to the lead as instructed; recorded in node Open items.",
+   "action": "none in C02 files"
+  }
+ ]
 }

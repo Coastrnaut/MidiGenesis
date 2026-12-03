@@ -104,3 +104,19 @@ MVP = US1. Then the note, then the directness statement. Stop and report on any 
 - [X] T040 Set round-4 `review_status` on the two R3 red-team contrary entries; add `answer_type` to every C12-R3 `redteam_response` item and correct the Chu and Resilient Microservices answers per reconcile brief answer codes (missing)
 - [X] T041 Add a one-line `no_direct_search` field to C12-R3 (direct for agent tool writes; none for LLM API billing) per review-round4-C12 no_direct_search_review / FR-008 (missing)
 - [X] T042 Append a round-4 section to `specs/rp-084-c12-r3-evidence/verification.md` (counted 6, 2 direct) per plan: audit trace (missing)
+
+## Phase 11: Convergence
+
+- [X] T043 Rewrite the C12-R3 `argument_note` code sentence (revision 8) with the reviewer's r3_argument_note_fix: billed remote calls resend after a provider failure only for rate-limit refusals (at most 5), and a received but invalid structured reply may be re-asked with a repair hint (bounded); the local path resends once after any provider error or invalid plan, loopback only; verify src/ai/structured.cpp:334-396 and src/ai/ai.cpp requestPlan read-only per review-round5-C12 argument_notes (contradicts)
+- [X] T044 Apply the same scope to redteam_response item 7 (structured repair re-ask after a received invalid reply is a known outcome, not an uncertain one) per review-round5-C12 redteam_response_review C12-R3 (contradicts)
+- [X] T045 Set `verdict_proposed` to "partial" on links arxiv:2610.15884 (RetryBench) and the Metastable Failures OSDI'22 link; relabel contrary cross-listings arxiv:2609.29095 and arxiv:2608.02645 `verdict_proposed` "contrary (concession)" per review-round5-C12 verdict_proposed_audit (contradicts)
+- [X] T046 Update the stale "awaiting re-review" action string on C12-R3 item 0 and name search-log-redteam-C12.jsonl in `no_direct_search` per review-round5-C12 (partial)
+- [X] T047 Append a round-5 section to `specs/rp-084-c12-r3-evidence/verification.md` (counted 6, direct 2) and a search-log line for the code read per plan: audit trace (missing)
+
+## Phase 12: Convergence
+
+- [X] T048 C12-R3 `argument_note` (revision 9): shipped automatic resend after a provider failure "follows only known refusals": rate-limit refusals (at most 5) and, with a key file, a rejected key (401/403) resent once to each remaining account with a notice (src/ai/keyfile.cpp:373-392); "retryable" 500/502/503; include/midigenesis/workspace/retry_policy.h:45; never resends after timeout, 504 or network error; verbatim per review-round6-C12 W2 / code_alignment (contradicts)
+- [X] T049 C12-R3 redteam_response[7] response: key-file failover clause and mainwindow.cpp:1410 (not :1412) verbatim per review-round6-C12 W2b (contradicts)
+- [X] T050 C12 `gaps` code-alignment sentence: "retryable HTTP 500/502/503" and the include/ path verbatim per review-round6-C12 W2c (partial)
+- [X] T051 Add `openalex` W4410049399 to contrary doi:10.1145/3676151.3719372 (Chu et al.) after own OpenAlex check (bearer header) per review-round6-C12 W5 (partial)
+- [X] T052 Verify each code fact read-only at origin/main a3408665, log wording_log entries with previous wording, append search-log lines and a round-6 section to `specs/rp-084-c12-r3-evidence/verification.md` (counts 6/2 unchanged) per plan: audit trace (missing)

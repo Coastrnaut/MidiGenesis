@@ -58,3 +58,13 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
   read paper content only) added; Sec 2 text read in arxiv-2207.07048.pdf.
 - music_domain false on Raff 2019 (link and contrary) and Gundersen and Kjensmo; its finding says 325 of 400 surveyed.
 - round4_review_response (4 items). C20.json parses; R1-R3 unchanged by this feature; R4 counting fields intact.
+
+## Results (2026-12-03, RP-117 round 5, review-round5-C20)
+
+- W1: Kapoor and Narayanan contrary entailment and bearing now say the authors argue model info sheets would enable
+  detection (Sec 4; App. C maps leakage types to sheet questions, an argument, not a test) and that sheet claims cannot
+  be verified without computational reproducibility (Sec 3.4); all four passages re-read in arxiv-2207.07048.pdf
+  (sha256 c433bced... matches). W2: C20-R4 argument_note revision 7. W3: locator extended.
+- round5_review_response (3 items, answer_type c); wording_log entries carry previous wording.
+- Validation: C20.json parses; no "detected the leakage" wording left in C20-R4; counting fields unchanged;
+  integrate.py on a scratch copy: R4 6 counted (unchanged).

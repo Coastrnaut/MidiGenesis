@@ -1,0 +1,427 @@
+{
+ "reviewer": "independent-review-round5-C04",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C04 (RP-050..RP-053, RP-121) covering everything changed in lit/C04.json and argument-nodes/C04.md since review-round4-C04.json was committed (44b87bb6): the round-4 fixes of commit e1f1aa75 (restructured revised_claim and counterargument; ComposerX directness lead_fix; CoComposer margins; CooperBench Qwen3 exception; OneFlow, code review, Spark to Fire, PARTNR limitations; Valmeekam verifier clause and OpenAlex check; AECP moved from C04-R2.contrary to C04-R2.links; MAST unified on Fig. 1 v3 in R2 and R3; CooperBench R2 locator; R2 and R3 revised_text rewordings; Olausson entailment; Zhang heterogeneity; Du removal note; R4 revised_text with CooperBench Fig. 5b; CooperBench R4 finding, locator and limitations; Owhadi-Kareshk narrowed; all four argument_notes; 8 round4_completion entries in redteam_response; node). Commit 1d809e76 (paper-code alignment) does not touch C04 files; code facts already in the C04 text were re-checked against origin/main a3408665. File name sorts after review-round4-*, so its link verdicts override earlier ones per reason and work_key.",
+ "method": "Identity: OpenAlex with the bearer key header for W7133237860 (Valmeekam), W7220709587 (AECP), W7125231248 (CooperBench), W4396819664 (ComposerX), W7134087660 (Spark to Fire), W4404344627 (PARTNR): all 200, titles, years, author counts and arXiv ids match (no 429). DataCite for 10.48550/arXiv.2610.06481, 10.48550/arXiv.2601.13295, 10.48550/arXiv.2509.00132 and 10.5281/zenodo.14877425 (title, year, creator count and first creator match). sha256 of the docs/pdf copies recomputed for 16 files: every one matches its record (ComposerX record hash 2d03b3ea... is arxiv-2404.18081.pdf; CoComposer e191fb0d... matches the lead_fix). Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py functions (countable + full_text + the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts checked with git show origin/main. C04 directness = mechanism tested in LLM agents or applications.",
+ "links": [
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.5281/zenodo.14877425",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (DataCite 10.5281/zenodo.14877425: ComposerX, 2024, 19 creators, Qixin Deng first; OpenAlex W4396819664 resolves to the arXiv 2404.18081 work with the same title and 19 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2404.18081.pdf sha256 2d03b3ea... matches the record; also checked zenodo-14877425-ismir2024-000075.pdf (sha256 012ad0ef..., the ISMIR copy): the Sec 3.3 preference scores 0.77/0.68/0.6/0.57 and 'approximately 26k tokens per song' appear in both copies",
+   "notes": "Lead decision 3 confirmed: ComposerX tests the role-partition mechanism in LLM (GPT-4-Turbo) agents, so by the C04 rule it is direct. This entry sets the reviewer label that integrate.py reads (it read 'indirect' from independent-rereview-a). Numbers right: preference over four single-agent prompting baselines 0.77, 0.68, 0.6, 0.57 (Sec 3.3, Fig. 4); ABC length 1005.9 vs 337.6-366.3 (Table 6, about 2.7-3.0x). Limits stand and should stay visible: not budget-matched (about 26k tokens per song); multi-agent outputs about three times longer (a length confound for preference); no listener count or variance reported. The ISMIR copy confirms the numbers, so the 'not compared page by page' limitation can be narrowed."
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2610.06481",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7220709587 and DataCite 10.48550/arXiv.2610.06481: title, 2026, 8 authors, Xue first)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2610.06481.pdf sha256 5c9c3a5d... matches; Abstract, Sec 1, Sec 4.3, Sec 5.1 and Table 1 read",
+   "notes": "Moved link confirmed: 0.471 to 0.521 (+10.6%), +28.2% over Team-Freedom and +8.5% over Team-Integrator, 46% more tokens than Single, Single stops on its own in 97% of runs (Sec 5.1). Team-Freedom 0.521/1.282 = 0.41 and Team-Integrator 0.521/1.085 = 0.48 (implied) are right. Bearing 'mixed' with verdict supports is fair for R2's 'shared across agents, only when checked'. Two wording points: (1) Single and all multi-agent arms reuse the same generated module plan (Sec 4.3), so what is free-form in Team-Freedom is the messaging, not the plan; (2) Team-Integrator (central test-gated merges, also a check) was about level with Single (+1.9% implied), so 'only harness-checked commitments helped' should read 'checked coordination helped, most with harness-checked commitments'. The token figure is total output tokens (Table 1). PROVENANCE BLOCKER: the C04.json link has revision 3 but no source_url or cache_source_url, so integrate.py's provenance rule does not count it (simulated: not counted). Add \"source_url\": \"https://arxiv.org/pdf/2610.06481\"."
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2306.09896",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (prior rounds; arXiv 2306.09896, ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2306.09896.pdf sha256 bbf89da9... matches; Fig. 1 caption, Sec 3 (feedback generation), Sec 4.2 and Sec 1 contributions read",
+   "notes": "Re-check of the round-4 entailment change. Fig. 1 and Sec 3 confirm that the feedback model explains error messages returned by the execution environment on failing unit tests, so 'grounded in failing unit-test output ... an external signal plus a stronger explainer' is accurate. Finding numbers unchanged and right: boosted feedback beats i.i.d. sampling and self-repair at all budgets; human feedback 33.3% to 52.6% (1.58x). Countable as before."
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7125231248 and DataCite 10.48550/arXiv.2601.13295: title, 2026, 11 authors, Khatua first)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2601.13295.pdf sha256 70e02f3c... matches; Sec 5 paragraphs 'Communication does not lead to better cooperation', 'Communication reduces merge conflicts', first-turn planning and 'Spatial vs. semantic coordination', Fig. 5 caption read",
+   "notes": "New finding verified: the 'no comm' baseline bans the tool; communication significantly reduced merge conflicts for Claude Sonnet 4.5, GPT-5, MiniMax M2 and Qwen Instruct, i.e. four of the five models (Qwen3-Coder not named), and the success difference was not significant (Fig. 5a). 29.4% vs 51.5% and 7 of 8 buckets right. Two fixes: (1) revised_text says 'letting two coding agents communicate significantly reduced merge conflicts' without 'for four of five models'; (2) the controlled manipulation is the availability of a communication channel, not declaring scopes; the link to declared files and line ranges is the observational specificity analysis. counted_for still says 'spatial half only (observational)'. PROVENANCE BLOCKER: revision 3 with no source_url or cache_source_url, so integrate.py does not count it (simulated). Add \"source_url\": \"https://arxiv.org/pdf/2601.13295\". Round 4 reported R4 3/2 without applying the provenance rule; the regenerated matrix shows 2/1."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2509.00132",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (DataCite 10.48550/arXiv.2509.00132: CoComposer, 2025, 3 creators, Xing first)",
+   "locator_checked": "yes (Sec 3 and Table 2 read; sha256 e191fb0d... matches the lead_fix)",
+   "accurate": "yes, two small fixes",
+   "notes": "6.72/7.77/3.92/7.88 vs ComposerX 6.52/7.61/3.72/7.76: margins 0.20, 0.16, 0.20, 0.12, so '0.12-0.20' is exact; CoComposer PC 4.13 vs 3.92 right; no variance or test reported (the text's 'significant advantage in PC' has no test behind it). Fixes: (1) '10-point scale' is not stated in CoComposer; it comes from the AudioBox-Aesthetics model (Tjandra et al. 2025), so cite that or drop '10-point'; (2) add n = 20 prompts, and that CoComposer re-ran ComposerX on GPT-4o whereas ComposerX's own listening test used GPT-4-Turbo, so the two music comparisons differ in backbone as well as metric. The record has no cache_sha256 or cache_file field (the hash is only in lead_fix); add them.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7125231248; DataCite)",
+   "locator_checked": "yes (Sec 4 'The curse of coordination'; Fig. 4 caption)",
+   "accurate": "yes, wording",
+   "notes": "The caption's exception is about significance: Coop is 'significantly worse' except for Qwen3-30B-A3B-Instruct-2507; the body says Coop is lower across all models. Write 'succeeded significantly less often ... for every model except Qwen3-30B-A3B-Instruct-2507, which was poor in both settings'. Error bars are 95% Wilson intervals over task sets (Sec 4).",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2601.12307",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (prior round, DataCite)",
+   "locator_checked": "yes (Sec 4.1 cost paragraph; Table 1 read; sha256 matches)",
+   "accurate": "partly",
+   "notes": "Limitations now right: closed-model costs are simulated ideal KV-cache costs; Qwen-3 8B measured; OneFlow single-agent equal or higher on all six Table 1 columns; AFlow single-agent lower on four of six by 0.7-3.7 (HotpotQA 68.4 vs 72.1). But the finding still says one agent 'reached the workflow's performance', which the limitation now contradicts for AFlow. Reword the finding (issue 10).",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2611.23283",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (prior round, DataCite)",
+   "locator_checked": "yes (Sec 3.3; sha256 matches)",
+   "accurate": "yes",
+   "notes": "Correlation of 0.395-0.684 between LLM judges and human annotation confirmed (Sec 3.3 and appendix table). Not budget-matched: the single agent used 10-30x fewer tokens; the node's 'single-agent code review and other matched comparisons agree' calls it matched (see node_review).",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2603.04474",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7134087660: title, 2026, 8 authors)",
+   "locator_checked": "yes (Sec IV-B, Table II)",
+   "accurate": "yes",
+   "notes": "Table II lists CrewAI 100.0%/15.9% (6.29) and LangGraph 100.0%/9.7% (10.31): two frameworks, as the new limitation says.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2305.15771",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7133237860 checked by this review: 'On the Planning Abilities of Large Language Models - A Critical Investigation', 2023, DOI 10.52202/075280-3320, arXiv 2305.15771, 4 authors; the lead's openalex_check is correct)",
+   "locator_checked": "yes (Abstract; Sec 1; sha256 matches)",
+   "accurate": "yes",
+   "notes": "About 12% executable (GPT-4, autonomous mode); the Abstract also says external verifiers can give feedback that improves plans (VAL back-prompting, Sec 1). The added clause is accurate.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2411.00081",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W4404344627: PARTNR, 2025, 20 authors)",
+   "locator_checked": "yes (Sec 3 planner definitions; Sec 5 text)",
+   "accurate": "yes, one nuance",
+   "notes": "The new limitation matches Sec 5 ('do not have privileged access to partner's intent'). Nuance: in the paper's definition (Sec 3, item 2) 'centralized' means a single LLM decides actions for both agents with complete state, i.e. one agent controlling both, which strengthens the contrary bearing. Optional rewording: 'centralized means one LLM controlling both agents with full information'.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2503.13657",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (DataCite; v3)",
+   "locator_checked": "yes (Fig. 1 v3: 44.2 / 32.3 / 23.5; Sec 5 figure 41.8 / 36.9 / 21.3; sha256 1b9e317a... matches)",
+   "accurate": "yes",
+   "notes": "Unified on Fig. 1 v3 (32.3%) in the R2 finding and the R2 argument_note. Round-4 issue closed.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R2",
+   "work_key": "arxiv:2601.13295",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (OpenAlex W7125231248; DataCite)",
+   "locator_checked": "yes (Abstract; Sec 6)",
+   "accurate": "yes",
+   "notes": "Locator corrected to Sec 6; the finding points to Sec 5, Fig. 5 only for the communication analysis. Round-4 issue closed.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2502.08788",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (prior round, DataCite)",
+   "locator_checked": "yes (Sec 4.1-4.2 and Table 4 read; sha256 matches)",
+   "accurate": "partly",
+   "notes": "'Heter-MAD consistently improves ... all considered MAD frameworks' is the authors' wording, but the comparison is against the AVERAGE of the two single-model versions (GPT-4o-mini, Llama-3.1-70B) and against CoT-Average, not against the stronger model alone: AgentVerse-Heter 74.0 is below AgentVerse-GPT 75.7, while SoM, EoT and ChatEval Heter beat their best single-model version (76.7 vs 74.3, 75.7 vs 73.4, 75.1 vs 74.8). Four MAD methods tested (MP excluded), two models. 'improved every MAD method tested' and 'consistently helped' therefore overstate; see issue 7. The bearing 'partly supports capability the generator lacks' stays fair at that strength.",
+   "directness": "direct"
+  },
+  {
+   "reason": "C04-R3",
+   "work_key": "arxiv:2503.13657",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (DataCite; v3)",
+   "locator_checked": "yes (Fig. 1 v3; Sec 4 text with the +15.6% sentence; Appendix H cited)",
+   "accurate": "yes",
+   "notes": "'including' is right (FM-3.1 premature termination 6.2% is the third sub-mode); +15.6% on ProgramDev with an added high-level objective verification step confirmed.",
+   "directness": "indirect"
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1109/esem.2019.8870173",
+   "reviewer": "independent-review-round5-C04",
+   "identity": "ok (prior round, Crossref; read copy arXiv 1907.06274)",
+   "locator_checked": "yes (Abstract; Sec 1 summary; sha256 dfc3b7de... matches)",
+   "accurate": "yes",
+   "notes": "267,657 merge scenarios, 744 repositories, seven languages, conflicting-merge precision 0.48-0.63 and recall 0.68-0.83, safe merges 0.97-0.98: exact. Bearing narrowed to history-based predictors and marked weak and indirect. Round-4 issue closed.",
+   "directness": "indirect"
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "countable_links": 7,
+   "direct_links": 2,
+   "comment": "ComposerX now direct by this review (was indirect by independent-rereview-a). Counted: ComposerX (direct), ChatDev, Self-collaboration, SPP (direct), AI Chains, AI Song Contest, Cococo. Passes 'why?' for role partition."
+  },
+  {
+   "id": "C04-R2",
+   "countable_links": 7,
+   "direct_links": 2,
+   "comment": "Simulated now: 7/2 (MetaGPT, Self-collaboration, Whole-Song, MapCoder (direct), Self-Planning, CodePlan, HMAS (direct)). AECP is verified but not counted until source_url is added; then 8/3. Passes 'why?' after the round-4 rewording; two wording fixes (free-form messaging, not free-form plans; Team-Integrator)."
+  },
+  {
+   "id": "C04-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Olausson (direct), Stechly, CriticGPT, Self-critiquing; EvalGen partial, RoCo unreviewed. revised_text now passes 'why?': each supporting clause rests on a counted link and the rest are concessions. Zhang heterogeneity to be qualified (contrary entry and note)."
+  },
+  {
+   "id": "C04-R4",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Simulated now: NP-Bench (direct), Brun et al. (indirect). CooperBench is verified and supports but is not counted until source_url is added; then 3/2. The gate (>=2) holds either way, but the node's R4 warrant cites CooperBench, which stays uncounted until the fix."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (regenerated in 02433925) gives C04 R1 7/1, R2 7/2, R3 4/1, R4 2/1, identical to the simulation without this file. With this file: R1 7/2, R2 7/2, R3 4/1, R4 2/1. With this file and the two source_url fixes: R1 7/2, R2 8/3, R3 4/1, R4 3/2. Round 4's predicted R4 3/2 (and the conditional R2 8/3) did not apply the revision>=3 provenance rule.",
+ "argument_notes": [
+  {
+   "reason": "C04-R1",
+   "verdict": "follows; one inconsistency",
+   "comment": "The music contrast is now stated both ways with correct numbers. Kim et al. is listed under 'Conceded: most ... comparisons found parity or loss' while the same parenthesis gives Finance +80.8% at matched compute; keep it out of the parity-or-loss list and name it as a second conditional exception beside AECP (issue 6). OneFlow 'about as accurate' is right."
+  },
+  {
+   "reason": "C04-R2",
+   "verdict": "follows; two wording fixes",
+   "comment": "Self-Planning is now described by its main arm (48.1 to 60.3; ground-truth 74.4), verified in Table 1 (code-davinci-002). Fix (1) 'free-form shared plans left teams below one agent': the plan was the same in all arms; free-form messaging left Team-Freedom below Single. Fix (2) add Team-Integrator (test-gated central merges about level with Single), so 'only checked' is not read as 'only AECP'. MAST 32.3% and Spark to Fire 'two frameworks' now right."
+  },
+  {
+   "reason": "C04-R3",
+   "verdict": "follows; one overstatement",
+   "comment": "Olausson's test-grounding, MAST +15.6% and the conservative Du removal are right. 'Zhang et al. also find that debate among different models consistently helps' overstates: the gain is against the average of the two single-model versions, and AgentVerse-Heter was below its stronger single-model version (issue 7)."
+  },
+  {
+   "reason": "C04-R4",
+   "verdict": "follows; one scope fix",
+   "comment": "Owhadi-Kareshk now named as history-based predictors. Add 'for four of five models' to the Fig. 5b clause and say the controlled contrast is the communication channel; the declared-scope mechanism is observational (first-turn plans, line and file references)."
+  }
+ ],
+ "redteam_response_review": {
+  "files": [
+   "lit/redteam-C04.json (the only lit/redteam-C04*.json file)"
+  ],
+  "count": "49 responses (R1 15 incl. CL-01..03, R2 13, R3 12, R4 9), each with answer_type a-d; count unchanged.",
+  "round4_partials": "All 8 round-4 partial answers (RT1-08, RT1-12, CL-03, RT2-01, RT2-02, RT3-01, RT3-12, RT4-05) now carry a round4_completion that matches the edited record text (checked against revised_claim, revised_text, notes and entries).",
+  "remaining_issues": [
+   {
+    "id": "CL-01 / RT1-12",
+    "why": "The red team's claim verdict is that no evidence supports specialized agents at matched budgets. The new claim says 'Separate specialized agents add nothing demonstrated' and then names AECP (team +10.6%, workload-matched) and Kim et al. (Finance +80.8% at matched compute) as cases where they did add something. The concession is internally inconsistent; see claim_wording."
+   },
+   {
+    "id": "RT2-01 / RT2-02 (base answers)",
+    "why": "The original answer texts still say 'plans help only when valid and adherence is checked' and 'the check is the mechanism'; round4_completion supersedes them, but the answer field shows the retracted wording. Mark them superseded."
+   },
+   {
+    "id": "RT1-08 (base answer)",
+    "why": "'revised_claim and node put them side by side' was the inaccurate round-3 answer; mark superseded."
+   }
+  ],
+  "unanswered": []
+ },
+ "because_tests": {
+  "verdict": "passes after one claim fix",
+  "comment": "The restructured head (four mechanisms structure a task within one agent or several) is supported by R1-R4, because each reason gives one mechanism with counted links. The qualifier 'separate specialized agents add nothing demonstrated' fails against two items the claim itself cites (AECP; Kim et al. Finance +80.8% at matched compute). Replace with 'separate specialized agents gained over one agent only under specific conditions' and list them."
+ },
+ "code_alignment": {
+  "commit_1d809e76": "No C04 file changed in 1d809e76 (it touches C06-C08, C10-C15, C17-C19, experiments.md and handoff.md).",
+  "checked_against": "origin/main a3408665",
+  "facts": [
+   {
+    "text": "MidiGenesis checks revisions: stale edits refused (R2 and R4 notes, node X4 line)",
+    "verdict": "matches",
+    "source": "src/workspace/service.cpp:494-496 (baseToken != branch head token -> ws.service.stale); src/cli_ws/ws_cli.cpp:1344 puts it in the refused set; src/cli_ws/ws_cli.h:21 kExitRefused = 7 (X4 'exit 7')"
+   },
+   {
+    "text": "MidiGenesis checks locks (R2 and R4 notes, node)",
+    "verdict": "matches",
+    "source": "src/workspace/service.cpp:509-524 (only the person may change locks; orch::lockViolations over base vs proposed score -> ws.service.locked)"
+   },
+   {
+    "text": "'stale edits were whole older scores any revision check refuses' (node)",
+    "verdict": "matches",
+    "source": "src/workspace/service.cpp:494 compares a whole-revision token, not per-note state; experiments.md X4 bullet says the same"
+   },
+   {
+    "text": "MidiGenesis validates MGL; deterministic analyzers and lint (R2 and R3 notes)",
+    "verdict": "matches",
+    "source": "src/mgl/lint.cpp:172-372 (checkNames, checkChannels, checkRanges, checkEngineRegisters, checkBands, checkThemeBars); src/mgl/semantic.cpp"
+   },
+   {
+    "text": "C12 edge 'budget reservation'",
+    "verdict": "matches",
+    "source": "src/orchestration/parallel_roles.cpp:31 SharedBudget::reserve and :80 (reserves the input estimate plus maxTokens)"
+   }
+  ]
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C04.md",
+  "word_count": 274,
+  "word_count_method": "whitespace-separated tokens of the whole file including heading and Check line (as rounds 3-4); limit 275, 1 word of slack",
+  "follows_from_counted_links": "partly: the R2 warrant cites AECP and the R4 warrant cites CooperBench, both uncounted until their source_url is added (issues 1-2); every other cited support is counted",
+  "experiments_match": "yes: X4 80/80 stale, 80/80 locked, whole-older-score limit (experiments.md lines 152-168); RQ04 blocked (line 20)",
+  "issues": [
+   "Claim: 'separate specialized agents add nothing demonstrated' followed by 'except with harness-checked contracts (AECP ...)' is self-contradictory, and Kim et al. is listed among 'parity or loss' though it found +80.8% (Finance) at matched compute.",
+   "Counterargument: 'single-agent code review and other matched comparisons agree' calls code review matched; its single agent used 10-30x fewer tokens (not budget-matched, biased against the single agent)."
+  ],
+  "proposed_claim_line": "- **Claim (final):** Role prompts, plans, sound external checks and declared scopes can structure a composition task within one agent or several; separate specialized agents gained only conditionally: at matched budgets or workloads most comparisons found parity or loss (CooperBench, Tran and Kiela, OneFlow), Kim et al. only on decomposable tasks (Finance +80.8%, planning -39% to -70%), AECP only with harness-checked contracts (+10.6%, 46% more tokens); music comparisons are mixed and unmatched (ComposerX, CoComposer).",
+  "proposed_counterargument_line": "- **Strongest counterargument:** CooperBench: two agents splitting two features succeeded about 30% less than one agent doing both at matched workload. **Response:** conceded; the test is a budget-matched single agent following the same role partition.",
+  "word_budget_note": "With both proposed lines the file is 273 words by the same count (checked on a scratch copy).",
+  "counterargument_honest": "yes: conceded, and the response names the right test; the Response needs no change."
+ },
+ "claim_wording": {
+  "claim": "C04",
+  "issue": "revised_claim sentence 2 ('Separate specialized agents add nothing demonstrated: ... most comparisons found parity or loss (...; Kim et al., ... Finance +80.8% ...; ...), while one workload-matched study found a team ahead ... (AECP ...)') contradicts itself twice.",
+  "proposed_revised_claim_sentence_2": "Separate specialized agents gained over one agent only under specific conditions: at matched budgets or workloads most comparisons found parity or loss (Tran and Kiela; OneFlow; single-agent code review, where the single agent used 10-30x fewer tokens; CooperBench, about 30% lower success); Kim et al. found a mean of -0.3% (95% CI -58.7% to +77.2%) at matched compute, with gains only on decomposable tasks (Finance +80.8%) and losses on sequential planning (PlanCraft -39% to -70%); and one workload-matched study found a team ahead when its harness checked shared interface commitments (AECP, +10.6% over one agent at 46% more output tokens); these are text, code and tool-use agents, mostly preprints.",
+  "counterargument_fix": "In counterargument, replace 'With Tran and Kiela, Kim et al. (...task-dependent), OneFlow and single-agent code review, most budget- or workload-matched comparisons found parity or loss; the exception is AECP, where ...' with 'With Tran and Kiela, OneFlow and single-agent code review (not budget-matched: the single agent used 10-30x fewer tokens), most matched comparisons found parity or loss; the exceptions are Kim et al.'s decomposable tasks (mean -0.3%, 95% CI -58.7% to +77.2%; Finance +80.8% at matched compute) and AECP, where ...'."
+ },
+ "claims": [
+  {
+   "id": "C04",
+   "comment": "Round 5 (after the round-4 fixes of e1f1aa75): 4 changed links and 12 changed contrary entries verified (OpenAlex with the bearer key for 6 works, DataCite for 4, all hashes match, locators read). Countable after this review R1-R4 7, 7, 4, 2 (direct 2, 2, 1, 1); after adding source_url to AECP and CooperBench: 7, 8, 4, 3 (direct 2, 3, 1, 2). Fix before closure: source_url on AECP (R2) and CooperBench (R4); claim and node 'add nothing demonstrated' vs AECP and Kim et al. Finance; counterargument and node treat Kim as parity or loss and code review as matched; Zhang heterogeneity overstated. Advised: R2 'free-form plans' and 'only harness-checked'; R4 Fig. 5b 'four of five models' and channel vs scope; OneFlow finding vs its limitation. Minor: CoComposer '10-point' source, n = 20 and GPT-4o backbone; CooperBench Qwen3 exception is a significance exception; stale red-team base answers. No reason replaced or materially reworded without a red team since RP-141; no new red team needed."
+  }
+ ],
+ "issues": [
+  {
+   "n": 1,
+   "severity": "blocker (counting)",
+   "path": "lit/C04.json reasons[C04-R2].links[work_key=arxiv:2610.06481]",
+   "fix": "add \"source_url\": \"https://arxiv.org/pdf/2610.06481\" (revision-3 links count only with source_url or cache_source_url plus cache_sha256)"
+  },
+  {
+   "n": 2,
+   "severity": "blocker (counting; the node cites it)",
+   "path": "lit/C04.json reasons[C04-R4].links[work_key=arxiv:2601.13295]",
+   "fix": "add \"source_url\": \"https://arxiv.org/pdf/2601.13295\"; set counted_for to \"spatial half only (channel contrast controlled, scope declarations observational)\""
+  },
+  {
+   "n": 3,
+   "severity": "must fix (claim)",
+   "path": "lit/C04.json revised_claim",
+   "fix": "replace sentence 2 with claim_wording.proposed_revised_claim_sentence_2"
+  },
+  {
+   "n": 4,
+   "severity": "must fix (node)",
+   "path": "argument-nodes/C04.md Claim and Strongest counterargument lines",
+   "fix": "use node_review.proposed_claim_line and node_review.proposed_counterargument_line (273 words)"
+  },
+  {
+   "n": 5,
+   "severity": "must fix",
+   "path": "lit/C04.json counterargument",
+   "fix": "claim_wording.counterargument_fix"
+  },
+  {
+   "n": 6,
+   "severity": "must fix",
+   "path": "lit/C04.json reasons[C04-R1].argument_note",
+   "fix": "replace 'Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%; Finance +80.8%, PlanCraft -39% to -70%), OneFlow ...' with 'Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow ...' and change the exception sentence to 'while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens.'"
+  },
+  {
+   "n": 7,
+   "severity": "must fix",
+   "path": "lit/C04.json reasons[C04-R3].contrary[arxiv:2502.08788].finding, .entailment and .bearing; reasons[C04-R3].argument_note; reasons[C04-R3].removed_links[arxiv:2305.14325].change; reasons[C04-R3].redteam_response RT3-12 round4_completion",
+   "fix": "'Heter-MAD ... improved every MAD method tested' / 'debate among different models consistently helps' -> 'debate that mixed two models (GPT-4o-mini, Llama-3.1-70B) beat the average of its two single-model versions for all four MAD methods tested and beat the stronger single-model version in three of four (AgentVerse-Heter 74.0 vs AgentVerse-GPT 75.7; Sec 4.2, Table 4)'"
+  },
+  {
+   "n": 8,
+   "severity": "should fix",
+   "path": "lit/C04.json reasons[C04-R2].revised_text and .argument_note; revised_claim parenthesis 'shared across separate agents, only when adherence is checked'",
+   "fix": "'shared across separate agents, free-form plans left teams below one agent and only harness-checked commitments helped (AECP, ...)' -> 'shared across separate agents with the same plan, free-form messaging left the team below one agent, while checked coordination helped, most with harness-checked interface commitments (AECP, +10.6% over one agent at 46% more tokens; test-gated central merges about level)'; and 'so checking adherence catches invalid or broken plans at extra cost' -> 'so plans need validity and adherence checks, which add cost'"
+  },
+  {
+   "n": 9,
+   "severity": "should fix",
+   "path": "lit/C04.json reasons[C04-R4].revised_text and .argument_note",
+   "fix": "'letting two coding agents communicate significantly reduced merge conflicts against a no-communication control' -> 'letting two coding agents communicate, which they used to declare files and line ranges, significantly reduced merge conflicts against a no-communication control for four of five models'"
+  },
+  {
+   "n": 10,
+   "severity": "should fix",
+   "path": "lit/C04.json reasons[C04-R1].contrary[arxiv:2601.12307].finding",
+   "fix": "'reached the workflow's performance at lower inference cost' -> 'reached about the workflow's performance (OneFlow equal or higher on all six Table 1 columns; AFlow 0.7-3.7 points lower on four of six) at lower estimated inference cost'"
+  },
+  {
+   "n": 11,
+   "severity": "minor",
+   "path": "lit/C04.json reasons[C04-R1].contrary[arxiv:2509.00132]; also revised_claim, counterargument, R1 argument_note and RT1-08 round4_completion where '10-point' appears",
+   "fix": "drop '10-point' or attribute the scale to AudioBox-Aesthetics (Tjandra et al. 2025); add to limitations 'n = 20 prompts; ComposerX re-run on GPT-4o (its own listening test used GPT-4-Turbo)'; add cache_sha256 e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a and cache_file arxiv-2509.00132.pdf"
+  },
+  {
+   "n": 12,
+   "severity": "minor",
+   "path": "lit/C04.json reasons[C04-R1].contrary[arxiv:2601.13295].finding",
+   "fix": "'succeeded less often than one agent ... for every model except Qwen3-30B-A3B-Instruct-2507' -> 'succeeded significantly less often than one agent ... for every model except Qwen3-30B-A3B-Instruct-2507, which was poor in both settings'"
+  },
+  {
+   "n": 13,
+   "severity": "minor",
+   "path": "lit/C04.json reasons[C04-R1].redteam_response RT1-08.answer; reasons[C04-R2].redteam_response RT2-01.answer and RT2-02.answer",
+   "fix": "prefix each with 'Superseded in round 4 (see round4_completion): '"
+  },
+  {
+   "n": 14,
+   "severity": "minor",
+   "path": "lit/C04.json reasons[C04-R1].links[doi:10.5281/zenodo.14877425].limitations",
+   "fix": "'the ISMIR 2024 version was identified via its Zenodo record ... but not compared page by page' -> 'the Sec 3.3 preference scores and the 26k tokens per song were checked in both the arXiv v2 copy and the ISMIR copy (zenodo-14877425-ismir2024-000075.pdf)'"
+  }
+ ],
+ "wording_proposals": "See issues 3-14 (each names the field path and the replacement text), node_review.proposed_claim_line, node_review.proposed_counterargument_line and claim_wording.",
+ "closure_verdict": {
+  "can_close": "after fixes 1-7 (8-10 strongly advised; 11-14 minor)",
+  "why": "Every reason keeps >=2 counted links even before the fixes (7, 7, 4, 2); fixes 1-2 restore the counts the node relies on (R2 8/3, R4 3/2). Fixes 3-7 remove the remaining overstatements: 'add nothing demonstrated' contradicts AECP and Kim et al. Finance, and Zhang's heterogeneity result is overstated. None of these replaces or materially rewords a reason, so no new red team is needed; a short confirmation round of the claim sentence, the node lines and the two source_url additions is enough.",
+  "new_red_team_needed": false
+ },
+ "access_note": "OpenAlex called 6 times with the bearer key header only (all 200, no 429). DataCite 4 calls. Generic User-Agent, no personal data. No keyless OpenAlex call.",
+ "totals": {
+  "links_reviewed": 4,
+  "supports": 4,
+  "directness_changed": [
+   "C04-R1 ComposerX indirect -> direct (reviewer label)"
+  ],
+  "contrary_entries_reviewed": 12,
+  "contrary_accurate": 8,
+  "contrary_partly_or_fix": 4,
+  "redteam_responses_checked": 49,
+  "redteam_round4_partials_closed": 8,
+  "redteam_new_issues": 3,
+  "code_facts_checked": 5,
+  "code_facts_mismatched": 0,
+  "count_changes": [
+   "C04-R1 direct 1->2 (ComposerX)",
+   "C04-R2 8/3 and C04-R4 3/2 only after the source_url fixes"
+  ]
+ }
+}

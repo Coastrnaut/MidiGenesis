@@ -1,0 +1,239 @@
+{
+ "reviewer": "independent-review-round6-C03",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C03 (RP-046..RP-049, RP-120) after commit a0d5959f, which answers review-round5-C03.json: the reworded C03-R3 (text, revised_text, status, note, argument_note, no_direct_search conclusion), the Liu and Tang 2026 link and contrary numbers, the two new revision-3 merges (Meng et al. 2026, arXiv 2604.18489, R3 contrary; Text2Score, arXiv 2605.13431, closest_work and claim_contrary), the Prismriver and ComposerX locator/counter fixes, the R4 contrary provenance fixes (Yuan et al., FID Lottery), the revised_claim, counterargument and gaps, the search-log corrections and argument-nodes/C03.md. The concurrent blind red-team files on R3 (redteam-C03-R3.*) were not read. Sorts after review-round5-C03.json, so its link verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity: Crossref works/10.1109/icassp55912.2026.11462728 (Meng, Zheng, Zhou, Wang, Song; ICASSP 2026 pp.15112-15116, issued 2026-05-03); arXiv API id_list=2605.13431 (Text2Score v2, updated 2026-07-29, seven authors Bhandari ... Colton, comment '9 pages including references', no journal_ref) and DataCite dois/10.48550/arxiv.2605.13431 (no IsVersionOf relation); Crossref bibliographic query for the Text2Score title returned a normal response whose top hits are unrelated works (not 'no parseable response' as logged). OpenAlex tried with the bearer header for all three DOIs: HTTP 429 each time, not used. sha256 recomputed for docs/pdf copies: arxiv-2604.18489.pdf 23a5973b..., arxiv-2605.13431.pdf d077cfa1..., arxiv-2609.23665.pdf 85a7f5a5..., arxiv-2606.19936.pdf 927fd441..., arxiv-2404.18081.pdf 2d03b3ea..., arxiv-2506.09501.pdf 39822f27..., arxiv-2606.20536.pdf 258b616c...: all equal to the records. Full text extracted with pdftotext -layout and per page; every new or changed locator read by the reviewer (Meng p.1 Abstract, Sec 2.3 p.2, Sec 3.1 and Tables 1-2 p.3, Sec 3.2-3.3, Table 3, Fig. 2 and Conclusion p.4; Text2Score Abstract and Introduction p.1, Methods pp.2-3, Baselines, Subjective Evaluation, Tables 1-2 p.5, Tables 3-4 and analyses p.6, Plan Quality Ablation, Limitations and Conclusion p.7; Liu-Tang Abstract/Fig. 1 p.1, Sec 5.2, Table 3 and the 'neither ... substitutes for training' paragraph p.6, Fig. 5 and following text p.7, App. D.20 text and Table 52 p.35; Prismriver section headings per page; ComposerX Sec 4 Discussion p.8). Structural check of lit/C03.json by script: every redteam_response item for answer_type; every revision>=3 entry for source_url or cache_source_url, cache_sha256 and access full_text. Forward check of the plan/realiser gap: M6(GPT)3 (arXiv 2409.12638v3, already in docs/pdf, sha256 5f603d13..., included in C17) read at Abstract, Sec 7.1-7.3 and Tables 5-7 (pp.1, 7-8; Table 5 checked on a page render because the text layer is garbled). Node words counted by script.",
+ "links": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "reviewer": "independent-review-round6-C03",
+   "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint; unchanged from round 5)",
+   "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 5.2 p.6; App. D.20 text and Table 52 p.35)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.23665.pdf sha256 85a7f5a5... matches",
+   "notes": "Round-5 fixes applied and correct: Table 52 lists four zero-shot rows (Qwen3-4B 0.016, Qwen3-32B 0.083, Llama-3.1-70B 0.044, MiniMax-M3 0.089 at k = 4), so 'at most 0.089' is exact; Mixed-only Llama 0.720 -> 0.050 is in D.20 text (it reads off Table 53, n = 40 at k = 4). Two precision points, not blocking: (1) 'every model in Table 52' should read 'the four zero-shot models in Table 52' (ChatMusician-7B and Qwen3-8B are in Table 2 but not Table 52, and Table 52 also holds trained rows); (2) the k = 4 pooled slice is hard for every model, trained ones included (best trained row MusicRLVR Direct 0.419, SFT 0.277), so the accumulation failure is not specific to zero-shot LLMs; add 'trained models also fell (best 0.419)' to limitations, which if anything strengthens the case for constraints that hold by construction (R1) but weakens the 'zero-shot' framing as the explanation."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1145/3830435.3830954",
+   "reviewer": "independent-review-round6-C03",
+   "identity": "ok (Crossref FARM '26 pp.47-58; DataCite arXiv 2606.19936 IsVersionOf; unchanged)",
+   "locator_checked": "yes (pages now correct: Sec 5.1 p.7; Listings 10-12, Sec 5.1.2 p.8; Sec 6 p.9)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2606.19936.pdf sha256 927fd441... matches",
+   "notes": "Round-5 page fix and the 'no proof shown for formCounterpoint in the main text' limitation applied. Design demonstration only; indirect stands. It is now the only link that speaks to the clause 'constraints written into a realiser can be checked against its output' as such (Liu-Tang checks requested constraints on any output)."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "reviewer": "independent-review-round6-C03",
+   "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024 per venue; now labelled published, read as arXiv author copy)",
+   "locator_checked": "yes (Sec 4 Discussion p.8: Controllability and Instrumental Note Range Compliance)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2404.18081.pdf sha256 2d03b3ea... matches",
+   "notes": "Locator and the Controllability counter applied correctly. Still qualitative ('occasionally'). Text2Score (Table 2, p.5) now supplies a rate for the same failure: ComposerX re-run on GPT-5.1 kept 85.11% of notes in instrument range against 97.75% for Text2Score (valid files only; 119 of 238 ComposerX outputs were invalid). Proposal: cite that number in this link's limitations/counterevidence as independent quantification, attributing it to Text2Score, not to ComposerX."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (Sec 5.3, Tables 2-3 p.6; Fig. 5 p.7; Sec 6 p.8)",
+   "accurate": "yes, one omission",
+   "notes": "0.160 -> 0.797, best-of-8 0.393 (Table 3) and best-of-64 0.637 (Fig. 5 text p.7) confirmed, and the authors' 'neither self-distillation nor inference-time selection substitutes for training' (p.6). Omitted from finding and bearing: the same sentence (p.7) says the untrained Qwen3-8B needs 32 to 64 reranked samples to match its trained policy, and the authors conclude training and selection are complementary. So 'training-free checking stays well below 1.0' rests on the 4B model; for the 8B model training-free reranking caught up with training. Add this to the finding and soften the bearing to 'for the 4B model'. The one-preprint note is correct and stays."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2604.18489",
+   "identity": "ok (arXiv 2604.18489v1, 20 Apr 2026; Crossref doi:10.1109/icassp55912.2026.11462728, ICASSP 2026 pp.15112-15116, same five authors)",
+   "sha256": "match (23a5973b...)",
+   "locator_checked": "yes (Abstract p.1; Sec 2.3 p.2; Sec 3.3 and Fig. 2 p.4)",
+   "accurate": "yes, one false limitation",
+   "directness_verdict": "indirect (agreed): music-domain, but no realiser compared; it shows rule checks used as a training signal.",
+   "notes": "Finding confirmed: five deterministic rules (format, lyric alignment, repeated notes, duration range, vocal register) label SFT samples into DPO pairs and KTO negatives; Fig. 2 caption and Sec 3.3 say violations fall across all five types, SFT failing mostly on duration and register. Fix: the limitation 'MOS by unstated raters' is wrong; Sec 3.1 (p.3) states ten volunteers with musical backgrounds rated 20 sampled clips. Add to limitations: violation counts are bar heights only (held-out set size not stated); SFT data partly proprietary (about 800k Chinese and 500k English pairs); the MOS rates synthesized singing (custom vocoder), so it does not isolate the melody. Locator: add Sec 3.1 (p.3) for setup and MOS raters; add Crossref pages 15112-15116 to venue. Bearing ('training is again the measured route; supports the LLM-failure half for a fine-tuned 0.5B model') is accurate and appropriately limited. review_status 'awaiting re-review' can now be cleared."
+  },
+  {
+   "reason": "claim",
+   "work_key": "arxiv:2605.13431",
+   "identity": "ok (arXiv 2605.13431v2, 29 Jul 2026; DataCite 10.48550/arxiv.2605.13431, no IsVersionOf; no published version found)",
+   "sha256": "match (d077cfa1...)",
+   "locator_checked": "yes (Abstract p.1; Baselines, Subjective Evaluation, Table 2 p.5; Table 3 and analyses p.6; Table 4 p.6; Limitations p.7)",
+   "accurate": "yes, with three additions",
+   "directness_verdict": "direct for 'LLM plan + separate realiser vs LLM-only pipeline' (the comparison it runs); indirect/contrary for C03's training-free scope. Keep 'direct' only with that scope stated in the entry.",
+   "notes": "Every number confirmed: prompt adherence MOS 3.48 vs 2.94 (Table 3, p = 0.003), readability 3.98 vs 2.92, instrument match 83.15% vs 55.07%, ComposerX key 100% vs 97.41%, time signature 100% vs 99.14%, tempo 99.16% vs 92.24%, invalid XML for 119 of 238 ComposerX prompts, 238 prompts, 24 experts, about 621k ABC pieces, GPT-5.1 1-shot orchestrator. Additions: (1) the paper is internally inconsistent on significance: text says all improvements p < 0.001, Table 3 gives p = 0.003 for prompt adherence; the record correctly uses the table value, note the discrepancy. (2) The subjective study used only prompts for which ComposerX produced valid output and rated three systems (ComposerX, Midi-LLM, Text2Score), not five. (3) The plan-quality ablation (Table 4, p.6-7) is the most C03-relevant result and is not recorded: replacing GPT-5.1 by 9B-31B open LLMs leaves playability stable (97.14-98.58%, governed by the realiser) while key-signature match falls 88.89% -> 69.26% and instrument match 87.43% -> 73.26% (governed by the plan). That is measured support for the plan/realiser division of labour (with a trained realiser) and belongs in closest_work.how_it_compares. Also ComposerX cost 91.56 USD and 4,484 calls vs 2.18 USD and 238 calls (Table 2)."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.52202/085713-5653",
+   "identity": "ok",
+   "sha256": "match (39822f27..., arxiv-2506.09501.pdf)",
+   "accurate": "yes (round-5 fix applied)",
+   "notes": "source_url, cache_file and cache_sha256 added; 'task-dependent' FID-Lottery nuance trimmed; bearing now matches the argument_note."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2606.20536",
+   "identity": "ok",
+   "sha256": "match (258b616c..., arxiv-2606.20536.pdf)",
+   "accurate": "yes (round-5 fix applied)",
+   "notes": "source_url, cache_sha256 and access full_text added. Minor: no cache_file on this contrary entry (the R4 link has it); add 'arxiv-2606.20536.pdf' for consistency."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1145/3672554",
+   "accurate": "yes (round-5 fix applied)",
+   "notes": "Finding now cites the reviewer re-count (round 4). The verification field still says 'Unreviewed until the lead re-review'; harmless, but clear it with the others."
+  }
+ ],
+ "missed_contrary": [],
+ "missed_closest_work": [
+  {
+   "claim": "C03",
+   "work_key": "doi:10.1109/icmew68306.2025.11152218",
+   "title": "M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature",
+   "arxiv": "2409.12638",
+   "cache_file": "arxiv-2409.12638v3.pdf",
+   "cache_sha256": "5f603d132cc09e000c859465540f7f95afa9eda4cd3c0a47d7b3c9e52bcf6473",
+   "source_url": "https://arxiv.org/pdf/2409.12638v3",
+   "access": "full_text (reviewer, Abstract, Sec 7.1-7.3, Tables 5-7, pp.1, 7-8)",
+   "why": "This is the architecture C03 describes and says is untested: an untrained general LLM (gpt-4-1106-preview, temperature 0) writes a JSON plan (time signature, scales, chords, valence-arousal per section) and a training-free realiser (genetic algorithm with hand-set fitness targets; Markov-chain drums from hand-built probability tables) writes the notes. Sec 7.2, Table 5 (p.7): 23 listeners rated it above the LLM-only ComposerX and the trained MMT (average 3.29 +/- 0.09 vs 2.97 +/- 0.10 and 3.20 +/- 0.09; best on 4 of 5 criteria, lowest on emotional conveyance 3.31 vs 3.34 MMT). Weak design: 5 'best examples' per system, the baselines' taken from their demo websites; no significance test; quality, not adherence, rated. It is already included in C17 (RP-102) and in C01 screening, but absent from C03's screening, closest_work, gaps and revised_claim, which state that complementarity for training-free realisers is untested and that no study tests a training-free procedural realiser the same way. Both statements are now inaccurate: it has been tested once, weakly, and in C03's favour. Add it to closest_work (directness direct for the architecture, weak evidence) and reword revised_claim, gaps and the node accordingly. It does not compare against a fine-tuned symbolic LLM on adherence, so the narrowed open question survives in a weaker form."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Unchanged by this commit."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Unchanged apart from the Dash-Agres contrary wording fix."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Reworded reason; the three links still count (Liu-Tang direct, Prismriver and ComposerX indirect). Meng et al. is a contrary entry and does not count. The only direct link remains one two-author preprint that is also the main contrary."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Unchanged; the two contrary entries now carry provenance."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv is still stale for C03: it lists the displaced R3 links (JAIR direct, Briot, Carnovalini) and old directness labels and lacks Aspromallis, Gui, Retkowski and the three current R3 links. Simulating tools/integrate.py on the current lit/C03.json with every review file including this one gives R1 3/0, R2 4/4, R3 3/1, R4 6/0 (countable/direct). Re-run integrate.py.",
+ "argument_notes": [
+  {
+   "reason": "C03-R3",
+   "verdict": "follows from counted links; answers the strongest counter mostly honestly; one one-sided number",
+   "comment": "The note now uses only counted links plus the contrary entries, states the pooled-slice caveat, concedes that checkability belongs to written constraints and that what is specific to procedural engines is R1's hold-by-construction, and states the one-preprint dependence. Remaining issue: 'training-free reranking 0.393 at 8 and 0.637 at 64 samples' is offered as the limit of checking without training, but the same page reports that the untrained 8B model matched its trained policy with 32-64 reranked samples; add it, or the note reads as selective. Second, the k = 4 slice defeats trained models too (best 0.419), so 'zero-shot LLMs miss them as they accumulate' is true but the failure is not confined to zero-shot use."
+  },
+  {
+   "reason": "C03-R1",
+   "verdict": "unchanged; follows",
+   "comment": "No change in this commit."
+  },
+  {
+   "reason": "C03-R2",
+   "verdict": "unchanged; follows",
+   "comment": "No change in this commit."
+  },
+  {
+   "reason": "C03-R4",
+   "verdict": "unchanged; follows",
+   "comment": "Contrary bearings now aligned with the note."
+  }
+ ],
+ "reason_wording_review": {
+  "reason": "C03-R3",
+  "verdict": "passes the because test; no longer circular; does not discriminate procedural engines from checked LLMs, which the reason itself concedes",
+  "comment": "'C03 (training-free procedural generators can serve as checkable realisers), because zero-shot LLMs writing notes directly miss explicit constraints as they accumulate, while constraints written into a realiser can be checked mechanically against its output' is a sensible argument: the first clause gives the need, the second the means, and both have measured or demonstrated support. The second clause rests on Prismriver (proof, design only) and, by extension, on Liu-Tang (requested constraints checked on any symbolic output); 'written into a realiser' is therefore slightly stronger than the direct evidence, which is about written constraints in general. The revised_text says exactly this. Status 'replaced' is a valid schema value. The reason supports 'can serve as', not 'better than a checked LLM'; the claim does not assert the latter, so this is acceptable."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R3",
+   "verdict": "corrected truthfully; one new logging error",
+   "comment": "The three 'invalid client filter' diagnoses are corrected by appended correction lines (original lines left in place; acceptable for an append-only log since the correction is explicit) and in the conclusion, which now states the search was thin and credits the reviewer's arXiv queries. New error: the Crossref title lookup for Text2Score is logged as 'no parseable response'; the same query returns a normal response whose top hits are unrelated works (no Text2Score record), so log 'returned results, none matching; no published version'. The gap search still missed M6(GPT)3 (see missed_closest_work), which was available in this repository's own C17 evidence."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C03.md",
+  "word_count": 272,
+  "word_count_without_heading": 270,
+  "word_count_without_labels": 263,
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "Final wording contains a process marker, '(Text2Score, pending re-review)'; replace with '(Text2Score, preprint)' now that it is reviewed.",
+   "Final wording and revised_claim say complementarity is untested for training-free realisers; M6(GPT)3 (GPT-4 plan + GA/Markov realiser) was rated above LLM-only ComposerX and trained MMT by 23 listeners on hand-picked examples. Reword to 'tested once, weakly'.",
+   "Counterargument response: 'untrained, verifier reranking of an LLM reached only 0.637 at 64 samples' is true for Qwen3-4B but the same source reports that untrained Qwen3-8B matched its trained policy with 32-64 reranked samples; 'only' is one-sided. Say 'of a 4B LLM' and drop 'only', or add the 8B result. The honest response is that a checked LLM is an alternative, not refuted, and the two have never been compared.",
+   "Qualifiers dropped 'the affect field is poorly documented' (round 4), which still follows from the R2 contrary evidence (Wiafe and Franti; Dash and Agres); there are 3 words of headroom: restore as 'small, poorly documented affect studies' by trimming elsewhere.",
+   "Warrant R3 is accurate ('zero-shot LLMs met at most 0.089 of four-constraint requests'); consider 'four zero-shot LLMs' for precision.",
+   "Experiments line unchanged and matches experiments.md (verified in round 5). Edges unchanged and justified. 272 words including heading and labels, within 275."
+  ],
+  "proposed_final_wording": "Training-free procedural generators can serve as checkable realisers of an LLM's plan: written constraints hold, some parameters shift output as intended in small studies, and output reproduces from a recorded plan and seed (by design; X1). One small listening test favoured an LLM plan with a genetic-algorithm realiser over an LLM-only pipeline; a trained realiser beat it more clearly (Text2Score, preprint).",
+  "proposed_counterargument_response": "Response: narrowed to control, checkability and reproducibility without training; a checked LLM is an alternative never compared with a procedural realiser (reranking: 4B model 0.637 at 64 samples; 8B matched training). ComposerX wrote notes outside instrument ranges despite directives."
+ },
+ "wording_proposals": {
+  "revised_claim_clause": "a trained realiser of an LLM's bar-wise plan beat an LLM-only pipeline in expert ratings (Text2Score, preprint), and one small listening test on hand-picked pieces rated an LLM plan with a training-free genetic-algorithm realiser above an LLM-only pipeline (M6(GPT)3); whether training-free realisers complement general-purpose LLMs better than fine-tuned symbolic LLMs or checked LLM-only pipelines is untested.",
+  "gaps_sentence": "Round 6: M6(GPT)3 (ICMEW 2025) is the only test of an LLM plan with a training-free realiser: 5 hand-picked pieces per system, 23 listeners, quality ratings only, no adherence measure or significance test; no study compares a procedural realiser with a verifier-checked or verifier-trained LLM.",
+  "liu_tang_contrary_finding_addition": "The untrained Qwen3-8B needed 32 to 64 reranked samples to match its trained policy (Fig. 5, p.7); the authors call training and selection complementary.",
+  "liu_tang_link_limitations_addition": "Trained models also fall at k = 4 (best MusicRLVR Direct 0.419, SFT 0.277; Table 52), so accumulation failure is not specific to zero-shot use.",
+  "meng_limitations_replacement": "Short conference paper; 0.5B fine-tuned model; violation counts shown only as a bar chart (held-out set size not stated); five simple rules; MOS by ten volunteers with musical backgrounds on 20 clips of synthesized singing; compliance, not quality.",
+  "text2score_how_it_compares_addition": "Plan-quality ablation (Table 4): with weaker open-source planners playability stayed 97.14-98.58% while key-signature match fell 88.89% -> 69.26%, so the realiser governed performability and the plan governed adherence."
+ },
+ "structural_check": {
+  "redteam_response_answer_type": "FAIL: 31 redteam_response items carry 'answer' but no 'answer_type' (all pre-round-5 items: R1 6, R2 10, R3 1, R4 3, claim 5, displaced R3 6). Only the 7 round-5 items have answer_type. Add answer_type equal to answer for each.",
+  "revision3_provenance": "PASS: every revision>=3 entry in links, contrary, closest_work and claim_contrary has source_url (or cache_source_url), cache_sha256 and access full_text; every cache file present was re-hashed and matches. Two entries lack cache_file (arxiv:2606.20536 contrary; displaced R3 Carnovalini frai.2020.00014) though their hashes match docs/pdf/arxiv-2606.20536.pdf and docs/pdf/frai-2020.00014-carnovalini.pdf; add cache_file for traceability.",
+  "review_status_markers": "Meng and both Text2Score entries carry review_status 'awaiting re-review' and verification 'Unreviewed until the lead re-review'; update after this review."
+ },
+ "fixes_needed": [
+  "Add M6(GPT)3 (doi:10.1109/icmew68306.2025.11152218, arXiv 2409.12638v3) to C03 screening and closest_work; reword revised_claim, gaps and node Final wording so training-free complementarity is 'tested once, weakly' rather than 'untested'.",
+  "Liu-Tang contrary: add the Qwen3-8B reranking result (32-64 samples match trained policy) and 'training and selection are complementary'; scope 'well below 1.0' to the 4B model; same in argument_note and node counterargument (drop 'only').",
+  "Liu-Tang link: 'the four zero-shot models in Table 52'; add trained-model k = 4 rates (0.419 best) to limitations.",
+  "Meng contrary: replace 'MOS by unstated raters' (Sec 3.1: ten volunteers, 20 clips); add Sec 3.1 p.3 locator and ICASSP pages 15112-15116.",
+  "Text2Score: scope the 'direct' label; note the p = 0.003 vs 'all p < 0.001' inconsistency; record the plan-quality ablation and that the subjective study had three systems and ComposerX-valid prompts only.",
+  "ComposerX R3 link: cite Text2Score's measured ComposerX pitch-range rate (85.11% vs 97.75%, valid files) as independent quantification.",
+  "Node: remove 'pending re-review'; restore the affect-evidence qualifier; keep within 275 words.",
+  "search-log-C03.jsonl: correct the Text2Score Crossref note (results returned, none matching).",
+  "Add answer_type to the 31 redteam_response items that have only 'answer'; add cache_file to the two entries without it; clear 'awaiting re-review' markers.",
+  "Re-run integrate.py (matrix stale)."
+ ],
+ "claim_wording": {
+  "claim": "C03",
+  "revised_claim_verdict": "acceptable after one correction",
+  "issues": [
+   "The Text2Score clause is accurate (expert ratings, trained realiser, LLM-only baseline), but should say 'preprint' and 'in expert ratings'.",
+   "'whether training-free realisers complement ... LLM-only pipelines is untested' is contradicted by M6(GPT)3's listening test (weak, but a test); narrow to 'better than fine-tuned symbolic LLMs or checked LLM-only pipelines is untested'."
+  ]
+ },
+ "integrate_py_note": "integrate.py counts only links; contrary_reviews, closest_work, claim_contrary and missed_closest_work entries here are informational. The three R3 link entries above restate the round-5 verdicts (supports; Liu-Tang direct) so the counts are unchanged.",
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 6: the round-5 fixes were applied faithfully and accurately; R3 is now non-circular and passes the because test; Meng and Text2Score identities, hashes, locators and numbers all verified by the reviewer (one false limitation in Meng; Text2Score's plan-quality ablation and significance inconsistency unrecorded). Counts unchanged: R1 3/0, R2 4/4, R3 3/1, R4 6/0. Two substantive issues remain: (1) M6(GPT)3, a GPT-4 plan realised by a genetic algorithm and Markov drums, was rated above LLM-only ComposerX in a small hand-picked listening test, so 'untested for training-free realisers' is no longer accurate; (2) the training-free reranking number is used one-sidedly (the 8B model caught up with training). Structural: 31 redteam_response items lack answer_type; all revision>=3 provenance passes."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 3,
+  "contrary_entries_reviewed": 6,
+  "closest_work_reviewed": 1,
+  "directness_changed": [],
+  "missed_works": 1,
+  "locator_fixes": 2,
+  "false_statements_found": 2
+ }
+}

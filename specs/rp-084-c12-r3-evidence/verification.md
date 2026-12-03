@@ -98,3 +98,30 @@ Counts: counted links unchanged until re-review; contrary 7 (2 new awaiting re-r
 | no_direct_search | added |
 
 Counts: **counted 6, 2 direct** (direct for agent tool writes; 0 for billing). Counting check: 0 failures.
+
+## Round 5 (review-round5-C12, 2026-12-03)
+
+- Code re-read (read-only): `src/ai/structured.cpp:334-396` re-asks after a received but invalid structured reply
+  (maxAttempts default 2, clamped 1-4; provider failures never repaired); `src/ai/ai.cpp` requestPlan resends after a
+  provider error or an invalid plan; planWithFallback is called with 2 attempts (one resend), loopback only.
+- argument_note revision 8 uses the reviewer's sentence; redteam_response item 7 carries the same scope.
+- verdict_proposed set to partial on RetryBench (2610.15884) and Metastable Failures (OSDI'22); contrary cross-listings
+  2609.29095 and 2608.02645 relabelled "contrary (concession)".
+- Item 0 action no longer says "awaiting re-review"; `no_direct_search` names search-log-redteam-C12.jsonl. One
+  search-log line appended.
+
+Counts (reviewer simulation): C12-R3 counted 6, direct 2; unchanged.
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+- Code read at origin/main a3408665 (git show, read-only): src/ai/keyfile.cpp:373-392 AccountFailoverProvider::send
+  resends to the next key-file account after an unusable-key failure (401/403) with a notice, at most pool size - 1
+  times; usage limits are not switched (:406-418). src/workspace/retry_policy.cpp:60-63 ServerError 0/500/502/503 is
+  Transient only if `retryable`; :72-76 timeout, 504, network and cut streams are Ambiguous -> AskPerson (:95); :94
+  RetryNow below automaticAttempts; include/midigenesis/workspace/retry_policy.h:45 kDefaultAutomaticAttempts = 3.
+  src/gui/mainwindow.cpp:1410 planWithFallback(&provider, p, 2, ...).
+- C12-R3 argument_note revision 9 (W2), redteam_response[7] (W2b, :1410), gaps (W2c) replaced verbatim; wording_log
+  entries. A 401/403 is a known refusal, so "shipped paths never auto-resend uncertain calls" stands.
+- W5: OpenAlex W4410049399 (bearer header, HTTP 200) -> 10.1145/3676151.3719372, title matches; set as `openalex` on
+  the Chu et al. contrary entry. arxiv:2512.16959 already carried W7126208952.
+- Three search-log lines appended. Counts: C12-R3 counted 6, direct 2; unchanged.

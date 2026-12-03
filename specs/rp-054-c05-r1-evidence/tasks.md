@@ -109,3 +109,9 @@ MVP = US1 (verified CSyMR merge). Then US2 (contrary + note). US3 only on CSyMR 
 - [X] T038 Reword ABC-Eval entailment and bearing (injected errors are rule-checkable; unaided LLMs miss what a checker catches; mixed: against LLM-only diagnosis, for tool checks) and correct RT1-05 per review-round4-C05 contrary_reviews doi:10.1109/icassp55912.2026.11463289 (partial)
 - [X] T039 Apply the minor contrary fixes: GSM-IC macro (all-variants) metric, Zhou 2024 GPT-4 results cited from ChatMusician and 58.2-69.9 range, SWE-agent default summarized search 18.0 vs 15.7, ReAct FEVER 60.9 vs 56.3 per review-round4-C05 contrary_reviews (partial)
 - [X] T040 Replace the R1 revised_text tail with the reviewer's wording (8B model that called tools itself gave more wrong answers; harness-injected search raised its accuracy), log in wording_log, and rewrite argument_note from counted links (Barkley, ABC-Eval, ClashEval, Done Is Not Correct corrections) per review-round4-C05 argument_notes C05-R1 and r1_tail (partial)
+
+## Phase 10: Convergence
+
+- [X] T041 Replace the ClashEval mixed-metric figure (GPT-4o 0.61 beside Claude Opus 0.16/15.7%) with the same Table 2 statistic (Claude Opus 0.31 to GPT-3.5 0.63) in the R1 argument_note, the ClashEval contrary bearing and RT1-02, with wording_log entries, per review-round5-C05 fixes_needed 2 (contradicts)
+- [X] T042 Correct the ABC-Eval contrary finding (two models below 90: 65.00 and 82.17) and the GSM-IC finding and bearing (micro 29-93%, 54-93% without zero-shot CoT), with wording_log entries, per review-round5-C05 fixes_needed 6 (partial)
+- [X] T043 Record review-round5-C05 contrary_reviews outcomes in the R1 contrary review_status fields and answer fixes 2 and 6 in the claim-level review_response with answer_type, per review-round5-C05 contrary_reviews (partial)

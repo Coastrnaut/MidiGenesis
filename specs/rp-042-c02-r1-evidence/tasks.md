@@ -122,3 +122,12 @@ Status: implemented, awaiting re-review.
 - [X] T035 Rewrite C02-R1 revised_text and argument_note per review-round4-C02 claim_wording.r1_revised_text and argument_notes[C02-R1] (lead sheet, structure graph or given form; PopMNet 2.31/2.54 vs 2.41, no test; two whole-song listening studies; PopMNet out of the flat-generator list) (contradicts)
 - [X] T036 Correct redteam_response R1-F6 (answer a: fidelity to a given form), R1-F7 (PopMNet-R, no test) and R1-F10 (concession: engine content must respond to position, unchecked), per review-round4-C02 redteam_response_review (partial)
 - [X] T037 Log the round-4 fixes (notes "RP-042 round-4 fix") and update quickstart Results (missing)
+
+## Phase 11: Convergence
+
+- [X] T038 Reword the Wang 2024 survey sentence to the authors' claim (significantly outperformed the phrase-labelled baselines on the structural criteria, especially in accompaniment generation), per review-round5-C02 wording_proposals W5 (partial)
+- [X] T039 Correct MELONS counterevidence and redteam_response R1-F7: Holm-corrected tests are reported for MELONS against the others and for generated vs real graphs (n.s., covering PopMNet 2.31 vs 2.54); no PopMNet vs CP-Transformer test is reported; align argument_note R1, per review-round5-C02 W6 (contradicts)
+- [X] T040 Update stale redteam_response R1-F1 and R1-F5 to the current revised_text (generated lead sheet, generated structure graph or given form; two listening studies), per review-round5-C02 W9 (contradicts)
+- [X] T041 Record a round-5 review_response on C02-R1 (answer codes a/b/c/d), wording_log entries with previous wording, and a search-log note "RP-042 round-5 fix"; update quickstart Results (missing)
+
+Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).

@@ -118,3 +118,15 @@ MVP = US1 (verified merge). Then US2 note, then polish. Stop and report on any i
 - review-round4-C17.json applied to C17-R4: revised_text "loudness" only; TenseMusic preprint and narrowed; MuseMorphose
   mixed (training objective); Guo 2020 counterevidence extended; Guo and Herremans 2025 added as mixed contrary awaiting
   re-review; answer codes added. Counts: 3 counted / 3 direct.
+
+## Phase 11: Convergence
+
+- [X] T032 Fix the Guo and Herremans (2025) R4 mixed contrary: locator Sec V-B (pp.54881-54882) and Tables 3-4 (p.54883); bearing adds the balancing half (consistent bar-level texture targets improved track-level control; occupation and polyphony errors uncorrelated, r about 0.07 and -0.005); review_status reviewed (mixed, accurate), per review-round5-C17.json contrary_reviews Guo and Herremans (partial)
+- [X] T033 Drop ", pending re-review" from the C17-R4 argument_note and add the balancing half for Guo and Herremans 2025; replace "(awaiting re-review)" after Guo and Herremans in the R4 note, per review-round5-C17.json argument_notes C17-R4 (partial)
+- [X] T034 Add source_url to the TenseMusic, MuseMorphose and Ebrahimzadeh contrary entries and copy the Ebrahimzadeh link's cache_sha256 and cache_file to its contrary copy; append a round-5 sentence to the R4 note (counts 3 / 3 unchanged), per review-round5-C17.json provenance contrary_hygiene (partial)
+
+## Phase 12: Convergence
+
+- [X] T035 Replace the C17-R4 argument_note code-alignment sentence with the review wording: TENSION stored and measured (tension.curve_correlation), read by no engine, reported lossy by the compose-request projection (src/mgl/compiler.cpp:693); drop the stale "(MG-637, merged, not yet gated)" and move the CADENCE fact to C17-R3; join it to the previous sentence so the note keeps at most 5 sentences as before, per review-round6-C17.json fixes_needed 1-3 and wording_proposals C17-R4 (contradicts)
+- [X] T036 Guo and Herremans (2025) R4 contrary: locator "Tables 5-8 (p.54884)"; "set consistent with" -> "set similar to" (the paper's word) in finding, bearing and entailment, and "consistent bar-level texture targets" -> "bar-level texture targets similar to the track-level texture" in the R4 argument_note, per review-round6-C17.json fixes_needed 4 and contrary_reviews (partial)
+- [X] T037 Append a Round 6 sentence to the C17-R4 note (counts 3 / 3 unchanged), record a `review_response` list with answer_type and wording_log entries with previous wording, per review-round6-C17.json fixes_needed 5 (partial)

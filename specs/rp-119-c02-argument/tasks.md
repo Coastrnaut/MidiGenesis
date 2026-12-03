@@ -116,3 +116,11 @@ Status: implemented, awaiting the lead's re-review and adversarial check.
 - [X] T031 Update claim-level redteam_response C-F2 (no "copied structures") and C-F5 (node now says X6 is a metric check), per redteam_response_review (partial)
 - [X] T032 Apply node fixes: Claim "lead sheet, structure graph or given form"; R3 warrant "long notes and a closing tonic"; R4 warrant scoped to GPT-4-era studies and acceptance with retries, SIMMER in the counterargument; "LLMs sometimes copy given motifs"; "R1's one 15-listener whole-song study"; "X6 (metric check, not C02 evidence)"; confirm or drop C15/C17 edges; six fields at 275 words or fewer, per node_review (contradicts)
 - [X] T033 Refresh node Red-team answers, Open items and quickstart Results for round 4 (missing)
+
+## Phase 10: Convergence
+
+- [X] T034 Replace the node R3 warrant with 'real boundaries carry long notes and a closing tonic; an explicit timeline made boundaries audible (R3);' keeping the six fields at 275 words or fewer, per review-round5-C02 W3 (contradicts)
+- [X] T035 Reword the node red-team R4 line to 'feedback won in Game of 24, detailed feedback in Blocksworld' and refresh Open items (round 5 applied; edge pairs left to the lead), per review-round5-C02 node_review (partial)
+- [X] T036 Record a claim-level round-5 review_response and wording_log entry in lit/C02.json; update quickstart Results (missing)
+
+Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).

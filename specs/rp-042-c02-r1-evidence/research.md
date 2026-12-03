@@ -42,3 +42,7 @@
   `no_direct_search` from at least 6 logged queries across at least 2 sources. Earlier targeted queries in
   `search-log-C02.jsonl` (for example "hierarchical planning full song structure symbolic music generation") plus new
   OpenAlex and Crossref queries meet this.
+
+## Round 5 results (review-round5-C02, 2026-12-03)
+
+- Wang 2024 survey sentence now the authors' claim (structural criteria, especially accompaniment). MELONS: tests reported for MELONS vs others and for generated vs real graphs (n.s., covering PopMNet 2.31 vs 2.54); no PopMNet vs CP-Transformer test. argument_note, R1-F1, R1-F5, R1-F7 updated; review_response added. Counts unchanged: R1 3 counted, 3 direct.

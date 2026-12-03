@@ -126,3 +126,11 @@ no_direct_search_review[C09-R4], claim_wording.r4_revised_text_proposal). Every 
 - [X] T039 Berweck 2012: locator printed p. 170; limitations say the figures are third-hand, reported via Gagne's InterPARES 2 overview of Longton's 2004 survey per review-round4 contrary_reviews[Berweck] (partial)
 - [X] T040 `redteam_response[10]`: cite blob addressing as MG-321 with the hash defined under MG-320; `redteam_response[8]`: drop "pending re-review" for Ryan per review-round4 engineering_citation_audit.minor[0] (partial)
 - [X] T041 Append "red team RP-146: 0 of 218 screened" to C09-R4 `no_direct_search`, update the Ryan screening row, and append one search-log line (tag RP-073 review-round4) per review-round4 no_direct_search_review[C09-R4] and FR-005 (missing)
+
+## Phase 11: Convergence
+
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+
+- [X] T042 Fix the Ryan 2014 `limitations` (two Delphi panels, 21 experts in all; 25 recruited as 12 and 13; no MIDI or notation formats, audio formats such as .mp3 and .wav were rated), `locator` (Table 3.5.1.1 on pp. 71-73) and `verification.locator` (25 recruited, 21 took part); re-read Sec 3.6 and the table first per review-round5 links[Ryan 2014] and wording_proposals[0-3] (contradicts)
+- [X] T043 Fix the schema wording: `argument_note` "whose tables any SQLite reader can open but only the documented MidiGenesis schema explains"; `revised_text` and `note` "interpreting" instead of "reading" per review-round5 argument_notes[C09-R4] and wording_proposals[10,11] (contradicts)
+- [X] T044 Replace the stale `redteam_response[0].action`, point `redteam_response[11]` to the C09 counterargument field and argument-nodes/C09.md, and add `answer_type` to all 13 C09-R4 items (0 b, 1 c, 2 c, 3 c, 4 c, 5 d, 6 d, 7 c, 8 b, 9 b, 10 c, 11 c; log item c); append a search-log line (tag RP-073 review-round5) per review-round5 redteam_response_audit (contradicts)
