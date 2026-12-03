@@ -1,0 +1,572 @@
+{
+ "reviewer": "independent-review-round3-C06",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C06 (RP-058..RP-061, RP-123): every link and contrary entry with merged_from or found_by (incl. Ding 2026 engrXiv 10.31224/7995 under R1, R2, R4 and Dai et al. 2026 arXiv 2607.11334 under R1-contrary and R4, judged afresh), relabelled directness items, the RP-060 no_direct_search trail and the RP-058/059/061 skips, every argument_note and argument-nodes/C06.md. Also restates directness and gives music_domain for every C06 link (round-1/2 links included) so integrate.py picks up one consistent rule. Sorts after review-round2-* and review-round3-C03/C05, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via OpenAlex with bearer header (18 work IDs) and Crossref (7 DOIs: engrXiv 10.31224/7995 posted 2026-08-19; EMNLP 2026 2092 and 2337; CHI 2024 Ferdowsi; UIST 2024 Shankar; TACL Kamoi; Findings ACL 2024 Tyen). All 25 cached PDFs in docs/pdf re-hashed with sha256sum: every recorded cache_sha256 matches. Text extracted with pdftotext -layout; every locator in scope read by the reviewer; Ding's and Dai's tables checked arithmetically (Ding paired cells 24/72/7/497 reproduce 5.17% and 16.00%; Dai calls 638.0/5.0 = 127.6x). Two logged OpenAlex queries re-run with matching counts (3,282; 1) and the Self-Refine citing chain (11). Directness for C06 = mechanism tested in LLM agents or applications (C04-C06 convention); music_domain judged separately. Counts under a music-only rule are given in reasons.",
+ "links": [
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2303.17651",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W7133236450: NeurIPS 2023, doi 10.52202/075280-2019, 16 authors; arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2303.17651.pdf sha256 81e44592... matches; Sec 3.3, Table 2 (generic/no-feedback ablation) and the Fig 4 table (Constrained Gen 29.0, 40.3, 46.7, 49.7) re-read",
+   "notes": "Directness confirmed direct under the C04-C06 rule (mechanism tested in LLM applications: feedback-then-refine). Not music. The feedback is the same model's own, so it is specific but intrinsic; the omission explanation is the authors' reading, as revised_text already says."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2305.11738",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (arXiv 2305.11738; OpenAlex W4377372007; PDF header 'Published as a conference paper at ICLR 2024')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one clarification: the 4.5 and 3.3 EM margins are means over AmbigNQ, TriviaQA and HotpotQA for the oracle-setting CRITIC rows of Table 1 (correcting only wrong answers) against best-of-N chosen by metric score; for ChatGPT CRITIC lost on TriviaQA (80.9 vs 82.0)",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2305.11738.pdf sha256 ed5cbff5... matches; Sec 4.4 'Comparison with Rejection Sampling' and Table 1 re-read; margins recomputed (6.2/4.6/2.8 and 8.7/-1.1/2.3 EM)",
+   "notes": "Directness confirmed direct (tool-grounded critique then revision in LLMs). Not music. Add the oracle-setting and per-dataset caveat to the finding; it stays countable because both arms use answer-quality information and the critique arm wins on average."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2304.05128",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4365205411, ICLR 2024; arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2304.05128.pdf sha256 020e06b1... matches; Sec 3 feedback formats (simple, unit test, explanation, trace), abstract and Sec 5.1-5.2 re-read",
+   "notes": "Directness restated from indirect (round 1) to direct under the C04-C06 rule: execution and explanation feedback to an LLM reviser is the mechanism itself. Not music."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2206.05802",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4282968607, doi 10.48550/arxiv.2206.05802, preprint, 7 authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2206.05802.pdf sha256 8c63b209... matches; Sec 1 contribution (3), Sec 4.3 and 4.3.1 Findings 1-3, Fig 6 and Fig 7 captions read",
+   "notes": "Not countable. Sec 4.3.1: conditional refinement appears to beat direct refinement only with critiques chosen by best-of-N against the model's own helpfulness score, and best-of-N rejection sampling on direct refinements 'appears to be a stronger baseline' at roughly equal compute (finding 3, Fig 7b). All critiques are written by the same model (intrinsic, not checkable criteria), the task is summarization judged by human preference, and the authors call the results noisy. The entailment 'feedback content, not revision alone, drives improvement' overstates: the critique advantage needs extra selection compute and disappears against compute-matched direct refinement. Better placed as an R1 contrary/qualifier beside Stechly and Valmeekam (selection or resampling carries much of the gain). Directness direct (LLM critique-refinement tested)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "doi:10.31224/7995",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref 10.31224/7995: posted-content, engrXiv, posted 2026-08-19, single author Ding; OpenAlex W7203779088, preprint, green OA). Not peer reviewed; single-author",
+   "locator_checked": "yes",
+   "finding_accurate": "yes: Sec 6.2 p.11 reread: GLM-5.2 31/600 (5.17%) generic vs 96/600 (16.00%) localized, +10.83 pp [8.17, 13.67]; DeepSeek V4 Pro 26/600 (4.33%) vs 115/600 (19.17%), +14.83 pp [11.83, 17.84]; paired cells 24/72/7/497 sum to 600 and reproduce both GLM rates. The counterevidence (23.17% direct vs 18.67% gold contract) is Sec 6.4 RQ4, p.13",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: engrxiv-7995.pdf sha256 26d650d4... matches the record; abstract, Sec 1, Sec 3.5 (p.6), Table 3, Sec 6.1-6.4, Sec 9 and Data Availability read",
+   "notes": "Countable, with the strictness the brief asks for: single-author, not peer reviewed, no repository URL given (Data Availability describes an artifact but names no location). In its favour: a predeclared +10-point target, a paired design on 600 frozen failures with equal candidate, token and runtime budgets per arm, a second model family as replication, cluster CIs, oracle validation (Table 3) and internally consistent arithmetic. The reason's mechanism (specific feedback naming the violated obligation lets a reviser repair it) is the manipulated factor, which makes it the only direct music link for R1. Limits to carry into the text: Strudel live-coding programs, four obligation families, absolute repair rates below 20%, and the original expert stratum was 0/142 in both arms (interface failure). R1 must not rest on Ding alone; Self-Refine, CRITIC and Self-Debug carry it and Ding adds the music case."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2310.01798",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (arXiv 2310.01798; PDF header ICLR 2024; 7 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2310.01798.pdf sha256 15e1731e... matches; Sec 3.3 and Fig 1 (answer changes after self-correction) re-read",
+   "notes": "Directness restated from indirect (round 1) to direct under the C04-C06 rule: unrestricted LLM self-revision changing correct answers is the damage half of R2 tested in LLMs. Not music."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.826",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: Findings of ACL 2024, Tyen, Mansoor, Carbune, Chen, Mak; arXiv 2311.08516 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2311.08516.pdf sha256 3e9628ee... matches; Sec 4 backtracking method and Table 6 (mistake location vs random location) re-read",
+   "notes": "Directness restated from indirect to direct under the C04-C06 rule (located vs random regeneration tested in an LLM). Oracle mistake locations; not music."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.1109/icst.2019.00020",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W2905489084, ICST 2019, 6 authors; arXiv 1812.07283 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-1812.07283.pdf sha256 13ad102d... matches; Table X re-read (kPAR 18/49 Normal FL vs 36/55 Line Assumption)",
+   "notes": "Round-2 verdict and indirect label confirmed; the C06.json record still says 'direct' (stale: non-LLM template APR, so indirect under the C04-C06 rule). Not music. Counted but not mentioned in the R2 argument_note; add it."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2607.24873",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W7171706727, doi 10.48550/arxiv.2607.24873, preprint, 3 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: numbers correct (Fig 6B: editor melody fidelity about 2-3x the regenerate baseline on restyle/key/tempo, n=5/4/4, 15 turns; Table 1: 64 single-turn 95.31%, 36 multi-turn 100%, 97/100), but the record's limitation 'no statistics' is wrong: Fig 6B reports a Wilcoxon test (p=6.1e-05, r=1.00)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2607.24873.pdf sha256 8d7c6ded... matches; Sec 3.3 (p.6), Table 1, Fig 6 panels A-D (p.10) read",
+   "notes": "Not countable. The edits are user feature changes (restyle, key, tempo, title), not error repair, so the 'fix errors with fewer losses' half is not tested. Preservation is largely a design property of the deterministic engine (contour kept under transposition by construction) against a naive regenerate-from-scratch baseline, on 15 turns. Useful as a music illustration of edit-state vs regenerate in Qualifiers. Directness direct (LLM-driven music application tested); music_domain true. Fix the limitations field."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.1145/3313831.3376739",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W3031000691, CHI 2020, Louie, Coenen, Huang, Terry, Cai)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: p.7 says users of the conventional interface 'sculpted' full AI output by repeatedly using the Infill Mask and some found the amount of content overwhelming; it does not say they re-cropped whole scores, nor that bounded generation let them change one part without disturbing the rest (an inference from building voice by voice with checkpoints)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": true,
+   "full_text": "yes: louie2020-chi-cococo-authorcopy.pdf sha256 2e1a76ee... matches; 'Building Up, Bit-by-Bit' and 'Working With Semantically Meaningful Chunks' (p.7) read",
+   "notes": "Not countable, consistent with review-round3-C05 (Cococo partial). Qualitative, non-LLM (Coconet), and the contrast is generation granularity and user workload, not damage to accepted content; the conventional interface also offered local infill. Directness indirect (no LLM); music_domain true."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.18653/2026.emnlp-main.2092",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: Proceedings of EMNLP 2026, Zhu, Hern, Kan; OpenAlex W7208780365)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2026.emnlp-main.2092.pdf sha256 013a26ab... matches; abstract and Sec 1 contributions (0.195 to 0.131 excess Levenshtein, -26.6% added cognitive complexity, +2.3 Pass@1) and Fig 2 caption read",
+   "notes": "Countable for both halves in code: frontier models over-edit, and a preservation clause both reduced excess edits and slightly raised Pass@1. Directness restated from the worker's indirect to direct under the C04-C06 rule (LLM repair scope is the mechanism; 'code, not music' is a music_domain matter, not directness). Confinement is prompted, not enforced."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2604.17338",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W7155048949, doi 10.48550/arxiv.2604.17338, preprint, 8 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one correction: the abstract attributes '>76% unit tests but precision below 45%' to GPT-5.1-Codex and DeepSeek-V3.2-Thinking, not to frontier models generally; Claude Sonnet 4.5 and Gemini 2.5 Pro exceed 71% precision. The Sec 5.2 iterative/agentic result (up to three revisions; unit scores rise, precision unchanged or lower) is stated correctly",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2604.17338.pdf sha256 32f0940d... matches; abstract, Sec 5.2 with Fig 6-7, Sec 5.3 read",
+   "notes": "Countable for the damage half only if R2 is worded 'changes or damages content that was already correct': PDB measures unnecessary edits, and over-edited code still passes tests, so it shows collateral change, not broken behaviour. 'Widening the edits' is the authors' interpretation ('suggests'). Directness restated to direct under the C04-C06 rule. Correct the finding's scope."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.18653/v1/2023.acl-long.910",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4385570481, ACL 2023, 11 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2023.acl-long.910.pdf sha256 012e1231... matches; Sec 2.2 (preservation metrics), Sec 5.3 and Fig 5-6 read",
+   "notes": "Countable for the confined half. Correction to the RP-059 verification note: the removed scout clause is in the text; Sec 5.3 says RARR raised attribution by up to 13% absolute while changing only 10-20% of the text, so it may be restored. Baselines differ in training (EFEC trained on single sentences), so edit scope is not the only difference. Directness restated to direct (LLM revision confined to unsupported spans)."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "arxiv:2408.03314",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4406492615, ICLR 2025, Snell, Lee, Xu, Kumar)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with one clarification: Sec 6.1 says around 38% of correct answers get converted back to incorrect ones 'using a naive approach', which the authors attribute to a train/test distribution shift (the reviser was trained only on contexts of incorrect answers); 'on the next revision step' describes the mechanism, not the denominator",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2408.03314.pdf sha256 ded7b20b... matches; Sec 6.1 text, Fig 6 caption (left and right) and Sec 6.2 opening read",
+   "notes": "Countable for the damage half. Dual role checked and coherent: the same Sec 6.1 reports per-step pass@1 rising slowly over 64-step chains (R3 contrary) and frequent correct-to-incorrect flips that force verifier or majority selection (R2 support); both say sequential revision needs keep-best selection. Do not present the 38% as a general property of LLM revision: it comes from a fine-tuned reviser under a stated distribution shift. Directness restated to direct (LLM revision tested); not music."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.31224/7995",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref 10.31224/7995: posted-content, engrXiv, posted 2026-08-19, single author Ding; OpenAlex W7203779088, preprint, green OA). Not peer reviewed; single-author",
+   "locator_checked": "yes",
+   "finding_accurate": "yes: Sec 3.5 steps (3)-(4) (re-check every previously satisfied obligation; accept only if all hard obligations hold) and the E9 paragraph after Fig 3 (p.12: candidate preservation regressions GLM 43 vs 69, DeepSeek 22 vs 38; supporting mechanism evidence, not a randomized preservation endpoint) are reported correctly",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: engrxiv-7995.pdf sha256 26d650d4... matches; Sec 3.5, Sec 6.2 (incl. all 577 prior-satisfied obligations kept), the E9 paragraph and Fig 3 read",
+   "notes": "Not countable for R2. The regression counts are totals over candidates, and trajectories stop at verified success: the generic arms succeeded far less (E9: 0/192 and 1/192 vs 17/192 and 12/192) and so ran more candidates, which alone can explain more regressions; no per-candidate rate is given. The arms differ in feedback content, not edit scope, so confinement is not manipulated. 'All prior-satisfied obligations remain satisfied' holds by construction of the acceptance rule (an R4 property). Keep Ding under R1 and R4."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2305.11738",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: same PDF; Sec 4.4 'Effect of Iterative Correction' re-read (marginal benefits diminish; 2-3 rounds yield most of the benefits)",
+   "notes": "Directness confirmed direct under the C04-C06 rule; not music. The QA setup corrects up to three rounds with early stop (Sec 4.1), so the plateau is observed within a short horizon."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2303.17651",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: same PDF; Fig 4 table (Constrained Gen 29.0, 40.3, 46.7, 49.7: +11.3, +6.4, +3.0) re-read",
+   "notes": "Directness confirmed direct; not music. Self-feedback with at most four iterations, so the plateau is observed inside a short horizon."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2304.05128",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: same PDF; Sec 5 setup (maximum 10 turns; successful debugging mostly ends within 3 turns) re-read",
+   "notes": "Round-2 verdict and direct label confirmed; not music."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "doi:10.18653/2026.emnlp-main.2337",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: Proceedings of EMNLP 2026, Javaji, Gauri, Zhu; OpenAlex W4415056891)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2026.emnlp-main.2337.pdf sha256 4ebf04cb... matches; abstract (40.7% at T1 to 2.5% at T12; best@12 exceeds final@12 by 42.5 pp), Sec 4.1 and Fig 7 caption (>95% of eventual coding successes by T3; math keeps rising) read",
+   "notes": "Countable for 'most of the benefit arrives early and later rounds can destroy it', in coding only. Strong transfer limit: the feedback is deliberately uninformative and memoryless, the opposite of a check-driven loop, so it shows what a round cap protects against rather than the saturation of check-driven revision. The record's limitations field repeats one sentence; dedupe. Directness restated from indirect to direct under the C04-C06 rule (LLM refinement rounds tested)."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2410.08105",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4403365335, ICLR 2025, Zheng et al., 6 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2410.08105.pdf sha256 7c47f61f... matches; Sec 3 and Fig 2 caption (compute optimality lost after 3 turns under pass 10@100), Sec 5.2 (2 to 3 turns diminishing for Llama 3.1 70B without CoT-retry) read",
+   "notes": "Countable for the cost clause only ('a small fixed limit captures most gains and limits cost'): pass@10 keeps rising with turns, so the 3-turn result is about compute efficiency at a fixed sample budget, not saturation. Directness restated to direct (LLM multi-turn repair with execution feedback)."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "doi:10.18653/v1/2024.emnlp-main.714",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4404782643, EMNLP 2024, Wu et al.)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (average iterations 2.46/2.59 and the GSM8K 2.5% vs 9.1% correct-to-incorrect rates confirmed)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: acl-2024.emnlp-main.714.pdf sha256 eabf1bf2... matches; Sec 5 'Analysis of Self-Correctness' and 'Impact of Iteration Count', Fig 4 caption and Table 5 read",
+   "notes": "Not countable for R3. 'Fewer than three iterations on average' is the mean length of a self-terminating loop, and the cap of 3 is a design choice; Fig 4(a) shows EM still improving with more iterations on WebQ and TriviaQA, and its caption says ProCo improves with more iterations. That is convergence of a stopping rule, not evidence that a fixed bound captures most gains. The GSM8K flip rates (2.5% vs 9.1%) would fit R2 or R4 (verification-guided revision damages fewer correct answers) if the worker re-places it."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2310.01798",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: same PDF; Sec 3.2 and Tables 2-3 (oracle-label vs intrinsic self-correction) re-read",
+   "notes": "Round-1 'direct' confirmed under the C04-C06 rule (LLM self-correction with and without an external correctness signal). Not music. Oracle labels are idealized checks, as the record says."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: TACL 12, 2024, Kamoi et al.; arXiv 2406.01297 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2406.01297.pdf sha256 fedd930e... matches; abstract and Sec 4-5.1 re-read",
+   "notes": "Indirect confirmed (survey; tests nothing itself). Not music."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2402.08115",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (arXiv 2402.08115 v2, Stechly, Valmeekam, Kambhampati; preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2402.08115.pdf sha256 90544a98... matches; abstract, Sec 5 and Table 2 re-read",
+   "notes": "Directness restated from indirect to direct under the C04-C06 rule (LLM self-verification vs a sound external verifier in a generate-critique loop). Not music. Same group as Valmeekam et al., so not independent corroboration of it."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2407.00215",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4400267192, doi 10.48550/arxiv.2407.00215, preprint, 6 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: models catch more inserted bugs than contractors (Fig 1b; untuned ChatGPT does too, not only the trained critic); 'human+critic teams beat either alone on comprehensiveness' overstates: teams are more comprehensive than humans alone (Sec 3.3), and the abstract says they catch similar numbers of bugs to LLM critics while hallucinating less",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2407.00215.pdf sha256 dc44559c... matches; abstract, Fig 1 and caption, Sec 3.3 read",
+   "notes": "Not countable for R4. The contrast is LLM critic vs human reviewers, both independent of the code's author, so it does not test independent checks against intrinsic self-review, and the targets are inserted bugs, not regressions after revision. The critic is itself a stochastic LLM that hallucinates bugs, not a deterministic check. Directness direct (an LLM critic checking LLM code is tested); music false."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "doi:10.1145/3613904.3642495",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: CHI 2024, 5 authors; arXiv 2306.09541 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2306.09541.pdf sha256 29414af2... matches; Sec 5.1 RQ1 read",
+   "notes": "Not countable, consistent with review-round3-C05 (C05-R3 partial): human validators, N=17, six failures vs none not significant (p = .206), and the no-LP group could also run code, so the factor is inspection cost, not check independence. Indirect (humans validate; no LLM revision loop). Not music."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "doi:10.31224/7995",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref 10.31224/7995: posted-content, engrXiv, posted 2026-08-19, single author Ding; OpenAlex W7203779088, preprint, green OA). Not peer reviewed; single-author",
+   "locator_checked": "yes",
+   "finding_accurate": "yes: Sec 6.1 p.10-11: of 4,000 generations 3,241 (81.03%) compiled and 639 (15.98%) satisfied every hard obligation; Sec 3.5 re-check of previously satisfied obligations; E9: all 30 claimed repairs independently reverify",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: same PDF and hash; Sec 3.5, Table 3 (oracle validation), Sec 6.1, 6.2 and E9 read",
+   "notes": "Countable for the narrow clause 'a check independent of the generator detects failures and candidate regressions that the process's own success signal (compilation) hides', in LLM music programs. It does not compare against intrinsic self-review (the model is never allowed to declare success), so the self-review contrast still rests on Huang, Stechly and Kamoi. Regression blocking is a design property of the acceptance rule, but the caught candidate regressions (43/69, 22/38) are measured detections. Single-author preprint; checker and benchmark could share bugs (Sec 9), mitigated by Table 3."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2607.11334",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W7168327706, doi 10.48550/arxiv.2607.11334, preprint, 10 authors, Central Conservatory of Music and Tsinghua). Not peer reviewed",
+   "locator_checked": "yes",
+   "finding_accurate": "yes: Table 14 no-repair accepted -0.192 [-0.267, -0.117], independent core +0.050 [0.000, 0.100]; Table 16 Self-refine independent core -0.333 [-0.408, -0.254]; Table 2: 5.0 vs 638.0 calls on Qwen3 235B (about 128x)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: arxiv-2607.11334.pdf sha256 55b8cfd1... matches; abstract, Sec 5.1 with Table 1 and 'Constraint-wise diagnosis', Table 2, App. G Tables 14-16 and the paragraph below Table 16, Sec 5.5 and Sec 6 read",
+   "notes": "Judged afresh for C06: partial, as for C02-R4, for partly different reasons. (1) The process-vs-independent divergence is real but its size is uncertain (CI touches 0) and the authors attribute it to 11.2 fewer events per candidate, saying it does not establish that repair harms consistency. (2) The Self-Refine gap confounds the external verifier with about 128x more calls and with the whole symbolic harness; App. G says the comparison does not isolate which mechanism causes the gap. (3) The repair is a deterministic operator, not an LLM reviser, and no regression caught during revision is measured. Keep it as closest work and as a qualifier ('process acceptance can diverge from an independent check'), not as support. Directness direct (LLM music generation harness tested); music_domain true."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2310.08118",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4387635374, preprint, Valmeekam, Marquez, Kambhampati)",
+   "locator_checked": "yes (arxiv-2310.08118.pdf sha256 56495b52... matches; Sec 5.1-5.3, Tables 1-3 read)",
+   "accurate": "yes, with one correction",
+   "notes": "Tables confirmed: no backprompting 40/100, LLM+LLM 55/100, LLM+VAL 88/100; binary 37/50, first-error and all-errors 43/50. Correction: 55% is the plan accuracy of the LLM+LLM loop; the LLM verifier itself was 61% accurate and accepted 38 of 45 invalid plans (Table 2). The 40% vs 74% comparison crosses denominators (100 vs 50 instances). 'Detailed feedback added little' should read 'added 12 points (6 of 50 instances)', as the limitations field concedes. Table 2 (LLM verifier passed 38/45 invalid plans; sound verifier loop 88%) is also direct support for R4; consider merging it there as a link (same group as Stechly, so it adds a task, not independence)."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2607.11334",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R4)",
+   "locator_checked": "yes (Table 1, Table 14 and the paragraph on the no-repair ablation read)",
+   "accurate": "partly: numbers right, bearing misdirected",
+   "notes": "The ablated repair is a deterministic row-aware projection operator, not feedback given to a reviser, so the entry does not bear on 'feedback reveals omissions that revision repairs'. The +0.050 independent-check delta has CI [0.000, 0.100] and the authors attribute it to sparser output, not harm. If anything, Table 16 (prompt-only Self-Refine without an external verifier lost 33.3 points on the independent check) leans toward R1's narrowing to checkable feedback, though confounded by about 128x calls. Recommend removing it from R1 contrary (and from the R1 argument_note concession) and keeping Dai as closest work and an R4 qualifier."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2408.03314",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (as C06-R2)",
+   "locator_checked": "yes (Sec 6.1, Fig 6 left caption read)",
+   "accurate": "yes",
+   "notes": "Pass@1 per step improves gradually beyond the 4 trained steps over 64-step chains. Add that the absolute gain is a few points (figure axis spans about 17-26% MATH accuracy) and that it coexists with the ~38% correct-to-incorrect flips used under R2; with that, the dual role is coherent, not double counting (contrary entries are not counted)."
+  },
+  {
+   "reason": "C06-R3",
+   "work_key": "arxiv:2309.10691",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (OpenAlex W4386908092, ICLR 2024)",
+   "locator_checked": "yes (arxiv-2309.10691.pdf sha256 ea6151e4... matches; abstract and Table 2 rows read)",
+   "accurate": "yes, one nuance",
+   "notes": "Rows confirmed (claude-2 k=1..5: 26.4, 35.5, 36.0, 39.8, 39.9; gpt-3.5-turbo-0613: 2.7, 16.9, 24.1, 31.7, 36.2). Nuance: claude-2 still gained 3.8 points at turn 4, so 'gained little after turn 2' should be 'gained little after turn 4'. Turns include tool calls, not only revisions."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "doi:10.1145/3654777.3676450",
+   "reviewer": "independent-review-round3-C06",
+   "identity": "ok (Crossref: UIST 2024, Shankar, Zamfirescu-Pereira, Hartmann, Parameswaran, Arawjo)",
+   "locator_checked": "yes (arxiv-2404.12272.pdf sha256 87814939... matches; Sec 1, 5.2.2, 7 read)",
+   "accurate": "partly",
+   "notes": "'LLM graders cannot be trusted' is the paper's motivating premise in Sec 1, not a measured result; the measured parts are EvalGen's alignment results (Sec 5.2.2) and criteria drift in a qualitative study with nine practitioners (Sec 7). Reword the finding accordingly and keep the bearing scoped to LLM graders. It does not bear on deterministic checks."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C06-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "music_domain_links": 1,
+   "comment": "Self-Refine, CRITIC, Self-Debug (direct, non-music) and Ding 2026 (direct, music, single-author preprint). Saunders partial (best-of-N condition; compute-matched direct refinement stronger): move to contrary or qualifier. Dai R1 contrary misdirected. Under a music-only directness rule: 4 countable, 1 direct."
+  },
+  {
+   "id": "C06-R2",
+   "countable_links": 7,
+   "direct_links": 6,
+   "music_domain_links": 0,
+   "comment": "Huang, Tyen, Zhu (minimal edits), PDB, RARR, Snell (direct, non-music) and Liu ICST (indirect). PDB countable only with 'changes or damages' wording and the corrected scope. MusiChat, Cococo and Ding partial for R2, so no counted music link; the R2 note must say 'no music study' again. Under a music-only rule: 7 countable, 0 direct."
+  },
+  {
+   "id": "C06-R3",
+   "countable_links": 5,
+   "direct_links": 5,
+   "music_domain_links": 0,
+   "comment": "CRITIC, Self-Refine, Self-Debug, Another Turn (coding only, uninformative feedback) and Zheng et al. (cost clause only). ProCo partial (self-terminating average; curve still rising). Contrary Snell, MINT, Reflexion and debate stand. Under a music-only rule: 5 countable, 0 direct."
+  },
+  {
+   "id": "C06-R4",
+   "countable_links": 4,
+   "direct_links": 3,
+   "music_domain_links": 1,
+   "comment": "Huang, Stechly (direct), Kamoi (indirect survey) and Ding 2026 (direct, music, narrow 'independent check vs process signal' clause). McAleese, Ferdowsi and Dai partial. Valmeekam Table 2 is a candidate R4 link. Under a music-only rule: 4 countable, 1 direct."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C06-R1",
+   "verdict": "follows; two concessions misstated",
+   "comment": "Ding, Self-Refine, CRITIC and Self-Debug entail the narrowed reason. Fixes: (1) Saunders: say best-of-N direct refinement 'appeared stronger' at about equal compute, not 'matched', and that the critique advantage needed best-of-N selection of critiques. (2) Drop the Dai concession: its repair is a deterministic operator, not feedback to a reviser, and the authors attribute the +0.050 delta to sparser output. (3) CRITIC 'beat best-of-N' holds as a mean in the oracle setting. (4) Replace 'pending re-review' by: Ding is a single-author, unrefereed preprint counted for the music case; Dai is not counted. The strongest honest concession remains Stechly/Valmeekam (binary verdict plus retries carries most of the gain); Ding is the one direct test where specific beat generic feedback at equal budget, which answers it in this domain."
+  },
+  {
+   "reason": "C06-R2",
+   "verdict": "mostly follows; overstates the music support",
+   "comment": "Damage half: Huang, Snell (fine-tuned reviser under a stated distribution shift; say so) and PDB (unnecessary edits, behaviour often intact). Confined half: Tyen and Liu (oracle locations), RARR (baselines differ in training; the 10-20% clause is in Sec 5.3 and can be restored) and the preservation prompt (Zhu). Add Liu, which is counted but unmentioned. Music: MusiChat (feature edits, preservation by design, 15 turns) and Ding (regression totals confounded by trajectory length; feedback content, not edit scope, manipulated) are partial, so the note should say no counted music study supports R2. Last sentence: MidiGenesis checks localize violations, which approaches the oracle-location condition only when the violation's location is the fault's; say 'when the check localizes the fault'."
+  },
+  {
+   "reason": "C06-R3",
+   "verdict": "follows; ProCo over-read and one factual slip",
+   "comment": "CRITIC, Self-Refine, Self-Debug, Another Turn and Zheng carry it; the concessions (Snell, MINT, Another Turn math) are honest and 'a cost-quality setting to measure' is the right conclusion. Fixes: ProCo's <3 average is the length of a self-terminating loop and its Fig 4(a) still rises, so drop it from support or present it as a design cap. Another Turn's early plateau is under uninformative memoryless feedback; say so. 'No study measures round counts in music generation' is slightly inaccurate: Ding Fig 3b plots cumulative verified repair at 1, 3, 5 and 8 opportunities without reporting values; say 'one music study plots it, without values'. MINT claude-2 gained at turn 4, not only up to turn 2."
+  },
+  {
+   "reason": "C06-R4",
+   "verdict": "partly follows; three merged links over-read",
+   "comment": "Huang, Stechly, Kamoi and Ding (narrow clause) entail it. McAleese (critic vs humans; bugs, not regressions), Ferdowsi (n.s., human validators) and Dai ('contradicted' overstates a delta whose CI touches zero and which the authors explain by sparser output; Self-Refine gap confounded by ~128x calls) are partial and should move to Qualifiers or be described as context. Consider adding Valmeekam Table 2 (LLM verifier passed 38 of 45 invalid plans) as R4 support. The C13 caveat (deterministic checks are sound for what they check, but their musical validity needs its own evidence) is right and should stay."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C06-R3",
+   "verdict": "adequate",
+   "comment": "Six RP-060 queries logged (search-log-C06.jsonl lines 32-37), 4 OpenAlex (one CRITIC citing chain) and 2 Crossref. Re-ran two: 'music generation iterative refinement rounds' returns 3,282 (matches), Loop Copilot and MIRA on top; cites:W4377372007 plus music returns 1 (SongSage), matches. Conclusion holds, with the Ding Fig 3b nuance (plotted, no values). BeatEdit (screened at title/abstract, not read) may bear on R2 editing, not R3."
+  },
+  {
+   "reason": "C06-R1",
+   "verdict": "superseded; trail adequate",
+   "comment": "The RP-058 trail (8 queries, lines 11-19) found Ding and Dai. Re-ran cites:W7133236450 plus music: 11 results (matches). The screening CSV lists Ding, Dai, ByteComposer and Agentic Music Post-Production but not all 11 (e.g. MIRA, DJustify, MusicScaffold, CSP-MAS, an EMNLP 2026 video-editing planner); none bears on R1, but list them for completeness. Dropping no_direct_search for R1 is correct since Ding is direct and counted."
+  },
+  {
+   "reason": "C06-R2",
+   "verdict": "needs reinstating",
+   "comment": "RP-059 skipped the trail because MusiChat and Ding were merged as direct; both are now partial for R2, so R2 has no counted music link. Either run the >=6-query trail (BeatEdit, already screened, is the first candidate to read) or add a no_direct_search field citing the RP-058/RP-060 queries that also covered editing."
+  },
+  {
+   "reason": "C06-R4",
+   "verdict": "skip acceptable",
+   "comment": "Ding is counted and direct (music) for R4, so the RP-061 skip stands."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C06.md",
+  "words": 268,
+  "follows_from_counted_links": "mostly",
+  "aesthetics_honesty": "Honest in the Claim line ('its effect on aesthetic quality is untested'), but the Warrant's closing 'improve what the checks measure, and only that' asserts a negative no study shows; write 'and nothing beyond that is shown'. Also not quite 'untested': Dai et al. 2026 Sec 5.5 has a descriptive expert comparison (five raters, 24 pairs, eight per contrast, low inter-rater agreement) in which the full harness won 57-75% against its no-repair ablation; that repair is symbolic, not LLM revision. Suggested Qualifier: 'no controlled test of revision on musical quality exists; the only ratings are one small descriptive expert comparison of a symbolic repair step (Dai et al. 2026).' Ding states that sat is not musical quality (Sec 9).",
+  "issues": [
+   "Qualifiers: replace 'music evidence (Ding 2026; Dai et al. 2026; MusiChat) is pending re-review' with 'music evidence: Ding 2026 (single-author preprint, Strudel programs) counts for R1 and R4; Dai et al. 2026 and MusiChat are partial'. Replace 'MINT, pending re-review' with 'MINT, Snell et al.'.",
+   "Warrant: R1 should add Ding (the only test where specific beat generic feedback at equal budget, in music programs); R2 can add Snell, RARR and the minimal-edit study; R3 Another Turn and Zheng; R4 Ding (narrow clause).",
+   "Counterargument cites Huang et al. for 'plain resampling keeps most gains'; that fits only its debate vs self-consistency comparison (Sec 4). Saunders et al. Fig 7b (compute-matched best-of-N direct refinement appeared stronger) and Valmeekam et al. (binary feedback 74% vs detailed 86%) fit better.",
+   "Response: the concession is honest, but add the one direct counter: in music programs localized feedback beat matched generic feedback by 10.83 and 14.83 points at equal budget (Ding), so critique content mattered there. Without it the Response quietly gives up R1's 'specific feedback' warrant.",
+   "R2 warrant 'confined repair damages correct content less' rests on text and code with oracle or prompted locations; add 'when the location is right' (Tyen, Liu).",
+   "Length 268 words; trim to about 250 by shortening Experiments (e.g. 'X4: stale, locked and invalid edits refused 80/80 per class; X6: 5/5 testable pitch metrics passed, accent alignment failed velocity invariance') and Edges."
+  ],
+  "experiments_use": "X4 and X6 are used as substrate and limit evidence, not literature, with no quality claims. Correct.",
+  "verdict": "acceptable after the Qualifiers update, the 'and only that' fix and adding Ding to the Response"
+ },
+ "claim_wording": {
+  "claim": "C06",
+  "revised_claim_current_issue": "'no study measured aesthetic or musical quality alongside constraint satisfaction under bounded revision' is now slightly inaccurate (Dai et al. 2026 Sec 5.5 measured expert preference with and without a symbolic repair step, descriptively). 'Much of the benefit can come from a sound verifier plus resampling (Stechly et al.)' should acknowledge Ding's direct counter in music programs.",
+  "proposed_revised_claim_last_sentence": "Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026: five raters, eight pairs per contrast, low agreement, a symbolic repair step) are descriptive.",
+  "r1_revised_text": "Same; optionally append 'in one music-program study, localized counterexamples beat matched generic feedback at equal budget (Ding 2026)'.",
+  "r2_revised_text": "Because unrestricted revision often changes or damages content that was already correct, whereas changes confined to a correctly identified location can fix errors with fewer losses.",
+  "r3_revised_text": "Same is fine; optionally add 'in code and reasoning tasks; the right bound depends on task and model'.",
+  "r4_revised_text": "Same is fine; Ding supports only 'independent checks catch failures that the process's own signal hides'."
+ },
+ "claims": [
+  {
+   "id": "C06",
+   "comment": "Round 3: every reason keeps >=4 countable links. Music: Ding 2026 (single-author unrefereed preprint, Strudel programs) is the only counted music link (R1, R4); Dai et al. 2026, MusiChat and Cococo are partial; R2 and R3 have no counted music link. Directness restated to the LLM-application rule: Self-Refine, CRITIC, Huang (R4) stay direct; Self-Debug (R1), Huang (R2), Tyen, Stechly, Snell, Zhu, PDB, RARR, Another Turn and Zheng become direct. The aesthetics half is untested apart from one small descriptive expert comparison of a symbolic repair step (Dai Sec 5.5); say so."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 28,
+  "supports": 20,
+  "partial": 8,
+  "contrary_entries_reviewed": 5,
+  "directness_changed": [
+   "C06-R1 Self-Debug indirect -> direct",
+   "C06-R2 Huang et al. indirect -> direct",
+   "C06-R2 Tyen et al. indirect -> direct",
+   "C06-R2 Zhu et al. (minimal edits) indirect -> direct",
+   "C06-R2 PDB indirect -> direct",
+   "C06-R2 RARR indirect -> direct",
+   "C06-R2 Snell et al. indirect -> direct",
+   "C06-R3 Another Turn indirect -> direct",
+   "C06-R3 Zheng et al. indirect -> direct",
+   "C06-R3 ProCo indirect -> direct (partial)",
+   "C06-R4 Stechly et al. indirect -> direct",
+   "C06-R1 Saunders et al. indirect -> direct (partial)",
+   "C06-R4 McAleese et al. indirect -> direct (partial)"
+  ],
+  "directness_confirmed": [
+   "Self-Refine R1/R3 direct",
+   "CRITIC R1/R3 direct",
+   "Self-Debug R3 direct",
+   "Huang R4 direct",
+   "Kamoi indirect",
+   "Liu ICST indirect (record field 'direct' stale)",
+   "Cococo indirect",
+   "Ferdowsi indirect",
+   "Ding, Dai, MusiChat direct"
+  ],
+  "music_domain_true": [
+   "Ding 2026 (R1, R2, R4)",
+   "Dai et al. 2026 (R4, R1 contrary)",
+   "MusiChat (R2)",
+   "Cococo (R2)"
+  ],
+  "partial_not_countable": [
+   "C06-R1 Saunders",
+   "C06-R2 MusiChat",
+   "C06-R2 Cococo",
+   "C06-R2 Ding",
+   "C06-R3 ProCo",
+   "C06-R4 McAleese",
+   "C06-R4 Ferdowsi",
+   "C06-R4 Dai"
+  ]
+ }
+}
