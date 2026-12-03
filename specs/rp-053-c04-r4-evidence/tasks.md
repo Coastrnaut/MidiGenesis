@@ -67,3 +67,12 @@ MVP = reviewer fixes plus verified merges (US1); then the note (US2).
 - [X] T032 Rewrite C04-R4.argument_note (<= 4 sentences) and update `counting` for the spatial-only scope, CooperBench, the success concession and NP-Bench's n; answer RT4-09 (c) per redteam base_rate_comment R4 (missing)
 - [X] T033 Add C04-R4.redteam_response with one entry per finding RT4-01..RT4-09, per redteam-C04.json reasons C04-R4 (missing)
 - [X] T034 Append screening rows (claim_reason C04-R4) for CooperBench and Owhadi-Kareshk (include, verified) and Wu 2026 (unverified) to lit/screening-C04.csv (missing)
+
+## Phase 9: Convergence
+
+- [X] T035 Add CooperBench's controlled with/without-communication result (Fig. 5b: communication significantly reduced merge conflicts for Claude Sonnet 4.5, GPT-5, MiniMax M2 and Qwen; Fig. 5a: success not significantly changed) to the C04-R4 CooperBench link and to revised_text, so the support is not only observational, per review-round4 links C04-R4 and lead (partial)
+- [X] T036 Narrow the Owhadi-Kareshk bearing to "history-based conflict predictors are imprecise for conflicting merges" (Random Forest over Git features; precision 0.48-0.63, recall 0.68-0.83; seven languages, 744 repositories; safe merges predicted at precision 0.97-0.98), correcting the earlier "several programming languages", per review-round4 contrary_reviews Owhadi-Kareshk (partial)
+- [X] T037 Complete redteam_response RT4-05 with a round-4 completion, per review-round4 redteam_response_review (partial)
+- [X] T038 Rewrite C04-R4.argument_note (<= 4 sentences): name the history-based predictor mechanism instead of "early warnings", add CooperBench Fig. 5b, per review-round4 argument_notes C04-R4 (partial)
+- [X] T039 Record in counting that Wu 2026 stays unverified and must be re-checked before closure (only randomized test of R4 on the same benchmark), per review-round4 wu2026_review (partial)
+- [X] T040 Append one search-log line for the round-4 local verification, per logging rules (missing)

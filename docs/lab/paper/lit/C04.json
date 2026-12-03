@@ -1,7 +1,7 @@
 {
  "claim": "C04",
  "claim_text": "Specialized agents may improve multitrack coordination under matched inference budgets.",
- "revised_claim": "Role prompts and explicit plans can partition a composition task, and declared scopes reduce overlapping (spatial) edits but not semantic conflicts. But at matched budgets or workloads, splitting work across separate LLM agents has on average matched or underperformed one agent in every comparison found (Tran and Kiela; Kim et al.; OneFlow; single-agent code review; CooperBench, about 30% lower success at matched workload; text, code and tool-use agents, mostly preprints), and in symbolic music a single GPT-4o agent scored above ComposerX on an audio-aesthetics predictor (CoComposer, Table 2). Specialized agents for multitrack coordination are therefore an untested hypothesis with contrary priors, to be tested against a budget-matched single agent that follows the same role partition. Plans help only when they are valid and their adherence is checked, critics only when they carry a sound external signal, and the scheduling evidence (NP-Bench: 9 scripted scenarios by one author; CooperBench's first-turn plans) shows fewer spatial conflicts, not higher task success; no music study tests any of these mechanisms.",
+ "revised_claim": "Role prompts, explicit plans, checks grounded in a sound external signal and declared scopes can structure a composition task within one agent or several: role prompts partition it into subproblems, plans improve sequential realization (more when correct; shared across separate agents, only when adherence is checked), sound external checks expose errors the generator misses, and declared scopes reduce spatial (same-file, same-line) conflicts, though not semantic conflicts or task success. Separate specialized agents add nothing demonstrated: at matched budgets or workloads most comparisons found parity or loss (Tran and Kiela; Kim et al., mean -0.3%, 95% CI -58.7% to +77.2%, task-dependent with Finance +80.8% and PlanCraft -39% to -70%; OneFlow; single-agent code review; CooperBench, about 30% lower success), while one workload-matched study found a team ahead when its harness checked shared interface commitments (AECP, +10.6% over one agent at 46% more tokens); these are text, code and tool-use agents, mostly preprints. In symbolic music the only comparisons are mixed and not budget-matched: ComposerX's listeners preferred it over four single-agent prompting baselines in 57-77% of pairs, while a single GPT-4o scored 0.12-0.20 points above ComposerX on a 10-point aesthetics predictor with no variance reported (CoComposer, Table 2). Specialized agents for multitrack coordination are therefore a hypothesis to test against a budget-matched single agent following the same role partition; no music study tests any of these mechanisms, and the scheduling evidence (NP-Bench) is 9 scripted scenarios by one author.",
  "reasons": [
   {
    "id": "C04-R1",
@@ -31,7 +31,8 @@
      "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
      "previous_work_key": "arxiv:2404.18081",
      "revision": 2,
-     "change": "venue corrected to the published ISMIR 2024 version (reviewer); previous work_key arxiv:2404.18081; caveats on preference/length vs completeness added"
+     "change": "venue corrected to the published ISMIR 2024 version (reviewer); previous work_key arxiv:2404.18081; caveats on preference/length vs completeness added",
+     "lead_fix": "directness direct per the C04 rule (mechanism tested in LLM agents); lead decision 3, review-round4-C04"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.810",
@@ -263,8 +264,10 @@
      "work_key": "arxiv:2509.00132",
      "title": "CoComposer: LLM Multi-agent Collaborative Music Composition",
      "locator": "Sec 3, Table 2 (Experiment 2)",
-     "finding": "A single GPT-4o agent scored above ComposerX on all four automatic AudioBox-Aesthetics dimensions and was near CoComposer.",
-     "bearing": "In symbolic music, a well-prompted single agent can match multi-role systems; role partitioning per se is not shown to help."
+     "finding": "A single GPT-4o agent scored above ComposerX on all four automatic AudioBox-Aesthetics dimensions by 0.12-0.20 points on a 10-point scale (6.72/7.77/3.92/7.88 vs 6.52/7.61/3.72/7.76) and was near CoComposer, below it on production complexity (3.92 vs 4.13); no variance or significance test is reported (Table 2).",
+     "bearing": "In symbolic music, a well-prompted single agent can match multi-role systems; role partitioning per se is not shown to help.",
+     "limitations": "Preprint; automatic aesthetics predictor on rendered audio, not listeners; differences small and untested; not budget-matched; ComposerX's own listening test preferred it over single-agent prompting (57-77% of pairs).",
+     "lead_fix": "margins, PC and no-variance note per review-round4-C04 (read docs/pdf/arxiv-2509.00132.pdf, sha256 e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a, Table 2)"
     },
     {
      "work_key": "arxiv:2604.02460",
@@ -439,7 +442,7 @@
      "url": "https://arxiv.org/abs/2601.13295",
      "access": "full_text",
      "locator": "Abstract; Sec 1; Sec 4 \"The curse of coordination\", Fig. 4",
-     "finding": "Over 600+ two-agent coding tasks (12 libraries, 4 languages), two agents each given one of two features that may conflict (Coop) succeeded less often than one agent implementing both features at the same workload (Solo) for every model: on average about 30% lower, and the gap reached about 50% for GPT-5, Claude Sonnet 4.5 and MiniMax M2 (Abstract; Sec 4, Fig. 4).",
+     "finding": "Over 600+ two-agent coding tasks (12 libraries, 4 languages), two agents each given one of two features that may conflict (Coop) succeeded less often than one agent implementing both features at the same workload (Solo) for every model except Qwen3-30B-A3B-Instruct-2507, which was poor in both settings (Fig. 4 caption): on average about 30% lower, and the gap reached about 50% for GPT-5, Claude Sonnet 4.5 and MiniMax M2 (Abstract; Sec 4, Fig. 4).",
      "entailment": "contrary: Splitting a task across separate LLM agents at matched workload lowered success, so a role split across agents carries a coordination cost that one agent following the same split avoids.",
      "limitations": "Coding, not music; preprint; workload-matched rather than token-matched; agents are generalists given different features, not role prompts.",
      "directness": "direct",
@@ -457,7 +460,8 @@
       "by": "RP-050"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Splitting a task across separate LLM agents at matched workload lowered success, so a role split across agents carries a coordination cost that one agent following the same split avoids."
+     "bearing": "Splitting a task across separate LLM agents at matched workload lowered success, so a role split across agents carries a coordination cost that one agent following the same split avoids.",
+     "lead_fix": "Qwen3-30B exception per review-round4-C04"
     },
     {
      "work_key": "arxiv:2601.12307",
@@ -473,7 +477,7 @@
      "locator": "Abstract; Sec 4.2, Tables 1-2",
      "finding": "Across seven benchmarks (coding, math, QA, domain reasoning, planning and tool use) with GPT-4o-mini executors, one agent executing a homogeneous multi-agent workflow through multi-turn conversation reached the workflow's performance at lower inference cost (KV-cache reuse), and OneFlow tailors workflows for single-agent execution without loss of accuracy (Abstract; Tables 1-2).",
      "entailment": "contrary: The same role partition executed by one agent matched separate agents at lower cost, so the partition, not the agent split, carries the effect; heterogeneous multi-model workflows are the stated exception.",
-     "limitations": "Preprint; GPT-4o-mini (and Claude 3.5 Haiku in the heterogeneous setting); homogeneous workflows only; not music.",
+     "limitations": "Preprint; GPT-4o-mini (and Claude 3.5 Haiku in the heterogeneous setting); homogeneous workflows only; not music. Closed-model costs are simulated ideal KV-cache costs from final message lists, not billed costs; only Qwen-3 8B was measured (Sec 4.1). OneFlow run by one agent matched or beat its multi-agent run on all six Table 1 columns, but AFlow run by one agent was 0.7-3.7 points lower on four of six (HotpotQA F1 68.4 vs 72.1; Table 1).",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "2db56bb8470509962591f3a2fd077e074de5108b812d229f9b7f727eba1bbf23",
@@ -489,7 +493,8 @@
       "by": "RP-050"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "The same role partition executed by one agent matched separate agents at lower cost, so the partition, not the agent split, carries the effect; heterogeneous multi-model workflows are the stated exception."
+     "bearing": "The same role partition executed by one agent matched separate agents at lower cost, so the partition, not the agent split, carries the effect; heterogeneous multi-model workflows are the stated exception.",
+     "lead_fix": "simulated cost and AFlow single-agent drop per review-round4-C04"
     },
     {
      "work_key": "arxiv:2611.23283",
@@ -505,7 +510,7 @@
      "locator": "Abstract; Sec 4.1-4.3; App. E",
      "finding": "For review-comment generation and code refinement, single-agent approaches performed comparably to, and sometimes better than, multi-agent systems whose agents are specialized by quality dimension, with far fewer tokens (C-ChatGPT 1,610 vs Hydra-Reviewer 47,222 per instance on comment generation; SA-ReAct 3,667 vs MA-ReAct 35,031; Sec 4.1-4.3).",
      "entailment": "contrary: Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens.",
-     "limitations": "Code review only; preprint; GPT-4o-mini; automatic metrics; not music.",
+     "limitations": "Code review only; preprint; GPT-4o-mini; quality scored by LLM judges correlating 0.395-0.684 with two human annotators (Sec 3.3); not music.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "a6169105511c2f54824b84d99e09d8cb9675ce2a1053335742f5cf18d908d4b6",
@@ -521,11 +526,12 @@
       "by": "RP-050"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens."
+     "bearing": "Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens.",
+     "lead_fix": "LLM-judge limitation per review-round4-C04"
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
-   "argument_note": "ComposerX (music), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only, absent in GPT-3.5 and Llama2-13b) support role prompts as a way to partition a task, and AI Chains, the AI Song Contest and Cococo show by analogy that people find modular, human-steered parts more controllable, at a hand-stitching cost in the AI Song Contest. None tests separate agents at a matched budget, and only ComposerX, CoComposer, the AI Song Contest and Cococo are music studies. Conceded: the budget- or workload-matched comparisons found favour one agent or tie on average: CoComposer (a single GPT-4o agent above ComposerX), Tran and Kiela, Kim et al. (mean -0.3% over 260 configurations; gains only on decomposable tasks, 39-70% losses on sequential planning), OneFlow (one agent executing the same workflow matches it at lower cost), single-agent code review (comparable at roughly 10-30x fewer tokens), CooperBench (two agents about 30% below one agent doing both features at the same workload) and, for debate, Zhang et al., while Single-or-Multi and Personas add that gains shrink with stronger models and role labels alone add nothing. The evidence therefore supports role prompts as a partition that one agent can follow, not separate agents, and the baseline MidiGenesis must beat is a single agent following the same partition.",
+   "argument_note": "ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task, and AI Chains, the AI Song Contest and Cococo show by analogy that people find modular, human-steered parts more controllable. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on a 10-point aesthetics predictor with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%; Finance +80.8%, PlanCraft -39% to -70%), OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exception, AECP, put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition.",
    "removed_links": [
     {
      "work_key": "arxiv:2308.10848",
@@ -662,7 +668,8 @@
       "evidence": [
        "doi:10.5281/zenodo.14877425",
        "arxiv:2509.00132"
-      ]
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): now stated both ways in revised_claim, counterargument, the R1 note, the CoComposer finding and the node: ComposerX listeners preferred it over single-agent prompting in 57-77% of pairs, while a single GPT-4o scored 0.12-0.20 above ComposerX on a 10-point predictor with no variance; neither is budget-matched, so music comparisons are mixed and unmatched."
      },
      {
       "id": "RT1-09",
@@ -702,8 +709,10 @@
        "arxiv:2512.08296",
        "arxiv:2601.12307",
        "arxiv:2611.23283",
-       "arxiv:2601.13295"
-      ]
+       "arxiv:2601.13295",
+       "arxiv:2610.06481"
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): 'every comparison found' dropped; most matched comparisons found parity or loss, and AECP (+10.6% over one agent at 46% more tokens, harness-checked commitments) is named as the exception."
      },
      {
       "id": "CL-01",
@@ -728,8 +737,11 @@
       "answer": "Adopted with two evidence-based adaptations logged in wording_log (\"on average\", because of Kim et al. Finance +80.8% and AECP +10.6% at 46% more tokens).",
       "evidence": [
        "arxiv:2512.08296",
-       "arxiv:2610.06481"
-      ]
+       "arxiv:2610.06481",
+       "arxiv:2601.13295",
+       "arxiv:2604.02460"
+      ],
+      "round4_completion": "Round 4 (review-round4-C04, lead decision 1): claim restructured with the surviving mechanisms as head and the concession as qualifier, so each reason passes the 'because' test; 'on average' replaced by Kim et al.'s CI and task dependence (Finance +80.8%, PlanCraft -39% to -70%) and AECP as the named exception."
      }
     ]
    }
@@ -737,7 +749,7 @@
   {
    "id": "C04-R2",
    "text": "Because shared plans coordinate track decisions.",
-   "revised_text": "Because an explicit upstream plan or specification passed to downstream roles improves sequential realization only when the plan is valid and its adherence is checked, and then at extra inference cost (MetaGPT, Self-collaboration, MapCoder, CodePlan; none budget-matched); LLM-written plans are often invalid, an error in the planning role propagates to every consumer, and agents deviate from shared commitments, so the check, not the role split, is the mechanism. No study tests a plan coordinating parallel music tracks, and in one robotics study a single central planner did better than plan-primed concurrent agents.",
+   "revised_text": "Because an explicit upstream plan or specification passed to downstream roles improves sequential realization, more when the plan is correct (Self-Planning: model-written, unchecked plans 48.1% to 60.3%, ground-truth plans 74.4%), at extra inference cost (MetaGPT, Self-collaboration, MapCoder, CodePlan; none budget-matched); shared across separate agents, free-form plans left teams below one agent and only harness-checked commitments helped (AECP, +10.6% over one agent at 46% more tokens). LLM-written plans are often invalid, an error in the planning role propagates to every consumer, and agents deviate from shared commitments, so checking adherence catches invalid or broken plans at extra cost. No study tests a plan coordinating parallel music tracks; in one robotics study one central planner did better than plan-primed agents.",
    "status": "narrowed",
    "links": [
     {
@@ -1020,15 +1032,52 @@
       "status": "merged, awaiting re-review"
      },
      "contrary_bearing": "Red team RP-141 (RT2-12): the single central planner CMAS beat plan-primed agents (HMAS-1) in all four tasks, so for specialized agents vs one agent this study is contrary; it supports a plan only relative to unplanned dialogue."
+    },
+    {
+     "work_key": "arxiv:2610.06481",
+     "title": "AECP: Artifact-Exclusive Communication Protocol for Multi-Agent Code Generation",
+     "authors": "Xue, Jiaqi; Wang, Yanjun; Li, Xiangci; Mo, Lingbo; Sengupta, Aritra; Garg, Shweta; Ramanathan, Murali Krishna; Kim, Myeongsoo",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arXiv.2610.06481",
+     "arxiv": "2610.06481",
+     "openalex": "W7220709587",
+     "url": "https://arxiv.org/abs/2610.06481",
+     "access": "full_text",
+     "locator": "Abstract; Sec 5 (RQ1), Table 1",
+     "finding": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
+     "entailment": "Supports the narrowed R2 for plans shared across separate agents: with the same leader-worker scaffold and module plan, harness-checked interface commitments beat free-form messages (+28.2%) and one agent running the same planning step (0.471 to 0.521, +10.6%), at 46% more tokens than the single agent.",
+     "limitations": "Preprint (AWS); code generation; the single agent ends on its own in 97% of runs, so its budget is not exhausted; not music.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "5c9c3a5d5760d35e5963b18af493719a7bd4d98674f6816c508c1b0f77bb9934",
+     "cache_file": "docs/pdf/arxiv-2610.06481.pdf",
+     "revision": 3,
+     "merged_from": "redteam-RP-141",
+     "verified": {
+      "identity": "red-team identity record (OpenAlex W7220709587); title and authors checked on the PDF first page",
+      "hash_match": true,
+      "cache_file": "docs/pdf/arxiv-2610.06481.pdf",
+      "locator_read": true,
+      "date": "2026-12-03",
+      "by": "RP-051"
+     },
+     "status": "merged from red team RP-141, verified; moved to links in round 4",
+     "bearing": "mixed: supports checked shared plans; free-form shared plans left teams below one agent (Team-Freedom about 0.41, implied, vs 0.471)",
+     "counterevidence": "Free-form teams (Team-Freedom) scored below Single; the +10.6% came at 46% more tokens; Single ended on its own in 97% of runs; Team-Integrator (central test-gated merges) was also slightly above Single (implied 0.480).",
+     "verdict_proposed": "supports",
+     "moved_from": "C04-R2.contrary",
+     "lead_fix": "moved from contrary to links with mixed bearing and cost stated (lead decision 2, review-round4-C04 links C04-R2 AECP)"
     }
    ],
    "contrary": [
     {
      "work_key": "arxiv:2503.13657",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
-     "locator": "Sec 4 FC2, Fig. 1",
-     "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 36.9% of annotated failures; authors argue communication protocols alone are often insufficient.",
-     "bearing": "Shared plans and messages do not by themselves secure coordination."
+     "locator": "Fig. 1 (v3); Sec 4 FC2",
+     "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 32.3% of annotated failures (Fig. 1 of v3: specification issues 44.2%, misalignment 32.3%, task verification 23.5%); authors argue communication protocols alone are often insufficient.",
+     "bearing": "Shared plans and messages do not by themselves secure coordination.",
+     "lead_fix": "one MAST figure set (Fig. 1 of v3) across C04-R2 and C04-R3, per review-round4-C04; the earlier 36.9% was the Sec 5 figure"
     },
     {
      "work_key": "arxiv:2604.02460",
@@ -1051,7 +1100,7 @@
      "locator": "Abstract; Sec IV-B, Table II",
      "finding": "Across six multi-agent frameworks, a single injected atomic error seed spread into system-level false consensus; seeding the hub agent caused 100% system-wide failure in CrewAI and LangGraph, against 15.9% and 9.7% when seeding a leaf (Sec IV-B, Table II).",
      "entailment": "contrary: An error in the planning (hub) role propagates to every agent that consumes its output, so an upstream plan is a single point of failure unless it is checked.",
-     "limitations": "Adversarial injection of false facts, not naturally wrong plans; preprint; text tasks; not music.",
+     "limitations": "Adversarial injection of false facts, not naturally wrong plans; preprint; text tasks; not music. The hub-versus-leaf figures in Table II cover two of the six frameworks (CrewAI, LangGraph); the seed is an adversarial atomic falsehood.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "d7fd83cb7115b03f3d96e7fdf7e6e36f0cc3e8d6a54d8247b89f06dcfd7de7a5",
@@ -1067,7 +1116,8 @@
       "by": "RP-051"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "An error in the planning (hub) role propagates to every agent that consumes its output, so an upstream plan is a single point of failure unless it is checked."
+     "bearing": "An error in the planning (hub) role propagates to every agent that consumes its output, so an upstream plan is a single point of failure unless it is checked.",
+     "lead_fix": "Table II scope per review-round4-C04"
     },
     {
      "work_key": "arxiv:2305.15771",
@@ -1081,7 +1131,7 @@
      "url": "https://arxiv.org/abs/2305.15771",
      "access": "full_text",
      "locator": "Abstract; Sec 1, Sec 4",
-     "finding": "In autonomous mode only about 12% of the plans generated by the best LLM (GPT-4) were executable without errors and reached the goal (Abstract; Sec 1).",
+     "finding": "In autonomous mode only about 12% of the plans generated by the best LLM (GPT-4) were executable without errors and reached the goal (Abstract; Sec 1). The same paper reports that an external verifier giving feedback on generated plans improves them (Abstract), which supports checking plans.",
      "entailment": "contrary: LLM-written plans are often invalid, so a plan handed downstream helps only when it is validated.",
      "limitations": "Classical planning domains (Blocksworld and others); 2023 models; single-agent planning, not role handoff; not music.",
      "directness": "indirect",
@@ -1096,10 +1146,12 @@
       "cache_file": "docs/pdf/arxiv-2305.15771.pdf",
       "locator_read": true,
       "date": "2026-12-03",
-      "by": "RP-051"
+      "by": "RP-051",
+      "openalex_check": "OpenAlex W7133237860 checked 2026-12-03: 'On the Planning Abilities of Large Language Models - A Critical Investigation', 2023, NeurIPS record DOI 10.52202/075280-3320, ids.arxiv 2305.15771; correct (a late-registered NeurIPS location, not a mismatch)"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "LLM-written plans are often invalid, so a plan handed downstream helps only when it is validated."
+     "bearing": "LLM-written plans are often invalid, so a plan handed downstream helps only when it is validated.",
+     "lead_fix": "external-verifier clause and OpenAlex ID check per review-round4-C04"
     },
     {
      "work_key": "arxiv:2502.05227",
@@ -1147,7 +1199,7 @@
      "locator": "Sec 5, Table 2",
      "finding": "In PARTNR's household tasks, decentralized two-agent ReAct without access to the partner's intent needed 3,295 simulation steps against 2,519 for a single agent and 2,298 for centralized control, at similar success (Sec 5, Table 2).",
      "entailment": "contrary: Splitting embodied work across LLM agents without a shared, enforced plan added a coordination burden over one agent.",
-     "limitations": "Embodied household simulation; steps, not tokens; success rates similar; not music.",
+     "limitations": "Embodied household simulation; steps, not tokens; success rates similar; not music. The second agent is an LLM-controlled simulated human partner and 'centralized' means privileged access to the partner's intent, so this is simulated human-robot collaboration, not two designer-controlled specialists.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "7da62f6f2b031d78908d6f063d44b6eaeb491bb31d03536218f6ee61dd300efd",
@@ -1163,39 +1215,8 @@
       "by": "RP-051"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Splitting embodied work across LLM agents without a shared, enforced plan added a coordination burden over one agent."
-    },
-    {
-     "work_key": "arxiv:2610.06481",
-     "title": "AECP: Artifact-Exclusive Communication Protocol for Multi-Agent Code Generation",
-     "authors": "Xue, Jiaqi; Wang, Yanjun; Li, Xiangci; Mo, Lingbo; Sengupta, Aritra; Garg, Shweta; Ramanathan, Murali Krishna; Kim, Myeongsoo",
-     "year": 2026,
-     "venue": "arXiv preprint",
-     "doi": "10.48550/arXiv.2610.06481",
-     "arxiv": "2610.06481",
-     "openalex": "W7220709587",
-     "url": "https://arxiv.org/abs/2610.06481",
-     "access": "full_text",
-     "locator": "Abstract; Sec 5 (RQ1), Table 1",
-     "finding": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
-     "entailment": "contrary: Shared plans and agreements passed as free-form context go unused and deviations go undetected; only harness-verified contracts helped, and not at matched budget. Mixed: supports the narrowed R2 (checked adherence) while opposing unchecked plans.",
-     "limitations": "Preprint (AWS); code generation; the single agent ends on its own in 97% of runs, so its budget is not exhausted; not music.",
-     "directness": "direct",
-     "music_domain": false,
-     "cache_sha256": "5c9c3a5d5760d35e5963b18af493719a7bd4d98674f6816c508c1b0f77bb9934",
-     "cache_file": "docs/pdf/arxiv-2610.06481.pdf",
-     "revision": 3,
-     "merged_from": "redteam-RP-141",
-     "verified": {
-      "identity": "red-team identity record (OpenAlex W7220709587); title and authors checked on the PDF first page",
-      "hash_match": true,
-      "cache_file": "docs/pdf/arxiv-2610.06481.pdf",
-      "locator_read": true,
-      "date": "2026-12-03",
-      "by": "RP-051"
-     },
-     "status": "merged from red team RP-141, verified",
-     "bearing": "Shared plans and agreements passed as free-form context go unused and deviations go undetected; only harness-verified contracts helped, and not at matched budget. Mixed: supports the narrowed R2 (checked adherence) while opposing unchecked plans."
+     "bearing": "Splitting embodied work across LLM agents without a shared, enforced plan added a coordination burden over one agent.",
+     "lead_fix": "simulated human partner per review-round4-C04"
     },
     {
      "work_key": "arxiv:2601.13295",
@@ -1208,8 +1229,8 @@
      "openalex": "W7125231248",
      "url": "https://arxiv.org/abs/2601.13295",
      "access": "full_text",
-     "locator": "Sec 5-6, Fig. 5",
-     "finding": "In CooperBench's two-agent coding tasks, agents broke commitments and held wrong expectations about their partner's plan even when communication was effective, and communication did not raise success (Sec 5-6, Fig. 5).",
+     "locator": "Abstract; Sec 6 (failure taxonomy)",
+     "finding": "In CooperBench's two-agent coding tasks, agents broke commitments and held wrong expectations about their partner's plan even when communication was effective, and communication did not raise success (Sec 6; communication analysis in Sec 5, Fig. 5).",
      "entailment": "contrary: Agents deviate from shared commitments, so a shared plan coordinates only if its adherence is enforced.",
      "limitations": "Coding, not music; preprint; failure taxonomy from trajectories.",
      "directness": "direct",
@@ -1227,7 +1248,8 @@
       "by": "RP-051"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Agents deviate from shared commitments, so a shared plan coordinates only if its adherence is enforced."
+     "bearing": "Agents deviate from shared commitments, so a shared plan coordinates only if its adherence is enforced.",
+     "lead_fix": "locator corrected to Sec 6 per review-round4-C04"
     }
    ],
    "note": "No study tested shared plans for coordinating concurrent parts (tracks); evidence is for sequential plan-to-implementation handoff. Revision 2: ByteComposer removed (confounded); 2 links remain (MetaGPT, Self-collaboration), both from code and not budget-matched.",
@@ -1240,7 +1262,7 @@
      "change": "removed from links: reviewer verdict weak: no ablation isolates the attribute plan; the largest gain comes from adding the trained TunesFormer-Plus generator (Table 5), so the because test fails. Kept as closest_work."
     }
    ],
-   "argument_note": "MetaGPT, Self-collaboration, MapCoder (excluding its planning agent cost 16.7% on average across ablation combinations) and CodePlan (a deterministic planner whose validity checks sit inside its loop) show that a plan consumed downstream improves sequential code realization, and AECP shows the gain survives in teams only when a harness supplies shared findings and checks implementations against recorded interface commitments; Self-Planning (ground-truth plans derived from reference code) and Whole-Song (a music cascade, indirect) are analogues. Conceded: LLM plans are often invalid (GPT-4 about 12% executable autonomously), concurrent planning is weak (47% vs 11%), an error at the planning hub caused 100% system failure against about 10-16% at a leaf, agents broke shared commitments (CooperBench), free-form shared plans left teams below a single agent (AECP), decentralized agents took more steps than one (PARTNR), MAST attributes 36.9% of failures to inter-agent misalignment, and in HMAS one central planner beat plan-primed concurrent agents. The mechanism is therefore the validity and adherence check, not the role split, and every gain came at extra inference cost. MidiGenesis validates MGL and checks locks and revisions, but no study, and no MidiGenesis experiment, tests whether such checks make a plan coordinate parallel music tracks.",
+   "argument_note": "MetaGPT, Self-collaboration, MapCoder (excluding its planning agent cost 16.7% on average across ablations; its plan feeds a test-driven debugging agent) and CodePlan (a deterministic planner with validity checks in its loop) show that a plan consumed downstream improves sequential code realization, and Self-Planning shows that even unchecked, model-written plans raised HumanEval Pass@1 from 48.1% to 60.3%, with ground-truth plans, its upper-bound arm derived from reference code, at 74.4%; Whole-Song (a music cascade) is an indirect analogue. When the plan is shared across separate agents, checking matters: in AECP free-form shared plans left teams below one agent, while harness-checked interface commitments raised the score from 0.471 to 0.521 (+10.6%) at 46% more tokens. Conceded: LLM plans are often invalid (GPT-4 about 12% executable autonomously, though an external verifier helps), concurrent planning is weak (47% vs 11%), an error at the planning hub caused 100% failure against about 10-16% at a leaf (two frameworks), agents broke shared commitments (CooperBench), decentralized agents with a simulated human partner took more steps than one (PARTNR), MAST attributes 32.3% of failures to inter-agent misalignment, and in HMAS one central planner beat plan-primed concurrent agents. Every gain came at extra inference cost, and no study, and no MidiGenesis experiment, tests whether MGL validation and lock and revision checks make a plan coordinate parallel music tracks.",
    "no_direct_search": "No music study tests a plan handed between roles or agents in symbolic or LLM music generation: 6 queries over OpenAlex and Crossref (2 earlier, 4 by RP-051 on 2026-12-03, trail in search-log-C04.jsonl) found ComposerX, ByteComposer and music multi-agent systems without a plan ablation.",
    "redteam_response": {
     "source": "lit/redteam-C04.json (RP-141)",
@@ -1256,8 +1278,11 @@
       "evidence": [
        "arxiv:2603.04474",
        "arxiv:2305.15771",
-       "arxiv:2601.13295"
-      ]
+       "arxiv:2601.13295",
+       "doi:10.1145/3672456",
+       "arxiv:2610.06481"
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): reworded again because 'only when valid and checked' was contradicted by Self-Planning (unchecked model plans 48.1% to 60.3%): plans help, more when correct; shared across separate agents, only harness-checked commitments helped (AECP); invalid plans, hub cascades and broken commitments stay conceded."
      },
      {
       "id": "RT2-02",
@@ -1265,8 +1290,10 @@
       "answer_type": "c",
       "answer": "Conceded: the check is the mechanism. MidiGenesis validates MGL and enforces lock and revision checks, but whether these verify plan adherence across tracks is untested; no X1-X7 run includes a language model.",
       "evidence": [
-       "arxiv:2610.06481"
-      ]
+       "arxiv:2610.06481",
+       "doi:10.1145/3672456"
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): scope narrowed: the check is the mechanism for plans shared across separate agents (AECP: +28.2% over free-form messages with the same plan), not for plans in general, which helped unchecked inside one pipeline (Self-Planning). Whether MidiGenesis's checks verify plan adherence across tracks stays untested."
      },
      {
       "id": "RT2-03",
@@ -1378,7 +1405,7 @@
   {
    "id": "C04-R3",
    "text": "Because independent critics expose inconsistencies.",
-   "revised_text": "Because a separate check that brings information or capability the generator lacks, above all a sound external signal (tests, verifiers or deterministic analyzers), or a stronger or specially trained critic, can expose errors the generator misses; same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own family's outputs.",
+   "revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics trained for critique help human reviewers (CriticGPT); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs.",
    "status": "narrowed",
    "links": [
     {
@@ -1395,12 +1422,13 @@
      "access": "full_text",
      "locator": "Sec 4.2, Fig. 5; Sec 1 contributions",
      "finding": "Replacing a model's own repair feedback with feedback from a stronger separate model made repair beat both the i.i.d. sampling baseline and self-repair at all budgets; human feedback raised repaired-program pass rate from 33.3% to 52.6%.",
-     "entailment": "An independent, more capable critic exposed errors the generator could not find itself.",
+     "entailment": "A separate, more capable critic exposed errors the generator could not find itself when its feedback was grounded in failing unit-test output from the execution environment (Fig. 1; Sec 3), so the gain rests on an external signal plus a stronger explainer, not on a stronger LLM critic alone.",
      "context": "Python program synthesis (APPS, HumanEval) with GPT-3.5, GPT-4, Code Llama.",
      "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
      "directness": "direct",
      "counterevidence": "Self-repair with the same model was often no better than resampling at equal budget (Sec 4.1).",
-     "cache_sha256": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f"
+     "cache_sha256": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f",
+     "lead_fix": "entailment qualified: feedback written from unit-test error messages (Fig. 1, Sec 3; docs/pdf/arxiv-2306.09896.pdf sha256 bbf89da9... matches), per review-round4-C04 reasons C04-R3"
     },
     {
      "work_key": "arxiv:2402.08115",
@@ -1673,8 +1701,8 @@
      "url": "https://arxiv.org/abs/2502.08788",
      "access": "full_text",
      "locator": "Sec 1, Fig. 1; Sec 3",
-     "finding": "Across 36 scenarios (4 models x 9 benchmarks), none of five multi-agent debate methods won against single-agent chain-of-thought in more than 20% of scenarios, and they fared worse against self-consistency (Sec 1, Fig. 1; Sec 3).",
-     "entailment": "contrary: Other agents' answers in debate add little beyond single-agent prompting, so the 'other agents' answers' arm does not hold.",
+     "finding": "Across 36 scenarios (4 models x 9 benchmarks), none of five multi-agent debate methods won against single-agent chain-of-thought in more than 20% of scenarios, and they fared worse against self-consistency (Sec 1, Fig. 1; Sec 3). Its second finding is that model heterogeneity consistently improves debate: Heter-MAD, in which agents query different models, improved every MAD method tested (Sec 4, Table 4).",
+     "entailment": "contrary (mixed): mixed: debate among copies of one model adds little beyond single-agent chain-of-thought, so the 'other agents' answers' arm is not supported for homogeneous agents; agents drawing on different models consistently helped, which partly supports 'capability the generator lacks'.",
      "limitations": "Preprint; reasoning and knowledge benchmarks; not music.",
      "directness": "direct",
      "music_domain": false,
@@ -1691,7 +1719,8 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Other agents' answers in debate add little beyond single-agent prompting, so the 'other agents' answers' arm does not hold."
+     "bearing": "mixed: debate among copies of one model adds little beyond single-agent chain-of-thought, so the 'other agents' answers' arm is not supported for homogeneous agents; agents drawing on different models consistently helped, which partly supports 'capability the generator lacks'.",
+     "lead_fix": "heterogeneity result added, bearing mixed, per review-round4-C04 contrary_reviews Zhang"
     },
     {
      "work_key": "arxiv:2508.17536",
@@ -1833,8 +1862,8 @@
      "url": "https://arxiv.org/abs/2503.13657",
      "access": "full_text",
      "locator": "Fig. 1; Sec 4",
-     "finding": "In seven open multi-agent systems, task-verification failures were 23.5% of observed failures (incorrect verification 9.1%, no or incomplete verification 8.2%) (Fig. 1).",
-     "entailment": "contrary: Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself.",
+     "finding": "In seven open multi-agent systems, task-verification failures were 23.5% of observed failures, including incorrect verification 9.1% and no or incomplete verification 8.2% (Fig. 1 of v3); adding a high-level task-objective verification step to ChatDev raised ProgramDev success by 15.6% (Sec 4, Appendix H).",
+     "entailment": "contrary: Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself; a better-specified verification step did help, which supports checks that are added and grounded.",
      "limitations": "Failure taxonomy from annotated traces; not music.",
      "directness": "indirect",
      "music_domain": false,
@@ -1851,8 +1880,9 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself.",
-     "also_in": "C04-R2.contrary (inter-agent misalignment)"
+     "bearing": "Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself; a better-specified verification step did help, which supports checks that are added and grounded.",
+     "also_in": "C04-R2.contrary (inter-agent misalignment)",
+     "lead_fix": "\"including\" wording and ChatDev +15.6% verification result per review-round4-C04; same Fig. 1 figure set as C04-R2"
     }
    ],
    "note": "Narrowed to critics with independent information or capability; identical-model critics are weakly supported. Revision 2: ChatDev reviewer link removed (anecdotal, not independent); Stechly et al. added (sound external verifier vs self-critique).",
@@ -1885,11 +1915,11 @@
      "counterevidence": "Huang et al. (ICLR 2024, Sec 4) show debate underperforms self-consistency at an equal number of responses.",
      "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
      "removed_revision": 3,
-     "change": "red team RP-141 (RT3-09, RT3-11; lead rule 4): moved to removed_links with the dropped 'other agents' answers' arm; it was the only support for that arm, used several times more calls than the single-agent baseline, and later larger studies (Huang et al., Smit et al., Zhang et al., Choi et al.) attribute such gains to more samples or voting",
+     "change": "red team RP-141 (RT3-09, RT3-11; lead rule 4): moved to removed_links with the dropped 'other agents' answers' arm; it was the only support for that arm, used several times more calls than the single-agent baseline, and later larger studies (Huang et al., Smit et al., Zhang et al., Choi et al.) attribute such gains to more samples or voting; round 4 (review-round4-C04): dropping the arm is conservative, not forced, because Zhang et al. find that debate among different models consistently helps, so 'other agents' answers' is not refuted for heterogeneous models",
      "status": "removed (red team RP-141)"
     }
    ],
-   "argument_note": "Stechly et al. (a sound external verifier helps while self-critique collapses) and Olausson et al. (stronger-model or human feedback beats self-repair) support critics that bring information the generator lacks, and CriticGPT and Self-critiquing add that critics trained for critique help human reviewers, though prompted ChatGPT also out-caught contractors and same-family self-critique helped refinement; EvalGen and RoCo (a simulator verifier whose reasons, fed back, helped robot agents) are context and analogue only. Conceded: LLM critics, even strong different models, detect real LLM errors at low recall (ReaLMistake), judges favour their own outputs and self-refinement amplifies the bias (Panickssery et al.; Xu et al.), debate gains reduce to voting and rarely beat chain-of-thought (Zhang et al.; Choi et al.; Huang et al.; Smit et al.; Wang et al.), and verification is 23.5% of multi-agent failures (MAST), so the 'other agents' answers' arm and Du et al. are dropped. The reason therefore rests on sound external checks, which in MidiGenesis are deterministic analyzers and lint; LLM critic roles are not claimed to add anything beyond them, which is untested. All of this evidence is from code, text, summarization and robotics; no music critic study was found.",
+   "argument_note": "Stechly et al. (a sound external verifier helps while self-critique collapses) and Olausson et al. (a stronger model's feedback, written from failing unit-test output, beat self-repair) support checks grounded in an external signal, and CriticGPT and Self-critiquing add that critics trained for critique help human reviewers; EvalGen and RoCo are context and analogue only. Conceded: LLM critics, even strong different models, detect real LLM errors at low recall (ReaLMistake), judges favour their own outputs and self-refinement amplifies the bias (Panickssery et al.; Xu et al.), debate gains reduce to voting and rarely beat chain-of-thought (Zhang et al.; Choi et al.; Huang et al.; Smit et al.; Wang et al.), and verification is 23.5% of multi-agent failures (MAST), so the 'other agents' answers' arm and Du et al. are dropped, conservatively, since Zhang et al. also find that debate among different models consistently helps. The kept arm has its own best counter-result and support: MAST's added objective-verification step raised ChatDev success by 15.6%, and the reason rests on sound external checks, which in MidiGenesis are deterministic analyzers and lint; LLM critic roles are not claimed to add anything beyond them, which is untested. All of this evidence is from code, text, summarization and robotics; no music critic study was found.",
    "redteam_response": {
     "source": "lit/redteam-C04.json (RP-141)",
     "verdict": "narrow",
@@ -1903,8 +1933,11 @@
       "answer": "revised_text narrowed to sound external signals or stronger/trained critics, conceding low recall and self-preference of LLM critics.",
       "evidence": [
        "arxiv:2402.08115",
-       "arxiv:2404.03602"
-      ]
+       "arxiv:2404.03602",
+       "arxiv:2306.09896",
+       "arxiv:2407.00215"
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): the 'stronger or specially trained critic' arm is no longer unqualified: Olausson's stronger-model feedback was written from failing-test output (an external signal), CriticGPT and Self-critiquing assist human reviewers, and ReaLMistake (stronger or different LLM critics at low recall) is stated in revised_text."
      },
      {
       "id": "RT3-02",
@@ -2008,7 +2041,8 @@
        "arxiv:2404.13076",
        "doi:10.18653/v1/2024.acl-long.826",
        "arxiv:2503.13657"
-      ]
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): Zhang et al.'s heterogeneity result (debate among different models consistently helps, Sec 4, Table 4) added to the merged finding with a mixed bearing, and the Du et al. removal recorded as conservative rather than forced."
      }
     ]
    }
@@ -2016,7 +2050,7 @@
   {
    "id": "C04-R4",
    "text": "Because explicit scheduling reveals conflicts.",
-   "revised_text": "Because declaring scopes and a schedule before concurrent work exposes and reduces spatial (same-file, same-line) conflicts: a first-turn plan went with roughly half the merge conflicts across 600+ two-agent coding tasks (CooperBench, observational), and one single-author preprint (NP-Bench, 9 scripted scenarios) shows up-front scheduling beating reactive warnings under concurrent contention. Declared scopes do not reveal semantic conflicts (CodeCRDT; STALE in constructed tasks), and avoiding conflicts did not raise task success; evidence is from software development and parallel LLM coding agents, not music.",
+   "revised_text": "Because declaring scopes and a schedule before concurrent work exposes and reduces spatial (same-file, same-line) conflicts: letting two coding agents communicate significantly reduced merge conflicts against a no-communication control, and a first-turn plan went with roughly half the conflicts (CooperBench, 600+ tasks), and one single-author preprint (NP-Bench, 9 scripted scenarios) shows up-front scheduling beating reactive warnings under concurrent contention. Declared scopes do not reveal semantic conflicts (CodeCRDT; STALE in constructed tasks), and avoiding conflicts did not raise task success; evidence is from software development and parallel LLM coding agents, not music.",
    "status": "replaced",
    "links": [
     {
@@ -2193,10 +2227,10 @@
      "openalex": "W7125231248",
      "url": "https://arxiv.org/abs/2601.13295",
      "access": "full_text",
-     "locator": "Sec 5 \"Spatial vs. semantic coordination\", Fig. 5",
-     "finding": "In CooperBench's two-agent coding trajectories, a plan message in the first turn went with roughly half the merge-conflict rate (29.4% vs 51.5%; in 7 of 8 difficulty buckets), and trajectories naming concrete line ranges and files avoided overlapping edits; but the communication tool did not raise cooperation success for any model, and semantic coordination still failed (Sec 5, Fig. 5).",
+     "locator": "Sec 5 \"Communication reduces merge conflicts\" and \"Spatial vs. semantic coordination\", Fig. 5a-b",
+     "finding": "In CooperBench's two-agent coding tasks, a controlled comparison with the communication tool banned ('no comm') showed that communication significantly reduced merge conflicts for Claude Sonnet 4.5, GPT-5, MiniMax M2 and Qwen Instruct (Fig. 5b) while the success difference was not statistically significant (Fig. 5a); observationally, a plan message in the first turn went with roughly half the merge-conflict rate (29.4% vs 51.5%; 7 of 8 difficulty buckets), and trajectories naming concrete line ranges and files avoided overlapping edits (Sec 5).",
      "entailment": "Supports the spatial half only: declaring where each agent edits before concurrent work goes with fewer same-file, same-line conflicts; avoiding those conflicts did not raise task success, and semantic conflicts were not exposed.",
-     "limitations": "Observational analysis of trajectories (first-turn plans were not randomized); coding, not music; preprint; workload-matched two-agent tasks.",
+     "limitations": "The with/without-communication contrast is controlled (tool available vs banned), but what agents said was not; the first-turn-plan contrast is observational (not randomized); coding, not music; preprint; two agents; a merge-free run can still fail semantically (Appendix I).",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "70e02f3c03e3ec9c53e0a6655c7a339ada460b76448b0078a4856ba278c4fb6c",
@@ -2213,7 +2247,8 @@
      },
      "status": "merged from red team RP-141, verified",
      "counterevidence": "Communication did not improve cooperation success (Fig. 5a); Coop success stayed about 30% below Solo (Sec 4).",
-     "counted_for": "spatial half only (observational)"
+     "counted_for": "spatial half only (observational)",
+     "lead_fix": "controlled Fig. 5b result added per review-round4-C04 links C04-R4"
     }
    ],
    "contrary": [
@@ -2304,8 +2339,8 @@
      "url": "https://arxiv.org/abs/1907.06274",
      "access": "full_text",
      "locator": "Sec 1 (summary of results); Sec 5",
-     "finding": "A Random Forest classifier predicting which merge scenarios will conflict reached precision of 0.48 to 0.63 (recall 0.68 to 0.83) across repositories in several programming languages, so early conflict warnings carry many false alarms (Sec 1; Sec 5).",
-     "entailment": "contrary: Early conflict warnings are imprecise, so detection before integration is partial even for textual conflicts.",
+     "finding": "A Random Forest classifier over light-weight Git history features, evaluated on 267,657 merge scenarios from 744 repositories in seven programming languages, predicted conflicting merges at precision 0.48 to 0.63 (recall 0.68 to 0.83), while safe merges were predicted at precision 0.97 to 0.98 (Abstract; Sec 1; Sec 5).",
+     "entailment": "contrary (weak, indirect): History-based conflict predictors are imprecise for conflicting merges, so conflict prediction from history before integration is partial even for textual conflicts; it does not test declared scopes or a schedule.",
      "limitations": "Human developers, textual merge conflicts; read copy arXiv 1907.06274; not LLM agents or music.",
      "directness": "indirect",
      "music_domain": false,
@@ -2322,7 +2357,8 @@
       "by": "RP-053"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Early conflict warnings are imprecise, so detection before integration is partial even for textual conflicts."
+     "bearing": "History-based conflict predictors are imprecise for conflicting merges, so conflict prediction from history before integration is partial even for textual conflicts; it does not test declared scopes or a schedule.",
+     "lead_fix": "bearing narrowed to history-based predictors and 'seven programming languages' restored (Abstract and Sec 1 of the read copy say seven), per review-round4-C04 contrary_reviews Owhadi-Kareshk"
     }
    ],
    "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
@@ -2467,7 +2503,7 @@
      }
     }
    ],
-   "argument_note": "The scheduling mechanism rests on one single-author preprint, NP-Bench, whose up-front schedule of disjoint scopes and merge order beat uncoordinated and reactive arms in 9 hand-constructed scripted scenarios (largely by construction) and in small live cells (K = 3-15) that bundle timing with exact contract information, and on CooperBench, where first-turn plans naming files and line ranges went with about half the merge conflicts (observational). Only the contrast half has further support: Brun et al. (textual conflicts persisted for days), STALE in constructed tasks (a scripted change and one GPT-5.5 agent's patch failed together in 105 of 108 runs while mined pairs interfered in 1 of 834) and, by the same standard, TeamWATCH; HMAS is an analogue only, and RoCo moved to C04-R3. Conceded: the scope is spatial (same-file, same-line) conflicts, not semantic ones (CodeCRDT, at internally inconsistent rates; STALE), avoiding conflicts did not raise task success (CooperBench), early warnings are imprecise (precision 0.48-0.63), on sequential dependencies reactive detection tied the planner, and a randomized study on CooperBench tasks (Wu 2026) could not be verified because only its replication package is open. Scheduling is therefore a precondition for clean parallel integration of declared work, not evidence that separate agents beat one, and no music study tests it; MidiGenesis's revision and lock checks catch stale and locked edits (X4), not semantic cross-track clashes.",
+   "argument_note": "The scheduling mechanism rests on one single-author preprint, NP-Bench, whose up-front schedule of disjoint scopes and merge order beat uncoordinated and reactive arms in 9 hand-constructed scripted scenarios (largely by construction) and in small live cells (K = 3-15) that bundle timing with exact contract information, and on CooperBench, where allowing communication significantly reduced merge conflicts against a no-communication control (Fig. 5b) and first-turn plans naming files and line ranges went with about half the conflicts (observational). Only the contrast half has further support: Brun et al. (textual conflicts persisted for days), STALE in constructed tasks (a scripted change and one GPT-5.5 agent's patch failed together in 105 of 108 runs while mined pairs interfered in 1 of 834) and, by the same standard, TeamWATCH; HMAS is an analogue only, and RoCo moved to C04-R3. Conceded: the scope is spatial (same-file, same-line) conflicts, not semantic ones (CodeCRDT, at internally inconsistent rates; STALE), avoiding conflicts did not raise task success (CooperBench, Fig. 5a), history-based conflict predictors are imprecise for conflicting merges (precision 0.48-0.63; Owhadi-Kareshk et al.), on sequential dependencies reactive detection tied the planner, and a randomized study on CooperBench tasks (Wu 2026) could not be verified because only its replication package is open. Scheduling is therefore a precondition for clean parallel integration of declared work, not evidence that separate agents beat one, and no music study tests it; MidiGenesis's revision and lock checks catch stale and locked edits (X4), not semantic cross-track clashes.",
    "no_direct_search": "No music study tests explicit scheduling or conflict detection among music-generating agents or in collaborative music editing: 6 queries over OpenAlex and Crossref by RP-053 on 2026-12-03 (trail in search-log-C04.jsonl) found only human collaborative-composition studies and music multi-agent systems without a conflict test.",
    "counting": {
     "closure_rule": "FR-001 (lead decision): counted links only",
@@ -2499,8 +2535,9 @@
      "doi:10.1109/esem.2019.8870173 Owhadi-Kareshk et al."
     ],
     "unverified_screening_only": [
-     "doi:10.5281/zenodo.23113537 Wu 2026 (replication package; manuscript not open)"
-    ]
+     "doi:10.5281/zenodo.23113537 Wu 2026 (replication package; manuscript not open; re-check before closure: the only randomized test of R4 on the same benchmark; do not infer a null result from the title)"
+    ],
+    "round4_review": "review-round4-C04: 3 countable (NP-Bench, Brun et al., CooperBench spatial half), 2 direct; CooperBench now cites the controlled Fig. 5b result"
    },
    "redteam_response": {
     "source": "lit/redteam-C04.json (RP-141)",
@@ -2550,7 +2587,8 @@
       "answer": "Verified (hash, abstract) and merged into C04-R4.contrary.",
       "evidence": [
        "doi:10.1109/esem.2019.8870173"
-      ]
+      ],
+      "round4_completion": "Round 4 (review-round4-C04): bearing narrowed from 'early warnings are imprecise' to 'history-based conflict predictors are imprecise for conflicting merges' (Random Forest over Git features; precision 0.48-0.63, safe merges 0.97-0.98; seven languages); weak and indirect for declared scopes."
      },
      {
       "id": "RT4-06",
@@ -2592,7 +2630,7 @@
    }
   }
  ],
- "counterargument": "Strongest (red team RP-141): CooperBench (Khatua et al. 2026, preprint): over 600+ two-agent coding tasks, two agents splitting two features succeeded about 30% less often than one agent doing both at the same workload (about 50% for GPT-5, Claude Sonnet 4.5 and MiniMax M2), and first-turn plans that halved merge conflicts did not raise success. With Tran and Kiela, Kim et al. (mean -0.3% over 260 configurations), OneFlow and single-agent code review, every budget- or workload-matched comparison found matched or favoured one agent on average. Reported multi-agent gains are largely explained by extra inference (more calls, samples and votes) and better prompting rather than by role specialization; in the studies that matched budgets, single strong agents matched or beat multi-agent systems (Tran and Kiela 2026, a preprint; Wang et al. ACL 2024; Huang et al. ICLR 2024 Sec 4; Li et al. TMLR 2024 show accuracy scales with sampled agents alone), although these budget-matched results concern debate and reasoning rather than role specialization. In symbolic music a single GPT-4o agent scored above ComposerX and near CoComposer on all four AudioBox-Aesthetics axes except PC (CoComposer Table 2); this is the strongest in-domain contrary result and belongs in the paper text. Stechly et al. (2024) add that much of the benefit of critique loops comes from a sound verifier plus resampling, not from the critic's content.",
+ "counterargument": "Strongest (red team RP-141): CooperBench (Khatua et al. 2026, preprint): over 600+ two-agent coding tasks, two agents splitting two features succeeded about 30% less often than one agent doing both at the same workload (about 50% for GPT-5, Claude Sonnet 4.5 and MiniMax M2), and first-turn plans that halved merge conflicts did not raise success. With Tran and Kiela, Kim et al. (mean -0.3% over 260 configurations, 95% CI -58.7% to +77.2%, task-dependent), OneFlow and single-agent code review, most budget- or workload-matched comparisons found parity or loss; the exception is AECP, where harness-checked interface commitments put a team 10.6% above one agent at 46% more tokens. Reported multi-agent gains are largely explained by extra inference (more calls, samples and votes) and better prompting rather than by role specialization; in the studies that matched budgets, single strong agents matched or beat multi-agent systems (Tran and Kiela 2026, a preprint; Wang et al. ACL 2024; Huang et al. ICLR 2024 Sec 4; Li et al. TMLR 2024 show accuracy scales with sampled agents alone), although these budget-matched results concern debate and reasoning rather than role specialization. In symbolic music a single GPT-4o agent scored 0.12-0.20 points above ComposerX on all four AudioBox-Aesthetics axes and near CoComposer except on PC (CoComposer Table 2, no variance reported), while ComposerX's own listeners preferred it over single-agent prompting in 57-77% of pairs; this mixed, unmatched in-domain contrast belongs in the paper text. Stechly et al. (2024) add that much of the benefit of critique loops comes from a sound verifier plus resampling, not from the critic's content.",
  "closest_work": [
   {
    "work_key": "doi:10.5281/zenodo.14877425",
@@ -2625,6 +2663,16 @@
   "2026-12-03 RP-051 red-team reconciliation: C04-R2 revised_text reworded so it is true (lead rule 1; red-team RP-141 verdict concede, RT2-01): plans help only when valid and adherence is checked; was: \"Because an explicit upstream plan or specification (analyst/leader/architect output) passed to downstream roles improves downstream task completion at extra inference cost; whether this coordinates parallel music tracks is untested (in one robotics study a central plan helped concurrent LLM agents over unplanned dialogue, but a single central planner did better still).\", from redteam-C04.json",
   "2026-12-03 RP-052 red-team reconciliation: C04-R3 revised_text dropped the \"other agents' answers\" arm (lead rule 4) and narrowed to sound external signals, conceding low recall and self-preference (red team RP-141, RT3-01/RT3-02); was: \"Because a separate critic or verifier that brings information or capability the generator lacks (a stronger model, other agents' answers, or tool feedback) can expose errors; same-model critics without such information often do not.\", from redteam-C04.json",
   "2026-12-03 RP-053 red-team reconciliation: C04-R4 revised_text limited to spatial conflicts, conceding semantic conflicts and unchanged task success (lead rule 4; red team RP-141 RT4-01/RT4-02/RT4-07); was: \"Because explicitly scheduling concurrent work (declared scopes, dependencies and merge order) exposes potential conflicts before or as they arise, whereas conflicts left to integration persist unseen and surface late in constructed tasks; evidence is from software development and parallel LLM coding agents, not music.\", from redteam-C04.json",
-  "2026-12-03 RP-050 red-team reconciliation: counterargument now leads with CooperBench and the five matched comparisons (CL-02), from redteam-C04.json"
+  "2026-12-03 RP-050 red-team reconciliation: counterargument now leads with CooperBench and the five matched comparisons (CL-02), from redteam-C04.json",
+  "2026-12-03 RP-050 round-4 review: revised_claim restructured (lead decision 1): surviving mechanisms as the head, matched-budget concession as qualifier; \"every comparison found\" and \"on average\" replaced by \"most comparisons found parity or loss\" with Kim et al. CI and task dependence and AECP as the named exception; music contrast stated both ways (ComposerX 57-77% listener preference; CoComposer 0.12-0.20, no variance), from review-round4-C04.json",
+  "2026-12-03 RP-050 round-4 review: counterargument no longer says \"every ... comparison found\"; AECP named as the exception; music contrast stated both ways, from review-round4-C04.json",
+  "2026-12-03 RP-050 round-4 review: C04-R1.argument_note states the ComposerX listener preference beside the CoComposer margins and names AECP as the exception, from review-round4-C04.json",
+  "2026-12-03 RP-051 round-4 review: C04-R2.revised_text no longer says plans help \"only when valid and checked\" (contradicted by Self-Planning, unchecked plans 48.1% to 60.3%); plans help, more when correct; shared across agents, only harness-checked commitments helped (AECP) (lead decision 4), from review-round4-C04.json",
+  "2026-12-03 RP-051 round-4 review: AECP moved from C04-R2.contrary to C04-R2.links (mixed bearing, 46% more tokens stated) and named as the exception in revised_claim (lead decision 2), from review-round4-C04.json",
+  "2026-12-03 RP-051 round-4 review: C04-R2.argument_note: Self-Planning described by its main arm (model-written unchecked plans; ground-truth plans only the upper bound), AECP as support for checked shared plans, MAST 32.3% from Fig. 1, from review-round4-C04.json",
+  "2026-12-03 RP-052 round-4 review: C04-R3.revised_text drops the unqualified \"or a stronger or specially trained critic\" arm: Olausson's stronger-model feedback was test-grounded, CriticGPT helps human reviewers, ReaLMistake opposes stronger LLM critics, from review-round4-C04.json",
+  "2026-12-03 RP-052 round-4 review: C04-R3.argument_note adds Zhang et al. heterogeneity, the MAST ChatDev verification result and the test-grounded Olausson feedback, from review-round4-C04.json",
+  "2026-12-03 RP-053 round-4 review: C04-R4.revised_text cites CooperBench's controlled with/without-communication result (Fig. 5b) so the support is not only observational, from review-round4-C04.json",
+  "2026-12-03 RP-053 round-4 review: C04-R4.argument_note names the history-based predictor mechanism (Owhadi-Kareshk) and adds CooperBench Fig. 5b, from review-round4-C04.json"
  ]
 }
