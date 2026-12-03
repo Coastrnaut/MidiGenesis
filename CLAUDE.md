@@ -83,6 +83,19 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
 
+## Research lead (owner, 2026-12-02)
+- A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)
+  uses MidiGenesis to make strong songs and albums as MIDI. It develops strategies and plans for engineering to
+  implement, including the full-song and album production strategy with Claude and Qwen.
+- Research never implements product changes (no src/, CMake, presets, tests, specs or MG IDs). It runs the existing
+  binaries, writes measuring scripts, MGL test songs, listening sets and write-ups under `docs/lab/` (large audio in
+  the gitignored `out/`), and sends proposals with evidence and acceptance criteria to the engineering session.
+  Proposals stay backlog until the owner starts the next round.
+- Research uses parallel subagents for independent experiments, commits and pushes its docs per task, spends no
+  provider budget without a new owner-approved cap, and leaves in-flight engineering files and LM Studio runs alone.
+- Blind A/B listening: randomized order, answer key kept outside the listening folder, metrics treated as guards
+  rather than quality judgements.
+
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
 `.autonomy/checkpoints/*.md`, `git log`, then continue that feature.
