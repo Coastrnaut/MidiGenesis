@@ -1,0 +1,27 @@
+binary: C:build\windows-msvc\Release\midigenesis.exe
+| engine | params | snap | runs | errors | CT mean | CT min song | rec. mean | rec. min run | relative guard | max consecutive copies | bar copies | longest repeat (bars) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| phrase_sentence | defaults | 0 | 12 | 0 | 0.499 | 0.448 | 0.702 | 0.604 | - | 0 | 0.530 | 2.3 |
+| phrase_sentence | defaults | 1 | 12 | 0 | 0.941 | 0.871 | 0.868 | 0.805 | 0.868 vs 0.682 (ok) | 0 | 0.654 | 9.0 |
+| phrase_sentence | unit_bars 1 | 0 | 12 | 0 | 0.497 | 0.406 | 0.532 | 0.476 | - | 2 | 0.500 | 5.0 |
+| phrase_sentence | unit_bars 1 | 1 | 12 | 0 | 0.985 | 0.964 | 0.915 | 0.853 | 0.915 vs 0.512 (ok) | 2 | 0.783 | 8.3 |
+| phrase_sentence | unit_bars 3 | 0 | 12 | 0 | 0.494 | 0.443 | 0.645 | 0.559 | - | 0 | 0.409 | 3.3 |
+| phrase_sentence | unit_bars 3 | 1 | 12 | 0 | 0.897 | 0.854 | 0.612 | 0.431 | 0.612 vs 0.625 (MISS) | 0 | 0.416 | 4.2 |
+| phrase_sentence | unit_bars 4 | 0 | 12 | 0 | 0.542 | 0.493 | 0.786 | 0.725 | - | 1 | 0.504 | 4.3 |
+| phrase_sentence | unit_bars 4 | 1 | 12 | 0 | 0.978 | 0.966 | 0.752 | 0.676 | 0.752 vs 0.766 (MISS) | 0 | 0.525 | 4.3 |
+| phrase_compound_period | defaults | 0 | 12 | 0 | 0.523 | 0.411 | 0.808 | 0.702 | - | 0 | 0.645 | 7.5 |
+| phrase_compound_period | defaults | 1 | 12 | 0 | 0.928 | 0.802 | 0.824 | 0.764 | 0.824 vs 0.788 (ok) | 0 | 0.639 | 7.0 |
+
+SC-006 (phrase_sentence, defaults, chord_snap 1):
+  CT mean >= 0.85: met
+  CT every song >= 0.82: met
+  recurrence mean >= 0.75: met
+  recurrence every run >= 0.70: met
+  snap-on recurrence >= snap-off - 0.02: met
+  max consecutive bar copies <= 1: met
+  unit_bars 4 CT >= 0.85 and recurrence >= 0.7: met
+  no compile errors: met
+
+snap-off projects (notes of every track) vs baseline C:out\mg621-baseline\midigenesis.exe: 72 of 72 identical
+
+verdict: SC-006 met

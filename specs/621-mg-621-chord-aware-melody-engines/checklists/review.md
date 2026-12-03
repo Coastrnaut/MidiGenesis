@@ -54,6 +54,23 @@ implementation is done. Generated items are left unchecked; `/speckit-implement`
 - [ ] CHK025 - Is the predecessor (MG-620) divergence and the shared MGL files with MG-615/MG-619 recorded? [Dependency, Spec §Assumptions]
 - [ ] CHK026 - Is the deferred half-cadence pitch choice (research P2 part 1) recorded as a non-goal? [Assumption, Spec §Non-goals]
 
+
+## Amendment 2026-12-03: sentence redesign under chord_snap (US6, FR-014..FR-018, SC-006)
+
+- [ ] CHK027 - Is the scope in which the basic idea is reused (one engine call, i.e. one track section) stated unambiguously, including direct callers without a shared theme? [Clarity, Spec §FR-014, §Clarifications 2026-12-03]
+- [ ] CHK028 - Is the fragment length (first half of the basic idea) and the handling of a cadential body longer than half a unit specified? [Completeness, Spec §FR-015]
+- [ ] CHK029 - Are the candidate shifts (exact range, scale requirement, scale-step range, register) and the full tie-break order specified so that the choice is deterministic? [Clarity, Spec §FR-016]
+- [ ] CHK030 - Is "the same pitches as the fragment before it" defined for fragments of different lengths, and is the fallback when no shift remains specified? [Edge Case, Spec §FR-017, §Edge Cases]
+- [ ] CHK031 - Are all six SC-006 thresholds stated with their aggregation (mean of 12 runs, per-song mean of seeds, every run) and measurement method? [Measurability, Spec §SC-006]
+- [ ] CHK032 - Is "consecutive bar copy" defined precisely enough (pitches, onsets within the bar, durations) to be measured the same way by engineering and research? [Clarity, Spec §Clarifications 2026-12-03]
+- [ ] CHK033 - Is the conflict between FR-002 (timing unchanged under snap) and the redesign (later sentences reuse the first rhythm) resolved explicitly? [Conflict, Spec §FR-002, §FR-014]
+- [ ] CHK034 - Is the owner's direction quoted and the research proposal cited as the source of the acceptance numbers? [Traceability, Spec §Amendment, §US6]
+- [ ] CHK035 - Are the structures that take the redesign (sentence, compound period) and those that keep the D8 behaviour listed? [Completeness, Spec §FR-018, §Clarifications]
+- [ ] CHK036 - Is snap-off byte identity (and unchanged values for the other four engines) stated as a requirement rather than an assumption? [Consistency, Spec §FR-018, §SC-006, §FR-003]
+- [ ] CHK037 - Is cross-section reuse recorded as a non-goal with its follow-up condition (own opt-in parameter)? [Scope, Spec §Non-goals]
+- [ ] CHK038 - Are unit_bars values other than 2 and 4 (1 and 3) covered by edge-case requirements even though they have no numeric acceptance? [Coverage, Spec §Edge Cases]
+- [ ] CHK039 - Is it stated that the measures are symbolic guards and no listening claim is made for the redesign? [Assumption, Spec §Non-goals]
+
 ## Notes
 
 - Reviewer-owned; all items unchecked for the lead.
