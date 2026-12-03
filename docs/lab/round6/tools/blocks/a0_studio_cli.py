@@ -264,7 +264,7 @@ F(63, "Provider, consent and budget commands (offline default, mock and replay)"
    ("Where is consent stored?", "In the workspace's existing consent record (src/ai/consent_policy.cpp semantics); "
     "never in a CLI config file; no credentials in the workspace."),
    ("Replay input?", "An R6-106 cassette (SessionAudit records plus provenance) read through auditFromJson and served "
-    "by ReplayProvider in strict mode; a request-hash miss is a provider failure (exit 10, `replay.mismatch`), never a "
+    "by ReplayProvider in strict mode; a request-hash miss is a provider failure (exit 10, `replay.diverged`), never a "
     "fallback; `redactionAltered` is carried in the output."), EXIT_Q],
   PLAN_CORE + " Provider objects come from the existing Qt-free ScriptedModelProvider (behind the R6-032 decorator) and "
   "ReplayProvider (strict mode, R6-107) wrapped by BudgetedProvider (include/midigenesis/ai/budget.h); no new "

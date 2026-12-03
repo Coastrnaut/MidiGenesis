@@ -24,6 +24,11 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
    result; transcripts are off (`include/midigenesis/workspace/transcripts.h:40`, `src/workspace/transcripts.cpp:64`).
    C09's wording matches the code; C20 should say "hashes and musical results recorded; full prompts and replies only
    with opt-in transcripts".
+   Status: fixed on main at 71c309d2 (2026-12-03): `kAuditRecordFields` and `kAuditTranscriptFields`
+   (`include/midigenesis/ai/audit.h`) list the exact default and opt-in transcript fields, documented in
+   `docs/guides/privacy-security.md` ("Recorded fields") and checked by CTest `docs.audit_fields`; the paper now says
+   LLM calls are recorded by default as hashes and musical results, text only with opt-in transcripts (manuscript
+   Sections 3.4 and 5.1, node C20 qualifiers).
 5. **C16 "style/tempo ranges are soft":** the genre specialist checks tempo against the preset range with a 0.01 BPM
    tolerance and proposes a clamp (`src/orchestration/genre_specialist.cpp:66`, `:192`, `:525`). The AI layer warns
    only beyond +-10% (`src/ai/ai.cpp:343-347`). State the inconsistency or wait for the fix. [T7/T12]
@@ -61,6 +66,9 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     item compares the requested key with the composition's declared key (`analysis.cpp:569-571`; the estimate is shown
     but not scored). An accepted LLM plan's TEMPO and METER replace the brief's without comparison
     (`src/orchestration/llm_song_plan.cpp:414-421`). [T2]
+    Status: key part fixed on main at 5133b933 (2026-12-03): `promptAdherence` shows a notes-only key estimate
+    (`estimateKey` with `KeyEvidence::NotesOnly`) and still scores the declared key; the test-tools-only reach and the
+    TEMPO/METER replacement are unchanged.
 12. **C06 revision loop:** the shipped loop's reviser is deterministic seeded regeneration
     (`src/orchestration/revision_specialist.cpp:192-199`); its check is distance from the song's own median
     (`src/analysis/localization.cpp:136-147`), not a brief constraint; the critic receives brief constraints but does
@@ -91,6 +99,15 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     is kept (`include/midigenesis/qt/llm.h:117`, `include/midigenesis/qt/provider_factory.h:178`), not persisted. The
     paper now says latency is unrecorded (node C11; manuscript Section 3.4). Code-side option: record per-call
     duration in the audit. [T9]
+    Status: fixed on main at 71c309d2 (2026-12-03): audit format 2 records each call's latency (`latency_ms`, steady
+    clock around the call in `RecordingProvider::send`) and the provider's stop reason (`stop_reason_raw`); the
+    pinned build's developer wire log (`tests/tools/real_validation.cpp`) already held `wall_ms` and `stop_reason`
+    per call, which the paper now states (manuscript Section 3.4, node C11 qualifiers).
+    Replay correction (2026-12-03, not an item of this list): the core `ReplayProvider` (`src/ai/audit.cpp`) has
+    refused a request whose hash differs from the recorded one with `replay.diverged` since 29120a86 (MG-180, before
+    the pinned build 6e97dd06); the order-only replay was the real-run checkpoint replay in
+    `tests/tools/real_validation.cpp`, which since 71c309d2 stores the request hash and refuses a mismatch with
+    `real.replay_diverged`. No paper sentence said the core replay matched by order.
 19. **C11-R2 "empirical probes":** capability checks use declared per-provider capabilities
     (`src/ai/provider.cpp:184-187`), the provider's model list (`src/ai/claude_connect.cpp:175`) and a documented Claude
     capability table (`src/ai/model_parameters.cpp:94-123`); `src/ai` runs no capability probe. The paper now says no
@@ -129,6 +146,10 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     weighting; nodes C01 and C17 say "declared key". Code side: a note-only estimate (or report both, with and
     without the chord-map weight) and section-local chords [R6-177]; measure estimator accuracy and chord-map
     circularity on labelled fixtures [R6-180, E52].
+    Status: fixed on main at 5133b933 (fix d3e43efc, 2026-12-03): `estimateKey` takes `KeyEvidence::NotesOnly` (the
+    default still applies the 1.25 final-chord weight), and `section.key_estimate` uses only the section's own chords
+    with NotesOnly; manuscript Section 7.1 now states the pinned-build behaviour and the fix. Estimator accuracy
+    [R6-180, E52] remains open.
 23. **MGL grammar contract coverage** (no paper sentence depends on it): the lexer accepts 53 keywords
     (`src/mgl/lexer.cpp:16-22`). The MG-149 EBNF contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`)
     names 32 of them; the other 21 (ARTICULATION, BEND, CADENCE, CC, CLEAR, DENSITY, IN, INSTRUMENT, INTERVALS, LENGTH,
@@ -150,3 +171,5 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).
 - C01-R3 and C01-R4 still lack their own blind red team.
+
+Note 2026-12-03 (Round 6 plan): R6-107 had assumed the shipped ReplayProvider replays by order without a request check. It already refuses a request-hash mismatch (`replay.diverged`, 29120a86, before the pinned build). R6-107 is renamed "Hash-keyed cassette mode for the existing ReplayProvider" and reuses `replay.diverged` instead of a new `replay.mismatch` code.

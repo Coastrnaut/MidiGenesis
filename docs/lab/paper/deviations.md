@@ -131,3 +131,9 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     are unchanged. The link records carry the new hash, with the old one kept as `cache_sha256_previous`; verdicts and
     directness are unchanged (`lit/review-round6-C13.json`, `lit/review-round8-C14.json`,
     `lit/review-round10-C03.json`).
+21. **2026-12-03, latency statement narrowed (wording correction; no result changed).** Section 3.4 said per-call
+    latency was not recorded. That held for the product audit of the pinned build (6e97dd06; `AuditRecord`,
+    `AttemptRecord` in `include/midigenesis/ai/audit.h`), but the validation tool's developer wire log
+    (`tests/tools/real_validation.cpp`) already recorded `wall_ms` and `stop_reason` per call. Section 3.4 now names
+    both, and adds that audit format 2 records `latency_ms` and `stop_reason_raw` since 71c309d2. No latency figure is
+    reported or used in any claim, so no verdict or count changes.
