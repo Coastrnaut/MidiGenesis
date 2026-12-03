@@ -112,3 +112,8 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 - [X] T039 Add the search-and-replace parse 89% / apply 75% rates (Sec 5.1) to the Tao finding per review-round5-C05 fixes_needed 5 (partial)
 - [X] T040 Replace stale "awaiting re-review" for Tao (link review_status, argument_note, RT2-10: R2 now 4 counted, 2 direct) and record the R2 contrary review outcomes, per review-round5-C05 fixes_needed 3 (contradicts)
 - [X] T041 Record that the optional source_url pin to abs/2609.38257v1 is not applied (lead brief forbids source_url changes) in the claim-level review_response, per review-round5-C05 fixes_needed 7 (partial) — pin not applied (lead rule: never change source_url); recorded as RV5-07
+
+## Phase 12: Convergence
+
+- [X] T042 Pin the Tao et al. link source_url to https://arxiv.org/pdf/2609.38257v1 after checking its sha256 equals cache_sha256 (cache unchanged) in docs/lab/paper/lit/C05.json, with a wording_log entry, per review-round6-C05 fixes_needed 5 and FR-002 (partial)
+- [X] T043 Soften "instead of corrupting the file" in the C05-R2 argument_note to what Sec 5.1 states (anchor failures distinct from Python syntax errors), with a wording_log entry, per review-round6-C05 fixes_needed 7 and FR-006 (partial)

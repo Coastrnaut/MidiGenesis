@@ -97,3 +97,8 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 - [X] T028 Update argument-nodes/C05.md per review-round5-C05 node_review: counts 3/1, 4/2, 5/4, 4/4; Tao et al. added to the R2 warrant and Done Is Not Correct to the R3 warrant; remove "(pending re-review)"; Check line names review-round5-C05; body <= 275 words per FR-001/FR-006/FR-010 (contradicts) — body 269 words (six field lines incl. markup; heading and Check excluded, as rounds 3-4)
 - [X] T029 Update gaps (Tao with unmatched recipes, counted indirect; Done Is Not Correct counted under R3) and optionally the revised_claim bounded-edit clause (SWE-bench plus one diffusion-model comparison with unmatched recipes), each with a wording_log entry, per review-round5-C05 fixes_needed 3 and 8 (partial)
 - [X] T030 Add a claim-level review_response answering every review-round5-C05 fixes_needed item, badly_answered and stale red-team response with answer_type a/b/c/d per review-round5-C05 redteam_response_review (missing)
+
+## Phase 11: Convergence
+
+- [X] T031 Add claim-level review_response items RV6-01..RV6-08 in docs/lab/paper/lit/C05.json answering review-round6-C05 fixes_needed 1-7 and the partial caveat (OpenAlex identity pending, counts not re-simulated) with answer_type a/b/c/d per FR-003 (missing)
+- [X] T032 Update the Check line of argument-nodes/C05.md to name review-round6-C05 and confirm the node body quotes none of the corrected figures; recount body words (<= 275, same rule as rounds 3-5) per FR-006/FR-010 (partial) — body 269 words (lines 2-8, heading and Check excluded, as rounds 3-5)
