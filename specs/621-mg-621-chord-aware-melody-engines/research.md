@@ -49,3 +49,22 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
   (about five octaves) consecutive eighth notes move several degrees.
 - **Decision**: opt-in `span` (scale degrees covered by the contour, centred in the register).
 - **Alternatives**: a max-step clamp (lags the contour and fights the chord snap).
+
+## D7 - Snap consistency per motif instance (lead follow-up, one attempt)
+- **Question**: can motif_sequence_up and phrase_sentence keep motif recurrence >= 0.7 with `chord_snap = 1` at their
+  defaults if each repeated cell is adjusted as a whole?
+- **Attempt**: before the note snap, each bar (one motif instance) moved as a whole by the one chromatic shift (within
+  a fifth) that keeps every note in the scale and the register and puts the most strong-beat notes on chord tones;
+  a whole-cell shift keeps the cell's internal interval 4-grams.
+- **Measured** (lab songs, 4 x seeds 1-3, strong-beat chord tones / motif recurrence, gram-aware note snap -> with cell
+  shift): antecedent_consequent 1.0/0.956 -> 1.0/0.946; motif_interpolation 1.0/0.923 -> 1.0/0.912;
+  motif_interval_contraction 1.0/0.904 -> 1.0/0.890; motif_sequence_up 1.0/0.615 -> 1.0/0.525; phrase_sentence
+  1.0/0.286 -> 1.0/0.262; at length 3 / unit_bars 4: 0.725 -> 0.593 and 0.730 -> 0.711.
+- **Reason it fails**: the engines' cells do not align with bars (a sequence step is shorter than a bar and the
+  sentence's units span bars), so a per-bar shift breaks the interval at every bar line and moves differently shifted
+  copies of the same cell apart; the shifts differ from bar to bar because the chords differ, so the copies stop
+  matching. Recurrence fell for every engine.
+- **Decision**: kept the gram-aware note snap (best measured). At defaults motif_sequence_up (0.615) and
+  phrase_sentence (0.286) stay below 0.7; at `length = 3` and `unit_bars = 4` they reach 0.725 and 0.730. A real fix
+  needs the snap inside the engines (snap the source motif against each target chord before it is repeated), which is
+  a per-engine change left as a follow-up proposal.

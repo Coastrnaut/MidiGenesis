@@ -1,1306 +1,513 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
-        Start  577: governance.ledger_validator
-        Start  648: governance.handoff_negative
-        Start  703: catalog.discovery_lab
-        Start  766: cli.mgl_compile_a
-        Start  767: cli.mgl_compile_b
-        Start  764: cli.mgl_format_out
-        Start  785: cli.mgl_schema_out
-        Start  786: cli.mgl_examples_out
-  1/206 Test  #703: catalog.discovery_lab ...........................   Passed    0.61 sec
-        Start  793: cli.mgl_coverage_out
-  2/206 Test  #764: cli.mgl_format_out ..............................   Passed    0.50 sec
-  3/206 Test  #786: cli.mgl_examples_out ............................   Passed    0.46 sec
-        Start  797: cli.mgl_corpus_song_a
-        Start  798: cli.mgl_corpus_song_b
-  4/206 Test  #785: cli.mgl_schema_out ..............................   Passed    0.51 sec
-  5/206 Test  #766: cli.mgl_compile_a ...............................   Passed    0.68 sec
-  6/206 Test  #767: cli.mgl_compile_b ...............................   Passed    0.54 sec
-        Start  771: cli.mgl_decompile_midi
-        Start  827: governance.quality_gate
-        Start  642: governance.final_reconcile_round4_negative
-  7/206 Test  #793: cli.mgl_coverage_out ............................   Passed    0.37 sec
-        Start  614: governance.round5_migration
-  8/206 Test  #771: cli.mgl_decompile_midi ..........................   Passed    0.33 sec
-        Start  611: governance.round4_migration
-  9/206 Test  #797: cli.mgl_corpus_song_a ...........................   Passed    0.48 sec
-        Start  609: governance.round3_migration
- 10/206 Test  #798: cli.mgl_corpus_song_b ...........................   Passed    0.47 sec
-        Start  705: catalog.cli_reachability
- 11/206 Test  #648: governance.handoff_negative .....................***Failed  Required regular expression not found. Regex=[handoff selftest: all [0-9]+ defects detected
-] 14.40 sec
-handoff selftest: 1 of 28 defects missed:
-  round 4 open item dropped (expected H10; got [])
-
-        Start  579: governance.distribution
- 12/206 Test  #577: governance.ledger_validator .....................***Failed   18.07 sec
-test_divergence_note_allows_independent_work (__main__.LedgerValidatorTest.test_divergence_note_allows_independent_work) ... ok
-test_pristine_valid (__main__.LedgerValidatorTest.test_pristine_valid) ... ok
-test_real_updated_evidence_replaces_same_path_entry (__main__.LedgerValidatorTest.test_real_updated_evidence_replaces_same_path_entry) ... ok
-test_rejects_blocked_without_blocker (__main__.LedgerValidatorTest.test_rejects_blocked_without_blocker) ... ok
-test_rejects_failed_check (__main__.LedgerValidatorTest.test_rejects_failed_check) ... ok
-test_rejects_fake_pass_without_checks (__main__.LedgerValidatorTest.test_rejects_fake_pass_without_checks) ... ok
-test_rejects_missing_evidence (__main__.LedgerValidatorTest.test_rejects_missing_evidence) ... ok
-test_rejects_missing_ids (__main__.LedgerValidatorTest.test_rejects_missing_ids) ... ok
-test_rejects_mock_only_pass (__main__.LedgerValidatorTest.test_rejects_mock_only_pass) ... ok
-test_rejects_real_validation_pass_with_mock (__main__.LedgerValidatorTest.test_rejects_real_validation_pass_with_mock) ... ok
-test_rejects_skipped_dependency (__main__.LedgerValidatorTest.test_rejects_skipped_dependency) ... ok
-test_rejects_stale_or_unknown_source (__main__.LedgerValidatorTest.test_rejects_stale_or_unknown_source) ... ok
-test_rejects_tampered_evidence (__main__.LedgerValidatorTest.test_rejects_tampered_evidence) ... ok
-test_round3_dependency_and_new_pending_ids (__main__.LedgerValidatorTest.test_round3_dependency_and_new_pending_ids) ... FAIL
-test_set_refuses_and_preserves_state (__main__.LedgerValidatorTest.test_set_refuses_and_preserves_state) ... ok
-test_valid_pass_chain (__main__.LedgerValidatorTest.test_valid_pass_chain) ... ok
-
-======================================================================
-FAIL: test_round3_dependency_and_new_pending_ids (__main__.LedgerValidatorTest.test_round3_dependency_and_new_pending_ids)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger.py", line 140, in test_round3_dependency_and_new_pending_ids
-    self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, last + 1)])
-AssertionError: Lists differ: ['MG-[6099 chars]-611', 'MG-612', 'MG-613', 'MG-614', 'MG-615',[275 chars]643'] != ['MG-[6099 chars]-611']
-
-First list contains 32 additional elements.
-First extra element 611:
-'MG-612'
-
-Diff is 8400 characters long. Set self.maxDiff to None to see it.
-
-----------------------------------------------------------------------
-Ran 16 tests in 17.303s
-
-FAILED (failures=1)
-
-        Start  581: governance.baseline_negative
- 13/206 Test  #705: catalog.cli_reachability ........................   Passed   47.94 sec
-        Start  595: governance.architecture
- 14/206 Test  #579: governance.distribution .........................   Passed   50.67 sec
-        Start  578: governance.sbom
- 15/206 Test  #609: governance.round3_migration .....................   Passed   69.73 sec
-        Start  657: docs.check
- 16/206 Test  #611: governance.round4_migration .....................   Passed   73.07 sec
-        Start  666: docs.round3_guides_negative
- 17/206 Test  #614: governance.round5_migration .....................   Passed   74.51 sec
-        Start  640: governance.final_reconcile
- 18/206 Test  #642: governance.final_reconcile_round4_negative ......   Passed   93.07 sec
-        Start  584: governance.active_scope
- 19/206 Test  #640: governance.final_reconcile ......................   Passed   18.46 sec
-        Start  633: governance.accessibility_claims
- 20/206 Test  #657: docs.check ......................................   Passed   25.31 sec
-        Start  590: governance.qt_forward_decl
- 21/206 Test  #666: docs.round3_guides_negative .....................   Passed   23.73 sec
-        Start  599: governance.threat_model
- 22/206 Test  #633: governance.accessibility_claims .................   Passed    9.46 sec
-        Start  598: governance.threat_model_negative
- 23/206 Test  #595: governance.architecture .........................   Passed   56.16 sec
-        Start  600: governance.protocol_negative
- 24/206 Test  #584: governance.active_scope .........................   Passed   12.92 sec
-        Start  617: governance.research_register
- 25/206 Test  #590: governance.qt_forward_decl ......................   Passed   11.04 sec
-        Start  594: governance.architecture_negative
- 26/206 Test  #599: governance.threat_model .........................   Passed   15.39 sec
-        Start  667: docs.check_negative
- 27/206 Test  #578: governance.sbom .................................   Passed   48.43 sec
-        Start  692: docs.round4_research_negative
- 28/206 Test  #667: docs.check_negative .............................   Passed    7.20 sec
-        Start  630: governance.evaluation_protocol_negative
- 29/206 Test  #617: governance.research_register ....................   Passed   13.83 sec
-        Start  638: governance.provider_privacy_negative
- 30/206 Test  #594: governance.architecture_negative ................   Passed   13.71 sec
-        Start  606: governance.owner_scripts
- 31/206 Test  #692: docs.round4_research_negative ...................   Passed    7.55 sec
-        Start  701: catalog.semantic_diversity
- 32/206 Test  #598: governance.threat_model_negative ................   Passed   18.26 sec
-        Start  690: docs.guide_facts_negative
- 33/206 Test  #600: governance.protocol_negative ....................   Passed   16.81 sec
-        Start  687: docs.guide_ai_composer
- 34/206 Test  #638: governance.provider_privacy_negative ............   Passed    6.62 sec
-        Start  593: governance.gate_evidence_negative
- 35/206 Test  #687: docs.guide_ai_composer ..........................   Passed    5.20 sec
-        Start  689: docs.guide_developer_architecture
- 36/206 Test  #630: governance.evaluation_protocol_negative .........   Passed    8.15 sec
-        Start  688: docs.guide_privacy_security
- 37/206 Test  #690: docs.guide_facts_negative .......................   Passed    6.96 sec
-        Start  621: governance.research_backlog_negative
- 38/206 Test  #701: catalog.semantic_diversity ......................   Passed    7.97 sec
-        Start  830: governance.offline_probe_negative
- 39/206 Test  #593: governance.gate_evidence_negative ...............   Passed    6.49 sec
-        Start  580: governance.qt_attribution
- 40/206 Test  #689: docs.guide_developer_architecture ...............   Passed    7.31 sec
-        Start  831: governance.evidence_map_negative
- 41/206 Test  #688: docs.guide_privacy_security .....................   Passed    6.30 sec
-        Start  650: governance.release_docs_negative
- 42/206 Test  #606: governance.owner_scripts ........................   Passed   14.08 sec
-        Start  646: governance.release_readiness
- 43/206 Test  #646: governance.release_readiness ....................   Passed    1.05 sec
-        Start  565: governance.screenshot_inventory_selftest
- 44/206 Test  #830: governance.offline_probe_negative ...............   Passed    8.62 sec
-        Start  358: governance.workspace_fault_oracle
- 45/206 Test  #621: governance.research_backlog_negative ............   Passed    9.60 sec
-        Start  583: governance.active_scope_negative
- 46/206 Test  #650: governance.release_docs_negative ................   Passed    5.63 sec
-        Start  644: governance.ia_catalogue_negative
- 47/206 Test  #831: governance.evidence_map_negative ................   Passed    6.10 sec
-        Start  203: test_metric_catalog
- 48/206 Test  #203: test_metric_catalog .............................   Passed    2.70 sec
-        Start  829: governance.offline_probe_selftest
- 49/206 Test  #583: governance.active_scope_negative ................   Passed    5.49 sec
-        Start  604: governance.daw_reaper_reports
- 50/206 Test  #604: governance.daw_reaper_reports ...................   Passed    1.26 sec
-        Start  585: governance.ci_evidence
- 51/206 Test  #358: governance.workspace_fault_oracle ...............   Passed    7.80 sec
-        Start  596: governance.edit_paths_negative
- 52/206 Test  #644: governance.ia_catalogue_negative ................   Passed    5.35 sec
-        Start  232: test_mgl_robustness
- 53/206 Test  #829: governance.offline_probe_selftest ...............   Passed    2.55 sec
-        Start  660: docs.round3_guide_mg574
- 54/206 Test  #580: governance.qt_attribution .......................   Passed   13.31 sec
-        Start  662: docs.panel_reference_negative
- 55/206 Test  #232: test_mgl_robustness .............................   Passed    3.55 sec
-        Start  804: cli.mgl_patch_flow
- 56/206 Test  #660: docs.round3_guide_mg574 .........................   Passed    3.52 sec
-        Start  461: test_mgl_editor
- 57/206 Test  #662: docs.panel_reference_negative ...................   Passed    2.95 sec
-        Start  658: docs.round3_guide_mg572
- 58/206 Test  #565: governance.screenshot_inventory_selftest ........   Passed   14.00 sec
-        Start  601: governance.protocol
- 59/206 Test  #596: governance.edit_paths_negative ..................   Passed    4.68 sec
-        Start  665: docs.round4_guide_mg604
- 60/206 Test  #585: governance.ci_evidence ..........................   Passed    5.24 sec
-        Start  659: docs.round3_guide_mg573
- 61/206 Test  #601: governance.protocol .............................   Passed    1.10 sec
- 62/206 Test  #461: test_mgl_editor .................................   Passed    1.70 sec
- 63/206 Test  #658: docs.round3_guide_mg572 .........................   Passed    1.26 sec
-        Start  564: governance.screenshot_inventory
-        Start  582: governance.baseline_integrity
-        Start  592: governance.gate_evidence
- 64/206 Test  #804: cli.mgl_patch_flow ..............................   Passed    1.86 sec
-        Start  626: governance.workspace_access
- 65/206 Test  #665: docs.round4_guide_mg604 .........................   Passed    1.25 sec
-        Start  460: test_mgl_advanced_panel
- 66/206 Test  #659: docs.round3_guide_mg573 .........................   Passed    1.43 sec
-        Start  620: governance.research_backlog
- 67/206 Test  #564: governance.screenshot_inventory .................   Passed    0.58 sec
-        Start  223: test_mgl_decompiler
- 68/206 Test  #582: governance.baseline_integrity ...................   Passed    0.59 sec
-        Start  625: governance.workspace_envelope_oracle
- 69/206 Test  #592: governance.gate_evidence ........................   Passed    0.71 sec
+        Start  776: cli.mgl_compile_a
+        Start  777: cli.mgl_compile_b
+        Start  774: cli.mgl_format_out
+        Start  811: cli.mgl_corpus_song_a
+        Start  812: cli.mgl_corpus_song_b
+        Start  799: cli.mgl_schema_out
+        Start  800: cli.mgl_examples_out
+        Start  807: cli.mgl_coverage_out
+  1/254 Test  #776: cli.mgl_compile_a ...............................   Passed    0.09 sec
+        Start  793: cli.mgl_gate_d1_compile
+  2/254 Test  #774: cli.mgl_format_out ..............................   Passed    0.08 sec
+        Start  795: cli.mgl_gate_e1_compile
+  3/254 Test  #777: cli.mgl_compile_b ...............................   Passed    0.12 sec
+        Start  781: cli.mgl_decompile_midi
+  4/254 Test  #811: cli.mgl_corpus_song_a ...........................   Passed    0.13 sec
+        Start  841: governance.quality_gate
+  5/254 Test  #799: cli.mgl_schema_out ..............................   Passed    0.12 sec
+        Start  585: governance.baseline_negative
+  6/254 Test  #812: cli.mgl_corpus_song_b ...........................   Passed    0.14 sec
+        Start  646: governance.final_reconcile_round4_negative
+  7/254 Test  #800: cli.mgl_examples_out ............................   Passed    0.14 sec
+        Start  618: governance.round5_migration
+  8/254 Test  #795: cli.mgl_gate_e1_compile .........................   Passed    0.11 sec
+        Start  615: governance.round4_migration
+  9/254 Test  #807: cli.mgl_coverage_out ............................   Passed    0.14 sec
+ 10/254 Test  #781: cli.mgl_decompile_midi ..........................   Passed    0.10 sec
+ 11/254 Test  #793: cli.mgl_gate_d1_compile .........................   Passed    0.13 sec
+        Start  613: governance.round3_migration
+        Start  599: governance.architecture
+        Start  582: governance.sbom
+ 12/254 Test  #582: governance.sbom .................................   Passed   31.73 sec
+        Start  583: governance.distribution
+ 13/254 Test  #599: governance.architecture .........................   Passed   33.05 sec
+        Start  709: catalog.cli_reachability
+ 14/254 Test  #613: governance.round3_migration .....................   Passed   38.65 sec
+        Start  661: docs.check
+ 15/254 Test  #615: governance.round4_migration .....................   Passed   39.36 sec
+        Start  670: docs.round3_guides_negative
+ 16/254 Test  #618: governance.round5_migration .....................   Passed   39.94 sec
+        Start  602: governance.threat_model_negative
+ 17/254 Test  #709: catalog.cli_reachability ........................   Passed    7.02 sec
+        Start  604: governance.protocol_negative
+ 18/254 Test  #646: governance.final_reconcile_round4_negative ......   Passed   42.54 sec
+        Start  603: governance.threat_model
+ 19/254 Test  #670: docs.round3_guides_negative .....................   Passed    8.72 sec
+        Start  644: governance.final_reconcile
+ 20/254 Test  #583: governance.distribution .........................   Passed   16.33 sec
+        Start  588: governance.active_scope
+ 21/254 Test  #604: governance.protocol_negative ....................   Passed    8.19 sec
+        Start  594: governance.qt_forward_decl
+ 22/254 Test  #602: governance.threat_model_negative ................   Passed    8.77 sec
+        Start  621: governance.research_register
+ 23/254 Test  #588: governance.active_scope .........................   Passed    2.23 sec
+        Start  598: governance.architecture_negative
+ 24/254 Test  #661: docs.check ......................................   Passed   12.54 sec
+        Start  637: governance.accessibility_claims
+ 25/254 Test  #644: governance.final_reconcile ......................   Passed    3.86 sec
+        Start  610: governance.owner_scripts
+ 26/254 Test  #603: governance.threat_model .........................   Passed   11.43 sec
+        Start  694: docs.guide_facts_negative
+ 27/254 Test  #637: governance.accessibility_claims .................   Passed    3.40 sec
+        Start  692: docs.guide_privacy_security
+ 28/254 Test  #621: governance.research_register ....................   Passed    6.39 sec
+        Start  584: governance.qt_attribution
+ 29/254 Test  #594: governance.qt_forward_decl ......................   Passed    7.07 sec
+        Start  691: docs.guide_ai_composer
+ 30/254 Test  #598: governance.architecture_negative ................   Passed    5.61 sec
+        Start  652: governance.handoff_negative
+ 31/254 Test  #610: governance.owner_scripts ........................   Passed    4.66 sec
+        Start  705: catalog.semantic_diversity
+ 32/254 Test  #692: docs.guide_privacy_security .....................   Passed    3.19 sec
+        Start  634: governance.evaluation_protocol_negative
+ 33/254 Test  #694: docs.guide_facts_negative .......................   Passed    4.24 sec
+        Start  696: docs.round4_research_negative
+ 34/254 Test  #584: governance.qt_attribution .......................   Passed    3.36 sec
+        Start  693: docs.guide_developer_architecture
+ 35/254 Test  #691: docs.guide_ai_composer ..........................   Passed    3.13 sec
+        Start  671: docs.check_negative
+ 36/254 Test  #652: governance.handoff_negative .....................   Passed    3.76 sec
+        Start  642: governance.provider_privacy_negative
+ 37/254 Test  #671: docs.check_negative .............................   Passed    3.26 sec
+        Start  844: governance.offline_probe_negative
+ 38/254 Test  #696: docs.round4_research_negative ...................   Passed    3.67 sec
+        Start  625: governance.research_backlog_negative
+ 39/254 Test  #634: governance.evaluation_protocol_negative .........   Passed    4.46 sec
+        Start  569: governance.screenshot_inventory_selftest
+ 40/254 Test  #693: docs.guide_developer_architecture ...............   Passed    4.21 sec
+        Start  597: governance.gate_evidence_negative
+ 41/254 Test  #705: catalog.semantic_diversity ......................   Passed    6.22 sec
+        Start  845: governance.evidence_map_negative
+ 42/254 Test  #642: governance.provider_privacy_negative ............   Passed    3.58 sec
+        Start  362: governance.workspace_fault_oracle
+ 43/254 Test  #625: governance.research_backlog_negative ............   Passed    2.18 sec
+        Start  654: governance.release_docs_negative
+ 44/254 Test  #569: governance.screenshot_inventory_selftest ........   Passed    2.02 sec
+        Start  587: governance.active_scope_negative
+ 45/254 Test  #597: governance.gate_evidence_negative ...............   Passed    1.63 sec
+        Start  648: governance.ia_catalogue_negative
+ 46/254 Test  #845: governance.evidence_map_negative ................   Passed    2.18 sec
+        Start  589: governance.ci_evidence
+ 47/254 Test  #648: governance.ia_catalogue_negative ................   Passed    0.96 sec
+        Start  236: test_mgl_robustness
+ 48/254 Test  #587: governance.active_scope_negative ................   Passed    1.06 sec
+        Start  207: test_metric_catalog
+ 49/254 Test  #362: governance.workspace_fault_oracle ...............   Passed    2.52 sec
+        Start  600: governance.edit_paths_negative
+ 50/254 Test  #589: governance.ci_evidence ..........................   Passed    0.79 sec
+        Start  843: governance.offline_probe_selftest
+ 51/254 Test  #654: governance.release_docs_negative ................   Passed    2.00 sec
+        Start  464: test_mgl_advanced_panel
+ 52/254 Test  #844: governance.offline_probe_negative ...............   Passed    4.42 sec
+        Start  664: docs.round3_guide_mg574
+ 53/254 Test  #600: governance.edit_paths_negative ..................   Passed    0.60 sec
+        Start  650: governance.release_readiness
+ 54/254 Test  #236: test_mgl_robustness .............................   Passed    1.17 sec
+        Start   17: mcp.export_musicxml_xsd
+ 55/254 Test  #464: test_mgl_advanced_panel .........................   Passed    0.73 sec
+        Start  465: test_mgl_editor
+ 56/254 Test  #664: docs.round3_guide_mg574 .........................   Passed    0.64 sec
+        Start  666: docs.panel_reference_negative
+ 57/254 Test  #650: governance.release_readiness ....................   Passed    0.43 sec
+        Start  608: governance.daw_reaper_reports
+ 58/254 Test  #207: test_metric_catalog .............................   Passed    1.53 sec
+        Start  818: cli.mgl_patch_flow
+ 59/254 Test  #843: governance.offline_probe_selftest ...............   Passed    1.27 sec
+        Start  663: docs.round3_guide_mg573
+ 60/254 Test  #818: cli.mgl_patch_flow ..............................   Passed    0.22 sec
+        Start  605: governance.protocol
+ 61/254 Test  #666: docs.panel_reference_negative ...................   Passed    0.36 sec
+        Start  662: docs.round3_guide_mg572
+ 62/254 Test  #608: governance.daw_reaper_reports ...................   Passed    0.36 sec
+        Start  669: docs.round4_guide_mg604
+ 63/254 Test  #663: docs.round3_guide_mg573 .........................   Passed    0.42 sec
+        Start  591: governance.keyboard_journey_negative
+ 64/254 Test   #17: mcp.export_musicxml_xsd .........................   Passed    1.13 sec
+        Start  227: test_mgl_decompiler
+ 65/254 Test  #662: docs.round3_guide_mg572 .........................   Passed    0.40 sec
+        Start  647: governance.ia_catalogue
+ 66/254 Test  #605: governance.protocol .............................   Passed    0.49 sec
+        Start  628: governance.workspace_schema_oracle
+ 67/254 Test  #669: docs.round4_guide_mg604 .........................   Passed    0.41 sec
+        Start  712: core.metric_catalog_target
+ 68/254 Test  #712: core.metric_catalog_target ......................   Passed    0.16 sec
         Start    2: core.mgl_standalone
- 70/206 Test  #626: governance.workspace_access .....................   Passed    0.74 sec
-        Start  230: test_mgl_patch
- 71/206 Test  #625: governance.workspace_envelope_oracle ............   Passed    0.45 sec
-        Start  220: test_mgl_compiler
- 72/206 Test  #620: governance.research_backlog .....................   Passed    0.62 sec
-        Start  632: governance.accessibility_review_negative
- 73/206 Test  #223: test_mgl_decompiler .............................   Passed    1.07 sec
-        Start  587: governance.keyboard_journey_negative
- 74/206 Test  #230: test_mgl_patch ..................................   Passed    0.77 sec
-        Start  643: governance.ia_catalogue
- 75/206 Test    #2: core.mgl_standalone .............................   Passed    0.98 sec
-        Start  647: governance.handoff
- 76/206 Test  #220: test_mgl_compiler ...............................   Passed    0.77 sec
-        Start  217: test_mgl_arrangement
- 77/206 Test  #632: governance.accessibility_review_negative ........   Passed    0.82 sec
-        Start  624: governance.workspace_schema_oracle
- 78/206 Test  #647: governance.handoff ..............................   Passed    0.29 sec
-        Start  708: core.metric_catalog_target
- 79/206 Test  #643: governance.ia_catalogue .........................   Passed    1.24 sec
-        Start  225: test_mgl_format
- 80/206 Test  #217: test_mgl_arrangement ............................   Passed    1.06 sec
-        Start  597: governance.edit_paths
- 81/206 Test  #597: governance.edit_paths ...........................   Passed    0.16 sec
-        Start  589: governance.owner_walkthrough_negative
- 82/206 Test  #587: governance.keyboard_journey_negative ............   Passed    1.53 sec
-        Start  691: docs.round4_research_mg583
- 83/206 Test  #691: docs.round4_research_mg583 ......................   Passed    0.15 sec
-        Start  228: test_mgl_motif
- 84/206 Test  #624: governance.workspace_schema_oracle ..............   Passed    1.39 sec
-        Start  221: test_mgl_corpus
- 85/206 Test  #225: test_mgl_format .................................   Passed    0.49 sec
-        Start  138: test_catalog
- 86/206 Test  #708: core.metric_catalog_target ......................   Passed    1.49 sec
-        Start  789: cli.mgl_schema_stdout
- 87/206 Test  #789: cli.mgl_schema_stdout ...........................   Passed    0.13 sec
-        Start   29: mcp.tool_catalog_current
- 88/206 Test  #589: governance.owner_walkthrough_negative ...........   Passed    0.52 sec
-        Start  783: cli.mgl_inspect_with_base
- 89/206 Test  #228: test_mgl_motif ..................................   Passed    0.42 sec
-        Start  832: governance.evidence_map
- 90/206 Test  #138: test_catalog ....................................   Passed    0.31 sec
-        Start  699: catalog.integration
- 91/206 Test  #783: cli.mgl_inspect_with_base .......................   Passed    0.09 sec
-        Start  184: test_mcp_generators
- 92/206 Test   #29: mcp.tool_catalog_current ........................   Passed    0.12 sec
-        Start  784: cli.mgl_revision_missing_project
- 93/206 Test  #460: test_mgl_advanced_panel .........................   Passed    3.72 sec
-        Start  462: test_mgl_workspace
- 94/206 Test  #784: cli.mgl_revision_missing_project ................   Passed    0.10 sec
-        Start  608: governance.baseline_report
- 95/206 Test  #221: test_mgl_corpus .................................   Passed    0.65 sec
-        Start  758: cli.mgl_usage_unknown_subcommand
- 96/206 Test  #608: governance.baseline_report ......................   Passed    0.21 sec
-        Start  374: governance.workspace_sqlite_oracle
- 97/206 Test  #832: governance.evidence_map .........................   Passed    0.36 sec
-        Start  634: governance.accessibility_claims_negative
- 98/206 Test  #699: catalog.integration .............................   Passed    0.36 sec
-        Start  231: test_mgl_preview
- 99/206 Test  #184: test_mcp_generators .............................   Passed    0.39 sec
-        Start  795: cli.mgl_coverage_usage
-100/206 Test  #758: cli.mgl_usage_unknown_subcommand ................   Passed    0.12 sec
-        Start  241: test_mutation_catalog
-101/206 Test  #795: cli.mgl_coverage_usage ..........................   Passed    0.12 sec
-        Start  694: docs.round5_research_negative
-102/206 Test  #462: test_mgl_workspace ..............................   Passed    0.50 sec
-        Start  649: governance.release_docs
-103/206 Test  #634: governance.accessibility_claims_negative ........   Passed    0.29 sec
-        Start  663: docs.round4_scripted_journeys
-104/206 Test  #374: governance.workspace_sqlite_oracle ..............   Passed    0.32 sec
-        Start  704: catalog.discovery_lab_negative
-105/206 Test  #231: test_mgl_preview ................................   Passed    0.30 sec
-        Start  796: cli.mgl_corpus_validate_song
-106/206 Test  #241: test_mutation_catalog ...........................   Passed    0.27 sec
-        Start  664: docs.round4_scripted_journeys_negative
-107/206 Test  #663: docs.round4_scripted_journeys ...................   Passed    0.16 sec
-        Start  591: governance.qt_forward_decl_negative
-108/206 Test  #704: catalog.discovery_lab_negative ..................   Passed    0.15 sec
-109/206 Test  #694: docs.round5_research_negative ...................   Passed    0.28 sec
-        Start  236: test_mgl_transaction
-        Start  227: test_mgl_lexer
-110/206 Test  #796: cli.mgl_corpus_validate_song ....................   Passed    0.17 sec
-        Start  229: test_mgl_parser
-111/206 Test  #649: governance.release_docs .........................   Passed    0.24 sec
-        Start  150: test_crossover_catalog
-112/206 Test  #664: docs.round4_scripted_journeys_negative ..........   Passed    0.19 sec
-        Start  752: cli.mgl_validate_ok
-113/206 Test  #591: governance.qt_forward_decl_negative .............   Passed    0.14 sec
-        Start  792: cli.mgl_examples_unwritable
-114/206 Test  #752: cli.mgl_validate_ok .............................   Passed    0.10 sec
-        Start  636: governance.round4_accessibility_gate_negative
-115/206 Test  #227: test_mgl_lexer ..................................   Passed    0.20 sec
-        Start  234: test_mgl_semantic
-116/206 Test  #792: cli.mgl_examples_unwritable .....................   Passed    0.09 sec
-117/206 Test  #236: test_mgl_transaction ............................   Passed    0.23 sec
-        Start  226: test_mgl_harmony
-        Start  802: cli.mgl_fuzz_bad_iterations
-118/206 Test  #229: test_mgl_parser .................................   Passed    0.25 sec
-        Start  607: governance.owner_scripts_selftest
-119/206 Test  #234: test_mgl_semantic ...............................   Passed    0.09 sec
-        Start  772: cli.mgl_decompile_project
-120/206 Test  #802: cli.mgl_fuzz_bad_iterations .....................   Passed    0.08 sec
-        Start  637: governance.provider_privacy
-121/206 Test  #150: test_crossover_catalog ..........................   Passed    0.29 sec
-        Start  218: test_mgl_ast
-122/206 Test  #772: cli.mgl_decompile_project .......................   Passed    0.11 sec
-123/206 Test  #218: test_mgl_ast ....................................   Passed    0.08 sec
-        Start  588: governance.owner_walkthrough
-        Start  761: cli.mgl_format_check_loose
-124/206 Test  #226: test_mgl_harmony ................................   Passed    0.21 sec
-        Start  586: governance.keyboard_journey
-125/206 Test  #607: governance.owner_scripts_selftest ...............   Passed    0.18 sec
-        Start  988: docs.artwork
-126/206 Test  #636: governance.round4_accessibility_gate_negative ...   Passed    0.29 sec
-        Start  635: governance.round4_accessibility_gate
-127/206 Test  #637: governance.provider_privacy .....................   Passed    0.16 sec
-        Start 1056: docs.online_offer_policy
-128/206 Test  #761: cli.mgl_format_check_loose ......................   Passed    0.09 sec
-        Start  756: cli.mgl_validate_missing_file
-129/206 Test  #588: governance.owner_walkthrough ....................   Passed    0.16 sec
-        Start  661: docs.panel_reference
-130/206 Test  #756: cli.mgl_validate_missing_file ...................   Passed    0.08 sec
-        Start  235: test_mgl_time
-131/206 Test  #586: governance.keyboard_journey .....................   Passed    0.17 sec
-        Start  791: cli.mgl_examples_flag_usage
-132/206 Test #1056: docs.online_offer_policy ........................   Passed    0.14 sec
-        Start  762: cli.mgl_format_json
-133/206 Test  #635: governance.round4_accessibility_gate ............   Passed    0.16 sec
-        Start  801: cli.mgl_fuzz_usage
-134/206 Test  #988: docs.artwork ....................................   Passed    0.21 sec
-        Start  788: cli.mgl_examples_drift
-135/206 Test  #235: test_mgl_time ...................................   Passed    0.09 sec
-        Start  603: governance.owner_review
-136/206 Test  #791: cli.mgl_examples_flag_usage .....................   Passed    0.09 sec
-        Start  502: test_role_catalog_panel
-137/206 Test  #788: cli.mgl_examples_drift ..........................   Passed    0.05 sec
-        Start  787: cli.mgl_schema_drift
-138/206 Test  #762: cli.mgl_format_json .............................   Passed    0.10 sec
-        Start  770: cli.mgl_compile_validates_midi
-139/206 Test  #801: cli.mgl_fuzz_usage ..............................   Passed    0.10 sec
-        Start  732: cli.catalog_describe
-140/206 Test  #661: docs.panel_reference ............................   Passed    0.18 sec
-        Start  622: governance.workspace_adr
-141/206 Test  #787: cli.mgl_schema_drift ............................   Passed    0.05 sec
-        Start  803: cli.mgl_fuzz_missing_input
-142/206 Test  #732: cli.catalog_describe ............................   Passed    0.05 sec
-        Start  773: cli.mgl_validate_decompiled
-143/206 Test  #770: cli.mgl_compile_validates_midi ..................   Passed    0.08 sec
-        Start  774: cli.mgl_decompile_bad_midi
-144/206 Test  #803: cli.mgl_fuzz_missing_input ......................   Passed    0.08 sec
-        Start  765: cli.mgl_format_check_written
-145/206 Test  #502: test_role_catalog_panel .........................   Passed    0.18 sec
-        Start  800: cli.mgl_fuzz_corpus
-146/206 Test  #773: cli.mgl_validate_decompiled .....................   Passed    0.11 sec
-        Start  629: governance.evaluation_protocol
-147/206 Test  #603: governance.owner_review .........................   Passed    0.21 sec
-        Start  631: governance.accessibility_review
-148/206 Test  #774: cli.mgl_decompile_bad_midi ......................   Passed    0.11 sec
-        Start  605: governance.daw_ableton_reports
-149/206 Test  #622: governance.workspace_adr ........................   Passed    0.18 sec
-        Start  779: cli.mgl_compile_unwritable
-150/206 Test  #765: cli.mgl_format_check_written ....................   Passed    0.09 sec
-        Start  781: cli.mgl_inspect_semantic_error
-151/206 Test  #800: cli.mgl_fuzz_corpus .............................   Passed    0.10 sec
-        Start  778: cli.mgl_compile_refused_score
-152/206 Test  #779: cli.mgl_compile_unwritable ......................   Passed    0.12 sec
-153/206 Test  #781: cli.mgl_inspect_semantic_error ..................   Passed    0.11 sec
-        Start  777: cli.mgl_compile_semantic_error
-        Start  763: cli.mgl_format_parse_error
-154/206 Test  #629: governance.evaluation_protocol ..................   Passed    0.19 sec
-155/206 Test  #605: governance.daw_ableton_reports ..................   Passed    0.16 sec
-        Start  222: test_mgl_coverage
-        Start  782: cli.mgl_compile_with_base
-156/206 Test  #631: governance.accessibility_review .................   Passed    0.20 sec
-        Start  780: cli.mgl_inspect
-157/206 Test  #778: cli.mgl_compile_refused_score ...................   Passed    0.14 sec
-        Start  693: docs.round5_research_mg613
-158/206 Test  #777: cli.mgl_compile_semantic_error ..................   Passed    0.09 sec
-        Start  776: cli.mgl_compile_missing_out
-159/206 Test  #763: cli.mgl_format_parse_error ......................   Passed    0.09 sec
-        Start  623: governance.workspace_adr_negative
-160/206 Test  #782: cli.mgl_compile_with_base .......................   Passed    0.09 sec
-        Start  200: test_melody_search
-161/206 Test  #780: cli.mgl_inspect .................................   Passed    0.09 sec
-        Start  790: cli.mgl_schema_usage
-162/206 Test  #776: cli.mgl_compile_missing_out .....................   Passed    0.07 sec
-        Start  760: cli.mgl_format_check_canonical
-163/206 Test  #222: test_mgl_coverage ...............................   Passed    0.16 sec
-        Start  759: cli.mgl_usage_unknown_option
-164/206 Test  #790: cli.mgl_schema_usage ............................   Passed    0.07 sec
-        Start  161: test_generators
-165/206 Test  #693: docs.round5_research_mg613 ......................   Passed    0.17 sec
-        Start  178: test_mcp_catalog
-166/206 Test  #760: cli.mgl_format_check_canonical ..................   Passed    0.09 sec
-        Start  799: cli.mgl_corpus_reproduce
-167/206 Test  #623: governance.workspace_adr_negative ...............   Passed    0.17 sec
-168/206 Test  #759: cli.mgl_usage_unknown_option ....................   Passed    0.24 sec
-        Start  628: governance.workspace_access_negative_sql
-        Start  753: cli.mgl_validate_json_ok
-169/206 Test  #161: test_generators .................................   Passed    0.24 sec
-170/206 Test  #200: test_melody_search ..............................   Passed    0.33 sec
-171/206 Test  #799: cli.mgl_corpus_reproduce ........................   Passed    0.19 sec
-172/206 Test  #178: test_mcp_catalog ................................   Passed    0.22 sec
-        Start  616: governance.ledger_extend_round5_negative
-173/206 Test  #753: cli.mgl_validate_json_ok ........................   Passed    0.08 sec
-        Start  627: governance.workspace_access_negative
-174/206 Test  #628: governance.workspace_access_negative_sql ........   Passed    0.19 sec
-        Start  768: cli.mgl_compile_deterministic_midi
-175/206 Test  #768: cli.mgl_compile_deterministic_midi ..............   Passed    0.03 sec
-        Start  757: cli.mgl_usage_no_subcommand
-176/206 Test  #627: governance.workspace_access_negative ............   Passed    0.17 sec
-        Start  754: cli.mgl_validate_parse_error
-177/206 Test  #757: cli.mgl_usage_no_subcommand .....................   Passed    0.03 sec
-        Start  775: cli.mgl_compile_bad_seed
-178/206 Test  #754: cli.mgl_validate_parse_error ....................   Passed    0.05 sec
-        Start  755: cli.mgl_validate_semantic_error
-179/206 Test  #775: cli.mgl_compile_bad_seed ........................   Passed    0.07 sec
-        Start  733: cli.catalog_describe_unknown
-180/206 Test  #733: cli.catalog_describe_unknown ....................   Passed    0.04 sec
-        Start  233: test_mgl_schema
-181/206 Test  #755: cli.mgl_validate_semantic_error .................   Passed    0.10 sec
-        Start  224: test_mgl_editor_support
-182/206 Test  #224: test_mgl_editor_support .........................   Passed    0.04 sec
-        Start  995: core.shell_palette_catalogue
-183/206 Test  #233: test_mgl_schema .................................   Passed    0.09 sec
-        Start  702: catalog.semantic_diversity_negative
-184/206 Test  #995: core.shell_palette_catalogue ....................   Passed    0.04 sec
-        Start  725: cli.catalog
-185/206 Test  #702: catalog.semantic_diversity_negative .............   Passed    0.04 sec
-        Start  904: core.agentviz_role_catalog
-186/206 Test  #725: cli.catalog .....................................   Passed    0.04 sec
-        Start  794: cli.mgl_coverage_drift
-187/206 Test  #904: core.agentviz_role_catalog ......................   Passed    0.05 sec
-        Start    3: core.chord_aware_engines
-188/206 Test  #794: cli.mgl_coverage_drift ..........................   Passed    0.06 sec
-        Start  219: test_mgl_cli
-189/206 Test    #3: core.chord_aware_engines ........................   Passed    0.04 sec
-        Start 1003: core.mgl_compile_guard
-190/206 Test #1003: core.mgl_compile_guard ..........................   Passed    0.02 sec
-        Start  769: cli.mgl_compile_deterministic_project
-191/206 Test  #219: test_mgl_cli ....................................   Passed    0.05 sec
-        Start  700: catalog.integration_negative
-192/206 Test  #700: catalog.integration_negative ....................   Passed    0.03 sec
-193/206 Test  #769: cli.mgl_compile_deterministic_project ...........   Passed    0.07 sec
-194/206 Test  #581: governance.baseline_negative ....................   Passed  154.83 sec
-195/206 Test  #827: governance.quality_gate .........................   Passed  172.37 sec
-        Start  602: governance.round2_audit
-196/206 Test  #602: governance.round2_audit .........................   Passed  159.86 sec
-        Start  641: governance.final_reconcile_round3_negative
-197/206 Test  #616: governance.ledger_extend_round5_negative ........   Passed  177.77 sec
-        Start  828: governance.quality_gate_negative
-198/206 Test  #641: governance.final_reconcile_round3_negative ......   Passed   44.11 sec
-        Start  615: governance.round5_migration_negative
-199/206 Test  #828: governance.quality_gate_negative ................   Passed   54.75 sec
-        Start  639: governance.final_reconcile_negative
-200/206 Test  #615: governance.round5_migration_negative ............   Passed   44.35 sec
-        Start  645: governance.release_readiness_negative
-201/206 Test  #645: governance.release_readiness_negative ...........   Passed   10.77 sec
-        Start  610: governance.round3_migration_negative
-202/206 Test  #639: governance.final_reconcile_negative .............   Passed   48.32 sec
-        Start  612: governance.round4_migration_negative
-203/206 Test  #610: governance.round3_migration_negative ............***Failed   13.51 sec
-===== worker 1/4: 11 cases, exit 0
-test_activation_record_differs_from_manifest (test_round3_migration.AuditTest.test_activation_record_differs_from_manifest) ... ok
-test_lead_annotation_only_is_allowed (test_round3_migration.AuditTest.test_lead_annotation_only_is_allowed) ... ok
-test_mg301_identity_change_fails (test_round3_migration.AuditTest.test_mg301_identity_change_fails) ... ok
-test_owner_refreeze_without_its_evidence_fails (test_round3_migration.AuditTest.test_owner_refreeze_without_its_evidence_fails) ... ok
-test_reappended_manifest (test_round3_migration.AuditTest.test_reappended_manifest) ... ok
-test_round3_predecessor_drift (test_round3_migration.AuditTest.test_round3_predecessor_drift) ... ok
-test_state_change_dropping_baseline_evidence_fails (test_round3_migration.AuditTest.test_state_change_dropping_baseline_evidence_fails) ... ok
-test_status_reset_pass_to_pending (test_round3_migration.AuditTest.test_status_reset_pass_to_pending) ... ok
-test_wording_edit_allowance_is_limited_to_text_fields (test_round3_migration.AuditTest.test_wording_edit_allowance_is_limited_to_text_fields) ... ok
-test_cli_unreadable_input_exits_2 (test_round3_migration.CliTest.test_cli_unreadable_input_exits_2) ... ok
-test_round3_real_gates_match_ledger_records (test_round3_migration.Round3LedgerChangesTest.test_round3_real_gates_match_ledger_records) ... ok
-
-----------------------------------------------------------------------
-Ran 11 tests in 10.267s
-
-OK
-===== worker 2/4: 10 cases, exit 0
-test_activation_record_not_pending (test_round3_migration.AuditTest.test_activation_record_not_pending) ... ok
-test_ledger_must_follow_current_manifest (test_round3_migration.AuditTest.test_ledger_must_follow_current_manifest) ... ok
-test_mg301_progress_is_allowed_and_reported (test_round3_migration.AuditTest.test_mg301_progress_is_allowed_and_reported) ... ok
-test_plan_entry_in_wrong_document (test_round3_migration.AuditTest.test_plan_entry_in_wrong_document) ... ok
-test_refreeze_of_unlisted_record_fails (test_round3_migration.AuditTest.test_refreeze_of_unlisted_record_fails) ... ok
-test_round3_progress_passes (test_round3_migration.AuditTest.test_round3_progress_passes) ... ok
-test_state_change_with_extended_evidence_is_allowed (test_round3_migration.AuditTest.test_state_change_with_extended_evidence_is_allowed) ... ok
-test_tampered_historical_record (test_round3_migration.AuditTest.test_tampered_historical_record) ... ok
-test_cli_ok (test_round3_migration.CliTest.test_cli_ok) ... ok
-test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (test_round3_migration.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not) ... ok
-
-----------------------------------------------------------------------
-Ran 10 tests in 11.967s
-
-OK
-===== worker 3/4: 10 cases, exit 0
-test_documented_wording_edit_requires_migration_note (test_round3_migration.AuditTest.test_documented_wording_edit_requires_migration_note) ... ok
-test_live_repository_passes (test_round3_migration.AuditTest.test_live_repository_passes) ... ok
-test_missing_id (test_round3_migration.AuditTest.test_missing_id) ... ok
-test_plan_entry_without_dependency_line (test_round3_migration.AuditTest.test_plan_entry_without_dependency_line) ... ok
-test_regate_from_unrelated_revision_fails (test_round3_migration.AuditTest.test_regate_from_unrelated_revision_fails) ... ok
-test_round3_slug_drift (test_round3_migration.AuditTest.test_round3_slug_drift) ... ok
-test_state_change_without_new_evidence_fails (test_round3_migration.AuditTest.test_state_change_without_new_evidence_fails) ... ok
-test_tampered_progress_field_without_state_change (test_round3_migration.AuditTest.test_tampered_progress_field_without_state_change) ... ok
-test_cli_tampered_exits_1 (test_round3_migration.CliTest.test_cli_tampered_exits_1) ... ok
-test_new_non_mock_kinds_present (test_round3_migration.Round3LedgerChangesTest.test_new_non_mock_kinds_present) ... ok
-
-----------------------------------------------------------------------
-Ran 10 tests in 11.348s
-
-OK
-===== worker 4/4: 10 cases, exit 1
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\mg_unittest_parallel.py", line 100, in <module>
-    sys.exit(main(sys.argv[1:]))
-             ^^^^^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\mg_unittest_parallel.py", line 90, in main
-    print(text.rstrip(), flush=True)
-    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-UnicodeEncodeError: 'charmap' codec can't encode character '\ufffd' in position 1723: character maps to <undefined>
-
-        Start  613: governance.ledger_extend_negative
-204/206 Test  #613: governance.ledger_extend_negative ...............***Failed  128.72 sec
-===== worker 1/4: 9 cases, exit 1
-test_both_heading_separators_accepted (test_ledger_extend.BindingTest.test_both_heading_separators_accepted) ... ok
-test_extend_appends_29_pending_and_keeps_prior_records (test_ledger_extend.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records) ... FAIL
-test_unsupported_round (test_ledger_extend.ExtendCliTest.test_unsupported_round) ... ok
-test_manifest_header_drift (test_ledger_extend.ExtendRefusalTest.test_manifest_header_drift) ... ok
-test_out_of_order_plan_ids (test_ledger_extend.ExtendRefusalTest.test_out_of_order_plan_ids) ... ok
-test_round4_record_already_in_ledger (test_ledger_extend.ExtendRefusalTest.test_round4_record_already_in_ledger) ... ok
-test_evidence_index_rounds_table_only_when_declared (test_ledger_extend.ReportsTest.test_evidence_index_rounds_table_only_when_declared) ... FAIL
-test_release_readiness_both_states (test_ledger_extend.ReportsTest.test_release_readiness_both_states) ... FAIL
-test_pre_extend_valid_with_round4_planned (test_ledger_extend.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned) ... FAIL
-
-======================================================================
-FAIL: test_extend_appends_29_pending_and_keeps_prior_records (test_ledger_extend.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 92, in test_extend_appends_29_pending_and_keeps_prior_records
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : REFUSED validator: feature IDs must be exactly MG-001..MG-643 in order
-extend refused (1 problem(s)); nothing written
-
-
-======================================================================
-FAIL: test_evidence_index_rounds_table_only_when_declared (test_ledger_extend.ReportsTest.test_evidence_index_rounds_table_only_when_declared)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 334, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_release_readiness_both_states (test_ledger_extend.ReportsTest.test_release_readiness_both_states)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 334, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_pre_extend_valid_with_round4_planned (test_ledger_extend.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 9 tests in 94.687s
-
-FAILED (failures=4)
-===== worker 2/4: 9 cases, exit 1
-test_plan_fallback_matches_extend_spec_path (test_ledger_extend.BindingTest.test_plan_fallback_matches_extend_spec_path) ... FAIL
-test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... FAIL
-test_duplicate_plan_id (test_ledger_extend.ExtendRefusalTest.test_duplicate_plan_id) ... ok
-test_manifest_record_drift (test_ledger_extend.ExtendRefusalTest.test_manifest_record_drift) ... ok
-test_prior_ledger_incomplete (test_ledger_extend.ExtendRefusalTest.test_prior_ledger_incomplete) ... ok
-test_simulated_extend_ok (test_ledger_extend.ExtendRefusalTest.test_simulated_extend_ok) ... FAIL
-test_final_reconciliation_both_states (test_ledger_extend.ReportsTest.test_final_reconciliation_both_states) ... FAIL
-test_appended_without_declaration (test_ledger_extend.ValidatorScopeTest.test_appended_without_declaration) ... FAIL
-test_round4_declared_but_not_appended (test_ledger_extend.ValidatorScopeTest.test_round4_declared_but_not_appended) ... FAIL
-
-======================================================================
-FAIL: test_plan_fallback_matches_extend_spec_path (test_ledger_extend.BindingTest.test_plan_fallback_matches_extend_spec_path)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 309, in test_plan_fallback_matches_extend_spec_path
-    pre, post = Fixture.get()
-                ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extend_twice_is_refused_and_writes_nothing (test_ledger_extend.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 124, in test_extend_twice_is_refused_and_writes_nothing
-    self.assertEqual(self.extend().returncode, 0)
-AssertionError: 1 != 0
-
-======================================================================
-FAIL: test_simulated_extend_ok (test_ledger_extend.ExtendRefusalTest.test_simulated_extend_ok)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 191, in test_simulated_extend_ok
-    self.assertEqual(errs, [])
-AssertionError: Lists differ: ['validator: feature IDs must be exactly MG-001..MG-643 in order'] != []
-
-First list contains 1 additional elements.
-First extra element 0:
-'validator: feature IDs must be exactly MG-001..MG-643 in order'
-
-- ['validator: feature IDs must be exactly MG-001..MG-643 in order']
-+ []
-
-======================================================================
-FAIL: test_final_reconciliation_both_states (test_ledger_extend.ReportsTest.test_final_reconciliation_both_states)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 334, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_appended_without_declaration (test_ledger_extend.ValidatorScopeTest.test_appended_without_declaration)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round4_declared_but_not_appended (test_ledger_extend.ValidatorScopeTest.test_round4_declared_but_not_appended)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 9 tests in 126.855s
-
-FAILED (failures=6)
-===== worker 3/4: 9 cases, exit 1
-test_unknown_id_exits_2 (test_ledger_extend.BindingTest.test_unknown_id_exits_2) ... ok
-test_manifest_check_and_write (test_ledger_extend.ExtendCliTest.test_manifest_check_and_write) ... ok
-test_extend_never_changes_existing_records (test_ledger_extend.ExtendRefusalTest.test_extend_never_changes_existing_records) ... FAIL
-test_missing_dependency_line (test_ledger_extend.ExtendRefusalTest.test_missing_dependency_line) ... ok
-test_prior_ledger_out_of_order (test_ledger_extend.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ok
-test_uncommitted_repository_ledger_detected (test_ledger_extend.ExtendRefusalTest.test_uncommitted_repository_ledger_detected) ... ok
-test_handoff_scoped_to_round3 (test_ledger_extend.ReportsTest.test_handoff_scoped_to_round3) ... FAIL
-test_declared_beyond_plan (test_ledger_extend.ValidatorScopeTest.test_declared_beyond_plan) ... FAIL
-test_round4_record_predecessor_drift (test_ledger_extend.ValidatorScopeTest.test_round4_record_predecessor_drift) ... FAIL
-
-======================================================================
-FAIL: test_extend_never_changes_existing_records (test_ledger_extend.ExtendRefusalTest.test_extend_never_changes_existing_records)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 259, in test_extend_never_changes_existing_records
-    self.assertEqual(errs, [])
-AssertionError: Lists differ: ['validator: feature IDs must be exactly MG-001..MG-643 in order'] != []
-
-First list contains 1 additional elements.
-First extra element 0:
-'validator: feature IDs must be exactly MG-001..MG-643 in order'
-
-- ['validator: feature IDs must be exactly MG-001..MG-643 in order']
-+ []
-
-======================================================================
-FAIL: test_handoff_scoped_to_round3 (test_ledger_extend.ReportsTest.test_handoff_scoped_to_round3)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 334, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_declared_beyond_plan (test_ledger_extend.ValidatorScopeTest.test_declared_beyond_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round4_record_predecessor_drift (test_ledger_extend.ValidatorScopeTest.test_round4_record_predecessor_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 9 tests in 91.093s
-
-FAILED (failures=4)
-===== worker 4/4: 8 cases, exit 1
-test_dry_run_writes_nothing (test_ledger_extend.ExtendCliTest.test_dry_run_writes_nothing) ... FAIL
-test_refusal_writes_nothing (test_ledger_extend.ExtendCliTest.test_refusal_writes_nothing) ... ok
-test_later_predecessor (test_ledger_extend.ExtendRefusalTest.test_later_predecessor) ... ok
-test_missing_plan_id (test_ledger_extend.ExtendRefusalTest.test_missing_plan_id) ... ok
-test_round4_block_present (test_ledger_extend.ExtendRefusalTest.test_round4_block_present) ... ok
-test_unknown_predecessor (test_ledger_extend.ExtendRefusalTest.test_unknown_predecessor) ... ok
-test_owner_review_title_follows_declared_round (test_ledger_extend.ReportsTest.test_owner_review_title_follows_declared_round) ... FAIL
-test_extended_valid (test_ledger_extend.ValidatorScopeTest.test_extended_valid) ... FAIL
-
-======================================================================
-FAIL: test_dry_run_writes_nothing (test_ledger_extend.ExtendCliTest.test_dry_run_writes_nothing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 134, in test_dry_run_writes_nothing
-    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 1 != 0 : REFUSED validator: feature IDs must be exactly MG-001..MG-643 in order
-extend refused (1 problem(s)); nothing written
-
-
-======================================================================
-FAIL: test_owner_review_title_follows_declared_round (test_ledger_extend.ReportsTest.test_owner_review_title_follows_declared_round)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 334, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_valid (test_ledger_extend.ValidatorScopeTest.test_extended_valid)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 273, in setUp
-    self.pre, self.post = Fixture.get()
-                          ^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_ledger_extend.py", line 71, in get
-    raise AssertionError("simulated extend refused: " + "; ".join(errs))
-AssertionError: simulated extend refused: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 8 tests in 75.155s
-
-FAILED (failures=3)
-mg_unittest_parallel: test_ledger_extend.py: 35 cases in 4 workers, 127.8 s: FAILED (4 of 4 workers)
-
-205/206 Test  #612: governance.round4_migration_negative ............***Failed  195.53 sec
-===== worker 1/4: 11 cases, exit 1
-test_active_entry_drift_from_owner_plan (test_round4_migration.AuditTest.test_active_entry_drift_from_owner_plan) ... FAIL
-test_amended_passes (test_round4_migration.AuditTest.test_amended_passes) ... FAIL
-test_archive_byte_drift (test_round4_migration.AuditTest.test_archive_byte_drift) ... FAIL
-test_extended_annotation_allowed (test_round4_migration.AuditTest.test_extended_annotation_allowed) ... FAIL
-test_extended_reappended (test_round4_migration.AuditTest.test_extended_reappended) ... FAIL
-test_extended_status_reset (test_round4_migration.AuditTest.test_extended_status_reset) ... FAIL
-test_manifest_drift (test_round4_migration.AuditTest.test_manifest_drift) ... FAIL
-test_pre_extend_passes (test_round4_migration.AuditTest.test_pre_extend_passes) ... FAIL
-test_round4_id_duplicated (test_round4_migration.AuditTest.test_round4_id_duplicated) ... FAIL
-test_cli_extended_ok_from_git_baseline (test_round4_migration.CliTest.test_cli_extended_ok_from_git_baseline) ... FAIL
-test_cli_unknown_revision_exits_2 (test_round4_migration.CliTest.test_cli_unknown_revision_exits_2) ... FAIL
-
-======================================================================
-FAIL: test_active_entry_drift_from_owner_plan (test_round4_migration.AuditTest.test_active_entry_drift_from_owner_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_amended_passes (test_round4_migration.AuditTest.test_amended_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_archive_byte_drift (test_round4_migration.AuditTest.test_archive_byte_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_annotation_allowed (test_round4_migration.AuditTest.test_extended_annotation_allowed)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_reappended (test_round4_migration.AuditTest.test_extended_reappended)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_status_reset (test_round4_migration.AuditTest.test_extended_status_reset)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_manifest_drift (test_round4_migration.AuditTest.test_manifest_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_pre_extend_passes (test_round4_migration.AuditTest.test_pre_extend_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round4_id_duplicated (test_round4_migration.AuditTest.test_round4_id_duplicated)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_extended_ok_from_git_baseline (test_round4_migration.CliTest.test_cli_extended_ok_from_git_baseline)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_unknown_revision_exits_2 (test_round4_migration.CliTest.test_cli_unknown_revision_exits_2)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 11 tests in 193.898s
-
-FAILED (failures=11)
-===== worker 2/4: 11 cases, exit 1
-test_active_prompt_block_drift (test_round4_migration.AuditTest.test_active_prompt_block_drift) ... FAIL
-test_amended_reappended (test_round4_migration.AuditTest.test_amended_reappended) ... FAIL
-test_archive_checkout_line_endings_accepted (test_round4_migration.AuditTest.test_archive_checkout_line_endings_accepted) ... FAIL
-test_extended_count_mismatch (test_round4_migration.AuditTest.test_extended_count_mismatch) ... FAIL
-test_extended_round4_block_fields (test_round4_migration.AuditTest.test_extended_round4_block_fields) ... FAIL
-test_extended_tampered_historical_record (test_round4_migration.AuditTest.test_extended_tampered_historical_record) ... FAIL
-test_manifest_header (test_round4_migration.AuditTest.test_manifest_header) ... FAIL
-test_pre_extend_with_partial_append_fails (test_round4_migration.AuditTest.test_pre_extend_with_partial_append_fails) ... FAIL
-test_round4_id_missing_from_active_plan (test_round4_migration.AuditTest.test_round4_id_missing_from_active_plan) ... FAIL
-test_cli_extended_ok_with_baseline_file (test_round4_migration.CliTest.test_cli_extended_ok_with_baseline_file) ... FAIL
-test_cli_unreadable_exits_2 (test_round4_migration.CliTest.test_cli_unreadable_exits_2) ... FAIL
-
-======================================================================
-FAIL: test_active_prompt_block_drift (test_round4_migration.AuditTest.test_active_prompt_block_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_amended_reappended (test_round4_migration.AuditTest.test_amended_reappended)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_archive_checkout_line_endings_accepted (test_round4_migration.AuditTest.test_archive_checkout_line_endings_accepted)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_count_mismatch (test_round4_migration.AuditTest.test_extended_count_mismatch)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_round4_block_fields (test_round4_migration.AuditTest.test_extended_round4_block_fields)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_tampered_historical_record (test_round4_migration.AuditTest.test_extended_tampered_historical_record)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_manifest_header (test_round4_migration.AuditTest.test_manifest_header)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_pre_extend_with_partial_append_fails (test_round4_migration.AuditTest.test_pre_extend_with_partial_append_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round4_id_missing_from_active_plan (test_round4_migration.AuditTest.test_round4_id_missing_from_active_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_extended_ok_with_baseline_file (test_round4_migration.CliTest.test_cli_extended_ok_with_baseline_file)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_unreadable_exits_2 (test_round4_migration.CliTest.test_cli_unreadable_exits_2)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 11 tests in 193.948s
-
-FAILED (failures=11)
-===== worker 3/4: 10 cases, exit 1
-test_amend_refusals (test_round4_migration.AuditTest.test_amend_refusals) ... FAIL
-test_amendment_missing_from_owner_plan (test_round4_migration.AuditTest.test_amendment_missing_from_owner_plan) ... FAIL
-test_archive_single_character_drift (test_round4_migration.AuditTest.test_archive_single_character_drift) ... FAIL
-test_extended_digest_mismatch (test_round4_migration.AuditTest.test_extended_digest_mismatch) ... FAIL
-test_extended_round4_identity_drift (test_round4_migration.AuditTest.test_extended_round4_identity_drift) ... FAIL
-test_extended_without_baseline_fails (test_round4_migration.AuditTest.test_extended_without_baseline_fails) ... FAIL
-test_manifest_record_not_pending (test_round4_migration.AuditTest.test_manifest_record_not_pending) ... FAIL
-test_pre_extend_with_round4_block_fails (test_round4_migration.AuditTest.test_pre_extend_with_round4_block_fails) ... FAIL
-test_round5_records_accepted_with_declaration (test_round4_migration.AuditTest.test_round5_records_accepted_with_declaration) ... FAIL
-test_cli_pre_extend_ok (test_round4_migration.CliTest.test_cli_pre_extend_ok) ... FAIL
-
-======================================================================
-FAIL: test_amend_refusals (test_round4_migration.AuditTest.test_amend_refusals)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_amendment_missing_from_owner_plan (test_round4_migration.AuditTest.test_amendment_missing_from_owner_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_archive_single_character_drift (test_round4_migration.AuditTest.test_archive_single_character_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_digest_mismatch (test_round4_migration.AuditTest.test_extended_digest_mismatch)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_round4_identity_drift (test_round4_migration.AuditTest.test_extended_round4_identity_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_without_baseline_fails (test_round4_migration.AuditTest.test_extended_without_baseline_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_manifest_record_not_pending (test_round4_migration.AuditTest.test_manifest_record_not_pending)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_pre_extend_with_round4_block_fails (test_round4_migration.AuditTest.test_pre_extend_with_round4_block_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round5_records_accepted_with_declaration (test_round4_migration.AuditTest.test_round5_records_accepted_with_declaration)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_pre_extend_ok (test_round4_migration.CliTest.test_cli_pre_extend_ok)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 10 tests in 178.931s
-
-FAILED (failures=10)
-===== worker 4/4: 10 cases, exit 1
-test_amended_identity_drift (test_round4_migration.AuditTest.test_amended_identity_drift) ... FAIL
-test_amendment_not_in_manifest (test_round4_migration.AuditTest.test_amendment_not_in_manifest) ... FAIL
-test_extended_amendment_planned_reported (test_round4_migration.AuditTest.test_extended_amendment_planned_reported) ... FAIL
-test_extended_passes (test_round4_migration.AuditTest.test_extended_passes) ... FAIL
-test_extended_round4_progress_allowed (test_round4_migration.AuditTest.test_extended_round4_progress_allowed) ... FAIL
-test_feature_index_row_missing (test_round4_migration.AuditTest.test_feature_index_row_missing) ... FAIL
-test_pre_extend_missing_record_fails (test_round4_migration.AuditTest.test_pre_extend_missing_record_fails) ... FAIL
-test_round3_entry_in_active_plan (test_round4_migration.AuditTest.test_round3_entry_in_active_plan) ... FAIL
-test_round5_records_without_declaration_fail (test_round4_migration.AuditTest.test_round5_records_without_declaration_fail) ... FAIL
-test_cli_tampered_exits_1 (test_round4_migration.CliTest.test_cli_tampered_exits_1) ... FAIL
-
-======================================================================
-FAIL: test_amended_identity_drift (test_round4_migration.AuditTest.test_amended_identity_drift)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_amendment_not_in_manifest (test_round4_migration.AuditTest.test_amendment_not_in_manifest)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_amendment_planned_reported (test_round4_migration.AuditTest.test_extended_amendment_planned_reported)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_passes (test_round4_migration.AuditTest.test_extended_passes)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_extended_round4_progress_allowed (test_round4_migration.AuditTest.test_extended_round4_progress_allowed)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_feature_index_row_missing (test_round4_migration.AuditTest.test_feature_index_row_missing)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_pre_extend_missing_record_fails (test_round4_migration.AuditTest.test_pre_extend_missing_record_fails)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round3_entry_in_active_plan (test_round4_migration.AuditTest.test_round3_entry_in_active_plan)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_round5_records_without_declaration_fail (test_round4_migration.AuditTest.test_round5_records_without_declaration_fail)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 62, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-======================================================================
-FAIL: test_cli_tampered_exits_1 (test_round4_migration.CliTest.test_cli_tampered_exits_1)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 305, in setUp
-    self.x = Fixture.load()
-             ^^^^^^^^^^^^^^
-  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_round4_migration.py", line 50, in load
-    raise AssertionError("; ".join(errs))
-AssertionError: validator: feature IDs must be exactly MG-001..MG-643 in order
-
-----------------------------------------------------------------------
-Ran 10 tests in 184.890s
-
-FAILED (failures=10)
-mg_unittest_parallel: test_round4_migration.py: 42 cases in 4 workers, 194.6 s: FAILED (4 of 4 workers)
-
-        Start  472: test_palette_catalogue
-206/206 Test  #472: test_palette_catalogue ..........................   Passed    1.41 sec
-
-98% tests passed, 5 tests failed out of 206
-
-Total Test time (real) = 635.52 sec
-
-The following tests FAILED:
-	577 - governance.ledger_validator (Failed)
-	610 - governance.round3_migration_negative (Failed)
-	612 - governance.round4_migration_negative (Failed)
-	613 - governance.ledger_extend_negative (Failed)
-	648 - governance.handoff_negative (Failed)
-Errors while running CTest
+ 69/254 Test  #591: governance.keyboard_journey_negative ............   Passed    0.32 sec
+        Start  630: governance.workspace_access
+ 70/254 Test  #628: governance.workspace_schema_oracle ..............   Passed    0.25 sec
+        Start  636: governance.accessibility_review_negative
+ 71/254 Test  #465: test_mgl_editor .................................   Passed    1.06 sec
+        Start  224: test_mgl_compiler
+ 72/254 Test  #647: governance.ia_catalogue .........................   Passed    0.35 sec
+        Start  234: test_mgl_patch
+ 73/254 Test  #227: test_mgl_decompiler .............................   Passed    0.43 sec
+        Start  221: test_mgl_arrangement
+ 74/254 Test  #630: governance.workspace_access .....................   Passed    0.27 sec
+        Start  596: governance.gate_evidence
+ 75/254 Test  #224: test_mgl_compiler ...............................   Passed    0.34 sec
+        Start  586: governance.baseline_integrity
+ 76/254 Test  #636: governance.accessibility_review_negative ........   Passed    0.36 sec
+        Start  225: test_mgl_corpus
+ 77/254 Test  #234: test_mgl_patch ..................................   Passed    0.31 sec
+        Start  568: governance.screenshot_inventory
+ 78/254 Test  #221: test_mgl_arrangement ............................   Passed    0.25 sec
+        Start  624: governance.research_backlog
+ 79/254 Test    #2: core.mgl_standalone .............................   Passed    0.50 sec
+        Start   26: mcp.end_to_end
+ 80/254 Test  #596: governance.gate_evidence ........................   Passed    0.26 sec
+        Start  229: test_mgl_format
+ 81/254 Test  #568: governance.screenshot_inventory .................   Passed    0.20 sec
+        Start  593: governance.owner_walkthrough_negative
+ 82/254 Test  #586: governance.baseline_integrity ...................   Passed    0.26 sec
+        Start  707: catalog.discovery_lab
+ 83/254 Test  #624: governance.research_backlog .....................   Passed    0.21 sec
+        Start  466: test_mgl_workspace
+ 84/254 Test  #225: test_mgl_corpus .................................   Passed    0.39 sec
+        Start  629: governance.workspace_envelope_oracle
+ 85/254 Test  #229: test_mgl_format .................................   Passed    0.31 sec
+        Start  188: test_mcp_generators
+ 86/254 Test  #629: governance.workspace_envelope_oracle ............   Passed    0.13 sec
+        Start  232: test_mgl_motif
+ 87/254 Test  #707: catalog.discovery_lab ...........................   Passed    0.28 sec
+        Start  846: governance.evidence_map
+ 88/254 Test   #26: mcp.end_to_end ..................................   Passed    0.49 sec
+        Start  703: catalog.integration
+ 89/254 Test  #593: governance.owner_walkthrough_negative ...........   Passed    0.32 sec
+        Start  651: governance.handoff
+ 90/254 Test  #466: test_mgl_workspace ..............................   Passed    0.35 sec
+        Start  142: test_catalog
+ 91/254 Test  #651: governance.handoff ..............................   Passed    0.18 sec
+        Start  235: test_mgl_preview
+ 92/254 Test  #142: test_catalog ....................................   Passed    0.14 sec
+        Start  698: docs.round5_research_negative
+ 93/254 Test  #846: governance.evidence_map .........................   Passed    0.23 sec
+ 94/254 Test  #188: test_mcp_generators .............................   Passed    0.30 sec
+        Start  378: governance.workspace_sqlite_oracle
+        Start  638: governance.accessibility_claims_negative
+ 95/254 Test  #232: test_mgl_motif ..................................   Passed    0.26 sec
+        Start  154: test_crossover_catalog
+ 96/254 Test  #703: catalog.integration .............................   Passed    0.25 sec
+        Start  245: test_mutation_catalog
+ 97/254 Test  #698: docs.round5_research_negative ...................   Passed    0.17 sec
+        Start  233: test_mgl_parser
+ 98/254 Test  #235: test_mgl_preview ................................   Passed    0.24 sec
+ 99/254 Test  #245: test_mutation_catalog ...........................   Passed    0.22 sec
+100/254 Test  #154: test_crossover_catalog ..........................   Passed    0.23 sec
+        Start  601: governance.edit_paths
+        Start  612: governance.baseline_report
+        Start  640: governance.round4_accessibility_gate_negative
+101/254 Test  #601: governance.edit_paths ...........................   Passed    0.07 sec
+        Start  695: docs.round4_research_mg583
+102/254 Test  #638: governance.accessibility_claims_negative ........   Passed    0.33 sec
+        Start  653: governance.release_docs
+103/254 Test  #233: test_mgl_parser .................................   Passed    0.16 sec
+        Start  240: test_mgl_transaction
+104/254 Test  #612: governance.baseline_report ......................   Passed    0.22 sec
+        Start  803: cli.mgl_schema_stdout
+105/254 Test  #695: docs.round4_research_mg583 ......................   Passed    0.16 sec
+106/254 Test  #653: governance.release_docs .........................   Passed    0.12 sec
+        Start 1002: docs.artwork
+        Start  231: test_mgl_lexer
+107/254 Test  #803: cli.mgl_schema_stdout ...........................   Passed    0.05 sec
+        Start  668: docs.round4_scripted_journeys_negative
+108/254 Test  #640: governance.round4_accessibility_gate_negative ...   Passed    0.29 sec
+        Start  797: cli.mgl_inspect_with_base
+109/254 Test #1002: docs.artwork ....................................   Passed    0.10 sec
+        Start   25: mcp.stdio_interactive
+110/254 Test  #797: cli.mgl_inspect_with_base .......................   Passed    0.06 sec
+        Start  230: test_mgl_harmony
+111/254 Test  #240: test_mgl_transaction ............................   Passed    0.16 sec
+        Start  204: test_melody_search
+112/254 Test  #668: docs.round4_scripted_journeys_negative ..........   Passed    0.11 sec
+        Start   33: mcp.tool_catalog_current
+113/254 Test  #378: governance.workspace_sqlite_oracle ..............   Passed    0.68 sec
+        Start  667: docs.round4_scripted_journeys
+114/254 Test   #33: mcp.tool_catalog_current ........................   Passed    0.07 sec
+        Start  768: cli.mgl_usage_unknown_subcommand
+115/254 Test  #231: test_mgl_lexer ..................................   Passed    0.20 sec
+        Start  665: docs.panel_reference
+116/254 Test  #204: test_melody_search ..............................   Passed    0.11 sec
+        Start  506: test_role_catalog_panel
+117/254 Test  #230: test_mgl_harmony ................................   Passed    0.13 sec
+        Start  798: cli.mgl_revision_missing_project
+118/254 Test  #768: cli.mgl_usage_unknown_subcommand ................   Passed    0.05 sec
+        Start  607: governance.owner_review
+119/254 Test   #25: mcp.stdio_interactive ...........................   Passed    0.20 sec
+        Start  611: governance.owner_scripts_selftest
+120/254 Test  #667: docs.round4_scripted_journeys ...................   Passed    0.12 sec
+        Start  635: governance.accessibility_review
+121/254 Test  #798: cli.mgl_revision_missing_project ................   Passed    0.06 sec
+        Start  641: governance.provider_privacy
+122/254 Test  #665: docs.panel_reference ............................   Passed    0.12 sec
+        Start  782: cli.mgl_decompile_project
+123/254 Test  #506: test_role_catalog_panel .........................   Passed    0.14 sec
+        Start  182: test_mcp_catalog
+124/254 Test  #782: cli.mgl_decompile_project .......................   Passed    0.05 sec
+        Start  708: catalog.discovery_lab_negative
+125/254 Test  #611: governance.owner_scripts_selftest ...............   Passed    0.11 sec
+126/254 Test  #635: governance.accessibility_review .................   Passed    0.10 sec
+        Start  697: docs.round5_research_mg613
+        Start  590: governance.keyboard_journey
+127/254 Test  #607: governance.owner_review .........................   Passed    0.16 sec
+        Start  595: governance.qt_forward_decl_negative
+128/254 Test  #641: governance.provider_privacy .....................   Passed    0.13 sec
+        Start  626: governance.workspace_adr
+129/254 Test  #708: catalog.discovery_lab_negative ..................   Passed    0.11 sec
+        Start   23: mcp.stdio_noise
+130/254 Test  #182: test_mcp_catalog ................................   Passed    0.14 sec
+        Start 1070: docs.online_offer_policy
+131/254 Test  #697: docs.round5_research_mg613 ......................   Passed    0.16 sec
+        Start  809: cli.mgl_coverage_usage
+132/254 Test  #590: governance.keyboard_journey .....................   Passed    0.16 sec
+        Start  633: governance.evaluation_protocol
+133/254 Test  #595: governance.qt_forward_decl_negative .............   Passed    0.16 sec
+        Start  639: governance.round4_accessibility_gate
+134/254 Test  #626: governance.workspace_adr ........................   Passed    0.24 sec
+        Start  810: cli.mgl_corpus_validate_song
+135/254 Test #1070: docs.online_offer_policy ........................   Passed    0.16 sec
+136/254 Test  #809: cli.mgl_coverage_usage ..........................   Passed    0.13 sec
+        Start   19: mcp.stdio_resources
+        Start  592: governance.owner_walkthrough
+137/254 Test   #23: mcp.stdio_noise .................................   Passed    0.25 sec
+        Start  816: cli.mgl_fuzz_bad_iterations
+138/254 Test  #810: cli.mgl_corpus_validate_song ....................   Passed    0.16 sec
+        Start  226: test_mgl_coverage
+139/254 Test  #633: governance.evaluation_protocol ..................   Passed    0.28 sec
+        Start  627: governance.workspace_adr_negative
+140/254 Test  #639: governance.round4_accessibility_gate ............   Passed    0.20 sec
+        Start   22: mcp.stdio_modern
+141/254 Test   #19: mcp.stdio_resources .............................   Passed    0.20 sec
+        Start  806: cli.mgl_examples_unwritable
+142/254 Test  #592: governance.owner_walkthrough ....................   Passed    0.20 sec
+        Start  238: test_mgl_semantic
+143/254 Test  #816: cli.mgl_fuzz_bad_iterations .....................   Passed    0.15 sec
+        Start  609: governance.daw_ableton_reports
+144/254 Test  #806: cli.mgl_examples_unwritable .....................   Passed    0.07 sec
+        Start  632: governance.workspace_access_negative_sql
+145/254 Test  #238: test_mgl_semantic ...............................   Passed    0.07 sec
+        Start  813: cli.mgl_corpus_reproduce
+146/254 Test   #22: mcp.stdio_modern ................................   Passed    0.14 sec
+        Start  769: cli.mgl_usage_unknown_option
+147/254 Test  #813: cli.mgl_corpus_reproduce ........................   Passed    0.06 sec
+        Start  756: cli.mgl_validate_ok
+148/254 Test  #627: governance.workspace_adr_negative ...............   Passed    0.18 sec
+149/254 Test  #609: governance.daw_ableton_reports ..................   Passed    0.12 sec
+150/254 Test  #226: test_mgl_coverage ...............................   Passed    0.20 sec
+        Start  222: test_mgl_ast
+        Start  771: cli.mgl_format_check_loose
+        Start  165: test_generators
+151/254 Test  #632: governance.workspace_access_negative_sql ........   Passed    0.21 sec
+        Start  239: test_mgl_time
+152/254 Test  #769: cli.mgl_usage_unknown_option ....................   Passed    0.17 sec
+        Start  772: cli.mgl_format_json
+153/254 Test  #756: cli.mgl_validate_ok .............................   Passed    0.21 sec
+        Start   21: mcp.stdio_legacy
+154/254 Test  #222: test_mgl_ast ....................................   Passed    0.23 sec
+        Start  631: governance.workspace_access_negative
+155/254 Test  #165: test_generators .................................   Passed    0.23 sec
+        Start  815: cli.mgl_fuzz_usage
+156/254 Test  #771: cli.mgl_format_check_loose ......................   Passed    0.31 sec
+        Start  766: cli.mgl_validate_missing_file
+157/254 Test  #239: test_mgl_time ...................................   Passed    0.21 sec
+        Start  788: cli.mgl_compile_refused_score
+158/254 Test  #772: cli.mgl_format_json .............................   Passed    0.21 sec
+        Start  783: cli.mgl_validate_decompiled
+159/254 Test  #815: cli.mgl_fuzz_usage ..............................   Passed    0.17 sec
+        Start  805: cli.mgl_examples_flag_usage
+160/254 Test  #631: governance.workspace_access_negative ............   Passed    0.21 sec
+        Start  814: cli.mgl_fuzz_corpus
+161/254 Test   #21: mcp.stdio_legacy ................................   Passed    0.30 sec
+        Start  789: cli.mgl_compile_unwritable
+162/254 Test  #788: cli.mgl_compile_refused_score ...................   Passed    0.16 sec
+        Start  780: cli.mgl_compile_validates_midi
+163/254 Test  #766: cli.mgl_validate_missing_file ...................   Passed    0.26 sec
+        Start  791: cli.mgl_inspect_semantic_error
+164/254 Test  #783: cli.mgl_validate_decompiled .....................   Passed    0.23 sec
+        Start  792: cli.mgl_compile_with_base
+165/254 Test  #805: cli.mgl_examples_flag_usage .....................   Passed    0.19 sec
+        Start  784: cli.mgl_decompile_bad_midi
+166/254 Test  #814: cli.mgl_fuzz_corpus .............................   Passed    0.22 sec
+        Start  775: cli.mgl_format_check_written
+167/254 Test  #791: cli.mgl_inspect_semantic_error ..................   Passed    0.16 sec
+        Start   20: mcp.stdio_grant_project_mutate
+168/254 Test  #780: cli.mgl_compile_validates_midi ..................   Passed    0.27 sec
+169/254 Test  #789: cli.mgl_compile_unwritable ......................   Passed    0.28 sec
+        Start  817: cli.mgl_fuzz_missing_input
+        Start  787: cli.mgl_compile_semantic_error
+170/254 Test  #792: cli.mgl_compile_with_base .......................   Passed    0.22 sec
+        Start  773: cli.mgl_format_parse_error
+171/254 Test  #784: cli.mgl_decompile_bad_midi ......................   Passed    0.21 sec
+        Start  790: cli.mgl_inspect
+172/254 Test  #775: cli.mgl_format_check_written ....................   Passed    0.20 sec
+        Start  237: test_mgl_schema
+173/254 Test   #20: mcp.stdio_grant_project_mutate ..................   Passed    0.23 sec
+        Start  802: cli.mgl_examples_drift
+174/254 Test  #817: cli.mgl_fuzz_missing_input ......................   Passed    0.23 sec
+        Start  770: cli.mgl_format_check_canonical
+175/254 Test  #787: cli.mgl_compile_semantic_error ..................   Passed    0.24 sec
+        Start   18: mcp.stdio_bad_grant
+176/254 Test  #790: cli.mgl_inspect .................................   Passed    0.23 sec
+177/254 Test  #773: cli.mgl_format_parse_error ......................   Passed    0.24 sec
+        Start  801: cli.mgl_schema_drift
+        Start  786: cli.mgl_compile_missing_out
+178/254 Test  #802: cli.mgl_examples_drift ..........................   Passed    0.14 sec
+        Start    3: core.mgl_lint
+179/254 Test  #770: cli.mgl_format_check_canonical ..................   Passed    0.14 sec
+        Start  804: cli.mgl_schema_usage
+180/254 Test  #801: cli.mgl_schema_drift ............................   Passed    0.21 sec
+        Start  765: cli.mgl_validate_semantic_error
+181/254 Test   #18: mcp.stdio_bad_grant .............................   Passed    0.31 sec
+182/254 Test  #237: test_mgl_schema .................................   Passed    0.47 sec
+        Start  757: cli.mgl_validate_json_ok
+        Start  785: cli.mgl_compile_bad_seed
+183/254 Test  #786: cli.mgl_compile_missing_out .....................   Passed    0.29 sec
+        Start   28: mcp.stdio_bad_root
+184/254 Test    #3: core.mgl_lint ...................................   Passed    0.31 sec
+        Start   27: mcp.stdio_purity_negative
+185/254 Test  #765: cli.mgl_validate_semantic_error .................   Passed    0.20 sec
+        Start  736: cli.catalog_describe
+186/254 Test  #804: cli.mgl_schema_usage ............................   Passed    0.34 sec
+        Start  764: cli.mgl_validate_parse_error
+187/254 Test  #736: cli.catalog_describe ............................   Passed    0.09 sec
+        Start  767: cli.mgl_usage_no_subcommand
+188/254 Test   #28: mcp.stdio_bad_root ..............................   Passed    0.25 sec
+        Start  758: cli.mgl_lint_p0_round0
+189/254 Test  #785: cli.mgl_compile_bad_seed ........................   Passed    0.33 sec
+190/254 Test   #27: mcp.stdio_purity_negative .......................   Passed    0.26 sec
+191/254 Test  #757: cli.mgl_validate_json_ok ........................   Passed    0.34 sec
+        Start  729: cli.catalog
+        Start  759: cli.mgl_lint_p0_final
+        Start   31: mcp.print_config_refused
+192/254 Test  #767: cli.mgl_usage_no_subcommand .....................   Passed    0.22 sec
+193/254 Test  #764: cli.mgl_validate_parse_error ....................   Passed    0.29 sec
+        Start   29: mcp.stdio_usage
+        Start  796: cli.mgl_gate_e1_analyze
+194/254 Test  #758: cli.mgl_lint_p0_round0 ..........................   Passed    0.19 sec
+        Start   30: mcp.print_config
+195/254 Test  #729: cli.catalog .....................................   Passed    0.17 sec
+        Start  761: cli.mgl_lint_json
+196/254 Test  #759: cli.mgl_lint_p0_final ...........................   Passed    0.16 sec
+        Start  760: cli.mgl_lint_warnings_only
+197/254 Test   #29: mcp.stdio_usage .................................   Passed    0.12 sec
+        Start  706: catalog.semantic_diversity_negative
+198/254 Test  #796: cli.mgl_gate_e1_analyze .........................   Passed    0.14 sec
+        Start  763: cli.mgl_lint_off_unchanged
+199/254 Test   #31: mcp.print_config_refused ........................   Passed    0.18 sec
+        Start   32: mcp.print_config_bad_host
+200/254 Test  #706: catalog.semantic_diversity_negative .............   Passed    0.05 sec
+        Start  762: cli.mgl_lint_invalid_plan
+201/254 Test  #761: cli.mgl_lint_json ...............................   Passed    0.17 sec
+        Start  918: core.agentviz_role_catalog
+202/254 Test   #30: mcp.print_config ................................   Passed    0.20 sec
+        Start  778: cli.mgl_compile_deterministic_midi
+203/254 Test  #760: cli.mgl_lint_warnings_only ......................   Passed    0.17 sec
+        Start  794: cli.mgl_gate_d1_analyze
+204/254 Test  #918: core.agentviz_role_catalog ......................   Passed    0.06 sec
+        Start    4: core.chord_aware_engines
+205/254 Test   #32: mcp.print_config_bad_host .......................   Passed    0.15 sec
+206/254 Test  #762: cli.mgl_lint_invalid_plan .......................   Passed    0.14 sec
+207/254 Test  #778: cli.mgl_compile_deterministic_midi ..............   Passed    0.07 sec
+        Start  223: test_mgl_cli
+        Start 1009: core.shell_palette_catalogue
+        Start  228: test_mgl_editor_support
+208/254 Test  #763: cli.mgl_lint_off_unchanged ......................   Passed    0.19 sec
+        Start  779: cli.mgl_compile_deterministic_project
+209/254 Test    #4: core.chord_aware_engines ........................   Passed    0.07 sec
+        Start  737: cli.catalog_describe_unknown
+210/254 Test  #794: cli.mgl_gate_d1_analyze .........................   Passed    0.12 sec
+211/254 Test #1009: core.shell_palette_catalogue ....................   Passed    0.08 sec
+212/254 Test  #223: test_mgl_cli ....................................   Passed    0.09 sec
+        Start  808: cli.mgl_coverage_drift
+        Start  704: catalog.integration_negative
+        Start 1017: core.mgl_compile_guard
+213/254 Test  #779: cli.mgl_compile_deterministic_project ...........   Passed    0.13 sec
+214/254 Test  #228: test_mgl_editor_support .........................   Passed    0.15 sec
+        Start   15: core.mcp_standalone
+        Start  181: test_mcp_arrangement
+215/254 Test  #737: cli.catalog_describe_unknown ....................   Passed    0.13 sec
+216/254 Test  #808: cli.mgl_coverage_drift ..........................   Passed    0.10 sec
+        Start  183: test_mcp_edit
+        Start  184: test_mcp_evaluation
+217/254 Test  #704: catalog.integration_negative ....................   Passed    0.08 sec
+218/254 Test #1017: core.mgl_compile_guard ..........................   Passed    0.07 sec
+        Start  185: test_mcp_evolution
+        Start  186: test_mcp_export
+219/254 Test  #181: test_mcp_arrangement ............................   Passed    0.30 sec
+        Start  187: test_mcp_fuzz
+220/254 Test  #183: test_mcp_edit ...................................   Passed    0.41 sec
+        Start  189: test_mcp_harmony
+221/254 Test  #186: test_mcp_export .................................   Passed    0.55 sec
+        Start  190: test_mcp_host_config
+222/254 Test  #184: test_mcp_evaluation .............................   Passed    0.69 sec
+        Start  191: test_mcp_inspection
+223/254 Test  #190: test_mcp_host_config ............................   Passed    0.13 sec
+        Start  192: test_mcp_melody
+224/254 Test  #189: test_mcp_harmony ................................   Passed    0.32 sec
+        Start  193: test_mcp_permissions
+225/254 Test  #192: test_mcp_melody .................................   Passed    0.13 sec
+        Start  194: test_mcp_protocol
+226/254 Test  #194: test_mcp_protocol ...............................   Passed    0.03 sec
+        Start  195: test_mcp_quotas
+227/254 Test  #193: test_mcp_permissions ............................   Passed    0.17 sec
+        Start  196: test_mcp_registry
+228/254 Test  #196: test_mcp_registry ...............................   Passed    0.07 sec
+        Start  197: test_mcp_resources
+229/254 Test  #185: test_mcp_evolution ..............................   Passed    0.96 sec
+        Start  198: test_mcp_rhythm
+230/254 Test  #191: test_mcp_inspection .............................   Passed    0.31 sec
+        Start  199: test_mcp_role_ingestion
+231/254 Test  #195: test_mcp_quotas .................................   Passed    0.18 sec
+        Start  200: test_mcp_role_tools
+232/254 Test  #197: test_mcp_resources ..............................   Passed    0.11 sec
+233/254 Test  #199: test_mcp_role_ingestion .........................   Passed    0.07 sec
+        Start  201: test_mcp_server
+        Start  202: test_mcp_workspace
+234/254 Test  #200: test_mcp_role_tools .............................   Passed    0.09 sec
+235/254 Test  #198: test_mcp_rhythm .................................   Passed    0.18 sec
+        Start  891: core.mcp_song_workspace_standalone
+236/254 Test  #891: core.mcp_song_workspace_standalone ..............   Passed    0.03 sec
+237/254 Test  #201: test_mcp_server .................................   Passed    0.14 sec
+238/254 Test  #202: test_mcp_workspace ..............................   Passed    0.20 sec
+        Start  620: governance.ledger_extend_round5_negative
+239/254 Test   #15: core.mcp_standalone .............................   Passed    1.84 sec
+240/254 Test  #187: test_mcp_fuzz ...................................   Passed    2.38 sec
+241/254 Test  #841: governance.quality_gate .........................   Passed   89.50 sec
+242/254 Test  #585: governance.baseline_negative ....................   Passed   99.51 sec
+        Start  606: governance.round2_audit
+243/254 Test  #620: governance.ledger_extend_round5_negative ........   Passed  127.84 sec
+        Start  617: governance.ledger_extend_negative
+244/254 Test  #606: governance.round2_audit .........................   Passed  116.41 sec
+        Start  616: governance.round4_migration_negative
+245/254 Test  #616: governance.round4_migration_negative ............   Passed   67.64 sec
+        Start  842: governance.quality_gate_negative
+246/254 Test  #617: governance.ledger_extend_negative ...............   Passed   88.87 sec
+        Start  645: governance.final_reconcile_round3_negative
+247/254 Test  #842: governance.quality_gate_negative ................   Passed   48.33 sec
+        Start  643: governance.final_reconcile_negative
+248/254 Test  #645: governance.final_reconcile_round3_negative ......   Passed   59.17 sec
+        Start  619: governance.round5_migration_negative
+249/254 Test  #643: governance.final_reconcile_negative .............   Passed   32.21 sec
+        Start  649: governance.release_readiness_negative
+250/254 Test  #649: governance.release_readiness_negative ...........   Passed    3.26 sec
+        Start  581: governance.ledger_validator
+251/254 Test  #581: governance.ledger_validator .....................   Passed    3.95 sec
+        Start  614: governance.round3_migration_negative
+252/254 Test  #619: governance.round5_migration_negative ............   Passed   23.11 sec
+253/254 Test  #614: governance.round3_migration_negative ............   Passed    2.67 sec
+        Start  476: test_palette_catalogue
+254/254 Test  #476: test_palette_catalogue ..........................   Passed    1.40 sec
+
+100% tests passed out of 254
+
+Total Test time (real) = 375.75 sec
