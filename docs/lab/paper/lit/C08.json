@@ -25,22 +25,24 @@
      "finding": "MIDI remains a pervasive standard for storing scores and exchanging musical information; files carry timing, meter, key and per-track instrument events, but names, key events and metadata are often missing or not standardized.",
      "entailment": "Documents both the exchange value of MIDI and the limits of what survives exchange.",
      "context": "Analysis of the Lakh MIDI collection versus human annotations",
-     "limitations": "Collection of third-party files, not files produced by a generator",
+     "limitations": "Collection of human-authored third-party files, not files produced by a generator, so meta-event unreliability transfers to a generator's own exports only weakly; Raffel frames exchange between devices, so 'read and written by common toolkits' rests on MusPy and Partitura",
      "directness": "direct",
      "counterevidence": "Table 1: MIDI key events scored 0.400 overall and 0.167 for C-major events against Beatles annotations.",
-     "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163"
+     "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+     "revision": 2,
+     "change": "limitations extended per review (device framing; weak transfer of meta-event unreliability)"
     },
     {
      "work_key": "arxiv:2008.01951",
      "title": "MusPy: A Toolkit for Symbolic Music Generation",
      "authors": "Hao-Wen Dong; Ke Chen; Julian McAuley; Taylor Berg-Kirkpatrick",
      "year": 2020,
-     "venue": "ISMIR 2020 (read: arXiv v1)",
-     "doi": "",
+     "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020), Montreal, pp. 101-108",
+     "doi": "10.5281/zenodo.4245380",
      "arxiv": "2008.01951",
      "openalex": "W3047386385",
-     "url": "https://arxiv.org/abs/2008.01951",
-     "version": "preprint",
+     "url": "https://zenodo.org/record/4245380",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 3.1 and Table 2; Sec 3.2 Table 1",
      "finding": "MusPy provides I/O for MIDI, MusicXML and ABC and interfaces to music21, mido, pretty_midi and Pypianoroll; Table 2 notes MIDI carries playback data but lacks notes, measures and symbolic markings.",
@@ -49,15 +51,17 @@
      "limitations": "Toolkit paper; capability statements rather than controlled roundtrip measurements",
      "directness": "direct",
      "counterevidence": "Sec 4: tempo distributions in LMD peak at 100 and 120 qpm, likely software defaults, so exchanged metadata can be uninformative.",
-     "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
+     "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+     "revision": 2,
+     "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, PDF read: same Sec 3.1/Table 2 text); arXiv:2008.01951 kept as preprint ID"
     },
     {
      "work_key": "arxiv:2206.01071",
      "title": "Partitura: A Python Package for Symbolic Music Processing",
-     "authors": "Carlos Cancino-Chacon; Silvan David Peter; Emmanouil Karystinaios; et al.",
+     "authors": "Carlos Cancino-Chacon; Silvan David Peter; Emmanouil Karystinaios; Francesco Foscarin; Maarten Grachten; Gerhard Widmer",
      "year": 2022,
-     "venue": "arXiv preprint (Music Encoding Conference 2022 version not independently verified)",
-     "doi": "",
+     "venue": "Proceedings of the Music Encoding Conference 2022, Halifax (per arXiv journal_ref; DataCite DOI 10.17613/x49db-9dm53, Humanities Commons conference-paper record); text read: arXiv 2206.01071",
+     "doi": "10.17613/x49db-9dm53",
      "arxiv": "2206.01071",
      "openalex": "",
      "url": "https://arxiv.org/abs/2206.01071",
@@ -67,10 +71,12 @@
      "finding": "Partitura parses MEI, MusicXML, Humdrum kern and MIDI into common Python objects; for MIDI imported as a score it must infer missing pitch spelling and voice information.",
      "entailment": "Cross-tool reading of MIDI works but needs inference for score-level attributes MIDI does not encode.",
      "context": "Symbolic music processing library",
-     "limitations": "Software description; preprint version read",
+     "limitations": "Software description; arXiv text read; published MEC 2022 PDF not obtained (Humanities Commons 403)",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e"
+     "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+     "revision": 2,
+     "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version"
     }
    ],
    "contrary": [
@@ -87,7 +93,7 @@
   {
    "id": "C08-R2",
    "text": "Because explicit timing preserves event order.",
-   "revised_text": "Because MIDI's required tempo and tick timing make onset order and beat positions computable, while the timing encoding used (absolute ticks, time-shift, or bar/position with quantization) determines which metrical information is explicit or lost.",
+   "revised_text": "Because MIDI's required tempo and tick timing make onset order and beat positions computable, but not necessarily the intended metrical level (a first-tick time signature is only a convention, and tempos are often at double, half or a third of the intended level), while the timing encoding used (absolute ticks, time-shift, or bar/position with quantization) determines which metrical information is explicit or lost.",
    "status": "narrowed",
    "links": [
     {
@@ -102,14 +108,16 @@
      "url": "https://colinraffel.com/publications/ismir2016extracting.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 2.3 'Meter'",
+     "locator": "Sec 2.3 'Meter'; Sec 4.2",
      "finding": "Because MIDI files must include tempo information to specify timing, beat locations can be computed from the first tick by applying tempo and time-signature change events.",
-     "entailment": "Explicit tick timing lets any reader recover event order and beat grid deterministically.",
+     "entailment": "Explicit tick timing lets any reader recover event order and a beat grid deterministically, but not necessarily the intended metrical level.",
      "context": "Lakh MIDI analysis",
      "limitations": "Statement of format property; no roundtrip test",
      "directness": "direct",
-     "counterevidence": "none found",
-     "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163"
+     "counterevidence": "Sec 2.3: a time signature at the first tick is by convention, not a requirement. Sec 4.2: many files had tempos at a different metric level (double, half or a third) from the annotations.",
+     "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+     "revision": 2,
+     "change": "missed qualifiers from Sec 2.3/4.2 added per review; entailment narrowed"
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
@@ -137,21 +145,23 @@
      "title": "Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling",
      "authors": "Nathan Fradet; Nicolas Gutowski; Fabien Chhel; Jean-Pierre Briot",
      "year": 2023,
-     "venue": "arXiv preprint (ISMIR 2023 publication not independently verified)",
-     "doi": "",
+     "venue": "Proceedings of the 24th International Society for Music Information Retrieval Conference (ISMIR 2023), Milan, pp. 89-97",
+     "doi": "10.5281/zenodo.10265229",
      "arxiv": "2310.08497",
      "openalex": "W4387635857",
-     "url": "https://arxiv.org/abs/2310.08497",
-     "version": "preprint",
+     "url": "https://zenodo.org/record/10265229",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 2-3 (TimeShift vs Bar+Position; downsampling)",
      "finding": "TimeShift tokens carry inter-onset distances while Bar and Position tokens carry absolute positions within bars; time values are downsampled to fixed resolutions, and the choice changes model behaviour.",
      "entailment": "Different timing encodings preserve different information and quantize differently, so order is kept but fine timing may not be.",
      "context": "Tokenization experiments for symbolic music models",
-     "limitations": "Preprint; about tokenizers for neural models",
+     "limitations": "About tokenizers for neural models, not file roundtrip",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "303791d27b7ee274e82073a45a49b29803a420f7e11d1c4d463625c9b11787ed"
+     "cache_sha256": "9ba1e23cb34a27e248b0324d71f8057f9d7ab44bab2e7cb50ad9726a354083be",
+     "revision": 2,
+     "change": "published ISMIR 2023 version recorded (Zenodo ISMIR record 10265229, PDF read: TimeShift vs Bar+Position and downsampling text confirmed); arXiv:2310.08497 kept as preprint ID"
     }
    ],
    "contrary": [
@@ -161,6 +171,15 @@
      "locator": "Sec 1",
      "finding": "Time-shift encodings keep order but leave meter implicit.",
      "bearing": "Event order alone does not preserve bar structure; explicit metrical timing is needed for notation export."
+    },
+    {
+     "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+     "title": "Extracting Ground Truth Information from MIDI Files: A MIDIfesto",
+     "locator": "Sec 2.3; Sec 4.2",
+     "finding": "A first-tick time signature is a convention, not a requirement, and many MIDI tempos sit at a different metric level (double, half or a third) from the annotated one.",
+     "bearing": "Tick timing fixes order, not the intended meter; a roundtrip check must compare bar/beat structure explicitly.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
     }
    ],
    "note": "Original claim (order preservation) is trivially true for absolute timing; literature supports the narrower point that the timing encoding governs what metrical information survives."
@@ -176,12 +195,12 @@
      "title": "MusPy: A Toolkit for Symbolic Music Generation",
      "authors": "Hao-Wen Dong; Ke Chen; Julian McAuley; Taylor Berg-Kirkpatrick",
      "year": 2020,
-     "venue": "ISMIR 2020 (read: arXiv v1)",
-     "doi": "",
+     "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020), Montreal, pp. 101-108",
+     "doi": "10.5281/zenodo.4245380",
      "arxiv": "2008.01951",
      "openalex": "W3047386385",
-     "url": "https://arxiv.org/abs/2008.01951",
-     "version": "preprint",
+     "url": "https://zenodo.org/record/4245380",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 3.1, Table 2",
      "finding": "MusicXML has notes, measures and symbolic markings plus layout, but falls short on playback-related data; MIDI is the reverse.",
@@ -190,15 +209,17 @@
      "limitations": "Qualitative comparison table",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
+     "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+     "revision": 2,
+     "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, PDF read: same Sec 3.1/Table 2 text); arXiv:2008.01951 kept as preprint ID"
     },
     {
      "work_key": "arxiv:2206.01071",
      "title": "Partitura: A Python Package for Symbolic Music Processing",
-     "authors": "Carlos Cancino-Chacon; Silvan David Peter; Emmanouil Karystinaios; et al.",
+     "authors": "Carlos Cancino-Chacon; Silvan David Peter; Emmanouil Karystinaios; Francesco Foscarin; Maarten Grachten; Gerhard Widmer",
      "year": 2022,
-     "venue": "arXiv preprint (Music Encoding Conference 2022 version not independently verified)",
-     "doi": "",
+     "venue": "Proceedings of the Music Encoding Conference 2022, Halifax (per arXiv journal_ref; DataCite DOI 10.17613/x49db-9dm53, Humanities Commons conference-paper record); text read: arXiv 2206.01071",
+     "doi": "10.17613/x49db-9dm53",
      "arxiv": "2206.01071",
      "openalex": "",
      "url": "https://arxiv.org/abs/2206.01071",
@@ -208,10 +229,12 @@
      "finding": "Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; these must be inferred when a score is loaded from MIDI.",
      "entailment": "Confirms MusicXML carries score-level structure MIDI lacks.",
      "context": "Symbolic music processing library",
-     "limitations": "Preprint; design statement",
+     "limitations": "arXiv text read (published MEC 2022 PDF not obtained); design statement",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e"
+     "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+     "revision": 2,
+     "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version"
     },
     {
      "work_key": "url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf",
@@ -249,8 +272,8 @@
   {
    "id": "C08-R4",
    "text": "Because canonicalization makes losses measurable.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canonized MusicXML) makes the differences between two score files enumerable and countable, so representation losses can be measured; such counts only moderately track human-judged severity and depend on well-formed input.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "doi:10.1145/3358664.3358671",
@@ -265,13 +288,15 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 1; Sec 3.1 (tree-based bar representation); Sec 3.2; Sec 4 (OMR test)",
-     "finding": "Introduces a tree representation of bar content that acts as a canonical model to disambiguate different encodings of the same notation, then computes sequence and tree edit distances to list score differences; tested on OMR output.",
+     "finding": "Introduces a tree representation of bar content that acts as a canonical model for disambiguating the rhythmic content of different encodings of the same notation, then computes sequence and tree edit distances to list score differences; tested on OMR output.",
      "entailment": "Canonicalization before diffing is exactly what makes score differences enumerable and measurable.",
      "context": "Music score comparison (MEI/MusicXML), OMR evaluation",
-     "limitations": "Evaluated visually on an OMR dataset, not on generator roundtrips",
+     "limitations": "Canonical model covers rhythmic/bar content specifically; evaluated qualitatively (visually) on an OMR dataset, not on generator roundtrips; handles only correctly encoded scores",
      "directness": "direct",
-     "counterevidence": "Sec 5: some graphical aspects are left for future work, so not all losses are measured.",
-     "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a"
+     "counterevidence": "Sec 4: comparison was not possible for many OMR scores because of XML quality issues. Sec 5: some graphical aspects are left for future work, so not all losses are measured.",
+     "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
+     "revision": 2,
+     "change": "finding narrowed to rhythmic content; Sec 4 ill-formed-XML limitation added per review"
     },
     {
      "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
@@ -314,10 +339,75 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.1418160",
+     "title": "Further Steps Towards a Standard Testbed for Optical Music Recognition",
+     "authors": "Jan Hajic jr.; Jiri Novotny; Pavel Pecina; Jaroslav Pokorny",
+     "year": 2016,
+     "venue": "Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163",
+     "doi": "10.5281/zenodo.1418160",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://zenodo.org/record/1418161",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.3 'Assessing some metrics' and Table 1, pp.161-162; Sec 5 p.162",
+     "finding": "Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.82), while plain formatting canonization (c14n) agreed least (about 0.33).",
+     "entailment": "Shows that canonized MusicXML can be compared to yield a measurable difference score whose agreement with human judgements can itself be measured, and that music-aware canonical comparison measures differences better than formatting normalization alone.",
+     "context": "Evaluation methodology for optical music recognition output (MusicXML), with a human-judgement corpus",
+     "limitations": "Small synthetic test cases; agreement is moderate and annotator agreement fell with editor experience; OMR rather than generator roundtrips",
+     "directness": "direct",
+     "counterevidence": "Table 1: even the best metric reaches only about 70% of the estimated human ceiling (normalized Spearman 0.70); the trivial c14n baseline is weakest (0.33, normalized 0.41).",
+     "cache_sha256": "304f3b38e01ae9f78bb927f5a40dd7dc19ca013bdb50a5720a8b36f0fc9f0ca6",
+     "change": "new supporting work for thin reason C08-R4",
+     "revision": 2
+    },
+    {
+     "work_key": "doi:10.1007/978-3-031-70552-6_4",
+     "title": "Practical End-to-End Optical Music Recognition for Pianoform Music",
+     "authors": "Jiri Mayer; Milan Straka; Jan Hajic jr.; Pavel Pecina",
+     "year": 2024,
+     "venue": "Document Analysis and Recognition - ICDAR 2024, Lecture Notes in Computer Science, pp. 55-73 (read: arXiv 2403.13763v1)",
+     "doi": "10.1007/978-3-031-70552-6_4",
+     "arxiv": "2403.13763",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2403.13763",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 (MusicXML canonicalization via MuseScore, arXiv p.6); Sec 4 'Evaluation' (TEDn, arXiv pp.9-10); Sec 6 Table 3 (arXiv p.13); Sec 7 limitations (arXiv p.15)",
+     "finding": "MusicXML leaves properties such as within-chord note order and voice numbering to the encoder, so files are canonicalized before comparison; tree edit distance (TEDn) on canonical MusicXML gives an encoding-independent comparison, and comparing full MusicXML with the subset their linearized format covers showed about 4 percentage points of TEDn attributable to symbols the format does not represent.",
+     "entailment": "Canonicalization followed by a structural diff turned a representation's coverage loss into a measured number, which is the roundtrip-loss measurement the reason describes.",
+     "context": "End-to-end optical music recognition of piano scores; OpenScore Lieder-based benchmark",
+     "limitations": "Canonicalization relies on MuseScore 3.6.2 (external dependency); OMR not generator roundtrip; arXiv version read, published LNCS chapter identity via Crossref",
+     "directness": "direct",
+     "counterevidence": "Sec 7: canonicalization tied to one editor's behaviour and quirks; some cross-measure slurs are not delinearized correctly.",
+     "cache_sha256": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
+     "change": "new supporting work for thin reason C08-R4",
+     "revision": 2
     }
    ],
-   "contrary": [],
-   "note": ""
+   "contrary": [
+    {
+     "work_key": "doi:10.1145/3358664.3358671",
+     "title": "A diff procedure for music score files",
+     "locator": "Sec 4",
+     "finding": "Comparison was impossible for many OMR scores because of XML quality issues; only correctly encoded scores are handled.",
+     "bearing": "Canonicalization makes losses measurable only for well-formed input; malformed exports must be reported as failures, not as zero loss.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.1418160",
+     "title": "Further Steps Towards a Standard Testbed for Optical Music Recognition",
+     "locator": "Table 1, p.161",
+     "finding": "Levenshtein distance on formatting-canonized MusicXML (c14n) agreed poorly with human judgements of correction cost.",
+     "bearing": "Formatting canonicalization alone yields countable differences that may not reflect musical loss; a music-aware comparison is needed.",
+     "revision": 2,
+     "change": "added"
+    }
+   ],
+   "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports."
   }
  ],
  "counterargument": "Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats; different tools implement the same format differently (mir_eval shows implementation differences change scores), so cross-tool inspection can surface tool artefacts rather than musical differences.",
@@ -331,5 +421,5 @@
    "how_it_compares": "Score diff with canonical tree model; MidiGenesis would apply similar canonicalization to export roundtrips."
   }
  ],
- "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found. Good's MusicXML papers were not obtained in full; MusicXML and MIDI specifications are standards and are not counted. Partitura and Fradet read as preprints."
+ "gaps": "No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark (ISMIR 2025) were screened but not used."
 }

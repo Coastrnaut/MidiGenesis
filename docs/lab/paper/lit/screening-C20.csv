@@ -18,3 +18,8 @@ url:cs.arizona.edu/TR13-03,Measuring Reproducibility in Computer Systems Researc
 arxiv:1807.03341,Troubling Trends in Machine Learning Scholarship,2018,title,exclude,position/opinion piece,C20-R3
 doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,title,exclude,PDF not retrieved,C20-R1
 arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary for C20-R1,C20-R1
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,full_text,include,revision 2: dependency failures measured in re-execution,C20-R1
+doi:10.1093/gigascience/giad113,Computational reproducibility of Jupyter notebooks from biomedical publications,2024,full_text,include,revision 2: missing dependencies leading failure cause,C20-R1
+doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,abstract,exclude,revision 2: tool for restoring environments; two empirical studies suffice; arXiv PDF cached but not used,C20-R1
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,revision 2: contrary/counterargument (LLM outputs not repeatable),C20-R1
+doi:10.1145/2812803,Repeatability in computer systems research,2016,title,exclude,revision 2: CACM full text 403; not read,C20-R1
